@@ -1,0 +1,23 @@
+import { ActivityUnplayable, hasText, type Activity, type Lang, type LocalizedText } from '@zero1/core';
+import { ENGINES } from '@zero1/engines/logic.ts';
+import { createGame, type Game, type GameOptions } from './session.ts';
+import { K } from './texts.ts';
+
+export type OpenedGame = { game: Game; issue?: undefined } | { game?: undefined; issue: LocalizedText };
+
+/** Prepares an activity with the engines of this app. Explains kindly when it cannot be played. */
+export function openGame(options: Omit<GameOptions, 'engines'>): OpenedGame {
+  try {
+    const game = createGame({ ...options, engines: ENGINES });
+    return game.getState().roundCount > 0 ? { game } : { issue: K.picturesMissing };
+  } catch (error) {
+    if (error instanceof ActivityUnplayable) return { issue: error.issue.message };
+    throw error;
+  }
+}
+
+/** What the child is asked to do: the author's words, otherwise those of the engine. */
+export function instructionOf(activity: Activity, config: unknown, lang: Lang): LocalizedText {
+  if (hasText(activity.instructions, lang)) return activity.instructions;
+  return ENGINES[activity.engine.id as keyof typeof ENGINES].instructions(config);
+}

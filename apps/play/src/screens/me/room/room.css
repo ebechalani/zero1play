@@ -1,0 +1,393 @@
+/* Everything in the room is measured in units of the big picture, 1600 by 900. One unit is --u on this screen. */
+@property --u { syntax: '<length>'; inherits: true; initial-value: 1px; }
+
+.me-room { background: var(--color-sky); }
+.room-page { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100%; }
+
+/* ---------- the room ---------- */
+
+/* It ends where the top of the chest begins. */
+.room-stage { position: relative; min-width: 0; min-height: 0; margin-bottom: 0.75rem; }
+.room-window { position: absolute; inset: 0; }
+.room-view {
+  position: absolute;
+  inset: 0;
+  overflow: auto hidden;
+  overscroll-behavior: none;
+  container-type: size;
+  /* The room looks the same in every language. */
+  direction: ltr;
+  scrollbar-width: none;
+}
+.room-view::-webkit-scrollbar { display: none; }
+/*
+ * The whole room fits into the window. In a window that is much taller than the room, it is as tall as the
+ * window instead, and one looks around in it. Then the wall goes on a little at both ends, so that no button
+ * ever covers the end of the room.
+ */
+.room-wide { --u: min(100cqh / 900, 100cqw / 1600); position: relative; display: grid; align-items: end; justify-content: center; width: 100%; height: 100%; overflow: clip; }
+@container (max-aspect-ratio: 3/2) {
+  .room-wide { --u: calc(100cqh / 900); width: calc(var(--u) * 1600 + 176px); }
+}
+/* Things have a z-index of up to 400000000, from the wall to the front of the floor: see placing.ts. */
+.room-scene { position: relative; isolation: isolate; width: calc(var(--u) * 1600); height: calc(var(--u) * 900); transform-origin: 0 0; }
+/* What is left above it is the ceiling. */
+@container (min-aspect-ratio: 3/2) and (max-aspect-ratio: 176/100) {
+  .room-scene::before { content: ''; position: absolute; z-index: 500000000; inset: auto 0 100%; height: calc(100cqh - var(--u) * 900); background: linear-gradient(to bottom, var(--color-snow), var(--color-white) calc(100% - 0.75rem), var(--color-snow-deep) calc(100% - 0.6875rem), var(--color-white) calc(100% - 0.25rem), var(--color-snow-shade)); box-shadow: 0 0.375rem 1rem rgb(30 42 90 / 0.16); }
+}
+.room-walls, .room-side { position: absolute; top: 0; left: 0; width: 100%; max-width: none; height: 100%; }
+.room-paper { position: absolute; top: 0; left: 0; width: 100%; max-width: none; height: calc(var(--u) * 548); object-fit: cover; }
+/* In a very wide window the walls go on at both sides, as in a mirror. */
+.room-side-left { --fade: to right; left: calc(-100% + 1px); transform: scaleX(-1); }
+.room-side-right { --fade: to left; left: calc(100% - 1px); transform: scaleX(-1); }
+/* Furnishing it, one sees where it ends: two posts stand there, as on a doll's house. */
+.me-room[data-furnishing] .room-side { opacity: 0.55; mask: linear-gradient(var(--fade), #000, transparent calc(var(--u) * 260)); }
+.room-post { position: absolute; top: 0; width: auto; max-width: none; height: 100%; }
+.room-post-left { right: calc(100% - var(--u) * 9); }
+.room-post-right { left: calc(100% - var(--u) * 9); }
+.me-room:not([data-furnishing]) .room-post { display: none; }
+
+.room-look { position: absolute; top: calc(50% - 40px); z-index: 2; }
+.room-look-left { left: max(8px, env(safe-area-inset-left)); }
+.room-look-right { right: max(8px, env(safe-area-inset-right)); }
+/* The words may lie on them, and go away by themselves. */
+.me-room[data-talking] .room-look { display: none; }
+
+/* ---------- a thing ---------- */
+
+.room-thing {
+  position: absolute;
+  left: calc(var(--u) * var(--x));
+  top: calc(var(--u) * var(--y));
+  width: calc(var(--u) * var(--w));
+  height: calc(var(--u) * var(--h));
+  padding: 0;
+  border: 0;
+  border-radius: 1.5rem;
+  background: none;
+  touch-action: pan-x;
+}
+/* Small things are easier to touch than they look. */
+.room-thing::before { content: ''; position: absolute; inset: min(0px, (100% - 64px) / 2); }
+.me-room[data-furnishing] .room-thing { cursor: grab; touch-action: none; }
+.room-thing[data-away] { opacity: 0; }
+.room-body, .room-turned, .room-ground { position: absolute; inset: 0; pointer-events: none; }
+.room-body { transform-origin: 50% 100%; }
+.room-thing[data-kind='wall'] .room-body { transform-origin: 50% 0; }
+.room-thing[data-kind='rug'] .room-body { transform-origin: 50% 50%; }
+.room-turned[data-flip] { transform: scaleX(-1); }
+.room-ground { transform-origin: 50% 100%; transition: opacity 240ms; }
+/* No shadow before there is a picture. */
+.room-ground:has(+ .room-body [data-drawing][src^='data:']) { opacity: 0; }
+/* The light comes from the left, and one looks at the floor from above. */
+.room-shadow { position: absolute; bottom: calc(var(--u) * var(--deep) * -0.4); height: calc(var(--u) * var(--deep)); border-radius: 50%; background: radial-gradient(closest-side, rgb(30 42 90 / 0.42), rgb(30 42 90 / 0.24) 58%, transparent); transform: translateX(calc(var(--u) * 5)) scaleX(1.12); }
+.room-picture { position: absolute; }
+.room-thing[data-hangs] .room-picture { filter: drop-shadow(calc(var(--u) * 7) calc(var(--u) * 11) calc(var(--u) * 6) rgb(30 42 90 / 0.24)); }
+.room-thing[data-kind='rug'] .room-picture { filter: drop-shadow(calc(var(--u) * 2) calc(var(--u) * 6) calc(var(--u) * 4) rgb(30 42 90 / 0.28)); }
+.room-picture > img { width: 100%; max-width: none; height: 100%; }
+.room-thing:focus-visible { outline-offset: 0.25rem; }
+/* The chosen one lies in a soft capsule of light. */
+.room-thing[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -0.625rem;
+  border: 0.3125rem solid var(--color-white);
+  border-radius: 2rem;
+  background: rgb(255 255 255 / 0.38);
+  box-shadow: 0 0 0 0.25rem var(--color-blue), 0 0.75rem 1.5rem rgb(30 42 90 / 0.25);
+}
+@media (hover: hover) {
+  .room-thing:hover .room-turned { filter: brightness(1.05); }
+}
+
+.room-light {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 236 170 / 0.95) 0%, rgb(255 210 90 / 0.55) 32%, rgb(255 191 36 / 0.16) 62%, transparent 72%);
+  opacity: 0;
+  translate: -50% -50%;
+  transition: opacity 320ms;
+}
+.room-thing[data-lit] .room-light { opacity: 1; }
+
+.room-thing[data-alive='breathes'] .room-turned { transform-origin: 50% 100%; animation: room-breathe 3.8s ease-in-out var(--late) infinite; }
+.room-thing[data-alive='breathes'] .room-turned[data-flip] { animation-name: room-breathe-turned; }
+.room-thing[data-alive='whirs'] .room-turned { animation: room-whir 5.2s ease-in-out var(--late) infinite; }
+.room-thing[data-alive='whirs'] .room-turned[data-flip] { animation-name: room-whir-turned; }
+.me-room[data-furnishing] .room-turned { animation: none; }
+@keyframes room-breathe { 50% { transform: scale(1.012, 0.975); } 80% { transform: rotate(0.8deg); } }
+@keyframes room-breathe-turned { 0%, 100% { transform: scaleX(-1); } 50% { transform: scale(-1.012, 0.975); } 80% { transform: scaleX(-1) rotate(0.8deg); } }
+@keyframes room-whir { 0%, 100% { transform: none; } 25% { transform: translateY(-1.5%) rotate(-0.8deg); } 75% { transform: translateY(-0.8%) rotate(0.8deg); } }
+@keyframes room-whir-turned { 0%, 100% { transform: scaleX(-1); } 25% { transform: scaleX(-1) translateY(-1.5%) rotate(-0.8deg); } 75% { transform: scaleX(-1) translateY(-0.8%) rotate(0.8deg); } }
+
+.room-puffs { position: absolute; inset: 0; pointer-events: none; }
+.room-puffs > span { position: absolute; top: 18%; font-size: max(1.25rem, calc(var(--u) * 34)); opacity: 0; translate: -50% 0; animation: room-rise 1.5s ease-out; }
+.room-puffs[data-kind='hearts'] { color: var(--color-coral); }
+.room-puffs[data-kind='notes'] { color: var(--color-purple); }
+.room-puffs[data-kind='stars'] { color: var(--color-yellow); }
+.room-puffs[data-kind='bubbles'] > span { width: 1em; height: 1em; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fff 0 14%, rgb(255 255 255 / 0.28) 30%, rgb(143 211 255 / 0.55) 100%); box-shadow: inset 0 0 0 0.0625rem rgb(255 255 255 / 0.8); }
+@keyframes room-rise {
+  0% { opacity: 0; transform: scale(0.4); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--drift), calc(var(--u) * -170)) scale(1.1); }
+}
+html[data-motion='reduced'] .room-puffs { display: none; }
+
+/* ---------- the child and the companion ---------- */
+
+.room-figure { position: absolute; left: calc(var(--u) * var(--x)); top: calc(var(--u) * var(--y)); width: 0; height: 0; }
+.room-figure[data-still] { pointer-events: none; }
+.room-child, .room-visitor { position: absolute; bottom: 0; left: 0; padding: 0; border: 0; background: none; translate: -50% 0; touch-action: manipulation; }
+.room-child { width: calc(var(--u) * 200); border-radius: 50%; }
+.room-child:disabled { cursor: inherit; }
+.room-visitor { width: calc(var(--u) * 200); margin-bottom: calc(var(--u) * -14); border-radius: 40%; }
+.room-visitor > * { width: 100%; }
+
+.room-name {
+  position: absolute;
+  bottom: calc(var(--u) * 222);
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: max-content;
+  margin: 0;
+  padding: 0.125rem 0.875rem;
+  border: 0;
+  border-radius: 1.5rem;
+  background: var(--color-white);
+  box-shadow: 0 0.1875rem 0 rgb(30 42 90 / 0.16), var(--shadow-soft);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.125rem, calc(var(--u) * 32), 1.75rem);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  translate: -50% 0;
+}
+.room-name:lang(ar) { padding-block: 0; }
+.room-name-wanted { min-height: 3rem; background: var(--color-yellow); touch-action: manipulation; }
+.room-name-wanted::after { content: ''; position: absolute; inset: -0.5rem 0; }
+.me-room[data-furnishing] .room-name { display: none; }
+
+.room-words { z-index: 700000000; }
+.room-bubble { --shift: 0px; --sink: 0px; position: absolute; bottom: calc(var(--u) * 246); left: 0; width: min(28rem, 100cqw - 24px); translate: calc(-50% + var(--shift)) var(--sink); pointer-events: none; }
+.room-bubble > .z1-bubble { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 12px; margin-inline: auto; padding: 14px 18px 16px; font-size: 1.25rem; pointer-events: auto; }
+.room-bubble > .z1-bubble::before, .room-bubble > .z1-bubble::after { margin-left: calc(-1 * var(--shift)); }
+.room-bubble .z1-bubble-text { display: contents; }
+.room-bubble .awaited { grid-row: 1 / 3; width: 96px; }
+.room-bubble-words { grid-column: 2 / 4; padding-inline-start: 0.25rem; }
+.room-bubble-go { grid-column: 2; justify-self: start; }
+.room-bubble .z1-bubble-listen { grid-column: 3; }
+/* Few words: the button that says them again stands beside them. */
+.room-bubble-words:nth-last-child(1) { grid-column: 1 / 3; }
+
+/* ---------- the evening ---------- */
+
+/* The glass of the window, as it is drawn. */
+.room-sky { position: absolute; top: calc(var(--u) * 100); left: calc(var(--u) * 296); width: calc(var(--u) * 272); height: calc(var(--u) * 272); padding: 0; border: 0; border-radius: 50%; background: none; touch-action: manipulation; }
+.room-sky > img { width: 100%; max-width: none; height: 100%; opacity: 0; transition: opacity 900ms; }
+.me-room[data-evening] .room-sky > img { opacity: 1; }
+@media (hover: hover) { .room-sky:hover { box-shadow: inset 0 0 0 calc(var(--u) * 7) rgb(255 255 255 / 0.6); } }
+/* It colours everything below it, and the moon lights up the wall around the window. The name of the child stays easy to read. */
+.room-dusk {
+  position: absolute;
+  z-index: 600000000;
+  inset: -100% -100% 0;
+  visibility: hidden;
+  background: radial-gradient(circle at calc(var(--u) * 2032) calc(var(--u) * 1136), #dfe4ff, #a3aef8 calc(var(--u) * 320), #7480e6 calc(var(--u) * 900));
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity 900ms, visibility 0s 900ms;
+  pointer-events: none;
+}
+.me-room[data-evening] .room-dusk { visibility: visible; opacity: 1; transition: opacity 900ms; }
+
+/* ---------- carrying ---------- */
+
+.room-landing { position: absolute; left: calc(var(--u) * var(--x)); top: calc(var(--u) * var(--y)); z-index: 500000000; width: calc(var(--u) * var(--w) * 0.96); height: calc(var(--u) * 34); border-radius: 50%; background: radial-gradient(closest-side, rgb(30 42 90 / 0.42), rgb(30 42 90 / 0.2) 60%, transparent); translate: -50% -60%; pointer-events: none; }
+.room-hand { position: fixed; top: 0; left: 0; z-index: 30; pointer-events: none; }
+.room-carried { position: relative; display: block; filter: drop-shadow(0 1rem 0.75rem rgb(30 42 90 / 0.28)); transform: scale(1.06) rotate(-1.5deg); transform-origin: 50% 80%; }
+.room-hint { position: absolute; top: max(0.75rem, env(safe-area-inset-top)); left: 0.75rem; right: 0.75rem; z-index: 3; display: grid; justify-items: center; pointer-events: none; }
+.room-hint > * { animation: z1-pop 260ms var(--ease-toy) backwards; }
+
+.room-handles { position: absolute; top: 0; left: 0; z-index: 2; display: flex; gap: 8px; padding: 8px 10px; border-radius: 3rem; background: rgb(255 255 255 / 0.94); box-shadow: 0 0.25rem 0 var(--color-snow-deep), var(--shadow-lift); direction: inherit; }
+
+/* ---------- the chest of drawers in front of the room ---------- */
+
+.room-head { position: absolute; inset: 0 0 auto; z-index: 3; pointer-events: none; }
+.room-head > button { pointer-events: auto; }
+
+.chest, .drawer {
+  position: relative;
+  z-index: 4;
+  min-width: 0;
+  padding: 12px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: linear-gradient(to bottom, #e9b46c, var(--color-wood) 0.75rem, #e8b26c);
+}
+/* Its top, seen a little from above. */
+.chest::before, .drawer::before { content: ''; position: absolute; z-index: -1; inset: -0.75rem 0 auto; height: 1.25rem; background: linear-gradient(to bottom, #fff5e2, var(--color-wood-light)); box-shadow: 0 0.25rem 0.375rem rgb(142 90 52 / 0.4), 0 -0.5rem 1rem rgb(30 42 90 / 0.14); }
+
+.chest { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; }
+.chest-open { justify-self: end; }
+.chest-doors { display: flex; align-self: end; gap: 0.5rem; }
+.chest-door { display: grid; justify-items: center; min-width: 112px; padding: 0; border: 0; border-radius: 1.5rem; background: none; touch-action: manipulation; }
+/* Each thing stands in an open compartment and is a little too tall for it. */
+.chest-picture { --thing: 72px; position: relative; width: 100px; height: 60px; border-radius: 24px; background: linear-gradient(to bottom, #a86f3b, #c08a50); box-shadow: inset 0 0.3125rem 0.5rem rgb(87 49 43 / 0.45), 0 0.0625rem 0 rgb(255 255 255 / 0.6); }
+.chest-picture > * { position: absolute; bottom: 0; left: calc(50% - var(--thing) / 2); width: var(--thing); transform-origin: 50% 100%; transition: transform 260ms var(--ease-toy); }
+@media (hover: hover) { .chest-door:hover .chest-picture > * { transform: translateY(-3%) scale(1.08); } }
+.chest-door:active .chest-picture > * { transform: scale(0.95); }
+.chest-name { padding-inline: 0.25rem; font-family: var(--font-display); font-size: 1.125rem; font-weight: var(--font-weight-semibold); line-height: 1.75rem; text-wrap: balance; }
+.chest-mirror { aspect-ratio: 1; }
+.chest-mirror > img { position: absolute; inset: 0; width: 100%; }
+.chest-mirror > .chest-face { inset: 13% auto auto 20%; width: 60%; clip-path: ellipse(52% 62% at 50% 50%); }
+
+/* ---------- the open drawer ---------- */
+
+.drawer { --tile: 104px; animation: drawer-open 360ms var(--ease-glide) backwards; }
+@keyframes drawer-open { from { transform: translateY(45%); } }
+.drawer-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
+.drawer-undo { justify-self: start; }
+.drawer-done { justify-self: end; }
+.drawer-kind { display: none; }
+.drawer-tray { position: relative; margin-top: 10px; border-radius: 2.5rem; background: linear-gradient(to bottom, #a86f3b, #c08a50); box-shadow: inset 0 0.375rem 0.75rem rgb(87 49 43 / 0.45), 0 0.0625rem 0 rgb(255 255 255 / 0.5); }
+.drawer[data-open] .drawer-tray { box-shadow: inset 0 0.375rem 0.75rem rgb(87 49 43 / 0.45), 0 0 0 0.375rem var(--color-white); }
+.drawer-things { display: flex; gap: 12px; margin: 0; padding: 10px 12px 12px; overflow: auto hidden; overscroll-behavior: contain; border-radius: inherit; list-style: none; scrollbar-width: none; }
+.drawer-things::-webkit-scrollbar { display: none; }
+.drawer-things > li { display: flex; flex-shrink: 0; align-items: center; }
+.drawer-more { position: absolute; top: calc(50% - 32px); }
+.drawer-more-left { left: 8px; }
+.drawer-more-right { right: 8px; }
+/* Every present lies on a Zero. */
+.drawer-thing { position: relative; display: grid; place-items: center; width: var(--tile); height: var(--tile); padding: 12px; border: 0; border-radius: 50%; background: radial-gradient(circle at 34% 26%, #fff, #fff6e6 60%, #f3ddb8); box-shadow: 0 0.25rem 0 var(--color-wood-shade), 0 0.5rem 0.75rem rgb(87 49 43 / 0.35); cursor: grab; touch-action: pan-x; }
+.drawer-thing > img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; transition: transform 220ms var(--ease-toy); }
+/* An uploaded wallpaper fills its Zero. */
+.drawer-thing[data-paper] { padding: 6px; }
+.drawer-thing[data-paper] > img { border-radius: 50%; object-fit: cover; }
+@media (hover: hover) { .drawer-thing:hover > img { transform: scale(1.1); } }
+.drawer-thing[aria-pressed='true'] { box-shadow: 0 0 0 0.25rem var(--color-white), 0 0 0 0.5625rem var(--color-blue); }
+.drawer-new { position: absolute; top: -2px; right: -2px; padding: 4px; border-radius: 50%; background: var(--color-yellow); box-shadow: 0 0.125rem 0 var(--color-yellow-deep); color: var(--color-ink); font-size: 28px; }
+.drawer-count { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; min-width: 1.875rem; height: 1.875rem; padding: 0 0.375rem; border-radius: 1rem; background: var(--color-leaf-light); box-shadow: 0 0.125rem 0 var(--color-leaf-deep); font-family: var(--font-display); font-size: 1.125rem; font-weight: var(--font-weight-semibold); line-height: 1.875rem; text-align: center; }
+
+.drawer-question { flex-shrink: 0; width: var(--tile); height: var(--tile); padding: 0; border: 0; border-radius: 50%; background: none; touch-action: manipulation; }
+.drawer-awaited { scroll-margin: 8px 12px; }
+.drawer-awaited[data-open] { gap: 12px; padding-inline-end: 20px; border-radius: 54px; background: var(--color-paper); }
+.drawer .how-to { flex-wrap: nowrap; padding-block: 8px; }
+
+/* ---------- smaller windows ---------- */
+
+/* Fingers push the strip itself. With a mouse there are buttons, and what somebody asked about stops beside them. */
+@media not (hover: hover) { .drawer-more { display: none; } }
+@media (hover: hover) {
+  .drawer-tray { container-type: inline-size; }
+  /* It fits between the two arrows. */
+  .drawer-awaited { max-width: calc(100cqi - 152px); scroll-margin-inline: 76px; }
+}
+
+@container me (width < 56rem) {
+  .chest { grid-template-columns: 1fr auto; }
+  .chest-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@container me (width < 54rem) and (width < 1080px) {
+  .drawer-head { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .drawer-kind { display: block; grid-area: 1 / 2; font-family: var(--font-display); font-size: 1.5rem; font-weight: var(--font-weight-semibold); text-align: center; }
+  .drawer .picture-tabs { grid-area: 2 / 1 / auto / -1; gap: clamp(2px, 1vw, 12px); }
+}
+@container me (width < 40rem) {
+  .room-look { --cap: 56px; --lip: 8px; }
+  .chest { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .chest-doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .chest-door { align-content: start; min-width: 0; }
+  .chest-name { padding: 4px 0 0; font-size: clamp(18px, 5.5cqw, 1.125rem); line-height: 1.3; hyphens: auto; overflow-wrap: anywhere; }
+  .chest-name:lang(ar) { padding: 0; line-height: 1.55; }
+  .chest-open { justify-self: center; width: min(100%, 24rem); font-size: min(1.625rem, 9cqw); }
+  .chest-open .z1-toy-cap { padding-inline: 0.75em; }
+  .drawer { --tile: 92px; }
+  .drawer .picture-tabs { gap: 4px; margin-inline: -8px; }
+  /* What somebody asked about fills the strip. */
+  .drawer-tray { container-type: inline-size; }
+  .drawer-awaited[data-open] { width: calc(100cqi - 24px); max-width: none; gap: 10px; padding-inline-end: 10px; scroll-margin-inline: 12px; }
+  .drawer-awaited[data-open] > .drawer-question { width: 72px; height: 72px; margin-inline-start: 6px; }
+  .drawer-tray:has(.drawer-awaited[data-open]) .drawer-more { display: none; }
+  .drawer .how-to { flex: 1; justify-content: space-between; }
+  .drawer .how-far { display: none; }
+}
+/* The wide letters of the reading font need the same as large ones. */
+@container me (width < 40rem) and (orientation: portrait) {
+  html[data-font='dyslexic'] .drawer-kind { grid-area: 2 / 1 / auto / -1; }
+  html[data-font='dyslexic'] .drawer .picture-tabs { grid-row: 3; }
+}
+/* Large letters on a phone: the name of the open tab and what somebody asked about take lines of their own. */
+@container me (width < 22rem) {
+  .drawer-kind { grid-area: 2 / 1 / auto / -1; }
+  .drawer .picture-tabs { grid-row: 3; }
+  .drawer-awaited[data-open] { display: grid; grid-template-columns: auto 1fr; border-radius: 42px 42px 1.5rem 1.5rem; padding: 6px 10px 12px 0; }
+  .drawer-awaited[data-open]:dir(rtl) { padding: 6px 0 12px 10px; }
+  .drawer .how-to { display: contents; }
+  .drawer .how-to > div { grid-area: 2 / 1 / auto / -1; padding-inline-start: 16px; font-size: 1.125rem; line-height: 1.25; }
+  .drawer .how-to-go { grid-area: 1 / 2; justify-self: end; }
+}
+
+/* A phone on its side is wide, but not tall: the chest stands beside the room. */
+@container me (height < 480px) and (orientation: landscape) {
+  .room-page { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; }
+  .room-stage { margin: 0; margin-inline-end: 0.625rem; }
+  .chest, .drawer { padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) 12px; }
+  .chest:dir(rtl), .drawer:dir(rtl) { padding-right: 12px; padding-left: max(12px, env(safe-area-inset-left)); }
+  .chest::before, .drawer::before { inset: 0 auto 0 -0.625rem; width: 1rem; height: auto; box-shadow: 0 0 0.5rem rgb(142 90 52 / 0.5); }
+  .chest:dir(rtl)::before, .drawer:dir(rtl)::before { inset: 0 -0.625rem 0 auto; }
+
+  .room-look { --cap: 56px; --lip: 8px; }
+  /* Beside the way home. */
+  .room-bubble { width: min(28rem, 100cqw - 184px); }
+
+  .chest { grid-template-columns: minmax(0, 1fr); align-content: space-between; gap: 4px; }
+  .chest-doors { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; }
+  .chest-picture { --thing: 56px; height: min(48px, 12.3cqh); }
+  .chest-name, .chest-name:lang(ar) { padding: 0; font-size: 1.125rem; line-height: min(1.75rem, 34px); white-space: nowrap; }
+  .chest-open { --cap: max(60px, 2.5rem); --lip: 8px; justify-self: stretch; width: auto; font-size: 1.25rem; }
+  .chest-open .z1-toy-cap { padding-inline: 0.75em; }
+
+  /* The tabs stand one above the other, from the top to the bottom. */
+  .drawer { --tile: 80px; display: grid; grid-template: auto minmax(0, 1fr) / auto auto 1fr; gap: 8px; animation-name: drawer-slide; }
+  .drawer-head { display: contents; }
+  .drawer-kind { display: none; }
+  .drawer-undo, .drawer-done { --cap: 56px; --lip: 8px; grid-row: 1; }
+  .drawer-done { font-size: 1.125rem; }
+  .drawer .picture-tabs { grid-area: 1 / 1 / -1 / auto; flex-direction: column; gap: 2px; margin-block: -6px; margin-inline: -4px 0; }
+  .drawer .picture-tab { width: 64px; min-height: 0; }
+  .drawer .picture-tab > img { width: 44px; height: 44px; }
+  .drawer .picture-tab-news { top: 0; }
+  .drawer-tray { container-type: normal; grid-area: 2 / 2 / auto / -1; margin: 0; border-radius: 1.5rem; }
+  .drawer-things { display: grid; grid-template-columns: repeat(2, minmax(var(--tile), 1fr)); align-content: start; justify-items: center; gap: 8px; min-width: 188px; height: 100%; padding: 8px; overflow: hidden auto; }
+  .drawer-thing { touch-action: pan-y; }
+  .drawer-awaited[data-open] { display: grid; grid-column: 1 / -1; grid-template-columns: auto 1fr; justify-self: stretch; gap: 8px; width: auto; max-width: none; padding: 0 10px 12px 0; border-radius: 2.5rem 2rem 1rem 1rem; }
+  .drawer-awaited[data-open]:dir(rtl) { padding: 0 0 12px 10px; }
+  .drawer-awaited[data-open] > .drawer-question { width: var(--tile); height: var(--tile); margin: 0; }
+  .drawer .how-to { display: contents; }
+  /* The words take the width that there is, and never make the drawer wider. */
+  .drawer .how-to > div { grid-area: 2 / 1 / auto / -1; width: 0; min-width: 100%; padding-inline-start: 12px; font-size: 1.125rem; line-height: 1.25; }
+  .drawer .how-far { display: none; }
+  .drawer .how-to-go { grid-area: 1 / 2; align-self: center; justify-self: end; }
+  .drawer .how-to-go .z1-toy-cap { padding-inline: 1.1em; }
+}
+@keyframes drawer-slide { from { transform: translateX(calc(40% * var(--dir))); } }
+
+/* A phone, in both directions: first the words, below them the present and the buttons. */
+@container me (width < 40rem) or (height < 480px) {
+  .room-bubble > .z1-bubble { font-size: min(1.25rem, 6.6cqw, 6.5cqh); }
+  .room-bubble-words:not(:last-child) { grid-column: 1 / -1; }
+  .room-bubble .awaited { grid-row: 2; width: 72px; }
+  .room-bubble-go { grid-area: 2 / 1 / auto / 3; }
+  .awaited ~ .room-bubble-go { grid-column: 2; }
+  .room-bubble-go .z1-toy-cap { padding-inline: 0.75em; }
+  .room-bubble .z1-bubble-listen { grid-area: 2 / 3; }
+  .z1-bubble-text:has(> .room-bubble-words:last-child) + .z1-bubble-listen { grid-row: 1; }
+  html[data-font='dyslexic'] .awaited ~ .room-bubble-go .z1-toy-content > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* With large letters, beside a present the button only shows its picture. */
+@container me (width < 22rem) or (height < 22rem) {
+  .room-bubble-go { font-size: min(1.125rem, 6cqh); }
+  .awaited ~ .room-bubble-go .z1-toy-content > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

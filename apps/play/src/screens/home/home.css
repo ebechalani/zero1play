@@ -1,0 +1,469 @@
+/* One world for every window. Everything stands with its foot at a share of the window
+   (--x, --y) and is measured in units (--u) of the composition for that kind of window.
+   More room than the composition needs only spreads things, so they never meet. */
+.home { position: relative; height: 100%; overflow: hidden; isolation: isolate; container: home / size; background: var(--color-sky); }
+.home-scene {
+  /* The window this composition was made for. */
+  --bw: 1366; --bh: 768;
+  --u: min(100cqw / var(--bw), 100cqh / var(--bh));
+  /* The horizon and the edge of the meadow, in percent of the height, and the size of the land. */
+  --hz: 45; --md: 57;
+  --l: var(--u);
+  --words: max(1.125rem, calc(var(--u) * 20));
+  /* Everything at the edges is measured in em of this size. */
+  --edge: clamp(1rem, calc(var(--u) * 16), 1.75rem);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(to bottom, #86cffb, #bfe8ff calc(var(--hz) * 0.67%), #f2fbff calc(var(--hz) * 1%));
+}
+.home-at {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(var(--y) * 1%);
+  inset-inline-start: calc(var(--x) * 1%);
+  width: calc(var(--w) * var(--u));
+  translate: calc(-50% * var(--dir)) -100%;
+  transform-origin: 50% 90%;
+}
+
+/* ---------- the land: never mirrored, the light comes from the left in every language ---------- */
+
+.home-land, .home-foreground { position: absolute; inset: 0; pointer-events: none; }
+/* Everybody waits for the land. With any other detail than 1 it is drawn at once, before everything else: see bitmap.ts.
+   On fine screens it may be a little softer than what stands in front of it. */
+.home-land { isolation: isolate; --z1-detail: 1.0001; }
+@media (resolution >= 1.5dppx) { .home-land { --z1-detail: 0.8; } }
+@media (resolution >= 2dppx) { .home-land { --z1-detail: 0.6; } }
+.home-foreground { z-index: 3; }
+.home-layer { position: absolute; transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.home-layer > img { width: 100%; max-width: none; }
+.home-sun, .home-sunlight { left: 30%; top: 17%; translate: -50% -50%; }
+.home-sun { width: calc(var(--l) * 100); }
+.home-sunlight { width: calc(var(--l) * 640); --z1-detail: 0.16; }
+.home-cloud-far, .home-cloud-left, .home-cloud-right { z-index: 1; }
+.home-cloud-far { left: 43%; top: 25%; width: calc(var(--l) * 150); opacity: 0.85; }
+.home-cloud-left { left: -3%; top: 11%; width: calc(var(--l) * 250); }
+.home-cloud-right { left: 70%; top: 15%; width: calc(var(--l) * 210); }
+.home-sea { z-index: 2; left: 50%; top: calc(var(--hz) * 1%); width: max(106%, calc(var(--l) * 1600)); translate: -50% -44.1%; }
+.home-boat { z-index: 3; left: 42%; top: calc(var(--hz) * 1% + var(--l) * 22); width: calc(var(--l) * 46); translate: 0 -60%; }
+/* Pictures of this size get 1.9 times as many pixels as they cover, because most of them float. The hills do not. */
+.home-hill-left, .home-hill-right { z-index: 4; top: calc(var(--hz) * 1%); width: calc(var(--l) * 640); translate: 0 -28%; --z1-detail: 0.53; }
+.home-hill-left { left: calc(var(--l) * -12); }
+.home-hill-right { right: calc(var(--l) * -12); }
+.home-meadow { z-index: 5; left: 50%; top: calc(var(--md) * 1%); width: max(104%, calc(var(--l) * 1600)); translate: -50% 0; }
+/* Its two pieces overlap a little. */
+.home-meadow > img + img { margin-block-start: -0.25%; }
+.home-meadow::after { content: ''; position: absolute; top: 97.5%; left: 0; width: 100%; height: 100cqh; background: radial-gradient(30% 24% at 36% 26%, #63c566, transparent), radial-gradient(30% 24% at 64% 46%, #63c566, transparent), #4bb35c; }
+.home-flowers-start, .home-flowers-end { bottom: calc(var(--u) * -16); width: calc(var(--u) * 190); }
+.home-flowers-start { inset-inline-start: 22%; }
+.home-flowers-end { inset-inline-end: 22%; }
+.home-cloud-left > img { animation: home-drift 46s ease-in-out -12s infinite alternate; }
+.home-cloud-right > img { animation: home-drift 40s ease-in-out -20s infinite alternate-reverse; }
+.home-boat > img { animation: home-sail 60s ease-in-out infinite alternate; }
+@keyframes home-drift { from { transform: translateX(-9%); } to { transform: translateX(16%); } }
+@keyframes home-sail { to { transform: translateX(320%); } }
+
+/* ---------- the places ---------- */
+
+.home-place { padding: 0; border: 0; background: none; touch-action: manipulation; }
+.home-place > .z1-home { width: 100%; transform-origin: 50% 85%; transition: transform 320ms var(--ease-toy); }
+.home-place:is([data-lit], :focus-visible) > .z1-home { transform: scale(1.06); }
+@media (hover: hover) { .home-place:hover > .z1-home { transform: scale(1.045); } }
+.home-place:active > .z1-home { transform: scale(0.97); }
+.home-place:focus-visible { outline: none; }
+.home-sign {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  width: max-content;
+  padding: 0.125em 0.85em 0.18em;
+  border-radius: 2em;
+  background: var(--color-white);
+  box-shadow: 0 0.1875rem 0 rgb(30 42 90 / 0.16), var(--shadow-soft);
+  font-family: var(--font-display);
+  font-size: max(1.125rem, calc(var(--u) * var(--sign, 25)));
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.35;
+  white-space: nowrap;
+  translate: -50% 20%;
+}
+.home-sign:lang(ar) { padding-block: 0 0.16em; line-height: 1.65; }
+.home-place[data-lit] .home-sign { background: var(--color-yellow); }
+.home-place:focus-visible .home-sign { outline: 4px solid var(--color-ink); outline-offset: 3px; }
+.home-sign-locked { color: var(--color-ink-3); }
+.home-sign-new { color: var(--color-yellow-deep); }
+.home-place[data-lit] .home-sign-new { color: inherit; }
+.home-packs .home-sign { translate: -50% 78%; }
+/* The smoke of the house rises behind this sign. */
+.home-packs { z-index: 2; }
+.home-window { position: absolute; overflow: hidden; aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(30 42 90 / 0.2); translate: -50% -50%; }
+.home-window > img { width: 100%; height: 100%; }
+
+.home-play { z-index: 3; }
+.home-play .home-sign { padding-inline: 1em; color: var(--color-coral-shade); font-size: max(1.75rem, calc(var(--u) * var(--sign, 50))); line-height: 1.2; translate: -50% 8%; }
+.home-play .home-sign:lang(ar) { line-height: 1.5; }
+.home-play > .z1-home { animation: home-invite 3.4s ease-in-out infinite; }
+.home-play:is(:hover, :focus-visible, :active, [data-lit]) > .z1-home { animation: none; }
+@keyframes home-invite { 0%, 62%, 100% { transform: none; } 74% { transform: scale(1.045, 0.97); } 86% { transform: translateY(-3%) scale(0.985, 1.03); } }
+
+/* ---------- Zero and One ---------- */
+
+.home-friend { z-index: 2; padding: 0; border: 0; background: none; touch-action: manipulation; }
+.home-friend > svg, .welcome-friend > svg { position: relative; width: 100%; height: auto; }
+.home-friend::before, .welcome-friend::before { content: ''; position: absolute; bottom: 1.5%; left: 15%; width: 72%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgb(11 74 58 / 0.42), rgb(11 74 58 / 0.24) 60%, transparent); }
+.home-friend:focus-visible { border-radius: 2rem; }
+
+/* The button keeps its place while the bubble next to it grows and shrinks. */
+.home-say { z-index: 4; display: flex; align-items: end; gap: 0.375rem; width: max-content; max-width: calc(var(--u) * var(--say, 390)); translate: 0 -100%; }
+.home-listen { --cap: max(4rem, calc(var(--u) * 64)); margin-block-end: 0.875rem; }
+.home-say .home-bubble, .home-one-says { padding: 0.7em 1.15em 0.8em; border-radius: 1.5em; font-size: var(--words); }
+/* The high lines of vowelled Arabic bring their own air. */
+.home-say .home-bubble:lang(ar), .home-one-says:lang(ar) { padding-block: 0.4em 0.6em; }
+.home-say .home-bubble::before, .home-say .home-bubble::after { inset-inline-start: var(--tail, 3.25rem); }
+.home-one-says { z-index: 4; width: max-content; max-width: calc(var(--u) * 280); }
+.home-say:has(.home-faces) { max-width: none; }
+.home-faces { display: flex; gap: 0.25rem 0.5rem; margin-block-start: 0.5rem; }
+.home-faces > button { display: grid; justify-items: center; align-content: start; width: max(4rem, calc(var(--u) * 72)); padding: 0.25rem 0; border: 0; border-radius: 1rem; background: none; font-size: 1.125rem; line-height: 1.4; touch-action: manipulation; transition: transform 240ms var(--ease-toy); }
+.home-faces img { width: 86%; border-radius: 50%; }
+.home-faces span { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
+.home-faces svg { width: 86%; height: auto; padding: 24%; aspect-ratio: 1; border-radius: 50%; background: var(--color-blue-soft); color: var(--color-blue-deep); }
+@media (hover: hover) { .home-faces > button:hover { transform: scale(1.08); } }
+
+.home-carry {
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: max-content;
+  max-width: calc(var(--u) * var(--card, 280));
+  padding: 0.45em;
+  padding-inline-end: 0.9em;
+  border: 0;
+  border-radius: 1.5em;
+  background: var(--color-white);
+  box-shadow: 0 0.25rem 0 rgb(30 42 90 / 0.14), var(--shadow-lift);
+  font-family: var(--font-display);
+  font-size: var(--words);
+  text-align: start;
+  touch-action: manipulation;
+  transition: transform 260ms var(--ease-toy), background-color 200ms, opacity 240ms;
+}
+/* The tail towards One. */
+.home-carry::after { content: ''; position: absolute; z-index: -1; bottom: -0.5rem; left: 50%; width: 1.375rem; height: 1.375rem; border-radius: 0.3rem; background: inherit; translate: -50% 0; rotate: 45deg; }
+.home-carry[data-lit] { background: var(--color-yellow); transform: scale(1.06); }
+@media (hover: hover) { .home-carry:hover { transform: translateY(-0.25rem) scale(1.03); } }
+.home-carry:active { transform: scale(0.97); }
+.home-carry-picture { position: relative; flex: none; width: max(4.5rem, calc(var(--u) * 92)); }
+.home-carry-cover { width: 100%; aspect-ratio: 1.15; border-radius: 1.1em; }
+.home-carry-play { position: absolute; inset-block-end: -0.2em; inset-inline-end: -0.3em; display: grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--color-yellow); box-shadow: 0 0.125rem 0 var(--color-yellow-deep); }
+.home-carry-text { display: grid; min-width: 0; line-height: 1.15; }
+.home-carry-text:lang(ar) { line-height: 1.55; }
+.home-carry-text > span { color: var(--color-ink-2); font-size: max(1rem, 0.86em); }
+.home-carry-text > strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: var(--font-weight-semibold); }
+
+/* ---------- small things at the edges ---------- */
+
+.home-player, .home-settings, .home-grown-ups { position: absolute; z-index: 5; display: flex; align-items: center; font-size: var(--edge); }
+.home-player { inset-block-start: 0.875em; inset-inline-start: max(1em, env(safe-area-inset-left)); gap: 0.6em; padding: 0.25em; padding-inline-end: 1em; border: 0; border-radius: 3em; background: rgb(255 255 255 / 0.94); box-shadow: 0 0.1875em 0 rgb(30 42 90 / 0.12), var(--shadow-soft); touch-action: manipulation; transition: transform 240ms var(--ease-toy); }
+.home-face { width: 3.5em; height: 3.5em; border-radius: 50%; }
+.home-player-name { overflow: hidden; max-width: 8em; font-family: var(--font-display); font-size: 1.25em; font-weight: var(--font-weight-semibold); text-overflow: ellipsis; white-space: nowrap; }
+.home-others { display: flex; }
+.home-others img { width: 1.75em; height: 1.75em; border-radius: 50%; box-shadow: 0 0 0 0.125em var(--color-white); }
+.home-others img + img { margin-inline-start: -0.6em; }
+@media (hover: hover) { .home-player:hover { transform: scale(1.04); } }
+.home-player:active { transform: scale(0.96); }
+
+/* Round puffs that make a little cloud together. */
+.home-settings { inset-block-start: 0.875em; inset-inline-end: max(1em, env(safe-area-inset-right)); padding: 0.125em 0.25em; }
+.home-settings::before { content: ''; position: absolute; z-index: -1; inset: 42% 0 -0.25em; border-radius: 2em; background: rgb(255 255 255 / 0.94); box-shadow: var(--shadow-soft); }
+.home-puff { display: grid; place-items: center; width: max(2.75rem, 3.125em); height: max(2.75rem, 3.125em); padding: 0; border: 0; border-radius: 50%; background: var(--color-white); color: var(--color-ink-2); font-size: 1em; touch-action: manipulation; }
+.home-puff > svg { width: 1.6em; height: 1.6em; }
+.home-puff[data-off] { color: var(--color-coral-shade); }
+@media (hover: hover) { .home-puff:hover { color: var(--color-blue); } }
+.home-puff:active { transform: scale(0.94); }
+.home-sound { position: relative; display: flex; }
+.home-note { position: absolute; inset-block-start: calc(100% + 0.75em); inset-inline-end: -1.5em; display: grid; justify-items: start; gap: 0.25em; width: max-content; padding: 0.625em 0.875em 0.75em; border-radius: 1.25em; background: var(--color-white); box-shadow: var(--shadow-lift); font-weight: 600; animation: home-pop 260ms var(--ease-toy) backwards; }
+.home-note button { display: flex; align-items: center; gap: 0.4em; min-height: 2.75rem; padding: 0 0.875em; border: 0; border-radius: 1.375rem; background: var(--color-blue-soft); color: var(--color-blue-deep); font-weight: 700; }
+
+.home-grown-ups { inset-block-end: max(0.75em, env(safe-area-inset-bottom)); inset-inline-start: max(1em, env(safe-area-inset-left)); gap: 0.5em; }
+.home-tag { display: flex; align-items: center; gap: 0.4em; min-height: 2.75rem; padding: 0 0.875em; border: 0; border-radius: 100px; background: rgb(255 255 255 / 0.9); color: var(--color-ink-2); font-size: 0.9375em; font-weight: 700; white-space: nowrap; }
+@media (hover: hover) { .home-tag:hover { background: var(--color-white); color: var(--color-ink); } }
+.home-tag-star { color: var(--color-yellow-deep); }
+.home-tag-news { padding: 0 0.5em; border-radius: 1em; background: var(--color-leaf-soft); color: var(--color-leaf-shade); }
+.home-status-box { display: grid; gap: 0.75rem; justify-items: start; width: min(22rem, calc(100vw - 2rem)); padding: 1rem; }
+.home-status-box p { display: grid; grid-template-columns: auto 1fr; gap: 0.625rem; }
+.home-status-box p > svg { margin-block-start: 0.2em; font-size: 1.25rem; color: var(--color-blue); }
+.home-status-box > .z1-progress { width: 100%; }
+
+/* ---------- the first start ---------- */
+
+.welcome-friend { z-index: 2; }
+.welcome-languages { z-index: 4; display: flex; justify-content: center; gap: calc(var(--u) * 26); }
+/* Three big Zeros of vinyl. */
+.welcome-language { --cap: calc(var(--u) * var(--disc, 220)); --lip: calc(var(--u) * 12); transition: transform 260ms var(--ease-toy); }
+.welcome-language .z1-toy-cap { width: var(--cap); padding: 0; }
+.welcome-language .z1-toy-content > span { display: grid; justify-items: center; gap: 0.25rem; font-size: max(1.125rem, calc(var(--u) * 22)); font-weight: var(--font-weight-medium); }
+.welcome-language strong { font-size: max(1.5rem, calc(var(--u) * var(--hello, 42))); font-weight: var(--font-weight-semibold); line-height: 1.2; white-space: nowrap; }
+.welcome-language strong:lang(ar) { line-height: 1.5; }
+.welcome-language[data-usual] { animation: home-invite 3.4s ease-in-out 1s infinite; }
+.welcome-language[data-chosen] { transform: scale(1.14); }
+.welcome-languages:has([data-chosen]) .welcome-language:not([data-chosen]) { transform: scale(0.86); }
+.welcome-companion { z-index: 4; display: grid; justify-items: center; gap: calc(var(--u) * 18); }
+.welcome-ask { padding: 0.55em 1.2em 0.65em; font-size: max(1.125rem, calc(var(--u) * var(--ask, 28))); }
+.welcome-ask:lang(ar) { padding-block: 0.15em 0.35em; line-height: 1.6; }
+.welcome-picker .companion-figure { height: calc(var(--u) * var(--figure, 292)); }
+.welcome-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem 1.25rem; }
+/* On a large board, names and answers grow with the scene. The spot of colour stays under the feet. */
+.welcome-companion .companion { font-size: max(1.375rem, calc(var(--u) * 22)); }
+.welcome-companion .companion::before { bottom: calc(2.5rem + 0.72em); height: 1.65em; }
+.welcome-actions .z1-toy { --cap: max(3.5rem, calc(var(--u) * 56)); font-size: max(1.25rem, calc(var(--u) * 20)); }
+.welcome-actions .z1-toy:where([data-size='lg']) { --cap: max(4.5rem, calc(var(--u) * 72)); font-size: max(1.625rem, calc(var(--u) * 26)); }
+
+/* ---------- where everything stands ---------- */
+
+.home-logo { --x: 50; --y: 21.5; --w: 290; margin: 0; transition: opacity 240ms; }
+.home-logo > img { width: 100%; }
+.home-play { --x: 50; --y: 91.5; --w: 300; }
+.home-zero { --x: 31.6; --y: 91; --w: 296; }
+.home-one { --x: 69.2; --y: 91; --w: 296; }
+.home-create { --x: 12.6; --y: 52.6; --w: 298; }
+.home-activities { --x: 12.6; --y: 89.4; --w: 280; }
+.home-packs { --x: 88.4; --y: 50.5; --w: 190; }
+.home-world { --x: 87.6; --y: 89.4; --w: 300; }
+.home-say { --x: 21.8; --y: 48; }
+.home-carry, .home-one-says { --x: 68.6; --y: 41.5; }
+.welcome-zero { --x: 15; --y: 92; --w: 330; }
+.welcome-one { --x: 86; --y: 92; --w: 330; }
+.welcome-languages { --x: 50; --y: 63; --w: 760; }
+.welcome-companion { --x: 50; --y: 97; --w: 780; }
+
+/* 4:3, the classic tablet and projector. */
+@container home (aspect-ratio < 1.45) {
+  .home-scene { --bw: 1024; --bh: 768; --hz: 42; --md: 53; --l: calc(var(--u) * 0.92); }
+  .home-sign { --sign: 23; }
+  .home-play .home-sign { --sign: 42; }
+  .home-logo { --y: 23.5; --w: 264; }
+  .home-play { --y: 88; --w: 248; }
+  .home-zero { --x: 32.4; --y: 87.5; --w: 230; }
+  .home-one { --x: 69.6; --y: 87.5; --w: 230; }
+  .home-create { --x: 13.6; --y: 49; --w: 240; }
+  .home-activities { --x: 13.4; --y: 89; --w: 228; }
+  .home-packs { --x: 88; --y: 47; --w: 156; }
+  .home-world { --x: 86.8; --y: 89; --w: 240; }
+  .home-say { --x: 24.4; --y: 49; --say: 290; --tail: 1.25rem; }
+  .home-say:has(.home-faces) { --y: 50.2; }
+  .home-carry, .home-one-says { --x: 67; --y: 43.5; --card: 280; }
+  .home-flowers-start { display: none; }
+  .home-flowers-end { inset-inline-end: 18%; }
+  .welcome-zero { --x: 17; --w: 270; }
+  .welcome-one { --x: 83; --w: 270; }
+  .welcome-languages { --y: 54; --w: 700; --disc: 190; --hello: 36; }
+  .welcome-companion { --figure: 262; }
+}
+
+/* An upright tablet: two places above Zero and One, two below. */
+@container home (aspect-ratio < 1) {
+  .home-scene { --bw: 768; --bh: 1024; --hz: 35; --md: 42; --l: calc(var(--u) * 0.84); }
+  .home-logo { --y: 21.5; --w: 280; }
+  .home-play { --y: 79.5; --w: 290; }
+  .home-zero { --x: 18.6; --y: 76.4; --w: 262; }
+  .home-one { --x: 82; --y: 76.4; --w: 262; }
+  .home-create { --x: 19; --y: 37.6; --w: 246; }
+  .home-packs { --x: 83; --y: 35.6; --w: 164; }
+  .home-activities { --x: 20; --y: 97; --w: 224; }
+  .home-world { --x: 80.5; --y: 97; --w: 234; }
+  .home-say { --x: 3; --y: 52; --say: 300; --tail: 3rem; }
+  .home-say .home-bubble { font-size: max(1.125rem, calc(var(--u) * 18)); }
+  .home-say:has(.home-faces) { --y: 50.4; justify-content: space-between; width: calc(var(--u) * 474); }
+  .home-say:has(.home-faces) .home-bubble { margin-block-end: calc(var(--u) * 66); --tail: 1.25rem; }
+  .home-scene:has(.home-faces) .home-logo { --x: 46; --y: 17; }
+  .home-faces { display: grid; grid-template-columns: 1fr 1fr; }
+  .home-carry, .home-one-says { --x: 82; --y: 49; --card: 262; }
+  .home-grown-ups { inset-inline: 0; flex-direction: column; width: max-content; margin-inline: auto; }
+  .home-flowers-end { display: none; }
+  .welcome-zero { --x: 25; --y: 93; --w: 320; }
+  .welcome-one { --x: 75; --y: 93; --w: 320; }
+  .welcome-languages { --y: 48; --w: 700; --disc: 204; }
+  .welcome-companion { --y: 90; --w: 700; --figure: 340; }
+}
+
+/* A small one. The words cannot get smaller, so they get more room. */
+@container home (aspect-ratio < 1) and (width < 700px) {
+  .home-say { max-width: 20.5rem; }
+}
+
+/* A phone held upright: Zero, One and the big button, and below them the places like on a small map. */
+@container home (aspect-ratio < 1) and (width < 600px) {
+  .home-scene { --bw: 390; --bh: 844; --hz: 26; --md: 32.5; --l: calc(var(--u) * 0.52); --edge: clamp(0.8rem, calc(var(--u) * 14), 1rem); }
+  .home-sun, .home-sunlight { left: 40%; top: 5%; }
+  /* Between the small things at the edges, which change sides. */
+  [dir='rtl'] :is(.home-sun, .home-sunlight) { left: 60%; }
+  .home-player-name { max-width: 4.2em; }
+  /* Larger letters grow as far as there is room beside each other. */
+  .home-sign { --sign: 18; font-size: min(max(1.125rem, calc(var(--u) * var(--sign))), max(18px, 5.2cqw)); }
+  .home-play .home-sign { --sign: 32; font-size: min(max(1.75rem, calc(var(--u) * var(--sign))), max(28px, 9.6cqw)); }
+  .home-logo { --y: 18.4; --w: 172; }
+  .home-play { --y: 47.2; --w: 178; }
+  .home-zero { --x: 17.6; --y: 46.8; --w: 152; }
+  .home-one { --x: 84; --y: 46.8; --w: 152; }
+  /* His hair blows to the left in every language. */
+  [dir='rtl'] .home-one { --x: 82; }
+  .home-create { --x: 24; --y: 76; --w: 158; }
+  .home-packs { --x: 79; --y: 73.6; --w: 92; }
+  .home-activities { --x: 24; --y: 92.2; --w: 150; }
+  .home-world { --x: 77; --y: 92.2; --w: 152; }
+  .home-say { --x: 3; --y: 25.8; --tail: 1rem; max-width: 94%; }
+  .home-say:not([data-open]) .home-bubble { display: none; }
+  /* While he talks, his words need the place of the logo. */
+  .home-scene:has(.home-say[data-open]):not(:has(.home-faces)) .home-logo { opacity: 0; }
+  .home-say:has(.home-faces) { --y: 26; width: auto; }
+  .home-say:has(.home-faces) .home-bubble { margin: 0; padding: 0.5rem 0.5rem 0.4rem; }
+  .home-faces { display: flex; gap: 0; margin-block-start: 0.25rem; }
+  .home-scene:has(.home-faces) .home-logo { --x: 19; --y: 8.8; --w: 124; }
+  .home-scene:has(.home-faces) .home-play { --y: 50.4; }
+  .home-scene:has(.home-faces) .home-friend { --y: 50; }
+  .home-carry, .home-one-says { --x: 45; --y: 57.2; --card: 290; }
+  .home-carry::after { top: -0.5rem; bottom: auto; left: 76%; }
+  .home-carry-picture { width: 3.75rem; }
+  .home-grown-ups { inset-inline: max(1em, env(safe-area-inset-left)) auto; flex-direction: row; margin: 0; }
+  .welcome-zero { --x: 26; --y: 95; --w: 206; }
+  .welcome-one { --x: 75; --y: 95; --w: 206; }
+  .welcome-languages { --y: 64; --w: 320; --disc: 104; flex-direction: column; align-items: center; gap: calc(var(--u) * 18); }
+  .welcome-language .z1-toy-cap { width: calc(var(--u) * 290); }
+  .welcome-companion { --y: 93; --w: 380; --figure: 196; --ask: 22; }
+  .welcome-picker { gap: 0.5rem; }
+  .welcome-picker .companion { padding-inline: 0.25rem; }
+  .welcome-actions { flex-direction: column-reverse; }
+}
+
+/* A short one, or a browser that keeps much of the window for itself. */
+@container home (aspect-ratio < 1) and (width < 600px) and (height < 740px) {
+  .home-logo { --y: 20.6; --w: 154; }
+  .home-play { --y: 49.2; }
+  .home-zero, .home-one { --y: 48.8; }
+  .home-say { --y: 27; }
+  .home-say .home-bubble { padding-block: 0.4em 0.5em; }
+  .home-say .home-bubble:lang(ar) { padding-block: 0.05em 0.25em; }
+  .home-scene:has(.home-faces) .home-logo { --y: 11.4; }
+  .home-scene:has(.home-faces) .home-play { --y: 58.4; }
+  .home-scene:has(.home-faces) .home-friend { --y: 58; }
+  .home-say:has(.home-faces) { --y: 34.6; }
+  .home-create { --y: 78.6; }
+  .home-packs { --y: 76; }
+  .home-activities { --x: 22.4; --y: 97; }
+  .home-world { --x: 78.6; --y: 97; }
+  .home-carry, .home-one-says { --y: 61; }
+  .home-carry { min-height: 4rem; padding: 0.3em; padding-inline-end: 0.9em; }
+  .home-carry-picture { width: 3.25rem; }
+  .home-carry-text > span { display: none; }
+  .home-grown-ups { inset-inline: 0; flex-direction: column; margin-inline: auto; }
+  .welcome-languages { --y: 65.6; }
+  .home-tag { justify-content: center; min-width: 2.75rem; padding: 0 0.625rem; font-size: 0; }
+  .home-tag svg { font-size: 1.125rem; }
+  .home-tag-news { font-size: 0.875rem; }
+  .welcome-companion { --y: 97; gap: 0.5rem; }
+  .welcome-actions .z1-toy { --cap: 3rem; font-size: 1.125rem; }
+}
+
+/* A phone on its side. */
+@container home (aspect-ratio >= 1.45) and (height < 480px) {
+  .home-scene { --bw: 844; --bh: 390; --hz: 40; --md: 52; --l: calc(var(--u) * 0.6); --edge: clamp(0.8rem, calc(var(--u) * 14), 1rem); }
+  .home-sign { --sign: 18; }
+  .home-play .home-sign { --sign: 32; }
+  .home-logo { --x: 46; --y: 18; --w: 122; }
+  .home-play { --y: 97; --w: 186; }
+  .home-zero { --x: 32; --y: 96.5; --w: 172; }
+  .home-one { --x: 68.8; --y: 96.5; --w: 172; }
+  .home-create { --x: 10.6; --y: 51; --w: 132; }
+  .home-activities { --x: 10.6; --y: 96; --w: 136; }
+  .home-packs { --x: 88; --y: 45.6; --w: 78; }
+  .home-world { --x: 88.4; --y: 96; --w: 140; }
+  .home-say { --x: 21.5; --y: 46; --tail: 1.25rem; max-width: max(23rem, calc(var(--u) * 390)); }
+  .home-say:not([data-open]) .home-bubble { display: none; }
+  /* While he talks, his words need the place of the card. */
+  .home-scene:has(.home-say[data-open]) .home-carry { opacity: 0; pointer-events: none; }
+  .home-say:has(.home-faces) { --x: 18; --y: 48; }
+  .home-say:has(.home-faces) .home-bubble { padding: 0.35rem 0.5rem 0.25rem; line-height: 1.2; }
+  .home-faces { gap: 0; margin-block-start: 0; }
+  .home-faces > button { padding: 0; font-size: 1rem; line-height: 1.25; }
+  .home-faces :is(img, svg) { width: 2.75rem; }
+  .home-faces svg { padding: 0.625rem; }
+  .home-scene:has(.home-faces) .home-logo { --x: 9.4; --y: 17.4; --w: 116; }
+  [dir='rtl'] :is(.home-sun, .home-sunlight) { left: 42%; }
+  .home-carry, .home-one-says { --x: 69; --y: 43; }
+  .home-carry { max-width: max(11.875rem, calc(var(--u) * 200)); }
+  .home-carry-picture { width: 4rem; }
+  .home-carry-text > span { display: none; }
+  .home-flowers-start, .home-flowers-end { display: none; }
+  .home-grown-ups { inset-block: 0.875em auto; inset-inline: auto calc(max(1em, env(safe-area-inset-right)) + 4 * max(2.75rem, 3.125em) + 0.75em); }
+  .home-tag { gap: 0.25rem; justify-content: center; min-width: 2.75rem; padding: 0 0.625rem; font-size: 0; }
+  .home-tag svg, .home-tag-news { font-size: 1.125rem; }
+  .welcome-zero { --x: 14; --y: 97; --w: 190; }
+  .welcome-one { --x: 86; --y: 97; --w: 190; }
+  .welcome-languages { --y: 72; --w: 500; --disc: 134; --hello: 25; }
+  .welcome-companion { --y: 98; --w: 560; --figure: 146; --ask: 18; gap: 0.5rem; }
+  .welcome-companion .companion { gap: 0.5rem; padding-block: 0; font-size: 1.125rem; }
+  .welcome-companion .companion::before { bottom: 2.25rem; height: 1.5rem; }
+  .welcome-actions .z1-toy { --cap: 3rem; font-size: 1.125rem; }
+}
+
+/* ---------- the opening ---------- */
+
+/* Until the land is drawn, an even sky hides it. In front of it, the ring of index.html goes on bouncing. */
+.home > #boot { z-index: 20; pointer-events: none; }
+/* The sky of index.html, so that nothing changes until the land is there. */
+.home > #boot::before { content: ''; position: absolute; z-index: -1; inset: 0; background: #bde6ff; }
+.home[data-waiting] .home-scene { pointer-events: none; }
+.home[data-waiting] .home-scene * { animation-play-state: paused !important; }
+.home-coming { visibility: hidden; }
+.home-coming .z1-home { width: 100%; }
+.home-coming * { animation: none !important; }
+.home[data-opening] { --t: 1; }
+.home[data-opening='start'] { --t: 0.52; }
+.home[data-opening='arrive'] { --t: 0.6; }
+/* The even sky becomes the real one, and the land rises into it. */
+.home[data-opening] > #boot::before { opacity: 0; animation: home-clear calc(var(--t) * 520ms) ease-out; }
+.home:is([data-opening='first'], [data-opening='start']) :is(.home-sea, .home-boat, .home-hill-left, .home-hill-right, .home-meadow, .home-foreground) { animation: home-rise calc(var(--t) * 900ms) var(--ease-glide) calc(var(--t) * 380ms) backwards; }
+.home:is([data-opening='first'], [data-opening='start']) .home-logo { transform-origin: 67.5% 44.4%; animation: home-pop calc(var(--t) * 600ms) var(--ease-toy) calc(var(--t) * 660ms) backwards; }
+.home[data-opening] :is(.home-friend, .welcome-friend) { animation: home-pop calc(var(--t) * 540ms) var(--ease-toy) calc(var(--t) * 1000ms) backwards; }
+.home[data-opening] .home-place { animation: home-pop calc(var(--t) * 520ms) var(--ease-toy) calc(var(--t) * 1140ms) backwards; }
+.home[data-opening] .home-play { animation-delay: calc(var(--t) * 1340ms); }
+/* Early fingers end the opening. So every button grows around its own middle and is still under the finger afterwards, what
+   lies behind several buttons only fades in, and nothing can be touched before it is seen. */
+.home[data-opening] :is(.welcome-language, .home-listen, .home-carry, .home-player, .home-puff, .home-tag) { animation: home-pop calc(var(--t) * 460ms) var(--ease-toy) calc(var(--t) * 1440ms) backwards; }
+.home[data-opening] .home-bubble, .home[data-opening] .home-settings::before { animation: home-fade calc(var(--t) * 300ms) ease-out calc(var(--t) * 1440ms) backwards; }
+@keyframes home-clear { from { opacity: 1; } }
+@keyframes home-fade { from { opacity: 0; pointer-events: none; } }
+@keyframes home-pop { from { opacity: 0; scale: 0.4; pointer-events: none; } }
+@keyframes home-rise { from { transform: translateY(100cqh); } }
+
+/* Nothing moves behind an open dialog or on a page that nobody sees. */
+.home[data-resting] * { animation-play-state: paused !important; }
+
+/* News in its corner covers the balloon, which it is about, or what lies lowest, but not the big button. Zero is here himself,
+   so the card does without him, and its cross says "later" as well. While something is loading, the sign at the edge shows it. */
+div:has(> .home) ~ .news { max-width: 17rem; }
+div:has(> .home) ~ .news .news-body { flex: 1; padding-inline: 1.25rem; }
+div:has(> .home) ~ .news .news-friend,
+div:has(> .home) ~ .news:has(.news-close) .news-actions > :last-child,
+div:has(> .home) ~ .news-small,
+div:has(> .home:is([data-waiting], [data-opening])) ~ .news { display: none; }
+@container page (width < 37.5rem) {
+  div:has(> .home) ~ .news { inset-inline: 1rem; max-width: none; }
+}
+/* A big window has room for it at the balloon, which leads to the same place. */
+/* The largest letters on a phone. */
+@container page (width < 19rem) {
+  .home-player-name { display: none; }
+  .home-puff { width: 2.25rem; height: 2.25rem; }
+  .home-tag { min-height: 2rem; }
+}
+@media (height >= 44rem) {
+  @container page (width >= 85rem) {
+    div:has(> .home) ~ .news { inset-block: 5.25rem auto; }
+  }
+}

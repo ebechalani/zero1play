@@ -1,0 +1,33 @@
+node_modules/
+dist/
+dist-*/
+.vite/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+
+# local configuration and secrets
+.env
+.env.*
+!.env.example
+services/content-server/.data/
+zero1-signing-key*.json
+
+# generated at build time
+apps/play/public/starter/
+apps/admin/public/collection/
+packages/content/build/
+supabase/functions/
+
+# test output
+test-results/
+playwright-report/
+.artifacts/
+
+# native builds
+apps/play/src-tauri/target/
+apps/play/src-tauri/gen/
+# made by tools/package.ts; our own parts are in apps/play/native
+apps/play/android/
+apps/play/ios/

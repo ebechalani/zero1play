@@ -1,0 +1,145 @@
+# Builds the apps that people install. Start it by hand under Actions > Apps > Run workflow,
+# or push a tag such as v1.0.0, which also puts the installers on a draft release.
+#
+# Settings > Secrets and variables > Actions (all are optional, docs/DEPLOYMENT.md explains them):
+#   variables  VITE_CONTENT_URL, VITE_CONTENT_KEYS      where new content comes from
+#              ZERO1_UPDATE_URL, ZERO1_UPDATE_KEY       where new versions of the app come from
+#   secrets    TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+#              APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
+#              APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID
+name: Apps
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  VITE_CONTENT_URL: ${{ vars.VITE_CONTENT_URL }}
+  VITE_CONTENT_KEYS: ${{ vars.VITE_CONTENT_KEYS }}
+
+jobs:
+  # The collection inside the app is the same for every system, so it is made once.
+  collection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Take the newest published collection
+        if: vars.VITE_CONTENT_URL != ''
+        run: npm run starter
+      - name: Without a content address, take the collection of this repository
+        if: vars.VITE_CONTENT_URL == ''
+        run: npm run setup
+      - uses: actions/upload-artifact@v5
+        with:
+          name: collection
+          path: apps/play/public/starter
+          retention-days: 1
+
+  desktop:
+    needs: collection
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows, runner: windows-latest, args: '' }
+          - { name: macos-apple, runner: macos-latest, args: '-- desktop --target aarch64-apple-darwin', target: aarch64-apple-darwin }
+          - { name: macos-intel, runner: macos-latest, args: '-- desktop --target x86_64-apple-darwin', target: x86_64-apple-darwin }
+          - { name: linux, runner: ubuntu-22.04, args: '' }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - if: matrix.name == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/play/src-tauri
+      - run: npm ci
+      - uses: actions/download-artifact@v6
+        with:
+          name: collection
+          path: apps/play/public/starter
+      - run: cargo test --manifest-path apps/play/src-tauri/Cargo.toml
+        if: matrix.name == 'windows'
+      # An unsigned Mac app has to carry at least a signature without an identity ("-").
+      - run: npm run package ${{ matrix.args }}
+        env:
+          ZERO1_UPDATE_URL: ${{ vars.ZERO1_UPDATE_URL }}
+          ZERO1_UPDATE_KEY: ${{ vars.ZERO1_UPDATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY || '-' }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      - uses: actions/upload-artifact@v5
+        with:
+          name: zero1-play-${{ matrix.name }}
+          path: |
+            apps/play/src-tauri/target/**/release/bundle/**/*.exe
+            apps/play/src-tauri/target/**/release/bundle/**/*.msi
+            apps/play/src-tauri/target/**/release/bundle/**/*.dmg
+            apps/play/src-tauri/target/**/release/bundle/**/*.deb
+            apps/play/src-tauri/target/**/release/bundle/**/*.AppImage
+            apps/play/src-tauri/target/**/release/bundle/**/*.app.tar.gz
+            apps/play/src-tauri/target/**/release/bundle/**/*.sig
+
+  android:
+    needs: collection
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - uses: actions/download-artifact@v6
+        with:
+          name: collection
+          path: apps/play/public/starter
+      - run: npm run package -- android
+      - uses: actions/upload-artifact@v5
+        with:
+          name: zero1-play-android-trial
+          path: apps/play/android/app/build/outputs/apk/debug/*.apk
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [desktop, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: zero1-play-*
+          path: installers
+      - run: find installers -type f -print0 | xargs -0 gh release create "$GITHUB_REF_NAME" --draft --title "Zero1 Play $GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}

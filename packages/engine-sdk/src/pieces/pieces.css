@@ -1,0 +1,525 @@
+@layer theme, base, components, utilities;
+
+/* Pieces are vinyl tiles that lie on a table. All inner sizes follow from the size of the
+   piece, so a tile on a phone and one on a whiteboard are the same toy. */
+@layer components {
+  .z1-tile,
+  .z1-zone {
+    --w: var(--piece-w, 9rem);
+    --h: var(--piece-h, var(--piece-w, 9rem));
+    /* The shorter side. */
+    --s: min(var(--w), var(--h));
+    /* Games with round pieces set `--piece-round: 0.5` around the piece. The focus ring and the sign follow. */
+    --round: calc(var(--s) * var(--piece-round, 0.26));
+    /* The same as a corner. As a share of both sides it makes round pieces truly round, although the cap is lower than the piece. */
+    --corner: min(var(--piece-round, 0.26) * 100%, var(--round));
+    --ring: clamp(0.1875rem, var(--s) * 0.035, 0.375rem);
+    --time: calc(1s / var(--z1-speed, 1));
+  }
+
+  /* ---------- Tile ---------- */
+
+  .z1-tile {
+    --lip: clamp(0.25rem, var(--s) * 0.055, 0.625rem);
+    /* How far it is pressed into the table. */
+    --down: 0rem;
+    position: relative;
+    isolation: isolate;
+    display: block;
+    flex-shrink: 0;
+    width: var(--w);
+    height: var(--h);
+    padding: 0;
+    border: 0;
+    border-radius: var(--corner);
+    background: none;
+    color: var(--label);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.15;
+    text-align: center;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .z1-tile:lang(ar) {
+    line-height: 1.5;
+  }
+  /* The base below the cap, with its shadow. */
+  .z1-tile::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(var(--lip) + var(--down)) 0 0;
+    border-radius: inherit;
+    background: linear-gradient(to bottom, var(--deep) 60%, color-mix(in oklab, var(--deep), var(--shade) 45%));
+    box-shadow: 0 calc(var(--lip) * 0.8) calc(var(--lip) * 1.8) calc(var(--lip) * -0.2) color-mix(in srgb, var(--color-ink) 26%, transparent);
+  }
+  /* The longer shadow of a tile in the air. */
+  .z1-tile::after {
+    content: '';
+    position: absolute;
+    z-index: -2;
+    inset: 6%;
+    border-radius: inherit;
+    box-shadow: 0 calc(var(--s) * 0.14) calc(var(--s) * 0.2) calc(var(--s) * 0.02) rgb(30 42 90 / 0.42);
+    opacity: 0;
+    transition: opacity 160ms;
+  }
+  [data-lifted] .z1-tile::after,
+  [data-view='held'] .z1-tile::after {
+    opacity: 1;
+  }
+  .z1-tile-cap {
+    position: absolute;
+    inset: 0 0 var(--lip);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: calc(var(--s) * 0.05);
+    border-radius: inherit;
+    background: linear-gradient(to bottom, color-mix(in oklab, var(--light) 50%, var(--base)), var(--base) 42% 80%, color-mix(in oklab, var(--deep) 28%, var(--base)));
+    box-shadow:
+      inset 0 0.125rem 0.0625rem rgb(255 255 255 / 0.5),
+      inset calc(var(--lip) * -0.4) calc(var(--lip) * -0.5) calc(var(--lip) * 1.2) color-mix(in srgb, var(--deep) 34%, transparent);
+    transition: transform 240ms var(--ease-toy);
+  }
+  /* The highlight. White vinyl shows none. */
+  .z1-tile-cap::before {
+    content: '';
+    position: absolute;
+    top: 7%;
+    left: calc(var(--s) * 0.13);
+    width: calc(var(--s) * 0.17);
+    height: calc(var(--s) * 0.07);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.7);
+    transform: rotate(-24deg);
+  }
+  /* The ring of a state. It is drawn once and then only fades, grows or turns. */
+  .z1-tile-cap::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--ring) * -1.6) calc(var(--ring) * -1.6) calc(var(--ring) * -1.6 - var(--lip));
+    border: var(--ring) solid var(--state, transparent);
+    border-radius: calc(var(--round) + var(--ring) * 1.6);
+    /* A white line keeps it readable on every tile and every scene. */
+    box-shadow: inset 0 0 0 calc(var(--ring) * 0.6 + 0.5px) var(--color-white);
+    opacity: 0;
+    transition: opacity 120ms;
+    pointer-events: none;
+  }
+  .z1-tile:is([data-state='selected'], [data-state='correct'], [data-state='retry'], [data-state='hint']) > .z1-tile-cap::after {
+    opacity: 1;
+  }
+  /* In space and under the sea the ring needs light around it as well. */
+  [data-dark] .z1-tile > .z1-tile-cap::after {
+    box-shadow:
+      inset 0 0 0 calc(var(--ring) * 0.6 + 0.5px) var(--color-white),
+      0 0 0 calc(var(--ring) * 0.6) var(--color-white);
+  }
+  /* It sits on the corner, so that it covers as little as possible of a word or a picture. */
+  .z1-tile-sign {
+    --size: clamp(1.125rem, var(--s) * 0.3, 3.5rem);
+    position: absolute;
+    /* The corner of a round piece lies further in. */
+    top: calc(var(--round) * 0.27 - var(--size) / 2);
+    inset-inline-end: calc(var(--round) * 0.27 - var(--size) / 2);
+    box-sizing: border-box;
+    width: var(--size);
+    height: var(--size);
+    padding: calc(var(--size) * 0.17);
+    border-radius: 50%;
+    background: var(--state);
+    box-shadow:
+      0 0 0 clamp(0.125rem, var(--s) * 0.02, 0.25rem) var(--color-white),
+      0 0.1875rem 0.5rem 0.125rem rgb(30 42 90 / 0.3);
+    color: var(--color-white);
+    animation: z1-tile-sign calc(var(--time) * 0.36) var(--ease-toy) backwards;
+  }
+
+  /* Buttons. */
+  button.z1-tile:active:not([aria-disabled]) {
+    --down: calc(var(--lip) * 0.6);
+  }
+  button.z1-tile:active:not([aria-disabled]) > .z1-tile-cap {
+    transform: translateY(var(--down));
+    transition-duration: 60ms;
+  }
+  button.z1-tile[aria-disabled] {
+    cursor: default;
+  }
+  /* Small fingers need 64 pixels. */
+  button.z1-tile > .z1-tile-cap > * {
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    button.z1-tile:hover:not([aria-disabled]):not(:active) > .z1-tile-cap,
+    .z1-drag-body:hover:not([aria-disabled]):not([data-lifted]) > .z1-tile > .z1-tile-cap {
+      transform: translateY(calc(var(--lip) * -0.4));
+    }
+  }
+
+  /* States. */
+  .z1-tile[data-state='selected'] {
+    --state: var(--color-ink);
+  }
+  .z1-tile[data-state='selected'] > .z1-tile-cap {
+    transform: translateY(calc(var(--lip) * -0.6));
+  }
+  .z1-tile[data-state='correct'] {
+    --state: var(--color-leaf-deep);
+    animation: z1-tile-hop calc(var(--time) * 0.6) ease-out;
+  }
+  /* A piece that glides into its place is praised when it has arrived. */
+  [data-lifted] .z1-tile[data-state='correct'],
+  [data-lifted] .z1-tile[data-state='correct'] > .z1-tile-sign {
+    animation-play-state: paused;
+  }
+  [data-lifted] .z1-tile[data-state='correct'] > .z1-tile-cap::after {
+    opacity: 0;
+  }
+  .z1-tile[data-state='retry'] {
+    --state: var(--color-orange-deep);
+    animation: z1-tile-shake calc(var(--time) * 0.5) ease-in-out;
+  }
+  .z1-tile[data-state='retry'] > .z1-tile-cap::after {
+    border-style: dashed;
+  }
+  .z1-tile[data-state='hint'] {
+    --state: var(--color-yellow);
+    animation: z1-tile-look calc(var(--time) * 1.4) ease-in-out infinite;
+  }
+  .z1-tile[data-state='hint'] > .z1-tile-sign {
+    color: var(--color-ink);
+  }
+  .z1-tile:is([data-state='disabled'], [data-state='matched']) {
+    --down: var(--lip);
+  }
+  .z1-tile:is([data-state='disabled'], [data-state='matched'])::before {
+    box-shadow: none;
+  }
+  .z1-tile:is([data-state='disabled'], [data-state='matched']) > .z1-tile-cap {
+    transform: translateY(var(--lip));
+    box-shadow: inset 0 0.125rem 0.375rem rgb(30 42 90 / 0.14);
+  }
+  .z1-tile[data-state='disabled'] > .z1-tile-cap > * {
+    opacity: 0.38;
+    filter: saturate(0.35);
+  }
+  .z1-tile[data-state='disabled'] > .z1-tile-cap,
+  .z1-tile[data-state='disabled']::before {
+    background: var(--color-snow-deep);
+  }
+  .z1-tile[data-state='matched'] {
+    --state: var(--color-leaf-deep);
+  }
+  .z1-tile[data-state='matched'] > .z1-tile-cap,
+  .z1-tile[data-state='matched']::before {
+    background: var(--color-leaf-soft);
+  }
+  .z1-tile[data-state='matched'] > .z1-tile-sign {
+    scale: 0.75;
+  }
+
+  /* What lies on a tile. */
+  .z1-tile-cap > svg {
+    width: calc(var(--s) * 0.6);
+    height: calc(var(--s) * 0.6);
+  }
+  .z1-tile-picture .z1-picture {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+  .z1-tile-name {
+    flex: none;
+    width: 100%;
+    height: max(26%, 1.375rem);
+    font-size: max(1.125rem, var(--s) * 0.17);
+  }
+  .z1-tile-word .z1-fit-text {
+    width: 100%;
+    height: 100%;
+    padding-inline: calc(var(--s) * 0.08);
+    font-size: max(1.125rem, min(var(--h) * 0.4, var(--w) * 0.28));
+  }
+  .z1-tile-word .z1-fit-text:lang(ar) {
+    padding-bottom: 0.12em;
+  }
+  .z1-tile-number .z1-fit-text {
+    width: 100%;
+    height: 100%;
+    font-size: calc(var(--s) * 0.62);
+    line-height: 1;
+  }
+
+  /* ---------- Caption ---------- */
+
+  .z1-caption {
+    display: inline-block;
+    max-width: 100%;
+    padding: 0.2em 0.85em 0.26em;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.92);
+    box-shadow: 0 0.1875rem 0 rgb(188 202 240 / 0.9), 0 0.375rem 0.75rem rgb(30 42 90 / 0.16);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.2;
+    text-align: center;
+  }
+  .z1-caption:lang(ar) {
+    padding-block: 0.05em 0.12em;
+    line-height: 1.55;
+  }
+  .z1-caption[data-size='lg'] {
+    font-size: 1.75rem;
+  }
+
+  /* ---------- Drop zone ---------- */
+
+  .z1-zone {
+    --line: rgb(30 42 90 / 0.42);
+    width: var(--w);
+    height: var(--h);
+    border-radius: var(--round);
+    transition: transform 220ms var(--ease-toy);
+  }
+  .z1-zone[data-view='ready'],
+  .z1-zone[data-view='over'] {
+    --line: var(--color-blue);
+  }
+  .z1-zone[data-view='over'] {
+    transform: scale(1.045);
+  }
+  .z1-zone[data-hint] {
+    --line: var(--color-yellow-deep);
+    animation: z1-tile-look calc(var(--time) * 1.4) ease-in-out infinite;
+  }
+  .z1-zone-ground {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: rgb(255 255 255 / 0.55);
+    box-shadow: inset 0 calc(var(--s) * 0.02) calc(var(--s) * 0.06) rgb(30 42 90 / 0.16);
+    transition: background-color 140ms;
+  }
+  /* On a dark scene a shadow would lie on something dark, and half of the outline as well. */
+  [data-dark] .z1-zone[data-kind='slot'] > .z1-zone-ground {
+    inset: calc(var(--ring) * -0.9);
+    border-radius: calc(var(--round) + var(--ring) * 0.9);
+    background-color: rgb(255 255 255 / 0.84);
+  }
+  .z1-zone[data-view='over'] > .z1-zone-ground,
+  [data-dark] .z1-zone[data-view='over'] > .z1-zone-ground {
+    background-color: var(--color-white);
+  }
+  /* The outline is a row of Ones and Zeros. */
+  .z1-zone-line {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .z1-zone-line rect {
+    rx: var(--round);
+    fill: none;
+    stroke: var(--line);
+    stroke-width: var(--ring);
+    stroke-linecap: round;
+    transition: opacity 140ms;
+  }
+  .z1-zone-dashes {
+    stroke-dasharray: 1.3 1.5 0 1.5;
+  }
+  .z1-zone-solid {
+    opacity: 0;
+  }
+  .z1-zone[data-view='ready'] .z1-zone-dashes {
+    animation: z1-zone-ready calc(var(--time) * 1.1) ease-in-out infinite;
+  }
+  .z1-zone[data-view='over'] .z1-zone-dashes,
+  .z1-zone[data-filled]:not([data-view='ready']) .z1-zone-dashes {
+    opacity: 0;
+  }
+  .z1-zone[data-view='over'] .z1-zone-solid {
+    stroke-width: calc(var(--ring) * 1.8);
+    opacity: 1;
+  }
+  .z1-zone-content {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+  /* A picture without a tile, usually a shadow, lies on the ground of the slot. */
+  .z1-zone[data-kind='slot'] > .z1-zone-content > .z1-picture {
+    width: calc(var(--s) * 0.8);
+    height: calc(var(--s) * 0.8);
+  }
+  /* A slot with a name below: everything else shares the room above it. */
+  .z1-zone[data-kind='slot']:has(> .z1-zone-title) {
+    --name: clamp(1.875rem, var(--piece-h, 9rem) * 0.22, 4rem);
+    --h: calc(var(--piece-h, 9rem) - var(--name));
+    margin-bottom: var(--name);
+  }
+  .z1-zone[data-kind='slot']:has(> .z1-zone-title) > .z1-zone-content {
+    --piece-h: var(--h);
+  }
+  .z1-zone[data-kind='slot'] > .z1-zone-title {
+    /* Low enough to leave the ring of a piece alone. */
+    inset: auto 0 calc(var(--name) * -0.98);
+    width: 100%;
+    min-height: 0;
+    height: calc(var(--name) * 0.8);
+    max-width: 100%;
+    padding: 0 0.5em;
+    font-size: calc(var(--name) * 0.52);
+    transform: none;
+  }
+  .z1-zone[data-kind='slot'] > .z1-zone-title:lang(ar) {
+    padding-bottom: 0.3em;
+    font-size: calc(var(--name) * 0.48);
+  }
+  .z1-zone-title > .z1-fit-text {
+    width: 100%;
+    height: 100%;
+  }
+  .z1-zone-title > .z1-picture {
+    flex: none;
+    width: 1.9em;
+    height: 1.9em;
+    margin-block: -0.35em;
+    margin-inline-start: -0.4em;
+  }
+  .z1-zone[data-kind='slot'] > .z1-zone-content > * {
+    grid-area: 1 / 1;
+  }
+  .z1-zone-sign {
+    position: absolute;
+    z-index: 31;
+    top: calc(var(--s) * -0.14);
+    left: calc(50% - clamp(1.5rem, var(--s) * 0.26, 3rem) / 2);
+    box-sizing: border-box;
+    width: clamp(1.5rem, var(--s) * 0.26, 3rem);
+    height: clamp(1.5rem, var(--s) * 0.26, 3rem);
+    padding: clamp(0.25rem, var(--s) * 0.045, 0.5rem);
+    border-radius: 50%;
+    background: var(--color-blue);
+    box-shadow:
+      0 0 0 clamp(0.125rem, var(--s) * 0.02, 0.25rem) var(--color-white),
+      0 0.1875rem 0.5rem 0.125rem rgb(30 42 90 / 0.3);
+    color: var(--color-white);
+    pointer-events: none;
+    animation: z1-zone-point calc(var(--time) * 0.9) ease-in-out infinite;
+  }
+  .z1-zone[data-hint] > .z1-zone-sign {
+    background: var(--color-yellow);
+    color: var(--color-ink);
+  }
+
+  /* A basket: a vinyl tray with a coloured rim. */
+  .z1-zone[data-kind='basket'] {
+    --rim: clamp(0.375rem, var(--s) * 0.04, 0.875rem);
+    --lip: clamp(0.25rem, var(--s) * 0.03, 0.625rem);
+    --round: clamp(1.25rem, var(--s) * 0.16, 2.75rem);
+    background: linear-gradient(to bottom, color-mix(in oklab, var(--light) 55%, var(--base)), var(--base) 40%, color-mix(in oklab, var(--deep) 25%, var(--base)));
+    box-shadow:
+      inset 0 0.125rem 0.0625rem rgb(255 255 255 / 0.5),
+      0 var(--lip) 0 var(--deep),
+      0 calc(var(--lip) * 2) calc(var(--lip) * 3) color-mix(in srgb, var(--shade) 38%, transparent);
+  }
+  .z1-zone[data-kind='basket'] > .z1-zone-ground {
+    inset: var(--rim);
+    border-radius: calc(var(--round) - var(--rim));
+    background-color: color-mix(in oklab, var(--light) 28%, white);
+    box-shadow: inset 0 calc(var(--rim) * 0.6) calc(var(--rim) * 1.4) color-mix(in srgb, var(--shade) 34%, transparent);
+  }
+  .z1-zone[data-kind='basket'][data-view='over'] > .z1-zone-ground {
+    background-color: var(--color-white);
+  }
+  .z1-zone[data-kind='basket'] .z1-zone-line {
+    --round: inherit;
+    inset: calc(var(--rim) * 0.9);
+    width: calc(100% - var(--rim) * 1.8);
+    height: calc(100% - var(--rim) * 1.8);
+  }
+  .z1-zone-title {
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35em;
+    width: fit-content;
+    max-width: calc(100% - var(--round));
+    min-height: 1.9em;
+    margin-inline: auto;
+    padding: 0.1em 0.9em;
+    border-radius: 999px;
+    background: var(--color-white);
+    box-shadow: 0 0.1875rem 0 color-mix(in oklab, var(--light) 60%, white), 0 0.375rem 0.75rem rgb(30 42 90 / 0.2);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: clamp(1.125rem, var(--s) * 0.1, 2rem);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.15;
+    text-align: center;
+    transform: translateY(-34%);
+  }
+  /* Room for the marks below the letters. */
+  .z1-zone-title:lang(ar) {
+    padding-bottom: 0.25em;
+    line-height: 1.5;
+  }
+  .z1-zone[data-kind='basket'] > .z1-zone-content {
+    inset: var(--rim);
+    padding: calc(var(--s) * 0.05);
+  }
+  .z1-zone[data-kind='basket']:has(> .z1-zone-title) > .z1-zone-content {
+    padding-top: clamp(1.25rem, var(--s) * 0.13, 2.5rem);
+  }
+  /* At the corner, because the name is in the middle and the pieces are inside. */
+  .z1-zone[data-kind='basket'] > .z1-zone-sign {
+    --size: clamp(1.75rem, var(--s) * 0.16, 3.25rem);
+    top: calc(var(--size) * -0.22);
+    left: auto;
+    inset-inline-start: calc(var(--size) * -0.22);
+    width: var(--size);
+    height: var(--size);
+    padding: calc(var(--size) * 0.18);
+  }
+}
+
+@keyframes z1-zone-ready {
+  50% { opacity: 0.4; }
+}
+@keyframes z1-zone-point {
+  50% { transform: translateY(28%); }
+}
+@keyframes z1-tile-sign {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-40deg);
+  }
+}
+@keyframes z1-tile-hop {
+  20% { transform: scale(1.05, 0.93); }
+  50% { transform: translateY(-9%) scale(0.98, 1.05); }
+  78% { transform: scale(1.03, 0.97); }
+}
+@keyframes z1-tile-shake {
+  15% { transform: translateX(-4%) rotate(-3deg); }
+  35% { transform: translateX(4%) rotate(3deg); }
+  55% { transform: translateX(-3%) rotate(-2deg); }
+  78% { transform: translateX(2%) rotate(1deg); }
+}
+@keyframes z1-tile-look {
+  50% { transform: scale(1.06); }
+}

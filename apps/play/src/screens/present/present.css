@@ -1,0 +1,80 @@
+/* For a whiteboard: seen from the last row, touched from the front. */
+.present { display: flex; flex-direction: column; height: 100%; background: var(--color-ink); }
+.present-game { position: relative; flex: 1; min-height: 0; }
+
+.present-controls {
+  position: absolute;
+  z-index: 6;
+  inset: auto 0.75rem max(0.75rem, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.375rem;
+  border-radius: 1.75rem;
+  background: rgb(24 33 74 / 0.92);
+  box-shadow: var(--shadow-lift);
+  color: var(--color-white);
+  font-family: var(--font-body);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.present-controls > div { display: flex; flex: none; align-items: center; gap: 0.25rem; }
+.present-control {
+  display: grid;
+  flex: none;
+  place-items: center;
+  gap: 0.0625rem;
+  min-width: 3.75rem;
+  height: 3.75rem;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: 1.375rem;
+  background: transparent;
+  color: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.1;
+  touch-action: manipulation;
+}
+.present-control svg { width: 1.75rem; height: 1.75rem; }
+.present-control:has(span) svg { width: 1.5rem; height: 1.5rem; }
+.present-control:has(span) { align-content: center; }
+.present-control[aria-pressed='true'], .present-control[aria-expanded='true'] { background: rgb(255 255 255 / 0.16); }
+.present-control:disabled { opacity: 0.4; }
+.present-control[data-call] { background: var(--color-yellow); color: var(--color-ink); animation: present-call 1.4s ease-in-out infinite; }
+@media (hover: hover) { .present-control:hover:enabled:not([data-call]) { background: rgb(255 255 255 / 0.12); } }
+@keyframes present-call { 50% { transform: scale(1.1); } }
+.present-round { padding: 0 0.75rem; font-size: 1.125rem; font-weight: 700; white-space: nowrap; }
+.present-show { position: absolute; z-index: 6; bottom: max(0.5rem, env(safe-area-inset-bottom)); inset-inline-end: 0.75rem; display: grid; place-items: center; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: rgb(24 33 74 / 0.45); color: var(--color-white); font-size: 1.5rem; }
+/* Without controls, the game may use their room. */
+.present[data-hidden] .zp { --zp-controls: 1rem; }
+
+.present-lesson { display: grid; grid-auto-rows: max-content; gap: 0.25rem; width: 22rem; max-width: 80vw; max-height: 60vh; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.present-lesson button { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.375rem; border: 0; border-radius: 1rem; background: none; font-weight: 600; text-align: start; }
+.present-lesson button[aria-current] { background: var(--color-blue-soft); }
+.present-lesson small { display: block; color: var(--color-blue); font-size: 0.875rem; }
+.present-lesson button:has(.present-note) { align-items: start; }
+.present-note { display: block; margin-top: 0.25rem; color: var(--color-ink-2); font-weight: 500; line-height: 1.35; white-space: pre-line; }
+/* The teacher has written something for this moment. */
+.present-control[data-note] { position: relative; }
+.present-control[data-note]::after { content: ''; position: absolute; top: 0.625rem; inset-inline-end: 0.875rem; width: 0.75rem; height: 0.75rem; border: 0.125rem solid #18214a; border-radius: 50%; background: var(--color-yellow); }
+.present-cover { flex: none; width: 6rem; aspect-ratio: 16 / 10; border-radius: 0.75rem; }
+
+.present-group { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; color: var(--color-white); }
+.present-group ul { display: flex; flex: 1; gap: 0.625rem; margin: 0; padding: 0.25rem; overflow: auto; scrollbar-width: none; list-style: none; }
+.present-group ul::before, .present-group ul::after { content: ''; margin: auto; }
+.present-group li { display: flex; flex: none; align-items: center; gap: 0.25rem; padding: 0.25rem; border-radius: 1.5rem; background: rgb(255 255 255 / 0.12); transition: background 200ms; }
+.present-group li[data-active] { background: var(--color-white); color: var(--color-ink); box-shadow: 0 0 0 0.25rem var(--member); }
+.present-name { display: flex; align-items: center; gap: 0.5rem; min-height: 3rem; padding: 0 0.875rem; border: 0; border-radius: 1.25rem; background: none; color: inherit; font-family: var(--font-display); font-size: 1.375rem; font-weight: 600; white-space: nowrap; }
+.present-name::before { content: ''; width: 1rem; height: 1.25rem; border: 0.3125rem solid var(--member); border-radius: 50%; }
+.present-points { display: flex; align-items: center; }
+.present-points b { min-width: 2.25rem; font-family: var(--font-display); font-size: 1.625rem; text-align: center; }
+.present-points button { display: grid; place-items: center; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 1.25rem; opacity: 0.75; }
+.present-points button:disabled { opacity: 0.25; }
+
+.present-finale { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; padding: 1rem; overflow: auto; }
+.present-friends { display: flex; height: min(34cqh, 18rem); }
+.present-friends > * { width: auto; height: 100%; }
+.present-result { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; max-width: 60rem; margin: 0; padding: 0; list-style: none; }
+.present-result li { display: flex; align-items: center; gap: 1rem; padding: 0.625rem 1.25rem; border-radius: 1.5rem; background: var(--color-white); box-shadow: inset 0 0 0 0.25rem var(--member); font-size: 1.5rem; }

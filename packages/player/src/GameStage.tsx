@@ -1,0 +1,103 @@
+import { use, useMemo, useRef, useState } from 'react';
+import { type Activity, type Library, type LocalizedText, type Resource, type Theme } from '@zero1/core';
+import type { AudioEngine } from '@zero1/audio';
+import type { EngineView, StageApi, StageEnv } from '@zero1/engine-sdk';
+import { loadEngineView } from '@zero1/engines/views.ts';
+import { useLocale } from '@zero1/i18n';
+import { useStore } from 'zustand';
+import type { Companion } from './companion.ts';
+import type { Effects } from './effects/Effects.tsx';
+import type { Game } from './session.ts';
+
+/** How somebody prefers to play. */
+export interface PlayerSettings {
+  tapMode: boolean;
+  reducedMotion: boolean;
+  speed: number;
+  showWords: boolean;
+  /** Bigger pieces for a whiteboard. 1 is normal. */
+  scale?: number;
+}
+
+const views = new Map<string, Promise<EngineView>>();
+/** Every engine is its own small download, kept once it is there. */
+export function engineView(id: string): Promise<EngineView> {
+  let view = views.get(id);
+  if (!view) {
+    view = loadEngineView(id as Parameters<typeof loadEngineView>[0]);
+    view.catch(() => views.delete(id));
+    views.set(id, view);
+  }
+  return view;
+}
+
+export interface GameStageProps {
+  game: Game;
+  activity: Activity;
+  library: Library;
+  audio: AudioEngine;
+  companion: Companion;
+  effects: Effects;
+  settings: PlayerSettings;
+  theme: Theme | null;
+  /** The character who acts in the game while the companion talks. */
+  friend: string;
+  /** Told about every answer that counted. */
+  onAnswer?(outcome: 'first-try' | 'correct' | 'retry'): void;
+}
+
+/** Runs the current round of a game: gives the engine what it needs to know and to do. */
+export function GameStage({ game, activity, library, audio, companion, effects, settings, theme, friend, onAnswer }: GameStageProps) {
+  const { Stage } = use(engineView(activity.engine.id));
+  const { lang, dir, numerals, spoken } = useLocale();
+  const { run, roundIndex, roundCount, hint, phase, paused } = useStore(game);
+  const [announcement, setAnnouncement] = useState('');
+  const answer = useRef(onAnswer);
+  answer.current = onAnswer;
+  const { tapMode, reducedMotion, speed, showWords, scale = 1 } = settings;
+
+  const env = useMemo<StageEnv>(
+    () => ({
+      lang, dir, numerals, theme, friend, scale, speed, reducedMotion, tapMode, showWords, hint,
+      difficulty: game.difficulty,
+      catalog: library.catalog,
+      resource: (id) => library.resource(id),
+      reveal: phase === 'answer',
+      paused: paused || phase !== 'playing',
+    }),
+    [lang, dir, numerals, theme, friend, scale, speed, reducedMotion, tapMode, showWords, hint, game, library, phase, paused],
+  );
+
+  const api = useMemo<StageApi>(
+    () => ({
+      attempt(report) {
+        const outcome = game.attempt(report);
+        if (outcome === 'ignored') return;
+        audio.sfx(outcome === 'retry' ? 'retry' : 'correct');
+        companion.react(outcome === 'retry' ? 'encouraging' : 'happy', 1300);
+        answer.current?.(outcome);
+      },
+      complete: () => game.complete(),
+      say: (text) => companion.say(spoken(text as LocalizedText)),
+      sayResource: (resource: Resource) => companion.say(spoken(resource.name), resource.audio[lang]),
+      playSound: ({ sounds }) => (sounds.length > 0 ? companion.play(sounds[0]) : Promise.resolve(false)),
+      sfx: (name) => audio.sfx(name),
+      sparkle: (target) => effects.sparkle(target),
+      mascot: (expression, ms) => companion.react(expression, ms),
+      // The same words twice in a row would not be read out again without a difference.
+      announce: (text) => setAnnouncement((before) => (before === text ? `${text}\u00A0` : text)),
+    }),
+    [game, audio, companion, spoken, lang, library, effects],
+  );
+
+  return (
+    <>
+      <div key={`${run}-${roundIndex}`} className="zp-round">
+        <Stage config={game.config} round={game.rounds()[roundIndex]} roundIndex={roundIndex} roundCount={roundCount} env={env} api={api} />
+      </div>
+      <p className="sr-only" aria-live="assertive">
+        {announcement}
+      </p>
+    </>
+  );
+}

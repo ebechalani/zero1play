@@ -1,0 +1,7 @@
+{
+  "note": "Accounts of the demo content server on this computer. It only answers to this computer and is never used in production, where accounts live in Supabase.",
+  "admins": [
+    { "name": "Eddy", "email": "eddy@zero1.test", "password": "little-minds-demo" },
+    { "name": "Wissam", "email": "wissam@zero1.test", "password": "big-discoveries-demo" }
+  ]
+}

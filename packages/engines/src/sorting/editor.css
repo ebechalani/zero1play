@@ -1,0 +1,191 @@
+@layer theme, base, components, utilities;
+
+/* The teacher's baskets: as calm as the rest of the studio. The panel is narrow in most places. */
+@layer components {
+  .sort-editor {
+    container-type: inline-size;
+    display: grid;
+    gap: 1rem;
+    color: var(--color-ink);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  .sort-editor:lang(ar) {
+    line-height: 1.6;
+  }
+  .sort-editor > section {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+  }
+  .sort-editor h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin: 0;
+    font-size: 1.0625rem;
+  }
+  .sort-editor h3 > svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--color-blue);
+  }
+  .sort-editor h3 > small {
+    color: var(--color-ink-2);
+    font-size: 0.9375rem;
+    font-weight: 400;
+  }
+  .sort-editor p {
+    margin: 0;
+    color: var(--color-ink-2);
+  }
+  .sort-editor :is(ol, ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sort-editor-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* ---------- One basket ---------- */
+
+  .sort-editor ol {
+    display: grid;
+    gap: 0.625rem;
+    width: 100%;
+  }
+  .sort-editor-basket {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: end;
+    align-content: start;
+    gap: 0.5rem 0.625rem;
+    padding: 0.625rem;
+    border-radius: 1.375rem;
+    background: var(--color-mist);
+  }
+  .sort-editor-basket[data-over] {
+    background: var(--color-blue-soft);
+    box-shadow: inset 0 0 0 2px var(--color-blue);
+  }
+  .sort-editor [data-dragged] {
+    opacity: 0.4;
+  }
+  .sort-editor-basket > .z1-field {
+    align-self: start;
+  }
+  .sort-editor-basket > .z1-btn {
+    margin-bottom: 0.25rem;
+  }
+  .sort-editor-basket > ul,
+  .sort-editor-basket > p {
+    grid-column: 1 / -1;
+  }
+  .sort-editor ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+
+  .sort-editor-look {
+    position: relative;
+    padding: 0.125rem;
+    border: 0;
+    border-radius: 1rem;
+    background: none;
+  }
+  .sort-editor-look > svg {
+    position: absolute;
+    top: -0.125rem;
+    inset-inline-end: -0.25rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0.3125rem;
+    border-radius: 50%;
+    background: var(--color-white);
+    box-shadow: 0 0 0 1.5px var(--color-line);
+    color: var(--color-ink-2);
+  }
+  .sort-editor .small-basket {
+    width: 4.5rem;
+  }
+  .sort-editor-options {
+    display: grid;
+    gap: 0.875rem;
+    max-width: 18rem;
+  }
+  .sort-editor-options > div:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .sort-editor-picture {
+    display: grid;
+    place-items: center;
+    width: 3.375rem;
+    height: 3.375rem;
+    padding: 0.25rem;
+    border: 0;
+    border-radius: 0.875rem;
+    background: var(--color-white);
+    box-shadow: inset 0 0 0 1.5px var(--color-line);
+    color: inherit;
+    touch-action: manipulation;
+  }
+  .sort-editor-picture > .z1-picture {
+    width: 100%;
+    height: 100%;
+  }
+  .sort-editor-picture > svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--color-blue);
+  }
+  .sort-editor-picture[data-add] {
+    border: 2px dashed var(--color-edge);
+    background: none;
+    box-shadow: none;
+  }
+  .sort-editor :is(.sort-editor-picture, .sort-editor-look):focus-visible {
+    outline: 3px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .sort-editor-picture:hover,
+    .sort-editor-look:hover {
+      background: var(--color-blue-soft);
+    }
+  }
+
+  .sort-editor-note {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+  }
+  .sort-editor .sort-editor-note {
+    color: inherit;
+  }
+  .sort-editor-note > svg {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--color-yellow-shade);
+  }
+  .sort-editor-left {
+    padding: 0.625rem;
+    border: 2px dashed var(--color-line);
+    border-radius: 1.375rem;
+  }
+
+  /* Two baskets beside each other. */
+  @container (min-width: 36rem) {
+    .sort-editor ol {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+}

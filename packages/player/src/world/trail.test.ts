@@ -1,0 +1,143 @@
+import { describe, expect, it } from 'vitest';
+import { curveThrough, freeSpots, layPage, partsOf, spotIn, type Point } from './trail.ts';
+
+const SCREENS = [
+  { name: 'laptop', width: 1175, height: 547, before: 96, after: 96 },
+  { name: 'tablet', width: 880, height: 547, before: 72, after: 72 },
+  { name: 'tablet upright', width: 660, height: 774, before: 54, after: 54 },
+  { name: 'phone', width: 336, height: 550, before: 27, after: 27 },
+  { name: 'small phone', width: 275, height: 356, before: 22, after: 22 },
+  { name: 'phone on its side', width: 508, height: 290, before: 112, after: 47 },
+  { name: 'whiteboard', width: 1696, height: 830, before: 112, after: 112 },
+];
+
+/** Distance between the edge of a round button or stop and a point. */
+const away = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+
+describe('layPage', () => {
+  for (const { name, ...room } of SCREENS) {
+    const { width, height, before, after } = room;
+    const parts = (count: number, rtl = false) => Array.from({ length: partsOf(count, room).pages }, (_, page) => layPage(count, page, { ...room, rtl }));
+
+    it(`keeps every stop inside and apart from the others on a ${name}`, () => {
+      for (const count of [3, 7, 12]) {
+        for (const { points, size, hasDots } of parts(count)) {
+          expect(size).toBeGreaterThanOrEqual(72);
+          for (const { x, y } of points) {
+            expect(x).toBeGreaterThanOrEqual(size * 0.4);
+            expect(x).toBeLessThanOrEqual(width - size * 0.4);
+            expect(y).toBeGreaterThanOrEqual(size * 0.45);
+            // Two lines of words fit below it, above the dots.
+            expect(y + size / 2 + 44).toBeLessThanOrEqual(height - (hasDots ? 40 : 0));
+          }
+          points.slice(1).forEach((point, i) => expect(away(point, points[i])).toBeGreaterThan(size * 0.95));
+        }
+      }
+    });
+
+    it(`has a place for the arrows on a ${name} where they cover no game`, () => {
+      for (const count of [8, 9, 10, 12, 17]) {
+        for (const rtl of [false, true]) {
+          const all = parts(count, rtl);
+          expect(all.map(({ back }) => back !== null)).toEqual(all.map((_, i) => i > 0));
+          expect(all.map(({ on }) => on !== null)).toEqual(all.map((_, i) => i < all.length - 1));
+          for (const { points, size, back, on } of all) {
+            for (const arrow of [back, on]) {
+              if (!arrow) continue;
+              expect(arrow.x - 36).toBeGreaterThanOrEqual(7 - (rtl ? after : before));
+              expect(arrow.x + 36).toBeLessThanOrEqual(width + (rtl ? before : after) - 7);
+              expect(arrow.y - 36).toBeGreaterThanOrEqual(0);
+              expect(arrow.y + 36).toBeLessThanOrEqual(height);
+              for (const point of points) expect(away(arrow, point)).toBeGreaterThanOrEqual(36 + size * 0.465);
+            }
+          }
+        }
+      }
+    });
+  }
+
+  it('shows every game once', () => {
+    for (const { name: _, ...room } of SCREENS) {
+      for (let count = 0; count < 20; count++) {
+        const { pages } = partsOf(count, room);
+        const shown = Array.from({ length: pages }, (_, page) => layPage(count, page, room)).flatMap(({ first, points }) => points.map((_, i) => first + i));
+        expect(shown).toEqual(Array.from({ length: count }, (_, i) => i));
+      }
+    }
+  });
+
+  it('walks the other way in Arabic', () => {
+    const room = { width: 1000, height: 500, before: 80, after: 80 };
+    const ltr = layPage(9, 0, room);
+    const rtl = layPage(9, 0, { ...room, rtl: true });
+    expect(rtl.points.map(({ x }) => 1000 - x)).toEqual(ltr.points.map(({ x }) => x));
+    expect(rtl.points[0].x).toBeGreaterThan(rtl.points[4].x);
+    expect(1000 - rtl.on!.x).toBeCloseTo(ltr.on!.x);
+  });
+
+  it('gives larger letters and buttons more room', () => {
+    const room = { width: 880, height: 547, before: 72, after: 72 };
+    expect(partsOf(5, room).pages).toBe(1);
+    expect(partsOf(5, { ...room, scale: 1.5 }).pages).toBe(2);
+    const { on } = layPage(5, 0, { ...room, scale: 1.5 });
+    expect(on!.x + 54).toBeLessThanOrEqual(880 + 72 - 7);
+  });
+
+  it('shows one stop at a time when the letters are large and the phone is small', () => {
+    const room = { width: 310, height: 216, before: 25, after: 25, scale: 1.5 };
+    const { pages, points, size, back, on } = layPage(7, 3, room);
+    expect([pages, points.length]).toEqual([7, 1]);
+    for (const arrow of [back!, on!]) expect(away(arrow, points[0])).toBeGreaterThan(54 + size * 0.465);
+  });
+
+  it('copes with one stop, with none and with a part that is gone', () => {
+    const room = { width: 1000, height: 500, before: 80, after: 80 };
+    expect(layPage(1, 0, room).points).toHaveLength(1);
+    expect(layPage(0, 0, room)).toMatchObject({ points: [], line: '', back: null, on: null, pages: 1 });
+    expect(layPage(9, 7, room)).toMatchObject({ page: 1, pages: 2 });
+  });
+});
+
+describe('curveThrough', () => {
+  it('touches every point', () => {
+    const path = curveThrough([{ x: 0, y: 0 }, { x: 10, y: 20 }, { x: 30, y: 5 }]);
+    expect(path.startsWith('M0 0C')).toBe(true);
+    expect(path).toContain('10 20');
+    expect(path.endsWith('30 5')).toBe(true);
+    expect(curveThrough([])).toBe('');
+  });
+});
+
+describe('freeSpots', () => {
+  it('leaves a spot alone when nothing is in the way', () => {
+    expect(freeSpots([{ x: 300, y: 200 }], [{ x: 600, y: 200 }], 100, 800, 400, 30)).toEqual([{ x: 300, y: 200 }]);
+  });
+  it('does not hide anything behind the companion', () => {
+    const companion = { left: 0, top: 280, right: 160, bottom: 460 };
+    const [spot] = freeSpots([{ x: 90, y: 350 }], [], 100, 800, 400, 30, [companion]);
+    expect(spot.x >= 190 || spot.y <= 250).toBe(true);
+    expect(freeSpots([{ x: 300, y: 200 }], [], 100, 800, 400, 30, [companion])).toEqual([{ x: 300, y: 200 }]);
+  });
+  it('moves away from stops, from the edge and from each other', () => {
+    const taken = [{ x: 200, y: 200 }];
+    const spots = freeSpots([{ x: 210, y: 205 }, { x: 205, y: 200 }, { x: -50, y: 900 }], taken, 100, 800, 400, 30);
+    for (const spot of spots) {
+      expect(Math.hypot(spot.x - 200, spot.y - 200)).toBeGreaterThanOrEqual(99);
+      expect(spot.x).toBeGreaterThanOrEqual(30);
+      expect(spot.y).toBeLessThanOrEqual(370);
+    }
+    expect(Math.hypot(spots[0].x - spots[1].x, spots[0].y - spots[1].y)).toBeGreaterThanOrEqual(59);
+  });
+  it('gives an answer even when there is no room', () => {
+    expect(freeSpots([{ x: 50, y: 50 }], [{ x: 50, y: 50 }], 500, 100, 100, 20)).toEqual([{ x: 50, y: 50 }]);
+  });
+});
+
+describe('spotIn', () => {
+  it('follows a picture that is cropped at the sides', () => {
+    const picture = { width: 1600, height: 900 };
+    expect(spotIn({ width: 1600, height: 900 }, picture, { x: 0.25, y: 0.5 })).toEqual({ x: 400, y: 450 });
+    expect(spotIn({ width: 900, height: 900 }, picture, { x: 0.5, y: 1 })).toEqual({ x: 450, y: 900 });
+    expect(spotIn({ width: 900, height: 900 }, picture, { x: 0, y: 0 }).x).toBe(-350);
+  });
+});

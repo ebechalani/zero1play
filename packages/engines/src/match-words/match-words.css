@@ -1,0 +1,361 @@
+@layer theme, base, components, utilities;
+
+/* Pictures are Zeros and words are Ones. The light comes from the upper left in every
+   language, so highlights use `left` on purpose. */
+@layer components {
+  .mw-stage {
+    position: relative;
+    height: 100%;
+  }
+  .mw-asking {
+    height: 100%;
+    transition: opacity 160ms;
+  }
+  /* What was chosen from makes room for the answer. It stays where it is for readers who only listen. */
+  .mw-stage[data-over] > .mw-asking {
+    opacity: 0;
+  }
+
+  /* ---------- A word: a One ---------- */
+
+  .mw-word,
+  .mw-disc,
+  .z1-drag-body:has(> :is(.mw-word, .mw-disc)) {
+    --piece-round: 0.5;
+  }
+  /* Room for the round ends. It belongs to the cap and not to the text: `FitText` can
+     only take two lines when its own box has no padding at the sides. */
+  .mw-word > .z1-tile-cap {
+    isolation: isolate;
+    padding: clamp(0rem, (var(--s) - 3.25rem) / 2, var(--s) * 0.06) calc(var(--s) * 0.17);
+  }
+  /* A rope is tied to one of its ends. */
+  .z1-rope-side .mw-word > .z1-tile-cap {
+    padding-inline: max(var(--s) * 0.17, 0.75rem);
+  }
+  /* The highlight lies below the letters. */
+  .mw-word > .z1-tile-cap::before {
+    z-index: -1;
+    top: 13%;
+    left: calc(var(--s) * 0.24);
+    width: calc(var(--s) * 0.24);
+    height: calc(var(--s) * 0.075);
+    transform: rotate(-24deg);
+  }
+  .mw-word > .z1-tile-cap > .z1-fit-text {
+    padding-inline: 0;
+    font-size: max(var(--h) * 0.44, min(var(--h) * 0.56, 1.25rem));
+  }
+
+  /* ---------- A picture: a Zero ---------- */
+
+  .mw-disc > .z1-tile-cap {
+    padding: calc(var(--s) * 0.08);
+  }
+  .mw-disc > .z1-tile-cap::before {
+    top: 10%;
+    left: 20%;
+    transform: rotate(-38deg);
+  }
+  /* A round thing has no corner, so the sign sits on the ring around it. */
+  :is(.mw-disc, .mw-word) > .z1-tile-sign {
+    top: calc(var(--s) * 0.1 - var(--size) / 2);
+    inset-inline-end: calc(var(--s) * 0.1 - var(--size) / 2);
+  }
+  /* On the board the rope leaves at the end, so there the sign of a picture is at the start. */
+  .mw-disc-start > .z1-tile-sign {
+    inset-inline: calc(var(--s) * 0.1 - var(--size) / 2) auto;
+  }
+  /* The outline of the focus follows the shape. */
+  .mw-stage .z1-drag-body {
+    border-radius: calc(min(var(--piece-w), var(--piece-h)) / 2);
+  }
+
+  /* The big one, a ring like the body of the mascot. */
+  .mw-zero {
+    --lip: clamp(0.25rem, var(--piece-w) * 0.04, 0.75rem);
+    position: relative;
+    display: block;
+    width: var(--piece-w);
+    height: var(--piece-w);
+    border-radius: 50%;
+  }
+  .mw-zero::before {
+    content: '';
+    position: absolute;
+    inset: var(--lip) 0 0;
+    border-radius: 50%;
+    background: linear-gradient(to bottom, var(--color-blue-deep) 50%, var(--color-turquoise-shade));
+    box-shadow: 0 calc(var(--lip) * 0.8) calc(var(--lip) * 2) rgb(30 42 90 / 0.28);
+  }
+  .mw-zero-ring {
+    position: absolute;
+    inset: 0 0 var(--lip);
+    border-radius: 50%;
+    background: linear-gradient(165deg, #5e97ff, var(--color-blue) 36%, #1f8fd0 62%, var(--color-turquoise) 90%);
+    box-shadow:
+      inset 0 0.125rem 0.0625rem rgb(255 255 255 / 0.5),
+      inset calc(var(--lip) * -0.6) calc(var(--lip) * -0.8) calc(var(--lip) * 1.6) rgb(11 100 112 / 0.5);
+  }
+  .mw-zero-ring::before {
+    content: '';
+    position: absolute;
+    top: 9%;
+    left: 15%;
+    width: 17%;
+    height: 4.5%;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.75);
+    transform: rotate(-42deg);
+  }
+  .mw-zero-ring::after {
+    content: '';
+    position: absolute;
+    inset: 9.5%;
+    border-radius: 50%;
+    background: linear-gradient(to bottom, var(--color-snow), var(--color-white) 40%);
+    box-shadow:
+      inset 0 calc(var(--lip) * 0.6) calc(var(--lip) * 1.4) rgb(27 70 184 / 0.4),
+      0 0.125rem 0.0625rem rgb(255 255 255 / 0.4);
+  }
+  .mw-zero > .z1-picture {
+    position: absolute;
+    inset: 16% 16% calc(16% + var(--lip));
+    aspect-ratio: auto;
+  }
+
+  /* ---------- The loudspeaker ---------- */
+
+  .mw-listen {
+    position: relative;
+    width: fit-content;
+  }
+  .mw-listen[data-on] {
+    cursor: pointer;
+  }
+  /* It sits on the edge of the round thing, half inside and half outside. On a small one it moves away from the picture. */
+  .mw-speaker {
+    --s: min(var(--piece-w), var(--piece-h));
+    --cap: clamp(2.5rem, var(--s) * 0.24, 4.5rem);
+    --in: calc(min(var(--s) * 0.146, var(--s) * 0.3 - var(--cap) / 2) - var(--cap) / 2);
+    position: absolute;
+    isolation: isolate;
+    inset-block-end: var(--in);
+    inset-inline-end: var(--in);
+  }
+  .mw-speaker > .z1-toy {
+    --cap: inherit;
+    --lip: calc(var(--cap) * 0.12);
+    font-size: calc(var(--cap) * 0.4);
+  }
+  .mw-speaker[data-speaking]::before,
+  .mw-speaker[data-speaking]::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--color-turquoise);
+    opacity: 0;
+    animation: mw-sound 1.5s ease-out infinite;
+  }
+  .mw-speaker[data-speaking]::after {
+    animation-delay: 0.75s;
+  }
+
+  /* ---------- Reading along ---------- */
+
+  /* Between the capsule and the letters. Its sizes follow the letters. */
+  .mw-reading {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+  }
+  .mw-line {
+    --time: calc(900ms / var(--z1-speed, 1));
+    --thick: max(0.1em, 0.3125rem);
+    --ball: max(0.22em, 0.6875rem);
+    position: absolute;
+    height: 0;
+    margin-top: 0.04em;
+  }
+  /* Marks below the letters stay free. */
+  .mw-line:lang(ar) {
+    margin-top: 0.3em;
+  }
+  .mw-line > i {
+    position: absolute;
+    top: calc(var(--thick) / -2);
+    inset-inline: 0;
+    height: var(--thick);
+    border-radius: 999px;
+    background: var(--color-blue);
+    transform-origin: 0 50%;
+    animation: mw-draw calc(var(--time) * var(--share)) calc(var(--time) * var(--start)) linear backwards;
+  }
+  [dir='rtl'] .mw-line > i {
+    transform-origin: 100% 50%;
+  }
+  .mw-line > b {
+    position: absolute;
+    top: calc(var(--ball) / -2);
+    inset-inline-start: calc(var(--ball) / -2);
+    width: var(--ball);
+    height: var(--ball);
+    border-radius: 50%;
+    background: var(--color-blue);
+    opacity: 0;
+    animation: mw-roll calc(var(--time) * var(--share)) calc(var(--time) * var(--start)) linear;
+  }
+
+  /* ---------- Picture and word together ---------- */
+
+  .mw-together {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  .mw-pair {
+    position: relative;
+    display: grid;
+    justify-items: center;
+  }
+  .mw-foot {
+    position: relative;
+  }
+  /* From now on they are one thing: they hop together. */
+  .mw-together[data-reading] > .mw-pair {
+    animation: mw-hop calc(600ms / var(--z1-speed, 1)) ease-out;
+  }
+  .mw-foot > .z1-tile {
+    animation: none;
+  }
+  .mw-glow {
+    position: absolute;
+    inset: -12%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 244 209 / 0.95) 40%, rgb(255 244 209 / 0));
+    opacity: 0;
+    transform: scale(0.6);
+    transition: transform calc(500ms / var(--z1-speed, 1)) var(--ease-glide), opacity calc(300ms / var(--z1-speed, 1));
+  }
+  .mw-together[data-reading] .mw-glow {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ---------- Paper ---------- */
+
+  /* The same two things as outlines, for pencils and school printers. */
+  .mw-paper-zero {
+    padding: calc(var(--s) * 0.12);
+    border: 0.8mm solid var(--color-ink);
+    border-radius: 50%;
+  }
+  .mw-paper-one {
+    display: flex;
+    align-items: center;
+    gap: 3mm;
+    box-sizing: border-box;
+    height: 12mm;
+    padding-inline: 2.2mm 5mm;
+    border: 0.5mm solid var(--color-ink);
+    border-radius: 99mm;
+    font-size: 6.6mm;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.15;
+  }
+  /* From the middle of the line, vowel marks reach up and down by 0.92 of the size of the letters. */
+  .mw-paper-one:lang(ar) {
+    height: 13.5mm;
+    font-size: 6.4mm;
+    line-height: 1.5;
+  }
+  .mw-paper-one > .z1-fit-text {
+    flex: 1;
+    height: 100%;
+    justify-items: start;
+    text-align: start;
+  }
+  .mw-paper-one[data-big] {
+    width: 70mm;
+    height: 17mm;
+    padding-inline: 6mm;
+    border-width: 0.8mm;
+    font-size: 9.5mm;
+  }
+  .mw-paper-one[data-big]:lang(ar) {
+    height: 19mm;
+    font-size: 8.8mm;
+  }
+  .mw-paper-one[data-big] > .z1-fit-text {
+    justify-items: center;
+    text-align: center;
+  }
+  .mw-paper-side {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5mm;
+    min-width: 0;
+  }
+  .mw-paper-side > .z1-print-line {
+    flex: none;
+  }
+  .mw-paper-words {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3mm 4mm;
+  }
+  .mw-paper-pictures {
+    display: flex;
+    justify-content: space-around;
+  }
+  .mw-paper-pictures > span {
+    display: grid;
+    justify-items: center;
+    gap: 2mm;
+  }
+  .mw-paper-join {
+    align-self: stretch;
+    padding-inline: 0;
+  }
+}
+
+@keyframes mw-sound {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+@keyframes mw-hop {
+  20% {
+    transform: scale(1.025, 0.965);
+  }
+  50% {
+    transform: translateY(-3.5%) scale(0.99, 1.02);
+  }
+  78% {
+    transform: scale(1.015, 0.985);
+  }
+}
+@keyframes mw-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes mw-roll {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: translateX(calc(var(--way) * var(--dir)));
+  }
+}

@@ -1,0 +1,208 @@
+# Going online
+
+Four parts, which can be set up one after the other:
+
+| Part | What it is | Where it runs |
+| --- | --- | --- |
+| **Content** | Database, files and the publishing function | Supabase |
+| **App** | The website that children and teachers open, also installable | Any web host with HTTPS |
+| **Portal** | The administration for Eddy and Wissam | Any web host with HTTPS, at another address |
+| **Installers** | The apps for Windows, macOS, Linux, Android and iPad | Your website, or the app stores |
+
+The app never talks to the database. It downloads signed files from a public address, so it
+contains no password and no private key.
+
+> **Not tried yet:** no Supabase project and no web host was available while this was written.
+> The database rules are tested against a real Postgres, and the publishing function with
+> stand-ins for Supabase. Please go through this page once with a test project first.
+
+You need Node.js 24, this repository and `npm install`. The commands work in PowerShell and in
+other terminals.
+
+## 1. Content: Supabase
+
+1. Create a project at [supabase.com](https://supabase.com). Choose a region near your schools.
+2. **Create the database.** The long name in the address of the project page is its reference.
+
+   ```sh
+   npx supabase login
+   npx supabase link --project-ref YOUR-REFERENCE
+   npx supabase db push
+   ```
+
+   Without the command line: open **SQL Editor** and run the two files of
+   `supabase/migrations`, in the order of their names.
+3. **Close the door.** Under **Authentication > Sign In / Providers**, switch off
+   *Allow new users to sign up*. Set the minimum password length to 12.
+4. **Add the two administrators.** Under **Authentication > Users**, add each person with an
+   e-mail address and a strong password. Then run this in the SQL Editor, with your addresses:
+
+   ```sql
+   insert into public.admins (user_id, display_name)
+   select id, case email when 'FIRST-ADDRESS' then 'Eddy' else 'Wissam' end
+   from auth.users where email in ('FIRST-ADDRESS', 'SECOND-ADDRESS');
+   ```
+
+   An account that is not in this table can do nothing, even with the right password.
+5. **Make the signing key.** The apps refuse all content that was not signed with it.
+
+   ```sh
+   npm run signing-key
+   ```
+
+   It writes the private key to `zero1-signing-key.json` and shows the public key, which you
+   need in part 2. **Keep the private key in a password manager.** Without it you cannot
+   publish to the apps that are already installed. Whoever has it can.
+6. **Install the publishing function.**
+
+   ```sh
+   npm run supabase:functions
+   npx supabase functions deploy publish
+   ```
+
+   Then add two secrets under **Edge Functions > Secrets**:
+
+   | Name | Value |
+   | --- | --- |
+   | `ZERO1_SIGNING_KEY` | The whole text of `zero1-signing-key.json` |
+   | `ZERO1_PORTAL_ORIGIN` | The address of the portal without a path, such as `https://admin.example.org` |
+
+   Afterwards delete `zero1-signing-key.json` from the computer.
+
+Repeat step 6 (without the secrets) after every change to `packages/core` or `packages/engines`.
+Supabase stops a function after two seconds of computing. Publishing the first collection of
+about 1,500 items takes half a second on a laptop from 2015, so there is room for several
+thousand items.
+
+## 2. The app as a website
+
+1. Create `apps/play/.env.production`:
+
+   ```ini
+   VITE_CONTENT_URL=https://YOUR-REFERENCE.supabase.co/storage/v1/object/public/content
+   VITE_CONTENT_KEYS={"KEY-ID":"PUBLIC-KEY"}
+   ```
+
+2. Publish the first collection (part 3, step 4), then put it into the app and build:
+
+   ```sh
+   npm run starter
+   npm run build:play
+   ```
+
+3. Upload the folder `apps/play/dist`. Netlify and Cloudflare Pages read the rules for caching
+   in `_headers` by themselves. For nginx:
+
+   ```nginx
+   root /var/www/zero1-play;
+   add_header X-Content-Type-Options nosniff always;
+   add_header Referrer-Policy no-referrer always;
+   location / { add_header Cache-Control no-cache; }
+   location ~ ^/(assets|starter/files)/ { add_header Cache-Control "public, max-age=31536000, immutable"; }
+   ```
+
+The address needs HTTPS. Without it browsers do not install the app and do not start it
+offline. The app also works in a folder of an existing website.
+
+**A new version of the program:** build and upload again. Open apps offer to restart. New
+pictures and games need none of this: they are published from the portal.
+
+## 3. The portal
+
+1. Create `apps/admin/.env.production`:
+
+   ```ini
+   VITE_SUPABASE_URL=https://YOUR-REFERENCE.supabase.co
+   VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+   VITE_PLAY_URL=https://play.example.org
+   ```
+
+   The publishable key is under **Settings > API Keys**. **Never use a secret key or the
+   `service_role` key here**, because everything in these files is visible to visitors.
+2. `npm run build:admin`, then upload `apps/admin/dist` to an address of its own, such as
+   `admin.example.org`. A web host that can also ask for a password or limit who may connect
+   gives a second lock.
+3. Sign in. Open the menu with your name, choose **Password and security**, and connect an
+   authenticator app. From then on the database refuses this account without its code.
+4. The library is empty at first, and the portal offers to fill it with the Zero1 collection.
+   Accept, then open **Releases** and publish.
+
+## 4. Installers
+
+The apps contain the website, the collection from `npm run starter`, and the settings of
+`apps/play/.env.production`. Raise `version` in `apps/play/package.json` before each release.
+
+### With GitHub Actions
+
+`.github/workflows/apps.yml` builds everything without any program on your computer. Enter
+`VITE_CONTENT_URL` and `VITE_CONTENT_KEYS` under **Settings > Secrets and variables > Actions >
+Variables**, then start **Actions > Apps > Run workflow**. The installers are at the bottom of
+the page of that run. Pushing a tag such as `v1.0.0` also puts them on a draft release.
+
+### On your own computer
+
+`npm run package` builds for the system it runs on, `npm run package -- check` says what is
+missing. The results are in `apps/play/src-tauri/target/release/bundle`.
+
+| System | Needed | Result |
+| --- | --- | --- |
+| Windows | [Rust](https://rustup.rs) and the [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) | `.exe` and `.msi` |
+| macOS | Rust and the Xcode command line tools | `.dmg` |
+| Linux | Rust and WebKitGTK 4.1 | `.deb` and `.AppImage` |
+
+The `.exe` installs for one person and needs no administrator. The `.msi` suits schools that
+install programs on many computers at once.
+
+### Signing
+
+An installer that nobody has signed works, but frightens people: Windows says it does not know
+the publisher, and macOS refuses the app until somebody allows it in the settings. For schools
+you want both certificates:
+
+- **Windows:** a code signing certificate or a signing service. Set `bundle.windows.signCommand`
+  or `certificateThumbprint` in `apps/play/src-tauri/tauri.conf.json`. See
+  [Tauri: signing on Windows](https://v2.tauri.app/distribute/sign/windows/).
+- **macOS:** an Apple Developer account. The names of the secrets are at the top of `apps.yml`.
+  See [Tauri: signing on macOS](https://v2.tauri.app/distribute/sign/macos/).
+
+### Updates of the installed app
+
+Optional. Without this the desktop app still receives new content, but new versions of the
+program have to be installed by hand.
+
+1. `npx tauri signer generate -w zero1-app-update.key` makes a second key pair. It has nothing
+   to do with the signing key of the content.
+2. Set the variables `ZERO1_UPDATE_KEY` (the public key) and `ZERO1_UPDATE_URL` (the address
+   of a file `latest.json`), and the secrets `TAURI_SIGNING_PRIVATE_KEY` and
+   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+3. Put the installers on your website, with a `latest.json` as in
+   [Tauri: updater](https://v2.tauri.app/plugin/updater/#static-json-file).
+
+### Android and iPad
+
+The first release concentrates on the browser and on Windows. The tablet apps are prepared, but
+have not been tried on a device. Until then, tablets can install the website: **Add to home
+screen** in the menu of the browser.
+
+- **Android:** `npm run package -- android` makes an `.apk` to try out. It needs Android Studio.
+  For Google Play, set `ZERO1_KEYSTORE`, `ZERO1_KEYSTORE_PASSWORD`, `ZERO1_KEY_ALIAS` and
+  `ZERO1_KEY_PASSWORD`, then run `npm run package -- android release`.
+- **iPad:** `npm run package -- ios` on a Mac with Xcode prepares the project. Xcode signs it
+  and sends it to the App Store.
+
+`apps/play/android` and `apps/play/ios` are made by these commands. What differs from the
+standard projects is in `apps/play/native`.
+
+## 5. Looking after it
+
+- **Backups.** Supabase makes backups of the database on paid plans. Files in storage are not
+  part of them. `npm run starter` keeps a copy of the published core collection in
+  `apps/play/public/starter`.
+- **A mistake was published.** Open **Releases** in the portal and bring back an earlier one.
+  Nothing has to be uploaded again.
+- **An administrator leaves.** Delete the account under **Authentication > Users**. The row in
+  `public.admins` disappears with it.
+- **The signing key became known.** Make a new one, put *both* public keys into
+  `VITE_CONTENT_KEYS`, and give out new versions of the website and the apps. When everybody has
+  them, change the secret, publish, and remove the old key in the next version. Until then,
+  somebody with the old key and access to your storage could still publish.

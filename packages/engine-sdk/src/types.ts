@@ -1,0 +1,122 @@
+import type { ComponentType } from 'react';
+import type {
+  Catalog,
+  Difficulty,
+  EngineId,
+  Expression,
+  Lang,
+  Library,
+  LocalizedText,
+  Numerals,
+  Resource,
+  ResourceKind,
+  Theme,
+} from '@zero1/core';
+import type { SfxName, SpokenBy } from '@zero1/audio';
+
+/** What a stage knows about the world around it. Read-only. */
+export interface StageEnv {
+  lang: Lang;
+  dir: 'ltr' | 'rtl';
+  numerals: Numerals;
+  difficulty: Difficulty;
+  catalog: Catalog;
+  resource(id: string): Resource | undefined;
+  theme: Theme | null;
+  /** A character that can act in the game, such as a robot on a board. Never the one who talks beside it. */
+  friend: string;
+  /** Bigger pieces for whiteboards. 1 is normal, up to 1.6. */
+  scale: number;
+  /** Animation speed. 1 is normal, 0.5 is half as fast. Divide durations by it. */
+  speed: number;
+  reducedMotion: boolean;
+  /** Place pieces with two taps instead of dragging. Dragging must keep working too. */
+  tapMode: boolean;
+  /** Show the word under pictures. */
+  showWords: boolean;
+  /** How many hints were asked for in this round. React when it goes up. */
+  hint: number;
+  /** Show the right answer and ignore input. The player moves on by itself afterwards. */
+  reveal: boolean;
+  /** Ignore input, for example while an instruction plays or a menu is open. */
+  paused: boolean;
+}
+
+export interface AttemptReport {
+  /**
+   * Which question this answers, unique within the round: an item id, a basket
+   * item, a gap. The first report per question decides "right first time".
+   */
+  question: string;
+  correct: boolean;
+  /** The resource being learned, so the app can offer revision. */
+  resourceId?: string;
+}
+
+/** What a stage can do. The player supplies it. */
+export interface StageApi {
+  attempt(report: AttemptReport): void;
+  /** The round is solved. The player celebrates and shows the next one. */
+  complete(): void;
+  say(text: LocalizedText | string): Promise<SpokenBy>;
+  /** Speaks the name of a resource, from its recording when there is one. */
+  sayResource(resource: Resource): Promise<SpokenBy>;
+  /** Plays the resource's own sound. Resolves to false when it has none, or when nothing could be heard. */
+  playSound(resource: Resource): Promise<boolean>;
+  sfx(name: SfxName): void;
+  /** A small burst of stars on top of an element. */
+  sparkle(target: Element | null): void;
+  /** Lets the companion react. */
+  mascot(expression: Expression, ms?: number): void;
+  /** Tells screen readers what just happened. */
+  announce(text: string): void;
+}
+
+export interface StageProps<Config = any, Round = any> {
+  config: Config;
+  round: Round;
+  roundIndex: number;
+  roundCount: number;
+  env: StageEnv;
+  api: StageApi;
+}
+
+/** Printable version of the activity. Rendered in plain black and white friendly markup. */
+export interface WorksheetProps<Config = any, Round = any> {
+  config: Config;
+  rounds: Round[];
+  env: Pick<StageEnv, 'lang' | 'dir' | 'numerals' | 'difficulty' | 'catalog' | 'resource'>;
+  /** Render the solution, for the teacher's copy. */
+  answers: boolean;
+}
+
+export interface PickRequest {
+  title: LocalizedText;
+  kinds: ResourceKind[];
+  min?: number;
+  max: number;
+  selected?: string[];
+}
+
+/** For engines whose content is more than lists of pictures, such as baskets or a robot map. */
+export interface ContentEditorProps<Config = any> {
+  config: Config;
+  /** Changes of the same `kind` in a row become one step for "Undo", such as the letters of a name or one stroke on a map. */
+  onChange(config: Config, kind?: string): void;
+  library: Library;
+  /** Language of the studio interface. */
+  lang: Lang;
+  /** Language whose texts are being edited. */
+  contentLang: Lang;
+  difficulty: Difficulty;
+  /** Opens the visual resource picker. Resolves to null when cancelled. */
+  pick(request: PickRequest): Promise<string[] | null>;
+}
+
+/** The visible half of an engine. */
+export interface EngineView<Config = any, Round = any> {
+  engineId: EngineId;
+  Stage: ComponentType<StageProps<Config, Round>>;
+  Worksheet: ComponentType<WorksheetProps<Config, Round>>;
+  ContentEditor?: ComponentType<ContentEditorProps<Config>>;
+}

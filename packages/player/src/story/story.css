@@ -1,0 +1,93 @@
+/* A story is a small stage: scenery, two friends, something to talk about, and one big button. */
+@layer components {
+  .story {
+    /* Words and buttons grow with the stage. A small preview shows the same picture as a big screen. */
+    --words: max(var(--least, 1.25rem), var(--long, 1) * clamp(1.5rem, 4.2cqmin, 2.25rem));
+    --button: clamp(var(--least-button, 4rem), 12cqmin, 6rem);
+    /* Where the words begin, and the middle of whoever says them. */
+    --words-edge: clamp(5.5rem, 10cqw, 9rem);
+    --actor: min(27cqw, 44cqh);
+    --actor-edge: 5cqw;
+    /* The room below words and thing, for the button. */
+    --floor: calc(var(--button) + 5cqh);
+    /* There is no bar above the presents. */
+    --zp-bar: 0rem;
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    container: zp / size;
+    background: var(--color-sky);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .story[data-quiet] { --words: calc(var(--long, 1) * 5cqmin); --least-button: 2rem; }
+  .story-scene { position: absolute; inset: 0; }
+  .story-leave { position: absolute; z-index: 5; top: max(1rem, env(safe-area-inset-top)); inset-inline-start: max(1rem, env(safe-area-inset-left)); }
+
+  .story-front { position: absolute; z-index: 3; inset: 0; display: grid; grid-template: auto minmax(0, 1fr) var(--floor) / minmax(0, 1fr); padding-top: max(3cqh, 0.5rem); pointer-events: none; }
+  .story-thing { place-self: center; height: min(34cqw, 42cqh, 100%); aspect-ratio: 1; animation: story-float 5s ease-in-out infinite alternate; }
+  .story-thing > * { width: 100%; height: 100%; }
+  @keyframes story-float {
+    from { transform: translateY(-1.5cqh) rotate(-2deg); }
+    to { transform: translateY(1.5cqh) rotate(2deg); }
+  }
+
+  .story-actor {
+    position: absolute;
+    /* Feet a little in front of the line where the ground begins, but always on the stage. */
+    bottom: max(1cqh, calc(100% - var(--ground) - 4cqh));
+    width: var(--actor);
+    transform: scale(0.88);
+    transform-origin: 50% 100%;
+    transition: transform 400ms var(--ease-toy);
+    animation: story-enter 400ms ease-out backwards;
+  }
+  .story-actor[data-side='start'] { inset-inline-start: var(--actor-edge); }
+  .story-actor[data-side='end'] { inset-inline-end: var(--actor-edge); }
+  .story-actor[data-speaking] { transform: scale(1.06); }
+  @keyframes story-enter { from { opacity: 0; } }
+
+  .story-words { display: grid; padding-inline: var(--words-edge); }
+  .story-words > * { grid-area: 1 / 1; display: flex; justify-content: flex-start; }
+  .story-words[data-side='end'] > * { justify-content: flex-end; }
+  .story-words > .story-room { visibility: hidden; }
+  .story-line { animation: z1-pop 260ms var(--ease-toy) backwards; }
+  .story-front .z1-bubble, .story-actions { pointer-events: auto; }
+  .story-front .z1-bubble { max-width: min(23 * var(--words), 100%); padding: 0.7em 1.1em 0.8em; border-radius: 1em; gap: 0.5em; font-size: var(--words); }
+  .story .z1-bubble .z1-toy { --cap: clamp(var(--least-button), 7.5cqmin, 4rem); --lip: calc(var(--cap) / 8); font-size: calc(var(--cap) * 0.36); }
+  .story:not([data-quiet]) .z1-bubble .z1-toy { --least-button: 3.5rem; }
+  /* The tail points at whoever speaks. */
+  .story-words .z1-bubble { --tail-at: calc(var(--actor-edge) + var(--actor) / 2 - var(--words-edge)); }
+  .story-words[data-side='end'] .z1-bubble { --tail-at: calc(100% - (var(--actor-edge) + var(--actor) / 2 - var(--words-edge))); }
+
+  .story .story-next { position: absolute; z-index: 4; bottom: max(3cqh, env(safe-area-inset-bottom)); inset-inline: 0; width: fit-content; margin-inline: auto; animation: story-ready 320ms 500ms var(--ease-toy) backwards; }
+  .story .story-next, .story .story-actions > .z1-toy { --cap: var(--button); --lip: calc(var(--button) / 8); font-size: calc(var(--button) * 0.375); }
+  /* Nobody goes on by accident with a second tap. */
+  @keyframes story-ready { from { opacity: 0; transform: scale(0.7); pointer-events: none; } }
+
+  /* The good end. */
+  .story-goodbye { display: grid; justify-items: center; gap: 1.5cqh; padding-inline: var(--words-edge); }
+  .story-goodbye > .z1-plate { animation: story-ready 420ms 200ms var(--ease-toy) backwards; }
+  .story[data-quiet] .story-goodbye > .z1-plate { font-size: calc(5cqmin); }
+  .story-goodbye > .z1-bubble { text-align: center; }
+  .story-actions { grid-row: 3; display: flex; flex-wrap: wrap; align-items: center; align-self: end; justify-content: center; gap: 1rem; padding-bottom: max(3cqh, env(safe-area-inset-bottom)); animation: story-ready 320ms 700ms var(--ease-toy) backwards; }
+
+  /* Flat, like a phone on its side: longer lines instead of more of them. */
+  @container zp (height < 30rem) {
+    .story:not([data-quiet]) .story-front .z1-bubble { max-width: min(30 * var(--words), 100%); }
+    .story-goodbye .z1-plate { font-size: 1.5rem; }
+  }
+  /* Upright: the friends stand below the words, side by side. */
+  @container zp (aspect-ratio < 1) {
+    .story-scene { --actor: 44cqw; --actor-edge: 2cqw; --words-edge: 1rem; --floor: calc(16cqh + 1.2 * var(--actor)); }
+    .story-actor { bottom: 16cqh; }
+    .story-front { padding-top: 6rem; }
+    .story[data-quiet] .story-front { padding-top: 3cqh; }
+    .story-thing { height: min(46cqw, 100%); }
+    /* The words need the whole width. The button to hear them again sits on the edge. */
+    .story-front .z1-bubble-listen { position: absolute; bottom: -2rem; inset-inline-end: -0.25rem; }
+    .story-front .z1-bubble { padding-bottom: 1.2em; }
+  }
+}

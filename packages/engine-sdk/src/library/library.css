@@ -1,0 +1,197 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* ---------- Picture ---------- */
+
+  .z1-picture {
+    container-type: size;
+    position: relative;
+    display: block;
+    aspect-ratio: var(--ratio);
+    user-select: none;
+  }
+  .z1-picture > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .z1-picture > img {
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity 260ms ease-out;
+    /* The piece around it is what fingers and mice take hold of. */
+    pointer-events: none;
+    -webkit-touch-callout: none;
+  }
+  .z1-picture[data-ready] > img {
+    opacity: 1;
+  }
+  /* Somebody may print the moment a picture has arrived. Fading in, it would be missing on the paper. */
+  @media print {
+    .z1-picture > img {
+      opacity: 1;
+      transition: none;
+    }
+  }
+  /* Black, and from there to ink (#1e2a5a): shadows are coloured, never black. */
+  .z1-picture[data-silhouette] > img {
+    filter: brightness(0) invert(15%) sepia(49%) saturate(925%) hue-rotate(-167deg);
+  }
+  .z1-picture-lost {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5cqmin;
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-semibold);
+    font-size: 20cqmin;
+    line-height: 1.15;
+  }
+  .z1-picture-lost:lang(ar) {
+    line-height: 1.5;
+  }
+  .z1-picture-lost > img {
+    height: 52cqmin;
+  }
+  .z1-picture-lost > .z1-fit-text {
+    width: 100%;
+    height: 34cqmin;
+  }
+
+  /* ---------- Scene ---------- */
+
+  /* The usual ring of the keyboard is dark with a white line inside. Nobody would find it in space. */
+  .z1-scene[data-dark] {
+    --focus: var(--color-white);
+    --focus-inside: var(--color-ink);
+  }
+  .z1-scene {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: linear-gradient(to bottom, color-mix(in oklab, var(--color-blue-light) 45%, var(--sky)), var(--sky) 70%);
+  }
+  .z1-scene > img:first-child {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0;
+    transition: opacity 400ms ease-out;
+    user-select: none;
+    pointer-events: none;
+  }
+  .z1-scene > img[data-shown] {
+    opacity: 1;
+  }
+
+  /* ---------- Characters made of pictures ---------- */
+
+  .z1-character {
+    position: relative;
+    display: block;
+    /* The proportions of the mascots, so that everybody fits into the same place. */
+    aspect-ratio: 512 / 640;
+    user-select: none;
+  }
+  .z1-character > * {
+    position: absolute;
+    inset: 0;
+  }
+  .z1-character-look,
+  .z1-character-loop,
+  .z1-character-hop {
+    display: block;
+    height: 100%;
+    transform-origin: 50% 96%;
+  }
+  /* Tall or wide, the whole picture fits into the place and stands on its lower edge. */
+  .z1-character .z1-picture {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .z1-character .z1-picture > img {
+    object-position: 50% 100%;
+  }
+  .z1-character-look {
+    transform: translate(calc(var(--look-x) * 2%), calc(var(--look-y) * 1%)) rotate(calc(var(--look-x) * 3deg));
+    transition: transform 420ms var(--ease-glide);
+  }
+  .z1-character-loop {
+    animation: var(--loop, z1-character-idle) var(--beat, 3.4s) ease-in-out infinite;
+  }
+  .z1-character:not([data-expression]) .z1-character-loop {
+    animation: none;
+  }
+  .z1-character[data-expression='thinking'] { --loop: z1-character-think; --beat: 3s; }
+  .z1-character[data-expression='happy'] { --loop: z1-character-bounce; --beat: 0.95s; }
+  .z1-character[data-expression='celebrating'] { --loop: z1-character-jump; --beat: 1.5s; }
+  .z1-character[data-expression='encouraging'] { --loop: z1-character-nod; --beat: 1.4s; }
+  .z1-character[data-expression='surprised'] { --loop: z1-character-start; --beat: 2.4s; }
+  .z1-character[data-expression='waving'] { --loop: z1-character-wave; --beat: 1.2s; }
+  .z1-character[data-expression='explaining'] { --loop: z1-character-sway; --beat: 2.6s; }
+  .z1-character[data-expression='walking'] { --loop: z1-character-walk; --beat: 0.9s; }
+  .z1-character[data-expression='hint'] { --loop: z1-character-lean; --beat: 1.6s; }
+  .z1-character[data-talking] .z1-picture {
+    transform-origin: 50% 96%;
+    animation: z1-character-talk 380ms ease-in-out infinite;
+  }
+}
+
+/* Every loop starts and ends upright, so one can follow another without a jump. */
+@keyframes z1-character-idle {
+  50% { transform: scale(0.99, 1.02); }
+}
+@keyframes z1-character-think {
+  30% { transform: rotate(-4deg); }
+  70% { transform: rotate(-3deg) translateY(-1%); }
+}
+@keyframes z1-character-bounce {
+  12% { transform: scale(1.04, 0.95); }
+  50% { transform: translateY(-6%) scale(0.98, 1.03); }
+  88% { transform: scale(1.03, 0.96); }
+}
+@keyframes z1-character-jump {
+  8% { transform: scale(1.06, 0.92); }
+  26% { transform: translateY(-14%) rotate(-6deg) scale(0.97, 1.05); }
+  44% { transform: scale(1.05, 0.93); }
+  52% { transform: scale(1.06, 0.92); }
+  72% { transform: translateY(-14%) rotate(6deg) scale(0.97, 1.05); }
+  92% { transform: scale(1.05, 0.93); }
+}
+@keyframes z1-character-nod {
+  25% { transform: rotate(4deg) translateY(1%); }
+  50% { transform: none; }
+  75% { transform: rotate(4deg) translateY(1%); }
+}
+@keyframes z1-character-start {
+  6% { transform: scale(0.95, 1.08) translateY(-3%); }
+  14% { transform: scale(1.02, 0.98); }
+  22%, 100% { transform: none; }
+}
+@keyframes z1-character-wave {
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+@keyframes z1-character-sway {
+  25% { transform: translateX(-1.5%) rotate(-2deg); }
+  75% { transform: translateX(1.5%) rotate(2deg); }
+}
+@keyframes z1-character-walk {
+  25% { transform: translateY(-3%) rotate(-5deg); }
+  50% { transform: none; }
+  75% { transform: translateY(-3%) rotate(5deg); }
+}
+@keyframes z1-character-lean {
+  50% { transform: rotate(6deg) translateY(-2%); }
+}
+@keyframes z1-character-talk {
+  50% { transform: scale(0.99, 1.025); }
+}

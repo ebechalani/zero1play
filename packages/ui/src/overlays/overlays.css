@@ -1,0 +1,437 @@
+/* ---------- Floating boxes ---------- */
+
+.z1-float {
+  position: fixed;
+  z-index: 1000;
+  inset: auto;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: calc(100vw - 1rem);
+  margin: 0;
+  border: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  color: var(--color-ink);
+  font-size: 1rem;
+  animation: z1-float 140ms var(--ease-glide) backwards;
+}
+.z1-float[data-edge='top'] {
+  transform-origin: bottom;
+}
+.z1-float[data-edge='bottom'] {
+  transform-origin: top;
+}
+.z1-float[data-edge='left'] {
+  transform-origin: right;
+}
+.z1-float[data-edge='right'] {
+  transform-origin: left;
+}
+@keyframes z1-float {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+.z1-tooltip {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: min(18rem, calc(100vw - 1rem));
+  padding: 0.375rem 0.6875rem;
+  border-radius: 0.625rem;
+  background: var(--color-ink);
+  color: var(--color-white);
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.35;
+}
+.z1-tooltip kbd {
+  background: rgb(255 255 255 / 0.16);
+  box-shadow: none;
+  color: var(--color-white);
+}
+
+.z1-popover,
+.z1-menu {
+  border-radius: 1.125rem;
+  background: var(--color-white);
+  box-shadow: var(--shadow-pop);
+}
+.z1-popover {
+  padding: 1rem;
+}
+
+.z1-menu {
+  min-width: 12rem;
+  padding: 0.375rem;
+}
+.z1-menu button {
+  display: flex;
+  align-items: center;
+  gap: 0.6875rem;
+  width: 100%;
+  min-height: var(--option);
+  padding: 0.375rem 0.75rem;
+  border: 0;
+  border-radius: 0.75rem;
+  outline: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+  text-align: start;
+}
+.z1-menu button:focus {
+  background: var(--color-blue-soft);
+}
+.z1-menu svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--color-ink-3);
+}
+.z1-menu button:focus svg {
+  color: var(--color-blue);
+}
+.z1-menu button[data-danger],
+.z1-menu button[data-danger] svg {
+  color: var(--color-danger);
+}
+.z1-menu button[data-danger]:focus {
+  background: var(--color-coral-soft);
+}
+.z1-menu button:disabled {
+  opacity: 0.5;
+}
+.z1-menu-text {
+  flex: 1;
+}
+.z1-menu-text small {
+  display: block;
+  color: var(--color-ink-3);
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-medium);
+}
+.z1-menu hr {
+  height: 1px;
+  margin: 0.375rem 0.75rem;
+  border: 0;
+  background: var(--color-line);
+}
+.z1-menu p {
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.25rem;
+  color: var(--color-ink-3);
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-bold);
+}
+
+/* ---------- Dialogs ---------- */
+
+/* The <dialog> covers the window and scrolls. What people see as the dialog is the box inside it. */
+.z1-modal {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 1.5rem;
+  border: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: none;
+  color: var(--color-ink);
+}
+.z1-modal[open] {
+  display: grid;
+}
+.z1-modal::backdrop {
+  background: rgb(20 28 66 / 0.5);
+  animation: z1-fade 180ms ease-out;
+}
+.z1-modal[data-closing] {
+  animation: z1-fade 140ms ease-in reverse both;
+}
+.z1-modal[data-closing]::backdrop {
+  animation: z1-fade 140ms ease-in reverse both;
+}
+@keyframes z1-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes z1-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+@keyframes z1-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.985);
+  }
+}
+
+.z1-dialog {
+  --width: 36rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(var(--width), 100%);
+  max-height: calc(100dvh - 3rem);
+  margin: auto;
+  overflow: hidden;
+  outline: none;
+  border-radius: 1.75rem;
+  background: var(--color-white);
+  box-shadow: 0 1.5rem 4rem rgb(20 28 66 / 0.3);
+  animation: z1-rise 200ms var(--ease-glide) backwards;
+}
+.z1-dialog[data-size='sm'] {
+  --width: 27rem;
+}
+.z1-dialog[data-size='lg'] {
+  --width: 50rem;
+}
+.z1-dialog[data-size='xl'] {
+  --width: 68rem;
+}
+.z1-dialog[data-size='full'] {
+  --width: 100%;
+  height: calc(100dvh - 3rem);
+}
+.z1-dialog-form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.z1-dialog-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-block: 1.5rem 0;
+  padding-inline: 1.75rem 4.5rem;
+}
+.z1-dialog-head[data-plain] {
+  padding-inline-end: 1.75rem;
+}
+/* Moves below the icon before the lines become too short. */
+.z1-dialog-head > div {
+  flex: 1 1 13rem;
+  min-width: 0;
+}
+.z1-dialog-head h2 {
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.3;
+}
+.z1-dialog-head h2 + div {
+  margin: 0.375rem 0 0;
+  color: var(--color-ink-2);
+  text-wrap: pretty;
+}
+.z1-dialog-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-top: -0.375rem;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--strong);
+}
+.z1-dialog-icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+/* Lines above and below appear only while there is more to scroll to. */
+.z1-dialog-body {
+  flex: 1;
+  min-height: 0;
+  margin-top: 1rem;
+  padding: 0.25rem 1.75rem 1.5rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background:
+    linear-gradient(var(--color-white), var(--color-white)) top / 100% 2px no-repeat local,
+    linear-gradient(var(--color-white), var(--color-white)) bottom / 100% 2px no-repeat local,
+    linear-gradient(var(--color-line), var(--color-line)) top / 100% 1.5px no-repeat scroll,
+    linear-gradient(var(--color-line), var(--color-line)) bottom / 100% 1.5px no-repeat scroll;
+}
+.z1-dialog-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1.25rem 1.75rem 1.5rem;
+}
+.z1-dialog-body + .z1-dialog-foot {
+  padding-top: 1rem;
+}
+.z1-dialog-close {
+  position: absolute;
+  top: 1rem;
+  inset-inline-end: 1rem;
+}
+@container page (width < 40rem) {
+  .z1-modal:not(.z1-kid-modal) {
+    padding: 2.5rem 0 0;
+  }
+  .z1-dialog {
+    width: 100%;
+    max-height: calc(100dvh - 2.5rem);
+    margin: auto 0 0;
+    border-end-end-radius: 0;
+    border-end-start-radius: 0;
+    animation-name: z1-sheet;
+    animation-duration: 260ms;
+  }
+  .z1-dialog-foot > .z1-btn {
+    flex: 1;
+  }
+}
+/* A phone on its side: more room for the content. */
+@media (height < 30rem) {
+  .z1-modal:not(.z1-kid-modal) {
+    padding-block: 0.75rem;
+  }
+  .z1-dialog,
+  .z1-dialog[data-size='full'] {
+    max-height: calc(100dvh - 1.5rem);
+  }
+  .z1-dialog-head {
+    padding-top: 1rem;
+  }
+  .z1-dialog-body {
+    margin-top: 0.5rem;
+    padding-bottom: 1rem;
+  }
+  .z1-dialog-close {
+    top: 0.5rem;
+  }
+  .z1-dialog-foot,
+  .z1-dialog-body + .z1-dialog-foot {
+    padding-block: 0.625rem 0.75rem;
+  }
+}
+@keyframes z1-sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* ---------- Toasts ---------- */
+
+.z1-toasts {
+  position: fixed;
+  z-index: 900;
+  bottom: 0;
+  inset-inline-end: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  width: min(26rem, 100%);
+  padding: 1rem;
+  pointer-events: none;
+}
+.z1-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding-block: 0.875rem;
+  padding-inline: 1rem 0.875rem;
+  border-radius: 1.25rem;
+  background: var(--color-white);
+  box-shadow: var(--shadow-pop);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  pointer-events: auto;
+  animation: z1-toast 260ms var(--ease-glide) backwards;
+}
+.z1-toast[data-leaving] {
+  animation: z1-toast 140ms ease-in reverse both;
+}
+@keyframes z1-toast {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.97);
+  }
+}
+.z1-toast-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--color-blue);
+}
+.z1-toast[data-tone='success'] .z1-toast-icon {
+  color: var(--color-leaf-deep);
+}
+.z1-toast[data-tone='warning'] .z1-toast-icon {
+  color: var(--color-yellow-deep);
+}
+.z1-toast[data-tone='error'] .z1-toast-icon {
+  color: var(--color-danger);
+}
+.z1-toast-text {
+  flex: 1;
+  min-width: 0;
+  padding-top: 0.0625rem;
+}
+.z1-toast-text p {
+  margin: 0.125rem 0 0;
+  color: var(--color-ink-2);
+  text-wrap: pretty;
+}
+.z1-toast .z1-btn {
+  margin-block: -0.375rem;
+  color: var(--color-blue);
+}
+/* On phones the button goes below the words, so that they keep the whole width. */
+@container page (width < 30rem) {
+  .z1-toast {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .z1-toast .z1-btn {
+    grid-area: 2 / 2 / auto / -1;
+    justify-self: start;
+    margin-block: -0.5rem -0.25rem;
+    margin-inline-start: -0.75rem;
+  }
+}
+.z1-toast-close {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-block: -0.125rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-ink-3);
+  font-size: 0.8125rem;
+}
+.z1-toast-close::after {
+  content: '';
+  position: absolute;
+  inset: -0.625rem;
+}
+@media (hover: hover) {
+  .z1-toast-close:hover {
+    background: var(--color-mist);
+    color: var(--color-ink);
+  }
+}

@@ -1,0 +1,1043 @@
+/* ---------- Field ---------- */
+
+:root {
+  --z1-check-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M8 25.5 19 36.5 40 13' fill='none' stroke='%23000' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.z1-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4375rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.z1-field-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+/* A hidden label takes no room, unless something stands next to it. */
+.z1-field-top:not(:has(> :not(.sr-only, :empty))) {
+  position: absolute;
+}
+.z1-field-label {
+  padding: 0;
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+}
+legend.z1-field-label:not(.sr-only) {
+  /* A legend is no flex item, so the gap does not reach it. */
+  margin-bottom: 0.4375rem;
+}
+.z1-field-optional {
+  color: var(--color-ink-3);
+  font-weight: var(--font-weight-medium);
+}
+.z1-field-aside {
+  margin-inline-start: auto;
+  color: var(--color-ink-3);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.z1-field-note {
+  display: flex;
+  gap: 0.375rem;
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.z1-field-note[data-error] {
+  color: var(--color-coral-shade);
+  font-weight: var(--font-weight-semibold);
+}
+.z1-field-note svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.05rem;
+}
+.z1-field-note > span > span {
+  display: block;
+}
+
+/* ---------- Inputs ---------- */
+
+.z1-input {
+  --pad: 0.875rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control);
+  padding-inline: var(--pad);
+  border: 1.5px solid var(--color-edge);
+  border-radius: var(--radius-field);
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: var(--font-weight-medium);
+}
+.z1-input[data-size='lg'] {
+  --pad: 1.125rem;
+  min-height: calc(var(--control) + 0.5rem);
+  font-size: 1.125rem;
+}
+.z1-input > input,
+.z1-input > select,
+.z1-input > textarea,
+.z1-number-value > input {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+}
+.z1-input ::placeholder,
+.z1-textarea::placeholder {
+  color: var(--color-ink-3);
+  opacity: 1;
+}
+@media (hover: hover) {
+  .z1-input:hover {
+    border-color: var(--color-ink-3);
+  }
+}
+.z1-input:focus-within {
+  border-color: var(--color-blue);
+  outline: 3px solid var(--color-blue-light);
+  outline-offset: 0;
+  box-shadow: none;
+}
+.z1-input:has([aria-invalid]),
+.z1-textarea[aria-invalid] {
+  border-color: var(--color-danger);
+}
+.z1-input:has(:disabled),
+.z1-textarea:disabled {
+  border-color: var(--color-line);
+  background: var(--color-mist);
+  color: var(--color-ink-3);
+}
+.z1-input-icon {
+  width: 1.25em;
+  height: 1.25em;
+  color: var(--color-ink-3);
+}
+.z1-input-unit {
+  color: var(--color-ink-3);
+}
+.z1-input-button {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin-inline-end: -0.375rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-ink-3);
+}
+.z1-input-button::after {
+  content: '';
+  position: absolute;
+  inset: -0.5rem;
+}
+.z1-input-button svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+@media (hover: hover) {
+  .z1-input-button:hover:enabled {
+    background: var(--color-blue-soft);
+    color: var(--color-ink);
+  }
+}
+.z1-input-button:disabled {
+  color: var(--color-slate);
+}
+
+.z1-textarea,
+.z1-input[data-multiline] > textarea {
+  display: block;
+  padding-block: 0.625rem;
+  line-height: 1.5;
+  resize: none;
+  /* Grows with the text. Older browsers show a scrollbar instead. */
+  field-sizing: content;
+}
+.z1-textarea:lang(ar),
+.z1-input[data-multiline] > textarea:lang(ar) {
+  line-height: 1.8;
+}
+.z1-textarea {
+  max-height: 24rem;
+}
+
+.z1-search {
+  /* In a toolbar it gives way to its neighbours, but not completely. */
+  min-width: min(100%, 10rem);
+  border-radius: 999px;
+}
+.z1-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* ---------- Number ---------- */
+
+.z1-number {
+  gap: 0.125rem;
+  width: fit-content;
+  max-width: 100%;
+  padding-inline: 0.375rem;
+}
+.z1-number .z1-input-button {
+  margin: 0;
+}
+.z1-number-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  align-self: stretch;
+  min-width: 4rem;
+}
+.z1-number-value > input {
+  flex: 0 1 auto;
+  width: 3.5ch;
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+  field-sizing: content;
+}
+
+/* ---------- Select ---------- */
+
+.z1-select {
+  position: relative;
+}
+.z1-select > select {
+  /* Reaches under the icon and the arrow, so that the whole field opens the list. */
+  --before: var(--pad);
+  --after: calc(var(--pad) + 1.625rem);
+  margin-inline: calc(var(--before) * -1) calc(var(--after) * -1);
+  padding-inline: var(--before) var(--after);
+  appearance: none;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.z1-select > .z1-input-icon + select {
+  --before: calc(var(--pad) + 1.75em);
+}
+.z1-select-arrow {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--color-ink-3);
+  pointer-events: none;
+}
+.z1-select option,
+.z1-select optgroup {
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+/* Where the browser allows it, the list looks like our menus. Elsewhere it is the one people know from their device. */
+@supports (appearance: base-select) {
+  .z1-select {
+    anchor-name: --z1-select;
+    anchor-scope: --z1-select;
+  }
+  .z1-select > select,
+  .z1-select > select::picker(select) {
+    appearance: base-select;
+  }
+  .z1-select > select {
+    display: flex;
+    align-items: center;
+    /* For a long choice that needs two lines. */
+    padding-block: 0.375rem;
+    line-height: 1.3;
+  }
+  .z1-select > select::picker-icon {
+    display: none;
+  }
+  .z1-select > select::picker(select) {
+    position-anchor: --z1-select;
+    /* Below the field when there is room, not where there is most of it. */
+    position-try-order: normal;
+    min-width: anchor-size(width);
+    margin-block: 0.375rem;
+    padding: 0.375rem;
+    border: 0;
+    border-radius: 1.125rem;
+    background: var(--color-white);
+    box-shadow: var(--shadow-pop);
+    font-size: 0.9375rem;
+  }
+  .z1-select option {
+    min-height: var(--option);
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.75rem;
+    outline: 0;
+    background: none;
+    font-weight: var(--font-weight-semibold);
+  }
+  .z1-select option:is(:hover, :focus) {
+    background: var(--color-blue-soft);
+  }
+  .z1-select option:checked {
+    color: var(--color-blue-deep);
+  }
+  .z1-select option:disabled {
+    background: none;
+    color: var(--color-slate-deep);
+  }
+  .z1-select option::checkmark {
+    order: 1;
+    width: 1rem;
+    height: 1rem;
+    margin-inline-start: auto;
+    background: var(--color-blue);
+    content: '';
+    mask: var(--z1-check-shape) center / contain no-repeat;
+  }
+  .z1-select optgroup {
+    padding: 0;
+    color: var(--color-ink-3);
+    font-size: 0.875rem;
+  }
+}
+
+/* ---------- Toggle and checkbox ---------- */
+
+.z1-choice {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  max-width: 100%;
+  padding-block: calc((var(--control) - 1.5rem) / 2);
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.5rem;
+  cursor: pointer;
+}
+.z1-choice[data-row] {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+.z1-choice-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.z1-choice-text small {
+  color: var(--color-ink-3);
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.4;
+}
+.z1-choice:has(:disabled) {
+  color: var(--color-ink-3);
+  cursor: not-allowed;
+}
+
+.z1-toggle {
+  position: relative;
+  flex-shrink: 0;
+  width: 2.875rem;
+  height: 1.625rem;
+  margin: 0;
+  appearance: none;
+  border-radius: 999px;
+  background: var(--color-slate-deep);
+  cursor: inherit;
+}
+.z1-toggle::before,
+.z1-toggle::after {
+  content: '';
+  position: absolute;
+  transition: transform 220ms var(--ease-glide);
+}
+.z1-toggle::before {
+  inset-block: 0.1875rem;
+  inset-inline-start: 0.1875rem;
+  width: 1.25rem;
+  border-radius: 50%;
+  background: var(--color-white);
+  box-shadow: 0 1px 3px rgb(30 42 90 / 0.35);
+}
+/* The Zero on the knob turns sideways and becomes a One. */
+.z1-toggle:not(:checked)::after {
+  border-radius: 999px;
+}
+.z1-toggle::after {
+  top: 0.5rem;
+  inset-inline-start: 0.5625rem;
+  width: 0.5rem;
+  height: 0.625rem;
+  border: 0.125rem solid var(--color-slate-deep);
+  /* Squeezed to 40 percent, these ends are still round. */
+  border-radius: 50% / 20%;
+}
+.z1-toggle:checked {
+  background: var(--color-blue);
+}
+.z1-toggle:checked::before {
+  transform: translateX(calc(1.25rem * var(--dir)));
+}
+.z1-toggle:checked::after {
+  border-color: var(--color-blue);
+  background: var(--color-blue);
+  transform: translateX(calc(1.25rem * var(--dir))) scaleX(0.4);
+}
+.z1-toggle:disabled {
+  opacity: 0.5;
+}
+
+.z1-check {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0.0625rem 0;
+  appearance: none;
+  border: 2px solid var(--color-edge);
+  border-radius: 0.4375rem;
+  background: var(--color-white);
+  cursor: inherit;
+}
+.z1-check::before {
+  content: '';
+  width: 0.875rem;
+  height: 0.875rem;
+  background: var(--color-white);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    transform 180ms var(--ease-toy),
+    opacity 60ms;
+  mask: var(--z1-check-shape) center / contain no-repeat;
+}
+.z1-check::after {
+  content: '';
+  position: absolute;
+  inset: -0.9375rem;
+}
+.z1-check:checked,
+.z1-check:indeterminate {
+  border-color: var(--color-blue);
+  background: var(--color-blue);
+}
+.z1-check:checked::before,
+.z1-check:indeterminate::before {
+  opacity: 1;
+  transform: none;
+}
+.z1-check:indeterminate::before {
+  height: 0.25rem;
+  border-radius: 999px;
+  mask: none;
+}
+.z1-check:disabled {
+  opacity: 0.5;
+}
+
+/* ---------- Radio cards ---------- */
+
+.z1-cards {
+  --narrowest: 9.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--narrowest), (100% - (var(--columns) - 1) * 0.75rem) / var(--columns))), 1fr));
+  gap: 0.75rem;
+}
+/* Sentences need more room than single words. */
+.z1-cards:has(.z1-card:not([data-picture]) small) {
+  --narrowest: 14.5rem;
+}
+.z1-card {
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 3.5rem;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: 1.125rem;
+  background: var(--color-white);
+  cursor: pointer;
+}
+.z1-card > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  border-radius: 1rem;
+  cursor: inherit;
+}
+.z1-card-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--color-mist);
+  color: var(--color-ink-2);
+}
+.z1-card-icon svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+.z1-card-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.35;
+}
+.z1-card-text small {
+  text-wrap: pretty;
+  color: var(--color-ink-3);
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-medium);
+}
+.z1-card-mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--color-edge);
+  border-radius: 50%;
+}
+.z1-card-mark svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--color-white);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    transform 180ms var(--ease-toy),
+    opacity 60ms;
+}
+/* Too narrow for words next to the icon: they get a line of their own. */
+@container (width < 12rem) {
+  .z1-card-icon + .z1-card-text:has(small) {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .z1-card-text:has(small) + .z1-card-mark {
+    margin-inline-start: auto;
+  }
+}
+@container (width < 8.5rem) {
+  .z1-card-icon + .z1-card-text {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .z1-card-mark {
+    margin-inline-start: auto;
+  }
+}
+.z1-card[data-picture] {
+  flex-flow: column nowrap;
+  align-items: stretch;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  text-align: center;
+}
+.z1-card[data-picture] .z1-card-mark {
+  position: absolute;
+  top: 0.625rem;
+  inset-inline-end: 0.625rem;
+  background: var(--color-white);
+}
+.z1-card-picture {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--color-mist);
+}
+@media (hover: hover) {
+  .z1-card:hover:not(:has(:disabled)) {
+    border-color: var(--color-blue-light);
+  }
+}
+.z1-card:has(:checked) {
+  border-color: var(--color-blue);
+  background: color-mix(in oklab, var(--color-blue-soft) 55%, white);
+  box-shadow: 0 0 0 1px var(--color-blue);
+}
+.z1-card:has(:checked) .z1-card-icon {
+  background: var(--color-blue);
+  color: var(--color-white);
+}
+.z1-card:has(:checked) .z1-card-mark {
+  border-color: var(--color-blue);
+  background: var(--color-blue);
+}
+.z1-card:has(:checked) .z1-card-mark svg {
+  opacity: 1;
+  transform: none;
+}
+.z1-card:has(:disabled) {
+  background: var(--color-mist);
+  color: var(--color-ink-3);
+  cursor: not-allowed;
+}
+
+/* ---------- Segmented ---------- */
+
+.z1-segmented {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: fit-content;
+  max-width: 100%;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  padding: 0.1875rem;
+  border-radius: 999px;
+  background: var(--color-snow-deep);
+}
+.z1-segmented-thumb {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0.1875rem;
+  inset-inline-start: 0.1875rem;
+  width: calc((100% - 0.375rem) / var(--count));
+  border-radius: 999px;
+  background: var(--color-white);
+  box-shadow: 0 1px 3px rgb(30 42 90 / 0.25);
+  transform: translateX(calc(var(--at) * 100% * var(--dir)));
+  transition: transform 220ms var(--ease-glide);
+}
+.z1-segmented label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4375rem;
+  min-height: calc(var(--control) - 0.375rem);
+  padding-block: 0.125rem;
+  border-radius: 999px;
+  color: var(--color-ink-2);
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+.z1-segmented[data-size='sm'] label {
+  --side: 0.75rem;
+  min-height: calc(var(--control) - 0.875rem);
+  font-size: 0.875rem;
+}
+/* Room at both sides. In a narrow place it may stick out, because there is nothing in it. */
+.z1-segmented label > :nth-child(2) {
+  margin-inline-start: var(--side, 1.125rem);
+}
+.z1-segmented label > :nth-last-child(1 of :not(.sr-only)) {
+  margin-inline-end: var(--side, 1.125rem);
+}
+.z1-segmented input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  appearance: none;
+  border-radius: inherit;
+  cursor: inherit;
+}
+.z1-segmented label::after {
+  content: '';
+  position: absolute;
+  inset-block: min(0px, (100% - 3rem) / 2);
+  inset-inline: 0;
+}
+.z1-segmented svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+.z1-segmented label:has(:checked) {
+  color: var(--color-blue-deep);
+}
+.z1-segmented label:has(:disabled) {
+  color: var(--color-slate-deep);
+  cursor: not-allowed;
+}
+@media (hover: hover) {
+  .z1-segmented label:hover:not(:has(:disabled)) {
+    color: var(--color-ink);
+  }
+}
+
+/* ---------- Slider ---------- */
+
+.z1-slider {
+  --knob: 1.625rem;
+  position: relative;
+  display: block;
+  height: 2rem;
+}
+.z1-slider-track {
+  position: absolute;
+  inset-block: calc(50% - 0.25rem);
+  inset-inline: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-snow-shade);
+}
+.z1-slider-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-blue);
+  border-radius: inherit;
+  /* The middle of the knob, which never leaves the track. */
+  transform: translateX(calc((var(--knob) / 2 + var(--at) * (100% - var(--knob)) - 100%) * var(--dir)));
+}
+.z1-slider-dots {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(var(--knob) / 2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.z1-slider-dots i {
+  width: 0.25rem;
+  height: 0.25rem;
+  margin-inline: -0.125rem;
+  border-radius: 50%;
+  background: var(--color-slate-deep);
+}
+.z1-slider-dots i[data-on] {
+  background: var(--color-white);
+}
+/* Taller than it looks: 48 pixels for fingers. */
+.z1-slider > input {
+  position: absolute;
+  inset: -0.5rem 0;
+  width: 100%;
+  height: 3rem;
+  margin: 0;
+  appearance: none;
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+}
+/* The knob is a Zero. */
+.z1-slider > input::-webkit-slider-thumb {
+  width: var(--knob);
+  height: var(--knob);
+  appearance: none;
+  border: 0.4375rem solid var(--color-blue);
+  border-radius: 50%;
+  background: var(--color-white);
+  box-shadow: 0 1px 4px rgb(30 42 90 / 0.35);
+}
+.z1-slider > input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--knob);
+  height: var(--knob);
+  border: 0.4375rem solid var(--color-blue);
+  border-radius: 50%;
+  background: var(--color-white);
+  box-shadow: 0 1px 4px rgb(30 42 90 / 0.35);
+}
+.z1-slider[data-disabled] {
+  opacity: 0.5;
+}
+.z1-slider-ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-ink-3);
+  font-size: 0.875rem;
+}
+
+/* ---------- Colours ---------- */
+
+.z1-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+.z1-swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: 50%;
+  background: var(--swatch, var(--color-mist));
+  box-shadow: inset 0 0 0 1.5px rgb(30 42 90 / 0.14);
+  cursor: pointer;
+}
+.z1-swatch input {
+  position: absolute;
+  inset: -0.3125rem;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: inherit;
+}
+.z1-swatch input[type='color'] {
+  opacity: 0;
+}
+.z1-swatch svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  padding: 0.25rem;
+  border-radius: 50%;
+  background: var(--color-white);
+  color: var(--color-ink);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    transform 180ms var(--ease-toy),
+    opacity 60ms;
+}
+.z1-swatch:has(:checked),
+.z1-swatch[data-chosen] {
+  box-shadow:
+    0 0 0 2.5px var(--color-white),
+    0 0 0 5px var(--color-ink);
+}
+.z1-swatch:has(:checked) svg,
+.z1-swatch-custom svg {
+  opacity: 1;
+  transform: none;
+}
+/* All colours, until one of them is chosen here. */
+.z1-swatch-custom:not([data-chosen]) {
+  background: conic-gradient(
+    var(--color-coral),
+    var(--color-orange),
+    var(--color-yellow),
+    var(--color-leaf),
+    var(--color-turquoise),
+    var(--color-blue),
+    var(--color-purple),
+    var(--color-pink),
+    var(--color-coral)
+  );
+}
+
+/* ---------- Languages ---------- */
+
+.z1-langs {
+  display: inline-flex;
+  gap: 0.125rem;
+}
+.z1-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  min-height: 1.625rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-ink-3);
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.25;
+}
+button.z1-lang {
+  position: relative;
+}
+/* 48 pixels for fingers, mostly above, because the text field starts right below. */
+button.z1-lang::after {
+  content: '';
+  position: absolute;
+  inset-block: -1rem -0.375rem;
+  inset-inline: 0;
+}
+@media (pointer: coarse) {
+  button.z1-lang {
+    justify-content: center;
+    min-width: 3rem;
+  }
+}
+button.z1-lang[aria-selected='true'] {
+  background: var(--color-blue-soft);
+  color: var(--color-blue-deep);
+}
+@media (hover: hover) {
+  button.z1-lang:hover:not([aria-selected='true']) {
+    background: var(--color-mist);
+    color: var(--color-ink);
+  }
+}
+/* The letter hangs lower than capitals do. */
+.z1-lang [data-lang='ar'] {
+  transform: translateY(-0.2em);
+}
+/* A Zero while the text is missing, filled and ticked when it is there. */
+.z1-lang-mark {
+  display: grid;
+  place-items: center;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid var(--color-orange-deep);
+  border-radius: 50%;
+}
+.z1-lang-mark svg {
+  width: 0.625rem;
+  height: 0.625rem;
+  color: var(--color-white);
+  opacity: 0;
+}
+.z1-lang[data-filled] .z1-lang-mark {
+  border-color: var(--color-leaf-shade);
+  background: var(--color-leaf-shade);
+}
+.z1-lang[data-filled] .z1-lang-mark svg {
+  opacity: 1;
+}
+.z1-langs-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.z1-langs-left {
+  align-self: flex-end;
+  color: var(--color-ink-3);
+  font-size: 0.875rem;
+}
+.z1-langs-left:empty {
+  display: none;
+}
+.z1-langs-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.z1-langs-stack .z1-input {
+  padding-inline-start: 0.375rem;
+}
+.z1-langs-stack .z1-lang {
+  width: 3.5rem;
+}
+.z1-input[data-multiline] {
+  align-items: flex-start;
+}
+.z1-input[data-multiline] .z1-lang {
+  margin-top: 0.5625rem;
+}
+
+/* ---------- Files ---------- */
+
+.z1-drop {
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-width: min(100%, 14rem);
+  min-height: 6.5rem;
+  padding: 1.25rem;
+  border: 2px dashed var(--color-slate);
+  border-radius: 1.25rem;
+  background: color-mix(in oklab, var(--color-mist) 60%, white);
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+.z1-drop > * {
+  /* Dragging over the texts must not end the drag. */
+  pointer-events: none;
+}
+.z1-drop-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--color-blue-soft);
+  color: var(--color-blue);
+  font-size: 1.5rem;
+  transition: transform 220ms var(--ease-toy);
+}
+.z1-drop-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  /* Beside the icon and the gap. */
+  max-width: calc(100% - 4rem);
+}
+@container (width < 13rem) {
+  .z1-drop-text {
+    max-width: none;
+    flex-basis: 100%;
+    text-align: center;
+  }
+}
+.z1-drop-text strong {
+  color: var(--color-blue-deep);
+}
+.z1-drop-text small {
+  color: var(--color-ink-3);
+  font-size: 0.875rem;
+}
+@media (hover: none) {
+  .z1-drop-mouse {
+    display: none;
+  }
+}
+@media (hover: hover) {
+  .z1-drop:hover:not([data-disabled]) {
+    border-color: var(--color-blue-light);
+    background: var(--color-mist);
+  }
+}
+.z1-drop:has(:focus-visible) {
+  outline: 3px solid var(--color-blue);
+  outline-offset: 2px;
+}
+.z1-drop[data-over] {
+  border-color: var(--color-blue);
+  border-style: solid;
+  background: var(--color-blue-soft);
+}
+.z1-drop[data-over] .z1-drop-icon {
+  background: var(--color-blue);
+  color: var(--color-white);
+  transform: scale(1.15);
+}
+.z1-drop[data-disabled] {
+  cursor: progress;
+  opacity: 0.7;
+}

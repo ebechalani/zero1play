@@ -1,0 +1,45 @@
+.code-screen {
+  height: 100%;
+  overflow-y: auto;
+  display: grid;
+  justify-items: center;
+  align-content: safe center;
+  gap: 1.25rem;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem 1.5rem;
+  background: linear-gradient(#bde6ff, #eaf8ff 60%, var(--color-paper));
+}
+.code-back { position: absolute; inset-block-start: max(1rem, env(safe-area-inset-top)); inset-inline-start: 1rem; }
+.code-logo { height: clamp(4rem, 14vh, 7rem); }
+.code-panel {
+  width: min(24rem, 100%);
+  padding: 1.75rem 1.5rem 1.25rem;
+  text-align: center;
+  background: #fff;
+  border-radius: 2rem;
+  box-shadow: var(--shadow-lift);
+}
+.code-dots { display: flex; justify-content: center; gap: 1rem; margin-block: 1.25rem 0.25rem; }
+/* Empty places are Zeros, entered digits fill them. */
+.code-dots span { width: 1.5rem; height: 1.5rem; border: 0.3rem solid var(--color-slate); border-radius: 50%; transition: transform 0.2s var(--ease-toy); }
+.code-dots span[data-on] { border-color: var(--color-blue); background: var(--color-blue); transform: scale(1.12); }
+.code-dots[data-shake='a'] { animation: code-shake-a 0.4s; }
+.code-dots[data-shake='b'] { animation: code-shake-b 0.4s; }
+@keyframes code-shake-a { 20%, 60% { transform: translateX(-0.6rem); } 40%, 80% { transform: translateX(0.6rem); } }
+@keyframes code-shake-b { 20%, 60% { transform: translateX(-0.6rem); } 40%, 80% { transform: translateX(0.6rem); } }
+.code-message { min-height: 1.6em; color: var(--color-danger); font-weight: 600; }
+.code-keys { display: grid; grid-template-columns: repeat(3, 4.5rem); justify-content: center; gap: 0.65rem 1rem; margin-top: 0.5rem; }
+.code-key {
+  display: grid;
+  place-items: center;
+  height: 4rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--color-mist);
+  box-shadow: 0 3px 0 var(--color-line);
+  font: 600 1.7rem var(--font-display);
+  transition: transform 0.12s;
+}
+.code-key:active:not(:disabled) { transform: translateY(3px); }
+.code-key:disabled { opacity: 0.45; }
+@media (hover: hover) { .code-key:hover:not(:disabled) { background: var(--color-blue-soft); } }
+@media (max-height: 620px) { .code-logo { display: none; } .code-key { height: 3.25rem; } }

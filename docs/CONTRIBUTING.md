@@ -1,0 +1,44 @@
+# Working on Zero1 Play
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npx tsc -p tsconfig.json` | Type-checks everything (about five seconds) |
+| `npx vitest run packages/core` | Runs the tests below one folder |
+| `node tools/shot.mjs engines/memory/memory --name Easy --lang ar --size 1366x768 --out .artifacts/x.png` | Picture of one demo from the workbench |
+| `node tools/sheet.mjs "<glob>" --out .artifacts/x.png` | Contact sheet of drawings |
+
+The workbench (`npx vite --config apps/workbench/vite.config.ts`, port 5199) shows
+every exported component of any `*.demo.tsx` file under `packages/*/src` and
+`apps/*/src`. Write a demo for each visual component: it is how you check your work.
+
+## Rules
+
+1. Read `docs/ARCHITECTURE.md` and, for anything visible, `docs/ART_DIRECTION.md`.
+2. The contracts in `packages/core/src/schema`, `core/src/engine.ts`,
+   `core/src/library.ts`, `core/src/storage/types.ts`, `engine-sdk/src/types.ts` and
+   `audio/src/types.ts` are shared by everybody. Do not change them alone.
+3. Relative imports carry the file extension. Only erasable TypeScript syntax.
+4. No interface text in components. Use `defineStrings` with English, French and
+   Arabic, Arabic fully vowelled wherever children read it.
+5. No emoji anywhere in the product. No stock pictures. Icons come from
+   `packages/art`.
+6. A control that does nothing must not exist. Never report a success that did not
+   happen.
+7. Look at the result: at 1366x768, at 1024x768, on a phone (390x844), and in Arabic.
+8. Never a bare `<img>`. `Picture` shows things of the library, `Img` any other file and
+   `Drawing` what the drawing kit makes. In Chrome and its relatives they draw a bitmap of
+   the right size in the background; without that, screens freeze and shrunken pictures
+   can turn pale or into coloured blocks (`packages/art/src/bitmap.ts` tells why).
+   Whatever is printed, or enlarged by a transform, sets `--z1-detail` around its pictures
+   (3 for paper). Tools that photograph the screen wait with `picturesReady(page)`.
+9. What people can touch stays where it is. When a screen comes in, a button may fade in
+   or grow around its own middle, and it has `pointer-events: none` until it can be seen.
+   Otherwise the finger comes down on one button and leaves from another.
+10. Measure speed in an ordinary Chrome window. The browsers of the tools and tests hide
+    most troubles of the graphics chip.
+11. Every box that scrolls has `position: relative`. Otherwise what is placed absolutely
+    inside it (also every `.sr-only` text) does not scroll along and makes the page higher
+    than the window. Grids that scroll have `grid-auto-rows: max-content`, or their rows
+    get squashed.

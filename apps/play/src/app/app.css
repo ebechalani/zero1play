@@ -1,0 +1,33 @@
+/* The app fills the window and never scrolls as a whole; screens decide what scrolls. */
+html, body, #root { height: 100%; }
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--color-sky);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input, textarea, [contenteditable='true'], [data-selectable] { -webkit-user-select: text; user-select: text; }
+#root { isolation: isolate; }
+
+/* The next screen opens as a Zero. */
+::view-transition-group(root) { animation: none; }
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-nav='in']::view-transition-new(root) { animation: z1-zero-open 0.55s var(--ease-glide) both; }
+html[data-nav='out']::view-transition-old(root) { z-index: 1; animation: z1-zero-close 0.42s cubic-bezier(0.5, 0, 0.75, 0) both; }
+@keyframes z1-zero-open {
+  from { clip-path: circle(0 at var(--nav-x, 50%) var(--nav-y, 50%)); }
+  to { clip-path: circle(150vmax at var(--nav-x, 50%) var(--nav-y, 50%)); }
+}
+@keyframes z1-zero-close {
+  from { clip-path: circle(150vmax at var(--nav-x, 50%) var(--nav-y, 50%)); }
+  to { clip-path: circle(0 at var(--nav-x, 50%) var(--nav-y, 50%)); }
+}
+
+/* Printing shows only the worksheet. */
+@media print {
+  html, body, #root { height: auto; }
+  body { overflow: visible; background: #fff; }
+}

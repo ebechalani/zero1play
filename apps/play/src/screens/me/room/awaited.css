@@ -1,0 +1,19 @@
+.awaited { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; padding: 14%; border-radius: 50%; background: #c08a50; }
+.awaited > img { width: 100%; height: 100%; object-fit: contain; filter: brightness(0) invert(1); opacity: 0.82; }
+/* It keeps the light and the dark of the picture and takes its colour from the wood. */
+.awaited[data-print] { isolation: isolate; }
+.awaited[data-print] > img { border-radius: 8%; filter: contrast(0.8) brightness(1.3); mix-blend-mode: luminosity; }
+.awaited > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgb(255 255 255 / 0.45); stroke-width: 7; }
+.awaited circle + circle { stroke: var(--color-yellow); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+
+.how-to { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 1rem; font-size: 1.125rem; line-height: 1.3; animation: z1-pop 220ms var(--ease-toy) backwards; }
+.how-to:lang(ar) { line-height: 1.6; }
+.how-to p { max-width: 24rem; margin: 0; text-wrap: pretty; }
+.how-to-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.125rem 0.625rem; font-family: var(--font-display); font-size: 1.25rem; font-weight: var(--font-weight-semibold); }
+.how-far { padding: 0 0.625rem; border-radius: 1rem; background: var(--color-yellow-soft); font-size: 1.125rem; white-space: nowrap; }
+.how-to-go { white-space: nowrap; }
+/* On a phone, the arrow alone. How far it is, the ring shows as well. */
+@container me (width < 40rem) or (height < 480px) {
+  .how-to { flex-wrap: nowrap; gap: 0.625rem; line-height: 1.2; }
+  .how-to-go .z1-toy-content > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

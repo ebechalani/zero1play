@@ -1,0 +1,57 @@
+/* ---------- A theme as a little scene ---------- */
+
+.theme-grid { grid-template-columns: repeat(auto-fill, minmax(18.5rem, 1fr)); }
+.theme-look { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 0.875rem; background: var(--color-sky); }
+.theme-look > svg { position: absolute; inset: 0; width: 3rem; height: 3rem; margin: auto; color: var(--color-slate-deep); }
+.theme-place { position: absolute; inset: 0; width: 100%; height: 100%; }
+.theme-friend { position: absolute; bottom: 5%; inset-inline-start: 5%; width: 25%; height: auto; }
+.theme-things { position: absolute; bottom: 7%; inset-inline: 34% 4%; display: flex; align-items: end; justify-content: end; gap: 0.375rem; }
+.theme-things > .z1-picture { flex: 0 1 4rem; min-width: 0; height: 4rem; filter: drop-shadow(0 0.1875rem 0 rgb(30 42 90 / 0.22)); }
+.theme-look > .card-back { position: absolute; inset-block-start: 9%; inset-inline-end: 5%; rotate: calc(8deg * var(--dir, 1)); }
+.theme-card[data-off] .theme-look { filter: grayscale(0.7); opacity: 0.75; }
+/* The badge would lie on the card in the corner. */
+.theme-card > .z1-badge { inset-block: auto 1.0625rem; }
+
+/* ---------- The page of a theme ---------- */
+
+.stage-tools.theme-tools { flex-wrap: nowrap; }
+.theme-tools > :first-child { min-width: 0; }
+.theme-stage { max-width: calc(var(--stage-height) * 16 / 10.5); aspect-ratio: 16 / 10.5; }
+.theme-stage > * { position: absolute; inset: 0; }
+/* On a phone the game stands upright, as it does in the app, and takes all the width there is. */
+@media (width < 40rem) { .theme-stage { width: calc(100% + 1.75rem); margin-inline: -0.875rem; aspect-ratio: 9 / 15; } }
+/* On its side it needs all the width instead. */
+@media (width >= 40rem) and (height < 34rem) { .theme-stage { height: var(--stage-height); max-width: none; aspect-ratio: auto; } }
+.theme-over { display: grid; place-content: center; place-items: center; gap: 1rem; padding: 1rem; font-weight: 700; text-align: center; }
+.theme-over > p { margin: 0; }
+.theme-over > :first-child:not(p) { height: 9rem; width: auto; }
+.theme-use { display: grid; justify-items: start; gap: 1rem; }
+.theme-use > :first-child { width: 100%; }
+
+.cast { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.5rem; }
+.cast > button { display: grid; align-content: space-between; justify-items: center; gap: 0.25rem; min-height: 6rem; padding: 0.5rem 0.25rem; border: 1.5px solid var(--color-line); border-radius: 1rem; background: var(--color-white); color: inherit; font: inherit; font-size: 0.875rem; font-weight: 700; line-height: 1.2; cursor: pointer; }
+.cast > button > span { display: flex; align-items: center; justify-content: center; height: 3.5rem; }
+.cast > button > span > * { height: 100%; width: auto; }
+.cast > button > span > * + * { margin-inline-start: -0.875rem; }
+.cast > button > span > svg.z1-icon, .cast > button:last-of-type > span > svg { height: 2rem; color: var(--color-ink-3); }
+.cast > button[aria-pressed='true'] { border-color: var(--color-blue); background: color-mix(in oklab, var(--color-blue-soft) 55%, white); box-shadow: 0 0 0 1px var(--color-blue); }
+@media (hover: hover) { .cast > button:hover { border-color: var(--color-blue-light); } }
+
+.patterns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; justify-items: center; }
+.patterns > label { position: relative; padding: 0.375rem 0.375rem 0.5rem; border-radius: 1.125rem; cursor: pointer; }
+.patterns input { position: absolute; inset: 0; z-index: 1; margin: 0; appearance: none; border-radius: inherit; cursor: inherit; }
+.patterns > label:has(:checked) { background: var(--color-blue-soft); box-shadow: 0 0 0 2px var(--color-blue); }
+
+/* ---------- The things of a theme ---------- */
+
+.things { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.things > li { position: relative; display: grid; align-content: start; justify-items: center; gap: 0.25rem; }
+.things > li > button:first-child { display: grid; place-items: center; width: 100%; aspect-ratio: 1; padding: 0.625rem; border: 0; border-radius: 1.125rem; background: var(--color-sky); cursor: grab; touch-action: none; }
+.things > li > button > .z1-picture { width: 100%; height: 100%; pointer-events: none; }
+.things > li > span { color: var(--color-ink-2); font-size: 0.875rem; font-weight: 700; }
+.things > li[data-dragged] > button:first-child { background: var(--color-blue-soft); box-shadow: 0 0 0 2px var(--color-blue), var(--shadow-lift); cursor: grabbing; }
+.things .things-remove { position: absolute; inset-block-start: -0.375rem; inset-inline-end: -0.375rem; display: grid; place-items: center; width: 1.875rem; height: 1.875rem; padding: 0; border: 2px solid var(--color-white); border-radius: 50%; background: var(--color-ink); color: var(--color-white); cursor: pointer; }
+.things .things-remove::after { content: ''; position: absolute; inset: -0.5625rem; }
+.things .things-remove svg { width: 0.875rem; height: 0.875rem; }
+.things > li > .things-add { align-content: center; gap: 0.25rem; border: 2px dashed var(--color-edge); background: none; color: var(--color-blue-deep); font: inherit; font-size: 0.9375rem; font-weight: 700; line-height: 1.2; cursor: pointer; }
+.things-add svg { width: 1.5rem; height: 1.5rem; }

@@ -1,0 +1,7 @@
+.figure { position: relative; display: block; aspect-ratio: 200 / 218; transform-origin: 50% 100%; animation: figure-breathe 3.4s ease-in-out infinite; }
+.figure > img { position: absolute; max-width: none; }
+.figure-face { top: 0; left: 0; width: 100%; }
+.figure-feet { bottom: -4%; left: 14%; width: 72%; }
+.figure-hand { top: 58%; left: -9%; width: 24%; }
+.figure-hand + .figure-hand { left: 85%; }
+@keyframes figure-breathe { 50% { transform: scale(1.012, 0.98); } }

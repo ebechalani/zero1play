@@ -1,0 +1,146 @@
+// What can be wrong with any page, whatever it is about.
+import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
+
+/** Fingers need a square of this many pixels. When one side is shorter, the other one can make up for it. */
+export const FINGER = 44;
+/** The point of a mouse can do with less, in the tools of grown-ups. */
+export const MOUSE = 28;
+
+/** Runs in the page. Every fault is one sentence. */
+function faultsOfLayout(finger: number): string[] {
+  const found = new Set<string>();
+  const name = (element: Element) => {
+    const words = (element.getAttribute('aria-label') ?? element.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    return `${element.tagName.toLowerCase()}${[...element.classList].slice(0, 2).map((one) => `.${one}`).join('')}${words && ` "${words}"`}`;
+  };
+  const root = document.documentElement;
+  const scrolls = (element: Element, axis: 'overflowX' | 'overflowY') => /auto|scroll/.test(getComputedStyle(element)[axis]);
+  const [height, width] = [Math.max(root.scrollHeight, document.body.scrollHeight), Math.max(root.scrollWidth, document.body.scrollWidth)];
+  if (height > root.clientHeight + 1) found.add(`The page is ${height} high in a window of ${root.clientHeight}`);
+  if (width > root.clientWidth + 1) found.add(`The page is ${width} wide in a window of ${root.clientWidth}`);
+
+  // Things that are placed freely inside of a scrolling box stay behind when the box is not their home.
+  for (const box of document.querySelectorAll<HTMLElement>('body *')) {
+    if (!scrolls(box, 'overflowY') && !scrolls(box, 'overflowX')) continue;
+    // A page moves up and down. When it moves sideways as well, something in it is too wide.
+    if (scrolls(box, 'overflowY') && scrolls(box, 'overflowX') && box.scrollWidth > box.clientWidth + 1 && box.scrollHeight > box.clientHeight + 1 && box.checkVisibility()) {
+      found.add(`${name(box)} moves sideways as well: ${box.scrollWidth} in ${box.clientWidth}`);
+    }
+    const { position, transform, contain, containerType } = getComputedStyle(box);
+    if (position !== 'static' || transform !== 'none' || contain !== 'none' || containerType !== 'normal') continue;
+    for (const inner of box.querySelectorAll<HTMLElement>('*')) {
+      if (getComputedStyle(inner).position === 'absolute' && inner.offsetParent && !box.contains(inner.offsetParent)) {
+        found.add(`${name(box)} scrolls away from ${name(inner)}`);
+        break;
+      }
+    }
+  }
+
+  // Nothing behind an open question can be touched.
+  const front = [...document.querySelectorAll('dialog:modal')].at(-1) ?? document;
+
+  // Words that nobody can read to the end.
+  const words = document.createTreeWalker(front === document ? document.body : front, NodeFilter.SHOW_TEXT);
+  for (let node = words.nextNode(); node; node = words.nextNode()) {
+    const holder = node.parentElement;
+    if (!holder || !node.textContent?.trim() || /^(SCRIPT|STYLE|OPTION)$/.test(holder.tagName) || holder.closest('.sr-only, [aria-hidden=true], [inert], .z1-cover')) continue;
+    if (!holder.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    const line = document.createRange();
+    line.selectNodeContents(node);
+    const rects = [...line.getClientRects()].filter((rect) => rect.width > 1 && rect.height > 1);
+    let [left, right] = [0, root.clientWidth];
+    let isWhole = true;
+    for (let outer: HTMLElement | null = holder; outer && outer !== root; outer = outer.parentElement) {
+      const { overflowX, textOverflow } = getComputedStyle(outer);
+      // What scrolls can be pushed into view, three dots say that there is more, and one pixel is meant for a voice.
+      if (scrolls(outer, 'overflowX') || textOverflow === 'ellipsis' || outer.clientWidth === 1) {
+        isWhole = false;
+        break;
+      }
+      if (/hidden|clip/.test(overflowX)) {
+        const box = outer.getBoundingClientRect();
+        [left, right] = [Math.max(left, box.left), Math.min(right, box.right)];
+      }
+    }
+    if (isWhole && rects.some((rect) => rect.left < left - 2 || rect.right > right + 2)) found.add(`"${node.textContent.trim().slice(0, 40)}" is cut off at the side`);
+  }
+
+  for (const control of front.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, [role=tab], [role=slider]')) {
+    if (control.closest('[inert]') || !control.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    // A switch or a choice is touched on its label, a field on its frame.
+    const own = control.getBoundingClientRect();
+    const touched = control.closest('label') ?? control.closest<HTMLElement>('.z1-input') ?? control;
+    if (own.width < 2 && touched === control) continue;
+    touched.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+    const box = touched.getBoundingClientRect();
+    if (box.width < 2 || box.height < 2) continue;
+
+    let isHeld = false;
+    for (let outer = touched.parentElement; outer && outer !== root; outer = outer.parentElement) isHeld ||= scrolls(outer, 'overflowX');
+    // A character may stand a little behind the edge. A button of which much is missing is lost.
+    const seen = Math.min(box.right, root.clientWidth) - Math.max(box.left, 0);
+    if (!isHeld && seen < 0.8 * box.width) found.add(`${name(touched)} sticks out of the window`);
+
+    // How far from its middle a control answers. Its edge may be softer than it looks, and wider.
+    const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+    const answers = (px: number, py: number) => {
+      const at = document.elementFromPoint(px, py);
+      return at !== null && (touched.contains(at) || at.contains(touched) === true && at.tagName === 'LABEL');
+    };
+    // Words inside of a sentence may be as high as the sentence.
+    const isWord = control.tagName === 'A' && getComputedStyle(control).display === 'inline';
+    if (!answers(x, y)) {
+      const above = document.elementFromPoint(x, y);
+      if (above) found.add(`${name(touched)} lies under ${name(above)}`);
+    } else if (!isWord) {
+      const reach = (dx: number, dy: number) => {
+        let far = 0;
+        while (far < finger && answers(x + dx * (far + 1), y + dy * (far + 1))) far++;
+        return far;
+      };
+      const [width, height] = [reach(-1, 0) + reach(1, 0) + 1, reach(0, -1) + reach(0, 1) + 1];
+      if (Math.min(width, height) < 0.75 * finger || width * height < 0.85 * finger * finger) found.add(`${name(touched)} can only be touched on ${width} x ${height}`);
+    }
+
+    // Words that run over the edge of a painted button, or that are cut off.
+    const { backgroundColor, backgroundImage, borderTopWidth } = getComputedStyle(control);
+    const isPainted = backgroundImage !== 'none' || !/^rgba\(.*, 0\)$|^transparent$/.test(backgroundColor) || parseFloat(borderTopWidth) > 0;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(control.tagName)) continue;
+    const walker = document.createTreeWalker(control, NodeFilter.SHOW_TEXT);
+    const edge = control.getBoundingClientRect();
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const holder = node.parentElement;
+      // Words that only a voice says are there, too: one pixel wide.
+      if (!holder || holder.clientWidth === 1 || !node.textContent?.trim() || holder.closest('.sr-only, [aria-hidden=true]')) continue;
+      const line = document.createRange();
+      line.selectNodeContents(node);
+      const rects = [...line.getClientRects()].filter((rect) => rect.width > 1);
+      const { overflowX, textOverflow } = getComputedStyle(holder);
+      // Three dots say that there is more.
+      if (textOverflow === 'ellipsis' && overflowX !== 'visible') continue;
+      if (isPainted && rects.some((rect) => rect.left < edge.left - 1 || rect.right > edge.right + 1)) found.add(`${name(control)} is too small for its words`);
+      if (/hidden|clip/.test(overflowX) && holder.scrollWidth > holder.clientWidth + 1) found.add(`${name(control)} cuts its words off`);
+    }
+  }
+  return [...found];
+}
+
+/** Everything that is wrong with the page as it is now. Empty when nothing is. */
+export async function faultsOn(page: Page, finger = FINGER): Promise<string[]> {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const layout = await page.evaluate(faultsOfLayout, finger);
+  const rules: string[] = [];
+  for (const { id, help, nodes } of violations) {
+    for (const { target } of nodes.slice(0, 3)) {
+      const place = target.join(' ');
+      // The cover of a game is a picture, even when it is made of letters and numbers. And "2" is said in words: "two stars".
+      if (id === 'label-content-name-mismatch') {
+        const holder = page.locator(place);
+        if ((await holder.locator('.z1-cover').count()) > 0 || !/\p{L}/u.test(await holder.innerText())) continue;
+      }
+      rules.push(`${id}: ${help} (${place})`);
+    }
+  }
+  return [...layout, ...rules];
+}

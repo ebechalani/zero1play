@@ -1,0 +1,260 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fredoka';
+@import '@fontsource-variable/nunito';
+@import '@fontsource-variable/cairo';
+@import '@fontsource/opendyslexic/latin-400.css';
+@import '@fontsource/opendyslexic/latin-700.css';
+
+/* Component styles live in the components layer, so a utility class can always adjust them.
+   Later files build on earlier ones. */
+@import './actions/actions.css' layer(components);
+@import './forms/forms.css' layer(components);
+@import './overlays/overlays.css' layer(components);
+@import './data/data.css' layer(components);
+@import './kids/kids.css' layer(components);
+
+/* Tailwind looks for class names in every package and app. */
+@source '../../../packages/*/src/**/*.{ts,tsx}';
+@source '../../../apps/*/src/**/*.{ts,tsx}';
+
+/* The Zero1 tokens. The default Tailwind colours are removed on purpose, so that
+   nothing off-palette can slip in. See docs/ART_DIRECTION.md. `static` keeps every
+   token available to `var()` in inline styles and in the CSS of other packages. */
+@theme static {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+
+  --color-ink: #1e2a5a;
+  --color-ink-2: #3b4a86;
+  --color-ink-3: #5e6ba3;
+  --color-paper: #fffcf5;
+  --color-sky: #e0f2fe;
+  --color-line: #dfe5f6;
+  --color-mist: #f3f6ff;
+
+  --color-blue-soft: #e4edff;
+  --color-blue-light: #93b8ff;
+  --color-blue: #2563eb;
+  --color-blue-deep: #1b46b8;
+  --color-blue-shade: #1e2f86;
+
+  --color-turquoise-soft: #dcf9f5;
+  --color-turquoise-light: #7de8da;
+  --color-turquoise: #14b8a6;
+  --color-turquoise-deep: #0e8f86;
+  --color-turquoise-shade: #0b6470;
+
+  --color-yellow-soft: #fff4d1;
+  --color-yellow-light: #ffe08a;
+  --color-yellow: #fbbf24;
+  --color-yellow-deep: #f08c1a;
+  --color-yellow-shade: #a34a08;
+
+  --color-coral-soft: #ffe9e6;
+  --color-coral-light: #ffb3a9;
+  --color-coral: #ff6b6b;
+  --color-coral-deep: #e0455a;
+  --color-coral-shade: #a92b55;
+
+  --color-purple-soft: #f0e9ff;
+  --color-purple-light: #cdb8ff;
+  --color-purple: #8b5cf6;
+  --color-purple-deep: #6938d9;
+  --color-purple-shade: #47249e;
+
+  --color-leaf-soft: #e8f8df;
+  --color-leaf-light: #b7e77b;
+  --color-leaf: #5cc45a;
+  --color-leaf-deep: #2e9e5b;
+  --color-leaf-shade: #1b7256;
+
+  --color-orange-soft: #ffefdf;
+  --color-orange-light: #ffd0a1;
+  --color-orange: #ff9640;
+  --color-orange-deep: #e66a1f;
+  --color-orange-shade: #a43d12;
+
+  --color-pink-soft: #ffeaf3;
+  --color-pink-light: #ffc9df;
+  --color-pink: #ff8fbc;
+  --color-pink-deep: #e45c99;
+  --color-pink-shade: #a93a7c;
+
+  --color-wood-light: #ffe9c2;
+  --color-wood: #f2c078;
+  --color-wood-deep: #c98a4b;
+  --color-wood-shade: #8e5a34;
+
+  --color-snow: #f1f5ff;
+  --color-snow-deep: #e3eafb;
+  --color-snow-shade: #cdd8f3;
+
+  --color-slate-light: #e3eafb;
+  --color-slate: #b7c4e6;
+  --color-slate-deep: #8593c4;
+  --color-slate-shade: #56639a;
+
+  /* Borders of controls: 3 to 1 on white. */
+  --color-edge: #8593c4;
+  /* Buttons that delete. Coral itself is too light for white letters. */
+  --color-danger: #cf3350;
+
+  /* Latin letters come from Fredoka or Nunito, Arabic letters fall through to Cairo. */
+  --font-display: 'Fredoka Variable', 'Cairo Variable', ui-rounded, system-ui, sans-serif;
+  --font-body: 'Nunito Variable', 'Cairo Variable', system-ui, sans-serif;
+
+  --radius-toy: 1.75rem;
+  --radius-panel: 1.25rem;
+  --radius-field: 0.875rem;
+
+  /* Coloured, never grey. */
+  --shadow-soft: 0 2px 6px rgb(30 42 90 / 0.08), 0 8px 24px rgb(30 42 90 / 0.08);
+  --shadow-lift: 0 6px 12px rgb(30 42 90 / 0.1), 0 18px 40px rgb(30 42 90 / 0.16);
+  --shadow-piece: 0 4px 0 rgb(30 42 90 / 0.14), 0 10px 18px rgb(30 42 90 / 0.18);
+  --shadow-pop: 0 0 0 1px rgb(30 42 90 / 0.07), 0 4px 10px rgb(30 42 90 / 0.08), 0 16px 40px rgb(30 42 90 / 0.18);
+
+  --ease-toy: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    /* The text size setting changes this one value. */
+    font-size: calc(16px * var(--z1-text-scale, 1));
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    line-height: 1.45;
+    overflow-wrap: break-word;
+    /* Rules for narrow windows ask this box: `@container page (width < 40rem)`. A media query would not notice larger letters. */
+    container: page / inline-size;
+  }
+  /* Chrome only keeps an eye on the letter size for this box when a rule asked for it before the size changed. */
+  @container page (width >= 1rem) {
+    body > * { --page: 1; }
+  }
+  @media print {
+    body { container-type: normal; }
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  /* Vowel marks need room above and below. Set where the language starts, so a component can still choose its own. */
+  body:lang(ar),
+  [lang='ar'] {
+    line-height: 1.7;
+    letter-spacing: 0;
+  }
+  :is(h1, h2, h3, h4):lang(ar) { line-height: 1.5; }
+  :root:lang(ar),
+  [lang='ar'] {
+    --text-xs--line-height: 1.7;
+    --text-sm--line-height: 1.7;
+    --text-base--line-height: 1.7;
+    --text-lg--line-height: 1.7;
+    --text-xl--line-height: 1.7;
+    --text-2xl--line-height: 1.6;
+    --text-3xl--line-height: 1.5;
+    --text-4xl--line-height: 1.5;
+    --text-5xl--line-height: 1.45;
+    --text-6xl--line-height: 1.4;
+    --text-7xl--line-height: 1.4;
+    /* Cairo is drawn lighter than Fredoka and Nunito. */
+    --font-weight-medium: 600;
+    --font-weight-semibold: 700;
+    --font-weight-bold: 800;
+  }
+  /* The one thing that logical properties cannot do: `translateX(calc(1rem * var(--dir)))` moves forwards. */
+  :root, [dir='ltr'] { --dir: 1; }
+  [dir='rtl'] { --dir: -1; }
+  /* Heights in the tools: buttons and fields, and the lines of a menu or list. Fingers need more than a mouse. */
+  :root {
+    --control: 2.75rem;
+    --option: 2.5rem;
+  }
+  @media (pointer: coarse) {
+    :root {
+      --control: 3rem;
+      --option: 3rem;
+    }
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  img, svg { display: block; }
+  ::selection { background: var(--color-blue-light); color: var(--color-ink); }
+  * { scrollbar-color: var(--color-slate) transparent; }
+  /* Two rings, one dark and one light, so that one of them shows everywhere. Dark scenes swap them. */
+  :focus-visible {
+    outline: 4px solid var(--focus, var(--color-ink));
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--focus-inside, #ffffff);
+  }
+  /* Dyslexia-friendly reading, chosen in settings. */
+  html[data-font='dyslexic'] {
+    --font-display: 'OpenDyslexic', 'Cairo Variable', sans-serif;
+    --font-body: 'OpenDyslexic', 'Cairo Variable', sans-serif;
+    word-spacing: 0.12em;
+  }
+  /* Stronger contrast, chosen in settings: at least 7 to 1 for texts and 3 to 1 for every line. */
+  html[data-contrast='more'] {
+    --color-ink: #0c122f;
+    --color-ink-2: #1e2a5a;
+    --color-ink-3: #323f77;
+    --color-line: #8593c4;
+    --color-edge: #323f77;
+    --color-snow-shade: #7a88bb;
+    --color-slate: #7a88bb;
+    --color-slate-deep: #56639a;
+    --color-blue: #1b46b8;
+    --color-blue-deep: #1e2f86;
+    --color-danger: #9c1f43;
+  }
+  /* Without this, the short times below would delay every change of everything, and whoever measures right after a change would measure the old state. */
+  html[data-motion='reduced'] *,
+  html[data-motion='reduced'] *::before,
+  html[data-motion='reduced'] *::after {
+    transition-property: none;
+  }
+  html[data-motion='reduced'] *,
+  html[data-motion='reduced'] *::before,
+  html[data-motion='reduced'] *::after,
+  html[data-motion='reduced'] *::backdrop {
+    animation-delay: 0s !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-delay: 0s !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Windows contrast themes replace all colours and drop backgrounds and shadows. Toys and small
+   controls that speak through colour keep their own. Boxes get a line around them. */
+@layer components {
+  @media (forced-colors: active) {
+    .z1-paint, .z1-ring, .z1-pager, .z1-toggle, .z1-check, .z1-segmented, .z1-slider, .z1-swatches,
+    .z1-card-mark, .z1-lang-mark, .z1-tab::after, .z1-progress-track, .z1-dot {
+      forced-color-adjust: none;
+    }
+    .z1-btn, .z1-badge, .z1-bubble, .z1-dialog, .z1-kid-dialog, .z1-float, .z1-toast {
+      border: 1px solid;
+    }
+    .z1-menu button:focus, .z1-select option:focus {
+      outline: 2px solid;
+      outline-offset: -2px;
+    }
+    .z1-btn[aria-pressed='true'], .z1-lang[aria-selected='true'] {
+      outline: 3px solid Highlight;
+    }
+  }
+}

@@ -1,0 +1,2 @@
+.zp-effects { position: absolute; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+.zp-effects canvas { display: block; }

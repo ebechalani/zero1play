@@ -1,0 +1,67 @@
+import { readFile } from 'node:fs/promises';
+import { describe, expect, it } from 'vitest';
+import { desktopSettings, missingTools } from './package.ts';
+
+const read = (path: string) => readFile(new URL(`../apps/play/${path}`, import.meta.url), 'utf8');
+const tauri = JSON.parse(await read('src-tauri/tauri.conf.json'));
+
+describe('the desktop app', () => {
+  it('may only load content from the one address it was built for', () => {
+    const { app } = desktopSettings(tauri, { contentUrl: 'https://content.example.org/storage/v1/object/public/content' });
+    expect(app?.security.csp['connect-src']).toBe("'self' ipc: http://ipc.localhost data: blob: https://content.example.org");
+    expect(app?.security.csp['img-src']).toBe("'self' data: blob: https://content.example.org");
+    expect(app?.security.csp).not.toHaveProperty('script-src');
+  });
+
+  it('asks for no address at all when there is none', () => {
+    expect(desktopSettings(tauri, {})).toEqual({});
+    expect(JSON.stringify(tauri.app.security.csp)).not.toMatch(/https:|localhost:/);
+  });
+
+  it('updates itself only with an address and a key', () => {
+    const settings = desktopSettings(tauri, { updateUrl: 'https://example.org/latest.json', updateKey: 'public' });
+    expect(settings.plugins?.updater).toMatchObject({ pubkey: 'public', endpoints: ['https://example.org/latest.json'] });
+    expect(settings.bundle).toEqual({ createUpdaterArtifacts: true });
+    expect(() => desktopSettings(tauri, { updateUrl: 'https://example.org/latest.json' })).toThrow(/ZERO1_UPDATE_KEY/);
+  });
+});
+
+describe('the native projects', () => {
+  it('have one name and one identity everywhere', async () => {
+    const capacitor = JSON.parse(await read('capacitor.config.json'));
+    const gradle = await read('native/android/app/build.gradle');
+    expect(capacitor.appId).toBe(tauri.identifier);
+    expect(capacitor.appName).toBe(tauri.productName);
+    expect(gradle).toContain(`applicationId "${tauri.identifier}"`);
+    expect(tauri.version).toBe('../package.json');
+  });
+
+  it('keep what a child does out of cloud backups', async () => {
+    expect(await read('native/android/app/src/main/AndroidManifest.xml')).toContain('android:allowBackup="false"');
+  });
+
+  it('open activity files and packs on every system', async () => {
+    const plist = await read('native/ios/App/App/Info.plist');
+    const manifest = await read('native/android/app/src/main/AndroidManifest.xml');
+    for (const { ext, mimeType } of tauri.bundle.fileAssociations) {
+      expect(plist).toContain(`<string>${ext[0]}</string>`);
+      expect(plist).toContain(`<string>${mimeType}</string>`);
+      expect(manifest).toContain(`android:mimeType="${mimeType}"`);
+    }
+  });
+});
+
+describe('what a computer still needs', () => {
+  const nothing = () => null;
+  it('is said before anything is built', () => {
+    expect(missingTools('desktop', 'win32', nothing)).toEqual([expect.stringContaining('C++ Build Tools'), expect.stringContaining('Rust')]);
+    expect(missingTools('desktop', 'darwin', nothing)).toHaveLength(2);
+    expect(missingTools('desktop', 'linux', nothing)).toHaveLength(2);
+    expect(missingTools('ios', 'win32', nothing)).toEqual([expect.stringContaining('Mac')]);
+  });
+  it('is nothing when all tools answer', () => {
+    expect(missingTools('desktop', 'win32', () => 'C:\\BuildTools')).toEqual([]);
+    expect(missingTools('android', 'linux', () => 'openjdk version "21.0.4"').some((text) => text.includes('Java'))).toBe(false);
+    expect(missingTools('android', 'linux', () => 'java version "17.0.1"').some((text) => text.includes('Java'))).toBe(true);
+  });
+});

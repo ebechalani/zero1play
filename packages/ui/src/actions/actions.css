@@ -1,0 +1,376 @@
+/* Buttons and small marks of the teacher and admin tools. They share one idea
+   with the toys: a lip at the bottom that gives way. Here it is two pixels high. */
+
+/* The ring around the control with the focus: calmer than the one for children. */
+:is(.z1-btn, .z1-link, .z1-lang, .z1-tab, .z1-tab-panel, .z1-check, .z1-toggle):focus-visible,
+:is(.z1-chip, .z1-table, .z1-toast, .z1-input) button:focus-visible,
+:is(.z1-card, .z1-segmented, .z1-swatch, .z1-slider) input:focus-visible,
+.z1-table-scroll:focus-visible {
+  outline: 3px solid var(--color-blue);
+  outline-offset: 2px;
+}
+
+.z1-btn {
+  --height: var(--control);
+  --lip: var(--color-blue-deep);
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: var(--height);
+  padding: 0.25rem 1.125rem;
+  border: 0;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  touch-action: manipulation;
+  user-select: none;
+}
+.z1-btn[data-size='sm'] {
+  --height: calc(var(--control) - 0.5rem);
+  padding-inline: 0.875rem;
+  font-size: 0.875rem;
+}
+.z1-btn[data-size='lg'] {
+  --height: calc(var(--control) + 0.5rem);
+  padding-inline: 1.5rem;
+  font-size: 1.0625rem;
+}
+/* Fingers need 48 pixels, whatever the button looks like. */
+.z1-btn::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, (100% - 3rem) / 2);
+}
+.z1-btn:active:not(:disabled, [aria-busy]) {
+  transform: translateY(1px);
+}
+.z1-btn svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.z1-btn[data-variant='primary'] {
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--color-blue) 90%, white), var(--color-blue) 70%);
+  box-shadow:
+    inset 0 -2px 0 var(--color-blue-deep),
+    0 1px 3px rgb(27 70 184 / 0.35);
+  color: var(--color-white);
+}
+.z1-btn[data-variant='danger'] {
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--color-danger) 82%, var(--color-coral)), var(--color-danger) 70%);
+  box-shadow:
+    inset 0 -2px 0 var(--color-coral-shade),
+    0 1px 3px rgb(169 43 85 / 0.35);
+  color: var(--color-white);
+}
+.z1-btn[data-variant='secondary'] {
+  background: var(--color-white);
+  box-shadow:
+    inset 0 0 0 1px var(--color-snow-shade),
+    inset 0 -2px 0 var(--color-snow-shade);
+  color: var(--color-ink);
+}
+.z1-btn[data-variant='quiet'] {
+  background: transparent;
+  color: var(--color-ink-2);
+}
+@media (hover: hover) {
+  .z1-btn[data-variant='primary']:hover {
+    background: color-mix(in oklab, var(--color-blue) 82%, var(--color-blue-deep));
+  }
+  .z1-btn[data-variant='danger']:hover {
+    background: color-mix(in oklab, var(--color-danger) 80%, var(--color-coral-shade));
+  }
+  .z1-btn[data-variant='secondary']:hover {
+    background: var(--color-mist);
+  }
+  .z1-btn[data-variant='quiet']:hover {
+    background: rgb(37 99 235 / 0.09);
+    color: var(--color-ink);
+  }
+}
+.z1-btn[data-variant='quiet']:active {
+  background: rgb(37 99 235 / 0.16);
+}
+.z1-btn[aria-pressed='true'],
+.z1-btn[aria-expanded='true'][data-variant='quiet'] {
+  background: var(--color-blue-soft);
+  color: var(--color-blue-deep);
+}
+.z1-btn:disabled {
+  background: var(--color-mist);
+  box-shadow: none;
+  color: var(--color-slate-deep);
+}
+.z1-btn[data-variant='quiet']:disabled {
+  background: transparent;
+}
+
+.z1-btn-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-width: 0;
+}
+.z1-btn-label {
+  min-width: 0;
+}
+.z1-btn[aria-busy] {
+  cursor: progress;
+}
+/* Out of sight, but still the name of the button for screen readers. */
+.z1-btn[aria-busy] .z1-btn-content {
+  opacity: 0;
+}
+.z1-btn-wait {
+  position: absolute;
+  font-size: 1.25em;
+}
+
+.z1-btn.z1-btn-icon {
+  width: var(--height);
+  height: var(--height);
+  padding: 0;
+  font-size: 1rem;
+}
+.z1-btn-icon svg {
+  width: 1.375em;
+  height: 1.375em;
+}
+.z1-btn-icon[data-size='sm'] svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+.z1-btn-icon[data-size='lg'] svg {
+  width: 1.5em;
+  height: 1.5em;
+}
+
+.z1-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375em;
+  border-radius: 0.375rem;
+  color: var(--color-blue);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+@media (any-pointer: coarse) {
+  .z1-link::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, (100% - 3rem) / 2) 0;
+  }
+}
+.z1-link .z1-btn-content {
+  gap: 0.375em;
+}
+.z1-link:hover .z1-btn-label {
+  text-decoration: underline;
+  text-decoration-thickness: 0.1em;
+  text-underline-offset: 0.2em;
+}
+.z1-link svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+/* ---------- Spinner ---------- */
+
+.z1-spinner {
+  display: inline-flex;
+}
+.z1-spinner svg {
+  animation: z1-turn 800ms linear infinite;
+}
+@keyframes z1-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* ---------- Chip ---------- */
+
+.z1-dot {
+  flex-shrink: 0;
+  width: 0.625em;
+  height: 0.625em;
+  border-radius: 50%;
+}
+
+.z1-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  min-height: calc(var(--control) - 0.5rem);
+  border: 1.5px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-white);
+  color: var(--color-ink-2);
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.25;
+}
+.z1-chip-main {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-width: 0;
+  padding: 0.125rem 0.875rem;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+}
+button.z1-chip-main::after,
+.z1-chip-remove::after {
+  content: '';
+  position: absolute;
+  inset-block: min(0px, (100% - 3rem) / 2);
+  inset-inline: 0;
+}
+/* Reaches over the end of the label, which does nothing itself, and halfway to the next chip. */
+.z1-chip-main:not(button) + .z1-chip-remove::after {
+  inset-inline: -0.875rem -0.5rem;
+}
+.z1-chip svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+.z1-chip[data-selected] {
+  border-color: var(--color-blue);
+  background: var(--color-blue-soft);
+  color: var(--color-blue-deep);
+}
+@media (hover: hover) {
+  .z1-chip:has(> button.z1-chip-main:hover:enabled) {
+    border-color: var(--color-blue-light);
+    color: var(--color-ink);
+  }
+  .z1-chip-remove:hover:enabled {
+    background: rgb(37 99 235 / 0.12);
+  }
+}
+.z1-chip[data-removable] .z1-chip-main {
+  padding-inline-end: 0.25rem;
+}
+.z1-chip-remove {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  align-self: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  margin-inline-end: 0.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: 0.75rem;
+}
+.z1-chip:has(:disabled) {
+  opacity: 0.55;
+}
+
+/* ---------- Badge ---------- */
+
+.z1-badge,
+[data-tone] {
+  --soft: var(--color-snow-deep);
+  --strong: var(--color-ink-2);
+  --dot: var(--color-slate-deep);
+}
+[data-tone='blue'] {
+  --soft: var(--color-blue-soft);
+  --strong: var(--color-blue-deep);
+  --dot: var(--color-blue);
+}
+[data-tone='turquoise'] {
+  --soft: var(--color-turquoise-soft);
+  --strong: var(--color-turquoise-shade);
+  --dot: var(--color-turquoise);
+}
+[data-tone='leaf'] {
+  --soft: var(--color-leaf-soft);
+  --strong: var(--color-leaf-shade);
+  --dot: var(--color-leaf);
+}
+[data-tone='yellow'] {
+  --soft: var(--color-yellow-soft);
+  --strong: var(--color-yellow-shade);
+  --dot: var(--color-yellow);
+}
+[data-tone='orange'] {
+  --soft: var(--color-orange-soft);
+  --strong: var(--color-orange-shade);
+  --dot: var(--color-orange);
+}
+[data-tone='coral'] {
+  --soft: var(--color-coral-soft);
+  --strong: var(--color-coral-shade);
+  --dot: var(--color-coral);
+}
+[data-tone='pink'] {
+  --soft: var(--color-pink-soft);
+  --strong: var(--color-pink-shade);
+  --dot: var(--color-pink);
+}
+[data-tone='purple'] {
+  --soft: var(--color-purple-soft);
+  --strong: var(--color-purple-shade);
+  --dot: var(--color-purple);
+}
+
+.z1-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375em;
+  min-height: 1.5rem;
+  padding: 0 0.625rem;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--strong);
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+html[data-contrast='more'] .z1-badge {
+  box-shadow: inset 0 0 0 1px currentColor;
+  color: var(--color-ink);
+}
+.z1-badge .z1-dot {
+  background: var(--dot);
+}
+
+/* ---------- Keys ---------- */
+
+.z1-keys {
+  display: inline-flex;
+  gap: 0.1875rem;
+}
+.z1-keys kbd {
+  min-width: 1.5em;
+  padding: 0.0625rem 0.3125rem;
+  border-radius: 0.375rem;
+  background: var(--color-white);
+  box-shadow:
+    inset 0 0 0 1px var(--color-snow-shade),
+    inset 0 -2px 0 var(--color-snow-shade);
+  color: var(--color-ink-2);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.375rem;
+  text-align: center;
+}

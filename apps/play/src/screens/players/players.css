@@ -1,0 +1,51 @@
+/* A morning on a hill: everybody who plays here has a balloon-round portrait. */
+.players { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; isolation: isolate; background: linear-gradient(to bottom, #8fd3fb, #d6f0fe 45%, #fff3d6 82%); overflow: hidden; }
+.players::before, .players::after { content: ''; position: absolute; z-index: -1; border-radius: 50%; }
+.players::before { left: -20%; bottom: -62vmin; width: 100%; height: 92vmin; background: radial-gradient(circle at 55% 0%, #b5e58b, #6cc963 45%, #4bb35c 70%); }
+.players::after { right: -30%; bottom: -74vmin; width: 110%; height: 98vmin; background: radial-gradient(circle at 35% 0%, #c8ee9b, #83d36d 45%, #5cbf60 70%); }
+
+.players-hill { display: grid; align-content: safe center; justify-items: center; gap: 1rem; padding: 0.5rem clamp(1rem, 4vw, 4rem) 3rem; overflow: auto; }
+.players-list { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(1rem, 3.5vh, 2rem) clamp(1rem, 3vw, 2.5rem); max-width: 72rem; margin: 0; padding: 0; list-style: none; --face: clamp(8rem, 24vh, 12.5rem); }
+.players-list[data-many] { --face: clamp(7rem, 17vh, 9rem); }
+.player { display: grid; justify-items: center; gap: 0.75rem; width: calc(var(--face) + 1.5rem); padding: 0; border: 0; background: none; font-family: var(--font-display); touch-action: manipulation; }
+.player-face { display: grid; place-items: center; width: var(--face); height: var(--face); border-radius: 50%; box-shadow: 0 0.5rem 0 rgb(30 42 90 / 0.14), 0 1rem 1.5rem rgb(30 42 90 / 0.16); transition: transform 260ms var(--ease-toy), box-shadow 200ms; }
+.player-name { max-width: 100%; padding: 0.25rem 1.125rem; border-radius: 2rem; background: var(--color-white); box-shadow: var(--shadow-soft); font-size: 1.375rem; font-weight: var(--font-weight-semibold); overflow-wrap: anywhere; }
+.player[aria-pressed='true'] .player-face { box-shadow: 0 0 0 0.375rem #fff, 0 0 0 0.75rem var(--color-yellow), 0 1.25rem 1.5rem rgb(30 42 90 / 0.18); }
+.player[aria-pressed='true'] .player-name { background: var(--color-yellow); }
+.player-new .player-face, .player-guest .player-face { background: radial-gradient(circle at 34% 28%, #fff, #eaf4ff 70%); color: var(--color-blue); }
+.player-new .player-face { border: 0.5rem dashed var(--color-blue-light); box-shadow: none; }
+.player-guest .player-face { background: radial-gradient(circle at 34% 28%, #b7e77b, var(--color-leaf) 55%, var(--color-leaf-deep)); color: #fff; }
+.player-face > svg[data-icon], .player-new svg, .player-guest svg { width: 45%; height: 45%; }
+.player:active .player-face { transform: scale(0.94); }
+.player:disabled { opacity: 0.55; }
+@media (hover: hover) { .player:enabled:hover .player-face { transform: translateY(-0.5rem) scale(1.03); } }
+.players-note { max-width: 34rem; padding: 0.75rem 1.25rem; border-radius: 1.5rem; background: rgb(255 255 255 / 0.85); text-align: center; }
+
+.new-player-form { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+.new-player-scroll { display: grid; grid-template-columns: minmax(0, 1fr); align-content: safe center; justify-items: center; gap: clamp(0.75rem, 3vh, 1.75rem); padding: 0.5rem clamp(1rem, 4vw, 3rem) 1rem; overflow: auto; animation: new-player-in 420ms var(--ease-glide) both; }
+@keyframes new-player-in { from { opacity: 0; transform: translateX(calc(2.5rem * var(--dir))); } }
+.new-player-ask { display: flex; align-items: end; justify-content: center; gap: 0.25rem; }
+.new-player-friend { flex: none; width: auto; height: clamp(5.5rem, 17vh, 9rem); }
+.new-player-face { display: grid; grid-template-columns: auto minmax(0, 34rem); align-items: center; gap: clamp(1rem, 4vw, 3rem); }
+.new-player-look { display: grid; justify-items: center; gap: 1rem; }
+.new-player-portrait { width: clamp(9rem, 30vh, 14rem); height: auto; border-radius: 50%; box-shadow: 0 0 0 0.5rem #fff, 0 1rem 1.75rem rgb(30 42 90 / 0.2); animation: z1-pop 380ms var(--ease-toy) both; }
+.new-player-name { display: grid; justify-items: center; gap: 0.875rem; width: min(42rem, 100%); }
+.new-player-field { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.625rem 0.875rem 0.625rem 0.625rem; border-radius: 3rem; background: var(--color-white); box-shadow: 0 0.375rem 0 rgb(30 42 90 / 0.12), var(--shadow-soft); }
+.new-player-field:focus-within { outline: 4px solid var(--color-ink); outline-offset: 3px; }
+.new-player-stamp { flex: none; width: 4rem; height: 4rem; }
+.new-player-field input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: inherit; font-family: var(--font-display); font-size: clamp(1.5rem, 5vw, 2.25rem); font-weight: var(--font-weight-semibold); box-shadow: none; }
+.new-player-field input::placeholder { color: var(--color-slate-deep); opacity: 1; }
+.new-player-privacy { display: flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0.25rem 1rem; border-radius: 2rem; background: rgb(255 255 255 / 0.75); }
+.new-player-ages { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 0; padding: 0; border: 0; }
+.new-player-ages legend { width: 100%; margin-bottom: 0.625rem; font-family: var(--font-display); font-size: 1.375rem; font-weight: var(--font-weight-semibold); text-align: center; }
+.new-player-ages label { position: relative; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--color-white); box-shadow: 0 0.25rem 0 rgb(30 42 90 / 0.14); font-family: var(--font-display); font-size: 1.625rem; font-weight: var(--font-weight-semibold); transition: transform 200ms var(--ease-toy); }
+.new-player-ages input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.new-player-ages label:has(:checked) { background: var(--color-yellow); box-shadow: 0 0 0 0.25rem var(--color-ink); transform: scale(1.1); }
+.new-player-ages label:has(:focus-visible) { outline: 4px solid var(--color-ink); outline-offset: 0.5rem; }
+.new-player-actions { display: flex; justify-content: center; padding: 0.5rem 1rem max(1.25rem, env(safe-area-inset-bottom)); }
+
+@container page (width < 44rem) {
+  .new-player-face { grid-template-columns: minmax(0, 1fr); }
+  .new-player-look { grid-template-columns: auto auto; align-items: center; justify-content: center; }
+  .new-player-portrait { width: 7.5rem; }
+}

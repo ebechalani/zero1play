@@ -1,0 +1,52 @@
+/* A cover fills whatever box it gets. Everything inside is measured by the width of the box. */
+@layer components {
+  .z1-cover { position: relative; display: block; overflow: hidden; container: cover / inline-size; background: var(--color-sky); font-family: var(--font-display); }
+  .z1-cover-scene { position: absolute; inset: 0; }
+  .z1-cover-own { width: 100%; height: 100%; object-fit: cover; }
+  .z1-cover-things { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 4cqw; padding: 6cqw; }
+  .z1-cover-things > * { flex: none; }
+  .z1-cover-thing, .z1-cover-tile, .z1-cover-hole { display: grid; place-items: center; width: 27cqw; aspect-ratio: 1; }
+  .z1-cover-tile { width: 25cqw; aspect-ratio: 0.82; padding: 2.5cqw; border-radius: 4.5cqw; background: var(--color-white); box-shadow: 0 1.2cqw 0 rgb(30 42 90 / 0.14), 0 2.5cqw 4cqw rgb(30 42 90 / 0.2); transform: rotate(var(--tilt)); }
+  .z1-cover-things :is(.z1-picture) { width: 100%; height: 100%; }
+  .z1-cover-back { margin-inline: -9cqw; background: radial-gradient(circle, transparent 5cqw, var(--color-blue-light) 5.2cqw 8cqw, transparent 8.2cqw), var(--color-blue); }
+  .z1-cover[data-engine='memory'] .z1-cover-things { gap: 7cqw; }
+  .z1-cover-hole { padding: 3cqw; border: 0.9cqw dashed rgb(255 255 255 / 0.95); border-radius: 6cqw; background: rgb(255 255 255 / 0.55); }
+  .z1-cover-hole .z1-picture[data-silhouette] { opacity: 0.45; }
+  .z1-cover-arrow { z-index: 1; width: 12cqw; height: 12cqw; margin-inline: -2cqw; padding: 2.4cqw; border-radius: 50%; background: var(--color-white); box-shadow: 0 0.8cqw 0 rgb(30 42 90 / 0.14); color: var(--color-blue-deep); }
+  .z1-cover-group { display: grid; grid-template-columns: repeat(2, 19cqw); justify-content: center; gap: 1cqw; }
+  .z1-cover-group[data-count='3'] > :first-child { grid-column: 1 / -1; justify-self: center; width: 19cqw; }
+  .z1-cover-group[data-count='1'] { grid-template-columns: 19cqw; }
+  .z1-cover-group[data-leaving] { grid-template-columns: repeat(3, 21cqw); align-items: end; }
+  .z1-cover-group[data-leaving] > :first-child { grid-column: auto; justify-self: stretch; width: auto; }
+  .z1-cover-group[data-leaving] > :last-child { opacity: 0.5; transform: translate(calc(var(--dir, 1) * 4cqw), -14cqw) rotate(calc(var(--dir, 1) * 14deg)); }
+  .z1-cover-group > * { aspect-ratio: 1; }
+  .z1-cover-number { color: var(--color-ink); font-size: 17cqw; font-weight: var(--font-weight-semibold); line-height: 1; }
+  .z1-cover-word { width: 34cqw; aspect-ratio: 1.6; }
+  .z1-cover-text { display: grid; align-content: center; justify-items: center; gap: 2.4cqw; width: 100%; }
+  .z1-cover-text i { display: block; width: 76%; height: 3.6cqw; border-radius: 99px; background: var(--color-ink); }
+  .z1-cover-text i + i { width: 48%; background: var(--color-slate); }
+  .z1-cover-rope { z-index: 1; width: 15cqw; height: 2.2cqw; margin-inline: -6cqw; border-radius: 99px; background: var(--color-coral); box-shadow: 0 0.6cqw 0 rgb(30 42 90 / 0.2); }
+  .z1-cover-basket { position: relative; width: 31cqw; padding: 0 3.5cqw 8cqw; }
+  .z1-cover-basket > .z1-picture { aspect-ratio: 1; height: auto; }
+  .z1-cover-basket::after { content: ''; position: absolute; inset: auto 0 0; height: 15cqw; border-radius: 3cqw 3cqw 9cqw 9cqw; background: linear-gradient(to bottom, color-mix(in srgb, var(--basket, var(--color-coral)), white 35%), var(--basket, var(--color-coral)) 22%, color-mix(in srgb, var(--basket, var(--color-coral)), var(--color-ink) 22%)); }
+  .z1-cover[data-engine='pattern'] :is(.z1-cover-thing, .z1-cover-hole) { width: 19cqw; }
+  .z1-cover-ask::before { content: ''; width: 6cqw; aspect-ratio: 0.82; border: 2cqw solid var(--color-blue); border-radius: 50%; }
+  .z1-cover-listen { display: grid; place-items: center; width: 30cqw; aspect-ratio: 1; border-radius: 50%; background: var(--color-yellow); box-shadow: 0 1.4cqw 0 var(--color-yellow-deep), 0 0 0 4cqw rgb(255 255 255 / 0.45); color: var(--color-ink); }
+  .z1-cover-listen svg { width: 17cqw; height: 17cqw; }
+  .z1-cover-grid { display: grid; grid-template-columns: repeat(3, 21cqw); gap: 1.6cqw; }
+  .z1-cover-grid i { display: grid; place-items: center; aspect-ratio: 1; border-radius: 4cqw; background: rgb(255 255 255 / 0.88); box-shadow: 0 1cqw 0 rgb(30 42 90 / 0.16); color: var(--color-coral-deep); }
+  .z1-cover-grid i > .z1-picture { width: 100%; height: 100%; padding: 1.5cqw; }
+  .z1-cover-grid i:nth-child(5) { color: var(--color-blue); }
+  .z1-cover-grid svg { width: 14cqw; height: 14cqw; }
+  .z1-cover-cast { position: absolute; inset: auto 0 5cqw; display: flex; align-items: flex-end; justify-content: center; }
+  .z1-cover-cast > .z1-picture { z-index: 1; width: 30cqw; height: 30cqw; margin: 0 -3cqw 6cqw; }
+  .z1-cover-cast > :not(.z1-picture) { width: 31cqw; }
+  .z1-cover-lesson { background: color-mix(in oklab, var(--lesson) 55%, white); }
+  .z1-cover-games { position: absolute; inset: 0; display: grid; grid: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 2.5cqw; padding: 3cqw; }
+  .z1-cover-games > * { border-radius: 5cqw; }
+  [data-count='1'] > .z1-cover-games { grid: minmax(0, 1fr) / minmax(0, 1fr); }
+  [data-count='2'] > .z1-cover-games { grid-template-rows: minmax(0, 1fr); }
+  [data-count='3'] > .z1-cover-games > :first-child { grid-row: 1 / -1; }
+  .z1-cover-sign { position: absolute; bottom: 3cqw; inset-inline-end: 3cqw; display: grid; place-items: center; width: 12cqw; min-width: 1.5rem; aspect-ratio: 1; border-radius: 50%; background: var(--color-white); box-shadow: 0 0.6cqw 1.6cqw rgb(30 42 90 / 0.25); color: var(--color-blue); }
+  .z1-cover-sign svg { width: 60%; height: 60%; }
+}

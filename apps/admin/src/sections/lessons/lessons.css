@@ -1,0 +1,60 @@
+/* ---------- The list ---------- */
+
+.lessons-heading { margin: 0 0 0.875rem; font-size: 1.375rem; }
+.lessons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+.lesson-card { position: relative; display: grid; grid-template-rows: auto auto 1fr auto; gap: 0.25rem; height: 100%; padding: 0.5rem 0.5rem 1rem; border-radius: 1.75rem; background: var(--color-white); box-shadow: var(--shadow-soft); color: inherit; text-decoration: none; transition: transform 200ms var(--ease-toy); }
+.lesson-card > :not(.z1-cover, .z1-badge) { padding-inline: 0.75rem; }
+.lesson-card strong { font-family: var(--font-display); font-size: 1.1875rem; font-weight: var(--font-weight-semibold); line-height: 1.25; }
+.lesson-card > .z1-cover { width: 100%; aspect-ratio: 16 / 9; margin-bottom: 0.625rem; border-radius: 1.375rem; }
+.lesson-card-facts { color: var(--color-ink-2); font-size: 0.9375rem; }
+.lesson-card-packs { display: flex; align-items: center; gap: 0.375rem; color: var(--color-ink-2); font-size: 0.9375rem; }
+.lesson-card-packs svg { flex: none; width: 1.125rem; height: 1.125rem; color: var(--color-blue); }
+.lesson-card-packs[data-missing] { color: var(--color-coral-shade); font-weight: 700; }
+.lesson-card-packs[data-missing] svg { color: var(--color-yellow-shade); }
+.lesson-card > .z1-badge { position: absolute; inset-block-start: 1rem; inset-inline-end: 1rem; }
+.lesson-card:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 3px; }
+@media (hover: hover) { .lesson-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); } }
+
+/* ---------- A lesson ---------- */
+
+/* Two hills under a light sky, all in the colour of the lesson, like in the app. */
+.lesson-view {
+  --hill: color-mix(in oklab, var(--lesson) 42%, white);
+  --far-hill: color-mix(in oklab, var(--lesson) 28%, white);
+  position: relative; display: grid; gap: 1.25rem; padding: 1.5rem 0 2rem; border-radius: var(--radius-panel); box-shadow: var(--shadow-soft); overflow: hidden;
+  background:
+    radial-gradient(62% 46% at 16% 100%, var(--hill) 99.6%, transparent),
+    radial-gradient(75% 60% at 86% 100%, var(--far-hill) 99.7%, transparent),
+    linear-gradient(to bottom, color-mix(in oklab, var(--lesson) 10%, white), color-mix(in oklab, var(--lesson) 20%, white));
+}
+.lesson-view h2 { justify-self: center; max-width: calc(100% - 3rem); margin: 0; padding: 0.625rem 1.75rem 0.75rem; border-radius: 1.5rem; background: var(--color-yellow); box-shadow: 0 0.25rem 0 var(--color-yellow-deep), var(--shadow-soft); font-size: 1.375rem; line-height: 1.2; text-align: center; }
+.lesson-view ol { position: relative; display: flex; align-items: center; gap: 2.5rem; margin: 0; padding: 0.875rem 2rem 1.75rem; overflow: auto hidden; list-style: none; }
+.lesson-view ol::before, .lesson-view ol::after { content: ''; margin: auto; }
+.lesson-view li { position: relative; flex: none; width: 9.5rem; }
+.lesson-view li:nth-child(even) { translate: 0 0.875rem; }
+.lesson-view li + li::before { content: ''; position: absolute; top: 45%; inset-inline-end: calc(100% + 0.375rem); width: 1.75rem; height: 0.625rem; background: radial-gradient(circle, color-mix(in oklab, var(--lesson) 60%, white) 0.1875rem, transparent 0.21875rem) 0 0 / 0.875rem 100% round; }
+.lesson-view button { position: relative; display: block; width: 100%; padding: 0.4375rem; border: 0; border-radius: 1.5rem; background: var(--color-white); box-shadow: 0 0.3125rem 0 color-mix(in oklab, var(--lesson) 45%, white), 0 0.75rem 1.25rem rgb(30 42 90 / 0.14); cursor: pointer; transition: transform 200ms var(--ease-toy); }
+.lesson-view .z1-cover { width: 100%; aspect-ratio: 4 / 3; border-radius: 1.125rem; }
+.lesson-view i { position: absolute; top: -0.5rem; inset-inline-start: -0.5rem; display: grid; place-items: center; min-width: 2rem; height: 2rem; border-radius: 1rem; background: var(--color-yellow); box-shadow: 0 0.125rem 0 var(--color-yellow-deep); color: var(--color-ink); font-family: var(--font-display); font-size: 1.0625rem; font-style: normal; font-weight: var(--font-weight-semibold); }
+@media (hover: hover) { .lesson-view button:hover { transform: translateY(-3px); } }
+
+.lesson-games .z1-segmented { width: fit-content; }
+.lesson-steps { gap: 0.625rem; }
+.lesson-step { display: grid; grid-template-columns: auto auto 7rem minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; padding: 0.5rem 0.625rem; border: 1px solid var(--color-line); border-radius: 1.25rem; background: var(--color-white); }
+.lesson-step[data-missing] { background: var(--color-mist); }
+.lesson-step h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.625rem; margin: 0 0 0.25rem; font-size: 1.0625rem; }
+.lesson-step h3 a { display: flex; align-items: center; min-height: 1.75rem; color: inherit; text-decoration: none; }
+@media (pointer: coarse) { .lesson-step h3 a { min-height: 2.75rem; } }
+@media (hover: hover) { .lesson-step h3 a:hover { text-decoration: underline; } }
+.lesson-step p { margin: 0 0 0.375rem; color: var(--color-ink-2); font-size: 0.9375rem; }
+.lesson-step-number { display: grid; place-items: center; min-width: 2.25rem; height: 2.25rem; border-radius: 1.125rem; background: var(--color-blue-soft); color: var(--color-blue-deep); font-family: var(--font-display); font-size: 1.125rem; font-weight: var(--font-weight-semibold); }
+.lesson-step-cover { width: 7rem; padding: 0; aspect-ratio: 4 / 3; border: 0; border-radius: 0.875rem; background: var(--color-snow-deep); overflow: hidden; cursor: pointer; }
+.lesson-step-cover > .z1-cover { width: 100%; height: 100%; }
+.lesson-step-cover:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+
+@media (width < 48rem) {
+  .lesson-step { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .lesson-step-number, .lesson-step-cover { display: none; }
+}
+:root[data-motion='reduced'] :is(.lesson-card, .lesson-view button) { transition: none; }
+@media (prefers-reduced-motion: reduce) { .lesson-card, .lesson-view button { transition: none; } }
