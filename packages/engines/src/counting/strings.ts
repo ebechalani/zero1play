@@ -1,0 +1,41 @@
+import { defineStrings } from '@zero1/i18n';
+
+export const S = defineStrings('counting', {
+  /** Stands in the sum where the answer belongs. */
+  unknown: { en: '?', fr: '?', ar: '؟' },
+  plus: { en: '{a} plus {b}', fr: '{a} plus {b}', ar: '{a} زَائِد {b}' },
+  minus: { en: '{a} minus {b}', fr: '{a} moins {b}', ar: '{a} نَاقِص {b}' },
+  again: { en: 'Watch again', fr: 'Revoir', ar: 'مُشَاهَدَةٌ مِنْ جَدِيد' },
+
+  /** Said to put a number of things into the basket. */
+  goal: { en: 'Put {n} into the basket.', fr: 'Mets-en {n} dans le panier.', ar: 'ضَعْ {n} فِي السَّلَّة.' },
+  different: { en: 'That makes {n}. We need {goal}.', fr: 'Ça fait {n}. Il en faut {goal}.', ar: 'هٰذِهِ {n}. نَحْتَاجُ إِلَى {goal}.' },
+  ready: { en: 'Ready', fr: 'C’est prêt', ar: 'اِنْتَهَيْنَا' },
+  /** About the keys. */
+  howTo: {
+    en: 'Press Enter to put it into the basket. In the basket, Enter takes it out again.',
+    fr: 'Appuie sur Entrée pour le mettre dans le panier. Dans le panier, Entrée le remet sur la table.',
+    ar: 'اِضْغَطْ مِفْتَاحَ الْإِدْخَالِ لِتَضَعَهُ فِي السَّلَّة. وَإِذَا كَانَ فِي السَّلَّةِ، فَاضْغَطْهُ لِتُخْرِجَهُ مِنْهَا.',
+  },
+
+  /* Only heard, by children who use a screen reader. */
+  thing: { en: 'Thing', fr: 'Objet', ar: 'شَيْء' },
+  counted: { en: '{name}, {n}', fr: '{name}, {n}', ar: '{name}، {n}' },
+  table: { en: 'On the table', fr: 'Sur la table', ar: 'عَلَى الطَّاوِلَة' },
+  group: { en: 'Group {n}', fr: 'Groupe {n}', ar: 'اَلْمَجْمُوعَةُ {n}' },
+  empty: { en: 'The table is empty', fr: 'La table est vide', ar: 'اَلطَّاوِلَةُ فَارِغَة' },
+  numbers: { en: 'Numbers', fr: 'Nombres', ar: 'اَلْأَعْدَاد' },
+  all: { en: '{n}. Everything is counted.', fr: '{n}. Tout est compté.', ar: '{n}. اِنْتَهَى الْعَدّ.' },
+  shown: { en: 'The answer: {n}', fr: 'La réponse : {n}', ar: 'اَلْجَوَاب: {n}' },
+  gone: { en: 'There were {n}. Gone: {gone}.', fr: 'Il y en avait {n}. Il en est parti {gone}.', ar: 'كَانَ الْعَدَدُ {n}. ذَهَبَ مِنْهُ {gone}.' },
+  basket: { en: 'Basket', fr: 'Panier', ar: 'اَلسَّلَّة' },
+  inside: { en: 'In the basket: {n}', fr: 'Dans le panier : {n}', ar: 'فِي السَّلَّة: {n}' },
+});
+
+/** What to do with a pencil. */
+export const PAPER = defineStrings('counting.paper', {
+  count: { en: 'Count and write the number in the box.', fr: 'Compte et écris le nombre dans la case.', ar: 'عُدَّ وَاكْتُبِ الْعَدَدَ فِي الْمُرَبَّع.' },
+  collect: { en: 'Circle as many as the number says.', fr: 'Entoure le nombre d’images demandé.', ar: 'حَوِّطْ عَدَدًا مِنَ الصُّوَرِ يُسَاوِي الْعَدَدَ الْمَكْتُوب.' },
+  add: { en: 'How many are there altogether? Write the number in the box.', fr: 'Combien y en a-t-il en tout ? Écris le nombre dans la case.', ar: 'كَمْ عَدَدُهَا جَمِيعًا؟ اُكْتُبِ الْعَدَدَ فِي الْمُرَبَّع.' },
+  subtract: { en: 'What is crossed out goes away. How many are left?', fr: 'Ce qui est barré s’en va. Combien en reste-t-il ?', ar: 'مَا شُطِبَ يَذْهَب. كَمْ يَبْقَى؟' },
+});

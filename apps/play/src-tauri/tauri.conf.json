@@ -1,0 +1,101 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Zero1 Play",
+  "version": "../package.json",
+  "identifier": "com.zero1education.play",
+  "build": {
+    "beforeDevCommand": "npm run dev:play --prefix ../..",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build:app --prefix ../..",
+    "frontendDist": "../dist-app"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Zero1 Play",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 360,
+        "minHeight": 480,
+        "center": true,
+        "maximized": true,
+        "backgroundColor": "#BDE6FF",
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self' 'unsafe-inline'",
+        "font-src": "'self'",
+        "img-src": "'self' data: blob:",
+        "media-src": "'self' data: blob:",
+        "connect-src": "'self' ipc: http://ipc.localhost data: blob:",
+        "worker-src": "'self' blob:",
+        "object-src": "'none'",
+        "base-uri": "'none'",
+        "form-action": "'none'"
+      },
+      "devCsp": {
+        "default-src": "'self'",
+        "script-src": "'self' 'unsafe-inline'",
+        "style-src": "'self' 'unsafe-inline'",
+        "font-src": "'self'",
+        "img-src": "'self' data: blob: http://localhost:4010",
+        "media-src": "'self' data: blob: http://localhost:4010",
+        "connect-src": "'self' ipc: http://ipc.localhost data: blob: http://localhost:4010 ws://localhost:5173",
+        "worker-src": "'self' blob:",
+        "object-src": "'none'",
+        "base-uri": "'none'",
+        "form-action": "'none'"
+      },
+      "dangerousDisableAssetCspModification": ["style-src"]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "category": "Education",
+    "copyright": "Zero1 Education",
+    "publisher": "Zero1 Education",
+    "shortDescription": "An educational universe for children aged 3 to 12",
+    "longDescription": "Zero1 Play is a playful, offline-first learning universe. Children explore worlds and games, and teachers create their own activities.",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "fileAssociations": [
+      {
+        "ext": ["zero1"],
+        "name": "Zero1 Play activity",
+        "description": "Zero1 Play activity",
+        "mimeType": "application/vnd.zero1.activity+zip",
+        "role": "Editor"
+      },
+      {
+        "ext": ["zero1pack"],
+        "name": "Zero1 Play content pack",
+        "description": "Zero1 Play content pack",
+        "mimeType": "application/vnd.zero1.pack+zip",
+        "role": "Viewer"
+      }
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "embedBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["English", "French", "Arabic"],
+        "displayLanguageSelector": true,
+        "minimumWebview2Version": "114.0.0.0"
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    }
+  },
+  "plugins": {
+    "sql": {
+      "preload": []
+    }
+  }
+}

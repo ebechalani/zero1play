@@ -1,0 +1,797 @@
+/* Toys for children: matte vinyl under a friendly sun. The light comes from the
+   upper left in every language, so highlights use `left` on purpose. */
+
+/* ---------- Paint ---------- */
+
+.z1-paint {
+  --light: var(--color-blue-light);
+  --base: var(--color-blue);
+  --deep: var(--color-blue-deep);
+  --shade: var(--color-blue-shade);
+  --label: var(--color-white);
+}
+.z1-paint[data-paint='turquoise'] {
+  --light: var(--color-turquoise-light);
+  --base: #2cc7b6;
+  --deep: var(--color-turquoise-deep);
+  --shade: var(--color-turquoise-shade);
+  --label: var(--color-ink);
+}
+.z1-paint[data-paint='yellow'] {
+  --light: var(--color-yellow-light);
+  --base: var(--color-yellow);
+  --deep: var(--color-yellow-deep);
+  --shade: #c9620f;
+  --label: var(--color-ink);
+}
+.z1-paint[data-paint='coral'] {
+  --light: var(--color-coral-light);
+  --base: #ff7a76;
+  --deep: var(--color-coral-deep);
+  --shade: var(--color-coral-shade);
+  --label: var(--color-ink);
+}
+.z1-paint[data-paint='purple'] {
+  --light: var(--color-purple-light);
+  --base: #7d4cee;
+  --deep: #5b2cc4;
+  --shade: var(--color-purple-shade);
+}
+.z1-paint[data-paint='leaf'] {
+  --light: var(--color-leaf-light);
+  --base: #68cc62;
+  --deep: var(--color-leaf-deep);
+  --shade: var(--color-leaf-shade);
+  --label: var(--color-ink);
+}
+.z1-paint[data-paint='orange'] {
+  --light: var(--color-orange-light);
+  --base: var(--color-orange);
+  --deep: var(--color-orange-deep);
+  --shade: #b0441a;
+  --label: var(--color-ink);
+}
+.z1-paint[data-paint='pink'] {
+  --light: var(--color-pink-light);
+  --base: var(--color-pink);
+  --deep: var(--color-pink-deep);
+  --shade: var(--color-pink-shade);
+  --label: var(--color-ink);
+}
+.z1-paint[data-paint='white'] {
+  --light: var(--color-white);
+  --base: var(--color-snow);
+  --deep: #bccaf0;
+  --shade: var(--color-slate-deep);
+  --label: var(--color-ink);
+}
+.z1-paint[data-paint='wood'] {
+  --light: var(--color-wood-light);
+  --base: var(--color-wood);
+  --deep: var(--color-wood-deep);
+  --shade: var(--color-wood-shade);
+  --label: var(--color-ink);
+}
+
+/* Stronger contrast, chosen in settings: white letters on darker paint, and an outline around toys and signs. */
+html[data-contrast='more'] .z1-paint[data-paint='blue']:not(:disabled) {
+  --base: #1b46b8;
+  --deep: #1e2f86;
+}
+html[data-contrast='more'] .z1-paint[data-paint='purple']:not(:disabled) {
+  --base: #5b2cc4;
+  --deep: #47249e;
+}
+html[data-contrast='more'] :is(.z1-toy-cap, .z1-plate) {
+  outline: 0.1875rem solid var(--color-ink);
+  outline-offset: -0.1875rem;
+}
+
+/* ---------- Toy buttons ---------- */
+
+/* The button itself is the base that stays on the table. The cap on top of it moves. */
+.z1-toy {
+  --cap: 3.5rem;
+  --lip: 0.5rem;
+  /* How far the cap is pressed in. */
+  --down: 0rem;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex-shrink: 0;
+  max-width: 100%;
+  padding: 0 0 var(--lip);
+  border: 0;
+  border-radius: calc(var(--cap) / 2);
+  background: none;
+  color: var(--label);
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-semibold);
+  font-size: 1.25rem;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.z1-toy:lang(ar) {
+  line-height: 1.5;
+}
+.z1-toy[data-size='lg'] {
+  --cap: 4.5rem;
+  --lip: 0.625rem;
+  font-size: 1.625rem;
+}
+.z1-toy[data-size='xl'] {
+  --cap: 6rem;
+  --lip: 0.75rem;
+  font-size: 2.25rem;
+}
+/* The largest letters on a phone. */
+@container page (width < 19rem) {
+  .z1-toy[data-size='lg'] {
+    --cap: 3.75rem;
+    --lip: 0.5rem;
+    font-size: 1.25rem;
+  }
+  .z1-toy[data-size='xl'] {
+    --cap: 4.5rem;
+    --lip: 0.625rem;
+    font-size: 1.625rem;
+  }
+}
+/* The base begins behind the widest part of the cap, so both share one smooth
+   outline, and follows it down a little, so its corners stay hidden. */
+.z1-toy::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc((100% - var(--lip)) / 2 - var(--lip) + var(--down)) 0 0;
+  border-radius: var(--lip) var(--lip) calc(var(--cap) / 2) calc(var(--cap) / 2);
+  background: linear-gradient(to bottom, var(--deep) 60%, color-mix(in oklab, var(--deep), var(--shade) 45%));
+  box-shadow: 0 0.375rem 0.75rem -0.125rem color-mix(in srgb, var(--shade) 42%, transparent);
+}
+/* Small fingers need 64 pixels, also on a round button. */
+.z1-toy::after {
+  content: '';
+  position: absolute;
+  inset: 0 min(0px, (100% - 4rem) / 2);
+}
+.z1-toy-cap {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--cap);
+  padding: 0.3em 1.35em;
+  border-radius: inherit;
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--light) 50%, var(--base)), var(--base) 42% 80%, color-mix(in oklab, var(--deep) 28%, var(--base)));
+  box-shadow:
+    inset 0 0.125rem 0.0625rem rgb(255 255 255 / 0.45),
+    inset -0.1875rem -0.25rem 0.5rem color-mix(in srgb, var(--deep) 38%, transparent);
+  transition: transform 280ms var(--ease-toy);
+}
+/* The highlight. */
+.z1-toy-cap::before {
+  content: '';
+  position: absolute;
+  top: 13%;
+  left: calc(var(--cap) * 0.3);
+  width: calc(var(--cap) * 0.3);
+  height: calc(var(--cap) * 0.1);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.75);
+  transform: rotate(-9deg);
+}
+/* Lights up under the pointer. */
+.z1-toy-cap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(255 255 255 / 0.16);
+  opacity: 0;
+}
+.z1-toy-content {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  min-width: 0;
+}
+.z1-toy svg {
+  width: 1.3em;
+  height: 1.3em;
+}
+.z1-toy-wait {
+  position: absolute;
+  font-size: 1.35em;
+}
+/* Out of sight, but still the name of the button for screen readers. */
+.z1-toy[aria-busy] .z1-toy-content {
+  opacity: 0;
+}
+
+.z1-toy-round .z1-toy-cap {
+  width: var(--cap);
+  height: var(--cap);
+  padding: 0;
+}
+.z1-toy-round svg {
+  width: 1.45em;
+  height: 1.45em;
+}
+.z1-toy-round .z1-toy-cap::before {
+  top: 12%;
+  left: 20%;
+  width: 27%;
+  height: 15%;
+  transform: rotate(-35deg);
+}
+
+@media (hover: hover) {
+  .z1-toy:hover:enabled .z1-toy-cap {
+    transform: translateY(-0.125rem);
+  }
+  .z1-toy:hover:enabled .z1-toy-cap::after {
+    opacity: 1;
+  }
+}
+.z1-toy:active:enabled,
+.z1-toy[aria-pressed='true'] {
+  --down: calc(var(--lip) - 0.1875rem);
+}
+.z1-toy:active:enabled .z1-toy-cap,
+.z1-toy[aria-pressed='true'] .z1-toy-cap {
+  transform: translateY(var(--down));
+  transition-duration: 60ms;
+}
+/* Something chosen gets a ring. */
+.z1-toy[aria-pressed='true']::before {
+  top: var(--down);
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 0.25rem var(--color-white),
+    0 0 0 0.5rem var(--color-ink);
+}
+.z1-toy:disabled {
+  --light: #f4f6fd;
+  --base: #e4e9f8;
+  --deep: #c9d2ec;
+  --shade: #b3bee0;
+  --label: #66739f;
+}
+.z1-toy:disabled .z1-toy-cap::before {
+  opacity: 0.5;
+}
+
+/* ---------- Plate ---------- */
+
+.z1-plate {
+  --hole: 0.55em;
+  /* How much light falls on the upper edge. */
+  --glow: 62%;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.42em 1.9em 0.5em;
+  border-radius: 1em;
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--light) var(--glow), var(--base)), var(--base) 55%, color-mix(in oklab, var(--deep) 30%, var(--base)));
+  box-shadow:
+    inset 0 0.0625em 0.03em rgb(255 255 255 / 0.6),
+    0 0.2em 0 var(--deep),
+    0 0.45em 0.8em -0.1em color-mix(in srgb, var(--shade) 45%, transparent);
+  color: var(--label);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+}
+/* White letters need a darker ground. */
+.z1-plate:is([data-paint='blue'], [data-paint='purple']) {
+  --glow: 10%;
+}
+/* Room for the vowel marks when a title needs two lines. */
+.z1-plate:lang(ar) {
+  padding-block: 0.25em 0.33em;
+  line-height: 1.5;
+}
+.z1-plate[data-size='md'] {
+  font-size: 1.375rem;
+}
+.z1-plate[data-size='xl'] {
+  font-size: 2.5rem;
+}
+/* The two pegs that hold the sign. */
+.z1-plate::before,
+.z1-plate::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - var(--hole) / 2 - 0.04em);
+  width: var(--hole);
+  height: var(--hole);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, color-mix(in oklab, var(--deep) 45%, white), var(--deep) 60%, var(--shade));
+  box-shadow: 0 0.05em 0.03em rgb(255 255 255 / 0.5);
+}
+.z1-plate::before {
+  inset-inline-start: 0.7em;
+}
+.z1-plate::after {
+  inset-inline-end: 0.7em;
+}
+
+/* ---------- Speech bubble ---------- */
+
+.z1-bubble {
+  /* White, also in dark scenes. */
+  --focus: var(--color-ink);
+  --focus-inside: var(--color-white);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: fit-content;
+  max-width: min(38rem, 100%);
+  padding: 1.125rem 1.75rem 1.25rem;
+  border-radius: 2rem;
+  background: var(--color-white);
+  box-shadow:
+    0 0.3125rem 0 var(--color-snow-deep),
+    0 0.875rem 1.75rem -0.25rem rgb(30 42 90 / 0.22);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.3;
+  animation: z1-pop 260ms var(--ease-toy) backwards;
+}
+.z1-bubble:lang(ar) {
+  line-height: 1.65;
+}
+.z1-bubble[data-size='lg'] {
+  padding: 1.5rem 2.25rem 1.625rem;
+  font-size: 2rem;
+}
+/* A word is never torn apart: rather than that, it takes a little of the space beside it. */
+.z1-bubble-text {
+  min-width: 0;
+  overflow-wrap: normal;
+  text-wrap: pretty;
+}
+.z1-bubble-listen {
+  position: relative;
+  isolation: isolate;
+  flex-shrink: 0;
+}
+/* The parts inside carry the space around the words, so that the bubble can be cut without its tail. */
+.z1-bubble[data-wordy] {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+  text-align: start;
+}
+.z1-bubble-flow {
+  position: relative;
+  min-height: 0;
+  padding: 0.875rem 1.25rem 1rem;
+  border-radius: inherit;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.z1-bubble-flow > .z1-bubble-listen {
+  margin-block-end: 0.375rem;
+  margin-inline-start: 0.75rem;
+}
+/* Sound waves around the button while the voice speaks. */
+.z1-bubble-listen[data-speaking]::before,
+.z1-bubble-listen[data-speaking]::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--color-yellow);
+  opacity: 0;
+  animation: z1-speak 1.5s ease-out infinite;
+}
+.z1-bubble-listen[data-speaking]::after {
+  animation-delay: 0.75s;
+}
+@keyframes z1-speak {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+/* The tail is drawn pointing left; the sides turn it. The copy below it is its lip. */
+.z1-bubble::before,
+.z1-bubble::after {
+  --turn: scaleX(var(--dir));
+  content: '';
+  position: absolute;
+  width: 1.5rem;
+  height: 2.25rem;
+  background: var(--color-white);
+  transform: var(--turn);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 36'%3E%3Cpath d='M24 0c-1 5-4 7.500-8 9.600L2.800 15.400a2.900 2.900 0 0 0 0 5.200L16 26.400c4 2.100 7 4.600 8 9.600Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.z1-bubble::after {
+  z-index: -1;
+  background: var(--color-snow-deep);
+  translate: 0 0.3125rem;
+}
+.z1-bubble:is([data-tail='start'], [data-tail='end'])::before,
+.z1-bubble:is([data-tail='start'], [data-tail='end'])::after {
+  top: calc(50% - 1.125rem);
+}
+.z1-bubble[data-tail='start'] {
+  margin-inline-start: 1.375rem;
+}
+.z1-bubble[data-tail='start']::before,
+.z1-bubble[data-tail='start']::after {
+  inset-inline-end: calc(100% - 1px);
+}
+.z1-bubble[data-tail='end'] {
+  margin-inline-end: 1.375rem;
+}
+.z1-bubble[data-tail='end']::before,
+.z1-bubble[data-tail='end']::after {
+  --turn: scaleX(calc(-1 * var(--dir)));
+  inset-inline-start: calc(100% - 1px);
+}
+.z1-bubble:is([data-tail='top'], [data-tail='bottom'])::before,
+.z1-bubble:is([data-tail='top'], [data-tail='bottom'])::after {
+  /* The middle, or wherever somebody says. Never in the round corners. */
+  inset-inline-start: calc(clamp(2.75rem, var(--tail-at, 50%), 100% - 2.75rem) - 0.75rem);
+}
+.z1-bubble[data-tail='top'] {
+  margin-block-start: 1.375rem;
+}
+.z1-bubble[data-tail='top']::before {
+  --turn: rotate(90deg);
+  bottom: calc(100% - 0.4375rem);
+}
+.z1-bubble[data-tail='bottom'] {
+  margin-block-end: 1.375rem;
+}
+.z1-bubble[data-tail='bottom']::before,
+.z1-bubble[data-tail='bottom']::after {
+  --turn: rotate(-90deg);
+  top: calc(100% - 0.4375rem);
+}
+.z1-bubble[data-tail='none']::before,
+.z1-bubble:is([data-tail='none'], [data-tail='top'])::after {
+  content: none;
+}
+@container page (width < 40rem) {
+  .z1-bubble {
+    gap: 0.75rem;
+    padding: 0.875rem 1.25rem 1rem;
+    border-radius: 1.5rem;
+    font-size: 1.25rem;
+  }
+  .z1-bubble[data-size='lg'] {
+    padding: 1.125rem 1.5rem 1.25rem;
+    font-size: 1.5rem;
+  }
+}
+
+/* ---------- Ring progress ---------- */
+
+.z1-rings {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1%;
+  width: 100%;
+}
+.z1-ring {
+  position: relative;
+  flex: 0 1 var(--ring, 2.375rem);
+  aspect-ratio: 0.86;
+  transition: transform 320ms var(--ease-toy);
+}
+.z1-ring > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* What is inside the Zero. It reaches a little below the ring. */
+.z1-ring-hole {
+  position: absolute;
+  inset: 20% 24%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: rgb(30 42 90 / 0.14);
+}
+.z1-ring-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-yellow-light);
+  transform: translateY(calc((1 - var(--fill)) * 100%));
+  transition: transform 450ms var(--ease-glide);
+}
+.z1-ring[data-state='now'] {
+  transform: scale(1.2);
+}
+.z1-ring[data-state='done'] .z1-ring-fill {
+  background: var(--color-white);
+}
+.z1-ring-check {
+  position: absolute;
+  inset: 0;
+  width: 74%;
+  height: auto;
+  margin: auto;
+  color: var(--color-ink);
+  opacity: 0;
+  transform: scale(0.2);
+  transition:
+    transform 320ms var(--ease-toy) 160ms,
+    opacity 80ms 160ms;
+}
+.z1-ring[data-state='done'] .z1-ring-check {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Stars ---------- */
+
+.z1-stars {
+  --star: 3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.z1-stars[data-size='sm'] {
+  --star: 1.5rem;
+}
+.z1-stars[data-size='lg'] {
+  --star: min(7rem, 22vw);
+}
+.z1-star {
+  position: relative;
+  width: var(--star);
+  height: var(--star);
+}
+.z1-star img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The middle one stands a little higher when there is room for a show. */
+.z1-stars[data-size='lg'] .z1-star:nth-child(2):not(:last-child) {
+  width: calc(var(--star) * 1.25);
+  height: calc(var(--star) * 1.25);
+  margin-bottom: calc(var(--star) * 0.25);
+}
+.z1-stars[data-reveal] .z1-star-full {
+  animation: z1-star-land 620ms cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+}
+@keyframes z1-star-land {
+  from {
+    opacity: 0;
+    transform: scale(2.4) rotate(-50deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(0.82) rotate(6deg);
+  }
+  70% {
+    transform: scale(1.1) rotate(-3deg);
+  }
+  to {
+    transform: none;
+  }
+}
+.z1-spark {
+  position: absolute;
+  top: calc(50% - var(--star) * 0.05);
+  left: calc(50% - var(--star) * 0.05);
+  width: calc(var(--star) * 0.1);
+  height: calc(var(--star) * 0.1);
+  border-radius: 999px;
+  background: var(--color-yellow);
+  opacity: 0;
+  animation: z1-spark 520ms 270ms ease-out;
+}
+html[data-motion='reduced'] .z1-spark {
+  display: none;
+}
+/* Every other spark is a One. */
+.z1-spark:nth-of-type(even) {
+  width: calc(var(--star) * 0.05);
+  height: calc(var(--star) * 0.16);
+  background: var(--color-coral);
+}
+@keyframes z1-spark {
+  from {
+    opacity: 1;
+    transform: rotate(var(--angle)) translateY(calc(var(--star) * -0.35)) scale(0.4);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(calc(var(--star) * -0.85));
+  }
+}
+
+/* ---------- Pager ---------- */
+
+.z1-pager {
+  display: flex;
+  justify-content: center;
+}
+.z1-pager button {
+  position: relative;
+  flex-shrink: 1;
+  width: 4rem;
+  height: 4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 1.5rem;
+  background: none;
+}
+.z1-pager button::before,
+.z1-pager button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: 999px;
+  transition:
+    transform 260ms var(--ease-toy),
+    opacity 120ms;
+}
+.z1-pager button::before {
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 0.375rem solid var(--color-white);
+  box-shadow: 0 0.125rem 0.25rem rgb(30 42 90 / 0.3), inset 0 0.0625rem 0.125rem rgb(30 42 90 / 0.3);
+}
+.z1-pager button::after {
+  width: 0.875rem;
+  height: 2.125rem;
+  background: var(--color-yellow);
+  box-shadow: 0 0.125rem 0.25rem rgb(30 42 90 / 0.3);
+  opacity: 0;
+  transform: scale(0.3);
+}
+.z1-pager button[aria-current]::before {
+  opacity: 0;
+  transform: scale(0.3);
+}
+.z1-pager button[aria-current]::after {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Dialog ---------- */
+
+.z1-kid-modal {
+  padding: 3rem 1.25rem 1.5rem;
+}
+.z1-kid-dialog {
+  --width: 38rem;
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  width: min(var(--width), 100%);
+  margin: auto;
+  border-radius: 2.5rem;
+  background: var(--color-paper);
+  box-shadow:
+    0 0.625rem 0 var(--color-snow-deep),
+    0 1.75rem 3.5rem rgb(20 28 66 / 0.4);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  text-align: center;
+  animation: z1-pop 320ms var(--ease-toy) backwards;
+}
+.z1-kid-dialog[data-size='lg'] {
+  --width: 52rem;
+}
+/* Hangs over the upper edge. A long title grows downwards, so it never leaves the screen. */
+.z1-kid-title {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  justify-self: center;
+  max-width: calc(100% - 8rem);
+  margin-top: -2rem;
+}
+/* Leans out of the box at the side, as far as the window allows. */
+.z1-kid-character {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  align-self: end;
+  width: 13rem;
+  margin-inline: clamp(-4.5rem, (var(--width) - 100vw) / 2, -1.25rem) -0.75rem;
+  margin-block-end: -0.5rem;
+}
+.z1-kid-character > * {
+  width: 100%;
+}
+.z1-kid-body {
+  grid-row: 2;
+  grid-column: 2;
+  align-self: center;
+  padding: 1.75rem 2.25rem 2.25rem;
+  text-wrap: balance;
+}
+.z1-kid-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+/* The fields of the tools grow to the size of toys here, for example in the settings: 48 pixels become 64. */
+.z1-kid-body :is(.z1-field, .z1-choice, .z1-search):not(.z1-field *) {
+  zoom: 1.334;
+}
+.z1-kid-close {
+  position: absolute;
+  top: -1.25rem;
+  inset-inline-end: -1rem;
+}
+@container page (width < 40rem) {
+  .z1-kid-dialog {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .z1-kid-title {
+    max-width: calc(100% - 7rem);
+    padding-inline: 1.7em;
+    font-size: 1.375rem;
+  }
+  .z1-kid-character {
+    align-self: center;
+    width: 9rem;
+    margin: 0.5rem 0 0;
+  }
+  .z1-kid-body {
+    align-self: stretch;
+    padding: 1.25rem 1.5rem 1.75rem;
+  }
+  .z1-kid-character + .z1-kid-body {
+    padding-top: 0.75rem;
+  }
+  .z1-kid-actions {
+    flex-direction: column;
+  }
+  .z1-kid-close {
+    inset-inline-end: -0.5rem;
+  }
+}
+/* Large text on a small phone: the words matter more than the pegs, and fields are big enough. */
+@container (width < 17rem) {
+  .z1-kid-body :is(.z1-field, .z1-choice, .z1-search):not(.z1-field *) {
+    zoom: 1;
+  }
+  .z1-kid-title {
+    max-width: calc(100% - 6.25rem);
+    padding-inline: 0.75em;
+  }
+  .z1-kid-title::before,
+  .z1-kid-title::after {
+    content: none;
+  }
+}

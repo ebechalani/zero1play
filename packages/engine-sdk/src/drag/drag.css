@@ -1,0 +1,98 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .z1-drag-area {
+    position: relative;
+    height: 100%;
+    isolation: isolate;
+    outline: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* A piece in the air is above everything on the table, wherever it comes from. */
+  .z1-drag-area :has([data-lifted]) {
+    z-index: 40;
+  }
+
+  .z1-drag-home {
+    position: relative;
+    width: fit-content;
+  }
+  .z1-drag-body {
+    position: relative;
+    border-radius: calc(min(var(--piece-w, 9rem), var(--piece-h, var(--piece-w, 9rem))) * var(--piece-round, 0.26));
+    cursor: grab;
+    /* The finger moves the piece, never the page. */
+    touch-action: none;
+    /* Every frame is drawn by the controller. For reduced motion the app gives everything a transition
+       of a millisecond, and with it the piece would always be one frame behind. */
+    transition: none;
+  }
+  .z1-drag-body[aria-disabled] {
+    cursor: default;
+    touch-action: manipulation;
+  }
+  .z1-drag-body[data-lifted] {
+    z-index: 1;
+    will-change: transform;
+  }
+  .z1-drag-body[data-view='carried'] {
+    cursor: grabbing;
+  }
+  /* Small fingers need 64 pixels. */
+  .z1-drag-body::before {
+    content: '';
+    position: absolute;
+    inset: min(0px, (100% - 4rem) / 2);
+  }
+  .z1-drag-copy {
+    position: absolute;
+    inset: 0;
+  }
+  /* The empty place of a piece that is away. */
+  .z1-drag-home::before {
+    content: '';
+    position: absolute;
+    inset: 4%;
+    border-radius: calc(min(var(--piece-w, 9rem), var(--piece-h, var(--piece-w, 9rem))) * (var(--piece-round, 0.26) - 0.02));
+    background: rgb(30 42 90 / 0.1);
+    opacity: 0;
+    transition: opacity 160ms;
+  }
+  .z1-drag-home[data-away]:not([data-copy])::before {
+    opacity: 1;
+  }
+  .z1-drag-area[data-carry='rope'] .z1-drag-home::before {
+    content: none;
+  }
+  /* Taken with a tap or a key: it floats and waits. */
+  .z1-drag-body[data-view='held']:not([data-lifted]) {
+    animation: z1-drag-wait calc(1.3s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+
+  .z1-target {
+    position: relative;
+  }
+  /* Covers the target and whatever lies on it, and a little more. */
+  .z1-target-place {
+    position: absolute;
+    z-index: 30;
+    inset: min(-0.375rem, (100% - 4.5rem) / 2);
+    border-radius: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  /* A place inside a place lies above it, or nobody could tap it. */
+  .z1-target .z1-target > .z1-target-place {
+    z-index: 31;
+  }
+  .z1-target .z1-target .z1-target > .z1-target-place {
+    z-index: 32;
+  }
+}
+
+@keyframes z1-drag-wait {
+  50% {
+    transform: translateY(-5%) rotate(-1.5deg);
+  }
+}

@@ -1,0 +1,9 @@
+.sortable { display: grid; margin: 0; padding: 0; list-style: none; }
+.sortable > li { position: relative; }
+.sortable[data-dragging] > li:not([data-dragged]) { transition: transform 200ms var(--ease-glide); }
+.sortable > li[data-dragged] { z-index: 1; }
+.sortable > li[data-dragged] > * { box-shadow: var(--shadow-lift); }
+.sortable-handle { display: grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--color-ink-3); cursor: grab; touch-action: none; }
+.sortable-handle svg { width: 1.5rem; height: 1.5rem; }
+.sortable-handle:active { cursor: grabbing; }
+@media (hover: hover) { .sortable-handle:hover { background: var(--color-mist); color: var(--color-ink); } }

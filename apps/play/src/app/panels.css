@@ -1,0 +1,23 @@
+.panel { display: grid; gap: 1rem; text-align: start; }
+.panel-sliders { display: grid; gap: 0.75rem; }
+.panel-note { color: var(--color-ink-2); }
+
+.panel-languages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+.panel-languages button {
+  display: grid;
+  gap: 0.1rem;
+  justify-items: center;
+  min-height: 6rem;
+  align-content: center;
+  border-radius: 1.5rem;
+  background: var(--color-sky);
+  font-weight: 700;
+  color: var(--color-ink-2);
+  transition: transform 0.25s var(--ease-toy);
+}
+.panel-languages button:active { transform: scale(0.96); }
+.panel-languages button span { font: 600 1.9rem/1.2 var(--font-display); color: var(--color-ink); }
+.panel-languages button:lang(ar) span { line-height: 1.5; }
+.panel-languages button[aria-pressed='true'] { background: var(--color-blue); color: #fff; }
+.panel-languages button[aria-pressed='true'] span { color: #fff; }
+@container page (width <= 30rem) { .panel-languages button { min-height: 4.75rem; } .panel-languages button span { font-size: 1.4rem; } }

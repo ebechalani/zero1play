@@ -1,0 +1,43 @@
+/* Colours for grown-ups who are not designers: a family, how light it is, and whether it can be read. */
+.color-field { display: grid; justify-items: start; gap: 0.875rem; }
+/* The four tones of a family lie together in one One. */
+.color-tones { display: flex; padding: 0.1875rem; border-radius: 999px; background: var(--color-white); box-shadow: inset 0 0 0 1.5px var(--color-line); }
+.color-tones label { position: relative; display: grid; place-items: center; width: 3.5rem; height: 2.375rem; background: var(--swatch); color: var(--on-swatch); cursor: pointer; }
+.color-tones label:first-child { border-start-start-radius: 999px; border-end-start-radius: 999px; }
+.color-tones label:last-child { border-start-end-radius: 999px; border-end-end-radius: 999px; }
+.color-tones input { position: absolute; inset: -0.1875rem 0; margin: 0; appearance: none; border-radius: inherit; cursor: inherit; }
+.color-tones svg { width: 1.125rem; height: 1.125rem; opacity: 0; transform: scale(0.4); transition: transform 180ms var(--ease-toy), opacity 60ms; }
+.color-tones :checked + svg { opacity: 1; transform: none; }
+
+.color-reading { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem 0.875rem; min-height: 2.75rem; }
+.color-sample { max-width: 16rem; padding: 0.4375rem 1.125rem; overflow: hidden; border-radius: 999px; background: var(--swatch); color: var(--on-swatch); font-family: var(--font-display); font-weight: var(--font-weight-semibold); text-overflow: ellipsis; white-space: nowrap; }
+.color-easy { display: inline-flex; align-items: center; gap: 0.375rem; color: var(--color-leaf-shade); font-size: 0.9375rem; font-weight: 700; }
+.color-advice { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; font-size: 0.9375rem; }
+.color-advice > span { display: inline-flex; align-items: center; gap: 0.375rem; color: var(--color-ink-2); font-weight: 600; }
+.color-advice svg { flex: none; width: 1.25rem; height: 1.25rem; }
+.color-advice[data-warning] svg { color: var(--color-orange-deep); }
+.color-advice button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.25rem 1rem 0.25rem 0.375rem; border: 1.5px solid var(--color-line); border-radius: 999px; background: var(--color-white); color: var(--color-ink); font: inherit; font-weight: 700; cursor: pointer; }
+[dir='rtl'] .color-advice button { padding: 0.25rem 0.375rem 0.25rem 1rem; }
+.color-advice i { width: 2rem; height: 2rem; border-radius: 50%; background: var(--swatch); }
+@media (hover: hover) { .color-advice button:hover { border-color: var(--color-blue-light); } }
+
+.palette-field { display: grid; gap: 1.125rem; }
+.palette-parts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.palette-parts label { position: relative; display: inline-flex; align-items: center; gap: 0.625rem; min-height: 3.25rem; padding: 0.3125rem 1rem 0.3125rem 0.3125rem; border: 1.5px solid var(--color-line); border-radius: 999px; background: var(--color-white); font-size: 0.9375rem; font-weight: 700; cursor: pointer; }
+[dir='rtl'] .palette-parts label { padding: 0.3125rem 0.3125rem 0.3125rem 1rem; }
+.palette-parts label:has(:checked) { border-color: var(--color-blue); background: color-mix(in oklab, var(--color-blue-soft) 55%, white); box-shadow: 0 0 0 1px var(--color-blue); }
+.palette-parts input { position: absolute; inset: 0; margin: 0; appearance: none; border-radius: inherit; cursor: inherit; }
+.palette-parts i { width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--swatch); box-shadow: inset 0 0 0 1.5px rgb(30 42 90 / 0.14); }
+
+.palette-offers { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-inline: -0.5rem; }
+.palette-trio { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.5rem; border: 0; border-radius: 999px; background: none; cursor: pointer; }
+.palette-trio i { width: 1.5rem; height: 1.5rem; border: 2px solid var(--color-white); border-radius: 50%; background: var(--primary); }
+.palette-trio i + i { margin-inline-start: -0.4375rem; background: var(--secondary); }
+.palette-trio i + i + i { background: var(--accent); }
+.palette-trio[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--color-blue); }
+@media (hover: hover) { .palette-trio:hover { background: var(--color-mist); } }
+
+.music-field { display: flex; align-items: end; gap: 0.5rem; }
+.music-field > .z1-field { flex: 0 1 22rem; min-width: 0; }
+.music-field:has(.z1-field-note) { align-items: start; }
+.music-field:has(.z1-field-note) > .z1-btn-icon { margin-top: 1.75rem; }

@@ -1,0 +1,13 @@
+/*
+ * The screens of this folder are a container. Its widths in rem follow the text size setting, so with large
+ * letters a window gets the layout of a smaller one. Pictures and targets are measured in px: they are large
+ * enough, and leave the space to the letters.
+ */
+.me { container: me / size; position: relative; height: 100%; overflow: hidden; }
+
+:where(.me .z1-toy) { --cap: max(56px, 2.625rem); --lip: 8px; }
+:where(.me .z1-toy[data-size='lg']) { --cap: max(72px, 3.25rem); --lip: 10px; }
+:where(.me) .z1-toy::after { inset-inline: min(0px, (100% - 64px) / 2); }
+
+/* The letters of the reading font are much wider, and also taller: as tall as the others they are large enough. */
+html[data-font='dyslexic'] .me { font-size-adjust: 0.5; }

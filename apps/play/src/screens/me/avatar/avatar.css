@@ -1,0 +1,144 @@
+/* A corner of the child's own room: a mirror on one side, an open wardrobe on the other. */
+.dressing-page { position: relative; isolation: isolate; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 5fr) minmax(0, 8fr); height: 100%; }
+/* The part of the wall without the window. */
+.dressing-wall { position: absolute; z-index: -1; inset: 0; width: 100%; max-width: none; height: 100%; object-fit: cover; object-position: 100% 100%; transform: scale(1.7); transform-origin: 100% 66%; --z1-detail: 1.7; }
+.dressing-page > .screen-head { grid-column: 1 / -1; }
+
+/* ---------- the mirror ---------- */
+
+.dressing-corner { z-index: 1; display: grid; align-items: end; justify-items: center; min-height: 0; margin-bottom: 1.25rem; container-type: size; }
+.dressing-mirror { position: relative; width: min(100cqw, 100cqh * 600 / 720, 36rem); aspect-ratio: 600 / 720; }
+.dressing-mirror > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Pictures that ask for more detail are painted before all others: the mirror shows a new look first. */
+.dressing-me { position: absolute; top: 30.7%; left: 27.5%; width: 45%; transform-origin: 50% 100%; --z1-detail: 1.1; }
+.dressing-friend { position: absolute; bottom: 0; inset-inline-end: -4%; width: 27%; }
+/* A sign on the wooden bar. */
+.dressing-name, .dressing-wanted { position: absolute; bottom: 11.4%; left: 46%; max-width: 70%; white-space: nowrap; translate: -50% 50%; }
+.dressing-name { font-size: min(1.375rem, 8cqw); }
+.dressing-name:dir(rtl), .dressing-wanted:dir(rtl) { left: 54%; }
+.dressing-wanted { display: flex; align-items: center; gap: 0.375rem; max-width: none; min-height: 64px; padding: 0 1.5rem; border: 0; border-radius: 2rem; background: var(--color-yellow); box-shadow: 0 0.25rem 0 var(--color-yellow-deep), var(--shadow-soft); font-family: var(--font-display); font-size: min(1.375rem, 8cqw); font-weight: var(--font-weight-semibold); touch-action: manipulation; }
+
+/* ---------- the wardrobe ---------- */
+
+.wardrobe { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; align-self: center; height: min(100% - 3.5rem, 36rem); margin: 0.75rem 28px 2.75rem 12px; padding: 1.25rem 16px 16px; border-radius: 1rem 1rem 2rem 2rem; background: linear-gradient(to bottom, #e9b46c, var(--color-wood) 1rem, #e8b26c); box-shadow: 0 0.5rem 0 var(--color-wood-deep), 0 1.25rem 2.5rem rgb(30 42 90 / 0.3); }
+.wardrobe:dir(rtl) { margin-inline: 12px 28px; }
+/* The board on top of it, and its two feet. */
+.wardrobe::before { content: ''; position: absolute; inset: -0.75rem -0.75rem auto; height: 1.5rem; border-radius: 0.75rem; background: linear-gradient(to bottom, #fff5e2, var(--color-wood-light)); box-shadow: 0 0.25rem 0.375rem rgb(142 90 52 / 0.45); }
+.wardrobe::after { content: ''; position: absolute; z-index: -1; inset: auto 3rem -1.625rem; height: 2rem; background: radial-gradient(1.75rem 1rem at 1.75rem 50%, var(--color-wood-shade) 98%, transparent), radial-gradient(1.75rem 1rem at calc(100% - 1.75rem) 50%, var(--color-wood-shade) 98%, transparent); }
+.wardrobe-inside {
+  display: grid;
+  min-height: 0;
+  padding: 16px 20px;
+  overflow: hidden auto;
+  border-radius: 1.5rem;
+  background:
+    /* A shadow at the lower edge while there is more below. At the end, the paper that scrolls along covers it. */
+    linear-gradient(to top, var(--color-paper) 30%, transparent) 0 100% / 100% 48px no-repeat local,
+    linear-gradient(to top, rgb(87 49 43 / 0.26), transparent) 0 100% / 100% 24px no-repeat,
+    linear-gradient(to bottom, #fff6e6, var(--color-paper) 40%);
+  box-shadow: inset 0 0.375rem 0.75rem rgb(87 49 43 / 0.28);
+  container-type: size;
+  scrollbar-width: none;
+}
+.wardrobe-inside > * { margin: auto; }
+
+/* Everything is as large as the wardrobe allows, and never too small for a small finger. */
+.wardrobe .avatar-picker { gap: 24px; padding-block: 6px; }
+.wardrobe .avatar-faces { grid-template-columns: repeat(6, clamp(64px, min((100cqw - 60px) / 6, (100cqh - 120px) / 2), 120px)); gap: 12px; }
+.wardrobe .avatar-colors { gap: 10px; }
+.wardrobe .avatar-color { width: 64px; height: 64px; }
+.wardrobe .avatar-color > input { inset: -5px; width: auto; height: auto; }
+.wardrobe .companion-picker { --height: clamp(96px, min(100cqh - 7rem, (100cqw - 72px) / 1.7), 304px); gap: 12px clamp(12px, 6cqw, 48px); }
+/* The Zero below each one lies on the white of the wardrobe, and the names on something darker. */
+.wardrobe .companion { isolation: isolate; padding: 8px 12px; font-size: min(1.375rem, 8cqw); }
+.wardrobe .companion:not(:has(:checked)) > span:last-child { background: rgb(30 42 90 / 0.08); }
+.wardrobe .companion::before { top: calc(8px + var(--height) * 0.92); bottom: auto; width: calc(var(--height) * 0.77); height: calc(var(--height) * 0.12); }
+.wardrobe .companion-figure { height: var(--height); }
+/* With the characters of the administrators there are more of them. All can be seen at once, or at least the heads of the next row. */
+.wardrobe .companion-picker:has(label:nth-of-type(3)) {
+  --columns: 3;
+  --rows: 1;
+  --place: calc((100cqw - (var(--columns) - 1) * 12px) / var(--columns));
+  --height: clamp(80px, min((100cqh - (var(--rows) - 1) * 12px) / var(--rows) - 5.25rem, (var(--place) - 8px) / 0.8), 304px);
+  align-items: start;
+  gap: 12px;
+}
+.wardrobe .companion:nth-last-of-type(n + 3), .wardrobe .companion:nth-last-of-type(n + 3) ~ .companion { width: var(--place); gap: 0.875rem; padding-inline: 0; font-size: 1.125rem; line-height: 1.2; text-align: center; text-wrap: balance; }
+.wardrobe .companion:nth-last-of-type(n + 3) > span:last-child, .wardrobe .companion:nth-last-of-type(n + 3) ~ .companion > span:last-child { min-width: 4rem; max-width: calc(100% + 12px); margin-inline: -6px; padding: 0.25rem; overflow-wrap: anywhere; }
+.wardrobe .companion-picker:has(label:nth-of-type(4)) { --columns: 4; }
+.wardrobe .companion-picker:has(label:nth-of-type(5)) { --columns: 5; }
+.wardrobe .companion-picker:has(label:nth-of-type(6)) { --columns: 6; }
+.wardrobe .companion-picker:has(label:nth-of-type(7)) { --columns: 4; --rows: 2; }
+.wardrobe .companion-picker:has(label:nth-of-type(9)) { --rows: 2.4; }
+
+/* Hats and glasses hang on a rail, each on its own Zero. */
+.clothes { --tile: clamp(64px, min((100cqw - 3 * var(--gap)) / 4, (100cqh - 5.25rem - 72px) / 2), 120px); --gap: 20px; --hook: 26px; display: grid; grid-template-rows: auto minmax(4.5rem, auto); gap: 16px; justify-items: center; width: 100%; }
+.clothes-rail { display: grid; grid-template-columns: repeat(4, var(--tile)); gap: 16px var(--gap); margin: 0; padding: 0; list-style: none; }
+.clothes-rail > li { position: relative; padding-top: var(--hook); }
+.clothes-rail > li::before { content: ''; position: absolute; top: 0; left: calc(var(--gap) / -2); right: calc(var(--gap) / -2); height: 0.75rem; background: linear-gradient(to bottom, var(--color-wood-light), var(--color-wood) 45%, var(--color-wood-deep)); }
+.clothes-rail > li:nth-child(4n + 1)::before { border-start-start-radius: 1rem; border-end-start-radius: 1rem; }
+.clothes-rail > li:nth-child(4n)::before, .clothes-rail > li:last-child::before { border-start-end-radius: 1rem; border-end-end-radius: 1rem; }
+.clothes-rail > li::after { content: ''; position: absolute; top: 0.25rem; left: calc(50% - 0.25rem); width: 0.5rem; height: var(--hook); border-radius: 0.25rem; background: linear-gradient(to right, var(--color-coral-light), var(--color-coral) 40%, var(--color-coral-deep)); pointer-events: none; }
+.cloth { display: grid; place-items: center; width: 100%; aspect-ratio: 1; padding: 12%; border: 0; border-radius: 50%; background: radial-gradient(circle at 34% 26%, #fff, #fff6e6 60%, #f3ddb8); box-shadow: 0 0.25rem 0 var(--color-wood-deep), 0 0.5rem 0.75rem rgb(87 49 43 / 0.2); touch-action: manipulation; transition: transform 220ms var(--ease-toy); }
+@media (hover: hover) { .cloth:hover { transform: rotate(-3deg); } }
+.cloth:active { transform: scale(0.95); }
+.cloth > img { width: 100%; height: 100%; object-fit: contain; }
+.cloth[aria-pressed='true'] { box-shadow: 0 0 0 0.25rem var(--color-white), 0 0 0 0.5625rem var(--color-ink); }
+.cloth-awaited { padding: 0; box-shadow: none; }
+.clothes > .how-to { flex-wrap: wrap; }
+
+/* Eight colours in one row, or in two rows of four. */
+@container (width < 640px) {
+  .wardrobe .avatar-colors { display: grid; grid-template-columns: repeat(4, 64px); }
+  .wardrobe .companion-picker:has(label:nth-of-type(6):last-child) { --columns: 3; --rows: 2; }
+}
+/* A phone on its side: the colours stand beside the faces. */
+@container (448px <= width < 640px) and (height < 384px) {
+  .wardrobe .avatar-picker { --tile: clamp(56px, min((100cqw - 64px) / 7, (100cqh - 28px) / 3), 80px); grid-template-columns: auto auto; align-items: center; gap: 16px; }
+  .wardrobe .avatar-faces { grid-template-columns: repeat(4, var(--tile)); gap: 8px; }
+  .wardrobe .avatar-face > input { inset: -4px; width: auto; height: auto; }
+  .wardrobe .avatar-colors { grid-template-columns: repeat(3, var(--tile)); gap: 8px; }
+  /* As large as the faces look, with room around them for a finger. */
+  .wardrobe .avatar-color { width: calc(var(--tile) - 8px); height: calc(var(--tile) - 8px); margin: 4px; }
+  .wardrobe .avatar-color > input { inset: -8px; }
+  /* The chosen one is larger already, and leaves its neighbours their space. */
+  .wardrobe .avatar-color:has(:checked) > input { inset: -4px; }
+}
+@container (width < 416px) {
+  .clothes > .how-to > div { flex: 1 1 9.5rem; }
+  .wardrobe .companion-picker:has(label:nth-of-type(4)) { --columns: 2; --rows: 2; }
+  .wardrobe .companion-picker:has(label:nth-of-type(5)) { --columns: 3; }
+  .wardrobe .companion-picker:has(label:nth-of-type(7)) { --rows: 2.4; }
+  .wardrobe .avatar-picker { gap: 16px; }
+  .wardrobe .avatar-faces { grid-template-columns: repeat(4, minmax(64px, 80px)); }
+  .clothes { --gap: 12px; }
+}
+
+/* ---------- smaller windows ---------- */
+
+/* The mirror stands above, the wardrobe below. The floor comes up to the mirror. */
+@container me (width < 60rem) and (orientation: portrait) {
+  .dressing-page { grid-template: auto minmax(0, 3fr) minmax(0, 4fr) / minmax(0, 1fr); }
+  .dressing-wall { transform: scale(1.82); transform-origin: 100% 100%; }
+  .dressing-corner { margin-bottom: 0.25rem; }
+  .wardrobe, .wardrobe:dir(rtl) { align-self: stretch; height: auto; margin: 1.25rem 20px max(1.75rem, env(safe-area-inset-bottom)); }
+}
+@container me (width < 640px) or (height < 480px) {
+  .dressing-page > .screen-head { position: absolute; z-index: 2; }
+  .dressing-page > .screen-head > .z1-plate { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+}
+@container me (width < 640px) {
+  .dressing-page { grid-template: minmax(0, 2fr) minmax(0, 3fr) / minmax(0, 1fr); }
+  .dressing-corner { margin-top: 12px; }
+  .wardrobe, .wardrobe:dir(rtl) { margin-inline: 12px; padding: 1.125rem 12px 12px; }
+  .wardrobe-inside { padding: 12px; }
+}
+@container me (height < 480px) and (orientation: landscape) {
+  .dressing-page { grid-template: minmax(0, 1fr) / minmax(0, 3fr) minmax(0, 5fr); }
+  .dressing-corner { margin: 8px 0 8px 16px; }
+  .wardrobe, .wardrobe:dir(rtl) { align-self: stretch; height: auto; margin-block: 18px 16px; margin-inline: 8px max(20px, env(safe-area-inset-left), env(safe-area-inset-right)); padding: 14px 10px 10px; gap: 6px; }
+  .wardrobe::after { content: none; }
+  .wardrobe-inside { padding: 8px 12px; }
+  .clothes { --hook: 16px; gap: 8px; }
+  .clothes-rail { row-gap: 8px; }
+}

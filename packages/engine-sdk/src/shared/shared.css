@@ -1,0 +1,22 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .z1-fit-text {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    min-width: 0;
+    text-align: center;
+  }
+  /* For reduced motion the app gives everything a transition of a millisecond. The text would be measured in its old size. */
+  .z1-fit-text,
+  .z1-fit-text > span {
+    transition: none;
+  }
+  .z1-fit-text > span {
+    max-width: 100%;
+    /* A word is made smaller, never cut in two. */
+    overflow-wrap: normal;
+    text-wrap: balance;
+  }
+}

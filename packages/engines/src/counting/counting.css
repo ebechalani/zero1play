@@ -1,0 +1,570 @@
+@layer theme, base, components, utilities;
+
+/* The light comes from the upper left in every language, so shadows and highlights use left and right on purpose. */
+@layer components {
+  .count-stage {
+    --time: calc(1s / var(--z1-speed, 1));
+    position: relative;
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-semibold);
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* For reduced motion everything gets a transition of a millisecond, also the size of letters. `FitText` measures sooner than that. */
+  .count-stage .z1-fit-text,
+  .count-stage .z1-fit-text * {
+    transition-property: none;
+  }
+
+  /* ---------- Trays ---------- */
+
+  .count-tray {
+    position: absolute;
+    border-radius: var(--round);
+    background: linear-gradient(160deg, color-mix(in oklab, var(--light) 70%, var(--base)), var(--base) 38% 72%, color-mix(in oklab, var(--deep) 40%, var(--base)));
+    box-shadow:
+      inset 0 0.125rem 0.0625rem rgb(255 255 255 / 0.6),
+      0 var(--lip) 0 var(--deep),
+      0 calc(var(--lip) * 2.4) calc(var(--lip) * 3) color-mix(in srgb, var(--shade) 42%, transparent);
+    /* A finger that slides over the things must not move the page. */
+    touch-action: none;
+  }
+  .count-ground {
+    position: absolute;
+    inset: var(--rim);
+    border-radius: calc(var(--round) - var(--rim));
+    background: radial-gradient(130% 120% at 22% 0%, var(--color-white), color-mix(in oklab, var(--light) 9%, var(--color-paper)) 62%, color-mix(in oklab, var(--light) 26%, var(--color-paper)));
+    /* The rim throws a shadow, and its lower edge catches light. */
+    box-shadow:
+      inset calc(var(--rim) * 0.3) calc(var(--rim) * 0.55) calc(var(--rim) * 1.1) color-mix(in srgb, var(--shade) 32%, transparent),
+      inset 0 -0.125rem 0 rgb(255 255 255 / 0.8);
+  }
+  .count-tray[data-lit] {
+    outline: 0.375rem solid var(--color-yellow);
+    outline-offset: 0.125rem;
+  }
+  .count-tray[data-lit] > .count-ground {
+    animation: count-glow calc(var(--time) * 1.6) ease-in-out infinite;
+  }
+  .count-stitches {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: color-mix(in oklab, var(--light) 62%, var(--color-white));
+    stroke-linecap: round;
+  }
+  .count-name {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .count-name .z1-caption {
+    max-width: none;
+    font-size: 1em;
+    white-space: nowrap;
+  }
+  .count-room {
+    position: absolute;
+  }
+  /* A shallow hollow for the things of one die. */
+  .count-field {
+    position: absolute;
+    background: color-mix(in oklab, var(--light) 24%, var(--color-paper));
+    box-shadow:
+      inset 0.0625rem 0.1875rem 0.375rem color-mix(in srgb, var(--shade) 26%, transparent),
+      0 0.0625rem 0 var(--color-white);
+    animation: count-appear calc(var(--time) * 0.5) backwards;
+  }
+
+  /* ---------- Things ---------- */
+
+  .count-thing,
+  .count-outline,
+  .count-leaving {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+  }
+  .count-thing {
+    padding: 0;
+    border: 0;
+    border-radius: 34%;
+    background: none;
+    /* They glide when they arrange themselves in groups of five. */
+    transition: transform calc(var(--time) * 0.6) var(--ease-glide);
+  }
+  .count-thing > * {
+    pointer-events: none;
+  }
+  .count-hop,
+  .count-picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .count-hop {
+    position: relative;
+    transform-origin: 50% 88%;
+  }
+  /* A lost picture says what it was, but on so many small things nobody could read it. One can still count them. */
+  :is(.count-stage, .count-paper-things) .z1-picture-lost > .z1-fit-text {
+    display: none;
+  }
+  :is(.count-stage, .count-paper-things) .z1-picture-lost > img {
+    height: 66cqmin;
+  }
+  .count-shadow {
+    position: absolute;
+    inset: 74% 6% -2% 12%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(30 42 90 / 0.34), rgb(30 42 90 / 0.2) 48%, transparent);
+  }
+  /* No shadow without a thing: pictures need a moment to arrive. */
+  .count-shadow:not(:has(+ .count-hop [data-ready])) {
+    visibility: hidden;
+  }
+  /* A light below it: look here. */
+  .count-thing::before {
+    content: '';
+    position: absolute;
+    inset: -14%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(251 191 36 / 0.75), rgb(255 224 138 / 0.62) 55%, transparent);
+    opacity: 0;
+    transition: opacity calc(var(--time) * 0.3);
+  }
+  .count-thing[data-lit]::before {
+    opacity: 1;
+  }
+
+  .count-bubble {
+    /* On small things just big enough to read, and on big ones it does not hide them. */
+    --ball: calc(max(1.5rem, 0.9rem + var(--size) * var(--zoom) * 0.19) / var(--zoom));
+    position: absolute;
+    top: calc(var(--size) * 0.06 - var(--ball) * 0.24);
+    right: calc(var(--size) * 0.06 - var(--ball) * 0.24);
+    display: grid;
+    place-items: center;
+    min-width: var(--ball);
+    height: var(--ball);
+    padding-inline: calc(var(--ball) * 0.2);
+    border-radius: 99px;
+    background: radial-gradient(circle at 34% 26%, var(--color-white) 45%, var(--color-snow-deep));
+    box-shadow:
+      inset 0 0 0 calc(var(--ball) * 0.085) var(--five),
+      0 calc(var(--ball) * 0.08) calc(var(--ball) * 0.22) rgb(30 42 90 / 0.36);
+    color: var(--color-ink);
+    font-size: calc(var(--ball) * 0.75);
+    line-height: 1;
+    animation: count-bubble calc(var(--time) * 0.34) var(--ease-toy) backwards;
+  }
+
+  /* ---------- Basket ---------- */
+
+  .count-place {
+    position: absolute;
+  }
+  .count-target {
+    width: 100%;
+    height: 100%;
+  }
+  .count-basket {
+    transition: transform calc(var(--time) * 0.22) var(--ease-toy);
+  }
+  .count-basket[data-view='over'] {
+    transform: scale(1.025);
+  }
+  .count-basket-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .z1-drag-home.count-piece {
+    position: absolute;
+  }
+  .count-piece > .z1-drag-body {
+    width: 100%;
+    height: 100%;
+    border-radius: 34%;
+  }
+  /* Neighbours are closer than 64 pixels, so everybody gets the room up to the next one. */
+  .count-piece > .z1-drag-body::before {
+    inset: -6%;
+  }
+  /* Fast children touch the next thing, or the button, while the last thing is still in the air. */
+  .count-piece > .z1-drag-body[data-lifted]:not([data-view='carried']) {
+    pointer-events: none;
+  }
+  .count-piece.z1-drag-home::before {
+    content: none;
+  }
+  .count-piece > .z1-drag-body::after,
+  .count-check::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -14%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(251 191 36 / 0.8), rgb(255 224 138 / 0.66) 55%, transparent);
+    opacity: 0;
+    transition: opacity calc(var(--time) * 0.3);
+  }
+  .count-wanted > .z1-drag-body::after,
+  .count-check.count-wanted::before {
+    opacity: 1;
+  }
+  .count-wanted {
+    animation: count-wanted calc(var(--time) * 1.3) ease-in-out infinite;
+  }
+  /* A place for one thing: a Zero that shines. */
+  .count-ring {
+    position: absolute;
+    border: 0.25rem solid var(--color-yellow-deep);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.82);
+    box-shadow: 0 0 0 0.25rem var(--color-yellow-light), 0 0 1rem 0.25rem var(--color-yellow);
+    scale: 0.84;
+    animation: count-glow calc(var(--time) * 1.4) ease-in-out infinite;
+  }
+
+  .count-goal {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--sign) * 0.12);
+    padding: 0 calc(var(--sign) * 0.22) calc(var(--sign) * 0.06) calc(var(--sign) * 0.34);
+    border: 0;
+    border-radius: 99px;
+    background: linear-gradient(to bottom, var(--color-white) 55%, var(--color-snow));
+    box-shadow:
+      0 calc(var(--sign) * 0.07) 0 var(--color-slate),
+      0 calc(var(--sign) * 0.14) calc(var(--sign) * 0.2) rgb(30 42 90 / 0.3);
+    color: var(--color-ink);
+    line-height: 1;
+    transform: translateX(-50%);
+  }
+  .count-goal > * {
+    pointer-events: none;
+  }
+  .count-goal > b {
+    font-size: calc(var(--sign) * 0.74);
+    font-weight: var(--font-weight-semibold);
+  }
+  .count-goal > .z1-picture {
+    width: calc(var(--sign) * 0.78);
+    height: calc(var(--sign) * 0.78);
+  }
+  /* Few dots are big, so that nobody takes one for a full stop. */
+  .count-goal > .count-dots {
+    --dot: calc(var(--sign) * min(0.27, 0.85 / var(--cols)));
+  }
+
+  .count-tally {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35em;
+    width: fit-content;
+    margin-inline: auto;
+    padding-inline: 0.45em 0.35em;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.94);
+    box-shadow: inset 0 0.0625rem 0.1875rem rgb(142 90 52 / 0.5);
+    color: var(--color-ink);
+    line-height: 1;
+  }
+  .count-tally > b {
+    min-width: 0.9em;
+    font-weight: var(--font-weight-semibold);
+    text-align: center;
+    animation: count-bubble calc(var(--time) * 0.3) var(--ease-toy);
+  }
+  /* This many are there, and that many are wanted. */
+  .count-tally[data-asking],
+  .count-goal[data-asking] {
+    animation: count-asking calc(var(--time) * 0.6) ease-in-out;
+  }
+  .count-goal[data-asking] {
+    animation: count-asking-goal calc(var(--time) * 0.6) calc(var(--time) * 0.8) ease-in-out;
+  }
+
+  /* While a thing flies, `DragArea` lifts everything around it to 40, also the basket. The button and the sign stay on top of it. */
+  .count-check,
+  .count-goal {
+    z-index: 41;
+  }
+  .count-check {
+    position: absolute;
+  }
+  .count-check .z1-toy {
+    --cap: inherit;
+    --lip: 0.625rem;
+    font-size: calc(var(--cap) * 0.42);
+  }
+
+  /* ---------- Paper ---------- */
+
+  .count-paper {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-self: stretch;
+    gap: 2mm;
+    min-width: 0;
+  }
+  .count-paper-things {
+    position: relative;
+    display: block;
+    flex: 1;
+    align-self: stretch;
+    min-width: 0;
+    min-height: 0;
+  }
+  .count-paper-things > *,
+  .count-paper-thing,
+  .count-paper-die {
+    position: absolute;
+  }
+  .count-paper-frame {
+    border: 0.4mm solid var(--color-ink-3);
+    border-radius: 6mm;
+  }
+  .count-paper-die {
+    border: 0.3mm solid var(--color-ink-3);
+  }
+  .count-paper-things > b {
+    display: grid;
+    place-items: center;
+    font-size: 9mm;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+  }
+  .count-paper-mark {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-linecap: round;
+  }
+  .count-paper-sum {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 3mm;
+    font-size: 9mm;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+  }
+  .count-paper-goal {
+    --dot: 2.6mm;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2mm;
+    width: 25mm;
+    height: 25mm;
+    border: 0.7mm solid var(--color-ink);
+    border-radius: 50%;
+    font-size: 12.5mm;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+  }
+  /* Black dots, because not every printer has colours. */
+  .count-paper-goal circle {
+    fill: var(--color-ink);
+  }
+
+  /* ---------- Those that leave ---------- */
+
+  .count-outline {
+    opacity: 0.17;
+    animation: count-appear calc(var(--time) * 0.5) backwards;
+  }
+  .count-leaving {
+    z-index: 3;
+    pointer-events: none;
+  }
+  .count-leaving > span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    animation: count-leave calc(var(--time) * 1) linear;
+  }
+
+  /* ---------- Sum ---------- */
+
+  .count-plus {
+    position: absolute;
+    z-index: 2;
+    border-radius: 50%;
+    background: linear-gradient(to bottom, color-mix(in oklab, var(--light) 60%, var(--base)), var(--base) 45%);
+    box-shadow:
+      inset 0 0.125rem 0.0625rem rgb(255 255 255 / 0.6),
+      0 0.25rem 0 var(--deep),
+      0 0.5rem 0.75rem rgb(30 42 90 / 0.3);
+    pointer-events: none;
+  }
+  /* Two Ones make a plus. */
+  .count-plus > i {
+    position: absolute;
+    inset: 22% 42%;
+    border-radius: 99px;
+    background: var(--color-ink);
+  }
+  .count-plus > i + i {
+    inset: 42% 22%;
+  }
+  .count-line {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .count-sum {
+    display: flex;
+    align-items: center;
+    gap: 0.24em;
+    padding: 0.14em 0.16em 0.14em 0.42em;
+    border-radius: 0.5em;
+    background: rgb(255 255 255 / 0.92);
+    box-shadow: 0 0.09em 0 var(--color-snow-shade);
+    color: var(--color-ink);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .count-sum > i {
+    font-style: normal;
+  }
+  .count-slot {
+    display: grid;
+    width: 1.62em;
+    height: 1.3em;
+    border-radius: 0.38em;
+    box-shadow: inset 0 0 0 0.07em var(--color-slate-deep);
+  }
+  .count-slot[data-filled] {
+    background: var(--color-leaf-soft);
+    box-shadow: inset 0 0 0 0.09em var(--color-leaf-deep);
+  }
+  .count-slot[data-filled] > span {
+    animation: count-bubble calc(var(--time) * 0.4) var(--ease-toy) backwards;
+  }
+  .count-again {
+    font-size: calc(var(--cap) * 0.44);
+  }
+
+  /* ---------- Numbers ---------- */
+
+  .count-shelf {
+    position: absolute;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .count-shelf[data-beside] {
+    flex-direction: row;
+  }
+  /* Everything is counted: now the numbers want to be chosen. */
+  .count-shelf[data-ready] .z1-tile[data-state='idle'] {
+    animation: count-ready calc(var(--time) * 0.5) ease-in-out;
+  }
+  .count-number .z1-fit-text {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    font-size: calc(var(--s) * 0.52);
+  }
+  /* A tile gives every svg in it the size of an icon. */
+  svg.count-dots {
+    flex: none;
+    width: calc(var(--dot) * var(--cols));
+    height: calc(var(--dot) * var(--rows));
+    overflow: visible;
+  }
+  /* The first group is where the reader starts. */
+  [dir='rtl'] .count-dots {
+    scale: -1 1;
+  }
+  .count-dots > circle,
+  .count-bubble {
+    --five: var(--color-blue);
+    fill: var(--five);
+  }
+  :is(.count-dots > circle, .count-bubble)[data-five='1'] {
+    --five: var(--color-orange-deep);
+  }
+  :is(.count-dots > circle, .count-bubble)[data-five='2'] {
+    --five: var(--color-leaf-deep);
+  }
+  :is(.count-dots > circle, .count-bubble)[data-five='3'] {
+    --five: var(--color-purple);
+  }
+  :is(.count-dots > circle, .count-bubble)[data-five='4'] {
+    --five: var(--color-coral-deep);
+  }
+  :is(.count-dots > circle, .count-bubble)[data-five='5'] {
+    --five: var(--color-turquoise-deep);
+  }
+  .count-number .count-dots {
+    --dot: calc(var(--s) * 0.124);
+    margin-bottom: calc(var(--s) * 0.05);
+  }
+}
+
+@keyframes count-bubble {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+@keyframes count-appear {
+  from { opacity: 0; }
+}
+@keyframes count-glow {
+  50% { opacity: 0.72; }
+}
+@keyframes count-wanted {
+  50% { transform: scale(1.07); }
+}
+@keyframes count-asking {
+  30% { transform: scale(1.12); }
+  60% { transform: scale(0.96); }
+}
+@keyframes count-asking-goal {
+  30% { transform: translateX(-50%) scale(1.14); }
+  60% { transform: translateX(-50%) scale(0.96); }
+}
+@keyframes count-ready {
+  40% { transform: translateY(-7%); }
+}
+/* Three hops to the side. */
+@keyframes count-leave {
+  0% { opacity: 1; transform: none; }
+  17% { transform: translate(calc(var(--way) * 0.16), -42%) rotate(6deg); animation-timing-function: ease-in; }
+  34% { transform: translate(calc(var(--way) * 0.34), 0); animation-timing-function: ease-out; }
+  50% { transform: translate(calc(var(--way) * 0.5), -34%) rotate(6deg); animation-timing-function: ease-in; }
+  67% { transform: translate(calc(var(--way) * 0.68), 0); animation-timing-function: ease-out; }
+  75% { opacity: 1; }
+  84% { transform: translate(calc(var(--way) * 0.84), -26%) rotate(6deg); animation-timing-function: ease-in; }
+  100% { opacity: 0; transform: translate(var(--way), 0); }
+}

@@ -1,0 +1,469 @@
+@layer theme, base, components, utilities;
+
+/* Woven baskets in the scene. The light comes from the upper left in every language, so
+   highlights use `left` on purpose. */
+@layer components {
+  .sort-stage {
+    --time: calc(1s / var(--z1-speed, 1));
+    height: 100%;
+  }
+  .sort-room {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+    width: 100%;
+    height: 100%;
+  }
+  .sort-room > * {
+    flex: none;
+  }
+  .sort-baskets {
+    order: -1;
+    transition: translate calc(var(--time) * 0.6) calc(var(--time) * 0.35) var(--ease-glide);
+  }
+  /* In the end there is only what was sorted, in the middle of the stage. */
+  .sort-stage[data-done] .sort-baskets {
+    translate: 0 var(--down);
+  }
+
+  /* ---------- A basket ---------- */
+
+  .sort-basket {
+    /* How far the mouth is open. */
+    --open: 0;
+    width: var(--piece-w);
+    height: var(--piece-h);
+    border-radius: 1.75rem;
+  }
+  .sort-basket[data-view='ready'] {
+    --open: 0.12;
+  }
+  /* It stays open until the thing has landed in it. */
+  .sort-basket[data-view='over'],
+  .sort-basket:has(> .sort-body > .sort-thing > [data-lifted]) {
+    --open: 0.3;
+  }
+  /* The board on which the baskets of a row stand. Everybody has a piece of it. */
+  .sort-basket::before {
+    --thick: calc(var(--piece-h) * 0.085);
+    content: '';
+    position: absolute;
+    bottom: 3.5%;
+    inset-inline: calc(var(--gap) / -2 - 0.5px);
+    height: var(--thick);
+    background: linear-gradient(to bottom, var(--color-wood-light), var(--color-wood) 70%);
+    box-shadow: 0 calc(var(--thick) * 0.36) 0 var(--color-wood-deep);
+  }
+  .sort-basket[data-first]::before {
+    inset-inline-start: 0;
+    border-start-start-radius: 999px;
+    border-end-start-radius: 999px;
+  }
+  .sort-basket[data-last]::before {
+    inset-inline-end: 0;
+    border-start-end-radius: 999px;
+    border-end-end-radius: 999px;
+  }
+  /* The light behind the right one. */
+  .sort-basket::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -14% -12% -6%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--color-yellow-light) 45%, transparent);
+    opacity: 0;
+  }
+  .sort-basket[data-hint]::after {
+    opacity: 1;
+    animation: sort-glow calc(var(--time) * 1.6) ease-in-out infinite;
+  }
+  .sort-body {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% var(--ground);
+    transition: scale calc(var(--time) * 0.3) var(--ease-toy);
+  }
+  .sort-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    user-select: none;
+    /* Its empty corners cover the things and the tag. */
+    pointer-events: none;
+    transition: transform calc(var(--time) * 0.24) var(--ease-toy);
+  }
+  .sort-mouth,
+  .sort-rim {
+    transform: scaleY(calc(1 + var(--open)));
+    transform-origin: 50% var(--mouth);
+  }
+  .sort-wall {
+    z-index: 4;
+    transform: scaleY(calc(1 - var(--open) * var(--give)));
+    transform-origin: 50% var(--ground);
+  }
+  .sort-rim {
+    z-index: 5;
+  }
+  /* It turns pale and steps back, but the scene does not shine through. */
+  .sort-basket[data-quiet] .sort-body {
+    filter: contrast(0.42) brightness(1.4) saturate(0.7);
+    scale: 0.9;
+  }
+
+  /* ---------- What is in it ---------- */
+
+  .sort-body > .sort-thing {
+    position: absolute;
+  }
+  .sort-thing {
+    z-index: calc(3 - var(--row));
+    --z1-detail: 2;
+  }
+  .sort-settled {
+    position: relative;
+    display: block;
+    width: var(--piece-w);
+    height: var(--piece-h);
+  }
+  /* As large as on its tile, and in the same place. */
+  .sort-settled > .z1-picture {
+    position: absolute;
+    inset: 5% 5% 10.5%;
+    aspect-ratio: auto;
+    transform: rotate(var(--tilt));
+    transition: transform calc(var(--time) * 0.24) var(--ease-toy);
+  }
+  [data-lifted] > .sort-settled > .z1-picture {
+    transform: none;
+  }
+  :not([data-lifted]) > .sort-settled > .z1-picture {
+    animation: sort-land calc(var(--time) * 0.5) ease-out;
+  }
+  /* The tile that it had on the shelf. It melts on the way, and the thing jumps into the basket without it. */
+  .sort-settled > .sort-ghost {
+    position: absolute;
+    inset: 0;
+    animation: sort-melt calc(var(--time) * 0.34) ease-out both;
+  }
+  /* Only its own middle can be touched, or the things in front would hide the others. */
+  .sort-thing > .z1-drag-body::before {
+    content: none;
+  }
+
+  /* Everything is sorted: a wave runs along the board, and through all the things. */
+  .sort-stage[data-done] .sort-body {
+    animation: sort-cheer calc(var(--time) * 0.7) calc(var(--time) * (0.85 + var(--i) * 0.13)) ease-in-out;
+  }
+  .sort-stage[data-done] .sort-settled {
+    animation: sort-jump calc(var(--time) * 0.6) calc(var(--time) * (0.95 + var(--i) * 0.13)) ease-out;
+  }
+
+  /* ---------- The tag ---------- */
+
+  .sort-tag {
+    position: absolute;
+    z-index: 6;
+    bottom: 2%;
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: max-content;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--picture) * 0.6);
+    background: none;
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: var(--letters);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height);
+    transform: translateX(-50%);
+  }
+  .sort-badge {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: var(--picture);
+    height: var(--picture);
+    padding: calc(var(--picture) * 0.13);
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 26%, var(--color-white) 30%, color-mix(in oklab, var(--light) 30%, white));
+    box-shadow:
+      inset 0 0 0 calc(var(--picture) * 0.045) var(--color-white),
+      0 calc(var(--picture) * 0.05) 0 color-mix(in oklab, var(--light) 45%, var(--color-snow-shade)),
+      0 calc(var(--picture) * 0.1) calc(var(--picture) * 0.14) color-mix(in srgb, var(--shade) 60%, transparent);
+  }
+  .sort-badge > .z1-picture {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .sort-badge > svg {
+    width: 100%;
+    height: 100%;
+    padding: 6%;
+    color: color-mix(in oklab, var(--shade) 60%, var(--color-ink));
+  }
+  /* The name of a lost picture. It would be tiny, and the plate says more. */
+  .sort-badge .z1-fit-text,
+  .sort-paper h2 .z1-picture .z1-fit-text {
+    display: none;
+  }
+  .sort-plate {
+    position: relative;
+    display: block;
+    margin-top: calc(var(--picture) * var(--below) * -1);
+    padding: calc(var(--text-h) * (var(--air) - 1) / 2) calc(var(--text-h) * 0.4);
+    border-radius: 999px;
+    background: linear-gradient(to bottom, var(--color-white), var(--color-snow));
+    box-shadow:
+      0 calc(var(--text-h) * 0.09) 0 color-mix(in oklab, var(--light) 45%, var(--color-snow-shade)),
+      0 calc(var(--text-h) * 0.18) calc(var(--text-h) * 0.26) color-mix(in srgb, var(--shade) 55%, transparent);
+  }
+  .sort-tag[data-lying] {
+    flex-direction: row;
+  }
+  .sort-tag[data-lying] > .sort-plate {
+    margin-top: 0;
+    margin-inline-start: calc(var(--picture) * var(--under) * -1);
+    padding-inline: calc(var(--picture) * (var(--under) + var(--beside))) calc(var(--picture) * var(--end));
+    /* Round ends, but room for the corners of two lines. */
+    border-radius: calc(var(--picture) * 0.55);
+  }
+  .sort-width {
+    display: block;
+    overflow: hidden;
+    max-width: var(--text-w);
+    height: var(--text-h);
+    visibility: hidden;
+  }
+  .sort-plate > .z1-fit-text {
+    position: absolute;
+    inset: calc(var(--text-h) * (var(--air) - 1) / 2) calc(var(--text-h) * 0.4);
+  }
+  .sort-tag[data-lying] > .sort-plate > .z1-fit-text {
+    inset-inline: calc(var(--picture) * (var(--under) + var(--beside))) calc(var(--picture) * var(--end));
+  }
+
+  /* ---------- Signs ---------- */
+
+  .sort-sign {
+    --size: clamp(1.75rem, var(--piece-h) * 0.16, 3.25rem);
+    position: absolute;
+    z-index: 31;
+    top: 2%;
+    left: calc(50% - var(--size) / 2);
+    box-sizing: border-box;
+    width: var(--size);
+    height: var(--size);
+    padding: calc(var(--size) * 0.17);
+    border-radius: 50%;
+    background: var(--color-blue);
+    box-shadow:
+      0 0 0 0.1875rem var(--color-white),
+      0 0.1875rem 0.5rem 0.125rem rgb(30 42 90 / 0.3);
+    color: var(--color-white);
+    pointer-events: none;
+    animation: sort-point calc(var(--time) * 0.9) ease-in-out infinite;
+  }
+  .sort-basket[data-hint] .sort-sign {
+    background: var(--color-yellow);
+    color: var(--color-ink);
+  }
+
+  /* ---------- The shelf ---------- */
+
+  .sort-tray {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: opacity calc(var(--time) * 0.4) calc(var(--time) * 0.25);
+  }
+  .sort-tray[data-empty] {
+    opacity: 0;
+  }
+  .sort-tray[data-beside='true'] {
+    flex-direction: row;
+  }
+  /* The one big thing lies in the middle of the shelf. */
+  .sort-tray[data-beside='true'][data-single]::before {
+    content: '';
+    width: var(--line-length);
+  }
+  .sort-tray .z1-tile-name {
+    height: var(--name-h);
+    font-size: var(--name-letters);
+    line-height: var(--line-height);
+  }
+  /* The next one is the first of the line, and lies on top. */
+  .sort-line {
+    position: relative;
+    flex: none;
+    width: var(--line-length);
+    height: var(--line-size);
+  }
+  .sort-waiting {
+    --piece-w: var(--line-size);
+    --piece-h: var(--line-size);
+    position: absolute;
+    top: 0;
+    inset-inline-start: calc(var(--line-start) + var(--at) * var(--line-step));
+    pointer-events: none;
+  }
+  /* The shadows of a whole pile would be black. */
+  .sort-waiting[data-behind] {
+    opacity: 0;
+  }
+
+  /* ---------- Paper ---------- */
+
+  .sort-paper {
+    display: grid;
+    flex: none;
+    gap: 5mm;
+  }
+  .sort-paper > section {
+    position: relative;
+    height: var(--basket-h);
+  }
+  .sort-paper svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 0.7;
+  }
+  .sort-paper .z1-picture svg {
+    position: static;
+  }
+  .sort-paper .sort-paper-woven {
+    stroke: var(--color-slate);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-dasharray: 5 5.2 0 5.2;
+  }
+  .sort-paper h2 {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--tag);
+    margin: 0;
+    font-size: 6.6mm;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.15;
+  }
+  .sort-paper h2:lang(ar) {
+    line-height: 1.5;
+  }
+  .sort-paper h2 > .z1-print-box {
+    z-index: 1;
+    width: var(--tag);
+    height: var(--tag);
+    padding: 2.6mm;
+    border: 0.7mm solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-white);
+  }
+  /* The plate begins behind the picture. */
+  .sort-paper h2 > span:last-child:not(.z1-print-box) {
+    position: relative;
+    height: 11.5mm;
+    margin-inline-start: -9mm;
+    padding-inline: 11mm 4mm;
+    border: 0.7mm solid var(--color-ink);
+    border-radius: 99mm;
+    background: var(--color-white);
+  }
+  .sort-paper h2[data-plain] > span:last-child {
+    margin: 0;
+    padding-inline: 5mm;
+  }
+  .sort-paper h2 i {
+    display: block;
+    overflow: hidden;
+    max-width: calc(var(--basket-w) - 31mm);
+    height: 100%;
+    font-style: normal;
+    white-space: nowrap;
+    visibility: hidden;
+  }
+  .sort-paper h2 .z1-fit-text {
+    position: absolute;
+    inset: 0 4mm 0 11mm;
+  }
+  .sort-paper h2:dir(rtl) .z1-fit-text {
+    inset: 0 11mm 0 4mm;
+  }
+  .sort-paper h2[data-plain] .z1-fit-text {
+    inset-inline: 5mm;
+  }
+  .sort-paper-field {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: space-evenly;
+    justify-content: space-evenly;
+    margin: 2mm auto 0;
+  }
+  .sort-paper-field > .z1-print-box {
+    --piece-w: calc(var(--card) * 0.96);
+    --piece-h: calc(var(--card) * 0.96);
+    outline: 0.3mm solid var(--color-slate);
+    outline-offset: -0.3mm;
+  }
+  /* On the teacher's copy they are in the baskets already. */
+  .sort-paper-used .z1-print-box {
+    opacity: 0.25;
+  }
+}
+
+@keyframes sort-melt {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sort-land {
+  30% {
+    scale: 1.1 0.86;
+  }
+  62% {
+    scale: 0.95 1.07;
+  }
+}
+@keyframes sort-cheer {
+  18% {
+    scale: 1.05 0.92;
+  }
+  48% {
+    translate: 0 -9%;
+    scale: 0.97 1.05;
+  }
+  78% {
+    scale: 1.03 0.96;
+  }
+}
+@keyframes sort-jump {
+  45% {
+    translate: 0 -22%;
+  }
+}
+@keyframes sort-glow {
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes sort-point {
+  50% {
+    transform: translateY(14%);
+  }
+}

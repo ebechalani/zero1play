@@ -1,0 +1,18 @@
+# Settings of the Supabase command line tool. See docs/DEPLOYMENT.md.
+project_id = "zero1-play"
+
+[auth]
+# Nobody can register. Administrators are added by hand.
+enable_signup = false
+
+[auth.email]
+enable_signup = false
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[functions.publish]
+verify_jwt = true
+# Made by "npm run supabase:functions" from supabase/functions-src/publish.ts.
+entrypoint = "./functions/publish/index.js"

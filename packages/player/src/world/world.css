@@ -1,0 +1,77 @@
+.world { container: world / size; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); height: 100%; }
+/* The path comes from behind the sign. */
+.world > :is(.screen-head, .world-scene-head) { z-index: 3; }
+.world > .screen-head { position: relative; }
+.world-found { display: flex; align-items: center; gap: 0.375rem; height: 2.75rem; padding: 0 1rem; border-radius: 1.375rem; background: var(--color-white); box-shadow: 0 0.1875rem 0 rgb(30 42 90 / 0.14), var(--shadow-soft); font-family: var(--font-display); font-size: 1.25rem; font-weight: var(--font-weight-semibold); }
+.world-found svg { color: var(--color-turquoise-deep); }
+
+.world-path { position: relative; margin-inline: clamp(0.5rem, 7cqw, 7rem); }
+.world-trail { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.world-trail path { fill: none; stroke: var(--color-white); stroke-width: 15; stroke-linecap: round; stroke-dasharray: 0.1 31; filter: drop-shadow(0 3px 0 rgb(30 42 90 / 0.22)); }
+
+.world-stops { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.world-stops > li { position: absolute; width: var(--label); transform: translate(-50%, calc(var(--d) / -2)); text-align: center; }
+.world-stops > li > * { pointer-events: auto; }
+.world-stop { position: relative; display: block; width: calc(var(--d) * 0.93); height: var(--d); margin-inline: auto; padding: 0; border: 0; border-radius: 50%; background: none; touch-action: manipulation; transition: transform 240ms var(--ease-toy); }
+.world-stop:active { transform: scale(0.94); }
+@media (hover: hover) { .world-stop:hover { transform: translateY(-4%) scale(1.03); } }
+.world-cover { position: absolute; inset: 7%; border-radius: 50%; }
+.world-ring { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; filter: drop-shadow(0 calc(var(--d) * 0.045) 0 rgb(30 42 90 / 0.2)); }
+.world-sign { position: absolute; right: -2%; bottom: 0; display: grid; place-items: center; width: calc(var(--d) * 0.32); min-width: 2.25rem; aspect-ratio: 1; border-radius: 50%; background: var(--color-white); box-shadow: 0 0.1875rem 0 rgb(30 42 90 / 0.18); color: var(--color-leaf-deep); font-size: calc(var(--d) * 0.17); }
+li[data-state='next'] > .world-stop { animation: world-call 2.4s ease-in-out infinite; }
+li[data-state='next'] > .world-stop::before { content: ''; position: absolute; inset: -9%; border-radius: 50%; background: radial-gradient(closest-side, transparent 78%, rgb(251 191 36 / 0.9) 80%, rgb(255 224 138 / 0) 100%); animation: world-glow 2.4s ease-in-out infinite; }
+li[data-state='next'] .world-sign { background: var(--color-yellow); color: var(--color-ink); }
+li[data-state='locked'] .world-cover { filter: saturate(0.35) brightness(1.08); opacity: 0.75; }
+li[data-state='locked'] .world-sign { color: var(--color-slate-shade); }
+li[data-mastery] .world-sign { background: var(--color-purple); color: var(--color-white); }
+@keyframes world-call { 50% { transform: translateY(-5%) scale(1.04); } }
+@keyframes world-glow { 50% { transform: scale(1.12); opacity: 0.55; } }
+.world-stars { position: absolute; top: calc(var(--d) * -0.09); left: 50%; translate: -50% 0; }
+.world-title { display: inline-block; max-width: 100%; margin-top: 0.25rem; padding: 0.0625rem 0.75rem; border-radius: 1rem; background: rgb(255 255 255 / 0.94); color: var(--color-ink); font-family: var(--font-display); font-size: 1.125rem; font-weight: var(--font-weight-medium); line-height: 1.15; text-wrap: balance; }
+
+.world-surprise { position: absolute; width: 4.5rem; height: 4.5rem; padding: 0; border: 0; background: none; transform: translate(-50%, -50%); touch-action: manipulation; }
+.world-surprise > * { width: 100%; height: 100%; transition: opacity 300ms; }
+.world-surprise:not([data-found]) > * { opacity: 0.3; animation: world-peek 6.8s ease-in-out var(--late) infinite; }
+.world[data-dark] .world-surprise:not([data-found]) .z1-picture > img { filter: brightness(0) invert(1); }
+.world-surprise[data-found] > * { animation: world-sway 5s ease-in-out var(--late) infinite; }
+@keyframes world-peek { 0%, 78%, 100% { transform: none; } 84% { transform: rotate(-12deg) scale(1.12); } 90% { transform: rotate(10deg) scale(1.12); } 95% { transform: rotate(-4deg); } }
+@keyframes world-sway { 50% { transform: rotate(5deg); } }
+
+.world-turn { position: absolute; z-index: 2; translate: -50% -50%; }
+[data-tall] > .world-turn svg { rotate: calc(var(--dir) * 90deg); }
+.world-dots { position: absolute; bottom: -0.5rem; left: 50%; translate: -50% 0; }
+
+/* The companion stands on the ground of the scene. */
+.world-guide { position: relative; display: flex; align-items: flex-end; height: clamp(6.5rem, 17cqh, 10rem); padding-inline: clamp(0.75rem, 3cqw, 2.5rem); pointer-events: none; }
+.world-guide > * { pointer-events: auto; }
+.world-friend { flex: none; height: clamp(9rem, 27cqh, 17rem); margin-bottom: 0.5rem; }
+.world-bubble { align-self: center; max-width: min(34rem, 62cqw); margin-inline-start: 0.5rem; }
+
+.classroom { padding: 1rem clamp(1rem, 6vw, 6rem) 2rem; overflow: auto; }
+.classroom-empty { place-self: center; max-width: 34rem; padding: 1.75rem 2rem; border-radius: 2rem; background: var(--color-white); box-shadow: var(--shadow-lift); text-align: center; }
+
+/* Unlike the window, the world is measured in the letters somebody chose: large ones make it small. */
+@container world (width < 40rem) {
+  .world-found { display: none; }
+  /* Higher when the words need it. */
+  .world-guide { height: auto; min-height: clamp(6.5rem, 17cqh, 10rem); }
+  .world-friend { height: min(8.5rem, 34cqw); }
+  .world-bubble { max-width: none; margin-block: 0.25rem 0.5rem; }
+}
+@container world (width < 24rem) { .world-bubble { font-size: 1.125rem; } }
+/* The words are more important than the one who says them. */
+@container world (width < 18rem) {
+  .world-friend, .world-bubble::before, .world-bubble::after { display: none; }
+  .world-bubble { margin-inline-start: 0; }
+}
+/* On a phone on its side there is no room below the path. */
+@container world (height < 30rem) and (orientation: landscape) {
+  .world-path { margin-inline-start: 7rem; }
+  .world-guide { position: absolute; inset-block: auto 0; inset-inline: 0 auto; height: auto; }
+  .world-friend { height: 6.5rem; }
+  .world-bubble { display: none; }
+}
+@container world (height < 18rem) and (orientation: landscape) {
+  .world-path { margin-inline-start: clamp(0.5rem, 7cqw, 7rem); }
+  .world-guide { display: none; }
+}

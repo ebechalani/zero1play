@@ -1,0 +1,324 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mem-table {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    /* The second tap on the button that opened the game must not end the look before there is anything to see. */
+    animation: mem-arrive 600ms;
+  }
+
+  /* ---------- Card ---------- */
+
+  .mem-card {
+    --s: min(var(--piece-w), var(--piece-h));
+    /* How thick the vinyl is. */
+    --thick: clamp(0.375rem, var(--s) * 0.08, 1rem);
+    position: relative;
+    display: block;
+    width: var(--piece-w);
+    height: var(--piece-h);
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--s) * 0.26);
+    background: none;
+    /* A small finger slips. The browser would take that for a swipe, and the tap would be lost. */
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    transition: opacity calc(0.24s / var(--z1-speed)), z-index 0s calc(0.2s / var(--z1-speed));
+  }
+  .mem-card[data-quiet] {
+    opacity: 0.4;
+  }
+  .mem-card[data-near] {
+    z-index: 2;
+    transition: opacity calc(0.24s / var(--z1-speed));
+  }
+  /* The ring of the keyboard goes along when a card comes closer. */
+  .mem-card:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .mem-card:focus-visible .mem-lift {
+    outline: 4px solid var(--focus, var(--color-ink));
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--focus-inside, var(--color-white));
+  }
+  .mem-shadow,
+  .mem-lift,
+  .mem-turn,
+  .mem-core,
+  .mem-side {
+    position: absolute;
+    inset: 0;
+    display: block;
+    border-radius: inherit;
+  }
+  /* It stays on the table while the card is in the air. A shadow has a hole where its box is,
+     and a card that stands upright would show it, so the box is as dark as the shadow at its edge. */
+  .mem-shadow {
+    inset: 12% 3% 0;
+    background: linear-gradient(rgb(30 42 90 / 0.06), rgb(30 42 90 / 0.17) 20% 80%, rgb(30 42 90 / 0.28));
+    box-shadow: 0 calc(var(--s) * 0.05) calc(var(--s) * 0.09) rgb(30 42 90 / 0.34);
+  }
+  .mem-lift {
+    /* For the tiles. */
+    perspective: calc(var(--s) * 5);
+    transition: translate calc(0.2s / var(--z1-speed)) var(--ease-glide), scale calc(0.2s / var(--z1-speed)) var(--ease-glide);
+  }
+  /* What lies on a card is no target of its own. A long touch on a picture would open a menu. */
+  .mem-turn {
+    pointer-events: none;
+  }
+  /* At rest a card is flat, and only one side is painted. */
+  .mem-card:not([data-solid]) .mem-core,
+  .mem-card:not([data-solid], [data-open]) .mem-side[data-side='front'],
+  .mem-card[data-open]:not([data-solid]) .mem-side[data-side='back'] {
+    visibility: hidden;
+  }
+  /* While it turns it is a body in space. The side that can be seen lies exactly in the plane
+     of the screen, so it looks the same before and after. */
+  .mem-card[data-solid] .mem-turn {
+    transform-style: preserve-3d;
+    transform: translateZ(calc(var(--thick) / -2));
+  }
+  .mem-card[data-solid][data-open] .mem-turn {
+    transform: translateZ(calc(var(--thick) / -2)) rotateY(calc(180deg * var(--dir, 1)));
+  }
+  .mem-card[data-solid] .mem-side {
+    backface-visibility: hidden;
+    transform: translateZ(calc(var(--thick) / 2));
+  }
+  .mem-card[data-solid] .mem-side[data-side='front'] {
+    transform: rotateY(180deg) translateZ(calc(var(--thick) / 2));
+  }
+  /* Two layers between the sides make it thick. They end below the upper rim, where a pressed
+     card would let them be seen. */
+  .mem-core {
+    top: clamp(0.25rem, var(--s) * 0.055, 0.625rem);
+    background: var(--edge);
+    transform: translateZ(calc(var(--thick) * -0.17));
+  }
+  .mem-core + .mem-core {
+    transform: translateZ(calc(var(--thick) * 0.17));
+  }
+  .mem-card[data-solid='light'] .mem-core {
+    transform: none;
+  }
+  .mem-card[data-solid='light'] .mem-core + .mem-core {
+    display: none;
+  }
+  /* The shadow of the card is an element of its own. */
+  .mem-side > .z1-tile::before {
+    box-shadow: none;
+  }
+
+  /* Pressing and pointing, as with every other tile. */
+  .mem-card:active .z1-tile[data-state='idle'] {
+    --down: calc(var(--lip) * 0.6);
+  }
+  .mem-card:active .z1-tile[data-state='idle'] > .z1-tile-cap {
+    transform: translateY(var(--down));
+    transition-duration: 60ms;
+  }
+  @media (hover: hover) {
+    .mem-card:hover:not([data-open], :active) .z1-tile-cap {
+      transform: translateY(calc(var(--lip) * -0.4));
+    }
+  }
+
+  /* Everything is found: the joy spreads from the last pair over the whole board. */
+  .mem-table[data-over] .mem-card {
+    animation: mem-cheer calc(0.6s / var(--z1-speed)) calc(0.4s / var(--z1-speed) + var(--wait)) ease-in-out;
+  }
+
+  .mem-back,
+  .mem-paper {
+    flex: 1;
+    align-self: stretch;
+    min-height: 0;
+    border-radius: calc(var(--s) * 0.21);
+  }
+  .mem-back {
+    display: grid;
+    place-items: center;
+    padding: calc(var(--s) * 0.03);
+    /* Stretched a little, so that no Zero is cut in two at the rim. */
+    background-repeat: round;
+    background-origin: content-box;
+    background-clip: content-box;
+    background-size: calc(var(--s) * 0.34);
+  }
+  /* The sign of the house on a plate of its own. It is never mirrored. */
+  .mem-sign {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--s) * 0.035);
+    width: calc(var(--s) * 0.5);
+    height: calc(var(--s) * 0.5);
+    border: calc(var(--s) * 0.032) solid var(--color-white);
+    border-radius: 50%;
+    background: var(--base);
+    direction: ltr;
+  }
+  .mem-sign > i:first-child {
+    width: calc(var(--s) * 0.15);
+    height: calc(var(--s) * 0.2);
+    border: calc(var(--s) * 0.046) solid var(--color-white);
+    border-radius: 50%;
+  }
+  .mem-sign > i:last-child {
+    width: calc(var(--s) * 0.054);
+    height: calc(var(--s) * 0.2);
+    border-radius: 99px;
+    background: var(--color-white);
+  }
+
+  .mem-paper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: calc(var(--s) * 0.04);
+    background: var(--color-paper);
+    box-shadow: inset 0 0.0625rem 0.1875rem rgb(30 42 90 / 0.22);
+  }
+  .mem-paper > .z1-picture {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+  .mem-word,
+  .mem-name {
+    color: var(--color-ink);
+  }
+  .mem-word {
+    width: 100%;
+    height: 100%;
+    padding-inline: max(0.1875rem, var(--s) * 0.03);
+    font-size: max(1.125rem, min(var(--piece-h) * 0.4, var(--piece-w) * 0.26));
+  }
+  /* As high as its letters, so that the picture keeps its room. They are easy to read as soon as the card comes closer. */
+  .mem-name {
+    flex: none;
+    height: 1.3em;
+    font-size: max(1.2rem / var(--near), var(--s) * 0.15);
+    line-height: 1.2;
+  }
+  .mem-name:lang(ar) {
+    height: 1.45em;
+    line-height: 1.4;
+  }
+  .mem-name[data-lines='2'] {
+    height: 2.4em;
+    font-size: calc(1.2rem / var(--near));
+  }
+  .mem-name[data-lines='2']:lang(ar) {
+    height: 2.85em;
+  }
+
+  .mem-pair {
+    --size: clamp(1.5rem, var(--s) * 0.3, 3.5rem);
+    position: absolute;
+    top: calc(var(--size) * -0.3);
+    inset-inline-end: calc(var(--size) * -0.3);
+    display: grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: var(--color-white);
+    box-shadow: 0 0.1875rem 0.5rem 0.125rem rgb(30 42 90 / 0.3);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: calc(var(--size) * 0.62);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+  }
+
+  /* ---------- Glass ---------- */
+
+  .mem-glass {
+    position: absolute;
+    z-index: 3;
+    top: calc(50% - var(--lens) / 2);
+    left: calc(50% - var(--lens) / 2);
+    width: var(--whole);
+    height: var(--whole);
+    pointer-events: none;
+    transform-origin: calc(var(--lens) / 2) calc(var(--lens) / 2);
+    transition: transform calc(0.3s / var(--z1-speed)) var(--ease-glide), opacity calc(0.24s / var(--z1-speed));
+    animation: mem-glass calc(0.42s / var(--z1-speed)) calc(0.26s / var(--z1-speed)) var(--ease-toy) backwards;
+  }
+  .mem-glass > img {
+    width: 100%;
+    height: 100%;
+  }
+  .mem-glass[data-gone] {
+    opacity: 0;
+  }
+
+  /* ---------- Paper ---------- */
+
+  .mem-print {
+    position: relative;
+    display: grid;
+    /* A long word must become smaller, and not the card bigger. */
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    width: var(--piece-w);
+    height: var(--piece-h);
+  }
+  .mem-print > .z1-fit-text {
+    padding: 3mm;
+    font-size: 9mm;
+    font-weight: var(--font-weight-semibold);
+  }
+  /* In the solution everything makes room for the number in the corner. */
+  .mem-print[data-numbered] > :first-child {
+    scale: 0.86;
+    transform-origin: calc(50% - 50% * var(--dir, 1)) 100%;
+  }
+  .mem-print > b {
+    position: absolute;
+    top: 1.5mm;
+    inset-inline-end: 1.5mm;
+    display: grid;
+    place-items: center;
+    width: 8mm;
+    height: 8mm;
+    border: 0.5mm solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-white);
+    font-size: 4.6mm;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+  }
+}
+
+@keyframes mem-arrive {
+  from,
+  to {
+    pointer-events: none;
+  }
+}
+@keyframes mem-glass {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+@keyframes mem-cheer {
+  30% {
+    translate: 0 -12%;
+    rotate: -4deg;
+  }
+  62% {
+    translate: 0 3%;
+    rotate: 2.5deg;
+  }
+}

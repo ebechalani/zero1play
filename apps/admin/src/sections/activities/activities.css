@@ -1,0 +1,126 @@
+/* ---------- The list ---------- */
+
+.games { gap: 1rem; }
+.games-filters { display: grid; gap: 0.625rem; }
+.games-worlds { display: flex; flex-wrap: wrap; gap: 0.5rem 0.3125rem; }
+.games-worlds .z1-chip-main:has(.games-island) { padding-inline: 0.375rem 0.75rem; }
+.games-island { flex: none; display: grid; place-items: center; width: 2.25rem; height: 1.75rem; }
+.games-island > * { width: 100%; height: 100%; }
+.games-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.games-filter-row > * { flex: 0 0 auto; }
+.games-filter-row > .z1-field { flex: 1 1 auto; max-width: 16rem; }
+.games-filter-row > .z1-search { flex: 3 1 8rem; max-width: 26rem; }
+.games-filter-row select { white-space: nowrap; }
+.games-count { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; min-height: var(--control); color: var(--color-ink-2); }
+.games-count > p { margin: 0; font-weight: 700; }
+.games-order { margin-inline-start: auto; }
+
+.games-shelves { display: grid; gap: 2rem; overflow-anchor: none; }
+.games-shelves h2 { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 0.875rem; font-size: 1.375rem; }
+.games-shelves h2 > span { display: grid; place-items: center; width: 4rem; height: 3rem; }
+.games-shelves h2 > span > * { width: 100%; height: 100%; }
+.games-shelves h2 small { color: var(--color-ink-2); font-family: var(--font-text); font-size: 1rem; font-weight: 500; white-space: nowrap; }
+.games-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(13.5rem, 44%), 1fr)); gap: 1.25rem 1rem; margin: 0; padding: 0; list-style: none; }
+
+.game-tile { position: relative; scroll-margin: 5rem 7rem; }
+/* Not a grid: grids inside each other take the browser much longer, which is felt with many hundred tiles. */
+.game-tile-card { display: flex; flex-direction: column; height: 100%; padding: 0.4375rem 0.4375rem 0.875rem; border-radius: 1.5rem; background: var(--color-white); box-shadow: var(--shadow-soft); color: inherit; line-height: 1.3; text-decoration: none; }
+.game-tile .z1-cover { width: 100%; aspect-ratio: 16 / 10; margin-bottom: 0.625rem; border-radius: 1.125rem; }
+.game-tile strong { display: flex; align-items: baseline; gap: 0.5rem; padding-inline: 0.5rem; font-family: var(--font-display); font-size: 1.0625rem; font-weight: var(--font-weight-semibold); }
+.game-tile strong > span { min-width: 0; overflow-wrap: anywhere; }
+/* The place on the path stands in a Zero. */
+.game-tile i { flex: none; display: grid; place-items: center; min-width: 1.625rem; height: 1.625rem; padding-inline: 0.25rem; border-radius: 1rem; background: var(--color-blue-soft); color: var(--color-blue-deep); font-size: 0.9375rem; font-style: normal; line-height: 1; }
+.game-tile-kind { display: flex; align-items: center; gap: 0.375rem; margin-top: 0.25rem; padding-inline: 0.5rem; color: var(--color-ink-2); font-size: 0.9375rem; }
+.game-tile-kind svg { flex: none; width: 1.125rem; height: 1.125rem; color: var(--color-blue); }
+.game-tick { position: absolute; inset-block-start: 0; inset-inline-start: 0; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; cursor: pointer; }
+.game-tile > .z1-badge { position: absolute; inset-block-start: 0.8125rem; inset-inline-end: 0.8125rem; }
+.game-tile-problem { position: absolute; inset-block-start: 3rem; inset-inline-end: 0.8125rem; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--color-yellow-soft); box-shadow: var(--shadow-piece); color: var(--color-yellow-shade); }
+.game-tile > .game-tile-problem:nth-child(3) { inset-block-start: 0.8125rem; }
+.game-tile-problem svg { width: 1.375rem; height: 1.375rem; }
+.game-tile[data-chosen] > .game-tile-card { outline: 3px solid var(--color-blue); outline-offset: -3px; background: var(--color-blue-soft); }
+.game-tile[data-chosen] i { background: var(--color-white); }
+.game-tile-card:is(:focus-visible, :has(:focus-visible)) { outline: 3px solid var(--color-blue); outline-offset: 3px; }
+@media (hover: hover) {
+  .game-tile > * { transition: transform 200ms var(--ease-toy); }
+  .game-tile:hover > * { transform: translateY(-3px); }
+}
+
+/* What is chosen */
+.games-chosen { position: sticky; bottom: 0.5rem; z-index: 5; display: flex; align-items: center; gap: 0.5rem; width: fit-content; max-width: 100%; margin: 0 auto; padding: 0.5rem 0.625rem; border-radius: 1.75rem; background: var(--color-ink); box-shadow: var(--shadow-lift); color: var(--color-white); }
+/* Messages stay above the bar. Their "Undo" and its buttons are needed at the same time. */
+body:has(.games-chosen) .z1-toasts { bottom: 5.5rem; }
+.games-chosen > .z1-btn-icon:first-child { color: var(--color-white); }
+.games-chosen > div { display: grid; margin-inline-end: 0.75rem; line-height: 1.25; }
+.games-chosen > div > strong { white-space: nowrap; }
+.games-chosen > div > span { font-size: 0.875rem; }
+.games-chosen-all { display: contents; }
+.games-chosen > .games-chosen-more { display: none; }
+@media (width < 82rem) {
+  .games-chosen > .games-chosen-all { display: none; }
+  .games-chosen > .games-chosen-more { display: grid; }
+}
+@media (width < 30rem) {
+  .games-chosen { flex-wrap: wrap; }
+  .games-chosen > div { flex: 1 1 60%; margin-inline-end: 0; }
+  .games-chosen > .z1-btn[data-variant='primary'] { flex: 1; }
+  body:has(.games-chosen) .z1-toasts { bottom: 8.5rem; }
+}
+.games-islands { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.games-islands button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; height: 100%; min-height: 4rem; padding: 0.75rem 0.5rem; border: 1.5px solid transparent; border-radius: 1.25rem; background: var(--color-sky); color: var(--color-ink); font: inherit; font-weight: 700; line-height: 1.25; cursor: pointer; }
+.games-islands button > * { width: 6rem; height: 4.5rem; }
+@media (hover: hover) { .games-islands button:hover { border-color: var(--color-blue); background: var(--color-blue-soft); } }
+
+@media (width < 60rem) { .games-filter-row > .z1-search { flex: 1 1 100%; max-width: none; } }
+@media (width < 48rem), (height < 30rem) {
+  .games-worlds { position: relative; flex-wrap: nowrap; margin: -0.25rem -1rem; padding: 0.25rem 1rem; overflow-x: auto; scrollbar-width: none; }
+  .games-worlds > * { flex: none; }
+}
+@media (width < 48rem) {
+  .games-filter-row > .z1-field:not(.z1-search) { flex: 1 1 calc(50% - 0.25rem); max-width: none; }
+}
+
+/* ---------- Something new ---------- */
+
+.chooser .page-head { flex-wrap: nowrap; justify-content: start; }
+.chooser .page-head > div { flex: 1; min-width: 0; }
+.chooser h2 { margin: 0 0 0.875rem; font-size: 1.25rem; }
+.chooser-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(14.5rem, 44%), 1fr)); gap: 1.5rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+.chooser-card { display: grid; align-content: start; gap: 0.25rem; height: 100%; border-radius: 1.5rem; color: inherit; text-decoration: none; }
+.chooser-card .z1-cover { width: 100%; aspect-ratio: 16 / 10; margin-bottom: 0.375rem; border-radius: 1.5rem; box-shadow: var(--shadow-soft); transition: transform 240ms var(--ease-glide); }
+.chooser-card strong { display: flex; align-items: center; gap: 0.5rem; padding-inline: 0.25rem; font-family: var(--font-display); font-size: 1.0625rem; font-weight: var(--font-weight-semibold); line-height: 1.25; }
+.chooser-card strong svg { flex: none; width: 1.375rem; height: 1.375rem; color: var(--color-blue); }
+.chooser-card > span:last-child { padding-inline: 0.25rem; color: var(--color-ink-2); }
+@media (hover: hover) { .chooser-card:hover .z1-cover { transform: translateY(-0.25rem); box-shadow: var(--shadow-lift); } }
+
+/* Pictures go in, games come out. */
+.magic-way { display: flex; align-items: center; gap: 1rem; padding: 0.875rem 1.25rem 0.875rem 1rem; border-radius: 1.75rem; background: var(--color-purple-soft); color: inherit; text-decoration: none; }
+[dir='rtl'] .magic-way { padding: 0.875rem 1rem 0.875rem 1.25rem; }
+.magic-way > svg { flex: none; width: 2.5rem; height: 2.5rem; color: var(--color-purple); }
+.magic-way > svg:last-child { width: 1.5rem; height: 1.5rem; color: var(--color-purple-deep); }
+.magic-way > span:nth-child(2) { flex: 1; min-width: 0; }
+.magic-way strong { display: block; font-family: var(--font-display); font-size: 1.25rem; font-weight: var(--font-weight-semibold); }
+.magic-show { display: flex; flex: none; align-items: center; }
+.magic-show > :not(.z1-cover, svg) { width: 3.25rem; height: 3.25rem; margin-inline-end: -0.5rem; padding: 0.375rem; border-radius: 1rem; background: var(--color-white); box-shadow: var(--shadow-piece); }
+.magic-show > svg { width: 1.5rem; height: 1.5rem; margin-inline: 1.25rem 0.75rem; color: var(--color-purple); }
+.magic-show > .z1-cover { width: 6rem; aspect-ratio: 16 / 11; margin-inline-start: -1rem; border: 0.1875rem solid var(--color-white); border-radius: 1rem; box-shadow: var(--shadow-piece); }
+.magic-show > svg + .z1-cover { margin-inline-start: 0; }
+@media (width < 60rem) { .magic-show { display: none; } }
+
+.magic .page-head { flex-wrap: nowrap; justify-content: start; }
+.magic-start > .z1-panel-body { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; align-items: start; gap: 1.25rem 2rem; }
+.magic-start .pictures-field { grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr)); }
+.magic .game-tile-card { cursor: pointer; }
+.magic .game-tile-kind { align-items: start; }
+.magic .game-tile-kind svg { margin-top: 0.125rem; }
+.magic-facts form { display: grid; justify-items: end; gap: 1rem; }
+.magic-facts .ed-gaps { grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr)); width: 100%; }
+@media (width < 60rem) { .magic-start > .z1-panel-body { grid-template-columns: minmax(0, 1fr); } }
+
+/* The world of a game, with its island */
+.world-field { display: flex; align-items: center; gap: 0.75rem; }
+.world-field > span { flex: none; width: 5rem; }
+.world-field > span > * { display: block; width: 100%; height: auto; }
+.world-field > .z1-field { flex: 1; min-width: 0; }
+
+@media (prefers-reduced-motion: reduce) { :is(.game-tile *, .chooser-card *) { transition: none; } }
+:root[data-motion='reduced'] :is(.game-tile *, .chooser-card *) { transition: none; }

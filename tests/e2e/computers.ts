@@ -1,0 +1,85 @@
+// Every person has a computer of their own: a browser with its own, lasting profile.
+import { chromium, expect, type BrowserContext, type Page } from '@playwright/test';
+import { rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import { COMPUTERS, PLAY_URL } from './places.ts';
+
+export interface Computer {
+  /** The window of the app. */
+  page: Page;
+  /** What went wrong in the app, apart from an internet that is not there. */
+  errors: string[];
+  /** Addresses outside of the test internet that something asked for. There must be none. */
+  strangers: string[];
+  /** Closes the browser completely and opens it again, as after switching the computer off. */
+  restart(path?: string): Promise<Page>;
+  close(): Promise<void>;
+}
+
+export interface ComputerOptions {
+  /** Opens Zero1 Play in a window of its own, like the installed app. */
+  installed?: boolean;
+  lang?: 'en' | 'fr' | 'ar';
+  size?: { width: number; height: number };
+  /** The person has asked for less movement. */
+  calm?: boolean;
+  /** Fingers instead of a mouse. */
+  touch?: boolean;
+  path?: string;
+  /** Where its browser goes: to the app, or to the portal of the administrators. */
+  site?: string;
+}
+
+/** Turns on a new computer that has never seen Zero1 Play. */
+export async function newComputer(name: string, options: ComputerOptions = {}): Promise<Computer> {
+  const { installed = false, lang = 'en', size = { width: 1366, height: 768 }, calm = false, touch = false, site = PLAY_URL } = options;
+  const folder = join(COMPUTERS, name);
+  await rm(folder, { recursive: true, force: true, maxRetries: 5 });
+  let context: BrowserContext;
+  const start = async (path: string) => {
+    const address = `${site}/${path}`;
+    context = await chromium.launchPersistentContext(folder, {
+      channel: 'chrome',
+      viewport: size,
+      reducedMotion: calm ? 'reduce' : 'no-preference',
+      hasTouch: touch,
+      isMobile: touch,
+      locale: { en: 'en-GB', fr: 'fr-FR', ar: 'ar-LB' }[lang],
+      acceptDownloads: true,
+      args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio', ...(installed ? [`--app=${address}`] : [])],
+    });
+    context.on('request', (request) => {
+      if (!/^(http:\/\/localhost:\d+\/|data:|blob:)/.test(request.url())) computer.strangers.push(request.url());
+    });
+    // A step that cannot be done should say so, instead of using up the time of the whole test.
+    context.setDefaultTimeout(60_000);
+    const page = context.pages()[0] ?? (await context.newPage());
+    page.on('pageerror', (error) => computer.errors.push(String(error)));
+    page.on('console', (message) => {
+      if (message.type() === 'error' && !/net::ERR_|Failed to fetch/.test(message.text())) computer.errors.push(message.text());
+    });
+    if (!installed || !page.url().startsWith(site)) await page.goto(address);
+    computer.page = page;
+    return page;
+  };
+  const computer: Computer = {
+    page: null as unknown as Page,
+    errors: [],
+    strangers: [],
+    async restart(path = '') {
+      await context.close();
+      return start(path);
+    },
+    close: () => context.close(),
+  };
+  await start(options.path ?? '');
+  return computer;
+}
+
+/** The app says itself when everything is stored that a start without the internet needs. */
+export async function waitUntilOfflineReady(page: Page): Promise<void> {
+  await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active?.state ?? 'none'), { timeout: 90_000 }).toBe('activated');
+}
+
+/** Follows an address inside the app, without loading the page again. */
+export const goTo = (page: Page, path: string) => page.evaluate((to) => void (location.hash = `#${to}`), path);

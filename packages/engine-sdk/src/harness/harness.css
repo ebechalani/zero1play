@@ -1,0 +1,290 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .z1-harness {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    background: var(--color-ink);
+  }
+  .z1-harness-window {
+    container-type: size;
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-height: 0;
+  }
+  /* 16:9 as on a whiteboard or a laptop. An upright, a low or a nearly square window is a phone or a tablet and is filled. */
+  .z1-harness-frame {
+    width: min(100cqw, 100cqh * 16 / 9);
+    height: min(100cqh, 100cqw * 9 / 16);
+  }
+  @container (aspect-ratio < 1.5) or (height < 26rem) {
+    .z1-harness-frame {
+      width: 100cqw;
+      height: 100cqh;
+    }
+  }
+  /* The same measures as in packages/player/src/player.css, so that a stage has the same size and the same neighbours. */
+  .z1-harness-screen {
+    container-type: size;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .z1-harness-screen > * {
+    --edge: clamp(0.5rem, 1.6cqmin, 1.25rem);
+    --top: clamp(4.25rem, 13cqh, 5.75rem);
+    --guide: clamp(10rem, 22cqw, 20rem);
+    --foot: clamp(7rem, 19cqh, 13rem);
+    position: absolute;
+  }
+  .z1-harness-top {
+    z-index: 3;
+    inset: 0 0 auto;
+    display: grid;
+    grid-template-columns: 1fr minmax(0, auto) 1fr;
+    align-items: center;
+    gap: 1rem;
+    height: var(--top);
+    padding: var(--edge) var(--edge) 0;
+  }
+  .z1-harness-top > :last-child {
+    justify-self: end;
+  }
+  .z1-harness-rounds {
+    --ring: min(2.5rem, calc((100cqw - 15rem) / var(--rounds, 5)));
+    width: auto;
+    min-width: calc(var(--rounds, 5) * var(--ring));
+    gap: 0.25rem;
+    padding: 0.375rem 0.875rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.72);
+    box-shadow: 0 0.1875rem 0 rgb(30 42 90 / 0.08);
+  }
+  .z1-harness-guide {
+    z-index: 2;
+    bottom: calc(100% - var(--ground) - 2cqh);
+    inset-inline-start: var(--edge);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: var(--guide);
+    pointer-events: none;
+  }
+  .z1-harness-guide .z1-bubble {
+    font-size: clamp(1.125rem, 2.7cqh, 1.625rem);
+    pointer-events: auto;
+  }
+  .z1-harness-guide .z1-bubble:not([data-wordy]) {
+    gap: 0.75rem;
+    padding: 0.875rem 1.125rem 1rem;
+    text-align: center;
+  }
+  .z1-harness-guide .z1-bubble .z1-toy {
+    --cap: 3rem;
+  }
+  .z1-harness-friend {
+    width: min(88%, 40cqh);
+  }
+  .z1-harness-stage {
+    z-index: 1;
+    top: var(--top);
+    bottom: var(--edge);
+    inset-inline: calc(var(--guide) + 2 * var(--edge)) var(--edge);
+  }
+  .z1-harness-round {
+    position: absolute;
+    inset: 0;
+    animation: z1-harness-enter 320ms var(--ease-glide) backwards;
+  }
+  .z1-harness-next {
+    pointer-events: auto;
+  }
+  .z1-harness-screen:not([data-tall]) .z1-harness-next {
+    position: absolute;
+    top: calc(100% + 0.375rem);
+    width: min(100%, 15rem);
+    font-size: clamp(1.125rem, calc(var(--guide) * 0.113), 1.625rem);
+  }
+  .z1-harness-screen:not([data-tall]) .z1-harness-next .z1-toy-cap {
+    padding-inline: 0.6em;
+  }
+  .z1-harness-screen:not([data-tall]):has(.z1-harness-next) .z1-harness-guide {
+    bottom: max(calc(100% - var(--ground) - 2cqh), 5.5rem + var(--edge));
+  }
+  .z1-harness-screen[data-tall] > .z1-harness-guide {
+    inset-inline: var(--edge);
+    bottom: var(--edge);
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    width: auto;
+    height: var(--foot);
+  }
+  .z1-harness-screen[data-tall] .z1-harness-friend {
+    flex-shrink: 0;
+    width: auto;
+    height: 100%;
+  }
+  .z1-harness-screen[data-tall] .z1-bubble {
+    max-height: 100%;
+    font-size: clamp(1.125rem, min(2.7cqh, 5.2cqw), 1.625rem);
+    text-align: start;
+  }
+  .z1-harness-screen[data-tall]:has(.z1-bubble[data-wordy]) .z1-harness-friend {
+    height: min(100%, 30cqw);
+  }
+  .z1-harness-screen[data-tall] > .z1-harness-stage {
+    bottom: calc(var(--foot) + 2 * var(--edge));
+    inset-inline: var(--edge);
+  }
+  .z1-harness-screen[data-tall] .z1-harness-next {
+    order: -1;
+    margin-inline-start: 0.75rem;
+  }
+  @container (width < 44rem) {
+    .z1-harness-screen[data-tall] .z1-harness-next .z1-toy-cap {
+      width: var(--cap);
+      padding: 0;
+    }
+    .z1-harness-screen[data-tall] .z1-harness-next .z1-toy-content > span {
+      position: absolute;
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
+  }
+  /* In a narrow column the words need all the width. */
+  @container (width < 66rem) {
+    .z1-harness-screen:not([data-tall]) .z1-bubble:not([data-wordy]) {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+  }
+  @container (height < 30rem) {
+    .z1-harness-guide .z1-bubble {
+      font-size: 1.125rem;
+    }
+    .z1-harness-guide .z1-bubble:not([data-wordy]),
+    .z1-harness-guide .z1-bubble-flow {
+      padding: 0.625rem 0.875rem 0.75rem;
+    }
+    .z1-harness-guide .z1-bubble-listen {
+      display: none;
+    }
+    .z1-harness-screen:not([data-tall]) .z1-harness-next {
+      top: auto;
+      bottom: 0;
+    }
+    .z1-harness-screen:not([data-tall]):has(.z1-harness-next) .z1-harness-friend {
+      visibility: hidden;
+    }
+  }
+
+  .z1-harness-bar {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    color: var(--color-white);
+    font: 0.8125rem / 1.3 var(--font-body);
+  }
+  .z1-harness-bar > i {
+    width: 0.5rem;
+  }
+  .z1-harness-tool {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.375rem;
+    border: 0;
+    border-radius: 0.75rem;
+    background: rgb(255 255 255 / 0.14);
+    color: inherit;
+    font-weight: 700;
+  }
+  .z1-harness-tool svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .z1-harness-tool:hover {
+    background: rgb(255 255 255 / 0.26);
+  }
+  .z1-harness-tool[aria-pressed='true'] {
+    background: var(--color-yellow);
+    color: var(--color-ink);
+  }
+  .z1-harness-tool b {
+    position: absolute;
+    top: -0.25rem;
+    inset-inline-end: -0.25rem;
+    min-width: 1rem;
+    border-radius: 999px;
+    background: var(--color-coral);
+    color: var(--color-ink);
+    font-size: 0.6875rem;
+  }
+  .z1-harness-log {
+    flex: 1 1 8rem;
+    min-width: 0;
+    margin-inline-start: 0.5rem;
+  }
+  .z1-harness-log summary {
+    overflow: hidden;
+    color: var(--color-slate);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .z1-harness-log ol {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 100%;
+    overflow: auto;
+    width: min(26rem, 90vw);
+    max-height: 45vh;
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border-radius: 1rem;
+    background: rgb(12 18 47 / 0.92);
+    list-style: none;
+  }
+
+  .z1-harness-paper {
+    flex: 1;
+    overflow: auto;
+    min-height: 0;
+    background: var(--color-slate-light);
+  }
+  @media print {
+    .z1-harness {
+      display: block;
+      height: auto;
+      background: none;
+    }
+    .z1-harness-bar {
+      display: none;
+    }
+    .z1-harness-paper {
+      overflow: visible;
+      background: none;
+    }
+  }
+}
+
+@keyframes z1-harness-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}

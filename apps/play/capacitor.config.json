@@ -1,0 +1,20 @@
+{
+  "appId": "com.zero1education.play",
+  "appName": "Zero1 Play",
+  "webDir": "dist-app",
+  "backgroundColor": "#BDE6FF",
+  "zoomEnabled": false,
+  "includePlugins": ["@capacitor/app", "@capacitor/filesystem", "@capacitor/share"],
+  "android": {
+    "minWebViewVersion": 114
+  },
+  "server": {
+    "errorPath": "update-needed.html"
+  },
+  "plugins": {
+    "SystemBars": {
+      "hidden": true,
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

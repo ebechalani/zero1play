@@ -1,0 +1,494 @@
+@layer theme, base, components, utilities;
+
+/* Things find their place: hollows in soft wood. An empty hollow lies in the shade, and
+   light falls into it when something has found its place. The sun is at the upper left in
+   every language, so highlights use `left` on purpose. */
+@layer components {
+  .dd-stage {
+    --ground: #fff4df;
+    --shade: color-mix(in oklab, var(--color-wood-deep) 46%, var(--color-wood));
+    height: 100%;
+  }
+  .dd-place,
+  .dd-board {
+    /* The shorter side of a piece, and the corner of a tile. */
+    --s: min(var(--piece-w), var(--piece-h));
+    --round: calc(var(--s) * 0.26);
+    --time: calc(1s / var(--z1-speed, 1));
+  }
+
+  /* ---------- Wood ---------- */
+
+  .dd-board,
+  .dd-capsule,
+  .dd-frame {
+    border-radius: calc(var(--round) + var(--rim));
+    background: linear-gradient(to bottom, color-mix(in oklab, var(--color-wood-light) 60%, var(--color-wood)), var(--color-wood) 45%, color-mix(in oklab, var(--color-wood-deep) 24%, var(--color-wood)));
+    box-shadow:
+      inset 0 0.125rem 0.0625rem rgb(255 255 255 / 0.7),
+      inset calc(var(--rim) * -0.3) 0 calc(var(--rim) * 0.6) color-mix(in srgb, var(--color-wood-deep) 45%, transparent),
+      0 var(--lip) 0 var(--color-wood-deep),
+      0 calc(var(--lip) * 2) calc(var(--lip) * 3) color-mix(in srgb, var(--color-wood-shade) 45%, transparent);
+  }
+  .dd-board::before,
+  .dd-capsule::before,
+  .dd-frame::before {
+    --corner: calc(var(--end, var(--round)) + var(--rim));
+    content: '';
+    position: absolute;
+    top: calc(var(--corner) * 0.29 + var(--rim) * 0.32 - var(--rim) * 0.17);
+    left: calc(var(--corner) * 0.29 + var(--rim) * 0.32 - var(--corner) * 0.24);
+    width: calc(var(--corner) * 0.48);
+    height: calc(var(--rim) * 0.34);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.85);
+    transform: rotate(-45deg);
+  }
+
+  /* ---------- A hollow ---------- */
+
+  .dd-hollow,
+  .dd-seat {
+    --ring: clamp(0.1875rem, var(--s) * 0.032, 0.375rem);
+    position: relative;
+    display: block;
+    flex: none;
+    width: var(--piece-w);
+    height: var(--piece-h);
+    /* The light catches the lower edge. */
+    box-shadow: 0 0.125rem 0.0625rem rgb(255 244 223 / 0.85);
+  }
+  .dd-hollow {
+    --line: color-mix(in srgb, var(--color-wood-shade) 62%, transparent);
+    background: var(--shade);
+  }
+  .dd-hollow::before,
+  .dd-seat::before,
+  .dd-hollow::after,
+  .dd-seat::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  /* Light on the ground. */
+  .dd-hollow::before,
+  .dd-seat::before {
+    background: var(--ground);
+  }
+  .dd-hollow::before {
+    opacity: 0;
+    transition: opacity calc(var(--time) * 0.3);
+  }
+  .dd-place[data-view='over'] .dd-hollow::before {
+    opacity: 0.6;
+  }
+  /* Something lies in it, and is not on its way any more. */
+  .dd-place:has(.z1-drag-body:not([data-lifted])) .dd-hollow::before {
+    opacity: 1;
+  }
+  /* The shadow of the edge. */
+  .dd-hollow::after,
+  .dd-seat::after {
+    box-shadow: inset calc(var(--s) * 0.02) calc(var(--s) * 0.04) calc(var(--s) * 0.07) color-mix(in srgb, var(--color-wood-shade) 62%, transparent);
+    pointer-events: none;
+  }
+
+  /* The outline of an empty hollow is a row of Ones and Zeros. */
+  .dd-line {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .dd-line > path {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: var(--ring);
+    stroke-linecap: round;
+    stroke-dasharray: 1.3 1.5 0 1.5;
+    transition: opacity calc(var(--time) * 0.14);
+  }
+  .dd-line > path + path {
+    stroke-width: calc(var(--ring) * 1.8);
+    stroke-dasharray: none;
+    opacity: 0;
+  }
+  .dd-place:is([data-view='ready'], [data-view='over']) .dd-hollow {
+    --line: var(--color-blue);
+  }
+  .dd-place[data-view='ready'] .dd-line > path:first-child {
+    animation: dd-ready calc(var(--time) * 1.1) ease-in-out infinite;
+  }
+  .dd-place:is([data-view='over'], [data-found]) .dd-line > path:first-child {
+    opacity: 0;
+  }
+  .dd-place[data-view='over'] .dd-line > path + path {
+    opacity: 1;
+  }
+
+  /* ---------- A picture in a hollow ---------- */
+
+  .dd-drawn {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: calc(var(--s) * 0.06);
+  }
+  .dd-drawn > .z1-picture {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+  /* Cut into the wood: dark, with light on the lower edge. */
+  .dd-drawn[data-shadow] > .z1-picture[data-silhouette] > img {
+    filter: brightness(0) invert(22%) sepia(32%) saturate(1100%) hue-rotate(-18deg) drop-shadow(0 0.09375rem 0 rgb(255 233 194 / 0.75));
+  }
+  .dd-place[data-found] .dd-drawn[data-shadow] {
+    opacity: 0;
+    transition: opacity 0s calc(var(--time) * 0.9);
+  }
+  .dd-name {
+    flex: none;
+    width: 100%;
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height);
+  }
+  .dd-name,
+  .dd-stage .z1-tile-name {
+    height: var(--text-h);
+    font-size: var(--letters);
+  }
+
+  /* A shadow does not tell its name, but keeps a place for it. */
+  .dd-drawn[data-shadow] > .dd-name {
+    display: grid;
+    place-content: center;
+  }
+  .dd-drawn[data-shadow] > .dd-name::before {
+    content: '';
+    width: calc(var(--letters) * 2.8);
+    height: calc(var(--letters) * 0.6);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-wood-shade) 30%, transparent);
+    box-shadow: 0 0.09375rem 0 rgb(255 233 194 / 0.6);
+  }
+
+  .dd-settled {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: var(--piece-w);
+    height: var(--piece-h);
+  }
+  /* The tile that the picture had on its way. */
+  .z1-tile.dd-ghost {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity calc(var(--time) * 0.24);
+  }
+  [data-lifted] .z1-tile.dd-ghost {
+    opacity: 1;
+    transition: none;
+  }
+  .z1-drag-body:not([data-lifted]) > .dd-settled > .dd-drawn {
+    animation: dd-settle calc(var(--time) * 0.6) ease-out;
+  }
+  /* Everything is at home, and a wave runs through all the pictures. */
+  .dd-stage[data-done] :is(.dd-settled, .dd-seat > .dd-drawn) {
+    animation: dd-hop calc(var(--time) * 0.5) calc(var(--time) * (0.7 + var(--i) * 0.06)) ease-out;
+  }
+
+  /* ---------- Signs ---------- */
+
+  .dd-sign {
+    --size: clamp(1.5rem, var(--s) * 0.26, 3rem);
+    position: absolute;
+    z-index: 31;
+    top: calc(var(--s) * -0.14);
+    left: calc(50% - var(--size) / 2);
+    box-sizing: border-box;
+    width: var(--size);
+    height: var(--size);
+    padding: calc(var(--size) * 0.17);
+    border-radius: 50%;
+    background: var(--color-blue);
+    box-shadow:
+      0 0 0 clamp(0.125rem, var(--s) * 0.02, 0.25rem) var(--color-white),
+      0 0.1875rem 0.5rem 0.125rem rgb(30 42 90 / 0.3);
+    color: var(--color-white);
+    pointer-events: none;
+    animation: dd-point calc(var(--time) * 0.9) ease-in-out infinite;
+  }
+  /* A hint: the hollow glows in time with the piece that belongs into it. */
+  .dd-place[data-hint] .dd-sign {
+    background: var(--color-yellow);
+    color: var(--color-ink);
+  }
+  .dd-place[data-hint] .dd-hollow {
+    --line: var(--color-yellow);
+  }
+  .dd-place[data-hint] .dd-line > path + path {
+    opacity: 1;
+  }
+  .dd-place[data-hint] .dd-hollow::before {
+    background: var(--color-yellow);
+    opacity: 0.45;
+    animation: dd-glow calc(var(--time) * 1.4) ease-in-out infinite;
+  }
+
+  /* ---------- Places ---------- */
+
+  .dd-place {
+    border-radius: var(--round);
+    transition: opacity calc(var(--time) * 0.2), transform calc(var(--time) * 0.22) var(--ease-toy);
+  }
+  .dd-place[data-view='over'] {
+    transform: scale(1.03);
+  }
+  .dd-place[data-quiet] {
+    opacity: 0.42;
+  }
+  /* What stands free turns pale, so that the scene does not shine through. */
+  :is(.dd-capsule, .dd-framed)[data-quiet] {
+    opacity: 0.9;
+    filter: contrast(0.36) brightness(1.42) saturate(0.62);
+  }
+  .dd-cell {
+    display: grid;
+    justify-content: center;
+  }
+
+  /* All shadows in one board. */
+  .dd-board {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    gap: var(--rim);
+    margin: calc(var(--gap) / -2) calc(var(--gap) / -2) calc(var(--gap) / -2 + var(--lip));
+  }
+
+  /* Two hollows in one capsule. */
+  .dd-capsule {
+    --end: calc(var(--s) * 0.42);
+    margin-bottom: var(--lip);
+    display: flex;
+    flex-direction: column;
+    gap: var(--rim);
+    padding: var(--rim);
+    border-radius: calc(var(--end) + var(--rim));
+  }
+  .dd-capsule[data-lying] {
+    flex-direction: row;
+  }
+  /* The one hollow that the two become. */
+  .dd-one {
+    position: absolute;
+    inset: var(--rim);
+    border-radius: var(--end);
+    background: var(--ground);
+    box-shadow: inset calc(var(--s) * 0.02) calc(var(--s) * 0.04) calc(var(--s) * 0.07) color-mix(in srgb, var(--color-wood-shade) 62%, transparent);
+    opacity: 0;
+    transition: opacity calc(var(--time) * 0.3);
+  }
+  .dd-capsule:has(.z1-drag-body:not([data-lifted])) > .dd-one {
+    opacity: 1;
+  }
+  .dd-joint {
+    position: absolute;
+    z-index: 2;
+    top: calc(50% - var(--s) * 0.13);
+    left: calc(50% - var(--s) * 0.13);
+    display: grid;
+    width: calc(var(--s) * 0.26);
+    height: calc(var(--s) * 0.26);
+    padding: calc(var(--s) * 0.05);
+    border-radius: 50%;
+    background: var(--color-wood);
+    color: color-mix(in oklab, var(--color-wood-deep), var(--color-wood-shade) 40%);
+  }
+  .dd-joint > svg {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+  }
+  .dd-heart {
+    color: var(--color-coral);
+    opacity: 0;
+  }
+  .dd-capsule:has(.z1-drag-body:not([data-lifted])) .dd-heart {
+    opacity: 1;
+    animation: dd-beat calc(var(--time) * 0.8) ease-out;
+  }
+  .dd-capsule:has(.z1-drag-body:not([data-lifted])) {
+    animation: dd-hug calc(var(--time) * 0.6) ease-out;
+  }
+
+  /* A frame, and a tag that hangs from it. */
+  .dd-framed {
+    --strap: calc((var(--piece-w) + 2 * var(--rim) + var(--lip)) * 0.1);
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    gap: var(--strap);
+  }
+  .dd-framed[data-lying] {
+    grid-auto-flow: column;
+  }
+  .dd-frame {
+    position: relative;
+    z-index: 1;
+    margin-bottom: var(--lip);
+    padding: var(--rim);
+  }
+  .dd-tag {
+    --edge: calc(var(--tag-h) * 0.08);
+    position: relative;
+    isolation: isolate;
+    width: var(--tag-w);
+    height: var(--tag-h);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: var(--letters);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height);
+    transform-origin: 50% calc(var(--strap) * -1);
+  }
+  .dd-tag > span {
+    position: absolute;
+    inset: 0 0 var(--edge);
+    display: grid;
+    place-content: center;
+    border-radius: calc(var(--tag-h) * 0.42);
+    background: linear-gradient(to bottom, var(--color-white), var(--ground) 60%);
+    box-shadow:
+      inset 0 0.125rem 0.0625rem var(--color-white),
+      0 var(--edge) 0 var(--color-wood),
+      0 calc(var(--edge) * 2.4) calc(var(--edge) * 3) color-mix(in srgb, var(--color-wood-shade) 40%, transparent);
+  }
+  .dd-tag .z1-fit-text {
+    width: var(--text-w);
+    height: var(--text-h);
+  }
+  /* Two little Ones hold it. */
+  .dd-tag::before,
+  .dd-tag::after {
+    --thick: max(0.25rem, var(--rim) * 0.75);
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: calc(var(--strap) * -1.8);
+    left: 24%;
+    width: var(--thick);
+    height: calc(var(--strap) * 3);
+    border-radius: 999px;
+    background: linear-gradient(to right, #ff9189, var(--color-coral) 40%, var(--color-coral-deep));
+  }
+  .dd-tag::after {
+    left: auto;
+    right: 24%;
+  }
+  .dd-framed[data-lying] > .dd-tag {
+    transform-origin: calc(50% - 50% * var(--dir)) 50%;
+  }
+  .dd-framed[data-lying] > .dd-tag::before,
+  .dd-framed[data-lying] > .dd-tag::after {
+    inset: 26% auto auto;
+    inset-inline-start: calc(var(--strap) * -1.8);
+    width: calc(var(--strap) * 3);
+    height: var(--thick);
+    background: linear-gradient(to bottom, #ff9189, var(--color-coral) 40%, var(--color-coral-deep));
+  }
+  .dd-framed[data-lying] > .dd-tag::after {
+    top: calc(74% - var(--edge) - var(--thick));
+  }
+  /* It feels that something has landed. */
+  .dd-framed:has(.z1-drag-body:not([data-lifted])) > .dd-tag {
+    animation: dd-swing calc(var(--time) * 0.9) ease-out;
+  }
+  .dd-framed[data-lying]:has(.z1-drag-body:not([data-lifted])) > .dd-tag {
+    animation-name: dd-nudge;
+  }
+
+  /* ---------- Paper ---------- */
+
+  .dd-paper {
+    align-self: stretch;
+    padding-inline: 4mm;
+  }
+  /* A wooden frame with a hollow, drawn with a pen. */
+  .z1-print-box.dd-paper-frame {
+    margin: 2mm;
+    border-color: var(--color-ink);
+    outline: 0.7mm solid var(--color-ink);
+    outline-offset: 1.2mm;
+  }
+  .dd-paper-tag {
+    box-sizing: border-box;
+    width: 56mm;
+    height: var(--tag-h);
+    padding-inline: 4mm;
+    border: 0.8mm solid var(--color-ink);
+    border-radius: 99mm;
+    font-size: calc(var(--tag-h) * 0.55);
+    /* An inherited weight would come a moment later than the language, for reduced motion, and FitText would measure lighter letters. */
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.1;
+  }
+  .dd-paper-tag:lang(ar) {
+    padding-bottom: 0.8mm;
+    line-height: 1.45;
+  }
+}
+
+@keyframes dd-ready {
+  50% { opacity: 0.4; }
+}
+@keyframes dd-point {
+  50% { transform: translateY(28%); }
+}
+@keyframes dd-glow {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.7; }
+}
+@keyframes dd-settle {
+  0% { transform: scale(1.12); }
+  35% { transform: scale(0.94); }
+  65% { transform: scale(1.03); }
+}
+@keyframes dd-hop {
+  20% { transform: scale(1.05, 0.93); }
+  50% { transform: translateY(-9%) scale(0.98, 1.05); }
+  78% { transform: scale(1.03, 0.97); }
+}
+@keyframes dd-hug {
+  30% { transform: scale(0.95); }
+  60% { transform: scale(1.03); }
+}
+@keyframes dd-beat {
+  0% { transform: scale(0); }
+  30% { transform: scale(1.7); }
+  50% { transform: scale(0.9); }
+  70% { transform: scale(1.25); }
+}
+@keyframes dd-swing {
+  20% { transform: rotate(5deg); }
+  45% { transform: rotate(-3.5deg); }
+  70% { transform: rotate(1.5deg); }
+}
+@keyframes dd-nudge {
+  20% { transform: translateX(calc(var(--strap) * 0.6 * var(--dir))); }
+  50% { transform: translateX(calc(var(--strap) * -0.3 * var(--dir))); }
+  75% { transform: translateX(calc(var(--strap) * 0.1 * var(--dir))); }
+}

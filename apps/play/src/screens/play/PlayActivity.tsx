@@ -1,0 +1,96 @@
+import { useState } from 'react';
+import { chooseLevel, scoreSession, type Activity, type PlayResult, type Profile, type Reward } from '@zero1/core';
+import { useLocale } from '@zero1/i18n';
+import { Completion, Player } from '@zero1/player';
+import { useApp, usePlayLang } from '@zero1/runtime';
+import { useToast } from '@zero1/ui';
+import { useMuted, usePlayer, usePlayerSettings } from '../../parts/players.ts';
+import { RewardPicture } from '../../parts/RewardPicture.tsx';
+import { rewardText } from '../../parts/rewards.ts';
+import { S } from './strings.ts';
+
+/** What the child got for a game. */
+interface Prize {
+  stars: number | null;
+  rewards: Reward[];
+}
+
+export interface PlayActivityProps {
+  activity: Activity;
+  /** Words for the way back. */
+  back: string;
+  onBack(): void;
+  /** What comes next. */
+  next?: { activity: Activity; onPlay(): void } | null;
+  /** Takes over when the game is done, for example to go on with a story. The usual celebration is skipped. */
+  onDone?(result: PlayResult, rewards: Reward[]): void;
+}
+
+/** Plays an activity as the active child: at the right level, from where it stopped, with stars and rewards at the end. */
+export function PlayActivity(props: PlayActivityProps) {
+  const player = usePlayer();
+  const [run, setRun] = useState(0);
+  if (!player) return null;
+  const { id, version } = props.activity;
+  return <Run key={`${player.id}:${id}:${version}:${run}`} {...props} player={player} onAgain={() => setRun(run + 1)} />;
+}
+
+function Run({ activity, back, onBack, next, onDone, player, onAgain }: PlayActivityProps & { player: Profile; onAgain(): void }) {
+  const app = useApp();
+  const { t } = useLocale();
+  const toast = useToast();
+  const lang = usePlayLang();
+  const settings = usePlayerSettings();
+  const [muted, setMuted] = useMuted();
+  const [difficulty] = useState(() => chooseLevel({ activity, attempts: app.progress.getState().attempts, profile: player }).difficulty);
+  const [resume] = useState(() => app.progress.session(activity.id) ?? null);
+  const [prize, setPrize] = useState<Prize | null>(null);
+
+  const finish = async (result: PlayResult) => {
+    const counts = activity.rules.scoring === 'stars';
+    let rewards: Reward[] = [];
+    try {
+      rewards = (await app.progress.finish(result))?.rewards ?? [];
+    } catch (error) {
+      // The child has earned the celebration all the same. A grown-up learns what is wrong.
+      console.error('A finished game could not be saved.', error);
+      toast.error(t(S.notSaved), { message: t(S.notSavedText) });
+    }
+    if (onDone) onDone(result, rewards);
+    else setPrize({ stars: counts ? scoreSession(result, activity.rules).stars : null, rewards });
+  };
+
+  return (
+    <Player
+      activity={activity}
+      library={app.library}
+      lang={lang}
+      difficulty={difficulty}
+      companion={player.companion}
+      settings={settings}
+      resume={resume}
+      muted={muted}
+      onMuted={setMuted}
+      onProgress={(snapshot) => {
+        app.progress.saveSession(snapshot).catch((error: unknown) => console.error('The game could not be kept for later.', error));
+      }}
+      onFinish={(result) => void finish(result)}
+      onExit={(snapshot) => {
+        if (snapshot) void app.progress.saveSession(snapshot).catch(() => {});
+        onBack();
+      }}
+      outro={
+        prize && (
+          <Completion
+            stars={prize.stars}
+            rewards={prize.rewards.map((reward) => ({ ...reward, description: rewardText(reward, player), picture: <RewardPicture reward={reward} /> }))}
+            next={next && { title: next.activity.title, onPlay: next.onPlay }}
+            onAgain={onAgain}
+            onBack={onBack}
+            back={back}
+          />
+        )
+      }
+    />
+  );
+}

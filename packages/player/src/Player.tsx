@@ -1,0 +1,385 @@
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  hasText,
+  withSnapshots,
+  type Activity,
+  type Difficulty,
+  type Lang,
+  type Library,
+  type LocalizedText,
+  type PlayResult,
+  type SessionSnapshot,
+} from '@zero1/core';
+import { useAudio, type AudioEngine } from '@zero1/audio';
+import { CharacterView, LibraryProvider, SceneBackdrop } from '@zero1/engine-sdk';
+import { LocaleProvider, useLocale } from '@zero1/i18n';
+import { KidDialog, Plate, RingProgress, RoundButton, SpeechBubble, Spinner, ToyButton } from '@zero1/ui';
+import { useStore } from 'zustand';
+import { createCompanion } from './companion.ts';
+import { HostContext } from './Completion.tsx';
+import { EffectsContext, EffectsLayer, useEffects } from './effects/Effects.tsx';
+import { instructionOf, openGame } from './game.ts';
+import { GameStage, type PlayerSettings } from './GameStage.tsx';
+import { langFor, sceneFor } from './scene.ts';
+import type { Game } from './session.ts';
+import { K, PRAISE, TRY_AGAIN } from './texts.ts';
+import { TimeLeft } from './TimeLeft.tsx';
+import { useGaze } from './useGaze.ts';
+import { useIsTall } from './useIsTall.ts';
+import './player.css';
+
+/** Help is offered after this long without a touch. Whoever keeps trying is left alone for longer. */
+const QUIET_MS = 22_000;
+const BUSY_MS = 66_000;
+/** A shown answer stays this long, unless the child goes on earlier. */
+const ANSWER_MS = 7000;
+
+export interface PlayerProps {
+  activity: Activity;
+  library: Library;
+  /** The wanted language. The activity's own is used when it does not have this one. */
+  lang: Lang;
+  difficulty: Difficulty;
+  /** Who plays along when the activity does not choose a character. */
+  companion: string;
+  settings: PlayerSettings;
+  /** Continue here. */
+  resume?: SessionSnapshot | null;
+  muted: boolean;
+  onMuted(muted: boolean): void;
+  /** Called after every round, so that closing the app loses one round at most. */
+  onProgress?(snapshot: SessionSnapshot): void;
+  onFinish(result: PlayResult): void;
+  /** The child leaves. The snapshot is null when there is nothing to continue. */
+  onExit(snapshot: SessionSnapshot | null): void;
+  /** Takes the place of the game when it is over. */
+  outro?: ReactNode;
+  /**
+   * A group plays together: there is no time limit, nothing goes on by itself, and nobody
+   * is hurried. Whoever leads the game uses `controls`, which take the place of the bar.
+   */
+  relaxed?: boolean;
+  controls?(game: Game): ReactNode;
+  /**
+   * For the live preview while somebody edits: no music, no voice and no clock until
+   * the game is touched, and no way out of it.
+   */
+  quiet?: boolean;
+  /** The same seed always brings the same rounds. Without it, every game is different. */
+  seed?: number;
+  /** Told about every answer that counted. */
+  onAnswer?(outcome: 'first-try' | 'correct' | 'retry'): void;
+}
+
+/** One activity, from the instruction to the last round. Give it a `key`, so that another activity starts afresh. */
+export function Player({ activity, library: shared, lang, ...rest }: PlayerProps) {
+  const library = useMemo(() => withSnapshots(shared, activity.snapshots), [shared, activity]);
+  return (
+    <LocaleProvider lang={langFor(activity, lang)}>
+      <LibraryProvider library={library}>
+        <Opened activity={activity} library={library} {...rest} />
+      </LibraryProvider>
+    </LocaleProvider>
+  );
+}
+
+type TableProps = Omit<PlayerProps, 'lang'>;
+
+function Opened(props: TableProps) {
+  const { lang, numerals, dir, t } = useLocale();
+  const { activity, library, difficulty, resume, companion, onExit, relaxed, quiet = false, seed } = props;
+  const [alarm] = useState(() => createAlarm(!quiet));
+  const [opened] = useState(() => openGame({ activity, library, lang, numerals, difficulty, resume, relaxed, seed, clock: alarm.clock }));
+  if (opened.game) return <Table {...props} game={opened.game} alarm={alarm} />;
+  return (
+    <div role={quiet ? 'group' : 'main'} className="zp zp-problem" lang={lang} dir={dir}>
+      <CharacterView id={companion} expression="thinking" className="zp-problem-friend" />
+      <Plate level={1} color="yellow">
+        {t(K.cannotPlay)}
+      </Plate>
+      <p className="text-xl">{t(opened.issue)}</p>
+      {!quiet && (
+        <ToyButton size="lg" icon="back" onClick={() => onExit(null)}>
+          {t(K.back)}
+        </ToyButton>
+      )}
+    </div>
+  );
+}
+
+/** Up to so many letters the instruction stands beside the button for listening. Longer ones need all the room around it. */
+const FEW_WORDS = 36;
+/** From here on also the friend has to leave some room. */
+const MANY_WORDS = 70;
+
+/** Knows whether somebody plays already. Until then the game is silent and its clock stands still. */
+function createAlarm(isAwake: boolean) {
+  let wokenAt = isAwake ? 0 : null;
+  return {
+    wake: () => void (wokenAt ??= performance.now()),
+    isAwake: () => wokenAt !== null,
+    clock: () => (wokenAt === null ? 0 : performance.now() - wokenAt),
+  };
+}
+
+function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof createAlarm> }) {
+  const { activity, library, companion: friend, settings, muted, onMuted, onProgress, onFinish, onExit, outro, game, relaxed = false, controls, quiet = false, alarm, onAnswer } = props;
+  const { lang, dir, t, spoken } = useLocale();
+  const shared = useAudio();
+  const [audio] = useState(() => (quiet ? sleepy(shared, alarm.isAwake) : shared));
+  const [awake, setAwake] = useState(!quiet);
+  const touchedAt = useRef(0);
+  const touch = () => {
+    touchedAt.current = performance.now();
+    alarm.wake();
+    setAwake(true);
+  };
+  const state = useStore(game);
+  const { phase, roundIndex, run, hint, paused } = state;
+  const scene = useMemo(() => sceneFor(activity, library, friend), [activity, library, friend]);
+  const instruction = useMemo(() => instructionOf(activity, game.config, lang), [activity, game, lang]);
+  // The layout belongs to the game. It does not change with every remark of the friend.
+  const { length } = t(instruction).replace(/\p{M}/gu, '');
+  const words = length > MANY_WORDS ? 'many' : length > FEW_WORDS ? 'some' : 'few';
+  const [companion] = useState(() => createCompanion({ audio, lang, spoken, urlOf: (file) => library.fileUrl(file) }));
+  const { line, expression, talking } = useStore(companion);
+  const { effects, layer } = useEffects(awake && !settings.reducedMotion, scene.colors);
+  const [menu, setMenu] = useState(false);
+  const [offersHelp, setOffersHelp] = useState(false);
+  const [luck] = useState(() => Math.floor(Math.random() * 100));
+  const root = useRef<HTMLDivElement>(null);
+  const tall = useIsTall(root);
+  const look = useGaze(root, !settings.reducedMotion && phase === 'playing');
+  const latest = useRef({ onProgress, onFinish });
+  latest.current = { onProgress, onFinish };
+
+  const instruct = useCallback(
+    () => void companion.tell({ text: instruction, recording: activity.voice[lang], expression: 'explaining' }),
+    [companion, instruction, activity, lang],
+  );
+  useEffect(() => {
+    instruct();
+    return () => companion.quiet();
+  }, [instruct, companion, run]);
+  useEffect(() => {
+    if (!quiet) audio.music(scene.music);
+  }, [audio, scene.music, quiet]);
+
+  // The clock stands still while a menu is open or nobody is looking.
+  useEffect(() => {
+    if (!menu) return;
+    game.pause('menu');
+    return () => game.resume('menu');
+  }, [menu, game]);
+  useEffect(() => {
+    const watch = () => {
+      if (!document.hidden) return game.resume('hidden');
+      game.pause('hidden');
+      if (hasBegun(game)) latest.current.onProgress?.(game.snapshot());
+    };
+    document.addEventListener('visibilitychange', watch);
+    return () => document.removeEventListener('visibilitychange', watch);
+  }, [game]);
+
+  /** One of these, never the same twice in a row. The activity's own words come first. */
+  const choose = (own: LocalizedText[], usual: LocalizedText[], count: number) => {
+    const list = own.some((text) => hasText(text, lang)) ? own.filter((text) => hasText(text, lang)) : usual;
+    return list[(luck + count) % list.length];
+  };
+
+  // Celebrates a solved round, then goes on.
+  const [celebrated, setCelebrated] = useState(false);
+  useEffect(() => {
+    setCelebrated(false);
+    if (phase !== 'solved') return;
+    let isOver = false;
+    const { hint: hints, roundMistakes } = game.getState();
+    const usual = hints > 0 ? PRAISE.withHelp : roundMistakes > 0 ? PRAISE.keptTrying : PRAISE.firstTry;
+    audio.sfx('round');
+    effects.sparkle(root.current?.querySelector('.zp-stage') ?? null, 36);
+    void companion
+      .tell({ text: choose(activity.feedback.correct, usual, roundIndex), expression: 'celebrating', holdMs: 1500 })
+      .then(() => !isOver && setCelebrated(true));
+    return () => {
+      isOver = true;
+    };
+  }, [phase, roundIndex, run]);
+  useEffect(() => {
+    if (celebrated && !paused && !relaxed && game.getState().phase === 'solved') game.next();
+  }, [celebrated, paused, relaxed, game]);
+
+  useEffect(() => {
+    if (phase !== 'answer' || paused) return;
+    void companion.tell({ text: K.shown, expression: 'explaining' });
+    if (relaxed) return;
+    const timer = setTimeout(() => game.next(), ANSWER_MS);
+    return () => clearTimeout(timer);
+  }, [phase, paused, roundIndex, relaxed, game, companion]);
+
+  useEffect(() => {
+    if (phase === 'playing' && hasBegun(game)) latest.current.onProgress?.(game.snapshot());
+    if (phase !== 'finished') return;
+    if (state.timeUp) void companion.tell({ text: K.timeUp, expression: 'waving' });
+    latest.current.onFinish(game.result());
+  }, [phase, roundIndex, run]);
+
+  // Nobody has to be stuck: after a while without an answer, help is offered, once per round.
+  const canHelp = activity.rules.hints && phase === 'playing';
+  useEffect(() => setOffersHelp(false), [roundIndex, run, hint]);
+  useEffect(() => {
+    if (!canHelp || paused || relaxed || quiet || hint > 0) return;
+    const startedAt = performance.now();
+    const look = () => {
+      const now = performance.now();
+      const rest = Math.min(startedAt + BUSY_MS / settings.speed, Math.max(startedAt, touchedAt.current) + QUIET_MS / settings.speed) - now;
+      if (rest > 0) return void (timer = setTimeout(look, rest));
+      setOffersHelp(true);
+      void companion.tell({ text: K.needHelp, expression: 'hint' });
+    };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    look();
+    return () => clearTimeout(timer);
+  }, [canHelp, paused, relaxed, quiet, hint, roundIndex, run, state.questions, state.mistakes, companion, settings.speed]);
+  const help = () => {
+    const got = game.help();
+    if (got !== 'hint') return;
+    audio.sfx('hint');
+    void companion.tell({ text: K.hint, expression: 'hint', holdMs: 2600 });
+  };
+
+  const finished = phase === 'finished';
+  const isOver = finished && outro != null;
+  const style = { '--zp-rounds': state.roundCount } as CSSProperties;
+  return (
+    // The preview is a part of a page that has a main part of its own.
+    <div role={quiet ? 'group' : 'main'} ref={root} className="zp" lang={lang} dir={dir} onPointerDownCapture={touch} onKeyDownCapture={touch} data-tall={tall || undefined} data-dark={scene.dark || undefined} data-over={isOver || undefined} data-relaxed={relaxed || undefined} data-words={words} style={style}>
+      <SceneBackdrop resource={scene.background} className="zp-scene">
+        {controls ? (
+          controls(game)
+        ) : (
+          <header className="zp-bar">
+            {quiet ? <span /> : <RoundButton icon="home" label={t(K.leave)} color="white" sound="open" onClick={() => (finished ? onExit(null) : setMenu(true))} />}
+            {!finished && (
+              <>
+                <RingProgress className="zp-rounds" count={state.roundCount} value={roundIndex + (phase === 'playing' ? 0 : 1)} />
+                <div className="zp-tools">
+                  <TimeLeft game={game} />
+                  {activity.rules.hints && (
+                    <RoundButton
+                      icon="hint"
+                      label={t(K.help)}
+                      color="yellow"
+                      sound={null}
+                      className="zp-help"
+                      data-offer={offersHelp || undefined}
+                      disabled={!canHelp || paused}
+                      onClick={help}
+                    />
+                  )}
+                </div>
+              </>
+            )}
+          </header>
+        )}
+
+        <EffectsContext value={effects}>
+          {isOver ? (
+            <section className="zp-outro">
+              <HostContext value={scene.characterId}>{outro}</HostContext>
+            </section>
+          ) : (
+            <>
+              <aside className="zp-guide">
+                <SpeechBubble className="zp-bubble" tail={tall ? 'start' : 'bottom'} live wordy={words !== 'few'} speaking={talking} onListen={instruct}>
+                  {t(line ?? instruction)}
+                </SpeechBubble>
+                {/* Touching the friend is what children try first. Everybody else has the button in the bubble. */}
+                <div className="zp-friend" onClick={instruct}>
+                  <CharacterView id={scene.characterId} expression={expression} talking={talking} look={look} />
+                </div>
+                {phase === 'answer' && !relaxed && (
+                  <ToyButton className="zp-next" color="leaf" size="lg" iconEnd="forward" autoFocus onClick={() => game.next()}>
+                    {t(K.next)}
+                  </ToyButton>
+                )}
+              </aside>
+              <section className="zp-stage" aria-label={t(activity.title)}>
+                <Suspense fallback={<Spinner className="zp-wait" />}>
+                  <GameStage
+                    game={game}
+                    activity={activity}
+                    library={library}
+                    audio={audio}
+                    companion={companion}
+                    effects={effects}
+                    settings={settings}
+                    theme={scene.theme}
+                    friend={scene.friendId}
+                    onAnswer={(outcome) => {
+                      onAnswer?.(outcome);
+                      const { roundMistakes, mistakes } = game.getState();
+                      // Not after every single mistake: a voice that comments on everything is discouraging.
+                      if (outcome === 'retry' && roundMistakes % 2 === 0) {
+                        void companion.tell({ text: choose(activity.feedback.retry, TRY_AGAIN, mistakes >> 1), expression: 'encouraging' });
+                      }
+                    }}
+                  />
+                </Suspense>
+              </section>
+            </>
+          )}
+        </EffectsContext>
+        <EffectsLayer ref={layer} />
+      </SceneBackdrop>
+
+      <KidDialog
+        open={menu}
+        onClose={() => setMenu(false)}
+        title={t(K.leaveTitle)}
+        character={<CharacterView id={scene.characterId} expression="waving" />}
+        actions={
+          <>
+            <ToyButton color="white" onClick={() => onExit(hasBegun(game) ? game.snapshot() : null)}>
+              {t(K.stop)}
+            </ToyButton>
+            <ToyButton color="leaf" icon="play" data-autofocus onClick={() => setMenu(false)}>
+              {t(K.keepPlaying)}
+            </ToyButton>
+          </>
+        }
+      >
+        <p>{t(K.leaveText)}</p>
+        <div className="zp-menu">
+          <RoundButton
+            icon="restart"
+            label={t(K.restart)}
+            color="turquoise"
+            onClick={() => {
+              setMenu(false);
+              game.restart();
+            }}
+          />
+          <RoundButton icon={muted ? 'sound-off' : 'sound'} label={t(muted ? K.soundOn : K.soundOff)} color="yellow" onClick={() => onMuted(!muted)} />
+        </div>
+      </KidDialog>
+    </div>
+  );
+}
+
+/** The same engine, but nothing can be heard of it as long as nobody plays. */
+const sleepy = (audio: AudioEngine, isAwake: () => boolean): AudioEngine =>
+  new Proxy(audio, {
+    get(target, key) {
+      if (key === 'say') return (...line: Parameters<AudioEngine['say']>) => (isAwake() ? target.say(...line) : Promise.resolve('none'));
+      if (key === 'playUrl') return (...sound: Parameters<AudioEngine['playUrl']>) => (isAwake() ? target.playUrl(...sound) : Promise.resolve(false));
+      if (key === 'sfx') return (...sound: Parameters<AudioEngine['sfx']>) => void (isAwake() && target.sfx(...sound));
+      const value = Reflect.get(target, key, target);
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+
+/** Is there anything worth keeping? */
+function hasBegun(game: Game): boolean {
+  const { phase, roundIndex, questions } = game.getState();
+  return phase !== 'finished' && (roundIndex > 0 || questions > 0);
+}

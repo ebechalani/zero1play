@@ -1,0 +1,153 @@
+/* A toy shop: boxes on wooden shelves in front of a sunny wall. */
+.packs {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  background: radial-gradient(90rem 40rem at 30% 0%, #fff8e6, transparent 70%), linear-gradient(to bottom, #ffeccf, #ffe1ba);
+}
+.packs-room { overflow: auto; padding: 0 clamp(1rem, 5vw, 5rem) 3rem; }
+.packs-room > h2 { margin: 1rem 0 0.75rem; font-size: 1.625rem; }
+
+.packs-shelf { --gap: clamp(1rem, 2.5vw, 2rem); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(12.5rem, 40vw), 1fr)); gap: 1.75rem var(--gap); margin: 0; padding: 0; list-style: none; }
+@container page (width < 19rem) { .packs-shelf { grid-template-columns: minmax(0, 1fr); } }
+/* Every place brings its own piece of the shelf. Side by side they make one long board. */
+.packs-shelf > li { position: relative; display: grid; grid-template-rows: 1fr auto; padding-top: 0.5rem; }
+.packs-shelf > li::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset-inline: calc(var(--gap) / -2);
+  bottom: 2.6rem;
+  height: 1.125rem;
+  background: linear-gradient(to bottom, #f7cf92 0 35%, var(--color-wood) 35% 80%, var(--color-wood-deep) 80%);
+  box-shadow: 0 0.75rem 1rem -0.5rem rgb(142 90 52 / 0.35);
+}
+.packs-shelf > li:first-child::after { border-start-start-radius: 0.6rem; border-end-start-radius: 0.6rem; }
+.packs-shelf > li:last-child::after { border-start-end-radius: 0.6rem; border-end-end-radius: 0.6rem; }
+.pack-facts { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.875rem; height: 3.5rem; margin: 0; padding-top: 1.4rem; overflow: hidden; color: var(--color-wood-shade); font-weight: 700; line-height: 1.6; }
+.pack-facts { color: #6f431f; }
+
+.pack-box {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  max-width: 17rem;
+  margin: 0 auto;
+  padding: 1.375rem 0 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-display);
+  touch-action: manipulation;
+  transition: transform 260ms var(--ease-toy);
+}
+/* The top of the box, seen a little from above. */
+.pack-lid {
+  position: absolute;
+  inset: 0 3% auto;
+  height: 1.75rem;
+  border-radius: 0.9rem 0.9rem 0 0;
+  background: color-mix(in oklab, var(--pack) 72%, white);
+  clip-path: polygon(4.5% 0, 95.5% 0, 100% 100%, 0 100%);
+}
+.pack-lid::after { content: ''; position: absolute; inset: 0 41% 0; background: rgb(255 255 255 / 0.45); }
+.pack-front {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.625rem;
+  padding: 1rem 0.75rem 0.875rem;
+  border-radius: 0.75rem 0.75rem 1.125rem 1.125rem;
+  background:
+    linear-gradient(100deg, rgb(255 255 255 / 0.28), transparent 32%),
+    linear-gradient(to bottom, var(--pack), color-mix(in oklab, var(--pack) 84%, var(--color-ink)));
+  box-shadow: inset 0 -0.375rem 0 color-mix(in oklab, var(--pack) 70%, var(--color-ink)), 0 0.5rem 0.875rem -0.25rem rgb(30 42 90 / 0.28);
+}
+.pack-window {
+  display: grid;
+  place-items: center;
+  width: min(9rem, 82%);
+  aspect-ratio: 1;
+  border: 0.5rem solid rgb(255 255 255 / 0.9);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, #fff, var(--color-sky) 75%);
+  box-shadow: inset 0 0.5rem 0.75rem rgb(30 42 90 / 0.18), 0 0.25rem 0 rgb(30 42 90 / 0.14);
+}
+.pack-cover { display: grid; place-items: center; width: 82%; height: 82%; }
+.pack-cover img { width: 100%; height: 100%; object-fit: contain; transition: transform 320ms var(--ease-toy); }
+.pack-cover svg { width: 60%; height: 60%; color: color-mix(in oklab, var(--pack) 80%, var(--color-ink)); }
+.pack-name {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 3.375rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.875rem;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.12;
+  text-align: center;
+  text-wrap: balance;
+}
+.pack-name:lang(ar) { line-height: 1.45; }
+.pack-progress { width: 100%; }
+/* What can be downloaded is still wrapped. */
+.pack-box[data-state='new'] .pack-window, .pack-box[data-state='too-new'] .pack-window { background: radial-gradient(circle at 35% 25%, #fff, color-mix(in oklab, var(--pack) 22%, white) 80%); }
+.pack-box[data-state='too-new'] .pack-front { filter: saturate(0.45); }
+.pack-flag {
+  position: absolute;
+  top: 0.5rem;
+  inset-inline-end: -0.5rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1.25rem;
+  background: var(--color-yellow);
+  box-shadow: 0 0.1875rem 0 var(--color-yellow-deep), 0 0.375rem 0.625rem rgb(30 42 90 / 0.2);
+  color: var(--color-ink);
+  font-size: 1.125rem;
+  font-weight: var(--font-weight-semibold);
+}
+.pack-box[data-state='update'] .pack-flag { background: var(--color-turquoise-light); box-shadow: 0 0.1875rem 0 var(--color-turquoise), 0 0.375rem 0.625rem rgb(30 42 90 / 0.2); }
+.pack-box:is([data-state='too-new'], [data-state='paused']) .pack-flag { background: var(--color-snow-deep); box-shadow: 0 0.1875rem 0 var(--color-slate), 0 0.375rem 0.625rem rgb(30 42 90 / 0.2); }
+button.pack-box:active { transform: scale(0.96); }
+@media (hover: hover) {
+  button.pack-box:hover { transform: translateY(-0.375rem) rotate(-1deg); }
+  button.pack-box:hover .pack-cover img { transform: scale(1.1); }
+}
+
+.packs-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+.packs-shelf + .packs-tools { margin-top: 2rem; }
+.packs-empty { margin-inline: auto; padding: 1.25rem; border-radius: 2rem; background: rgb(255 255 255 / 0.7); }
+.packs-checked { margin-top: 1rem; color: #6f431f; text-align: center; }
+
+.download-bar { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.5rem; padding: 0.75rem 1rem; border-radius: 1.5rem; background: var(--color-white); box-shadow: var(--shadow-soft); }
+.download-bar-icon { flex: none; width: 1.75rem; height: 1.75rem; color: var(--color-leaf-deep); }
+
+/* One box on a table, with everything about it. */
+.pack-page { display: grid; grid-auto-rows: max-content; grid-template-columns: minmax(14rem, 22rem) minmax(0, 40rem); align-content: start; justify-content: center; gap: 1rem clamp(1.5rem, 5vw, 4.5rem); overflow: auto; padding: 0.5rem clamp(1rem, 5vw, 5rem) 3rem; }
+.pack-stand { position: relative; align-self: start; padding: 0 1rem 1.25rem; }
+.pack-stand::after { content: ''; position: absolute; inset: auto 0 0; height: 1.5rem; border-radius: 1rem; background: linear-gradient(to bottom, #f7cf92 0 35%, var(--color-wood) 35% 80%, var(--color-wood-deep) 80%); box-shadow: 0 1rem 1.25rem -0.5rem rgb(142 90 52 / 0.35); }
+.pack-stand .pack-box { max-width: none; }
+.pack-stand .pack-window { width: min(13rem, 86%); }
+.pack-stand .pack-name { font-size: 1.625rem; }
+.pack-about { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: start; gap: 0.875rem; }
+.pack-about h1 { font-size: clamp(1.875rem, 4vw, 2.75rem); }
+.pack-text { font-size: 1.25rem; }
+.pack-badges { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.pack-note { padding: 0.75rem 1.125rem; border-radius: 1.25rem; background: rgb(255 255 255 / 0.75); }
+.pack-note h2 { font-size: 1.125rem; }
+.pack-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.875rem; margin-top: 0.5rem; }
+.pack-size { font-size: 0.8em; font-weight: 500; opacity: 0.9; }
+.pack-games { --world: var(--pack); grid-column: 1 / -1; margin-top: 1rem; }
+@container page (width < 46rem) {
+  .pack-page { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .pack-stand { width: min(18rem, 80vw); }
+  .pack-about { justify-items: center; text-align: center; }
+  .pack-badges, .pack-actions { justify-content: center; }
+}

@@ -1,0 +1,49 @@
+// tools/package.ts copies this file over the one that Capacitor generates.
+apply plugin: 'com.android.application'
+
+def app = new groovy.json.JsonSlurper().parse(file('../../package.json'))
+def (major, minor, patch) = app.version.tokenize('.-')*.toInteger()
+def keystore = System.getenv('ZERO1_KEYSTORE')
+
+android {
+    namespace = "com.zero1education.play"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.zero1education.play"
+        minSdkVersion rootProject.ext.minSdkVersion
+        versionCode major * 10000 + minor * 100 + patch
+        versionName app.version
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        if (keystore) {
+            store {
+                storeFile = file(keystore)
+                storePassword = System.getenv('ZERO1_KEYSTORE_PASSWORD')
+                keyAlias = System.getenv('ZERO1_KEY_ALIAS')
+                keyPassword = System.getenv('ZERO1_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keystore) signingConfig = signingConfigs.store
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$rootProject.ext.androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$rootProject.ext.androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$rootProject.ext.coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+}
+
+apply from: 'capacitor.build.gradle'

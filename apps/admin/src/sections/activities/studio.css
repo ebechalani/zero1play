@@ -1,0 +1,58 @@
+/* An editor needs the whole window. The way back is the arrow in its own bar. */
+.portal:has(.studio) { grid-template-columns: minmax(0, 1fr); }
+.portal:has(.studio) :is(.portal-side, .portal-top) { display: none; }
+.portal-main:has(.studio) { grid-template-rows: minmax(0, 1fr); }
+.portal-page:has(.studio) { overflow: hidden; scrollbar-gutter: auto; }
+.studio { height: 100%; }
+/* The editors tell when they have handed on a change. Here it is only saved with the button. */
+.studio .ed-save { display: none; }
+/* There are more buttons than in the app, so the room runs out sooner. Words that give way are still read out. */
+@media (width < 80rem) {
+  .studio .ed-bar[data-tools] .ed-state > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .studio .ed-bar[data-tools] .ed-state > b { display: inline; }
+}
+@media (width < 64rem) {
+  .studio .ed-state > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .studio .ed-state > b { display: inline; }
+}
+@media (width < 56rem) {
+  .studio .ed :is(.studio-save, .ed-bar[data-tools] .ed-try-button) { padding-inline: 0.75rem; }
+  .studio :is(.studio-save .z1-btn-label, .ed-bar[data-tools] :is(.ed-try-button .z1-btn-label, .studio-state > span:not(.z1-dot))) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* On a phone the button that saves stands beside the name, and all the rest is in the second line. */
+@media (width < 48rem) { .studio .ed[data-room] .ed-bar > .studio-save { order: 0; } }
+/* One tab more than teachers have. The words may not touch each other. */
+.studio .ed-panels .z1-tab { flex: 1 0 auto; padding-inline: 0.3125rem; }
+@media (width < 30rem) { .studio .ed-panels .z1-tab { padding-inline: 0.1875rem; } }
+
+.studio-state { display: inline-flex; flex: none; align-items: center; gap: 0.5rem; min-height: var(--control); padding: 0 0.875rem; border: 1.5px solid var(--color-edge); border-radius: 999px; background: var(--color-white); color: var(--color-ink); font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.studio-state > .z1-dot { background: var(--color-yellow); }
+.studio-state[data-status='published'] > .z1-dot { background: var(--color-leaf); }
+.studio-state[data-status='hidden'] > .z1-dot { background: var(--color-slate-deep); }
+.studio-state > svg { width: 1.125rem; height: 1.125rem; }
+.studio-state > svg:last-child { width: 1rem; height: 1rem; }
+.studio-state[data-stopped] { border-color: var(--color-yellow-deep); background: var(--color-yellow-soft); }
+.studio-state[data-stopped] > svg:first-child { color: var(--color-yellow-shade); }
+@media (hover: hover) { .studio-state:hover { border-color: var(--color-blue); } }
+
+.studio-release { display: grid; grid-auto-rows: max-content; gap: 0.75rem; width: min(24rem, calc(100vw - 1rem)); max-height: min(44rem, 82dvh); padding: 1.25rem; overflow: auto; }
+.studio-release h2 { margin: 0; font-size: 1.125rem; }
+.studio-release > h2:not(:first-child) { margin-top: 0.5rem; }
+.studio-warning { display: flex; gap: 0.625rem; margin: 0; padding: 0.75rem 0.875rem; border-radius: 0.875rem; background: var(--color-yellow-soft); }
+.studio-warning > svg { flex: none; width: 1.375rem; height: 1.375rem; color: var(--color-yellow-shade); }
+
+/* The path of a world, with this game on it */
+.place { display: grid; gap: 1.25rem; }
+.place h3 { margin: 0; font-size: 1.125rem; }
+.place h3 + .quiet { margin-top: 0.125rem; }
+.place-path { position: relative; gap: 0.375rem; margin-top: 0.875rem; }
+/* The dotted line that leads from game to game. */
+.place-path::before { content: ''; position: absolute; inset-block: 1.75rem; inset-inline-start: 2.625rem; width: 0.375rem; background: radial-gradient(circle, var(--color-slate) 0.1875rem, transparent 0.21875rem) 50% 0 / 0.375rem 0.75rem repeat-y; }
+.place-stop { position: relative; display: flex; align-items: center; gap: 0.75rem; min-height: 3.75rem; padding: 0.25rem 0.25rem 0.25rem 0.5rem; border-radius: 1.875rem; }
+[dir='rtl'] .place-stop { padding: 0.25rem 0.5rem 0.25rem 0.25rem; }
+.place-stop > .z1-cover { flex: none; width: 4.5rem; aspect-ratio: 16 / 11; border-radius: 1rem; box-shadow: 0 0 0 0.1875rem var(--color-white), var(--shadow-soft); }
+.place-stop > :is(a, strong) { flex: 1; min-width: 0; color: inherit; line-height: 1.25; }
+.place-stop > a { display: flex; align-items: center; min-height: 2.75rem; font-weight: 600; text-decoration: none; }
+@media (hover: hover) { .place-stop > a:hover { text-decoration: underline; } }
+.place-stop[data-me] { background: var(--color-blue-soft); box-shadow: inset 0 0 0 2px var(--color-blue); }
+.place-stop .sortable-handle { color: var(--color-blue-deep); }

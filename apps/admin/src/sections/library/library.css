@@ -1,0 +1,263 @@
+/* ---------- Looking for something ---------- */
+
+.library { gap: 1rem; }
+.library .page-head > div:first-child { flex: 1 1 20rem; }
+.library-filters { display: grid; gap: 0.625rem; }
+.library-kinds { display: flex; flex-wrap: wrap; gap: 0.3125rem; }
+.library-kinds .z1-chip-main { padding-inline: 0.25rem 0.625rem; }
+.library-cover { flex: none; width: 1.75rem; height: 1.75rem; }
+.library-cover > * { display: block; width: 100%; height: 100%; }
+.library-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.library-filter-row > * { flex: 0 0 auto; }
+.library-filter-row > .z1-field { flex: 1 1 auto; max-width: 14rem; }
+.library-filter-row select { white-space: nowrap; }
+.library-filter-row > .z1-search { flex: 3 1 11rem; max-width: 26rem; }
+.library-filter-row > .z1-search input { text-overflow: ellipsis; }
+.library-count { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; min-height: var(--control); color: var(--color-ink-2); }
+.library-count > p { margin: 0; }
+.library-count > p[role='status']:first-child { font-weight: 700; }
+.library-view { display: flex; align-items: center; gap: 0.5rem; margin-inline-start: auto; }
+
+/* With little room the kinds lie in one row that can be pushed, and the filters wait behind their button. */
+@media (width < 48rem) {
+  .library-kinds { flex-wrap: nowrap; margin: -0.25rem -1rem; padding: 0.25rem 1rem; overflow-x: auto; scrollbar-width: none; }
+  .library-kinds > * { flex: none; }
+}
+/* Where one row is too narrow, the search has a row for itself and the button for more. */
+@media (40rem <= width < 56rem), (68rem <= width < 75rem) {
+  .library-filter-row > .z1-search { flex: 1 1 calc(100% - 4rem); max-width: none; }
+  .library-filter-row > .z1-field { flex: 1 1 8rem; order: 1; max-width: none; }
+}
+@media (width < 40rem) {
+  /* Nobody drops files with a finger. */
+  .library:has(.library-filters) .page-head p { display: none; }
+  .library-filter-row > .z1-search { flex: 1 1 60%; max-width: none; }
+  .library-filter-row > .z1-search + * { order: 1; }
+  .library-filter-row > .z1-btn-icon { order: 0; }
+  .library-filter-row > .z1-field { order: 1; max-width: none; }
+  .library-filters:not([data-open]) .library-filter-row > .z1-field:not(:has([data-set])) { display: none; }
+  .library-view { flex: 1 1 100%; }
+  .library-view > .z1-btn { order: 1; }
+  .library-view > .z1-btn .z1-btn-label { display: none; }
+  .library-view > .z1-field { flex: 1; }
+  /* Without its signs, so that both words fit in one line. */
+  .library-view .z1-segmented { --side: 0.4375rem; width: auto; }
+  .library-view .z1-segmented svg { width: 0; margin: 0; }
+}
+
+/* ---------- The shelf ---------- */
+
+/* The browser would correct the scroll position for tiles that are being lifted, and the list would come back somewhere else. */
+.library-tiles { overflow-anchor: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(10.75rem, 42%), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.library-tile { position: relative; scroll-margin: 5rem 7rem; }
+/* Not a grid: grids inside each other take the browser eight times as long, which is felt with many hundred tiles. */
+.library-tile > a { display: flex; flex-direction: column; height: 100%; padding: 0.5rem 0.5rem 0.875rem; border-radius: var(--radius-panel); background: var(--color-white); box-shadow: var(--shadow-soft); color: inherit; line-height: 1.3; text-align: center; text-decoration: none; transition: transform 200ms var(--ease-toy); }
+.library-tile strong { overflow: hidden; padding-inline: 0.25rem; font-family: var(--font-display); font-size: 1.0625rem; font-weight: var(--font-weight-semibold); text-overflow: ellipsis; }
+.library-tile-look { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; aspect-ratio: 1; margin-bottom: 0.5rem; padding: 12%; border-radius: 0.875rem; background: radial-gradient(closest-side, rgb(30 42 90 / 0.13), transparent) 50% 92% / 62% 11% no-repeat, linear-gradient(var(--color-sky), var(--color-mist)); overflow: hidden; }
+.library-tile-look > * { width: 100%; height: 100%; }
+.library-tile-look > .library-sign { width: 42%; height: 42%; color: var(--color-blue); }
+.library-tile-look[data-kind='background'] { padding: 0; background: var(--color-sky); }
+.library-tile-look[data-kind='background'] img { object-fit: cover; }
+.library-tile-place { color: var(--color-ink-3); font-size: 0.875rem; }
+.library-tile[data-chosen] .library-tile-place { color: var(--color-ink-2); }
+.library-tile-place[data-missing] { color: var(--color-coral-shade); font-weight: 700; }
+.library-tick { position: absolute; inset-block-start: 0; inset-inline-start: 0; display: grid; place-items: center; width: 3rem; height: 3rem; cursor: pointer; }
+.library-tile > .z1-badge { position: absolute; inset-block-start: 0.75rem; inset-inline-end: 0.75rem; }
+.library-tile[data-chosen] > a { outline: 3px solid var(--color-blue); outline-offset: -3px; background: var(--color-blue-soft); }
+.library-tile > a:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 3px; }
+@media (hover: hover) {
+  .library-tile:hover > a { transform: translateY(-3px); }
+  .library-tile:hover > :not(a) { transform: translateY(-3px); }
+  .library-tile > :not(a) { transition: transform 200ms var(--ease-toy); }
+}
+
+/* A dashed sign stands for something that is not there yet. */
+.library-marks { position: absolute; inset-block-end: 4.25rem; inset-inline-end: 0.75rem; display: flex; gap: 0.25rem; }
+.library-marks > span { display: grid; place-items: center; min-width: 1.75rem; height: 1.5rem; padding-inline: 0.25rem; border: 1.5px dashed var(--color-coral-deep); border-radius: 0.75rem; background: var(--color-white); color: var(--color-coral-shade); font-size: 0.75rem; font-weight: 700; }
+.library-marks svg { width: 0.9375rem; height: 0.9375rem; }
+
+/* ---------- The table of names ---------- */
+
+.library-table-help { max-width: 52rem; font-size: 0.9375rem; }
+.library .z1-progress-text > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.library .z1-progress-text > :last-child { flex: none; }
+.library-names-place { container-type: inline-size; }
+/* While somebody is typing, the table itself keeps the row in its place (useStandStill.ts). The browser must not do it a second time. */
+.portal-page:has(.library-names tbody:focus-within) { overflow-anchor: none; }
+.library-names { width: 100%; table-layout: fixed; border: 1px solid var(--color-line); border-collapse: separate; border-spacing: 0; border-radius: var(--radius-panel); background: var(--color-white); box-shadow: var(--shadow-soft); }
+.library-names th { position: sticky; top: 0; z-index: 2; height: 2.75rem; padding: 0 0.75rem; border-bottom: 1px solid var(--color-line); background: var(--color-mist); color: var(--color-ink-2); font-size: 0.875rem; font-weight: 700; text-align: start; white-space: nowrap; }
+.library-names th:first-child { border-start-start-radius: var(--radius-panel); }
+.library-names th:last-child { border-start-end-radius: var(--radius-panel); }
+.library-names td { height: 3.5rem; padding: 0.1875rem; border-top: 1px solid var(--color-line); }
+.library-names thead + tbody td { border-top: 0; }
+.library-names tr { scroll-margin-block: 3.5rem 6rem; }
+.library-names tbody[data-chosen] td { background: var(--color-blue-soft); }
+.library-names th:first-child, .library-names td:first-child { width: 3rem; text-align: center; }
+.library-names .z1-check { margin-inline: auto; }
+.library-names td > a { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: 3.125rem; height: 3.125rem; padding: 0.1875rem; border-radius: 0.75rem; background: var(--color-sky); color: var(--color-blue-deep); }
+.library-names td > a > * { width: 100%; height: 100%; }
+.library-names td > a > .library-sign { width: 1.5rem; height: 1.5rem; }
+.library-names th:nth-child(2) { width: 3.5rem; }
+.library-names th:nth-child(6) { width: 10.5rem; }
+.library-names th:nth-child(7) { width: 7rem; }
+.library-names td > input[type='text'] { width: 100%; height: 2.75rem; padding: 0 0.5rem; border: 1.5px solid transparent; border-radius: 0.625rem; background: none; color: var(--color-ink); font: inherit; font-weight: 600; text-overflow: ellipsis; }
+.library-names td > input[lang='ar'] { font-size: 1.125rem; }
+.library-names td[data-empty] { position: relative; }
+.library-names td[data-empty] > input[type='text'] { border: 1.5px dashed var(--color-edge); background: var(--color-mist); }
+.library-names td[data-empty]::after { content: var(--lang); position: absolute; inset-block-start: 50%; inset-inline-start: 0.875rem; color: var(--color-ink-3); font-size: 0.875rem; font-weight: 700; pointer-events: none; transform: translateY(-50%); }
+.library-names td[data-empty]:focus-within::after { content: none; }
+.library-names :is(input[type='text'], select):focus { border: 1.5px solid var(--color-blue); outline: 2px solid var(--color-blue); outline-offset: -1px; background: var(--color-white); }
+.library-names :is(a, .z1-check):focus-visible { outline: 3px solid var(--color-blue); outline-offset: 1px; }
+.library-names td:last-child { padding-inline: 0.5rem 0.875rem; white-space: nowrap; }
+@media (hover: hover) { .library-names td > input[type='text']:hover { border-color: var(--color-edge); } }
+/* With little room the names need it, and the state is a dot on the picture. Its word stays for screen readers. */
+@container (width < 50rem) {
+  .library-names tr:first-child > :nth-child(7) { width: 1px; padding: 0; overflow: hidden; color: transparent; }
+  .library-names td:nth-child(7) > * { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); }
+  .library-names th:nth-child(6) { width: 9.25rem; }
+  .library-names td:nth-child(6) { padding-inline-end: 0.5rem; }
+  .library-names td > a:not([data-status='published'])::after { content: ''; position: absolute; inset-block-start: -0.125rem; inset-inline-end: -0.125rem; width: 0.875rem; height: 0.875rem; border: 2px solid var(--color-white); border-radius: 50%; background: var(--color-slate-deep); }
+  .library-names td > a[data-status='draft']::after { background: var(--color-yellow); }
+  .library-names-category select { font-size: 0.875rem; }
+}
+.library-names-category { position: relative; display: flex; align-items: center; }
+.library-names-category select { width: 100%; height: 2.75rem; padding: 0 1.75rem 0 0.625rem; border: 1.5px solid transparent; border-radius: 0.625rem; background: none; color: var(--color-ink-2); font: inherit; font-size: 0.9375rem; text-overflow: ellipsis; cursor: pointer; appearance: none; }
+[dir='rtl'] .library-names-category select { padding: 0 0.625rem 0 1.75rem; }
+.library-names-category svg { position: absolute; inset-inline-end: 0.5rem; width: 1rem; height: 1rem; color: var(--color-ink-3); pointer-events: none; }
+.library-names-category[data-missing] select { border: 1.5px dashed var(--color-edge); background: var(--color-mist); color: var(--color-coral-shade); font-weight: 700; }
+.library-names .library-names-note td { height: auto; padding: 0 0.5rem 0.625rem; border-top: 0; }
+.library-save-note { display: flex; align-items: center; gap: 0.5rem; margin: 0; color: var(--color-leaf-shade); font-size: 0.9375rem; font-weight: 700; }
+.library-save-note svg { flex: none; width: 1.125rem; height: 1.125rem; }
+.library-save-note[data-problem] { color: var(--color-coral-shade); }
+/* As wide as the longer of its two texts, so that the line does not break anew with every saved word. */
+.library-save-note > [data-next] { display: grid; }
+.library-save-note > [data-next]::after { content: attr(data-next); height: 0; overflow: hidden; visibility: hidden; }
+
+/* On a narrow page every row becomes a small card. */
+@media (width < 48rem) {
+  .library-names, .library-names tbody { display: block; border: 0; background: none; box-shadow: none; }
+  .library-names thead { display: none; }
+  .library-names tbody { margin-bottom: 0.75rem; border: 1px solid var(--color-line); border-radius: var(--radius-panel); background: var(--color-white); box-shadow: var(--shadow-soft); }
+  .library-names tbody[data-chosen], .library-names tbody[data-chosen] td { background: var(--color-blue-soft); }
+  .library-names tr { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0.25rem; padding: 0.625rem; }
+  .library-names td { display: block; grid-column: 2; width: auto; height: auto; padding: 0; border: 0; }
+  .library-names td:first-child { grid-area: 1 / 1; align-self: start; width: auto; padding-top: 0.75rem; }
+  .library-names td:nth-child(2) { grid-area: 2 / 1 / 5 / 2; }
+  .library-names td:nth-child(3) { grid-row: 1; }
+  .library-names td > a { width: 3rem; height: 3rem; }
+  .library-names td:nth-child(7) { padding: 0; }
+  .library-names .library-names-note { padding-top: 0; }
+  .library-names .library-names-note td:first-child { display: none; }
+}
+
+/* ---------- What is chosen ---------- */
+
+.library-chosen { position: sticky; inset-block-end: 1rem; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; justify-self: center; max-width: 100%; padding: 0.625rem 0.75rem 0.75rem; border-radius: var(--radius-toy); background: var(--color-ink); box-shadow: var(--shadow-lift); color: var(--color-white); }
+.library-chosen > [role='status'] { display: grid; max-width: 11rem; margin-inline: -0.5rem 0.25rem; line-height: 1.25; }
+.library-chosen > [role='status'] span { font-size: 0.875rem; }
+.library-chosen-all { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.library-chosen > .z1-btn[data-variant='quiet'] { color: var(--color-white); }
+@media (width >= 60rem) { .library-chosen-more { display: none; } }
+@media (width < 60rem) { .library-chosen-all { display: none; } }
+@media (width < 30rem) { .library-chosen > [role='status'] { flex: 1 1 60%; max-width: none; } }
+
+/* ---------- Forms for one thing or for many ---------- */
+
+.library-form { display: grid; gap: 1.25rem; }
+.library-form-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); align-items: start; gap: 1.25rem 1.75rem; }
+/* Asked for less often: below both columns, over the whole width. */
+.library-form-more { grid-column: 1 / -1; display: grid; grid-template-columns: inherit; align-items: start; gap: inherit; scroll-margin: 1rem; }
+.library-form-more > :last-child { grid-column: 1 / -1; }
+.library-form > .z1-btn { justify-self: start; }
+.library-form > .z1-btn[data-variant='quiet'] { margin-inline-start: -0.75rem; }
+.library-form .field-pair { column-gap: 1rem; }
+.library-form .field-pair > * { flex-basis: auto; }
+.library-mixed { display: flex; align-items: center; gap: 0.75rem; color: var(--color-ink-2); }
+.library-worlds { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0 1rem; }
+.library-chips { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.library-chip-dropped .z1-chip-main { text-decoration: line-through; }
+.library-tag-input { position: relative; }
+.library-offers { position: absolute; inset-inline: 0; inset-block-start: calc(100% + 0.25rem); z-index: 8; margin: 0; padding: 0.375rem; border: 1px solid var(--color-line); border-radius: var(--radius-field); background: var(--color-white); box-shadow: var(--shadow-lift); list-style: none; }
+.library-offers li { display: flex; align-items: center; min-height: 2.75rem; padding: 0 0.75rem; border-radius: 0.625rem; font-weight: 600; cursor: pointer; }
+.library-offers li[aria-selected='true'] { background: var(--color-blue-soft); color: var(--color-blue-deep); }
+@media (hover: hover) { .library-offers li:hover { background: var(--color-mist); } }
+
+/* ---------- New things ---------- */
+
+.library-drop { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 1.5rem; background: rgb(219 234 254 / 0.88); pointer-events: none; }
+.library-drop > div { display: grid; place-content: center; justify-items: center; gap: 0.375rem; width: min(44rem, 100%); height: min(24rem, 100%); padding: 1.5rem; border: 3px dashed var(--color-blue); border-radius: 2.5rem; background: var(--color-white); box-shadow: var(--shadow-lift); text-align: center; }
+.library-drop span { display: grid; place-items: center; width: 5.5rem; height: 5.5rem; margin-bottom: 0.75rem; border-radius: 50%; background: var(--color-blue); box-shadow: var(--shadow-piece); color: var(--color-white); }
+.library-drop svg { width: 3rem; height: 3rem; }
+.library-drop strong { font-family: var(--font-display); font-size: 1.5rem; font-weight: var(--font-weight-semibold); }
+.library-drop p { margin: 0; color: var(--color-ink-2); }
+
+.library-still-new { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.5rem 1rem 0.5rem 0.75rem; border-radius: var(--radius-panel); background: var(--color-yellow-soft); }
+.library-still-new > svg { flex: none; width: 3.25rem; height: 3.25rem; }
+.library-still-new p { display: grid; flex: 1 1 14rem; margin: 0; line-height: 1.35; }
+
+.library-desk { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; align-items: start; gap: 1rem; }
+.library-desk > :first-child { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+.library-desk .library-count > :first-child { flex: 1 1 20rem; min-width: 0; }
+/* It leaves room below itself for messages, which would lie on its buttons otherwise. */
+.library-for-all { position: sticky; inset-block-start: 1rem; max-height: calc(100vh - 11.5rem); }
+@media (width >= 84rem) { .library-desk ~ .library-chosen { display: none; } }
+.library-for-all .z1-panel-body { overflow: auto; }
+@media (width < 84rem) { .library-desk { grid-template-columns: minmax(0, 1fr); } }
+
+.library-hint { display: flex; align-items: center; gap: 0.5rem; margin: 0; color: var(--color-ink-2); font-size: 0.9375rem; }
+.library-hint > svg { flex: none; width: 1.125rem; height: 1.125rem; color: var(--color-blue-deep); }
+.library-hint > span { min-width: 0; overflow-wrap: anywhere; }
+@media (width < 40rem) { .library-hint:has(> .z1-btn, > .z1-link) { flex-wrap: wrap; } .library-hint:has(> .z1-btn, > .z1-link) > span { flex: 1 1 14rem; } }
+.library-hint > .z1-btn { flex: none; }
+.library-hint[data-warning] > svg { color: var(--color-orange-deep); }
+
+:is(.library-attention, .library-loose) ul { display: grid; margin: -0.5rem 0 0; padding: 0; list-style: none; }
+:is(.library-attention, .library-loose) li { display: flex; align-items: center; gap: 0.625rem 0.875rem; padding-block: 0.625rem; }
+:is(.library-attention, .library-loose) li + li { border-top: 1px solid var(--color-line); }
+:is(.library-attention, .library-loose) ul + .z1-btn { margin: 0.25rem 0 -0.75rem -1rem; }
+[dir='rtl'] :is(.library-attention, .library-loose) ul + .z1-btn { margin: 0.25rem -1rem -0.75rem 0; }
+.library-attention li > div { display: grid; flex: 1 1 14rem; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
+.library-attention li > div > span { color: var(--color-ink-2); font-size: 0.9375rem; }
+.library-attention-look { display: grid; flex: none; place-items: center; width: 3rem; height: 3rem; padding: 0.25rem; border-radius: 0.875rem; background: var(--color-sky); }
+.library-attention-look > * { width: 100%; height: 100%; }
+.library-attention-look[data-problem] { padding: 0.75rem; background: var(--color-coral-soft); color: var(--color-coral-shade); }
+.library-loose li > strong { flex: 1 1 10rem; min-width: 0; overflow-wrap: anywhere; }
+.library-loose li > .z1-field { flex: 0 1 13rem; }
+.library-loose li > em { color: var(--color-coral-shade); font-size: 0.9375rem; font-style: normal; font-weight: 700; }
+.library-loose li > .page-actions { flex-wrap: nowrap; }
+.library-loose-sign { display: grid; flex: none; place-items: center; width: var(--control); height: var(--control); border-radius: 50%; background: var(--color-sky); color: var(--color-blue-deep); }
+.library-loose-sign svg { width: 1.375rem; height: 1.375rem; }
+.library-loose-thing { display: flex; flex: 0 1 14rem; align-items: center; gap: 0.625rem; min-height: 3.25rem; padding: 0.25rem 0.875rem 0.25rem 0.375rem; border: 1.5px solid var(--color-edge); border-radius: 0.875rem; background: var(--color-white); color: inherit; font: inherit; font-weight: 700; line-height: 1.2; text-align: start; cursor: pointer; }
+[dir='rtl'] .library-loose-thing { padding: 0.25rem 0.375rem 0.25rem 0.875rem; }
+.library-loose-thing > :first-child { flex: none; width: 2.5rem; height: 2.5rem; }
+.library-loose-thing > .library-sign { width: 1.375rem; height: 1.375rem; margin-inline: 0.5625rem; color: var(--color-blue-deep); }
+.library-loose-thing[data-empty] { border-style: dashed; color: var(--color-blue-deep); }
+.library-loose-thing small { display: block; color: var(--color-ink-3); font-size: 0.8125rem; font-weight: 600; }
+
+/* With little room, the file and the answer stand in the first line, and what it becomes below. */
+@media (width < 64rem) {
+  .library-loose li { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .library-loose li > strong { grid-column: 2 / 4; }
+  .library-loose li > .page-actions { grid-area: 1 / 4; }
+  .library-loose li > .z1-field { grid-area: 2 / 2; }
+  .library-loose li > .library-loose-thing { grid-area: 2 / 3 / auto / 5; }
+  .library-loose li > em { grid-area: 3 / 2 / auto / 5; }
+}
+@media (width < 40rem) {
+  .library-loose li > .z1-field { grid-area: 2 / 1 / auto / 5; }
+  .library-loose li > .library-loose-thing { grid-area: 3 / 1 / auto / 5; }
+  .library-loose li > em { grid-area: 4 / 1 / auto / 5; }
+  .library-attention li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+  .library-attention li > .z1-btn:not(.z1-btn-icon) { grid-area: 2 / 2; justify-self: start; }
+}
+
+.library-picker .z1-dialog-body { display: grid; align-content: start; gap: 1rem; min-height: min(28rem, 60vh); }
+.library-picker ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: 0.625rem; margin: 0; padding: 0; list-style: none; }
+.library-picker li > button { position: relative; display: grid; justify-items: center; align-content: start; gap: 0.25rem; width: 100%; height: 100%; padding: 0.625rem; border: 1.5px solid transparent; border-radius: 1rem; background: var(--color-mist); color: inherit; font: inherit; font-weight: 700; line-height: 1.25; cursor: pointer; }
+.library-picker li > button > :first-child { width: 5rem; height: 5rem; }
+.library-picker li > button > .library-sign { padding: 1rem; color: var(--color-blue); }
+.library-picker li > button:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 1px; }
+@media (hover: hover) { .library-picker li > button:hover { border-color: var(--color-blue-light); background: var(--color-blue-soft); } }
+
+:root[data-motion='reduced'] .library-tile > *, :root[data-motion='reduced'] .library-tile:hover > * { transform: none; transition: none; }
+@media (prefers-reduced-motion: reduce) { .library-tile > *, .library-tile:hover > * { transform: none; transition: none; } }

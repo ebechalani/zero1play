@@ -1,0 +1,484 @@
+/* ---------- Tabs ---------- */
+
+.z1-tabs {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.z1-tabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: inset 0 -1.5px 0 var(--color-line);
+}
+.z1-tabs-row [role='tablist'] {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.z1-tab {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.25rem 1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+  color: var(--color-ink-2);
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.25;
+}
+/* The line under the current tab is a One lying down. */
+.z1-tab::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0.75rem;
+  height: 0.1875rem;
+  border-radius: 999px;
+  background: var(--color-blue);
+  opacity: 0;
+  transform: scaleX(0.3);
+  transition:
+    transform 200ms var(--ease-glide),
+    opacity 80ms;
+}
+.z1-tab svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+.z1-tab[aria-selected='true'] {
+  color: var(--color-blue-deep);
+}
+.z1-tab[aria-selected='true']::after {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) {
+  .z1-tab:hover:enabled {
+    color: var(--color-ink);
+  }
+}
+.z1-tab:focus-visible {
+  outline-offset: -4px;
+}
+.z1-tab:disabled {
+  color: var(--color-slate-deep);
+}
+.z1-tab-badge {
+  min-width: 1.375rem;
+  padding: 0 0.375rem;
+  border-radius: 999px;
+  background: var(--color-snow-deep);
+  color: var(--color-ink-2);
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  text-align: center;
+}
+.z1-tab[aria-selected='true'] .z1-tab-badge {
+  background: var(--color-blue-soft);
+  color: var(--color-blue-deep);
+}
+.z1-tab-panel {
+  position: relative;
+  min-width: 0;
+  padding-top: 1.25rem;
+  border-radius: 0.75rem;
+}
+
+/* ---------- Panel ---------- */
+
+.z1-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+  background: var(--color-white);
+  box-shadow: 0 1px 2px rgb(30 42 90 / 0.04), 0 4px 16px rgb(30 42 90 / 0.05);
+}
+.z1-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 1.125rem 1.5rem 0;
+}
+/* A panel that only says something ends like every other panel. */
+.z1-panel-head:last-child {
+  padding-bottom: 1.25rem;
+}
+.z1-panel-head h2 {
+  margin: 0;
+  font-size: 1.1875rem;
+  line-height: 1.35;
+}
+.z1-panel-head p {
+  margin: 0.125rem 0 0;
+  color: var(--color-ink-3);
+  font-size: 0.9375rem;
+}
+.z1-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.z1-panel-body {
+  flex: 1;
+  min-width: 0;
+  padding: 1.125rem 1.5rem 1.5rem;
+}
+.z1-panel[data-flush] {
+  overflow: hidden;
+}
+.z1-panel[data-flush] .z1-panel-body {
+  padding: 0;
+}
+.z1-panel[data-flush] .z1-panel-head {
+  padding-bottom: 1.125rem;
+}
+.z1-panel-foot {
+  padding: 0.875rem 1.5rem;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-ink-3);
+  font-size: 0.9375rem;
+}
+
+/* ---------- Empty state ---------- */
+
+.z1-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+.z1-empty-art {
+  margin-bottom: 1.25rem;
+}
+/* A mascot has no size of its own. */
+.z1-empty-art > :is(svg, img) {
+  width: auto;
+  height: 10rem;
+}
+.z1-empty h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.z1-empty p {
+  margin: 0.375rem 0 0;
+  color: var(--color-ink-2);
+  text-wrap: balance;
+}
+.z1-empty-action {
+  margin-top: 1.25rem;
+}
+
+/* ---------- Progress bar ---------- */
+
+.z1-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  font-size: 0.9375rem;
+}
+.z1-progress-text {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-weight: var(--font-weight-bold);
+}
+.z1-progress-text > :last-child {
+  color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.z1-progress-track {
+  position: relative;
+  height: 0.625rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-snow-deep);
+}
+.z1-progress-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--dot);
+  transform: translateX(calc((var(--value) - 1) * 100% * var(--dir)));
+  transition: transform 300ms var(--ease-glide);
+}
+.z1-progress-fill[data-busy] {
+  animation: z1-busy 1.3s ease-in-out infinite;
+}
+@keyframes z1-busy {
+  from {
+    transform: translateX(calc(-100% * var(--dir))) scaleX(0.5);
+  }
+  to {
+    transform: translateX(calc(100% * var(--dir))) scaleX(0.5);
+  }
+}
+
+/* ---------- Skeleton ---------- */
+
+.z1-skeleton {
+  display: block;
+  border-radius: 0.75rem;
+  background: var(--color-snow-deep);
+  animation: z1-breathe 1.4s ease-in-out infinite alternate;
+}
+.z1-skeleton[data-shape='text'] {
+  height: 0.75em;
+  margin-block: 0.35em;
+  border-radius: 999px;
+}
+.z1-skeleton[data-shape='circle'] {
+  width: 2.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.z1-skeleton-lines {
+  display: block;
+}
+.z1-skeleton-lines > :last-child {
+  width: 62%;
+}
+@keyframes z1-breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* ---------- Table ---------- */
+
+.z1-table {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  container-type: inline-size;
+}
+.z1-table-scroll {
+  min-height: 0;
+  overflow: auto;
+}
+.z1-table table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9375rem;
+}
+.z1-table th,
+.z1-table td {
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--color-line);
+  text-align: start;
+}
+.z1-table :is(th, td):first-child {
+  padding-inline-start: 1.5rem;
+}
+.z1-table :is(th, td):last-child {
+  padding-inline-end: 1.5rem;
+}
+.z1-table [data-align='center'] {
+  text-align: center;
+}
+.z1-table [data-align='end'] {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.z1-table th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  width: var(--width);
+  height: var(--control);
+  padding-block: 0;
+  background: color-mix(in oklab, var(--color-mist) 70%, white);
+  color: var(--color-ink-3);
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+.z1-table td {
+  height: 3.75rem;
+}
+.z1-table[data-dense] td {
+  height: max(2.875rem, var(--control));
+  padding-block: 0.25rem;
+}
+.z1-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+/* Words of different lengths look more like the rows that are coming. */
+.z1-table td > .z1-skeleton {
+  width: 70%;
+}
+.z1-table tr:nth-child(2n) > td > .z1-skeleton {
+  width: 48%;
+}
+.z1-table tr:nth-child(3n) > td > .z1-skeleton {
+  width: 60%;
+}
+.z1-table-choose {
+  width: 1.375rem;
+}
+.z1-table-choose .z1-check {
+  cursor: pointer;
+}
+.z1-table-sort {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-inline: -0.375rem;
+  padding: 0.25rem 0.375rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  font: inherit;
+}
+.z1-table-sort::after {
+  content: '';
+  position: absolute;
+  inset-block: calc((100% - var(--control)) / 2);
+  inset-inline: 0;
+}
+/* The arrow stands on the inner side, so the header still lines up with its numbers. */
+[data-align='end'] > .z1-table-sort {
+  flex-direction: row-reverse;
+}
+.z1-table-sort svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  opacity: 0;
+  transition: transform 160ms var(--ease-glide);
+}
+.z1-table-sort[data-sort='descending'] svg {
+  transform: rotate(180deg);
+}
+.z1-table-sort:not([data-sort='none']) {
+  color: var(--color-ink);
+}
+.z1-table-sort:not([data-sort='none']) svg {
+  color: var(--color-blue);
+  opacity: 1;
+}
+@media (hover: hover) {
+  .z1-table-sort:hover {
+    color: var(--color-ink);
+  }
+  .z1-table-sort[data-sort='none']:hover svg {
+    opacity: 0.5;
+  }
+  .z1-table tr[data-opens]:not([data-chosen]):hover {
+    background: color-mix(in oklab, var(--color-mist) 60%, white);
+  }
+}
+.z1-table tr[data-opens] {
+  cursor: pointer;
+}
+.z1-table tr[data-chosen] {
+  background: color-mix(in oklab, var(--color-blue-soft) 55%, white);
+}
+.z1-table-open {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  font: inherit;
+  text-align: start;
+}
+.z1-table-open::after {
+  content: '';
+  position: absolute;
+  inset-block: min(0px, (100% - var(--control)) / 2);
+  inset-inline: 0;
+}
+.z1-table-actions {
+  width: 1px;
+}
+.z1-table-actions > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+.z1-table-selection {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  inset-inline: 3.5rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: var(--control);
+  padding-inline: 0.875rem 1.5rem;
+  background: var(--color-blue-soft);
+  box-shadow: inset 0 -1px 0 var(--color-line);
+  color: var(--color-blue-deep);
+  font-size: 0.9375rem;
+}
+.z1-table-selection-actions {
+  display: flex;
+  gap: 0.25rem;
+  min-width: 0;
+  margin-inline-start: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.z1-table-count {
+  display: none;
+}
+.z1-table thead:has(~ tbody tr[data-chosen]) th {
+  background: var(--color-blue-soft);
+}
+@container (width < 52rem) {
+  .z1-table [data-hide='medium'] {
+    display: none;
+  }
+}
+@container (width < 34rem) {
+  .z1-table [data-hide='narrow'] {
+    display: none;
+  }
+  .z1-table th {
+    width: auto;
+  }
+  .z1-table :is(th, td) {
+    padding-inline: 0.5rem;
+  }
+  .z1-table-selection {
+    inset-inline-start: 2.875rem;
+    padding-inline: 0.5rem 0.25rem;
+  }
+  .z1-table-selection .z1-btn:not(.z1-btn-icon) {
+    padding-inline: 0.5rem;
+  }
+  /* Only the number, there is no room for words. */
+  .z1-table-count {
+    display: inline;
+  }
+  .z1-table-count-words {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .z1-table :is(th, td):first-child {
+    padding-inline-start: 1rem;
+  }
+  .z1-table :is(th, td):last-child {
+    padding-inline-end: 1rem;
+  }
+}

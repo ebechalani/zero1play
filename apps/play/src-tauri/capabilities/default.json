@@ -1,0 +1,26 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "What the Zero1 Play window may do. Files are limited to the app's own data folder and to what the user picks in a dialog.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-set-fullscreen",
+    "core:window:allow-is-fullscreen",
+    "core:window:allow-set-focus",
+    "sql:default",
+    "sql:allow-execute",
+    "dialog:allow-open",
+    "dialog:allow-save",
+    "process:allow-restart",
+    "updater:default",
+    "fs:allow-appdata-read-recursive",
+    "fs:allow-appdata-write-recursive",
+    "fs:allow-appdata-meta-recursive",
+    { "identifier": "fs:allow-mkdir", "allow": [{ "path": "$APPDATA" }, { "path": "$APPDATA/**" }] },
+    { "identifier": "fs:allow-rename", "allow": [{ "path": "$APPDATA/**" }] },
+    { "identifier": "fs:allow-remove", "allow": [{ "path": "$APPDATA/**" }] },
+    "fs:allow-write-file",
+    "fs:allow-read-file"
+  ]
+}

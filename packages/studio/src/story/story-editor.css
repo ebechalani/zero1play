@@ -1,0 +1,173 @@
+/* Writing a story: its way on one side, the open scene on the other. */
+
+.st.ed { grid-template: 'bar bar' auto 'board desk' minmax(0, 1fr) / minmax(0, 1fr) clamp(27rem, 37vw, 38rem); }
+.st.ed[data-room='narrow'] { grid-template: 'bar' auto 'main' minmax(0, 1fr) / minmax(0, 1fr); }
+
+/* ---------- The map ---------- */
+
+.st-board { grid-area: board; position: relative; min-width: 0; min-height: 0; }
+.st-scroll { position: relative; height: 100%; overflow: auto; overscroll-behavior: contain; background: radial-gradient(circle, rgb(133 147 196 / 0.28) 1.5px, transparent 2px) local 0 0 / 1.75rem 1.75rem; }
+/* Everything stands at --x and --y, counted from the reading side. */
+.st-map { --flow: 1; position: relative; margin-inline: auto; }
+[dir='rtl'] .st-map { --flow: -1; }
+.st-spot, .st-middle { position: absolute; top: 0; inset-inline-start: 0; transform: translate(calc(var(--flow) * var(--x)), var(--y)); transition: transform 260ms var(--ease-glide); }
+/* What stands in the middle of a way instead of at the corner of a card. */
+.st-middle { display: flex; align-items: center; justify-content: center; gap: 0.375rem; width: 17rem; height: 0; margin-inline-start: -8.5rem; pointer-events: none; }
+.st-middle > * { flex: none; pointer-events: auto; }
+
+.st-ways { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--color-edge); stroke-width: 0.1875; stroke-linecap: round; pointer-events: none; animation: st-fade 260ms ease-out; }
+[dir='rtl'] .st-ways { transform: scaleX(-1); }
+.st-ways [data-way='hard'] { stroke: var(--color-orange-deep); stroke-width: 0.25; stroke-dasharray: 0 0.5; }
+.st-ways [data-waiting] { stroke: var(--color-blue); }
+@keyframes st-fade { from { opacity: 0; } }
+
+.st-card { position: relative; display: flex; align-items: center; gap: 0.75rem; width: 15rem; height: 5rem; padding: 0.375rem; border: 0; border-radius: 1.25rem; background: var(--color-white); box-shadow: var(--shadow-soft); text-align: start; cursor: pointer; animation: st-in 260ms var(--ease-toy) backwards; scroll-margin: 6rem 1.5rem; }
+@keyframes st-in { from { opacity: 0; transform: scale(0.85); } }
+.st-card[data-kind='activity'] { background: var(--color-turquoise-soft); }
+.st-card[data-kind='ending'] { background: var(--color-yellow-soft); }
+.st-card[data-lost] { box-shadow: 0 0 0 2px var(--color-slate); }
+.st-card[data-carried] { opacity: 0.35; }
+.st-card[aria-current] { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+.st-title-page { background: var(--color-blue-deep); color: var(--color-white); }
+.st-face-picture { position: relative; flex: none; width: 5.75rem; height: 4.25rem; overflow: hidden; border-radius: 1rem; }
+.st-face-picture > .z1-cover, .st-face-gone { width: 100%; height: 100%; }
+.st-face-gone { display: grid; place-items: center; background: rgb(255 255 255 / 0.7); color: var(--color-ink-3); }
+.st-face-gone svg { width: 2rem; height: 2rem; }
+.st-face-kind { position: absolute; inset-block-end: 0.25rem; inset-inline-end: 0.25rem; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--color-white); box-shadow: 0 1px 3px rgb(30 42 90 / 0.3); color: var(--color-blue-deep); }
+.st-face-kind[data-kind='activity'] { color: var(--color-turquoise-shade); }
+.st-face-kind[data-kind='ending'] { color: var(--color-yellow-shade); }
+.st-face-kind svg { width: 1rem; height: 1rem; }
+.st-face-words { flex: 1; min-width: 0; }
+.st-face-words strong, .st-face-empty { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; font-size: 0.9375rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.st-face-empty { color: var(--color-ink-3); font-style: normal; font-weight: 600; }
+.st-title-page .st-face-words strong { -webkit-line-clamp: 2; line-clamp: 2; font-family: var(--font-display); font-size: 1.0625rem; font-weight: var(--font-weight-semibold); }
+.st-title-page small { overflow: hidden; font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; opacity: 0.9; }
+.st-card-sign { position: absolute; top: -0.5rem; inset-inline-end: -0.5rem; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--color-yellow); box-shadow: 0 0 0 2px var(--color-white); color: var(--color-ink); }
+.st-card-sign svg { width: 1.125rem; height: 1.125rem; }
+
+.st-plus, .st-open, .st-back { display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; font-weight: 700; transition: background-color 160ms, color 160ms, transform 200ms var(--ease-toy); }
+.st-plus { position: relative; width: 2.25rem; height: 2.25rem; padding: 0; background: var(--color-white); box-shadow: 0 0 0 1.5px var(--color-edge); color: var(--color-blue-deep); }
+/* Easier to hit than to see. */
+.st-plus::after { content: ''; position: absolute; inset: -0.5rem; border-radius: 50%; }
+.st-plus svg { width: 1.25rem; height: 1.25rem; }
+.st-open { gap: 0.5rem; height: 2.75rem; padding: 0 1.125rem 0 0.75rem; border: 2px dashed var(--color-blue); background: var(--color-blue-soft); color: var(--color-blue-deep); }
+[dir='rtl'] .st-open { padding-inline: 0.75rem 1.125rem; }
+.st-open svg { width: 1.375rem; height: 1.375rem; }
+.st-back { gap: 0.375rem; max-width: 12rem; height: 2.25rem; padding: 0 0.875rem 0 0.625rem; background: var(--color-white); box-shadow: 0 0 0 1.5px var(--color-edge); font-size: 0.9375rem; }
+[dir='rtl'] .st-back { padding-inline: 0.625rem 0.875rem; }
+.st-back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-back svg { flex: none; width: 1rem; height: 1rem; }
+:is(.st-plus, .st-open)[aria-expanded='true'] { background: var(--color-blue); color: var(--color-white); }
+@media (hover: hover) {
+  .st-plus:hover { background: var(--color-blue); color: var(--color-white); transform: scale(1.12); }
+  .st-open:hover { border-style: solid; }
+  .st-back:hover { background: var(--color-blue-soft); }
+  .st-board:not([data-linking]) .st-card:not([aria-current]):hover { box-shadow: var(--shadow-lift); }
+}
+.st-note > span { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.375rem 0.875rem 0.375rem 0.625rem; border-radius: 999px; background: var(--color-orange-soft); box-shadow: 0 0 0 1.5px var(--color-orange-deep); color: var(--color-orange-shade); font-size: 0.9375rem; font-weight: 700; white-space: nowrap; }
+.st-note svg { width: 1.125rem; height: 1.125rem; }
+.st-lost > span { padding: 0.0625rem 0.75rem; border-radius: 999px; background: var(--color-white); color: var(--color-ink-2); font-size: 0.875rem; font-weight: 600; }
+
+/* Looking for the scene that comes next. */
+.st-ask { position: absolute; z-index: 3; top: 0.75rem; inset-inline: 0.75rem; display: flex; align-items: center; gap: 0.75rem; width: fit-content; margin: 0 auto; padding: 0.5rem 0.5rem 0.5rem 1rem; border-radius: 1.25rem; background: var(--color-ink); box-shadow: var(--shadow-lift); color: var(--color-white); font-weight: 700; }
+[dir='rtl'] .st-ask { padding-inline: 1rem 0.5rem; }
+.st-ask > svg { flex: none; width: 1.375rem; height: 1.375rem; }
+[data-linking] .st-sign { visibility: hidden; }
+[data-linking] .st-card:enabled { box-shadow: 0 0 0 3px var(--color-blue-light), var(--shadow-soft); }
+[data-linking] .st-card:disabled { opacity: 0.45; }
+
+/* Carrying a scene to another place. */
+.st-ghost { position: fixed; z-index: 100; top: 0; left: 0; pointer-events: none; }
+/* Smaller than on the map, so that it does not hide where it will be. */
+.st-ghost > .st-card { box-shadow: var(--shadow-lift); transform: rotate(-2deg) scale(0.75); animation: none; transition: opacity 160ms; }
+.st-ghost[data-away] > .st-card { opacity: 0.7; }
+[data-carrying] .st-sign:not([data-takes]) { opacity: 0.25; }
+.st-sign[data-takes] :is(.st-plus, .st-open) { background: var(--color-blue-soft); box-shadow: 0 0 0 2.5px var(--color-blue); transform: scale(1.15); }
+.st-landing { position: absolute; z-index: 1; width: 16.5rem; height: 3.25rem; border-radius: 1.125rem; background: var(--color-blue); animation: st-in 200ms var(--ease-toy); }
+
+/* ---------- The open scene ---------- */
+
+.st-desk { grid-area: desk; display: flex; flex-direction: column; min-width: 0; min-height: 0; border-start-start-radius: 1.5rem; background: var(--color-white); box-shadow: var(--shadow-soft); }
+.st-head { display: flex; flex: none; align-items: center; gap: 0.125rem; min-height: 3.5rem; padding: 0.375rem 0.625rem 0.375rem 1.25rem; }
+[dir='rtl'] .st-head { padding-inline: 1.25rem 0.625rem; }
+.st-head h2 { display: flex; flex: 1; align-items: center; gap: 0.5rem; min-width: 0; margin: 0; font-size: 1.25rem; }
+.st-head h2:focus { outline: 0; }
+.st-head h2 > svg { flex: none; width: 1.5rem; height: 1.5rem; color: var(--color-blue-deep); }
+.st-stage { flex: none; aspect-ratio: 16 / 9; max-height: 38dvh; margin-inline: 1rem; border: 0; border-radius: 1.25rem; box-shadow: none; }
+.st-stage-cover { width: 100%; height: 100%; }
+/* The stage is small, so a game is shown without its companion. */
+.st-stage .zp { --zp-guide: 0rem; }
+.st-stage .zp-guide { display: none; }
+.st-fields { position: relative; display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; align-content: start; gap: 1.25rem; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0.875rem 1rem 2rem; }
+
+.st-about { display: grid; gap: 1.25rem; }
+.st-scenery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; }
+.st-choice { display: flex; align-items: center; min-width: 0; border: 1.5px solid var(--color-line); border-radius: 1rem; transition: border-color 160ms, background-color 160ms; }
+.st-choice > button:first-child { display: flex; flex: 1; align-items: center; gap: 0.625rem; min-width: 0; padding: 0.3125rem; border: 0; border-radius: inherit; background: none; text-align: start; }
+.st-choice-picture { display: grid; flex: none; place-items: center; width: 3rem; height: 3rem; overflow: hidden; border-radius: 0.75rem; background: var(--color-mist); color: var(--color-blue-deep); }
+.st-choice[data-wide] .st-choice-picture { width: 3.75rem; }
+.st-choice > .z1-btn { width: 2.25rem; }
+.st-choice-picture > * { width: 100%; height: 100%; }
+.st-choice[data-wide] .st-choice-picture > * { object-fit: cover; }
+.st-choice-picture > svg { width: 1.5rem; height: 1.5rem; }
+.st-choice-words { display: grid; min-width: 0; line-height: 1.3; }
+.st-choice-words > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-choice-words small { color: var(--color-ink-2); font-size: 0.875rem; }
+@media (hover: hover) { .st-choice:hover { border-color: var(--color-blue-light); background: var(--color-mist); } }
+
+.st-lines { gap: 0.625rem; }
+.st-line { display: grid; grid-template-columns: 3.75rem minmax(0, 1fr) auto; gap: 0.5rem; padding: 0.5rem; border-radius: 1.25rem; background: var(--color-mist); transition: background-color 160ms; }
+.st-line[data-active] { background: var(--color-blue-soft); }
+.st-speaker { position: relative; display: grid; justify-items: center; align-content: start; height: 5rem; padding: 0.25rem 0 0; border: 0; border-radius: 0.875rem; background: none; }
+.st-speaker > :first-child { width: 3.25rem; }
+.st-speaker-more { position: absolute; bottom: 0; inset-inline-end: 0; display: grid; place-items: center; width: 1.375rem; height: 1.375rem; border-radius: 50%; background: var(--color-white); color: var(--color-ink-2); }
+.st-speaker-more svg { width: 1rem; height: 1rem; }
+@media (hover: hover) { .st-speaker:hover { background: rgb(255 255 255 / 0.7); } }
+.st-speaker[aria-expanded='true'] { background: var(--color-white); }
+.st-line-words { display: grid; align-content: start; gap: 0.5rem; min-width: 0; }
+.st-line-box { position: relative; }
+.st-line-box textarea { display: block; min-height: 5rem; padding-inline-end: 3rem; }
+.st-line-box > .z1-btn { position: absolute; bottom: 0.25rem; inset-inline-end: 0.25rem; }
+.st-line-tools { display: grid; align-content: start; justify-items: center; }
+.st-add-line { justify-self: start; margin-top: 0.75rem; }
+
+.st-cast { position: relative; width: min(30.5rem, calc(100vw - 2rem)); max-height: min(36rem, 80dvh); overflow: auto; padding: 1rem; }
+.st-cast h3 { margin: 0 0 0.625rem; font-size: 1.0625rem; }
+.st-cast h3:not(:first-child) { margin-top: 1.125rem; }
+.st-cast .ed-cast { grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr)); }
+.st-cast .ed-cast button > :is(svg, img, span):first-child { width: 3.5rem; height: 3.5rem; }
+.st-looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr)); gap: 0.375rem; }
+.st-looks button { display: grid; justify-items: center; align-content: start; gap: 0.125rem; min-width: 0; padding: 0.375rem 0.125rem; border: 0; border-radius: 0.875rem; background: none; font-size: 0.875rem; font-weight: 600; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.st-looks button > :first-child { width: 3rem; }
+.st-looks button[aria-pressed='true'] { background: var(--color-blue-soft); box-shadow: inset 0 0 0 2px var(--color-blue); }
+@media (hover: hover) { .st-looks button:not([aria-pressed='true']):hover { background: var(--color-mist); } }
+
+.st-game { display: grid; gap: 0.625rem; }
+.st-game > strong { font-family: var(--font-display); font-size: 1.125rem; font-weight: var(--font-weight-semibold); }
+.st-game > div { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.st-hard { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 0.625rem; padding: 1rem; border-radius: 1.25rem; background: var(--color-orange-soft); }
+.st-hard h3 { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 1.0625rem; }
+.st-hard h3 svg { width: 1.375rem; height: 1.375rem; color: var(--color-orange-shade); }
+.st-hard p { margin: 0; }
+.st-hard-way { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; width: 100%; }
+.st-hard-target { display: flex; flex: 1 1 12rem; align-items: center; gap: 0.625rem; min-width: 0; min-height: var(--control); padding: 0.375rem 0.875rem; border: 0; border-radius: 0.875rem; background: var(--color-white); font-weight: 700; text-align: start; }
+.st-hard-target svg { flex: none; width: 1.25rem; height: 1.25rem; color: var(--color-blue-deep); }
+.st-hard-target span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-last-words { display: grid; gap: 0.625rem; }
+.st-tip { display: flex; gap: 0.75rem; margin: 0; padding: 0.875rem 1rem; border-radius: 1.25rem; background: var(--color-blue-soft); }
+.st-tip svg { flex: none; width: 1.5rem; height: 1.5rem; color: var(--color-blue-deep); }
+
+/* ---------- One thing at a time on a phone ---------- */
+
+.st[data-room='narrow'] :is(.st-board, .st-desk) { grid-area: main; }
+.st[data-room='narrow'] .st-desk { position: relative; overflow: auto; border-radius: 1.5rem 1.5rem 0 0; }
+.st[data-room='narrow'] .st-head { padding-inline: 0.5rem; }
+.st[data-room='narrow'] .st-stage { height: auto; margin-inline: 0.75rem; }
+.st[data-room='narrow'] .st-fields { flex: none; overflow: visible; padding-inline: 0.75rem; }
+.st[data-room='narrow'] .st-scenery { grid-template-columns: minmax(0, 1fr); }
+/* A phone on its side: the stage moves away with everything below it. */
+@media (height < 32rem) {
+  .st-desk { position: relative; overflow: auto; }
+  .st-stage { max-height: none; }
+  .st-fields { flex: none; overflow: visible; }
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Zero1 Play</title>
+    <meta name="description" content="Little minds. Big discoveries. A playful learning universe for children aged 3 to 12." />
+    <meta name="theme-color" content="#BDE6FF" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="./icons/icon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+    <style>
+      /* Shown for the moment before the app starts, so nobody ever sees a white page. */
+      html, body { margin: 0; height: 100%; background: #bde6ff; }
+      #boot { position: fixed; inset: 0; display: grid; place-items: center; }
+      #boot div { box-sizing: border-box; width: 72px; height: 72px; border-radius: 50%; border: 18px solid #2563eb; animation: 0.9s ease-in-out infinite alternate; animation-name: boot-jump, boot-tint; }
+      /* Apart from the colour, so that the ring keeps jumping while scripts are busy. */
+      @keyframes boot-jump { to { transform: translateY(-18px) scale(1.04); } }
+      @keyframes boot-tint { to { border-color: #14b8a6; } }
+      @media (prefers-reduced-motion: reduce) { #boot div { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="root"><div id="boot" role="status" aria-label="Zero1 Play"><div></div></div></div>
+    <noscript>Zero1 Play needs JavaScript to run.</noscript>
+    <script src="./browser-check.js"></script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
