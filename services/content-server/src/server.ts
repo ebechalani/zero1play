@@ -19,6 +19,11 @@ import { createLocalPublisher } from './publishing.ts';
 
 const MAX_FILE_BYTES = 100 * 1024 * 1024;
 const SESSION_COOKIE = 'zero1_admin';
+/**
+ * How this computer is called by itself and in its own network. A page on the internet can let
+ * its own name lead here and then act as if it were the portal, but its requests carry that name.
+ */
+const OWN_NAME = /^(localhost|\d{1,3}(\.\d{1,3}){3}|\[[\da-f:.]+\])(:\d+)?$/i;
 
 export interface ServerOptions {
   database: ContentDatabase;
@@ -70,6 +75,7 @@ export function createContentServer({ database, files, signingKey, secureCookies
 
   const adminApi = async (request: IncomingMessage, response: ServerResponse, url: URL): Promise<void> => {
     const { method = 'GET' } = request;
+    if (!OWN_NAME.test(request.headers.host ?? '')) throw new AdminError('signed-out', 'This address does not belong to the portal.');
     const [area = '', ...rest] = url.pathname.slice('/api/admin/'.length).split('/').map(decodeURIComponent);
     const route = `${method} ${area}`;
     // A page on another site can neither send this header nor read the cookie.

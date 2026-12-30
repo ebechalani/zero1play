@@ -57,7 +57,7 @@ function Release({ release: { release, title, notes, publishedAt, publishedBy, p
       <Panel>
         <div className="release-head">
           <div>
-            <h3>{t(title) || t(R.untitled)}</h3>
+            <h2>{t(title) || t(R.untitled)}</h2>
             <p>
               <Line parts={[publishedBy, momentText(publishedAt, lang)]} />
             </p>

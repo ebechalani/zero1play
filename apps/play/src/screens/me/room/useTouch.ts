@@ -17,7 +17,7 @@ const SOUNDS = {
 export function useTouch(player: Profile) {
   const { audio } = useApp();
   const library = useLibraryContent();
-  const { lang } = useLocale();
+  const { lang, spoken } = useLocale();
   const speak = useSpeak();
   const [lit, setLit] = useState<ReadonlySet<string>>(new Set());
   /** How often each thing was touched, so that hearts and bubbles fly up again. */
@@ -29,7 +29,7 @@ export function useTouch(player: Profile) {
   const sayName = async ({ thing, reward }: Piece) => {
     const own = ++turn.current;
     // A parrot repeats what it hears most.
-    if (reward.art === 'pet-parrot' && player.name) return void (await audio.say(`${player.name}! ${player.name}!`, lang));
+    if (reward.art === 'pet-parrot' && player.name) return void (await audio.say(`${player.name}! ${player.name}!`, lang, { toStrangers: spoken(reward.name) }));
     await speak(reward.name);
     const file = thing.sound && library.resource(thing.sound)?.sounds[0];
     const url = file && (await library.fileUrl(file).catch(() => null));

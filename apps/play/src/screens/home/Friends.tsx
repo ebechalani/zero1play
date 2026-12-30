@@ -81,7 +81,7 @@ export function Greeting({ greeting, line, faces, onChoose, onListen, onHush }: 
     <div className="home-at home-say" data-open={line?.who === 'zero' || faces !== null || undefined}>
       <RoundButton icon={line ? 'sound-off' : 'sound'} label={t(line ? K.enough : K.listen)} color="yellow" sound={null} className="home-listen" onClick={line ? onHush : onListen} />
       <SpeechBubble tail="bottom" live className="home-bubble">
-        {t(shown.text, shown.values)}
+        {t(shown.text, shown.to && { name: shown.to.name })}
         {faces && <Faces faces={faces} onChoose={onChoose} />}
       </SpeechBubble>
     </div>

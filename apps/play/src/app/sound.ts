@@ -9,9 +9,19 @@ export function useMusic(track: string | null) {
   useEffect(() => audio.music(track), [audio, track]);
 }
 
+interface Speak {
+  (text: Translatable, values?: Record<string, string | number> & { name?: never }): Promise<SpokenBy>;
+  /** With the name of a child. A voice from the internet must not learn it, and says something else. */
+  (text: Translatable, values: { name: string }, toStrangers: Translatable): Promise<SpokenBy>;
+}
+
 /** Reads interface texts aloud in the language of the interface. */
-export function useSpeak(): (text: Translatable, values?: Record<string, string | number>) => Promise<SpokenBy> {
+export function useSpeak(): Speak {
   const { audio } = useApp();
   const { lang, spoken } = useLocale();
-  return useCallback((text, values) => audio.say(spoken(text, values), lang), [audio, lang, spoken]);
+  return useCallback(
+    (text: Translatable, values?: Record<string, string | number>, toStrangers?: Translatable) =>
+      toStrangers ? audio.say(spoken(text, values), lang, { toStrangers: spoken(toStrangers) }) : audio.say(spoken(text, values), lang),
+    [audio, lang, spoken],
+  );
 }

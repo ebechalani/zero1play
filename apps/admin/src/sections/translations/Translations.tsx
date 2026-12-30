@@ -1,4 +1,5 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { useStore } from 'zustand';
 import { Mascot } from '@zero1/art';
 import { useLocale } from '@zero1/i18n';
@@ -28,6 +29,12 @@ const find = createFinder(TEXTS);
 /** The page as it was left. */
 const desk = { search: EVERYTHING, list: atTheTop() };
 
+/** Links from the log or from a release name the text that they are about. It stands first then. */
+function lookFor(id: string | null) {
+  const phrase = phrases.find((one) => one.id === id);
+  if (phrase) Object.assign(desk, { search: { ...EVERYTHING, words: phrase.en || phrase.ar }, list: atTheTop() });
+}
+
 /** Looks texts up and then holds on to them. Somebody who rewords what was found must not see it vanish. */
 function useFound(search: Search, edits: Edits): readonly Text[] {
   const look = () => ({ search, texts: find(search, edits.ownOf) });
@@ -40,7 +47,11 @@ export function Screen() {
   const { t, tn, n } = useLocale();
   const edits = useEdits();
   const items = useItems('translation');
-  const [search, setSearch] = useState(desk.search);
+  const [params] = useSearchParams();
+  const [search, setSearch] = useState(() => {
+    lookFor(params.get('text'));
+    return desk.search;
+  });
   // The field answers at once, the long list follows.
   const wanted = useDeferredValue(search);
   const found = useFound(wanted, edits);

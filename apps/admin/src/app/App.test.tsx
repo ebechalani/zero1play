@@ -46,6 +46,15 @@ describe('the portal', () => {
     await waitFor(() => expect(location.hash).toBe('#/releases'));
   }, 60_000);
 
+  it('takes the keyboard along to the new page', async () => {
+    await openPortal('/collections', NOTHING);
+    const link = await screen.findByText('Releases', { selector: 'a' });
+    link.focus();
+    fireEvent.click(link);
+    await screen.findByText('Releases', { selector: 'h1' });
+    await waitFor(() => expect(document.activeElement?.tagName).toBe('MAIN'));
+  }, 60_000);
+
   it('leaves clicks for a new tab to the browser', async () => {
     await openPortal('/collections/colours', ONE_CHANGE);
     const publish = await publishLink();

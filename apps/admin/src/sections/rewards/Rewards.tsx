@@ -30,7 +30,7 @@ export function Screen() {
   const { t } = useLocale();
   const items = useItems('reward');
   const sorted = useMemo(() => [...items].sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id)), [items]);
-  const { ordered, move } = useRewardOrder(sorted);
+  const { ordered, move } = useOrder(sorted);
   const { sentence, warning } = useGoals();
   const [type, setType] = useState(desk.type);
   const [words, setWords] = useState(desk.words);
@@ -116,6 +116,3 @@ function Row({ item, place, goal, warning, handle }: { item: Item; place: number
     </div>
   );
 }
-
-/** `useOrder` names the kinds it was made for. All it needs is an order, which rewards have as well. */
-const useRewardOrder = (items: readonly Item[]) => useOrder(items as unknown as AdminItem<'world'>[]) as unknown as { ordered: Item[]; move(from: number, to: number): void };

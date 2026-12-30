@@ -16,7 +16,7 @@ export function EmptyState({ illustration, title, text, action, className }: Emp
   return (
     <div className={cx('z1-empty', className)}>
       {illustration && <div className="z1-empty-art">{illustration}</div>}
-      <h3>{title}</h3>
+      <h2>{title}</h2>
       {text && <p>{text}</p>}
       {action && <div className="z1-empty-action">{action}</div>}
     </div>

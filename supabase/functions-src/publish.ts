@@ -4,7 +4,7 @@
 //   npm run supabase:functions    bundles this file into supabase/functions/publish
 //   supabase functions deploy publish
 import { createClient } from '@supabase/supabase-js';
-import { AdminError, contentPaths, createPublisher, zLocalizedText, type AdminItem, type ReleaseManifest } from '@zero1/core';
+import { AdminError, contentPaths, createPublisher, zLocalizedText, type AdminItem, type LocalizedText, type ReleaseManifest } from '@zero1/core';
 import { ENGINES } from '@zero1/engines/logic.ts';
 
 declare const Deno: { env: { get(name: string): string | undefined }; serve(handler: (request: Request) => Promise<Response>): void };
@@ -25,6 +25,11 @@ const projectKey = (named: string, single: string): string => {
   return keys.default ?? Object.values(keys)[0] ?? env(single);
 };
 const STATUS: Record<string, number> = { 'signed-out': 401, invalid: 422, 'not-found': 404, busy: 409 };
+const readText = (value: unknown): LocalizedText => {
+  const { success, data } = zLocalizedText.safeParse(value ?? {});
+  if (!success) throw new AdminError('invalid', 'The title or the notes are not valid.');
+  return data;
+};
 
 Deno.serve(async (request) => {
   const headers = {
@@ -110,7 +115,7 @@ Deno.serve(async (request) => {
       case 'preview':
         return answer(200, await publisher.preview());
       case 'publish':
-        return answer(200, await publisher.publish({ title: zLocalizedText.parse(body.title ?? {}), notes: zLocalizedText.parse(body.notes ?? {}), who }));
+        return answer(200, await publisher.publish({ title: readText(body.title), notes: readText(body.notes), who }));
       case 'restore':
         return answer(200, await publisher.restore(Number(body.release), who));
       case 'try-out': {

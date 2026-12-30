@@ -114,6 +114,26 @@ describe('installing', () => {
     expect(app.getState().job).toBeNull();
   });
 
+  it('shows the end of a download together with what it has brought, also on a slow device', async () => {
+    // Everything is written, and then the device needs long to look at its files again.
+    let isWritten = false;
+    const storage = guardStorage(device.storage, async (call, [ops]) => {
+      if (call === 'atomic') isWritten = (ops as object[]).some((op) => 'store' in op);
+      else if (call === 'blobs.list' && isWritten) await new Promise((resolve) => setTimeout(resolve, 150));
+    });
+    const app = await device.open({ storage });
+    await app.check();
+    const before = app.getState().installed;
+    const ends: boolean[] = [];
+    app.subscribe(() => {
+      const { job, installed } = app.getState();
+      if (!job) ends.push(installed !== before);
+    });
+    expect(await app.install([CORE_PACK_ID])).toBe(true);
+    expect(ends).not.toEqual([]);
+    expect(ends).not.toContain(false);
+  });
+
   it('is harmless for an empty list and for what is there already', async () => {
     const app = await device.open();
     expect(await app.install([])).toBe(true);

@@ -15,7 +15,8 @@ export type Spot = PlaceId | 'carry';
 export interface Line {
   who: Friend;
   text: Translatable;
-  values?: Record<string, string>;
+  /** Whom it is said to. A voice from the internet must not learn the name, and says something else. */
+  to?: { name: string; toStrangers: Translatable };
   about?: Spot;
 }
 
@@ -46,7 +47,7 @@ export function useTalk() {
       isTalking.current = true;
       for (const next of lines) {
         setLine(next);
-        const by = await speak(next.text, next.values);
+        const by = await (next.to ? speak(next.text, { name: next.to.name }, next.to.toStrangers) : speak(next.text));
         if (turn.current !== own) return;
         await pause(by === 'none' ? SILENT : BREATH);
         if (turn.current !== own) return;

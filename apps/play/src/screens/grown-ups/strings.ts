@@ -28,7 +28,7 @@ export const S = defineStrings('app.settings', {
     ar: 'يكفي اسم مستعار. كل ما تكتبه هنا يبقى على هذا الجهاز.',
   },
   addChild: { en: 'Add a child', fr: 'Ajouter un enfant', ar: 'إضافة طفل' },
-  editChild: { en: 'Change {name}', fr: 'Modifier le profil « {name} »', ar: 'تعديل {name}' },
+  editChild: { en: 'Change {name}', fr: 'Modifier le profil « {name} »', ar: 'تعديل ملف {name}' },
   guest: { en: 'Guest', fr: 'Sans nom', ar: 'ضيف' },
   guestText: { en: 'Deleted when the next guest plays', fr: 'Supprimé dès que quelqu’un d’autre joue sans nom', ar: 'يُحذف عندما يلعب ضيف آخر' },
   noChildren: { en: 'Nobody has played here yet', fr: 'Personne n’a encore joué ici', ar: 'لم يلعب أحد هنا بعد' },
@@ -51,9 +51,9 @@ export const S = defineStrings('app.settings', {
     ar: 'يعتمد الوضع التلقائي على نتائج آخر الألعاب. أما المستوى الذي تختاره هنا فهو المعتمد دائمًا.',
   },
   levelIs: { en: 'Level: {level}', fr: 'Niveau : {level}', ar: 'المستوى: {level}' },
-  lastPlayed: { en: 'Last played {date}', fr: 'Dernière partie le {date}', ar: 'آخر لعب في {date}' },
+  lastPlayed: { en: 'Last played {date}', fr: 'Dernière partie le {date}', ar: 'آخر لعبة في {date}' },
   portrait: { en: 'Portrait', fr: 'Portrait', ar: 'الصورة الرمزية' },
-  progress: { en: 'Progress', fr: 'Progression', ar: 'التقدم' },
+  progress: { en: 'Progress', fr: 'Progrès', ar: 'التقدم' },
   edit: { en: 'Change', fr: 'Modifier', ar: 'تعديل' },
   clearHistory: { en: 'Delete the play history…', fr: 'Supprimer l’historique de jeu…', ar: 'حذف سجل اللعب…' },
   clearHistoryAsk: { en: 'Delete the play history of {name}?', fr: '{name} : supprimer l’historique de jeu ?', ar: 'حذف سجل لعب {name}؟' },
@@ -80,7 +80,7 @@ export const S = defineStrings('app.settings', {
   // Code
   codeTitle: { en: 'Code in front of the grown-up tools', fr: 'Code d’accès aux outils des adultes', ar: 'رمز الدخول إلى أدوات الكبار' },
   codeText: {
-    en: 'Asked before Create, My Activities and these settings. It keeps children out. It is not a protection against curious adults: a multiplication removes it when it is forgotten.',
+    en: 'Asked before Create, My activities and these settings. It keeps children out. It is not a protection against curious adults: a multiplication removes it when it is forgotten.',
     fr: 'Demandé avant « Créer », « Mes activités » et ces réglages. Il tient les enfants à l’écart, mais pas les adultes curieux : en cas d’oubli, une multiplication suffit pour le supprimer.',
     ar: 'يُطلب قبل فتح "إنشاء" و"أنشطتي" وهذه الإعدادات. يمنع الأطفال من الدخول، لكنه لا يحمي من الكبار الفضوليين: عند نسيانه تكفي عملية ضرب لحذفه.',
   },
@@ -184,7 +184,7 @@ export const S = defineStrings('app.settings', {
   inActivities: { en: 'Your activities', fr: 'Vos activités', ar: 'أنشطتك' },
   inOther: { en: 'No longer needed', fr: 'Fichiers inutiles', ar: 'ملفات لم تعد لازمة' },
   cleanUp: { en: 'Clean up', fr: 'Faire le ménage', ar: 'تنظيف' },
-  cleaned: { en: '{size} are free again', fr: 'Espace libéré : {size}', ar: 'تحررت مساحة قدرها {size}' },
+  cleaned: { en: '{size} is free again', fr: 'Espace libéré : {size}', ar: 'تحررت مساحة قدرها {size}' },
   nothingToClean: { en: 'There is nothing to clean up', fr: 'Il n’y a rien à nettoyer', ar: 'لا يوجد ما يحتاج إلى تنظيف' },
 
   privacy: { en: 'What is stored, and where', fr: 'Ce qui est conservé, et où', ar: 'ما الذي يُحفظ وأين' },
@@ -197,6 +197,11 @@ export const S = defineStrings('app.settings', {
     en: 'When the app looks for new content, it only downloads files. No names and no results go along.',
     fr: 'Quand l’application cherche de nouveaux contenus, elle ne fait que télécharger des fichiers. Ni noms ni résultats ne sont transmis.',
     ar: 'عندما يبحث التطبيق عن محتوى جديد، ينزّل ملفات فقط، ولا يرسل أسماء ولا نتائج.',
+  },
+  privacyVoice: {
+    en: 'A device without a voice of its own for a language can use one from the internet. That voice gets the words it reads aloud, but never the name of a child.',
+    fr: 'Un appareil qui n’a pas de voix pour une langue peut en utiliser une sur internet. Cette voix reçoit les mots qu’elle lit, mais jamais le nom d’un enfant.',
+    ar: 'إذا لم يكن في الجهاز صوت للغة ما، فقد يستخدم صوتًا من الإنترنت. تصل إلى هذا الصوت الكلمات التي يقرؤها، ولا يصل إليه اسم أي طفل أبدًا.',
   },
   privacy3: {
     en: 'There are no advertisements, no links to other websites and no messages between children.',

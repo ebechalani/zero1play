@@ -88,7 +88,7 @@ function Inside({ player, root, isStart, isStill }: InsideProps) {
   // While Zero asks who is playing, nothing on the screen pretends to know it.
   const [faces, forget] = useFaces(player, isStart);
 
-  const greet = (name: string): Line => (name ? { who: 'zero', text: PLAYERS.hello, values: { name } } : { who: 'zero', text: K.hi });
+  const greet = (name: string): Line => (name ? { who: 'zero', text: PLAYERS.hello, to: { name, toStrangers: K.hi } } : { who: 'zero', text: K.hi });
   const greeting: Line = faces ? { who: 'zero', text: PLAYERS.title } : greet(player.name);
   const choose = (profile: Profile) => {
     app.audio.sfx('unlock');

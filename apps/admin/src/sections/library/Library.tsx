@@ -14,7 +14,7 @@ import { Filters } from './Filters.tsx';
 import { EVERYTHING, isFiltered, ORDERS } from './find.ts';
 import { NamesTable } from './NamesTable.tsx';
 import { SaveNote, useEdits } from './SaveNote.tsx';
-import { shelf, useFound, useGrowing } from './shelf.ts';
+import { lookForMissing, shelf, useFound, useGrowing } from './shelf.ts';
 import { ORDER_NAMES, P, S } from './strings.ts';
 import { Tiles } from './Tiles.tsx';
 import { AddFilesButton, DropEverywhere } from './upload/add.tsx';
@@ -33,7 +33,11 @@ function Shelf() {
   const { catalog } = useLibrary();
   const things = useItems('resource');
   const current = useCurrentRelease();
-  const [search, setSearch] = useState(shelf.search);
+  const [params] = useSearchParams();
+  const [search, setSearch] = useState(() => {
+    lookForMissing(params.get('missing'));
+    return shelf.search;
+  });
   const [view, setView] = useState(shelf.view);
   const [only, setOnly] = useState<ReadonlySet<string> | null>(null);
   const edits = useEdits();

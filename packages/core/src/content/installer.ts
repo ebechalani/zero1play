@@ -23,9 +23,12 @@ export function createInstaller(shelf: Shelf, check: () => Promise<unknown>): Pi
   let cancellations = 0;
   let progressTimer: ReturnType<typeof setTimeout> | undefined;
 
-  function showJob(news: Partial<ContentState> = {}): void {
+  function stopProgress(): void {
     clearTimeout(progressTimer);
     progressTimer = undefined;
+  }
+  function showJob(news: Partial<ContentState> = {}): void {
+    stopProgress();
     shelf.show({ job: describeJob(shelf.batches), ...news });
   }
   const cancelled = () => new ContentError('cancelled', 'The download was stopped');
@@ -148,6 +151,9 @@ export function createInstaller(shelf: Shelf, check: () => Promise<unknown>): Pi
       .map(({ summary, manifest }): InstalledPack => ({ id: summary.id, release: batch.release, summary, manifest, source: 'online', installedAt }));
     if (updates.length > 0) await shelf.take(activate(shelf.content, updates), [saveBatches(others)]);
     else await shelf.save([saveBatches(others)]);
+    // The end of the download and what it has brought are shown in one step. A late report about the
+    // progress would come in between, and whoever waits for the content would think that nothing came.
+    stopProgress();
     shelf.batches = others;
     await shelf.refresh({ error: null });
     return [];

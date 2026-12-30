@@ -25,8 +25,8 @@ describe('how to get a present', () => {
     expect(how({ kind: 'mastery', count: 1, worldId: 'code-planet' })).toEqual({ text: 'Win two stars in the big challenge: Code Planet.', to: '/worlds/code-planet' });
   });
 
-  it('names the kind of game when any world will do', () => {
-    expect(how({ kind: 'activities', count: 5, worldId: null, engineId: 'memory' }).text).toBe('Memory games: play 3 more new games.');
+  it('names the kind of game when any world will do, and shows only such games', () => {
+    expect(how({ kind: 'activities', count: 5, worldId: null, engineId: 'memory' })).toEqual({ text: 'Memory games: play 3 more new games.', to: '/browse?kind=memory' });
     expect(how({ kind: 'activities', count: 5, worldId: null, engineId: 'unknown' }).text).toBe('Play 3 more new games.');
   });
 

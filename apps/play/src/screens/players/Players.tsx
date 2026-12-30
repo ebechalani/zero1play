@@ -42,7 +42,7 @@ export function Screen() {
 
   const start = async (player: Profile, origin?: Element) => {
     app.audio.sfx('unlock');
-    void speak(player.name ? K.hello : K.welcome, { name: player.name });
+    void (player.name ? speak(K.hello, { name: player.name }, K.welcome) : speak(K.welcome));
     await goBack(origin);
   };
   const attempt = async (work: () => Promise<void>) => {

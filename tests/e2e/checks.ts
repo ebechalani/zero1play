@@ -73,7 +73,9 @@ function faultsOfLayout(finger: number): string[] {
     const touched = control.closest('label') ?? control.closest<HTMLElement>('.z1-input') ?? control;
     if (own.width < 2 && touched === control) continue;
     touched.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
-    const box = touched.getBoundingClientRect();
+    // Words inside of a sentence may be as high as the sentence, and go on in the next line.
+    const isWord = control.tagName === 'A' && getComputedStyle(control).display === 'inline';
+    const box = isWord ? control.getClientRects()[0] : touched.getBoundingClientRect();
     if (box.width < 2 || box.height < 2) continue;
 
     let isHeld = false;
@@ -88,8 +90,6 @@ function faultsOfLayout(finger: number): string[] {
       const at = document.elementFromPoint(px, py);
       return at !== null && (touched.contains(at) || at.contains(touched) === true && at.tagName === 'LABEL');
     };
-    // Words inside of a sentence may be as high as the sentence.
-    const isWord = control.tagName === 'A' && getComputedStyle(control).display === 'inline';
     if (!answers(x, y)) {
       const above = document.elementFromPoint(x, y);
       if (above) found.add(`${name(touched)} lies under ${name(above)}`);

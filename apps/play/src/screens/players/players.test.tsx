@@ -25,7 +25,7 @@ it('makes a player out of three answers, and all of them are optional', async ()
 }, 90_000);
 
 it('switches between children, each with their own stars', async () => {
-  const { app } = await openApp('/players?from=/worlds', {
+  const { app, heard } = await openApp('/players?from=/worlds', {
     prepare: async (app) => {
       for (const name of ['Lina', 'Karim']) await app.profiles.select((await app.profiles.create({ name, avatar: AVATAR, companion: 'one', age: 6 })).id);
       await app.progress.finish(result(app.library.activity('farm')!));
@@ -35,6 +35,8 @@ it('switches between children, each with their own stars', async () => {
   fireEvent.click(await button('Lina'));
   await waitFor(() => expect(app.profiles.getState().profiles.find(({ id }) => id === app.profiles.getState().activeId)?.name).toBe('Lina'), PATIENT);
   await waitFor(() => expect(app.progress.getState().attempts).toEqual([]), PATIENT);
+  // Only a voice on this device may know who plays here.
+  await waitFor(() => expect(heard).toContainEqual({ text: 'Hello Lina!', byStranger: 'Welcome!' }), PATIENT);
 }, 90_000);
 
 it('lets a guest stay and keeps the stars', async () => {

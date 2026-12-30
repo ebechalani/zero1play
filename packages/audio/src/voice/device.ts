@@ -24,6 +24,8 @@ export interface SpeakOptions {
   rate: number;
   volume: number;
   signal: AbortSignal;
+  /** What voices from the internet say instead. Without it they may read the text as well. */
+  toStrangers?: string;
   /** The first sound can be heard. */
   onStart(): void;
 }
@@ -104,15 +106,19 @@ export function createDeviceSpeaker(platform: SpeechPlatform): DeviceSpeaker {
     canSpeak: (lang) => chooseVoice(platform.voices(), lang) !== null,
     onChange: changed.on,
     async speak(text, lang, options) {
-      const { rate, volume, signal } = options;
+      const { rate, volume, signal, toStrangers } = options;
       if (watching && !available()) await wait(PATIENCE_MS, signal, changed.on);
-      const parts = splitText(text, (part) => estimateSeconds(part, lang, rate) <= LONGEST_PART_SECONDS);
+      const onDevice = () => platform.voices().filter((voice) => voice.localService);
+      // Decided once for the whole text: when a voice of this device fails halfway, no stranger takes over.
+      const isPrivate = toStrangers !== undefined && chooseVoice(onDevice(), lang) !== null;
+      const words = isPrivate ? text : (toStrangers ?? text);
+      const parts = splitText(words, (part) => estimateSeconds(part, lang, rate) <= LONGEST_PART_SECONDS);
       const failed = new Set<string>();
       let said = false;
       for (let i = 0; i < parts.length && failed.size < ATTEMPTS; ) {
         const pause = cancelledAt + PAUSE_AFTER_CANCEL_MS - performance.now();
         if (pause > 0) await wait(pause, signal);
-        const voice = signal.aborted ? null : chooseVoice(platform.voices(), lang, failed);
+        const voice = signal.aborted ? null : chooseVoice(isPrivate ? onDevice() : platform.voices(), lang, failed);
         if (!voice) break;
         if (await utter({ text: parts[i], voice, rate, volume }, timeLimitMs(parts[i], lang, rate), options)) {
           said = true;

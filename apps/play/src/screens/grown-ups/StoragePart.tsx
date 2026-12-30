@@ -70,6 +70,7 @@ export function StoragePart() {
         <div className="settings-text">
           <p>{t(S.privacy1)}</p>
           <p>{t(S.privacy2)}</p>
+          <p>{t(S.privacyVoice)}</p>
           <p>{t(S.privacy3)}</p>
         </div>
       </Panel>

@@ -56,8 +56,9 @@ function Certificate({ player, visa: { world, certificate } }: { player: Profile
   useMusic('home');
 
   const waiting = `${spoken(K.waiting, { world: spoken(world.name) })} ${spoken(way === 'challenge' ? PASSPORT.byChallenge : PASSPORT.byGames)}`;
-  const read = () =>
-    void say(earnedAt ? [`${spoken(K.title)}.`, spoken(K.to), `${player.name || spoken(K.me)},`, spoken(way === 'challenge' ? K.challenge : K.games), `${spoken(world.name)}.`, spoken(K.bravo)].join(' ') : waiting);
+  const praise = (name: string) =>
+    [`${spoken(K.title)}.`, spoken(K.to), `${name},`, spoken(way === 'challenge' ? K.challenge : K.games), `${spoken(world.name)}.`, spoken(K.bravo)].join(' ');
+  const read = () => void (earnedAt ? say(praise(player.name || spoken(K.me)), praise(spoken(K.me))) : say(waiting));
   useEffect(() => {
     if (earnedAt) {
       app.audio.sfx('win');

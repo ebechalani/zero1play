@@ -45,7 +45,7 @@ const plays =
   };
 
 it('leads from a stamp in the passport to the certificate, and prints it', async () => {
-  const { app } = await openApp('/me/progress', { computer: await computer(), prepare: plays(['count'], ['final']) });
+  const { app, heard } = await openApp('/me/progress', { computer: await computer(), prepare: plays(['count'], ['final']) });
   await heading('Maya');
   await button('2 games finished');
   await button('Letter Forest, a stamp for later');
@@ -54,6 +54,9 @@ it('leads from a stamp in the passport to the certificate, and prints it', async
 
   const paper = await screen.findByRole('group', { name: 'My certificate' }, PATIENT);
   for (const words of ['Certificate', 'Maya', 'for winning the big challenge:', 'Number Kingdom']) within(paper).getByText(words);
+  // A voice from the internet reads it as well, but not the name.
+  const certificate = heard.find(({ text }) => text.includes('Maya'))!;
+  expect(certificate.byStranger).toBe(certificate.text.replace('Maya', 'me'));
   const print = plugInPrinter();
   fireEvent.click(await button('Print it'));
   await waitFor(() => expect(print).toHaveBeenCalledOnce(), PATIENT);

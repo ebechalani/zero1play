@@ -42,6 +42,11 @@ export interface SayOptions {
   recording?: string | null;
   /** Stop whatever is being said first. Default true. */
   interrupt?: boolean;
+  /**
+   * For a text that tells something about a child, such as a nickname. Only a voice on this device
+   * may read it. A voice from the internet is a stranger, and says these words instead.
+   */
+  toStrangers?: string;
 }
 
 export interface AudioEngine {

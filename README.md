@@ -69,4 +69,5 @@ supabase         database, access rules and the publishing function for the inte
 
 Everything about a child stays on the device. The app has no accounts, no advertisements, no
 tracking and no links to other places. It only downloads content, and only from the address it
-was built with.
+was built with. A device that has no voice of its own for a language can use one from the internet.
+Such a voice gets the words it reads aloud, but never the name of a child.

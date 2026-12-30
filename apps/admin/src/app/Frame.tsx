@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState, type MouseEvent } from 'react';
+import { Suspense, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { Icon, Logo } from '@zero1/art';
 import { LANG_INFO, LANGS } from '@zero1/core';
@@ -31,10 +31,23 @@ function useLinks() {
   };
 }
 
+/** Keyboards and screen readers go along to a new page, unless it has already put them somewhere. */
+function useFocusOnArrival(pathname: string) {
+  const page = useRef<HTMLElement>(null);
+  const last = useRef(pathname);
+  useEffect(() => {
+    if (last.current === pathname) return;
+    last.current = pathname;
+    if (!page.current!.contains(document.activeElement)) page.current!.focus({ preventScroll: true });
+  }, [pathname]);
+  return page;
+}
+
 /** The sidebar and the top row that surround every page. */
 export function Frame() {
   const { t } = useLocale();
   const { pathname } = useLocation();
+  const page = useFocusOnArrival(pathname);
   const followLink = useLinks();
   const isWide = useWide();
   const [isOpen, setIsOpen] = useState(false);
@@ -49,7 +62,7 @@ export function Frame() {
 
   return (
     <div className="portal" data-menu={isOpen || undefined} onClick={followLink}>
-      <aside className="portal-side" inert={!isWide && !isOpen}>
+      <aside className="portal-side" aria-label={t(S.menu)} inert={!isWide && !isOpen}>
         <Sidebar />
       </aside>
       {isOpen && <div className="portal-scrim" onClick={() => setIsOpen(false)} />}
@@ -60,7 +73,7 @@ export function Frame() {
           <Waiting />
           <Account />
         </header>
-        <main className="portal-page">
+        <main ref={page} className="portal-page" tabIndex={-1}>
           <Suspense fallback={<PageLoading />}>
             <Outlet />
           </Suspense>

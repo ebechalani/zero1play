@@ -1,5 +1,6 @@
 // Drives the real server over HTTP through the same client the portal uses.
 import { mkdtemp, readdir, rm, utimes, writeFile } from 'node:fs/promises';
+import { request } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -97,6 +98,18 @@ describe('who may come in', () => {
     // A form on another site can send a cookie in old browsers, but not this header.
     const forged = await raw('/api/admin/releases', { method: 'POST', headers: { cookie: cookie.split(';')[0] }, body: '{}' });
     expect(forged.status).toBe(401);
+  });
+  it('does not listen to a site that lets its own name lead to this computer', async () => {
+    const ask = (host: string) =>
+      new Promise<number | undefined>((resolve, reject) => {
+        const body = JSON.stringify({ email: 'one@example.test', password: 'correct horse' });
+        const headers = { host, 'x-zero1-admin': '1', 'content-length': Buffer.byteLength(body) };
+        const asked = request(`${base}/api/admin/session`, { method: 'POST', headers }, (response) => resolve(response.resume().statusCode));
+        asked.on('error', reject).end(body);
+      });
+    for (const host of ['evil.example', 'evil.example:4010', 'localhost.evil.example', '127.0.0.1.evil.example']) expect(await ask(host), host).toBe(401);
+    // A tablet in the same network uses the number of the computer.
+    for (const host of ['localhost:4010', '127.0.0.1:4010', '192.168.1.20:5174', '[::1]:4010']) expect(await ask(host), host).toBe(200);
   });
   it('slows down guessing, and says the same for a wrong address and a wrong password', async () => {
     const guesser = person();

@@ -65,6 +65,26 @@ describe('the voice of the device', () => {
     expect(seconds).toBe(0);
     expect(platform.said).toEqual([]);
   });
+  describe('when a text tells something about a child', () => {
+    const ONLINE: DeviceVoice = { ...ENGLISH, name: 'Google US English', voiceURI: 'google', localService: false, default: false };
+    const greet = (platform: SpeechPlatform) => timed(createDeviceSpeaker(platform).speak('Hello Maya!', 'en', options({ toStrangers: 'Hello!' })));
+
+    it('reads it with a voice of the device', async () => {
+      const platform = createPlatform(talk, [ONLINE, ENGLISH]);
+      expect((await greet(platform)).result).toBe(true);
+      expect(platform.said).toMatchObject([{ text: 'Hello Maya!', voice: ENGLISH }]);
+    });
+    it('gives a voice from the internet other words', async () => {
+      const platform = createPlatform(talk, [ONLINE]);
+      expect((await greet(platform)).result).toBe(true);
+      expect(platform.said).toMatchObject([{ text: 'Hello!', voice: ONLINE }]);
+    });
+    it('rather stays silent than asks a voice from the internet for help', async () => {
+      const platform = createPlatform((utterance, events) => (utterance.voice === ONLINE ? talk(utterance, events) : setTimeout(events.error, 20)), [ONLINE, ENGLISH, OTHER]);
+      expect((await greet(platform)).result).toBe(false);
+      expect(platform.said.map(({ voice }) => voice.name)).toEqual(['Zira', 'David']);
+    });
+  });
   it('says long texts in parts, because Chrome stops in the middle of them', async () => {
     const platform = createPlatform(talk);
     const text = Array.from({ length: 12 }, (_, i) => `This is sentence number ${i + 1} of a rather long story.`).join(' ');

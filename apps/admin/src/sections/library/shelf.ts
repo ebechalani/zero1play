@@ -2,7 +2,7 @@
 // like looking up from a book: the same page, the same line.
 import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { type Catalog, type Lang } from '@zero1/core';
-import { createFinder, EVERYTHING, type Search, type Thing } from './find.ts';
+import { createFinder, EVERYTHING, GAPS, type Search, type Thing } from './find.ts';
 
 const STEP = 60;
 
@@ -24,6 +24,12 @@ export const shelf = {
   /** Where the way back leads: to the library or to the new things. */
   back: '/library',
 };
+
+/** Links may ask for whatever lacks something, such as `?missing=name-fr`. Its names lie ready to be typed. */
+export function lookForMissing(asked: string | null) {
+  const gap = GAPS.find((one) => one === asked);
+  if (gap) Object.assign(shelf, { search: { ...EVERYTHING, gap }, view: gap.startsWith('name-') ? 'table' : shelf.view, list: atTheTop() });
+}
 
 /** The part of the portal that scrolls. It stays the same from page to page. */
 export const portalPage = () => document.querySelector<HTMLElement>('.portal-page')!;

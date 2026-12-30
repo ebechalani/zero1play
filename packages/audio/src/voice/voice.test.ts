@@ -46,6 +46,12 @@ describe('the voice', () => {
     expect(log).toEqual(['file: cow.mp3', 'device: Cow', 'device: Cow']);
     expect(await setUp({ canSpeak: false }).voice.say('Cow', 'en')).toBe('none');
   });
+  it('tells the device which words are meant for strangers', async () => {
+    const speak = vi.fn<DeviceSpeaker['speak']>().mockResolvedValue(true);
+    const voice = createVoice({ settings: () => DEFAULT_AUDIO_SETTINGS, device: { canSpeak: () => true, onChange: () => () => {}, speak }, files: () => null });
+    await voice.say('Hello Maya!', 'en', { toStrangers: 'Hello!' });
+    expect(speak).toHaveBeenCalledWith('Hello Maya!', 'en', expect.objectContaining({ toStrangers: 'Hello!' }));
+  });
   it('lets a new text interrupt the old one', async () => {
     const { voice, speaking } = setUp();
     const first = voice.say('One', 'en');

@@ -25,6 +25,8 @@ export interface OpenedApp {
   computer: Computer;
   /** Every file that somebody saved, in order. */
   saved: FileToSave[];
+  /** Everything that was read aloud, and what a voice from the internet would have said. */
+  heard: { text: string; byStranger: string }[];
   /** What somebody will choose the next time the app asks for files. */
   choose(files: OpenedFile[]): void;
   /** Files that arrive from outside, such as a double click. */
@@ -60,6 +62,16 @@ export async function openApp(path: string, { computer, settings, prepare }: Ope
       return () => (listener = null);
     },
   });
+  const heard: OpenedApp['heard'] = [];
+  const { say } = app.audio;
+  app.audio.say = (text, lang, options) => {
+    const byStranger = options?.toStrangers ?? text;
+    if (app.profiles.getState().profiles.some(({ name }) => name && byStranger.includes(name))) {
+      throw new Error(`A voice from the internet would learn the name of a child: "${byStranger}"`);
+    }
+    heard.push({ text, byStranger });
+    return say(text, lang, options);
+  };
   await prepare?.(app);
   const go = (to: string) => {
     location.hash = `#${to}`;
@@ -72,7 +84,7 @@ export async function openApp(path: string, { computer, settings, prepare }: Ope
     await waitFor(() => assert(listener), PATIENT);
     listener!(files);
   };
-  return { app, computer: machine, saved, choose: (files) => (chosen = files), arrive, go };
+  return { app, computer: machine, saved, heard, choose: (files) => (chosen = files), arrive, go };
 }
 
 /** Screens are loaded when they are first opened, which takes a while the first time. */

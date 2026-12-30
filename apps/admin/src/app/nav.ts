@@ -60,7 +60,7 @@ const EDITORS: Record<ItemKind, (id: string) => string> = {
   tag: () => '/categories?part=tags',
   skill: () => '/categories?part=skills',
   curriculum: () => '/curriculum',
-  translation: () => '/translations',
+  translation: (id) => `/translations?text=${encodeURIComponent(id)}`,
   difficulty: () => '/templates?part=levels',
 };
 /** Where an item is edited. */

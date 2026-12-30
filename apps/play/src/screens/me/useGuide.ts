@@ -15,12 +15,15 @@ export function useGuide() {
     },
     [audio],
   );
-  /** `words` are already in the language of the interface, with all vowel marks. */
+  /**
+   * `words` are already in the language of the interface, with all vowel marks. When the name of a
+   * child is among them, a voice from the internet must not learn it, and says something else.
+   */
   const say = useCallback(
-    async (words: string) => {
+    async (words: string, toStrangers?: string) => {
       const own = ++turn.current;
       setTalking(true);
-      await audio.say(words, lang);
+      await audio.say(words, lang, { toStrangers });
       if (turn.current === own) setTalking(false);
     },
     [audio, lang],

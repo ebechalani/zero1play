@@ -1,8 +1,9 @@
 import { Component, type CSSProperties, type ReactNode } from 'react';
 import { Icon, Img } from '@zero1/art';
-import type { Activity, AdminItem, ItemKind, Mission, Resource, Sequence } from '@zero1/core';
+import type { Activity, AdminItem, ItemKind, Mission, Resource, Reward, Sequence } from '@zero1/core';
 import { Picture, useFileUrl, useLibrary } from '@zero1/engine-sdk';
 import { ActivityCover, StoryCover } from '@zero1/player';
+import { PresentPicture } from '@zero1/studio/editor/PresentField.tsx';
 import { KIND_ICONS } from '../../parts/ItemLink.tsx';
 import './items.css';
 
@@ -20,6 +21,7 @@ export function ItemLook({ kind, item }: { kind: ItemKind; item: AdminItem | und
           {item.kind === 'activity' ? <ActivityCover activity={item.data as Activity} plain />
           : item.kind === 'mission' ? <StoryCover story={item.data as Mission} plain />
           : item.kind === 'sequence' ? <LessonCover lesson={item.data as Sequence} />
+          : item.kind === 'reward' ? <PresentPicture reward={item.data as Reward} />
           : <OwnPicture item={item} />}
         </Careful>
       )}

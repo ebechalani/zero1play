@@ -29,7 +29,7 @@ body { overflow: hidden; background: var(--color-paper); }
 [dir='rtl'] .portal-user { padding: 0.25rem 0.25rem 0.25rem 0.75rem; }
 .portal-user > span:first-child { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--color-turquoise-shade); color: var(--color-white); font-family: var(--font-display); }
 @media (hover: hover) { .portal-user:hover { background: var(--color-mist); } }
-.portal-page { position: relative; min-height: 0; overflow: auto; scrollbar-gutter: stable; }
+.portal-page { position: relative; min-height: 0; overflow: auto; outline: none; scrollbar-gutter: stable; }
 .portal-loading { display: grid; place-items: center; height: 100%; min-height: 12rem; font-size: 2rem; color: var(--color-blue); }
 .portal-reason { display: block; margin-top: 0.75rem; color: var(--color-ink-3); font-size: 0.875rem; overflow-wrap: anywhere; }
 
@@ -43,7 +43,10 @@ body { overflow: hidden; background: var(--color-paper); }
 @media (width < 40rem) {
   .portal-top { gap: 0.25rem; padding-inline: 0.5rem; }
   /* What needs nobody has no room here. */
-  .portal-user-name, .portal-waiting > span, .portal-waiting[data-quiet], .portal-if-wide { display: none; }
+  .portal-waiting > span, .portal-waiting[data-quiet], .portal-if-wide { display: none; }
+  /* Only for voices: whose account it is. */
+  .portal-user { position: relative; }
+  .portal-user-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .portal-if-narrow { display: inline; }
   .portal-account { margin-inline-start: auto; }
 }

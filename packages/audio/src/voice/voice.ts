@@ -65,7 +65,7 @@ export function createVoice({ settings, device, files }: VoiceParts): Voice {
   }
 
   return {
-    async say(text, lang, { recording, interrupt = true } = {}) {
+    async say(text, lang, { recording, interrupt = true, toStrangers } = {}) {
       const { muted, voice: volume } = settings();
       if (muted || volume === 0) {
         if (interrupt) stop();
@@ -80,7 +80,7 @@ export function createVoice({ settings, device, files }: VoiceParts): Voice {
         };
         const { voice, voiceRate } = settings();
         const played = recording && (await files()?.play(recording, signal, by('recording')));
-        if (!played && !signal.aborted) await device?.speak(text, lang, { rate: voiceRate, volume: voice, signal, onStart: by('device') });
+        if (!played && !signal.aborted) await device?.speak(text, lang, { rate: voiceRate, volume: voice, signal, onStart: by('device'), toStrangers });
         setSpeaking(false);
       });
       return spokenBy;

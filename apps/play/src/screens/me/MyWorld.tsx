@@ -205,7 +205,7 @@ function Room({ player }: { player: Profile }) {
                 still={isFurnishing}
                 onHello={() => {
                   audio.sfx('pick');
-                  void (player.name ? speak(K.hello, { name: player.name }) : speak(K.helloGuest));
+                  void (player.name ? speak(K.hello, { name: player.name }, K.helloGuest) : speak(K.helloGuest));
                 }}
                 onWalk={(dx, dy) => walk({ x: places.child.x + dx, y: places.child.y + dy })}
                 onName={keepThings}

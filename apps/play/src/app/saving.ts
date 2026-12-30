@@ -7,8 +7,8 @@ import { explainFileError } from './importing.ts';
 
 const S = defineStrings('saving', {
   saved: { en: '"{name}" is saved', fr: '« {name} » est enregistré', ar: 'حُفظ "{name}"' },
-  downloading: { en: '"{name}" is in your downloads', fr: '« {name} » est dans vos téléchargements', ar: '"{name}" في مجلد التنزيلات' },
-  shared: { en: '"{name}" was handed over', fr: '« {name} » a été transmis', ar: 'سُلّم "{name}"' },
+  downloading: { en: '"{name}" is in your downloads', fr: '« {name} » est dans les téléchargements', ar: '"{name}" في مجلد التنزيلات' },
+  shared: { en: '"{name}" was handed over', fr: '« {name} » a été transmis', ar: 'تمت مشاركة "{name}"' },
   failed: { en: 'The file could not be saved', fr: 'Le fichier n’a pas pu être enregistré', ar: 'تعذّر حفظ الملف' },
   omitted: {
     en: 'These pictures must not be passed on, so they are not in the file: {names}. Another device shows them when it has them.',

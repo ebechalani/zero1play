@@ -1,7 +1,9 @@
 // How a child gets a present that is still on its way: always one friendly thing to do next, never a price.
 import type { Catalog, Mission, Reward } from '@zero1/core';
 import { definePlural, defineStrings, type Locale, type Phrase, type PluralPhrase } from '@zero1/i18n';
+import { NO_FILTER } from '@zero1/studio/activity-filter.ts';
 import { paths } from '../../../app/paths.ts';
+import { placeOf } from '../../worlds/place.ts';
 
 const K = defineStrings('app.earn', {
   welcome: { en: 'Play a game, and it is yours.', fr: 'Joue une partie, et c’est à toi.', ar: 'لِنَلْعَبْ لُعْبَةً، فَتُصْبِحَ الْهَدِيَّةُ لَنَا.' },
@@ -91,7 +93,7 @@ export function howToEarn({ rule }: Pick<Reward, 'rule'>, missing: number, { t, 
     case 'activities': {
       const kind: Phrase | undefined = GAMES[rule.engineId as keyof typeof GAMES];
       const place = world?.name ?? kind;
-      return { text: place ? tn(P.gamesIn, missing, { place: t(place) }) : tn(P.games, missing), to: kind && !world ? paths.browse : to };
+      return { text: place ? tn(P.gamesIn, missing, { place: t(place) }) : tn(P.games, missing), to: kind && !world ? placeOf({ ...NO_FILTER, engineId: rule.engineId! }) : to };
     }
     case 'worlds':
       return { text: tn(P.worlds, missing), to };

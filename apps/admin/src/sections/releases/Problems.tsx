@@ -36,12 +36,12 @@ export function Problems({ troubles, level }: { troubles: readonly Trouble[]; le
         <header className="troubles-head">
           <Icon name="error" />
           <div>
-            <h3 id={id}>{t(R.stops)}</h3>
+            <h2 id={id}>{t(R.stops)}</h2>
             <p>{t(R.stopsText)}</p>
           </div>
         </header>
       ) : (
-        <h3 id={id}>
+        <h2 id={id}>
           <button type="button" className="troubles-head" aria-expanded={isUnfolded} onClick={() => setIsUnfolded(!isUnfolded)}>
             <Icon name="warning" />
             <span>
@@ -50,7 +50,7 @@ export function Problems({ troubles, level }: { troubles: readonly Trouble[]; le
             </span>
             <Icon name="chevron-down" className="troubles-arrow" />
           </button>
-        </h3>
+        </h2>
       )}
       {isUnfolded && (
         <ul>
@@ -164,7 +164,7 @@ function NamelessRow({ lang, users }: Extract<Trouble, { type: 'nameless' }>) {
         <p>{t(R.namelessText)}</p>
       </div>
       <div className="trouble-actions">
-        <LinkButton size="sm" variant="secondary" icon="translate" href="#/translations">
+        <LinkButton size="sm" variant="secondary" icon="translate" href={`#/library?missing=name-${lang}`}>
           {t(R.translate)}
         </LinkButton>
       </div>

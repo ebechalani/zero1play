@@ -6,6 +6,7 @@
 | --- | --- |
 | `npx tsc -p tsconfig.json` | Type-checks everything (about five seconds) |
 | `npx vitest run packages/core` | Runs the tests below one folder |
+| `npm run test:e2e` | Builds the app and the portal, and tries them in a real browser. With `E2E_LANE=1` in front, a second run has folders and addresses of its own |
 | `node tools/shot.mjs engines/memory/memory --name Easy --lang ar --size 1366x768 --out .artifacts/x.png` | Picture of one demo from the workbench |
 | `node tools/sheet.mjs "<glob>" --out .artifacts/x.png` | Contact sheet of drawings |
 
@@ -21,7 +22,9 @@ every exported component of any `*.demo.tsx` file under `packages/*/src` and
    `audio/src/types.ts` are shared by everybody. Do not change them alone.
 3. Relative imports carry the file extension. Only erasable TypeScript syntax.
 4. No interface text in components. Use `defineStrings` with English, French and
-   Arabic, Arabic fully vowelled wherever children read it.
+   Arabic, Arabic fully vowelled wherever children read it. Write the texts out as plain
+   literals: the portal offers all of them for rewording, and `tools/lib/phrases.ts` reads
+   them from the source code. What has to be computed is listed there under `COMPUTED`.
 5. No emoji anywhere in the product. No stock pictures. Icons come from
    `packages/art`.
 6. A control that does nothing must not exist. Never report a success that did not
@@ -42,3 +45,7 @@ every exported component of any `*.demo.tsx` file under `packages/*/src` and
     inside it (also every `.sr-only` text) does not scroll along and makes the page higher
     than the window. Grids that scroll have `grid-auto-rows: max-content`, or their rows
     get squashed.
+12. What tells something about a child stays on the device. A voice may come from the
+    internet, so a text with a nickname is only read aloud with `toStrangers`: the words
+    for such a voice, without the name. `useSpeak` asks for them, and the tests of the app
+    fail when a name would get out.
