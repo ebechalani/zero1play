@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { SaveInput } from '@zero1/core';
+import type { Resource, SaveInput } from '@zero1/core';
 import { game, openWorkspace, picture, words } from '../test-kit.tsx';
 import { whereUsed } from './references.ts';
-import { nameOf } from './workspace.ts';
+import { nameOf, type Workspace } from './workspace.ts';
 
 const text = (value: string) => new TextEncoder().encode(value);
 
@@ -26,6 +26,39 @@ describe('the workspace', () => {
     const send = vi.spyOn(workspace.backend, 'saveMany');
     expect(await workspace.saveMany([])).toEqual([]);
     expect(send).not.toHaveBeenCalled();
+  });
+
+  describe('when things change quickly', () => {
+    /** Changes one field of the ball, on top of whatever is there by then. */
+    const ballWith = (workspace: Workspace, more: Partial<Resource>) => () => {
+      const { data, version } = workspace.item('resource', 'ball')!;
+      return [{ ...picture('ball'), data: { ...data, ...more }, baseVersion: version }] as SaveInput[];
+    };
+
+    it('nobody gets in their own way: a name and a shelf at the same moment are two saves', async () => {
+      const workspace = await openWorkspace([picture('ball')]);
+      const load = vi.spyOn(workspace, 'load');
+      const send = vi.spyOn(workspace.backend, 'saveMany');
+      await Promise.all([workspace.change(ballWith(workspace, { name: words('red ball') })), workspace.change(ballWith(workspace, { category: 'food' }))]);
+      expect(workspace.item('resource', 'ball')).toMatchObject({ version: 3, data: { name: words('red ball'), category: 'food' } });
+      expect(send).toHaveBeenCalledTimes(2);
+      expect(load).not.toHaveBeenCalled();
+    });
+
+    it('a change goes on top of what somebody else has saved in the meantime', async () => {
+      const workspace = await openWorkspace([picture('ball')]);
+      await workspace.backend.saveMany([{ ...picture('ball', { name: words('their ball') }), baseVersion: 1 }] as SaveInput[]);
+      await workspace.change(ballWith(workspace, { category: 'food' }));
+      expect(workspace.item('resource', 'ball')!.data).toMatchObject({ name: words('their ball'), category: 'food' });
+    });
+
+    it('one that fails says so and does not hold up the next one', async () => {
+      const workspace = await openWorkspace([picture('ball')]);
+      vi.spyOn(workspace.backend, 'saveMany').mockRejectedValueOnce(new Error('offline'));
+      const [first, second] = await Promise.allSettled([workspace.change(ballWith(workspace, { name: words('red ball') })), workspace.change(ballWith(workspace, { category: 'food' }))]);
+      expect([first.status, second.status]).toEqual(['rejected', 'fulfilled']);
+      expect(workspace.item('resource', 'ball')!.data).toMatchObject({ name: words('ball'), category: 'food' });
+    });
   });
 
   it('removes things and brings them back', async () => {

@@ -1,5 +1,5 @@
 // Changing many things at once, without ever writing over the work of somebody else.
-import { AdminError, type SaveInput } from '@zero1/core';
+import type { SaveInput } from '@zero1/core';
 import type { Workspace } from '../../app/workspace.ts';
 import type { Thing } from './find.ts';
 
@@ -30,14 +30,7 @@ export async function changeThings(workspace: Workspace, ids: readonly string[],
   const saved: Thing[] = [];
   for (let from = 0; from < ids.length; from += AT_ONCE) {
     const part = ids.slice(from, from + AT_ONCE);
-    try {
-      saved.push(...((await workspace.saveMany(inputs(part))) as Thing[]));
-    } catch (error) {
-      if (!(error instanceof AdminError) || error.code !== 'conflict') throw error;
-      // Somebody was faster. The same change goes on top of their version.
-      await workspace.load();
-      saved.push(...((await workspace.saveMany(inputs(part))) as Thing[]));
-    }
+    saved.push(...((await workspace.change(() => inputs(part))) as Thing[]));
   }
   return saved;
 }

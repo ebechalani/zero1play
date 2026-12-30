@@ -1,5 +1,5 @@
 // Texts that are being typed. They are saved by themselves, a moment after the last key, and every one can be taken back.
-import { AdminError, LANGS, type Lang, type LocalizedText, type SaveInput } from '@zero1/core';
+import { LANGS, type Lang, type LocalizedText, type SaveInput } from '@zero1/core';
 import type { Phrase } from '@zero1/i18n';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { Workspace } from '../../app/workspace.ts';
@@ -58,17 +58,6 @@ function inputsFor(workspace: Workspace, wordings: readonly Wording[]): SaveInpu
   });
 }
 
-async function saveWordings(workspace: Workspace, wordings: readonly Wording[]) {
-  try {
-    await workspace.saveMany(inputsFor(workspace, wordings));
-  } catch (error) {
-    if (!(error instanceof AdminError) || error.code !== 'conflict') throw error;
-    // Somebody was faster. The same words go on top of their version.
-    await workspace.load();
-    await workspace.saveMany(inputsFor(workspace, wordings));
-  }
-}
-
 export function createEdits(workspace: Workspace): Edits {
   const store = createStore<EditsState>(() => ({ typed: new Map(), steps: [], isSaving: false, problem: null }));
   const { getState, setState } = store;
@@ -95,7 +84,7 @@ export function createEdits(workspace: Workspace): Edits {
     for (let cells = complete(); cells.length > 0; cells = complete()) {
       setState({ isSaving: true });
       try {
-        await saveWordings(workspace, cells.map(([, wording]) => wording));
+        await workspace.change(() => inputsFor(workspace, cells.map(([, wording]) => wording)));
       } catch (problem) {
         setState({ isSaving: false, problem });
         unwarn();

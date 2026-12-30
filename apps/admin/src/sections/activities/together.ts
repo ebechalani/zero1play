@@ -1,6 +1,6 @@
 // Changing several items at once, without ever writing over the work of somebody else.
 import { useCallback } from 'react';
-import { AdminError, type AdminItem, type ItemKind, type SaveInput } from '@zero1/core';
+import type { AdminItem, ItemKind, SaveInput } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
 import { useToast } from '@zero1/ui';
 import { useWorkspace } from '../../app/context.tsx';
@@ -29,14 +29,7 @@ export async function changeItems<K extends ItemKind>(workspace: Workspace, kind
   const saved: AdminItem<K>[] = [];
   for (let from = 0; from < ids.length; from += AT_ONCE) {
     const part = ids.slice(from, from + AT_ONCE);
-    try {
-      saved.push(...((await workspace.saveMany(inputs(part))) as AdminItem<K>[]));
-    } catch (error) {
-      if (!(error instanceof AdminError) || error.code !== 'conflict') throw error;
-      // Somebody was faster. The same change goes on top of their version.
-      await workspace.load();
-      saved.push(...((await workspace.saveMany(inputs(part))) as AdminItem<K>[]));
-    }
+    saved.push(...((await workspace.change(() => inputs(part))) as AdminItem<K>[]));
   }
   return saved;
 }

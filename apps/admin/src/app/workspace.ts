@@ -1,5 +1,6 @@
 // Everything the administrators edit, loaded once and kept in step with every save.
 import {
+  AdminError,
   ITEM_SCHEMAS,
   prepareUpload,
   zCatalog,
@@ -41,6 +42,12 @@ export interface Workspace extends StoreApi<WorkspaceState> {
   save<K extends ItemKind>(input: SaveInput<K>): Promise<AdminItem<K>>;
   /** All or nothing. */
   saveMany(inputs: SaveInput[]): Promise<AdminItem[]>;
+  /**
+   * Saves changes one after the other, so that somebody quick never gets in their own way.
+   * `make` builds them from the items as they are by then. It is asked again when somebody
+   * else was faster, so that the same change goes on top of their version.
+   */
+  change(make: () => SaveInput[]): Promise<AdminItem[]>;
   remove(items: readonly { kind: ItemKind; id: string }[]): Promise<void>;
   /** Brings back an earlier version, also of something that was deleted. */
   restore(kind: ItemKind, id: string, version: number): Promise<AdminItem>;
@@ -78,7 +85,8 @@ export function createWorkspace(backend: AdminBackend, engines: EngineRegistry):
     setState({ items });
   };
 
-  return {
+  let lastChange: Promise<unknown> = Promise.resolve();
+  const workspace: Workspace = {
     ...store,
     backend,
     engines,
@@ -105,6 +113,19 @@ export function createWorkspace(backend: AdminBackend, engines: EngineRegistry):
       update(items);
       return items;
     },
+    change(make) {
+      const saved = lastChange.then(async () => {
+        try {
+          return await workspace.saveMany(make());
+        } catch (error) {
+          if (!(error instanceof AdminError) || error.code !== 'conflict') throw error;
+          await workspace.load();
+          return workspace.saveMany(make());
+        }
+      });
+      lastChange = saved.catch(() => {});
+      return saved;
+    },
     async remove(items) {
       // One after the other: whatever was removed before a failure is shown as removed.
       for (const { kind, id } of items) {
@@ -122,6 +143,7 @@ export function createWorkspace(backend: AdminBackend, engines: EngineRegistry):
       return { file: await backend.uploadFile(prepared.bytes, prepared.file.mime, name), removed: prepared.removed };
     },
   };
+  return workspace;
 }
 
 /** The items as a `Library`. Lists are rebuilt only when one of their items has changed. */

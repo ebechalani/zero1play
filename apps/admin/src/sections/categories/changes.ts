@@ -1,6 +1,6 @@
 // Several items that change together, and can all go back together: a new order, a name that
 // two tags share from now on, a category that moves its pictures before it goes.
-import { AdminError, type AdminItem, type ItemData, type ItemKind, type SaveInput, type Status } from '@zero1/core';
+import type { AdminItem, ItemData, ItemKind, SaveInput, Status } from '@zero1/core';
 import type { Workspace } from '../../app/workspace.ts';
 
 interface Ref {
@@ -38,29 +38,22 @@ export async function applyChanges(workspace: Workspace, { create = [], change =
   const before: AdminItem[] = [];
   const after: AdminItem[] = [];
   const save = async (part: readonly Change[]) => {
-    const old: AdminItem[] = [];
-    const inputs = part.flatMap(({ kind, id, to, status }): SaveInput[] => {
-      const item = workspace.item(kind, id);
-      const data = item && to(item.data);
-      if (!item || (same(data, item.data) && (status ?? item.status) === item.status)) return [];
-      old.push(item as AdminItem);
-      return [{ kind, id, data: data!, status: status ?? item.status, inCore: item.inCore, baseVersion: item.version }];
-    });
-    after.push(...(await workspace.saveMany(inputs)));
+    let old: AdminItem[] = [];
+    const inputs = () => {
+      old = [];
+      return part.flatMap(({ kind, id, to, status }): SaveInput[] => {
+        const item = workspace.item(kind, id);
+        const data = item && to(item.data);
+        if (!item || (same(data, item.data) && (status ?? item.status) === item.status)) return [];
+        old.push(item as AdminItem);
+        return [{ kind, id, data: data!, status: status ?? item.status, inCore: item.inCore, baseVersion: item.version }];
+      });
+    };
+    after.push(...(await workspace.change(inputs)));
     before.push(...old);
   };
   const created = await workspace.saveMany(create.map(({ kind, data }) => ({ kind, id: data.id, data, status: 'published', inCore: true, baseVersion: null })));
-  for (let from = 0; from < change.length; from += AT_ONCE) {
-    const part = change.slice(from, from + AT_ONCE);
-    try {
-      await save(part);
-    } catch (error) {
-      if (!(error instanceof AdminError) || error.code !== 'conflict') throw error;
-      // Somebody was faster. The same change goes on top of their version.
-      await workspace.load();
-      await save(part);
-    }
-  }
+  for (let from = 0; from < change.length; from += AT_ONCE) await save(change.slice(from, from + AT_ONCE));
   const removed = remove.flatMap(({ kind, id }) => (workspace.item(kind, id) as AdminItem | undefined) ?? []);
   await workspace.remove(removed);
   return { before, after, created, removed };
