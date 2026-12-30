@@ -15,7 +15,7 @@ import { S } from './strings.ts';
 const RINGS = {
   done: draw('world-done', (a) => a.ring(256, 256, 232, 252, 52, 'leaf')),
   next: draw('world-next', (a) => a.ring(256, 256, 232, 252, 52, 'yellow')),
-  locked: draw('world-locked', (a) => a.ring(256, 256, 232, 252, 52, 'snow')),
+  later: draw('world-later', (a) => a.ring(256, 256, 232, 252, 52, 'turquoise')),
   mastery: draw('world-mastery', (a) => a.ring(256, 256, 232, 252, 52, 'purple')),
 };
 
@@ -69,8 +69,8 @@ export function WorldScene({ world, games, layout, hidden }: WorldSceneProps) {
           <ol className="world-stops" style={{ '--d': `${stop}px`, '--label': `${layout.label}px` } as CSSProperties}>
             {games.slice(first, first + points.length).map(({ data: activity }, i) => {
               const at = first + i;
-              const state = at < done ? 'done' : at === done ? 'next' : 'locked';
-              const sign: IconName = state === 'locked' ? 'lock' : activity.mastery ? 'trophy' : state === 'done' ? 'check' : 'play';
+              const state = at < done ? 'done' : at === done ? 'next' : 'later';
+              const sign: IconName = activity.mastery ? 'trophy' : state === 'done' ? 'check' : 'play';
               return (
                 <li key={activity.id} data-state={state} data-mastery={activity.mastery || undefined} style={{ left: points[i].x, top: points[i].y }}>
                   <span className="world-stop">

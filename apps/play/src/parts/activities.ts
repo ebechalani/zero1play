@@ -39,23 +39,23 @@ export function worldActivities(app: Pick<Zero1App, 'library' | 'workshop'>, wor
 
 export interface Stop {
   activity: Activity;
-  /** `open` stops can be played. The first one that is not done yet is `next`. */
-  state: 'done' | 'next' | 'open' | 'locked';
+  /** The first one that is not done yet is `next`. The others after it come `later`. */
+  state: 'done' | 'next' | 'later';
   stars: number;
 }
 
 /**
- * The path through a world. Finishing a stop opens the next one. Whoever wants to choose
- * freely uses the activity browser, where everything is open.
+ * The path through a world or a lesson. In a world the child chooses: every game can be played, and
+ * the next one only glows. In a lesson the teacher has chosen: the steps open one after the other.
  */
-export function pathOf(activities: Activity[], attempts: readonly Attempt[], free = false): Stop[] {
+export function pathOf(activities: Activity[], attempts: readonly Attempt[]): Stop[] {
   const best = bestStars(attempts);
   const isDone = (activity: Activity) => best.has(activity.id);
   const next = activities.find((activity) => !isDone(activity));
   return activities.map((activity) => ({
     activity,
     stars: best.get(activity.id) ?? 0,
-    state: isDone(activity) ? 'done' : activity === next ? 'next' : free ? 'open' : 'locked',
+    state: isDone(activity) ? 'done' : activity === next ? 'next' : 'later',
   }));
 }
 
@@ -66,7 +66,7 @@ export function useWorldPath(worldId: string): Stop[] {
   const attempts = useProgress((state) => state.attempts);
   const own = useWorkshop((state) => state.activities);
   return useMemo(
-    () => pathOf(worldActivities(app, worldId, lang), attempts, worldId === CLASSROOM),
+    () => pathOf(worldActivities(app, worldId, lang), attempts),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the revision and the own activities stand for what the app returns
     [app, library.revision, worldId, lang, attempts, own],
   );

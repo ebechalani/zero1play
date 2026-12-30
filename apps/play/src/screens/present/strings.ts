@@ -18,6 +18,7 @@ export const S = defineStrings('app.present', {
   normal: { en: 'Normal', fr: 'Normale', ar: 'عادي' },
   large: { en: 'Large', fr: 'Grande', ar: 'كبير' },
   huge: { en: 'Very large', fr: 'Très grande', ar: 'كبير جدًا' },
+  level: { en: 'Level', fr: 'Niveau', ar: 'المستوى' },
   hide: { en: 'Hide the controls', fr: 'Masquer les commandes', ar: 'إخفاء الأدوات' },
   show: { en: 'Show the controls', fr: 'Afficher les commandes', ar: 'إظهار الأدوات' },
   lesson: { en: 'Activities of this lesson', fr: 'Activités de cette leçon', ar: 'أنشطة هذا الدرس' },

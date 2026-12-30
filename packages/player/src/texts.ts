@@ -69,6 +69,20 @@ export const K = defineStrings('player', {
   back: { en: 'Back', fr: 'Retour', ar: 'رُجُوع' },
 });
 
+/** How children hear about the three levels. */
+export const LEVEL = {
+  ...defineStrings('player.level', {
+    title: { en: 'Which level?', fr: 'Quel niveau ?', ar: 'أَيَّ مُسْتَوًى نَخْتَار؟' },
+    button: { en: 'Level: {name}', fr: 'Niveau : {name}', ar: 'اَلْمُسْتَوَى: {name}' },
+    higher: { en: 'One level higher: {name}', fr: 'Un niveau au-dessus : {name}', ar: 'مُسْتَوًى أَعْلَى: {name}' },
+  }),
+  names: defineStrings('player.level.names', {
+    1: { en: 'Easy', fr: 'Facile', ar: 'سَهْل' },
+    2: { en: 'Medium', fr: 'Moyen', ar: 'مُتَوَسِّط' },
+    3: { en: 'Hard', fr: 'Difficile', ar: 'صَعْب' },
+  }),
+};
+
 export const DONE = {
   /** By stars: one for finishing, two for doing well, three when nearly everything worked at the first try. */
   titles: defineStrings('player.done', {

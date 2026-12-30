@@ -131,7 +131,7 @@ export function Board({ onShift, onRemove, roomy }: BoardProps) {
           </Button>
         </p>
       )}
-      <div className="st-scroll">
+      <div className="st-scroll" data-plan>
         <p id="st-map-help" className="sr-only">
           {t(S.mapHelp)}
         </p>

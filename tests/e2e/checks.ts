@@ -23,8 +23,8 @@ function faultsOfLayout(finger: number): string[] {
   // Things that are placed freely inside of a scrolling box stay behind when the box is not their home.
   for (const box of document.querySelectorAll<HTMLElement>('body *')) {
     if (!scrolls(box, 'overflowY') && !scrolls(box, 'overflowX')) continue;
-    // A page moves up and down. When it moves sideways as well, something in it is too wide.
-    if (scrolls(box, 'overflowY') && scrolls(box, 'overflowX') && box.scrollWidth > box.clientWidth + 1 && box.scrollHeight > box.clientHeight + 1 && box.checkVisibility()) {
+    // A page moves up and down. When it moves sideways as well, something in it is too wide. Only a plan is made for that.
+    if (!box.hasAttribute('data-plan') && scrolls(box, 'overflowY') && scrolls(box, 'overflowX') && box.scrollWidth > box.clientWidth + 1 && box.scrollHeight > box.clientHeight + 1 && box.checkVisibility()) {
       found.add(`${name(box)} moves sideways as well: ${box.scrollWidth} in ${box.clientWidth}`);
     }
     const { position, transform, contain, containerType } = getComputedStyle(box);

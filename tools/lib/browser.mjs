@@ -21,9 +21,22 @@ export async function picturesReady(page, { full = false, timeout = 10_000 } = {
     const needed = await page.evaluate(() => document.documentElement.scrollHeight);
     if (needed > height) await page.setViewportSize({ width, height: Math.min(needed, 16_000) });
   }
-  // A frame for the observers, then no picture may be in the making.
+  // A frame for the observers, then no picture may be in the making, and no empty one may stand in for another.
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 30))));
-  await page.waitForFunction(() => !document.querySelector('img[data-drawing]'), null, { timeout }).catch(() => {});
+  await page
+    .waitForFunction(
+      () => {
+        const isEmpty = (image) => image.getAttribute('src')?.startsWith("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='");
+        const isSeen = (image) => {
+          const { left, right, top, bottom, width } = image.getBoundingClientRect();
+          return width > 0 && right > 0 && left < innerWidth && bottom > 0 && top < innerHeight;
+        };
+        return !document.querySelector('img[data-drawing]') && ![...document.images].some((image) => isEmpty(image) && isSeen(image));
+      },
+      null,
+      { timeout },
+    )
+    .catch(() => {});
 }
 
 export async function withBrowser(run) {

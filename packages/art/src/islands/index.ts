@@ -39,6 +39,8 @@ const DRAWINGS = {
 export type IslandId = keyof typeof DRAWINGS;
 export type IslandMotion = Motion;
 export const ISLAND_IDS = Object.keys(DRAWINGS) as IslandId[];
+/** Is there an island for this world? Worlds that were made in the portal have a picture of their own. */
+export const isIsland = (worldId: string): worldId is IslandId => Object.hasOwn(DRAWINGS, worldId);
 
 /** A moving part. All measures are shares of the island's box, from 0 to 1. */
 export interface IslandPart {
@@ -52,8 +54,20 @@ export interface IslandPart {
   pivot: [x: number, y: number];
 }
 
+const wholes = new Map<IslandId, string>();
 const stills = new Map<IslandId, string>();
 const parts = new Map<IslandId, IslandPart[]>();
+
+/** The whole island in one picture, for places where nothing moves. */
+export function wholeIslandSvg(id: IslandId): string {
+  let svg = wholes.get(id);
+  if (!svg) {
+    const island: IslandDrawing = DRAWINGS[id];
+    svg = draw(`whole-${id}`, (a) => [island, ...island.parts].forEach((part) => part.draw(a)), ISLAND_WIDTH, ISLAND_HEIGHT);
+    wholes.set(id, svg);
+  }
+  return svg;
+}
 
 /** The still picture of an island, without its moving parts. */
 export function islandSvg(id: IslandId): string {

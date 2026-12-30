@@ -22,6 +22,7 @@ import { instructionOf, openGame } from './game.ts';
 import { GameStage, type PlayerSettings } from './GameStage.tsx';
 import { langFor, sceneFor } from './scene.ts';
 import type { Game } from './session.ts';
+import { LevelButton, LevelDialog, type LevelChoices } from './Levels.tsx';
 import { K, PRAISE, TRY_AGAIN } from './texts.ts';
 import { TimeLeft } from './TimeLeft.tsx';
 import { useGaze } from './useGaze.ts';
@@ -40,6 +41,8 @@ export interface PlayerProps {
   /** The wanted language. The activity's own is used when it does not have this one. */
   lang: Lang;
   difficulty: Difficulty;
+  /** Shows the level of the game, and lets the child choose another one. Left out when a grown-up has decided it. */
+  levels?: LevelChoices | null;
   /** Who plays along when the activity does not choose a character. */
   companion: string;
   settings: PlayerSettings;
@@ -123,7 +126,7 @@ function createAlarm(isAwake: boolean) {
 }
 
 function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof createAlarm> }) {
-  const { activity, library, companion: friend, settings, muted, onMuted, onProgress, onFinish, onExit, outro, game, relaxed = false, controls, quiet = false, alarm, onAnswer } = props;
+  const { activity, library, companion: friend, settings, muted, onMuted, onProgress, onFinish, onExit, outro, game, levels, relaxed = false, controls, quiet = false, alarm, onAnswer } = props;
   const { lang, dir, t, spoken } = useLocale();
   const shared = useAudio();
   const [audio] = useState(() => (quiet ? sleepy(shared, alarm.isAwake) : shared));
@@ -145,6 +148,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   const { line, expression, talking } = useStore(companion);
   const { effects, layer } = useEffects(awake && !settings.reducedMotion, scene.colors);
   const [menu, setMenu] = useState(false);
+  const [levelsOpen, setLevelsOpen] = useState(false);
   const [offersHelp, setOffersHelp] = useState(false);
   const [luck] = useState(() => Math.floor(Math.random() * 100));
   const root = useRef<HTMLDivElement>(null);
@@ -166,11 +170,12 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   }, [audio, scene.music, quiet]);
 
   // The clock stands still while a menu is open or nobody is looking.
+  const isAsked = menu || levelsOpen;
   useEffect(() => {
-    if (!menu) return;
+    if (!isAsked) return;
     game.pause('menu');
     return () => game.resume('menu');
-  }, [menu, game]);
+  }, [isAsked, game]);
   useEffect(() => {
     const watch = () => {
       if (!document.hidden) return game.resume('hidden');
@@ -257,8 +262,11 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
         {controls ? (
           controls(game)
         ) : (
-          <header className="zp-bar">
-            {quiet ? <span /> : <RoundButton icon="home" label={t(K.leave)} color="white" sound="open" onClick={() => (finished ? onExit(null) : setMenu(true))} />}
+          <div className="zp-bar" data-levels={(levels && !finished) || undefined}>
+            <div className="zp-tools">
+              {!quiet && <RoundButton icon="home" label={t(K.leave)} color="white" sound="open" onClick={() => (finished ? onExit(null) : setMenu(true))} />}
+              {levels && !finished && <LevelButton level={game.difficulty} onOpen={() => setLevelsOpen(true)} />}
+            </div>
             {!finished && (
               <>
                 <RingProgress className="zp-rounds" count={state.roundCount} value={roundIndex + (phase === 'playing' ? 0 : 1)} />
@@ -279,7 +287,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
                 </div>
               </>
             )}
-          </header>
+          </div>
         )}
 
         <EffectsContext value={effects}>
@@ -332,6 +340,15 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
         <EffectsLayer ref={layer} />
       </SceneBackdrop>
 
+      {levels && (
+        <LevelDialog
+          open={levelsOpen}
+          onClose={() => setLevelsOpen(false)}
+          level={game.difficulty}
+          character={<CharacterView id={scene.characterId} expression="thinking" />}
+          {...levels}
+        />
+      )}
       <KidDialog
         open={menu}
         onClose={() => setMenu(false)}

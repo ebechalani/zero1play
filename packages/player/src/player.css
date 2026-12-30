@@ -23,12 +23,11 @@
     display: grid;
     grid-template-columns: 1fr minmax(0, auto) 1fr;
     align-items: center;
-    gap: 1rem;
+    gap: min(1rem, 2cqw);
     height: var(--zp-bar);
     padding: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right)) 0 max(var(--edge), env(safe-area-inset-left));
   }
   .zp-table, .zp { --zp-bar: clamp(4.5rem, 13cqh, 5.75rem); }
-  .zp-bar > :first-child { justify-self: start; }
   .zp-rounds {
     /* As big as fits, up to twenty of them. */
     --ring: min(2.5rem, calc((100cqw - 15rem) / var(--zp-rounds, 5)));
@@ -40,7 +39,8 @@
     background: rgb(255 255 255 / 0.72);
     box-shadow: 0 0.1875rem 0 rgb(30 42 90 / 0.08);
   }
-  .zp-tools { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; }
+  .zp-tools { display: flex; align-items: center; gap: min(0.75rem, 2cqw); }
+  .zp-tools:not(:first-child) { justify-content: flex-end; }
   .zp-time {
     display: flex;
     align-items: center;
@@ -53,6 +53,12 @@
   .zp-time-bar { width: clamp(3rem, 12cqw, 9rem); height: 0.75rem; overflow: hidden; border-radius: 999px; background: var(--color-snow-shade); }
   .zp-time-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--color-turquoise); transform-origin: left; transition: transform 500ms linear; }
   .zp[dir='rtl'] .zp-time-bar > span { transform-origin: right; }
+
+  /* On a phone, and with large letters, the rounds need the room more than the buttons do. */
+  @container zp (width < 26rem) {
+    .zp-bar .z1-toy { --cap: min(3.5rem, 14.5cqw); font-size: min(1.375rem, 5.7cqw); }
+    .zp-rounds { --ring: min(2.5rem, calc(37cqw / var(--zp-rounds, 5))); gap: 0.75cqw; padding: 0.3125rem 2.5cqw; }
+  }
 
   /* Help makes itself noticed, gently. */
   .zp-help[data-offer] { animation: zp-offer 1.6s ease-in-out infinite; }
@@ -152,11 +158,11 @@
   }
   /* The largest letters on a phone: the friend and the button for listening leave room for the words. */
   @container zp (width < 20rem) {
-    .zp[data-tall] .zp-friend { min-width: 18cqw; }
+    .zp[data-tall] .zp-friend { min-width: 18cqw; height: min(100%, 23cqw); }
     .zp[data-tall]:has(.zp-next) .zp-friend { display: none; }
-    .zp[data-tall] .zp-bubble { font-size: min(1.125rem, 6.5cqw); }
+    .zp[data-tall] .zp-bubble { font-size: min(1.125rem, 5.9cqw); }
     .zp[data-tall] .zp-bubble .z1-toy { --cap: min(3rem, 13cqw); }
-    .zp[data-tall] .zp-bubble:not([data-wordy]) { flex-direction: column; gap: 0.375rem; padding: 0.625rem 0.875rem 0.75rem; }
+    .zp[data-tall] .zp-bubble:not([data-wordy]) { gap: 0.375rem; padding: 0.625rem 0.625rem 0.75rem 0.875rem; }
   }
 
   /* In a narrow column the words need all the width. */
@@ -219,9 +225,20 @@
   }
   .zp-problem-friend { height: min(38cqh, 18rem); aspect-ratio: 0.8; }
 
-  /* ---------- Leaving ---------- */
+  /* ---------- Leaving, and choosing a level ---------- */
 
   .zp-menu { display: flex; justify-content: center; gap: 1rem; margin-top: 1.25rem; }
+  .zp-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+  .zp-levels > li { display: grid; justify-items: center; gap: 0.375rem; font-weight: var(--font-weight-semibold); }
+  .zp-levels .z1-toy { --cap: min(6rem, 23cqw); margin-bottom: 0.5rem; font-size: calc(var(--cap) * 0.375); }
+  /* Large letters on a phone: the names stand beside the buttons. */
+  @container (width < 17rem) {
+    .zp-levels { grid-template-columns: auto; justify-content: center; }
+    .zp-levels > li { grid-template-columns: auto auto; justify-content: start; align-items: center; justify-items: start; column-gap: 1rem; row-gap: 0; }
+    .zp-levels .z1-toy { grid-row: 1 / span 2; margin: 0; }
+    .zp-levels > li > span { align-self: end; }
+    .zp-levels .z1-stars { align-self: start; }
+  }
 
   /* ---------- The end ---------- */
 
@@ -253,6 +270,7 @@
   @container zp (width < 34rem) {
     .zp-done { --gap: clamp(0.5rem, 1.8cqh, 1.25rem); }
     .zp-done-actions { gap: 0.75rem; }
+    .zp-done-actions:has(> :nth-child(4)) > :first-child { flex: 1 0 100%; }
     .zp-done .z1-toy { --cap: 4rem; }
     .zp-done .z1-toy[data-size='xl'] { --cap: 4.5rem; font-size: 1.5rem; }
     .zp-done .z1-toy[data-size='xl'] .z1-toy-cap { padding-inline: 1em; }
@@ -262,12 +280,19 @@
     .zp-done-board .zp-reveal { width: min(17rem, 30cqh); }
   }
   /* The present matters more than who gives it. */
-  @container zp (aspect-ratio < 1.35) and (height < 44rem) {
+  @container zp (aspect-ratio < 1.35) and (height < 56rem) {
     .zp-done[data-step='open'] > .zp-done-friend { display: none; }
   }
   @container zp (height < 30rem) {
     .zp-done .z1-stars { --star: min(4.25rem, 22vw); }
     .zp-done .z1-toy[data-size='xl'] { --cap: 4rem; font-size: 1.5rem; }
+  }
+  /* A phone on its side: the present on one side, everything else beside it. */
+  @container zp (height < 30rem) and (aspect-ratio >= 1.35) {
+    .zp-done:not([data-step='stars']) .zp-done-board { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; justify-items: center; column-gap: 1.5rem; row-gap: 0.75rem; }
+    .zp-done:not([data-step='stars']) .zp-reveal { grid-area: 1 / 1 / span 3; align-self: center; width: min(34cqw, 58cqh); }
+    .zp-done:not([data-step='stars']) .zp-done-friend { display: none; }
+    .zp-done-text { font-size: 1.25rem; }
   }
 
   .zp-reveal { position: relative; display: grid; place-items: center; width: min(19rem, 38cqh); aspect-ratio: 1; }

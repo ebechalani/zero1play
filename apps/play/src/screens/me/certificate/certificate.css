@@ -20,7 +20,7 @@
 .certificate > .certificate-for { top: 49.5%; color: var(--color-ink-2); font-size: calc(30 * var(--u)); font-weight: 400; }
 .certificate > .certificate-world { top: 56.5%; color: var(--color-ink); font-size: calc(46 * var(--u)); font-weight: var(--font-weight-semibold); }
 .certificate > .certificate-date { top: 90.5%; color: var(--color-ink-2); font-size: calc(24 * var(--u)); font-weight: 400; }
-.certificate-island { top: 60.5%; left: 50%; width: 19.5%; aspect-ratio: 640 / 600; translate: -50% 0; }
+.certificate > .certificate-island { position: absolute; top: 60.5%; left: 50%; width: 19.5%; translate: -50% 0; }
 .certificate-zero { bottom: 5.4%; left: 6.5%; width: 14%; height: auto; }
 .certificate-one { bottom: 5.4%; left: 18.5%; width: 12%; height: auto; }
 

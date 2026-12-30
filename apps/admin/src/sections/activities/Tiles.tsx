@@ -2,14 +2,13 @@ import { memo, useEffect, useMemo, useRef, useState, type KeyboardEvent, type Mo
 import { Icon } from '@zero1/art';
 import { useLibrary } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
-import { ActivityCover, engineIcon } from '@zero1/player';
+import { ActivityCover, engineIcon, WorldPicture } from '@zero1/player';
 import { StatusBadge } from '../../parts/StatusBadge.tsx';
 import { S as L } from '../library/strings.ts';
 import type { Selection } from '../library/useSelection.ts';
 import { COUNTED } from '../releases/kinds.ts';
 import { R } from '../releases/strings.ts';
 import { gamesIn, type Game } from '../worlds/games.ts';
-import { IslandLook } from '../worlds/IslandLook.tsx';
 import { hasNoHome } from './find.ts';
 import { stepInGrid } from './grid.ts';
 import type { Check } from './inspector/index.ts';
@@ -82,7 +81,7 @@ export function Tiles({ games, all, count, byWorld, checks, brought, selection, 
             <h2>
               {world && (
                 <span aria-hidden>
-                  <IslandLook world={world} />
+                  <WorldPicture world={world} still />
                 </span>
               )}
               {t(world?.name) || t(S.noWorld)}

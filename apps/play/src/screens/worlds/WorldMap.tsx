@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, type CSSProperties, type PointerEvent } from 'react';
-import { Drawing, Icon, Img, Island, ISLAND_IDS, mapPropSvg, type IslandId } from '@zero1/art';
+import { Drawing, Icon, Img, mapPropSvg } from '@zero1/art';
 import type { Mission } from '@zero1/core';
 import { CharacterView, useFileUrl } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
+import { WorldPicture } from '@zero1/player';
 import { BRIDGES, MAP_HEIGHT, mapWidth, MAP_WIDTH, ISLANDS, placeOf, ROUTES, SIGHTS, STORY_PLACES, type Box, type Sight } from '@zero1/player/world/map.ts';
 import { useApp, useProgress } from '@zero1/runtime';
 import { RoundButton } from '@zero1/ui';
@@ -140,8 +141,6 @@ function Floating({ sight }: { sight: Sight }) {
   );
 }
 
-const isBuiltIn = (id: string): id is IslandId => (ISLAND_IDS as string[]).includes(id);
-
 interface PlaceProps {
   entry: WorldProgress;
   box: Box;
@@ -153,7 +152,6 @@ interface PlaceProps {
 function Place({ entry, box, guide, onVisit }: PlaceProps) {
   const { world, done, count } = entry;
   const { t, n, dir } = useLocale();
-  const { url } = useFileUrl(world.image);
   const isAsleep = count === 0 && world.id !== CLASSROOM;
   const name = t(world.name);
   return (
@@ -165,13 +163,7 @@ function Place({ entry, box, guide, onVisit }: PlaceProps) {
       aria-label={count > 0 ? t(K.progress, { name, done: n(done), count: n(count) }) : name}
       onClick={(event) => onVisit(entry, event.currentTarget)}
     >
-      {isBuiltIn(world.id) ? (
-        <Island id={world.id} locked={isAsleep} />
-      ) : url ? (
-        <Img src={url} alt="" className="map-own" />
-      ) : (
-        <Island id="my-classroom" locked={isAsleep} />
-      )}
+      <WorldPicture world={world} isAsleep={isAsleep} />
       {guide && <CharacterView id={guide} expression="waving" className="map-guide" />}
       <span className="map-name" dir={dir}>
         {count > 0 && <ZeroRing share={done / count} />}

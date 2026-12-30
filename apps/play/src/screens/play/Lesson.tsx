@@ -56,12 +56,12 @@ export function Screen() {
                 <button
                   type="button"
                   className="lesson-stop"
-                  disabled={state === 'locked'}
+                  disabled={state === 'later'}
                   aria-label={`${t(K.step, { n: n(index + 1), title: t(activity.title) })}${state === 'done' ? `, ${t(K.done)}` : ''}`}
                   onClick={(event) => play(activity.id, event.currentTarget)}
                 >
                   <ActivityCover activity={activity} className="lesson-cover" />
-                  <span className="lesson-number">{state === 'locked' ? <Icon name="lock" /> : n(index + 1)}</span>
+                  <span className="lesson-number">{state === 'later' ? <Icon name="lock" /> : n(index + 1)}</span>
                 </button>
                 <span className="lesson-title">{t(activity.title)}</span>
                 <Stars value={stars} size="sm" />

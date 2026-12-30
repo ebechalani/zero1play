@@ -100,7 +100,7 @@ function Inside({ world, companion, onBack }: { world: World; companion: string;
           {world.id === CLASSROOM ? (
             <Classroom />
           ) : (
-            <Path world={world} stops={stops} found={found} onLocked={() => void say({ text: K.glowing, expression: 'hint' })} onDiscover={(surprise, element) => void discover(surprise, element)} />
+            <Path world={world} stops={stops} found={found} onDiscover={(surprise, element) => void discover(surprise, element)} />
           )}
           <div className="world-guide">
             <CharacterView id={companion} expression={talking ? remark.expression : 'idle'} talking={talking} className="world-friend" />
@@ -120,8 +120,7 @@ const zero = (name: string, paint: RampName) => draw(`stop-${name}`, (a) => a.ri
 const RINGS: Record<Stop['state'] | 'mastery', string> = {
   done: zero('done', 'leaf'),
   next: zero('next', 'yellow'),
-  open: zero('open', 'turquoise'),
-  locked: zero('locked', 'snow'),
+  later: zero('later', 'turquoise'),
   mastery: zero('mastery', 'purple'),
 };
 
@@ -129,11 +128,10 @@ interface PathProps {
   world: World;
   stops: Stop[];
   found: string[];
-  onLocked(): void;
   onDiscover(surprise: World['surprises'][number], element: Element): void;
 }
 
-function Path({ world, stops, found, onLocked, onDiscover }: PathProps) {
+function Path({ world, stops, found, onDiscover }: PathProps) {
   const { audio } = useApp();
   const library = useLibrary();
   const { t, n, dir } = useLocale();
@@ -171,11 +169,7 @@ function Path({ world, stops, found, onLocked, onDiscover }: PathProps) {
     return freeSpots(wanted, points, stopSize * 0.62 + 44, size.width, size.height, 40, companion ? [companion, ...buttons] : buttons);
   }, [isReady, world, points, stopSize, buttons, size, background]);
 
-  const enter = ({ activity, state }: Stop, element: Element) => {
-    if (state === 'locked') {
-      audio.sfx('close');
-      return onLocked();
-    }
+  const enter = ({ activity }: Stop, element: Element) => {
     audio.sfx('open');
     void go(paths.play(activity.id, paths.world(world.id)), { origin: element });
   };
@@ -210,14 +204,13 @@ function Path({ world, stops, found, onLocked, onDiscover }: PathProps) {
             {stops.slice(first, first + points.length).map((stop, index) => {
               const { activity, state, stars } = stop;
               const title = t(activity.mastery ? K.challenge : K.game, { n: n(first + index + 1), title: t(activity.title) });
-              const status = state === 'done' ? `, ${t(K.done)}` : state === 'locked' ? `, ${t(K.locked)}` : '';
               return (
                 <li key={activity.id} data-state={state} data-mastery={activity.mastery || undefined} style={{ left: points[index].x, top: points[index].y }}>
-                  <button type="button" className="world-stop" aria-label={title + status} aria-disabled={state === 'locked' || undefined} onClick={(event) => enter(stop, event.currentTarget)}>
+                  <button type="button" className="world-stop" aria-label={state === 'done' ? `${title}, ${t(K.done)}` : title} onClick={(event) => enter(stop, event.currentTarget)}>
                     <ActivityCover activity={activity} plain className="world-cover" />
                     <Drawing svg={RINGS[activity.mastery && state !== 'done' ? 'mastery' : state]} className="world-ring" />
                     <span className="world-sign">
-                      <Icon name={state === 'locked' ? 'lock' : activity.mastery ? 'trophy' : state === 'done' ? 'check' : 'play'} />
+                      <Icon name={activity.mastery ? 'trophy' : state === 'done' ? 'check' : 'play'} />
                     </span>
                   </button>
                   {state === 'done' && <Stars value={stars} size="sm" className="world-stars" />}

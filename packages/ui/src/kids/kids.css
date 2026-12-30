@@ -781,6 +781,18 @@ html[data-motion='reduced'] .z1-spark {
     inset-inline-end: -0.5rem;
   }
 }
+/* A phone on its side with large letters: what can be chosen comes before the friend above it. */
+@media (height < 30rem) {
+  @container page (width < 40rem) {
+    .z1-kid-character {
+      display: none;
+    }
+    .z1-kid-body,
+    .z1-kid-character + .z1-kid-body {
+      padding-top: 2rem;
+    }
+  }
+}
 /* Large text on a small phone: the words matter more than the pegs, and fields are big enough. */
 @container (width < 17rem) {
   .z1-kid-body :is(.z1-field, .z1-choice, .z1-search):not(.z1-field *) {

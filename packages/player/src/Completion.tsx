@@ -1,12 +1,13 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import type { LocalizedText } from '@zero1/core';
+import type { Difficulty, LocalizedText } from '@zero1/core';
 import { useAudio } from '@zero1/audio';
 import { CharacterView } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { Plate, RoundButton, Stars, ToyButton } from '@zero1/ui';
 import { useCelebration } from './effects/Effects.tsx';
 import { GiftBox } from './GiftBox.tsx';
-import { DONE } from './texts.ts';
+import { LEVEL_LOOK } from './Levels.tsx';
+import { DONE, LEVEL } from './texts.ts';
 
 /** The character who has explained the game. Whoever was there celebrates, too. */
 export const HostContext = createContext('zero');
@@ -30,6 +31,8 @@ export interface CompletionProps {
   /** Shows the certificate that was won with this game. Nothing is more important then. */
   onCertificate?(): void;
   onAgain?(): void;
+  /** The same game one level higher, for a child who has done well. */
+  higher?: { level: Difficulty; onPlay(): void } | null;
   onBack(): void;
   /** Words for the way back, for example "Back to the path". */
   back: string;
@@ -40,7 +43,7 @@ export interface CompletionProps {
 type Step = 'stars' | 'present' | 'open';
 
 /** The end of a game: stars, then presents, then what to do next. */
-export function Completion({ stars, character: chosen, rewards, next, onCertificate, onAgain, onBack, back, presentsOnly = false }: CompletionProps) {
+export function Completion({ stars, character: chosen, rewards, next, onCertificate, onAgain, higher, onBack, back, presentsOnly = false }: CompletionProps) {
   const { t, spoken, lang } = useLocale();
   const audio = useAudio();
   const effects = useCelebration();
@@ -70,7 +73,12 @@ export function Completion({ stars, character: chosen, rewards, next, onCertific
     effects.sparkle(document.querySelector('.zp-gift'), 28);
     void audio.say(`${spoken(reward.name)}. ${spoken(reward.description)}`, lang);
   };
-  const again = onAgain && <RoundButton icon="restart" size="lg" color="turquoise" label={t(DONE.again)} onClick={onAgain} />;
+  const again = (
+    <>
+      {higher && <RoundButton {...LEVEL_LOOK[higher.level]} size="lg" label={t(LEVEL.higher, { name: t(LEVEL.names[higher.level]) })} onClick={higher.onPlay} />}
+      {onAgain && <RoundButton icon="restart" size="lg" color="turquoise" label={t(DONE.again)} onClick={onAgain} />}
+    </>
+  );
   const goOn = (
     <>
       {onCertificate ? (

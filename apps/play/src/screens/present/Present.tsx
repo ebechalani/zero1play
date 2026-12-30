@@ -3,8 +3,8 @@ import { useParams } from 'react-router';
 import { Icon, type IconName } from '@zero1/art';
 import type { Difficulty, PlayResult } from '@zero1/core';
 import { CharacterView, LibraryProvider } from '@zero1/engine-sdk';
-import { useLocale } from '@zero1/i18n';
-import { ActivityCover, Player, type Game } from '@zero1/player';
+import { LEVEL_NAMES, LEVELS, useLocale } from '@zero1/i18n';
+import { ActivityCover, LEVEL_LOOK, Player, type Game } from '@zero1/player';
 import { useApp, usePlayLang, useSettings, useSignal } from '@zero1/runtime';
 import { Button, EmptyState, Plate, Popover, Segmented, ToyButton } from '@zero1/ui';
 import { useStore } from 'zustand';
@@ -57,6 +57,8 @@ function Presentation({ steps, onLeave }: { steps: LessonStep[]; onLeave(): void
   const [index, setIndex] = useState(0);
   const [run, setRun] = useState(0);
   const [scale, setScale] = useState<ScaleName>('large');
+  /** Null as long as the level of the activity is right for the group. */
+  const [level, setLevel] = useState<Difficulty | null>(null);
   const [group, setGroup] = useState<Group>(NOBODY);
   /** As the group was when this activity began. */
   const [before, setBefore] = useState<Group>(NOBODY);
@@ -81,12 +83,19 @@ function Presentation({ steps, onLeave }: { steps: LessonStep[]; onLeave(): void
 
   const start = (next: number) => {
     setIndex(next);
+    setLevel(null);
     setRun((count) => count + 1);
     setDone(false);
     setBefore(group);
   };
   /** The points of earlier activities stay. */
   const resetPoints = () => setGroup((current) => backTo(before, current));
+  const again = (wanted = level) => {
+    resetPoints();
+    setLevel(wanted);
+    setRun((count) => count + 1);
+    setDone(false);
+  };
   const finish = (_result: PlayResult) => setDone(true);
 
   return (
@@ -98,7 +107,7 @@ function Presentation({ steps, onLeave }: { steps: LessonStep[]; onLeave(): void
           activity={activity}
           library={app.library}
           lang={lang}
-          difficulty={activity.difficulty as Difficulty}
+          difficulty={level ?? activity.difficulty}
           companion="zero"
           settings={{ ...preferences, scale: SCALES[scale] }}
           muted={muted}
@@ -115,6 +124,7 @@ function Presentation({ steps, onLeave }: { steps: LessonStep[]; onLeave(): void
               onLeave={onLeave}
               onGroup={() => setChoosesGroup(true)}
               onRestart={resetPoints}
+              onLevel={again}
               onRound={(solved) => setGroup((current) => afterRound(current, solved))}
               scale={scale}
               onScale={setScale}
@@ -130,16 +140,7 @@ function Presentation({ steps, onLeave }: { steps: LessonStep[]; onLeave(): void
                     {t(S.nextActivity)}
                   </ToyButton>
                 )}
-                <ToyButton
-                  size="lg"
-                  color="turquoise"
-                  icon="restart"
-                  onClick={() => {
-                    resetPoints();
-                    setRun((count) => count + 1);
-                    setDone(false);
-                  }}
-                >
+                <ToyButton size="lg" color="turquoise" icon="restart" onClick={() => again()}>
                   {t(S.restart)}
                 </ToyButton>
                 <ToyButton size="lg" color="white" icon="close" onClick={onLeave}>
@@ -171,6 +172,7 @@ interface ControlsProps {
   onLeave(): void;
   onGroup(): void;
   onRestart(): void;
+  onLevel(level: Difficulty): void;
   /** A round is over. */
   onRound(solved: boolean): void;
   scale: ScaleName;
@@ -180,7 +182,7 @@ interface ControlsProps {
 }
 
 /** Everything a teacher needs, along the lower edge where everybody can reach it. */
-function Controls({ game, steps, index, onActivity, onLeave, onGroup, onRestart, onRound, scale, onScale, hidden, onHidden }: ControlsProps) {
+function Controls({ game, steps, index, onActivity, onLeave, onGroup, onRestart, onLevel, onRound, scale, onScale, hidden, onHidden }: ControlsProps) {
   const { t, n } = useLocale();
   const { platform } = useApp();
   const fullscreen = useSignal(platform.fullscreen);
@@ -271,6 +273,9 @@ function Controls({ game, steps, index, onActivity, onLeave, onGroup, onRestart,
       </div>
       <div>
         <Control icon="restart" label={t(S.restart)} onClick={actions.restart} />
+        <Popover label={t(S.level)} side="top" align="end" trigger={<Control icon={LEVEL_LOOK[game.difficulty].icon} label={t(S.level)} />}>
+          <Segmented label={t(S.level)} value={String(game.difficulty)} onChange={(value) => onLevel(Number(value) as Difficulty)} options={LEVELS.map((each) => ({ value: String(each), label: t(LEVEL_NAMES[each]) }))} />
+        </Popover>
         <Control icon="teams" label={t(S.group)} onClick={onGroup} />
         {(steps.length > 1 || hasNote) && (
           <Popover label={t(S.lesson)} side="top" align="end" trigger={<Control icon="lesson" label={t(hasNote ? S.lessonNote : S.lesson)} data-note={hasNote || undefined} />}>

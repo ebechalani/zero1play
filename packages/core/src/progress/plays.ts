@@ -1,4 +1,4 @@
-import type { Attempt } from '../schema/index.ts';
+import type { Attempt, Difficulty } from '../schema/index.ts';
 
 /* What a stored play says. Everything in this folder reads attempts through these helpers. */
 
@@ -33,6 +33,13 @@ export function groupBy<T, K>(items: Iterable<T>, keyOf: (item: T) => K): Map<K,
 export function bestStars(attempts: readonly Attempt[]): Map<string, number> {
   const best = new Map<string, number>();
   for (const { activityId, stars, completed } of attempts) if (completed) best.set(activityId, Math.max(stars, best.get(activityId) ?? 0));
+  return best;
+}
+
+/** The best result of one activity at each level. A level that was never finished is missing. */
+export function starsByLevel(attempts: readonly Attempt[], activityId: string): Partial<Record<Difficulty, number>> {
+  const best: Partial<Record<Difficulty, number>> = {};
+  for (const play of attempts) if (play.completed && play.activityId === activityId) best[play.difficulty] = Math.max(play.stars, best[play.difficulty] ?? 0);
   return best;
 }
 

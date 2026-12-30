@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react';
-import { Icon, Img, Island, ISLAND_IDS, type IslandId } from '@zero1/art';
+import { Icon } from '@zero1/art';
 import type { World, WorldSummary } from '@zero1/core';
-import { useFileUrl } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
+import { WorldPicture } from '@zero1/player';
 import { dateText } from '../../../parts/dates.ts';
 import { S } from './strings.ts';
 import { useTimeText } from './useTimeText.ts';
@@ -33,7 +33,7 @@ export function Worlds({ worlds, known }: { worlds: WorldSummary[]; known: World
             <tr key={worldId ?? ''} data-quiet={lastPlayedAt === null || undefined}>
               <th scope="row">
                 <span>
-                  {world ? <WorldPicture world={world} /> : <Icon name="play" />}
+                  {world ? <WorldPicture world={world} still /> : <Icon name="play" />}
                   {world ? t(world.name) : t(S.other)}
                 </span>
               </th>
@@ -50,12 +50,4 @@ export function Worlds({ worlds, known }: { worlds: WorldSummary[]; known: World
       </tbody>
     </table>
   );
-}
-
-const isBuiltIn = (id: string): id is IslandId => (ISLAND_IDS as string[]).includes(id);
-
-function WorldPicture({ world }: { world: World }) {
-  const { url } = useFileUrl(world.image);
-  if (isBuiltIn(world.id)) return <Island id={world.id} />;
-  return url ? <Img src={url} alt="" /> : null;
 }

@@ -16,7 +16,8 @@ describe('icons', () => {
   });
 
   it('gives every icon a picture of its own', () => {
-    expect(new Set(ICON_NAMES.map((name) => drawing(name).main + drawing(name).soft)).size).toBe(ICON_NAMES.length);
+    // The levels are the same three Ones: how many of them are in the first tone makes the difference.
+    expect(new Set(ICON_NAMES.map((name) => `${drawing(name).main}|${drawing(name).soft}`)).size).toBe(ICON_NAMES.length);
   });
 
   it('is hidden from screen readers until it has a title', () => {

@@ -1,6 +1,7 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import { Mascot } from '@zero1/art';
 import { useLocale } from '@zero1/i18n';
+import { WorldPicture } from '@zero1/player';
 import { SortableList } from '@zero1/studio';
 import { EmptyState, LinkButton, Panel, Toggle } from '@zero1/ui';
 import { useItems } from '../../app/context.tsx';
@@ -11,7 +12,6 @@ import { StatusBadge } from '../../parts/StatusBadge.tsx';
 import { useSpot } from '../categories/spot.ts';
 import { useOrder } from '../categories/useOrder.ts';
 import { CLASSROOM, gamesIn, readyOnes } from './games.ts';
-import { IslandLook } from './IslandLook.tsx';
 import { SeaMap } from './SeaMap.tsx';
 import { P, S } from './strings.ts';
 import { useSwitchWorld } from './useSwitchWorld.ts';
@@ -49,7 +49,7 @@ export function Screen() {
                 {handle}
                 <a className="world-row-link" href={`#${editorPath('world', id)}`}>
                   <span className="world-row-island">
-                    <IslandLook world={data} isAsleep={isAsleep} />
+                    <WorldPicture world={data} isAsleep={isAsleep} />
                     <i>{n(index + 1)}</i>
                   </span>
                   <span className="world-row-text">

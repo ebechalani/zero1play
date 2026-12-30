@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ImgHTMLAttributes } from 'react';
-import { attributesOf, emptyLike, followBitmap, needsBitmaps, svgUrl, type Bitmap } from './bitmap.ts';
+import { attributesOf, emptyLike, followBitmap, isOnItsWay, needsBitmaps, svgUrl, type Bitmap } from './bitmap.ts';
 
 export { svgUrl };
 
@@ -44,6 +44,20 @@ function BitmapImg({ src, onLoad, style, ...rest }: ImgProps) {
       onLoad={(event) => bitmap && onLoad?.(event)}
     />
   );
+}
+
+/** Longer than this nobody waits for a picture, whatever is wrong with it. */
+const PATIENCE_MS = 10_000;
+
+/**
+ * Waits until every picture inside of an element is there. Without that, whoever prints or saves the
+ * element right after it opened gets holes. The element needs `--z1-detail`, or pictures far below are not made.
+ */
+export async function picturesIn(element: HTMLElement): Promise<void> {
+  const images = () => [...element.querySelectorAll('img')];
+  const end = performance.now() + PATIENCE_MS;
+  while (images().some(isOnItsWay) && performance.now() < end) await new Promise((done) => setTimeout(done, 40));
+  await Promise.all(images().map((image) => image.decode().catch(() => {})));
 }
 
 export interface DrawingProps extends Omit<ImgProps, 'src' | 'alt'> {

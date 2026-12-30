@@ -57,7 +57,7 @@ describe('openZip', () => {
   });
 
   it.each<[string, Partial<ZipItem>, Zero1FileErrorCode]>([
-    ['is larger than it claims', { size: 1700 }, 'unsafe'],
+    ['is larger than it claims', { size: 1700 }, 'damaged'],
     ['is smaller than it claims', { size: 1900 }, 'damaged'],
     ['has the wrong size and is not compressed', { size: 1700, method: 0 }, 'damaged'],
     ['has changed', { crc: 1 }, 'damaged'],
@@ -79,12 +79,31 @@ describe('openZip', () => {
     const packed = bomb();
     const open = (size: number) => openZip(zip([{ name: 'a.txt', content: '', packed, size }]), { ...limits, totalBytes: 50_000_000 });
     expect(() => open(4_000_000_000)).toThrow(refused('too-big'));
-    expect(() => open(5_000_000).read('a.txt')).toThrow(refused('unsafe'));
-    expect(() => open(10).read('a.txt')).toThrow(refused('unsafe'));
+    expect(() => open(5_000_000).read('a.txt')).toThrow(refused('damaged'));
+    expect(() => open(10).read('a.txt')).toThrow(refused('damaged'));
   });
   it('stops a bomb that uses the same content for many files', () => {
     const items: ZipItem[] = Array.from({ length: 90 }, (_, i) => ({ name: `${i}`, content: new Uint8Array(150_000), packed: deflateRawSync(new Uint8Array(150_000)), sameAs: i ? 0 : undefined }));
     expect(() => openZip(zip(items), { ...limits, ratio: 2000 })).toThrow(refused('too-big'));
+  });
+
+  it('calls a file damaged, whichever bit of its content has changed', () => {
+    const content = `${story}The end.`;
+    const bytes = zip([{ name: 'a.txt', content }]);
+    const [start, length] = [30 + 'a.txt'.length, deflateRawSync(text(content)).length];
+    let damaged = 0;
+    for (let bit = 0; bit < length * 8; bit++) {
+      const changed = bytes.slice();
+      changed[start + (bit >> 3)] ^= 1 << (bit & 7);
+      try {
+        // A few bits make no difference: copying from one sentence further back gives the same words.
+        expect(read(changed)).toBe(content);
+      } catch (error) {
+        expect(error).toEqual(refused('damaged'));
+        damaged++;
+      }
+    }
+    expect(damaged).toBeGreaterThan(length * 7);
   });
 
   it('refuses a file that was cut off anywhere', () => {

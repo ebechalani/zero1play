@@ -7,6 +7,11 @@ or installs on a computer or tablet, works without an account and without the
 internet, and keeps growing through content that the owners of Zero1 Education
 publish centrally.
 
+It has the spirit of GCompris in a new, modern way: many small games, each started with
+one tap and understood without reading, every one with levels, all of them open from the
+beginning, offline and free of advertising. The drawings, characters, sounds and games
+are Zero1's own.
+
 ## 1. Who uses it
 
 | | Needs | Gets |
@@ -33,7 +38,7 @@ Splash
 └─ Home ── small controls: profile, language, sound, full screen, accessibility,
    │                        settings, offline status, content updates
    ├─ PLAY            world map ─ world ─ activity ─ completion
-   │                  └─ simple activity browser (filter instead of explore)
+   │                  └─ all the games: a row of islands, and the games of the chosen one
    ├─ CREATE          (optional PIN) templates ─ studio ─ preview
    │                  └─ Zero1 Magic: choose pictures, get activities
    ├─ MY ACTIVITIES   saved, imported, lessons ─ play, present, print, export
@@ -48,9 +53,11 @@ Admin portal (separate site)
 
 ## 4. Key journeys
 
-**A child plays.** Open, tap PLAY, tap an island (its name is spoken), tap a glowing
-stop on the path, play, get stars, see the next stop light up. Closing the app in the
-middle is fine: the child can continue later.
+**A child plays.** Open, tap PLAY, tap an island (its name is spoken), tap a stop on the
+path, play, get stars. Every game of a world can be played at once; the next one glows, for
+whoever wants to be led. After a good game there is the next one, or the same one a level
+higher. Closing the app in the middle is fine: the child can continue later. Only a lesson
+opens step by step, because a teacher has chosen its order.
 
 **A teacher creates.** Open CREATE, choose "Memory", tick six pictures, pick a
 background and a character, press play to try it, save. Two minutes. Then present it,
@@ -66,8 +73,9 @@ apps say "New adventures are available!" and download only what is new.
   There are badges for not giving up and for doing better than last time.
 - **A mistake is information.** The game says what to try next, offers a hint, and
   finally shows the answer kindly. It never says "wrong" and never takes anything away.
-- **The right difficulty.** The app moves one level at a time based on several plays. A
-  grown-up's choice always wins.
+- **The right difficulty.** The app moves one level at a time based on several plays. Every
+  game shows its level, and a child may choose another one. A grown-up's choice always wins:
+  then there is nothing to choose.
 - **Independent of reading.** Every instruction can be heard. Meaning is never carried by
   colour alone, and dragging always has a two-tap and a keyboard alternative.
 

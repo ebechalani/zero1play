@@ -114,6 +114,29 @@ it('goes through a lesson, one game after the other', async () => {
   await waitFor(() => expect(location.hash).not.toContain('/present/'), PATIENT);
 }, 120_000);
 
+it('begins again at another level, and the next activity has its own', async () => {
+  await open('/present/lesson/week');
+  const isLevel = async (name: string) => {
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Level' }, PATIENT))[0]);
+    expect((await screen.findByRole('radio', { name }, PATIENT)).getAttribute('aria-checked') ?? String((screen.getByRole('radio', { name }) as HTMLInputElement).checked)).toBe('true');
+  };
+  await isRound(1);
+  press('PageDown');
+  await isRound(2);
+  await isLevel('Easy');
+  fireEvent.click(screen.getByRole('radio', { name: 'Hard' }));
+  await isRound(1);
+  await isLevel('Hard');
+  await toTheEnd();
+  fireEvent.click(await atTheEnd('Restart'));
+  await isRound(1);
+  await isLevel('Hard');
+  await toTheEnd();
+  fireEvent.click(await button('Next activity'));
+  await isRound(1);
+  await isLevel('Easy');
+}, 120_000);
+
 it('says so when there is nothing to show', async () => {
   await open('/present/lesson/nowhere');
   await heading('There is nothing to present here');

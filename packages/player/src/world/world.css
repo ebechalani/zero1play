@@ -21,8 +21,6 @@
 li[data-state='next'] > .world-stop { animation: world-call 2.4s ease-in-out infinite; }
 li[data-state='next'] > .world-stop::before { content: ''; position: absolute; inset: -9%; border-radius: 50%; background: radial-gradient(closest-side, transparent 78%, rgb(251 191 36 / 0.9) 80%, rgb(255 224 138 / 0) 100%); animation: world-glow 2.4s ease-in-out infinite; }
 li[data-state='next'] .world-sign { background: var(--color-yellow); color: var(--color-ink); }
-li[data-state='locked'] .world-cover { filter: saturate(0.35) brightness(1.08); opacity: 0.75; }
-li[data-state='locked'] .world-sign { color: var(--color-slate-shade); }
 li[data-mastery] .world-sign { background: var(--color-purple); color: var(--color-white); }
 @keyframes world-call { 50% { transform: translateY(-5%) scale(1.04); } }
 @keyframes world-glow { 50% { transform: scale(1.12); opacity: 0.55; } }

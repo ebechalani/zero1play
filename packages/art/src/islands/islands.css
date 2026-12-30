@@ -6,6 +6,10 @@
   aspect-ratio: 640 / 600;
   user-select: none;
 }
+/* A picture that stands for an island. */
+img.z1-island {
+  object-fit: contain;
+}
 .z1-island > img {
   position: absolute;
   max-width: none;

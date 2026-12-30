@@ -22,8 +22,8 @@
 .lesson-stop:active:enabled { transform: translateY(0.3rem); }
 .lesson-stop .lesson-cover { aspect-ratio: 4 / 3; border-radius: 1.5rem; overflow: hidden; }
 .lesson-number { position: absolute; top: -0.75rem; inset-inline-start: -0.75rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--color-yellow); box-shadow: 0 0.1875rem 0 var(--color-yellow-deep); font-size: 1.375rem; font-weight: var(--font-weight-semibold); }
-.lesson-path li[data-state='locked'] .lesson-cover { opacity: 0.45; }
-.lesson-path li[data-state='locked'] .lesson-number { background: var(--color-slate); box-shadow: 0 0.1875rem 0 var(--color-slate-deep); }
+.lesson-path li[data-state='later'] .lesson-cover { opacity: 0.45; }
+.lesson-path li[data-state='later'] .lesson-number { background: var(--color-slate); box-shadow: 0 0.1875rem 0 var(--color-slate-deep); }
 .lesson-path li[data-state='next'] .lesson-stop { animation: lesson-call 2.2s ease-in-out infinite; }
 @keyframes lesson-call { 50% { transform: translateY(-0.5rem) scale(1.03); } }
 .lesson-title { font-size: 1.25rem; font-weight: var(--font-weight-medium); text-wrap: balance; }

@@ -1,3 +1,5 @@
+import { picturesIn } from '@zero1/art';
+
 /** Wide enough for a sharp print on A4. */
 const WIDTH = 2376;
 
@@ -16,6 +18,7 @@ export async function pictureOf(sheet: HTMLElement): Promise<Uint8Array<ArrayBuf
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.imageSmoothingQuality = 'high';
 
+  await picturesIn(sheet);
   const images = [...sheet.querySelectorAll('img')];
   await Promise.all([document.fonts.ready, ...images.map((image) => image.decode())]);
   for (const image of images) {

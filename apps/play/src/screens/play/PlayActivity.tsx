@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { chooseLevel, scoreSession, type Activity, type PlayResult, type Profile, type Reward } from '@zero1/core';
+import { canChangeLevel, chooseLevel, scoreSession, starsByLevel, stepLevel, type Activity, type Difficulty, type PlayResult, type Profile, type Reward } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
 import { Completion, Player } from '@zero1/player';
 import { useApp, usePlayLang } from '@zero1/runtime';
@@ -13,6 +13,7 @@ import { S } from './strings.ts';
 
 /** What the child got for a game. */
 interface Prize {
+  level: Difficulty;
   stars: number | null;
   rewards: Reward[];
   /** The world whose certificate was won with this game. */
@@ -33,13 +34,21 @@ export interface PlayActivityProps {
 /** Plays an activity as the active child: at the right level, from where it stopped, with stars and rewards at the end. */
 export function PlayActivity(props: PlayActivityProps) {
   const player = usePlayer();
-  const [run, setRun] = useState(0);
+  /** The level is null as long as the app may find the right one. */
+  const [{ run, level }, setRun] = useState<{ run: number; level: Difficulty | null }>({ run: 0, level: null });
   if (!player) return null;
   const { id, version } = props.activity;
-  return <Run key={`${player.id}:${id}:${version}:${run}`} {...props} player={player} onAgain={() => setRun(run + 1)} />;
+  return <Run key={`${player.id}:${id}:${version}:${run}`} {...props} player={player} level={level} onAgain={(wanted) => setRun({ run: run + 1, level: wanted ?? null })} />;
 }
 
-function Run({ activity, back, onBack, next, onDone, player, onAgain }: PlayActivityProps & { player: Profile; onAgain(): void }) {
+interface RunProps extends PlayActivityProps {
+  player: Profile;
+  /** What the child has chosen. */
+  level: Difficulty | null;
+  onAgain(level?: Difficulty): void;
+}
+
+function Run({ activity, back, onBack, next, onDone, player, level, onAgain }: RunProps) {
   const app = useApp();
   const { t } = useLocale();
   const toast = useToast();
@@ -47,8 +56,10 @@ function Run({ activity, back, onBack, next, onDone, player, onAgain }: PlayActi
   const lang = usePlayLang();
   const settings = usePlayerSettings();
   const [muted, setMuted] = useMuted();
-  const [difficulty] = useState(() => chooseLevel({ activity, attempts: app.progress.getState().attempts, profile: player }).difficulty);
-  const [resume] = useState(() => app.progress.session(activity.id) ?? null);
+  const [difficulty] = useState(() => level ?? chooseLevel({ activity, attempts: app.progress.getState().attempts, profile: player }).difficulty);
+  const [resume] = useState(() => (level === null ? (app.progress.session(activity.id) ?? null) : null));
+  const [stars] = useState(() => starsByLevel(app.progress.getState().attempts, activity.id));
+  const mayChoose = canChangeLevel(activity, player);
   const [prize, setPrize] = useState<Prize | null>(null);
 
   const finish = async (result: PlayResult) => {
@@ -63,7 +74,7 @@ function Run({ activity, back, onBack, next, onDone, player, onAgain }: PlayActi
       toast.error(t(S.notSaved), { message: t(S.notSavedText) });
     }
     if (onDone) onDone(result, rewards);
-    else setPrize({ stars: counts ? scoreSession(result, activity.rules).stars : null, rewards, certificate });
+    else setPrize({ level: result.difficulty, stars: counts ? scoreSession(result, activity.rules).stars : null, rewards, certificate });
   };
 
   return (
@@ -81,6 +92,18 @@ function Run({ activity, back, onBack, next, onDone, player, onAgain }: PlayActi
         app.progress.saveSession(snapshot).catch((error: unknown) => console.error('The game could not be kept for later.', error));
       }}
       onFinish={(result) => void finish(result)}
+      levels={
+        mayChoose
+          ? {
+              stars,
+              onChoose: (wanted) => {
+                // The game that was begun is not continued at another level.
+                app.progress.dropSession(activity.id).catch((error: unknown) => console.error('An old game could not be forgotten.', error));
+                onAgain(wanted);
+              },
+            }
+          : null
+      }
       onExit={(snapshot) => {
         if (snapshot) void app.progress.saveSession(snapshot).catch(() => {});
         onBack();
@@ -92,7 +115,8 @@ function Run({ activity, back, onBack, next, onDone, player, onAgain }: PlayActi
             rewards={prize.rewards.map((reward) => ({ ...reward, description: rewardText(reward, player), picture: <RewardPicture reward={reward} /> }))}
             next={next && { title: next.activity.title, onPlay: next.onPlay }}
             onCertificate={prize.certificate ? () => void go(paths.certificate(prize.certificate!, paths.world(prize.certificate!)), { replace: true }) : undefined}
-            onAgain={onAgain}
+            onAgain={() => onAgain()}
+            higher={mayChoose && prize.level < 3 && (prize.stars ?? 3) >= 2 ? { level: stepLevel(prize.level, 1), onPlay: () => onAgain(stepLevel(prize.level, 1)) } : null}
             onBack={onBack}
             back={back}
           />

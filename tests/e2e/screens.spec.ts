@@ -26,8 +26,10 @@ const SCREENS: readonly (readonly [name: string, path: string | ((own: Own) => s
   ['a new player', '/players?new=1'],
   ['the map', '/worlds'],
   ['a world', '/worlds/number-kingdom'],
+  ['a game', '/play/count-the-fruit'],
   ['all games', '/browse'],
   ['my classroom', '/worlds/my-classroom'],
+  ['the games of a world', '/browse?world=letter-forest'],
   ['a lesson', (own) => `/lesson/${own.lesson}`],
   ['a story', (own) => `/story/${own.story}`],
   ['create', '/create'],
@@ -64,8 +66,7 @@ async function open(page: Page, path: string) {
 
 /** Makes an own version of our first game of a kind, and answers with its id. */
 async function copyOf(page: Page, kind: string): Promise<string> {
-  await open(page, '/browse');
-  await page.locator('select').nth(1).selectOption(kind);
+  await open(page, `/browse?kind=${kind}`);
   await page.locator('.browse-card').first().getByRole('button').last().click();
   await page.getByRole('menuitem').last().click();
   await page.waitForURL((url) => /(edit|lesson|story)\//.test(url.hash));

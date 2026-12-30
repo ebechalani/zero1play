@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { isIsland } from '@zero1/art';
 import type { FileRef, World } from '@zero1/core';
 import { useT } from '@zero1/i18n';
+import { WorldPicture } from '@zero1/player';
 import { Button, Field, FileDrop } from '@zero1/ui';
 import { useTakeFile } from '../library/thing/useTakeFile.ts';
-import { IslandLook, isBuiltIn } from './IslandLook.tsx';
 import { S } from './strings.ts';
 
 const PICTURES = ['image/png', 'image/webp', 'image/svg+xml', 'image/jpeg'];
@@ -19,12 +20,12 @@ export function IslandField({ world, onChange }: { world: World; onChange(image:
     setIsBusy(false);
     if (image) onChange(image);
   };
-  const isOwn = !isBuiltIn(world.id);
+  const isOwn = !isIsland(world.id);
   return (
     <Field group label={t(S.island)}>
       <div className="island-field">
         <span className="island-field-look">
-          <IslandLook world={world} />
+          <WorldPicture world={world} />
         </span>
         <div>
           <p className="quiet">{t(isOwn ? (world.image ? S.islandHelp : S.islandNone) : S.islandOwn)}</p>

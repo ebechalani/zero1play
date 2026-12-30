@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import type { AdminItem } from '@zero1/core';
 import { useLibrary } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
+import { WorldPicture } from '@zero1/player';
 import { Button, Dialog, IconButton, Menu, useConfirm, useToast } from '@zero1/ui';
 import { useItems, useWorkspace } from '../../app/context.tsx';
 import { useAttempt } from '../../app/errors.ts';
@@ -12,7 +13,6 @@ import { KINDS, P as MORE, S as K } from '../../parts/strings.ts';
 import { P as LP, S as L } from '../library/strings.ts';
 import type { Selection } from '../library/useSelection.ts';
 import { CLASSROOM, gamesIn, type Game } from '../worlds/games.ts';
-import { IslandLook } from '../worlds/IslandLook.tsx';
 import { nextOrder } from './path.ts';
 import { P, S } from './strings.ts';
 import { useChangeItems } from './together.ts';
@@ -92,7 +92,7 @@ function WorldDialog({ open, onClose, onChoose }: { open: boolean; onClose(): vo
           .map((world) => (
             <li key={world.id}>
               <button type="button" onClick={() => onChoose(world.id)}>
-                <IslandLook world={world} />
+                <WorldPicture world={world} still />
                 {t(world.name) || world.id}
               </button>
             </li>

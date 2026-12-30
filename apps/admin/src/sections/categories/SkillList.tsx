@@ -2,13 +2,13 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import { newId, type AdminItem, type LocalizedText } from '@zero1/core';
 import { useLibrary } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
+import { WorldPicture } from '@zero1/player';
 import { Button, Checkbox, Panel, SearchField, SelectField, Toggle, useConfirm } from '@zero1/ui';
 import { useItems } from '../../app/context.tsx';
 import { ItemLink } from '../../parts/ItemLink.tsx';
 import { StatusBadge } from '../../parts/StatusBadge.tsx';
 import { S as K } from '../../parts/strings.ts';
 import { matches } from '../../parts/useListTools.tsx';
-import { IslandLook } from '../worlds/IslandLook.tsx';
 import { changeOf, type Change } from './changes.ts';
 import { EntryDialog } from './EntryDialog.tsx';
 import { P, S } from './strings.ts';
@@ -106,7 +106,7 @@ export function SkillList({ isAdding, onAdded }: { isAdding: boolean; onAdded():
             title={
               world ? (
                 <>
-                  <IslandLook world={world} />
+                  <WorldPicture world={world} still />
                   <span>{t(world.name)}</span>
                 </>
               ) : (

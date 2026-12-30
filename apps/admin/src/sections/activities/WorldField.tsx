@@ -1,9 +1,9 @@
 import { useLibrary } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
+import { WorldPicture } from '@zero1/player';
 import { SelectField } from '@zero1/ui';
 import { S as C } from '../categories/strings.ts';
 import { CLASSROOM } from '../worlds/games.ts';
-import { IslandLook } from '../worlds/IslandLook.tsx';
 import { S } from './strings.ts';
 
 /** The world of a game, with a look at its island. */
@@ -15,7 +15,7 @@ export function WorldField({ value, onChange }: { value: string | null; onChange
     <div className="world-field">
       {world && (
         <span aria-hidden>
-          <IslandLook world={world} />
+          <WorldPicture world={world} still />
         </span>
       )}
       <SelectField

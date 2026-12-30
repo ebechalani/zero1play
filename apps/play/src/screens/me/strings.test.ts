@@ -22,7 +22,10 @@ describe('words of My World', () => {
     expect(unvowelledWords(phrase.ar)).toEqual([]);
   });
 
-  it.each(forGrownUps)('%s: a grown-up reads without vowel marks, apart from one that a word needs', (_, phrase) => {
+  it.each(list(S))('%s: a grown-up reads without vowel marks', (_, phrase) => {
+    expect(phrase.ar).toBe(stripTashkeel(phrase.ar));
+  });
+  it.each([REPORT, STATES].flatMap(list))('%s: a report has at most one mark in a word, where the word needs it', (_, phrase) => {
     const marks = (word: string) => word.length - stripTashkeel(word).length;
     expect(phrase.ar.split(' ').filter((word) => marks(word) > 1)).toEqual([]);
   });

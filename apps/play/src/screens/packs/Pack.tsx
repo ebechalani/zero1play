@@ -157,7 +157,7 @@ function Content({ pack: { id: packId, manifest } }: { pack: InstalledPack }) {
   const library = useLibraryContent();
   const lang = usePlayLang();
   const attempts = useProgress((state) => state.attempts);
-  const stops = pathOf(packActivities(library, packId, lang), attempts, true);
+  const stops = pathOf(packActivities(library, packId, lang), attempts);
   const from = paths.pack(packId);
   const lessons = useReadyLessons().filter(({ lesson }) => manifest.sequences.some(({ id }) => id === lesson.id));
   const stories = library.missions().filter((story) => story.status === 'published' && manifest.missions.some(({ id }) => id === story.id));

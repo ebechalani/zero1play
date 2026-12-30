@@ -44,7 +44,7 @@
 @keyframes map-drift { 50% { transform: translateX(45%); } }
 
 .map-place, .map-story { display: block; padding: 0; border: 0; background: none; touch-action: manipulation; }
-.map-place > .z1-island, .map-own { display: block; width: 100%; transition: transform 320ms var(--ease-toy); transform-origin: 50% 80%; }
+.map-place > .z1-island { width: 100%; transition: transform 320ms var(--ease-toy); transform-origin: 50% 80%; }
 @media (hover: hover) { :is(.map-place, .map-story):hover > :first-child { transform: translateY(-2.5%) scale(1.035); } }
 :is(.map-place, .map-story):active > :first-child { transform: scale(0.96); }
 /* Names lie over the islands below them, and a call for help over both. */

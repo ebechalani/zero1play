@@ -9,7 +9,7 @@ export { ICON_NAMES, type IconName };
  */
 const MIRRORED: ReadonlySet<IconName> = new Set<IconName>([
   'back', 'forward', 'next', 'previous', 'undo', 'redo', 'list', 'sort', 'export', 'import', 'logout',
-  'help', 'guest', 'file', 'certificate', 'worksheet', 'lesson', 'template', 'turns', 'branch',
+  'help', 'guest', 'file', 'certificate', 'worksheet', 'lesson', 'template', 'turns', 'branch', 'level-1', 'level-2', 'level-3',
 ]);
 /** The second rule covers left-to-right islands inside a right-to-left page. */
 const MIRROR = 'origin-center rtl:-scale-x-100 [&:dir(ltr)]:scale-x-100';

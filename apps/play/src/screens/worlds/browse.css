@@ -1,19 +1,72 @@
-.browse { display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); height: 100%; background: linear-gradient(to bottom, var(--color-sky), var(--color-paper) 22rem); }
-.browse-filters { display: flex; flex-wrap: wrap; gap: 0.75rem; padding: 0.25rem clamp(1rem, 4vw, 4rem) 0.75rem; }
+/* All the games, as in a toy shop: the worlds above, and what is in them below. */
+.browse { display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); height: 100%; background: linear-gradient(to bottom, var(--color-sky), var(--color-paper) 26rem); }
+.browse[data-world] { background: linear-gradient(to bottom, color-mix(in oklab, var(--world) 34%, var(--color-white)), var(--color-paper) 26rem); }
+
+/* ---------- the worlds ---------- */
+
+.browse-worlds { position: relative; display: flex; padding: 0.25rem clamp(1rem, 2.5vw, 4rem) 0.75rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: rgb(30 42 90 / 0.3) transparent; }
+.browse-worlds > button {
+  display: grid;
+  flex: 1 0 6.375rem;
+  align-content: start;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.375rem 0 0.5rem;
+  border: 0;
+  border-radius: 1.5rem;
+  background: none;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.1;
+  text-wrap: balance;
+  touch-action: manipulation;
+}
+.browse-worlds > button:lang(ar) { line-height: 1.35; }
+.browse-worlds > button[aria-pressed='true'] { background: var(--color-white); box-shadow: 0 0 0 0.1875rem var(--color-ink), 0 0.375rem 0 rgb(30 42 90 / 0.18); }
+.browse-worlds > button > :first-child { width: 4.75rem; transition: transform 240ms var(--ease-toy); }
+.browse-worlds > button:active > :first-child { transform: scale(0.93); }
+@media (hover: hover) { .browse-worlds > button:hover > :first-child { transform: translateY(-4%) scale(1.06); } }
+/* All of them: a button from the toy box, as large as an island. */
+.browse-all { display: grid; place-items: center; aspect-ratio: 640 / 600; }
+.browse-all > svg { box-sizing: border-box; width: 3.5rem; height: 3.5rem; padding: 0.75rem; border-radius: 50%; background: var(--color-turquoise); box-shadow: inset 0 0.1875rem 0 rgb(255 255 255 / 0.35), 0 0.25rem 0 var(--color-turquoise-shade); color: var(--color-ink); }
+
+/* ---------- the games ---------- */
+
+.browse-list { position: relative; overflow: auto; padding: 0.375rem clamp(1rem, 4vw, 4rem) 3rem; }
+.browse-filters { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem; }
 .browse-filters > * { flex: 1 1 11rem; min-width: 0; }
 .browse-filters > .browse-search { flex-basis: 20rem; }
-.browse-list { overflow: auto; padding: 0.25rem clamp(1rem, 4vw, 4rem) 3rem; }
 .browse-count { margin-bottom: 0.75rem; color: var(--color-ink-2); font-weight: 600; }
-.browse-list ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
-.browse-card { display: flex; flex-direction: column; border-radius: 1.75rem; background: var(--color-white); box-shadow: var(--shadow-soft); }
-.browse-open { display: grid; flex: 1; align-content: start; gap: 0.625rem; padding: 0.5rem 0.5rem 0; border: 0; background: none; text-align: start; touch-action: manipulation; }
+.browse-list ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr)); gap: 1.125rem; margin: 0; padding: 0; list-style: none; }
+.browse-card { display: flex; flex-direction: column; min-width: 0; border-radius: 1.75rem; background: var(--color-white); box-shadow: var(--shadow-soft); }
+.browse-open { display: grid; flex: 1; align-content: start; gap: 0.5rem; padding: 0.5rem 0.5rem 0; border: 0; border-radius: inherit; background: none; text-align: start; touch-action: manipulation; }
 .browse-cover { width: 100%; aspect-ratio: 16 / 10; border-radius: 1.375rem; transition: transform 240ms var(--ease-toy); }
 .browse-open:active .browse-cover { transform: scale(0.97); }
 @media (hover: hover) { .browse-open:hover .browse-cover { transform: scale(1.02); } }
-.browse-title { padding-inline: 0.5rem; font-family: var(--font-display); font-size: 1.25rem; font-weight: var(--font-weight-medium); line-height: 1.2; }
-.browse-facts { display: flex; align-items: center; gap: 0.5rem; min-height: 3.25rem; padding: 0 0.5rem 0.375rem 1rem; color: var(--color-ink-2); }
-.browse-facts:dir(rtl) { padding: 0 1rem 0.375rem 0.5rem; }
+.browse-title { padding-inline: 0.5rem; font-family: var(--font-display); font-size: 1.25rem; font-weight: var(--font-weight-medium); line-height: 1.2; overflow-wrap: anywhere; }
+.browse-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; min-height: 3.25rem; padding-bottom: 0.375rem; padding-inline: 1rem 0.5rem; color: var(--color-ink-2); }
+.browse-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; min-width: 0; line-height: 1.3; }
+
 @container page (width < 40rem) {
+  .browse-worlds > button { flex-basis: 7.125rem; }
   .browse-filters > * { flex-basis: 40%; }
   .browse-filters > .browse-search { flex-basis: 100%; }
+  /* Two games beside each other, as long as the letters leave room for them. */
+  .browse-list ul { grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr)); gap: 0.75rem; }
+  .browse-card { border-radius: 1.375rem; }
+  .browse-cover { border-radius: 1rem; }
+  .browse-title { padding-inline: 0.375rem; font-size: 1.125rem; }
+  .browse-foot { padding-inline: 0.875rem 0.25rem; }
+}
+/* A phone on its side: the pictures stand between the buttons, and one of them says what the sign has said. */
+@media (height < 30rem) {
+  .browse { grid-template-rows: auto minmax(0, 1fr); }
+  .browse > .screen-head, .browse-worlds { grid-row: 1; grid-column: 1; }
+  .browse > .screen-head > .z1-plate { opacity: 0; }
+  .browse-worlds { z-index: 1; align-self: center; margin-inline: 6rem 14.5rem; padding: 0.375rem 0.25rem; }
+  .browse-worlds > button { flex: 1 0 4rem; min-width: 4rem; padding: 0.25rem 0.375rem 0.375rem; }
+  .browse-worlds > button > :first-child { width: 3.25rem; }
+  .browse-worlds > button > :last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .browse-all > svg { width: 2.75rem; height: 2.75rem; padding: 0.5rem; }
 }

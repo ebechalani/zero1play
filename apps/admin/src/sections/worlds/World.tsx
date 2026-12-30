@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { isIsland } from '@zero1/art';
 import { flushSync } from 'react-dom';
 import { useNavigate } from 'react-router';
 import { zWorld } from '@zero1/core';
@@ -22,7 +23,6 @@ import { Finds, useFinds } from './Finds.tsx';
 import { CLASSROOM, gamesIn, readyOnes } from './games.ts';
 import { GamesHere } from './GamesHere.tsx';
 import { IslandField } from './IslandField.tsx';
-import { isBuiltIn } from './IslandLook.tsx';
 import { MoveGames } from './MoveGames.tsx';
 import { P, S } from './strings.ts';
 import './worlds.css';
@@ -104,7 +104,7 @@ function WorldEditor({ draft: whole }: { draft: Draft<'world'> }) {
         </Panel>
         <Panel title={t(S.look)}>
           <PictureField label={t(S.background)} kinds={['background']} value={data.backgroundId} onChange={(backgroundId) => change({ backgroundId })} />
-          <MusicField value={data.music} onChange={(music) => change({ music })} usual={isBuiltIn(id) ? { label: t(S.ownMelody), track: id } : { label: t(S.zeroMelody), track: 'home' }} />
+          <MusicField value={data.music} onChange={(music) => change({ music })} usual={isIsland(id) ? { label: t(S.ownMelody), track: id } : { label: t(S.zeroMelody), track: 'home' }} />
           <PaletteField
             label={t(S.colors)}
             help={t(isClassroom ? S.colorsClassroom : S.colorsText)}

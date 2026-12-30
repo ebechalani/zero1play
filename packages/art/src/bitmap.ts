@@ -16,6 +16,7 @@
  * place on the screen, and shown without such copies (see image.tsx). The chip needs a single
  * program for all bitmaps together. Other browsers get the files as they are.
  */
+import { encode } from './encode.ts';
 
 export interface Bitmap {
   url: string;
@@ -128,11 +129,14 @@ function originalOf(url: string): Original {
   return original;
 }
 
+const EMPTY = `${SVG},%3Csvg xmlns='http://www.w3.org/2000/svg' width='`;
 /** An empty picture that takes the same room as the real one. It stands in until the bitmap is there. */
 export function emptyLike(url: string): string {
   const { width, height } = originalOf(url).natural ?? { width: 1, height: 1 };
-  return `${SVG},%3Csvg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}'/%3E`;
+  return `${EMPTY}${width}' height='${height}'/%3E`;
 }
+/** Does something else stand in for this picture? After its bitmap is made, it takes another moment to be shown. */
+export const isOnItsWay = (image: HTMLImageElement): boolean => 'drawing' in image.dataset || (image.offsetWidth > 0 && (image.getAttribute('src') ?? '').startsWith(EMPTY));
 
 /** Does a few things at a time, in the order in which they were asked for. `start` returns null when nobody needs it any more. */
 function createQueue(lanes: () => number): (start: () => Promise<void> | null) => void {
@@ -218,8 +222,6 @@ function giveUp(original: Original, error: unknown): void {
 
 /** The longest side in pixels. Sceneries on very large boards are drawn a little softer. */
 const LONGEST = 2560;
-/** From this many pixels on it is worth to look whether a picture has see-through parts. */
-const LARGE = 120_000;
 /** A bitmap may be this much larger than wished before a new one is made. */
 const ROOMY = 1.35;
 /** On coarse screens, small pictures get more pixels than they cover. So they stay crisp when they float or lean. */
@@ -240,26 +242,6 @@ async function draw(source: Source, { width, height }: Size): Promise<ImageBitma
   }
 }
 
-/** The quickest formats, because nobody stores these files: WebP is smaller, but takes 5 to 10 times as long as PNG, and 25 times as long as JPEG. */
-function save(bitmap: ImageBitmap): Promise<Blob> {
-  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-  const type = bitmap.width * bitmap.height > LARGE && isOpaque(bitmap) ? 'image/jpeg' : 'image/png';
-  canvas.getContext('bitmaprenderer')!.transferFromImageBitmap(bitmap);
-  return canvas.convertToBlob({ type, quality: 0.92 });
-}
-
-function isOpaque(bitmap: ImageBitmap): boolean {
-  const [width, height] = [32, 18];
-  const look = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true });
-  if (!look) return false;
-  // Looks at all pixels, not only at a few.
-  look.imageSmoothingQuality = 'medium';
-  look.drawImage(bitmap, 0, 0, width, height);
-  const { data } = look.getImageData(0, 0, width, height);
-  for (let i = 3; i < data.length; i += 4) if (data[i] < 255) return false;
-  return true;
-}
-
 /** Asks for a bitmap. Returns a function for elements that no longer need it: nothing is drawn for pictures that have left the screen. */
 function order(original: Original, natural: Size, need: Need, tell: () => void): () => void {
   // Somebody may be waiting already for one that does as well.
@@ -276,7 +258,7 @@ function order(original: Original, natural: Size, need: Need, tell: () => void):
       }
       return (original.source === null ? read(original.url) : Promise.resolve(original.source))
         .then((source) => draw(source, size))
-        .then(save)
+        .then(encode)
         .then(
           (blob) => {
             original.bitmaps = [...original.bitmaps, { url: URL.createObjectURL(blob), scale }].sort((a, b) => a.scale - b.scale);

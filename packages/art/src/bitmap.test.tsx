@@ -321,6 +321,22 @@ describe('in Chrome', () => {
     expect(browser.drawn).toEqual(['300x150']);
   });
 
+  it('knows when all pictures of a page are there', async () => {
+    const decode = vi.fn(async () => {});
+    HTMLImageElement.prototype.decode = decode;
+    const fine = { '--z1-detail': 3 } as CSSProperties;
+    await show(['a', 'b'].map((id) => <images.Drawing key={id} svg={drawing(`<path id="${id}"/>`)} style={fine} />));
+    let isReady = false;
+    const ready = images.picturesIn(host).then(() => (isReady = true));
+    await act(() => new Promise((done) => setTimeout(done, 100)));
+    expect(isReady).toBe(false);
+    expect(decode).not.toHaveBeenCalled();
+    await browser.finish();
+    await ready;
+    expect(shown().every((image) => image.getAttribute('srcset')?.startsWith('blob:'))).toBe(true);
+    expect(decode).toHaveBeenCalledTimes(2);
+  });
+
   describe('photos', () => {
     const showPhoto = async (file: Blob) => {
       browser.files.set('/photo', file);

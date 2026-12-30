@@ -55,7 +55,6 @@
 .report-worlds tbody tr { border-top: 1px solid var(--color-line); }
 .report-worlds tbody th > span { display: flex; align-items: center; gap: 0.75rem; }
 .report-worlds tbody th > span > :is(span, img, svg) { flex: none; width: 2.75rem; }
-.report-worlds .z1-island-part { animation: none; }
 .report-worlds td:nth-child(2) { width: 32%; }
 .report-worlds [data-quiet] :is(th, td) { color: var(--color-ink-3); font-weight: 400; }
 .report-worlds [data-quiet] .z1-island { filter: grayscale(0.8); opacity: 0.6; }

@@ -68,8 +68,6 @@
 .stamp-done { fill: none; stroke: var(--world); stroke-width: 6; stroke-linecap: round; }
 .stamp-picture { position: absolute; inset: 0; display: grid; place-items: center; }
 .stamp-picture > * { width: 74%; max-width: none; }
-.stamp-picture > img { height: 74%; object-fit: contain; }
-.stamp .z1-island-part { animation: none; }
 /* Only the place for it, with a pale picture of what waits there. */
 .stamp:not([data-visited]) .stamp-track { fill: rgb(255 255 255 / 0.6); stroke: rgb(30 42 90 / 0.28); stroke-width: 2.5; stroke-dasharray: 2.6 5.65; stroke-linecap: round; }
 .stamp:not([data-visited]) .stamp-picture { filter: grayscale(1) contrast(0.6) brightness(1.3); opacity: 0.45; }

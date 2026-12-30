@@ -2,12 +2,12 @@ import { useMemo, useState } from 'react';
 import { LANG_INFO, LANGS, type Lang, type Status } from '@zero1/core';
 import { useLibrary } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
+import { WorldPicture } from '@zero1/player';
 import { Chip, IconButton, SearchField, SelectField } from '@zero1/ui';
 import { S as K } from '../../parts/strings.ts';
 import { S as C } from '../categories/strings.ts';
 import { S as L } from '../library/strings.ts';
 import type { Game } from '../worlds/games.ts';
-import { IslandLook } from '../worlds/IslandLook.tsx';
 import { NO_WORLD, type Need, type Search } from './find.ts';
 import { gameName, S } from './strings.ts';
 
@@ -46,7 +46,7 @@ export function Filters({ games, search, onSearch }: FiltersProps) {
             label={t(world.name) || world.id}
             picture={
               <span className="games-island">
-                <IslandLook world={world} />
+                <WorldPicture world={world} still />
               </span>
             }
             selected={search.world === world.id}

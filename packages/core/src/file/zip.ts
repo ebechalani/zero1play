@@ -122,7 +122,8 @@ function unpack(packed: Uint8Array, size: number, name: string): Bytes {
   const out = new Uint8Array(size);
   let written = 0;
   const stream = new Inflate((chunk) => {
-    if (written + chunk.length > size) throw new Zero1FileError('unsafe', `${name} is larger than it claims`);
+    // One changed bit is enough for that, so nobody is accused of anything.
+    if (written + chunk.length > size) throw new Zero1FileError('damaged', `${name} is larger than it claims`);
     out.set(chunk, written);
     written += chunk.length;
   });

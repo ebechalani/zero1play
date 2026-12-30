@@ -4,6 +4,7 @@ import { useApp, usePlayLang } from '@zero1/runtime';
 import { useGo, useGoBack } from '../../app/navigation.ts';
 import { paths } from '../../app/paths.ts';
 import { activityAfter, useActivity } from '../../parts/activities.ts';
+import { placeAfter } from '../worlds/place.ts';
 import { Missing } from './Missing.tsx';
 import { PlayActivity } from './PlayActivity.tsx';
 import { K } from './strings.ts';
@@ -27,7 +28,7 @@ export function Screen() {
       activity={activity}
       back={t(onPath ? K.toPath : K.back)}
       onBack={goBack}
-      next={next && { activity: next, onPlay: () => void go(paths.play(next.id, from ?? undefined), { replace: true }) }}
+      next={next && { activity: next, onPlay: () => void go(paths.play(next.id, from ? placeAfter(from, next.id) : undefined), { replace: true }) }}
     />
   );
 }

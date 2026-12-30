@@ -35,13 +35,12 @@ describe('a world', () => {
     expect(ids(worldActivities(app, CLASSROOM, 'en'))).toEqual(['mine']);
   });
 
-  it('opens the next stop when one is finished, and keeps the best stars', () => {
-    const states = (attempts: Attempt[], free = false) => pathOf(worldActivities(app, 'farm', 'en'), attempts, free).map(({ state, stars }) => `${state} ${stars}`);
-    expect(states([])).toEqual(['next 0', 'locked 0', 'locked 0', 'locked 0']);
-    expect(states([played('a', 3), played('a', 1)])).toEqual(['done 3', 'next 0', 'locked 0', 'locked 0']);
+  it('knows the next stop, and keeps the best stars', () => {
+    const states = (attempts: Attempt[]) => pathOf(worldActivities(app, 'farm', 'en'), attempts).map(({ state, stars }) => `${state} ${stars}`);
+    expect(states([])).toEqual(['next 0', 'later 0', 'later 0', 'later 0']);
+    expect(states([played('a', 3), played('a', 1)])).toEqual(['done 3', 'next 0', 'later 0', 'later 0']);
     // Leaving in the middle does not count, and a gap stays the next stop.
-    expect(states([played('a', 0, false), played('b', 2)])).toEqual(['next 0', 'done 2', 'locked 0', 'locked 0']);
-    expect(states([], true)).toEqual(['next 0', 'open 0', 'open 0', 'open 0']);
+    expect(states([played('a', 0, false), played('b', 2)])).toEqual(['next 0', 'done 2', 'later 0', 'later 0']);
   });
 });
 
