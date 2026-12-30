@@ -65,8 +65,23 @@ async fn take_opened_file(waiting: State<'_, OpenedFiles>) -> Result<Response, S
     Ok(Response::new(answer))
 }
 
+/// Without a graphics card, the browser engine of Linux lets the processor imitate one.
+/// Drawing without the detour is more than twice as fast. Older versions ignore the wish.
+#[cfg(target_os = "linux")]
+fn draw_fast_without_graphics_card() {
+    const WISH: &str = "WEBKIT_SKIA_ENABLE_CPU_RENDERING";
+    let has_card = std::fs::read_dir("/dev/dri")
+        .is_ok_and(|devices| devices.flatten().any(|device| device.file_name().to_string_lossy().starts_with("renderD")));
+    if !has_card && std::env::var_os(WISH).is_none() {
+        std::env::set_var(WISH, "1");
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(target_os = "linux")]
+    draw_fast_without_graphics_card();
+
     let context: tauri::Context<tauri::Wry> = tauri::generate_context!();
     let mut builder = tauri::Builder::default();
 
