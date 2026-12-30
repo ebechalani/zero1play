@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Mascot } from '@zero1/art';
 import { LANG_INFO, LANGS, type Lang, type Profile } from '@zero1/core';
-import { useLocale } from '@zero1/i18n';
+import { LocaleProvider, useLocale, useT } from '@zero1/i18n';
 import { useApp, useSettings } from '@zero1/runtime';
 import { SpeechBubble, ToyButton, type ToyColor } from '@zero1/ui';
 import { useSpeak } from '../../app/sound.ts';
@@ -19,6 +19,8 @@ export function Welcome({ player, onDone }: { player: Profile | null; onDone(): 
   const [step, setStep] = useState<'language' | 'companion'>('language');
   return step === 'language' ? <ChooseLanguage onDone={() => setStep('companion')} /> : <ChooseCompanion player={player} onBack={() => setStep('language')} onDone={onDone} />;
 }
+
+const Hello = () => <strong>{useT()(K.hello)}</strong>;
 
 function ChooseLanguage({ onDone }: { onDone(): void }) {
   const { audio, settings } = useApp();
@@ -58,7 +60,9 @@ function ChooseLanguage({ onDone }: { onDone(): void }) {
             data-chosen={id === chosen || undefined}
             onClick={() => choose(id)}
           >
-            <strong>{K.hello[id]}</strong>
+            <LocaleProvider lang={id}>
+              <Hello />
+            </LocaleProvider>
             {LANG_INFO[id].nativeName}
           </ToyButton>
         ))}

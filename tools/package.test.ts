@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import { desktopSettings, missingTools } from './package.ts';
+import { desktopSettings, isInstaller, missingTools } from './package.ts';
 
 const read = (path: string) => readFile(new URL(`../apps/play/${path}`, import.meta.url), 'utf8');
 const tauri = JSON.parse(await read('src-tauri/tauri.conf.json'));
@@ -23,6 +23,21 @@ describe('the desktop app', () => {
     expect(settings.plugins?.updater).toMatchObject({ pubkey: 'public', endpoints: ['https://example.org/latest.json'] });
     expect(settings.bundle).toEqual({ createUpdaterArtifacts: true });
     expect(() => desktopSettings(tauri, { updateUrl: 'https://example.org/latest.json' })).toThrow(/ZERO1_UPDATE_KEY/);
+  });
+});
+
+describe('the list of installers', () => {
+  it('names what people install', () => {
+    for (const name of ['deb/Zero1 Play_0.1.0_amd64.deb', 'appimage/Zero1 Play_0.1.0_amd64.AppImage', 'nsis\\Zero1 Play_0.1.0_x64-setup.exe', 'apk/debug/app-debug.apk']) {
+      expect(isInstaller(name), name).toBe(true);
+    }
+  });
+
+  it('leaves out the programs that only build them', async () => {
+    expect(isInstaller('appimage/tools/linuxdeploy-07333c6-x86_64.AppImage')).toBe(false);
+    expect(isInstaller('deb/Zero1 Play_0.1.0_amd64/control/control')).toBe(false);
+    const workflow = await readFile(new URL('../.github/workflows/apps.yml', import.meta.url), 'utf8');
+    expect(workflow).toContain('!apps/play/src-tauri/target/**/release/bundle/**/tools/**');
   });
 });
 

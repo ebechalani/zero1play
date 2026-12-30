@@ -101,6 +101,7 @@ jobs:
             apps/play/src-tauri/target/**/release/bundle/**/*.AppImage
             apps/play/src-tauri/target/**/release/bundle/**/*.app.tar.gz
             apps/play/src-tauri/target/**/release/bundle/**/*.sig
+            !apps/play/src-tauri/target/**/release/bundle/**/tools/**
 
   android:
     needs: collection

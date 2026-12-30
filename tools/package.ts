@@ -85,10 +85,11 @@ export function desktopSettings(config: TauriConfig, { contentUrl = '', updateUr
 }
 
 const BUNDLES: Partial<Record<NodeJS.Platform, string>> = { win32: 'nsis,msi', darwin: 'app,dmg', linux: 'deb,appimage' };
-const INSTALLERS = /\.(exe|msi|dmg|deb|AppImage|apk|aab)$/;
+/** Whether a file of a build is for people to install. Tauri keeps programs of its own in a folder "tools" beside them. */
+export const isInstaller = (name: string) => /\.(exe|msi|dmg|deb|AppImage|apk|aab)$/.test(name) && !name.split(/[\\/]/).includes('tools');
 
 async function listInstallers(folder: string) {
-  const names = (await readdir(folder, { recursive: true }).catch(() => [])).filter((name) => INSTALLERS.test(name));
+  const names = (await readdir(folder, { recursive: true }).catch(() => [])).filter(isInstaller);
   console.log(names.length > 0 ? '\nReady:' : '\nNothing was built.');
   for (const name of names) console.log(`  ${relative(ROOT, join(folder, name))}  ${((await stat(join(folder, name))).size / 1e6).toFixed(1)} MB`);
 }
