@@ -66,6 +66,27 @@ describe('the native projects', () => {
   });
 });
 
+describe('the voices of an Android tablet', () => {
+  it('reach the page under the same names on both sides', async () => {
+    const folder = 'native/android/app/src/main/java/com/zero1education/play';
+    const [activity, plugin] = await Promise.all([read(`${folder}/MainActivity.java`), read(`${folder}/DeviceVoicePlugin.java`)]);
+    const page = await readFile(new URL('../packages/runtime/src/platform/android-speech.ts', import.meta.url), 'utf8');
+    expect(activity).toContain('registerPlugin(DeviceVoicePlugin.class)');
+    expect(plugin).toContain('@CapacitorPlugin(name = "DeviceVoice")');
+    expect(page).toContain("registerPlugin<DeviceVoicePlugin>('DeviceVoice')");
+    for (const method of ['voices', 'speak', 'stop']) {
+      expect(plugin).toMatch(new RegExp(`@PluginMethod\\s+public void ${method}\\(PluginCall call\\)`));
+      expect(page).toContain(`tablet.${method}(`);
+    }
+    for (const event of ['voices', 'speech']) {
+      expect(plugin).toContain(`notifyListeners("${event}"`);
+      expect(page).toContain(`tablet.addListener('${event}'`);
+    }
+    // Since Android 11 an app has to say that it would like to see them.
+    expect(await read('native/android/app/src/main/AndroidManifest.xml')).toContain('android.intent.action.TTS_SERVICE');
+  });
+});
+
 describe('what a computer still needs', () => {
   const nothing = () => null;
   it('is said before anything is built', () => {

@@ -1,3 +1,4 @@
+import type { SpeechPlatform } from '@zero1/audio';
 import type { ZeroStorage } from '@zero1/core';
 
 /** A value that changes over time and can be read at any moment. */
@@ -46,4 +47,6 @@ export interface Platform {
   readonly appUpdate: Signal<AppUpdate | null> & { check(): Promise<void> };
   /** Asks the browser to install the website as an app, and says whether it was. Null where that is not on offer. */
   readonly appInstall: Signal<(() => Promise<boolean>) | null>;
+  /** What reads aloud where the web view cannot do it by itself. */
+  readonly speech?: SpeechPlatform;
 }

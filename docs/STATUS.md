@@ -24,7 +24,7 @@ a phone, in English, French and Arabic.
 | Worksheets, showing a game to the class, `.zero1` files | Tests, seen, also as printed pages. A test in a browser prints a sheet of every kind of game |
 | Working without internet, new content, packs, keeping everything after a restart | Tests in a browser |
 | Administration portal: every page, two people at once, earlier versions, deleting and bringing back | Tests, seen, in demo mode |
-| The app for Linux | Built and used by a program, on a computer without a graphics card: playing, saving, opening files, full screen, printing |
+| The app for Linux, as `.deb` and `.AppImage` | Built and used by a program, on a computer without a graphics card: playing, sound, saving, opening files, full screen, printing |
 | Publishing: signed releases, trying the next one, going back | Tests, also against a real Postgres database |
 | Every screen on three devices: nothing sticks out, nothing is cut off, everything is large enough to touch and has a name for screen readers | Test in a browser |
 | French and Arabic texts | Read through completely, by Claude and not by a native speaker |
@@ -39,9 +39,10 @@ a phone, in English, French and Arabic.
 - In the portal, the library forgets the chosen order when the page is loaded again, and undoing in
   the translations ends there too. With 3,000 pictures, two actions take up to half a second.
 - The high-contrast mode of Windows is not handled. The app has a contrast setting of its own.
-- The app for Linux draws with the browser engine of the system (WebKitGTK). Version 2.52 of it
-  puts the vowel marks of Arabic in the wrong places. The app notices that and leaves the marks
-  out on the screen; the voice still reads with them. The website in Chrome shows them.
+- The app for Linux uses the browser engine of the system. The one of Ubuntu 24.04 cannot read
+  aloud, so words are only written, and only recordings are heard. It also puts the vowel marks of
+  Arabic in the wrong places; the app notices that and leaves the marks out. The website in Chrome
+  has neither problem.
 
 ## Never tried
 
@@ -51,7 +52,8 @@ a phone, in English, French and Arabic.
   [DEPLOYMENT.md](DEPLOYMENT.md) describes the way.
 - **Safari and Firefox, a real tablet, a real printer, a person with a screen reader.**
 - **The installers for Windows, macOS, Android and iPad.** `.github/workflows/apps.yml` builds
-  them.
+  them, except the one for iPad, which needs a Mac with Xcode. The part of the Android app that
+  reads aloud was compiled and tested with a stand-in, not on a tablet.
 - **Children.** Watching three or four of them play will show more than all tests.
 
 ## Going on

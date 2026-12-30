@@ -87,7 +87,7 @@ export interface Zero1App {
 }
 
 export async function createApp(options: AppOptions): Promise<Zero1App> {
-  const { platform, appVersion, engines, contentUrl, trustedKeys, starterUrl = './starter/', audio = createAudioEngine() } = options;
+  const { platform, appVersion, engines, contentUrl, trustedKeys, starterUrl = './starter/', audio = createAudioEngine({ speech: platform.speech }) } = options;
   // An address that ends in "?preview=" names no channel, so it opens the normal app.
   const preview = options.preview || null;
   const [opened, starter] = await Promise.all([

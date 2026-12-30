@@ -9,6 +9,7 @@ const native = vi.hoisted(() => ({
   written: [] as { path: string; data: string; directory: string }[],
   share: (async () => {}) as (options: { title: string; files: string[] }) => Promise<void>,
   launchedWith: undefined as { url: string } | undefined,
+  system: 'ios',
   open: (() => {}) as (event: { url: string }) => void,
 }));
 vi.mock('@capacitor/app', () => ({
@@ -33,6 +34,10 @@ vi.mock('@capacitor/filesystem', () => ({
       return { uri: `file:///cache/${file.path}` };
     },
   },
+}));
+vi.mock('@capacitor/core', () => ({
+  Capacitor: { getPlatform: () => native.system },
+  registerPlugin: () => ({ addListener: async () => ({}), voices: async () => ({ voices: [] }) }),
 }));
 vi.mock('@capacitor/share', () => ({ Share: { share: (options: { title: string; files: string[] }) => native.share(options) } }));
 
@@ -87,6 +92,13 @@ describe('the tablet app', () => {
     native.open({ url: 'zero1play://hello' });
     native.open({ url: 'file:///inbox/100%.zero1' });
     await vi.waitFor(() => expect(received).toEqual([{ name: '100%.zero1', bytes }]));
+  });
+
+  it('lends its voices to the page on Android, because the web view has none there', async () => {
+    expect((await detectPlatform()).speech).toBeUndefined();
+    native.system = 'android';
+    expect((await detectPlatform()).speech?.voices()).toEqual([]);
+    native.system = 'ios';
   });
 
   it('survives a file that is gone', async () => {

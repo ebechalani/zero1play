@@ -65,7 +65,9 @@ can be pasted from a spreadsheet. Write Arabic names with all vowel marks, becau
 them.
 
 **Voices.** The device reads the names aloud. A recording by a person sounds better and works
-the same everywhere: open the picture, then record or upload a voice for each language.
+the same everywhere: open the picture, then record or upload a voice for each language. A device
+without a voice for a language only shows the words. Windows, iPads and Android tablets can add
+voices in their settings. The app for Linux usually cannot read aloud and plays recordings only.
 
 **Facts make games.** On the page of a picture, **What it is like** asks short questions: how
 does it move, where does it live, what colour is it? Every answer makes new sorting games

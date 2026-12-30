@@ -53,4 +53,11 @@
 
     <!-- Only for downloading new content. -->
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Without this, the tablet does not tell the app that it has voices. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
 </manifest>

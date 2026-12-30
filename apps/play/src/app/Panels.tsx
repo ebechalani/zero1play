@@ -14,9 +14,9 @@ const P = defineStrings('panels', {
   numbers: { en: 'Numbers', fr: 'Chiffres', ar: 'اَلْأَرْقَام' },
   vowels: { en: 'Show vowel marks', fr: 'Afficher les voyelles', ar: 'إِظْهَارُ التَّشْكِيل' },
   noVoice: {
-    en: 'This device has no voice for this language. The words are always written.',
-    fr: 'Cet appareil n’a pas de voix dans cette langue. Les mots sont toujours écrits.',
-    ar: 'لَا يُوجَدُ صَوْتٌ لِهٰذِهِ اللُّغَةِ عَلَى هٰذَا الْجِهَاز. اَلْكَلِمَاتُ مَكْتُوبَةٌ دَائِمًا.',
+    en: 'This device has no voice for this language. The words are always written. Most devices can add a voice in their settings.',
+    fr: 'Cet appareil n’a pas de voix dans cette langue. Les mots sont toujours écrits. Sur la plupart des appareils, on peut ajouter une voix dans les réglages.',
+    ar: 'لَا يُوجَدُ صَوْتٌ لِهٰذِهِ اللُّغَةِ عَلَى هٰذَا الْجِهَاز. اَلْكَلِمَاتُ مَكْتُوبَةٌ دَائِمًا. يُمْكِنُ إِضَافَةُ صَوْتٍ مِنْ إِعْدَادَاتِ مُعْظَمِ الْأَجْهِزَة.',
   },
   sound: { en: 'Sound', fr: 'Son', ar: 'اَلصَّوْت' },
   soundOn: { en: 'Sound on', fr: 'Son activé', ar: 'اَلصَّوْتُ يَعْمَل' },

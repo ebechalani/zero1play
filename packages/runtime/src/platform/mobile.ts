@@ -1,8 +1,10 @@
 // The Android and iPad app. Loaded only inside Capacitor.
 import { App } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { fromBase64Url, openBestStorage } from '@zero1/core';
+import { androidSpeech } from './android-speech.ts';
 import { browserFullscreen, online, pickWithInput } from './browser-parts.ts';
 import { createSignal } from './signal.ts';
 import type { AppUpdate, OpenedFile, Platform } from './types.ts';
@@ -71,5 +73,7 @@ export function createMobilePlatform(): Platform {
     offlineReady: createSignal(true),
     appInstall: createSignal(null),
     appUpdate: { ...appUpdate, check: async () => undefined },
+    // An iPad reads aloud like every browser.
+    speech: Capacitor.getPlatform() === 'android' ? androidSpeech() : undefined,
   };
 }
