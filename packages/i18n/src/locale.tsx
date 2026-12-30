@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { formatNumber, LANG_INFO, type Lang, type LocalizedText, type Numerals } from '@zero1/core';
+import { useCanDrawVowelMarks } from './marks.ts';
 import { pluralForm, translate, type PluralPhrase, type Translatable } from './strings.ts';
 
 export interface Locale {
@@ -49,7 +50,9 @@ export function LocaleProvider({ lang, numerals, tashkeel, overrides, children }
   const around = useContext(LocaleContext);
   const wordings = useContext(OverridesContext);
   const digits = numerals ?? around.numerals;
-  const marks = tashkeel ?? around.tashkeel;
+  // Better no vowel marks than marks in the wrong places.
+  const canDraw = useCanDrawVowelMarks(lang === 'ar');
+  const marks = (tashkeel ?? around.tashkeel) && canDraw;
   const reworded = overrides ?? wordings;
   const locale = useMemo(() => createLocale(lang, digits, marks, reworded), [lang, digits, marks, reworded]);
   return (

@@ -75,4 +75,6 @@
   .certificate-friend, .dressing-wall { display: none !important; }
   .certificate-place { width: 297mm !important; }
   .certificate { page: z1-certificate; width: 297mm; height: 210mm; border-radius: 0; box-shadow: none; print-color-adjust: exact; break-inside: avoid; }
+  /* Between the margins of a printer the whole paper would not fit, and the certificate would be cut in two. */
+  [data-margins='printer'] .certificate { width: 266mm; height: 188mm; margin: 4.5mm auto 0; }
 }

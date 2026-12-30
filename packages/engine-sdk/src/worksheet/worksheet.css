@@ -173,6 +173,17 @@
     min-height: 0;
     aspect-ratio: auto;
   }
+  /* On a screen a filter turns a picture into its shadow. Not every browser can print that: some print a black square.
+     All of them print a mask. */
+  .z1-print-box .z1-picture[data-silhouette] {
+    background: var(--color-ink);
+    mask: var(--shape) center / contain no-repeat;
+    print-color-adjust: exact;
+  }
+  .z1-print-box .z1-picture[data-silhouette] > img {
+    opacity: 0;
+    filter: none;
+  }
   .z1-print-box > .z1-fit-text {
     flex: none;
     width: 100%;
@@ -353,6 +364,10 @@
     }
     .z1-paper {
       zoom: 1 !important;
+      /* The lower margin is what is left of the paper. Safari and the app for Linux put the sheet between the margins
+         of the printer, and one that is as high as the paper would drag an empty page behind it. */
+      height: 287.9mm;
+      padding-bottom: 0;
       print-color-adjust: exact;
     }
   }

@@ -36,6 +36,9 @@ const seen = new Set<string>();
 
 const ratioOf = (file: FileRef | null | undefined) => (file?.width && file.height ? file.width / file.height : 1);
 
+/** The picture as a mask for style sheets. They need its whole address, or they look for it beside themselves. */
+const shapeOf = (url: string) => `url("${new URL(url, document.baseURI).href}")`;
+
 function PictureBox({ resource, expression, silhouette = false, still = false, className, style, alt }: PictureProps) {
   const { t } = useLocale();
   const calm = useReducedMotion();
@@ -53,7 +56,7 @@ function PictureBox({ resource, expression, silhouette = false, still = false, c
   return (
     <span
       className={cx('z1-picture', className)}
-      style={{ '--ratio': ratioOf(image), ...style } as CSSProperties}
+      style={{ '--ratio': ratioOf(image), ...(silhouette && url ? { '--shape': shapeOf(url) } : null), ...style } as CSSProperties}
       data-silhouette={silhouette || undefined}
       data-ready={ready || undefined}
     >
