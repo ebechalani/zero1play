@@ -1,11 +1,13 @@
 // What children have done: plays with their stars, rewards, missions and games to go on with.
 import {
+  earnsCertificate,
   newId,
   newRewards,
   nowIso,
   rewardProgress,
   scoreSession,
   type Attempt,
+  type Lang,
   type Library,
   type PlayResult,
   type Profile,
@@ -31,6 +33,8 @@ export interface PlayOutcome {
   attempt: Attempt;
   /** Earned just now, for the celebration. */
   rewards: Reward[];
+  /** The world whose certificate was won just now. */
+  certificate: string | null;
 }
 
 export interface ProgressStore extends StoreApi<ProgressState> {
@@ -43,8 +47,9 @@ export interface ProgressStore extends StoreApi<ProgressState> {
   /**
    * Stores a play and gives what it has earned. Asked for the same play again, it finds
    * the stored one and gives nothing more. Null when there is nobody to store it for.
+   * Games that do not exist in `lang` are not needed for the certificate of a world.
    */
-  finish(result: PlayResult): Promise<PlayOutcome | null>;
+  finish(result: PlayResult, lang?: Lang): Promise<PlayOutcome | null>;
   /** `giftId` is the present that the ending of the story gives. */
   finishMission(missionId: string, giftId?: string | null): Promise<Reward[]>;
   /** The scene where the child stopped, to go on from there. */
@@ -55,7 +60,7 @@ export interface ProgressStore extends StoreApi<ProgressState> {
   findSurprise(surpriseId: string): Promise<Reward[]>;
   /** Everything of one child, for the grown-up's report. */
   attemptsOf(profileId: string): Promise<Attempt[]>;
-  /** Deletes plays, stars and half-finished games. Rewards that were won stay. */
+  /** Deletes plays, stars and half-finished games. Rewards and certificates that were won stay. */
   clearHistory(profileId: string): Promise<void>;
   /**
    * Deletes history older than the chosen number of days. The best play of each
@@ -136,11 +141,11 @@ export function createProgress(storage: ZeroStorage, profiles: ProfilesStore, li
         show(profile.id, { sessions: sessions.filter((session) => session !== dropped) });
         await storage.docs('sessions').delete(dropped.id);
       }),
-    finish: (result) =>
+    finish: (result, lang) =>
       forPlayer<PlayOutcome | null>(null, async (profile, { attempts, sessions, missionsDone }) => {
         const { activity } = result;
         const known = attempts.find((attempt) => isSamePlay(attempt, activity.id, result.startedAt));
-        if (known) return { attempt: known, rewards: [] };
+        if (known) return { attempt: known, rewards: [], certificate: null };
         const { accuracy, stars } = scoreSession(result, activity.rules);
         const now = nowIso();
         const attempt: Attempt = {
@@ -166,7 +171,11 @@ export function createProgress(storage: ZeroStorage, profiles: ProfilesStore, li
           missed: [...new Set(result.missed)],
         };
         const played = [...attempts, attempt];
-        const { profile: next, rewards } = reward({ ...profile, lastPlayedAt: now }, played, missionsDone, result.completed ? activity.rewardId : null);
+        const { worldId } = activity;
+        const games = library.activities().filter((game) => game.worldId === worldId && game.status === 'published' && (!lang || game.languages.includes(lang)));
+        const certificate = worldId && earnsCertificate(worldId, games, played, profile) ? worldId : null;
+        const certificates = certificate ? [...profile.certificates, { worldId: certificate, earnedAt: now }] : profile.certificates;
+        const { profile: next, rewards } = reward({ ...profile, certificates, lastPlayedAt: now }, played, missionsDone, result.completed ? activity.rewardId : null);
         const session = sessionId(profile.id, activity.id);
         // One transaction: a reward without the play that earned it, or the other way
         // round, can never happen.
@@ -178,7 +187,7 @@ export function createProgress(storage: ZeroStorage, profiles: ProfilesStore, li
         const isOpen = sessions.some(({ id }) => id === session);
         show(profile.id, { attempts: played, ...(isOpen ? { sessions: sessions.filter(({ id }) => id !== session) } : {}) });
         profiles.accept(next);
-        return { attempt, rewards };
+        return { attempt, rewards, certificate };
       }),
     finishMission: (missionId, giftId) =>
       forPlayer<Reward[]>([], async (profile, { attempts, missionsDone }) => {

@@ -24,9 +24,10 @@ export function useSaving() {
   const toast = useToast();
 
   const file = useCallback(
-    async (output: FileToSave): Promise<boolean> => {
+    /** `bytes` may be work that is still to be done, such as drawing a picture. */
+    async ({ bytes, ...output }: Omit<FileToSave, 'bytes'> & { bytes: FileToSave['bytes'] | (() => Promise<FileToSave['bytes']>) }): Promise<boolean> => {
       try {
-        const outcome = await app.platform.saveFile(output);
+        const outcome = await app.platform.saveFile({ ...output, bytes: typeof bytes === 'function' ? await bytes() : bytes });
         if (outcome === 'cancelled') return false;
         toast.success(t(S[outcome], { name: output.name }));
         return true;

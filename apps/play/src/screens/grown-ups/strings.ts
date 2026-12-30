@@ -58,9 +58,9 @@ export const S = defineStrings('app.settings', {
   clearHistory: { en: 'Delete the play history…', fr: 'Supprimer l’historique de jeu…', ar: 'حذف سجل اللعب…' },
   clearHistoryAsk: { en: 'Delete the play history of {name}?', fr: '{name} : supprimer l’historique de jeu ?', ar: 'حذف سجل لعب {name}؟' },
   clearHistoryText: {
-    en: 'Every result, all stars and half-finished games are deleted. Rewards that were already won stay. This cannot be undone.',
-    fr: 'Tous les résultats, les étoiles et les jeux commencés seront supprimés. Les récompenses déjà gagnées restent. Cette action est définitive.',
-    ar: 'ستُحذف كل النتائج والنجوم والألعاب غير المكتملة. تبقى المكافآت التي سبق الحصول عليها. لا يمكن التراجع عن ذلك.',
+    en: 'Every result, all stars and half-finished games are deleted. Rewards and certificates that were already won stay. This cannot be undone.',
+    fr: 'Tous les résultats, les étoiles et les jeux commencés seront supprimés. Les récompenses et les diplômes déjà gagnés restent. Cette action est définitive.',
+    ar: 'ستُحذف كل النتائج والنجوم والألعاب غير المكتملة. تبقى المكافآت والشهادات التي سبق الحصول عليها. لا يمكن التراجع عن ذلك.',
   },
   historyCleared: { en: 'The play history is deleted', fr: 'L’historique de jeu est supprimé', ar: 'حُذف سجل اللعب' },
   removeChild: { en: 'Delete this profile…', fr: 'Supprimer ce profil…', ar: 'حذف هذا الملف الشخصي…' },
@@ -75,7 +75,6 @@ export const S = defineStrings('app.settings', {
   exportResults: { en: 'Save all results as a table', fr: 'Enregistrer tous les résultats dans un tableau', ar: 'حفظ كل النتائج في جدول' },
   exportHelp: { en: 'A CSV file for Excel, Numbers or LibreOffice.', fr: 'Un fichier CSV pour Excel, Numbers ou LibreOffice.', ar: 'ملف CSV لبرامج Excel وNumbers وLibreOffice.' },
   nothingToExport: { en: 'There are no results yet', fr: 'Il n’y a pas encore de résultats', ar: 'لا توجد نتائج بعد' },
-  resultsFile: { en: 'Zero1 results', fr: 'Résultats Zero1', ar: 'نتائج زيرو ون' },
   tooMany: { en: 'This device has room for {n} children.', fr: 'Cet appareil peut accueillir {n} enfants.', ar: 'أقصى عدد للأطفال على هذا الجهاز هو {n}.' },
 
   // Code

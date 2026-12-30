@@ -27,6 +27,8 @@ export interface CompletionProps {
   rewards: EarnedReward[];
   /** The activity that comes next, if there is one. */
   next?: { title: LocalizedText; picture?: ReactNode; onPlay(): void } | null;
+  /** Shows the certificate that was won with this game. Nothing is more important then. */
+  onCertificate?(): void;
   onAgain?(): void;
   onBack(): void;
   /** Words for the way back, for example "Back to the path". */
@@ -38,7 +40,7 @@ export interface CompletionProps {
 type Step = 'stars' | 'present' | 'open';
 
 /** The end of a game: stars, then presents, then what to do next. */
-export function Completion({ stars, character: chosen, rewards, next, onAgain, onBack, back, presentsOnly = false }: CompletionProps) {
+export function Completion({ stars, character: chosen, rewards, next, onCertificate, onAgain, onBack, back, presentsOnly = false }: CompletionProps) {
   const { t, spoken, lang } = useLocale();
   const audio = useAudio();
   const effects = useCelebration();
@@ -71,7 +73,16 @@ export function Completion({ stars, character: chosen, rewards, next, onAgain, o
   const again = onAgain && <RoundButton icon="restart" size="lg" color="turquoise" label={t(DONE.again)} onClick={onAgain} />;
   const goOn = (
     <>
-      {next ? (
+      {onCertificate ? (
+        <>
+          <ToyButton size="xl" color="purple" icon="certificate" onClick={onCertificate}>
+            {t(DONE.certificate)}
+          </ToyButton>
+          {next && <RoundButton icon="play" size="lg" color="leaf" label={t(DONE.nextGame)} onClick={next.onPlay} />}
+          {again}
+          <RoundButton icon="worlds" size="lg" color="white" label={back} onClick={onBack} />
+        </>
+      ) : next ? (
         <>
           <ToyButton size="xl" color="leaf" icon="play" onClick={next.onPlay}>
             {t(DONE.nextGame)}

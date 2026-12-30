@@ -12,12 +12,6 @@
   .print-pages { overflow: visible; }
 }
 
-/* On paper there is only the paper. */
 @media print {
-  html:has(.print-pages) :is(.tool-head, .print-options, dialog, [popover], [role='status']) { display: none !important; }
-  html:has(.print-pages), :has(.print-pages) {
-    display: block !important; position: static !important; width: auto !important; min-height: 0 !important; height: auto !important; max-height: none !important;
-    overflow: visible !important; margin: 0 !important; padding: 0 !important; background: none !important; transform: none !important;
-  }
   .print-pages { overflow: visible !important; padding: 0 !important; }
 }

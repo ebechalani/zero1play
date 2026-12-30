@@ -1,23 +1,22 @@
 import { useState } from 'react';
 import { Avatar, Mascot } from '@zero1/art';
-import { attemptsToCsv, LANG_INFO, type Profile } from '@zero1/core';
+import { LANG_INFO, type Profile } from '@zero1/core';
 import { LEVEL_NAMES, useLocale, YEARS } from '@zero1/i18n';
 import { MAX_PROFILES, useApp, useProfiles } from '@zero1/runtime';
 import { Button, EmptyState, IconButton, Menu, Panel, useConfirm, useToast } from '@zero1/ui';
-
 import { useGo, usePanel } from '../../app/navigation.ts';
 import { paths } from '../../app/paths.ts';
-import { useSaving } from '../../app/saving.ts';
 import { dateText } from '../../parts/dates.ts';
+import { useSaveResults } from '../../parts/results.ts';
 import { ChildDialog } from './ChildDialog.tsx';
 import { S } from './strings.ts';
 
 /** Who plays on this device, and how the app treats them. */
 export function Children() {
   const app = useApp();
-  const { t, n, lang } = useLocale();
+  const { t, n } = useLocale();
   const toast = useToast();
-  const saving = useSaving();
+  const saveTable = useSaveResults();
   const panel = usePanel();
   const profiles = useProfiles((state) => state.profiles);
   const [edited, setEdited] = useState<{ child: Profile | null; count: number }>({ child: null, count: 0 });
@@ -32,13 +31,7 @@ export function Children() {
     setBusy(true);
     const attempts = (await Promise.all(profiles.map(({ id }) => app.progress.attemptsOf(id)))).flat();
     if (attempts.length === 0) toast.info(t(S.nothingToExport));
-    else {
-      const activities = [...app.library.activities(), ...app.workshop.getState().activities];
-      const names = profiles.map(({ id, name, guest }) => ({ id, name: name || (guest ? t(S.guest) : '') }));
-      // Excel splits columns where the decimal sign is not: in French that is the semicolon.
-      const table = attemptsToCsv(attempts, activities, names, lang, lang === 'fr' ? ';' : ',');
-      await saving.file({ name: `${t(S.resultsFile)} ${new Date().toISOString().slice(0, 10)}.csv`, bytes: new TextEncoder().encode(table), mime: 'text/csv' });
-    }
+    else await saveTable(attempts, profiles.map(({ id, name, guest }) => ({ id, name: name || (guest ? t(S.guest) : '') })));
     setBusy(false);
   };
 

@@ -2,7 +2,7 @@
 import type { Activity } from '@zero1/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { missionsKey, storiesKey } from './profiles.ts';
-import { AVATAR, createWorld, halfway, noRoom, result } from './test-kit.ts';
+import { AVATAR, createWorld, farm as farmPack, game, halfway, noRoom, result } from './test-kit.ts';
 
 const world = await createWorld();
 
@@ -36,9 +36,9 @@ describe('finishing a game', () => {
     const play = result(farm);
     const [first, second] = await Promise.all([app.progress.finish(play), app.progress.finish(play)]);
     expect(ids(first!.rewards)).toEqual(['first-game']);
-    expect(second).toEqual({ attempt: first!.attempt, rewards: [] });
+    expect(second).toEqual({ attempt: first!.attempt, rewards: [], certificate: null });
     const again = await computer.start();
-    expect(await again.progress.finish(play)).toEqual({ attempt: first!.attempt, rewards: [] });
+    expect(await again.progress.finish(play)).toEqual({ attempt: first!.attempt, rewards: [], certificate: null });
     expect(await computer.storage.docs('attempts').getAll()).toHaveLength(1);
     // Another game that began at the very same moment is a play of its own.
     await again.progress.finish({ ...play, activity: barn });
@@ -65,6 +65,28 @@ describe('finishing a game', () => {
     expect(again.profiles.active()!.rewards.map(({ id, gift }) => [id, gift])).toEqual([['explorer', true], ['first-game', undefined]]);
     // One that is due anyway is no gift, and one that does not exist is nothing.
     expect(ids((await again.progress.finish(result({ ...barn, rewardId: 'unknown' })))!.rewards)).toEqual([]);
+  });
+
+  it('gives the certificate of a world once, and nothing takes it away again', async () => {
+    const inKingdom = (id: string, changes: Partial<Activity> = {}) => game(id, undefined, { worldId: 'kingdom', languages: ['en', 'fr'], ...changes });
+    const kingdom = await createWorld([await farmPack(undefined, { activities: [inKingdom('count'), inKingdom('alphabet', { languages: ['ar'] }), inKingdom('sketch', { status: 'draft' }), game('farm')] })]);
+    const computer = kingdom.computer();
+    const app = await computer.start();
+    const { id } = await app.profiles.create({ name: 'Maya', avatar: AVATAR });
+    await app.profiles.select(id);
+    const [count, farm] = ['count', 'farm'].map((name) => app.library.activity(name)!);
+    expect((await app.progress.finish(result(farm), 'en'))!.certificate).toBeNull();
+    // Somebody who plays in Arabic finds another game there, and one that is not published yet is nobody's.
+    expect((await app.progress.finish(result(count), 'ar'))!.certificate).toBeNull();
+    expect((await app.progress.finish(result(count), 'en'))!.certificate).toBe('kingdom');
+    expect((await app.progress.finish(result(count), 'en'))!.certificate).toBeNull();
+    const won = [{ worldId: 'kingdom', earnedAt: expect.any(String) }];
+    expect(app.profiles.active()!.certificates).toEqual(won);
+
+    await app.progress.clearHistory(id);
+    const again = await computer.start();
+    expect(again.progress.getState().attempts).toEqual([]);
+    expect(again.profiles.active()!.certificates).toEqual(won);
   });
 
   it('gives nothing for a game that was left', async () => {

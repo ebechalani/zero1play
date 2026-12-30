@@ -12,8 +12,10 @@ import { useGoBack } from '../../app/navigation.ts';
 import { paths } from '../../app/paths.ts';
 import { useMusic } from '../../app/sound.ts';
 import { useActivity, useLibraryContent } from '../../parts/activities.ts';
+import { printPaper } from '../../parts/paper.ts';
 import { ToolPage } from '../../parts/ToolPage.tsx';
 import { S as MINE } from './strings.ts';
+import '../../parts/paper.css';
 import './print.css';
 
 const S = defineStrings('app.print', {
@@ -70,11 +72,6 @@ function Worksheet({ activity, onBack }: { activity: Activity; onBack(origin: El
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the revision stands for the content
   }, [activity, app, library, revision, lang, numerals, level, count, seed]);
 
-  const print = async () => {
-    // A picture that is still on its way would be missing on the paper.
-    await Promise.all([...pages.current!.querySelectorAll('img')].map((image) => image.decode().catch(() => {})));
-    window.print();
-  };
   const canPrint = app.platform.kind !== 'mobile';
   const isEmpty = !planned || planned.rounds.length === 0;
   return (
@@ -83,14 +80,14 @@ function Worksheet({ activity, onBack }: { activity: Activity; onBack(origin: El
       onBack={onBack}
       actions={
         canPrint && (
-          <Button variant="primary" size="lg" icon="print" disabled={isEmpty} onClick={() => void print()}>
+          <Button variant="primary" size="lg" icon="print" disabled={isEmpty} onClick={() => void printPaper(pages.current!)}>
             {t(S.print)}
           </Button>
         )
       }
     >
       <div className="print">
-        <aside className="print-options">
+        <aside className="print-options no-paper">
           <Segmented label={t(S.level)} value={String(level)} onChange={(value) => setLevel(Number(value) as Difficulty)} options={LEVELS.map((one) => ({ value: String(one), label: t(LEVEL_NAMES[one]) }))} />
           {activity.languages.length > 1 && (
             <Segmented label={t(S.language)} value={lang} onChange={(value: Lang) => setLang(value)} options={activity.languages.map((one) => ({ value: one, label: LANG_INFO[one].nativeName }))} />
@@ -102,7 +99,7 @@ function Worksheet({ activity, onBack }: { activity: Activity; onBack(origin: El
           </Button>
           <p>{t(canPrint ? S.paper : S.onTablet)}</p>
         </aside>
-        <div className="print-pages" ref={pages} role="region" aria-label={t(S.title)} tabIndex={0} lang={lang} dir={LANG_INFO[lang].dir}>
+        <div className="paper print-pages" ref={pages} role="region" aria-label={t(S.title)} tabIndex={0} lang={lang} dir={LANG_INFO[lang].dir}>
           {isEmpty ? (
             <EmptyState illustration={<Mascot who="one" expression="thinking" />} title={t(S.nothing)} />
           ) : (

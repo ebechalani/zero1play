@@ -124,7 +124,8 @@
   .wardrobe, .wardrobe:dir(rtl) { align-self: stretch; height: auto; margin: 1.25rem 20px max(1.75rem, env(safe-area-inset-bottom)); }
 }
 @container me (width < 640px) or (height < 480px) {
-  .dressing-page > .screen-head { position: absolute; z-index: 2; }
+  .dressing-page > .screen-head { position: absolute; z-index: 2; inset: 0 0 auto; grid-area: auto; pointer-events: none; }
+  .dressing-page > .screen-head > button { pointer-events: auto; }
   .dressing-page > .screen-head > .z1-plate { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 }
 @container me (width < 640px) {

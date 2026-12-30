@@ -47,6 +47,7 @@ const SCREENS: readonly (readonly [name: string, path: string | ((own: Own) => s
   ['my avatar', '/me/avatar'],
   ['trophies', '/me/trophies'],
   ['progress', '/me/progress'],
+  ['a certificate that waits', '/me/certificate/number-kingdom'],
   ...['children', 'code', 'content', 'storage', 'about'].flatMap((part) => [[`grown-ups: ${part}`, `/grown-ups?part=${part}`], ['home', '/']] as const),
 ];
 

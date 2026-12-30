@@ -40,6 +40,8 @@ export const zProfile = z.object({
       }),
     )
     .default([]),
+  /** Whoever has the certificate of a world keeps it, whatever becomes of the games of that world. */
+  certificates: z.array(z.object({ worldId: zId, earnedAt: zTimestamp })).default([]),
   surprises: z.array(zId).default([]),
   room: z
     .object({ wallpaper: z.string().max(64).default('sky'), items: z.array(zRoomItem).max(80).default([]) })

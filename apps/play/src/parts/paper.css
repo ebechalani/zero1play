@@ -1,0 +1,11 @@
+/* A screen with something to print: on paper there is only what has the class `paper`. */
+@media print {
+  html:has(.paper) :is(.tool-head, .screen-head, .no-paper, .z1-toasts, dialog, [popover], [role='status']) { display: none !important; }
+  html:has(.paper), :has(.paper) {
+    display: block !important; position: static !important; width: auto !important; min-height: 0 !important; height: auto !important; max-height: none !important;
+    overflow: visible !important; margin: 0 !important; padding: 0 !important; background: none !important; transform: none !important;
+    /* A box that measures itself is never divided, and the size of the paper chosen inside of it does not count. */
+    container-type: normal !important; contain: none !important;
+  }
+  .paper { overflow: visible !important; }
+}

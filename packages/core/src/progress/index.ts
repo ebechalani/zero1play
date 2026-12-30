@@ -6,3 +6,4 @@ export { newRewards, rewardProgress, type RewardFacts, type RewardProgress } fro
 export { summarise, type DayOverview, type MissedResource, type ProgressSummary, type SummaryInput, type WorldSummary } from './summary.ts';
 export { attemptsToCsv } from './csv.ts';
 export { bestStars, starCount } from './plays.ts';
+export { certificateWay, earnsCertificate, type CertificateWay } from './certificates.ts';

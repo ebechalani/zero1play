@@ -42,7 +42,8 @@ export const paths = {
   avatar: '/me/avatar',
   trophies: '/me/trophies',
   progress: '/me/progress',
-  certificate: (certificateId: string) => `/me/certificate/${part(certificateId)}`,
+  /** The certificate of a world. */
+  certificate: (worldId: string, from?: string) => withFrom(`/me/certificate/${part(worldId)}`, from),
 
   /** Settings, players, content and storage. */
   grownUps: '/grown-ups',

@@ -82,6 +82,7 @@ export const DONE = {
     again: { en: 'Play again', fr: 'Rejouer', ar: 'مَرَّةً أُخْرَى' },
     present: { en: 'A present for you!', fr: 'Un cadeau pour toi !', ar: 'وَصَلَتْ هَدِيَّة!' },
     openPresent: { en: 'Open the present', fr: 'Ouvrir le cadeau', ar: 'لِنَفْتَحِ الْهَدِيَّة' },
+    certificate: { en: 'My certificate', fr: 'Mon diplôme', ar: 'شَهَادَتِي' },
     onePresentMore: { en: 'One more present!', fr: 'Encore un cadeau !', ar: 'هَدِيَّةٌ أُخْرَى!' },
   }),
 };

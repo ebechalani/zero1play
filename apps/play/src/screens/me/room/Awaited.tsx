@@ -11,8 +11,8 @@ import './awaited.css';
 /** The soft shape of a present that is on its way. The Zero around it fills up. */
 export function AwaitedPicture({ state: { reward, have, need } }: { state: RewardState }) {
   return (
-    // All rolls of wallpaper and all photos have the same shape: of them one sees a pale print.
-    <span className="awaited" data-print={reward.type === 'wallpaper' || reward.image ? true : undefined} aria-hidden>
+    // All rolls of wallpaper, all badges and all photos have the same shape: of them one sees a pale print.
+    <span className="awaited" data-print={reward.type === 'wallpaper' || reward.type === 'badge' || reward.image ? true : undefined} aria-hidden>
       <RewardPicture reward={reward} />
       <svg viewBox="0 0 100 100">
         <circle cx="50" cy="50" r="46" pathLength="100" />

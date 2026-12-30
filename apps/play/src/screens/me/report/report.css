@@ -1,0 +1,97 @@
+/* Results on quiet white cards. The same on paper, so the pictures are drawn finer than a screen needs them. */
+.report { --z1-detail: 3; position: relative; min-height: 0; padding: 0.5rem clamp(1rem, 3vw, 2rem) 2.5rem; overflow: auto; }
+.report-sheet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; max-width: 72rem; margin-inline: auto; }
+.report-sheet > :is(.report-facts, .report-wide, .report-head) { grid-column: 1 / -1; }
+.report-head { display: flex; align-items: center; gap: 1rem; }
+.report-head > :first-child { flex: none; width: 4rem; height: 4rem; }
+.report-head :is(h2, p) { margin: 0; }
+.report-head h2 { font-size: 1.75rem; }
+.report-head p { margin-inline-start: auto; color: var(--color-ink-2); }
+.report-quiet { margin: 0; color: var(--color-ink-2); }
+
+.report-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 0; }
+.report-facts > div { display: grid; gap: 0.25rem; padding: 1rem 1.25rem; border: 1px solid var(--color-line); border-radius: var(--radius-panel); background: var(--color-white); }
+.report-facts dt { display: flex; align-items: center; gap: 0.5rem; color: var(--color-ink-2); }
+.report-facts svg { width: 1.25rem; height: 1.25rem; color: var(--color-blue); }
+.report-facts dd { margin: 0; font-family: var(--font-display); font-size: 2rem; font-weight: var(--font-weight-semibold); line-height: 1.15; }
+
+/* ---------- a bar in a row ---------- */
+
+.report-meter { display: block; height: 0.5rem; border-radius: 0.25rem; background: linear-gradient(var(--color-blue) 0 0) 0 0 / calc(var(--share) * 100%) 100% no-repeat, var(--color-blue-soft); print-color-adjust: exact; }
+[dir='rtl'] .report-meter { background-position: 100% 0, 0 0; }
+
+.report-skills { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.report-skills li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0.25rem 1rem; }
+.report-skills .report-meter, .report-from { grid-column: 1 / -1; }
+.report-state { color: var(--color-ink-2); }
+.report-from { color: var(--color-ink-3); font-size: 0.9375rem; }
+
+/* ---------- the week ---------- */
+
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); height: 100%; min-height: 12rem; max-height: 17rem; margin: 0; padding: 0; list-style: none; }
+.week > li, .week-day { display: grid; }
+.week-day { grid-template-rows: minmax(0, 1fr) auto; border-radius: 0.5rem; text-align: center; }
+/* Above the highest column there is room for its number. */
+.week-room { display: grid; align-items: end; justify-items: center; padding-top: 1.75rem; border-bottom: 1px solid var(--color-slate-light); }
+.week-bar { position: relative; width: min(24px, 60%); height: calc(max(0.03, var(--share)) * 100%); border-radius: 4px 4px 0 0; background: var(--color-blue); print-color-adjust: exact; }
+@media (hover: hover) { .week-day:hover .week-bar { background: var(--color-blue-deep); } }
+.week-value { position: absolute; bottom: 100%; left: 50%; font-size: 0.9375rem; font-weight: 700; line-height: 1.6; translate: -50% 0; }
+.week-name { padding-top: 0.375rem; color: var(--color-ink-2); font-size: 0.9375rem; }
+
+/* ---------- pictures ---------- */
+
+.report-missed { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 1rem 0.75rem; margin: 0; padding: 0; list-style: none; }
+.report-missed li { display: grid; justify-items: center; text-align: center; line-height: 1.3; }
+.report-missed .z1-picture { width: 4rem; height: 4rem; margin-bottom: 0.25rem; }
+.report-missed span:last-child { color: var(--color-ink-2); font-size: 0.9375rem; }
+
+/* ---------- the worlds ---------- */
+
+.report-worlds { width: 100%; border-collapse: collapse; }
+.report-worlds :is(th, td) { padding: 0.5rem 0.75rem; text-align: start; vertical-align: middle; font-variant-numeric: tabular-nums; }
+.report-worlds :is(th, td):first-child { padding-inline-start: 0; }
+.report-worlds :is(th, td):last-child { padding-inline-end: 0; }
+.report-worlds thead th { color: var(--color-ink-2); font-size: 0.9375rem; font-weight: 400; }
+.report-worlds tbody tr { border-top: 1px solid var(--color-line); }
+.report-worlds tbody th > span { display: flex; align-items: center; gap: 0.75rem; }
+.report-worlds tbody th > span > :is(span, img, svg) { flex: none; width: 2.75rem; }
+.report-worlds .z1-island-part { animation: none; }
+.report-worlds td:nth-child(2) { width: 32%; }
+.report-worlds [data-quiet] :is(th, td) { color: var(--color-ink-3); font-weight: 400; }
+.report-worlds [data-quiet] .z1-island { filter: grayscale(0.8); opacity: 0.6; }
+
+@container page (width < 52rem) {
+  .report-sheet { grid-template-columns: minmax(0, 1fr); }
+  .report-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .report-extra { display: none; }
+}
+@container page (width < 30rem) {
+  .report-facts { gap: 0.75rem; }
+  .report-facts > div { padding: 0.75rem 1rem; }
+  .report-facts dd { font-size: 1.5rem; }
+  .report-worlds tbody th > span { gap: 0.5rem; }
+  .report-worlds tbody th > span > :is(span, img, svg) { width: 2rem; }
+  .report-worlds :is(th, td) { padding-inline: 0.375rem; }
+}
+
+@page z1-report {
+  size: A4 portrait;
+  margin: 14mm;
+}
+@media print {
+  .report { padding: 0; }
+  .report-sheet { page: z1-report; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5mm; max-width: none; font-size: 10pt; }
+  .report-sheet > * { break-inside: avoid; box-shadow: none !important; }
+  .report-head > :first-child { width: 14mm; height: 14mm; }
+  .report-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4mm; }
+  .report-facts dd { font-size: 16pt; }
+  .report-skills { gap: 2.5mm; }
+  .week { height: 40mm; min-height: 0; }
+  .report-missed { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2.5mm 0; }
+  .report-missed .z1-picture { width: 9mm; height: 9mm; }
+  .report-missed strong { font-size: 8pt; }
+  .report-missed span:last-child { display: none; }
+  .report-extra { display: table-cell; }
+  .report-worlds tbody th > span > :is(span, img, svg) { width: 9mm; }
+  .report-worlds tr { break-inside: avoid; }
+}

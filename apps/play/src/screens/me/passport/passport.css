@@ -1,0 +1,131 @@
+/* An open passport in front of the wall of the room: the holder on one page, the stamps on the other. */
+.dressing-page.passport-room { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+.passport { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 12fr); place-self: center; width: min(100% - 3rem, 80rem); height: min(100% - 2.5rem, 44rem); margin-bottom: 1.75rem; padding: 14px; border-radius: 2rem; background: linear-gradient(to bottom, #a37bfa, var(--color-purple) 20%, var(--color-purple-deep)); box-shadow: 0 0.5rem 0 var(--color-purple-shade), 0 1.25rem 2.5rem rgb(30 42 90 / 0.35); }
+.passport-page {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 20px;
+  border-radius: 1.25rem;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%238B5CF6' stroke-opacity='.05' stroke-width='5' stroke-linecap='round'%3E%3Cellipse cx='30' cy='30' rx='12' ry='15'/%3E%3Cpath d='M90 17v26M30 77v26'/%3E%3Cellipse cx='90' cy='90' rx='12' ry='15'/%3E%3C/g%3E%3C/svg%3E"),
+    var(--color-paper);
+}
+/* The fold in the middle. */
+.passport-page::after { content: ''; position: absolute; pointer-events: none; inset-block: 0; inset-inline-end: 0; width: 28px; background: linear-gradient(to left, rgb(71 36 158 / 0.2), transparent); }
+.passport-visas::after { inset-inline: 0 auto; background: linear-gradient(to right, rgb(71 36 158 / 0.2), transparent); }
+[dir='rtl'] .passport-page::after { background: linear-gradient(to right, rgb(71 36 158 / 0.2), transparent); }
+[dir='rtl'] .passport-visas::after { background: linear-gradient(to left, rgb(71 36 158 / 0.2), transparent); }
+.passport-holder { border-start-end-radius: 0; border-end-end-radius: 0; }
+.passport-visas { border-start-start-radius: 0; border-end-start-radius: 0; }
+
+/* ---------- the holder ---------- */
+
+.passport-holder { container-type: inline-size; display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto; justify-items: center; gap: 14px; padding-inline-end: 32px; }
+/* A photo of both travellers. */
+.passport-photo { position: relative; height: 100%; min-height: 0; aspect-ratio: 1.12; padding: 0; border: 8px solid var(--color-white); border-radius: 1.5rem; background: linear-gradient(to bottom, #cdeaff, #eefaff 65%, #d8f3c8 66%, #bfe8a6); box-shadow: 0 0.25rem 0 rgb(30 42 90 / 0.12), var(--shadow-soft); rotate: -2deg; touch-action: manipulation; transition: transform 200ms var(--ease-toy); }
+.passport-photo:active { transform: scale(0.97); }
+.passport-face { position: absolute; bottom: 5%; left: 7%; width: 66%; max-width: none; height: auto; }
+.passport-friend { position: absolute; right: 3%; bottom: 2%; width: 40%; }
+.passport-change { position: absolute; top: -14px; inset-inline-end: -14px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-yellow); box-shadow: 0 0.1875rem 0 var(--color-yellow-deep); }
+.passport-change svg { width: 22px; height: 22px; }
+.passport-name { margin: 0; font-family: var(--font-display); font-size: 2rem; font-weight: var(--font-weight-bold); line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+.passport-name:lang(ar) { line-height: 1.45; }
+.passport-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.passport-facts button { display: flex; align-items: center; gap: 0.625rem; width: 100%; height: 100%; min-height: 64px; padding: 0.375rem 0.75rem; border: 0; border-radius: 1.25rem; background: var(--color-white); box-shadow: 0 0.1875rem 0 rgb(30 42 90 / 0.12), 0 0.25rem 0.75rem rgb(30 42 90 / 0.08); font-family: var(--font-display); font-size: 1.25rem; font-weight: var(--font-weight-semibold); line-height: 1.15; text-align: start; touch-action: manipulation; }
+.passport-facts button:active { transform: translateY(2px); }
+.passport-facts svg { flex: none; width: 30px; height: 30px; }
+.passport-facts [data-fact='star'] svg { color: var(--color-yellow-deep); }
+.passport-facts [data-fact='play'] svg { color: var(--color-leaf-deep); }
+.passport-facts [data-fact='trophy'] svg { color: var(--color-coral-deep); }
+.passport-facts [data-fact='search'] svg { color: var(--color-blue); }
+/* The stars once more, on the small screen of a computer: Zeros and Ones. A long number gets smaller digits. */
+.passport-number { --digit: min(31px, (100cqw - var(--around, 3.5rem)) / var(--digits)); display: grid; place-items: center; min-height: 64px; padding: 0 1.25rem; border: 6px solid var(--color-snow-deep); border-radius: 1.25rem; background: var(--color-ink); touch-action: manipulation; }
+.passport-number > span { display: flex; align-items: center; }
+.passport-number i { display: block; height: calc(0.9 * var(--digit)); }
+.passport-number [data-digit='0'] { width: calc(0.72 * var(--digit)); margin-inline: calc(0.14 * var(--digit)); border: calc(0.19 * var(--digit)) solid var(--color-yellow); border-radius: 50%; }
+.passport-number [data-digit='1'] { width: calc(0.3 * var(--digit)); margin-inline: calc(0.35 * var(--digit)); border-radius: 1rem; background: #7de8da; }
+
+/* ---------- the stamps ---------- */
+
+.passport-visas { container-type: size; padding: 0; }
+.passport-visas > ul { --columns: 4; --stamp: min((100cqw - 56px) / var(--columns) - 14px, (100cqh - 40px) / 3 - 3.625rem); display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); grid-auto-rows: max-content; align-content: space-evenly; gap: 8px; height: 100%; margin: 0; padding: 16px 20px 16px 36px; overflow: hidden auto; list-style: none; scrollbar-width: none; }
+[dir='rtl'] .passport-visas > ul { padding-inline: 36px 20px; }
+.passport-visas li { position: relative; display: grid; }
+.passport-stamp { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 4px 0; border: 0; border-radius: 1.5rem; background: none; font-family: var(--font-display); font-size: 1.125rem; font-weight: var(--font-weight-semibold); line-height: 1.12; text-align: center; touch-action: manipulation; transition: transform 200ms var(--ease-toy); }
+.passport-stamp:lang(ar) { line-height: 1.4; }
+.passport-stamp:active { transform: scale(0.95); }
+@media (hover: hover) { .passport-stamp:hover { transform: scale(1.05); } }
+.passport-stamp .stamp { width: max(64px, var(--stamp)); }
+.passport-place { max-width: 11rem; text-wrap: balance; }
+.passport-visas li:nth-child(3n + 1) .stamp { rotate: -5deg; }
+.passport-visas li:nth-child(3n + 2) .stamp { rotate: 3deg; }
+.passport-visas li:nth-child(5n) .stamp { rotate: 6deg; }
+
+.stamp { position: relative; display: block; aspect-ratio: 1; border-radius: 50%; }
+.stamp-edge { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stamp-track { fill: color-mix(in oklab, var(--world) 12%, white); stroke: color-mix(in oklab, var(--world) 32%, white); stroke-width: 6; }
+.stamp-done { fill: none; stroke: var(--world); stroke-width: 6; stroke-linecap: round; }
+.stamp-picture { position: absolute; inset: 0; display: grid; place-items: center; }
+.stamp-picture > * { width: 74%; max-width: none; }
+.stamp-picture > img { height: 74%; object-fit: contain; }
+.stamp .z1-island-part { animation: none; }
+/* Only the place for it, with a pale picture of what waits there. */
+.stamp:not([data-visited]) .stamp-track { fill: rgb(255 255 255 / 0.6); stroke: rgb(30 42 90 / 0.28); stroke-width: 2.5; stroke-dasharray: 2.6 5.65; stroke-linecap: round; }
+.stamp:not([data-visited]) .stamp-picture { filter: grayscale(1) contrast(0.6) brightness(1.3); opacity: 0.45; }
+.stamp-seal { position: absolute; right: -5%; bottom: -5%; width: 36%; max-width: none; height: auto; filter: drop-shadow(0 0.125rem 0.125rem rgb(87 49 43 / 0.3)); }
+
+/* ---------- one stamp, large ---------- */
+
+.stamp-large { width: min(12.5rem, 30vh); }
+.visa { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+.visa p { margin: 0; }
+.visa-line { font-family: var(--font-display); font-size: 1.5rem; font-weight: var(--font-weight-semibold); }
+.visa-date { color: var(--color-ink-2); font-size: 1.125rem; }
+.visa-goal { padding-top: 0.5rem; font-size: 1.125rem; text-wrap: balance; }
+.visa-goal svg { width: 1.75rem; height: 1.75rem; margin-inline-end: 0.375rem; vertical-align: -0.5rem; color: var(--color-purple); }
+
+/* ---------- smaller windows ---------- */
+
+@container me (width < 72rem) and (orientation: landscape) {
+  .passport { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
+  .passport-facts button { gap: 0.375rem; font-size: 1.125rem; }
+}
+/* The passport lies the other way round: one page above the other. */
+@container me (width < 60rem) and (orientation: portrait) {
+  .passport { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); height: calc(100% - 1.5rem); margin-bottom: 1rem; }
+  .passport-holder { grid-template: auto 1fr auto / auto minmax(0, 1fr); align-items: center; gap: 12px 24px; padding: 20px 20px 28px; border-radius: 1.25rem 1.25rem 0 0; }
+  .passport-photo { grid-row: 1 / 4; height: 220px; }
+  .passport-name { justify-self: start; text-align: start; }
+  .passport-number { --around: 21rem; justify-self: start; }
+  .passport-visas { border-radius: 0 0 1.25rem 1.25rem; }
+  .passport-page.passport-page::after { inset: auto 0 0; width: auto; height: 24px; background: linear-gradient(to top, rgb(71 36 158 / 0.2), transparent); }
+  .passport-visas.passport-visas::after { inset: 0 0 auto; background: linear-gradient(to bottom, rgb(71 36 158 / 0.2), transparent); }
+  .passport-visas > ul, [dir='rtl'] .passport-visas > ul { padding: 24px 20px 16px; }
+}
+@container me (width < 640px) or (height < 480px) {
+  .dressing-page.passport-room { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+}
+@container me (width < 640px) {
+  .passport { width: calc(100% - 20px); height: calc(100% - 5.25rem); margin: 4.75rem 0 0.5rem; padding: 9px; border-radius: 1.75rem; }
+  .passport-holder { grid-template: 1fr auto auto / auto minmax(0, 1fr); gap: 10px 20px; padding: 14px 12px 20px; }
+  .passport-photo { grid-row: 1 / 3; height: 118px; border-width: 5px; }
+  .passport-name { grid-area: 1 / 2; align-self: end; font-size: 1.625rem; }
+  .passport-number { --around: 212px; grid-area: 2 / 2; align-self: start; min-height: 52px; padding: 0 0.875rem; }
+  .passport-facts { grid-area: 3 / 1 / 4 / -1; gap: 8px; }
+  .passport-facts button { min-height: 52px; padding: 0.25rem 0.5rem; font-size: 1.125rem; gap: 0.375rem; }
+  .passport-visas > ul { --columns: 3; --stamp: calc((100cqw - 56px) / 3 - 6px); }
+  .passport-visas > ul, [dir='rtl'] .passport-visas > ul { align-content: start; padding: 18px 8px 12px; }
+}
+/* A phone on its side. */
+@container me (height < 480px) and (orientation: landscape) {
+  .passport { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: calc(100% - 6.25rem); height: calc(100% - 1.25rem); margin: 0.5rem 0 0.75rem; margin-inline-start: 5.25rem; padding: 9px; }
+  .passport-holder { grid-template: auto auto 1fr / auto minmax(0, 1fr); align-content: start; gap: 8px 14px; padding: 12px 20px 12px 12px; }
+  [dir='rtl'] .passport-holder { padding: 12px 12px 12px 20px; }
+  .passport-photo { grid-area: 1 / 1; height: 112px; border-width: 5px; }
+  .passport-name { grid-area: 1 / 2; place-self: center start; font-size: 1.75rem; text-align: start; }
+  .passport-number { grid-area: 2 / 1 / 3 / -1; place-self: center; min-height: 52px; }
+  .passport-facts { grid-area: 3 / 1 / 4 / -1; align-self: end; gap: 6px; }
+  .passport-facts button { min-height: 52px; padding: 0.25rem 0.5rem; font-size: 1.125rem; gap: 0.375rem; }
+  .passport-visas > ul { --columns: 3; --stamp: min((100cqw - 56px) / 3 - 10px, 100cqh / 2 - 3.5rem); align-content: start; }
+}

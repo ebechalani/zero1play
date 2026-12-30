@@ -4,6 +4,8 @@ import { useLocale } from '@zero1/i18n';
 import { Completion, Player } from '@zero1/player';
 import { useApp, usePlayLang } from '@zero1/runtime';
 import { useToast } from '@zero1/ui';
+import { useGo } from '../../app/navigation.ts';
+import { paths } from '../../app/paths.ts';
 import { useMuted, usePlayer, usePlayerSettings } from '../../parts/players.ts';
 import { RewardPicture } from '../../parts/RewardPicture.tsx';
 import { rewardText } from '../../parts/rewards.ts';
@@ -13,6 +15,8 @@ import { S } from './strings.ts';
 interface Prize {
   stars: number | null;
   rewards: Reward[];
+  /** The world whose certificate was won with this game. */
+  certificate: string | null;
 }
 
 export interface PlayActivityProps {
@@ -39,6 +43,7 @@ function Run({ activity, back, onBack, next, onDone, player, onAgain }: PlayActi
   const app = useApp();
   const { t } = useLocale();
   const toast = useToast();
+  const go = useGo();
   const lang = usePlayLang();
   const settings = usePlayerSettings();
   const [muted, setMuted] = useMuted();
@@ -48,16 +53,17 @@ function Run({ activity, back, onBack, next, onDone, player, onAgain }: PlayActi
 
   const finish = async (result: PlayResult) => {
     const counts = activity.rules.scoring === 'stars';
-    let rewards: Reward[] = [];
+    let [rewards, certificate]: [Reward[], string | null] = [[], null];
     try {
-      rewards = (await app.progress.finish(result))?.rewards ?? [];
+      const outcome = await app.progress.finish(result, lang);
+      if (outcome) ({ rewards, certificate } = outcome);
     } catch (error) {
       // The child has earned the celebration all the same. A grown-up learns what is wrong.
       console.error('A finished game could not be saved.', error);
       toast.error(t(S.notSaved), { message: t(S.notSavedText) });
     }
     if (onDone) onDone(result, rewards);
-    else setPrize({ stars: counts ? scoreSession(result, activity.rules).stars : null, rewards });
+    else setPrize({ stars: counts ? scoreSession(result, activity.rules).stars : null, rewards, certificate });
   };
 
   return (
@@ -85,6 +91,7 @@ function Run({ activity, back, onBack, next, onDone, player, onAgain }: PlayActi
             stars={prize.stars}
             rewards={prize.rewards.map((reward) => ({ ...reward, description: rewardText(reward, player), picture: <RewardPicture reward={reward} /> }))}
             next={next && { title: next.activity.title, onPlay: next.onPlay }}
+            onCertificate={prize.certificate ? () => void go(paths.certificate(prize.certificate!, paths.world(prize.certificate!)), { replace: true }) : undefined}
             onAgain={onAgain}
             onBack={onBack}
             back={back}
