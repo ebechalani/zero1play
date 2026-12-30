@@ -1,0 +1,113 @@
+/* ---------- The tree ---------- */
+
+.curriculum-note { display: flex; gap: 0.625rem; margin: 0; padding: 0.75rem 1rem; border-radius: 1rem; background: var(--color-yellow-soft); line-height: 1.45; }
+.curriculum-note > svg { flex: none; width: 1.375rem; height: 1.375rem; color: var(--color-orange-deep); }
+
+.curriculum-tree, .branches { grid-template-columns: minmax(0, 1fr); }
+.curriculum-tree { display: grid; gap: 1rem; }
+.curriculum-tree > .branches { gap: 1rem; }
+.curriculum-tree > .branches > li > .branch, .curriculum-lost > .branches, .curriculum-tree > .entry-form { border-radius: var(--radius-panel); background: var(--color-white); box-shadow: var(--shadow-soft); }
+.curriculum-tree > .branches > li > .branch, .curriculum-lost > .branches { padding: 0.5rem 0.75rem 0.75rem; }
+
+.entry { position: relative; display: flex; align-items: center; min-height: var(--control); border-radius: 0.75rem; }
+.entry-title { display: flex; flex: 1; align-items: center; gap: 0.5rem; min-width: 0; min-height: var(--control); padding: 0.25rem 0.5rem; border: 0; border-radius: 0.75rem; background: none; color: inherit; font: inherit; text-align: start; }
+.entry-title > svg { flex: none; width: 1.125rem; height: 1.125rem; color: var(--color-ink-3); transition: transform 180ms var(--ease-glide); }
+button.entry-title { cursor: pointer; }
+button.entry-title[aria-expanded='false'] > svg { transform: rotate(calc(-90deg * var(--dir))); }
+div.entry-title { padding-inline-start: 2.125rem; }
+.entry-text { display: grid; min-width: 0; line-height: 1.35; }
+.entry-text > span { display: flex; flex-wrap: wrap; align-items: center; gap: 0.125rem 0.5rem; }
+.entry-text small { color: var(--color-ink-2); font-size: 0.9375rem; }
+/* Cut after its first line, also when it runs against the direction of the page. */
+.entry-text > small:not(.entry-facts), .paste-columns .z1-field-note > span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
+.entry-facts { display: none; }
+.entry .z1-lang { min-height: 0; padding: 0; color: var(--color-ink-2); }
+.entry-level, .entry-games { flex: none; width: 6.5rem; padding: 0 0.5rem; color: var(--color-ink-2); font-size: 0.9375rem; text-align: start; }
+button.entry-games { min-height: var(--control); border: 0; background: none; color: var(--color-blue-deep); font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
+span.entry-games { color: var(--color-ink-3); }
+.entry-tools { display: flex; flex: none; justify-content: end; width: 4.75rem; }
+.entry-more { flex: none; }
+.entry[data-way] .entry-text { color: var(--color-ink-2); }
+/* Where somebody has just been, or was led to. */
+.entry:focus-within { background: var(--color-mist); }
+/* The rows touch each other: their ring lies inside. */
+.entry > :is(.entry-title, .entry-games):focus-visible { outline: 3px solid var(--color-blue); outline-offset: -3px; border-radius: 0.75rem; box-shadow: none; }
+
+.branch-below { margin-inline-start: 1rem; padding-inline-start: 1rem; border-inline-start: 2px solid var(--color-line); }
+
+.curriculum-tree > .branches > li > .branch > .entry .entry-text > span > bdi { font-family: var(--font-display); font-size: 1.1875rem; font-weight: var(--font-weight-semibold); }
+
+/* The handle lies in the room before the row, on the line of the branch. */
+.entry > .sortable-handle { position: absolute; inset-inline-start: -1.625rem; width: 1.75rem; height: 1.75rem; border-radius: 0.5rem; background: var(--color-white); }
+.entry > .sortable-handle svg { width: 1.25rem; height: 1.25rem; }
+
+@media (hover: hover) {
+  .entry > .sortable-handle, .entry-tools { opacity: 0; }
+  .entry:is(:hover, :focus-within) > :is(.sortable-handle, .entry-tools) { opacity: 1; }
+  .entry:hover { background: var(--color-mist); }
+  button.entry-games:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+}
+@media (hover: none) { .entry > .sortable-handle, .entry-tools { display: none; } }
+
+.curriculum-lost { display: grid; gap: 0.5rem; }
+.curriculum-lost h2 { margin: 0; font-size: 1.25rem; }
+
+/* ---------- Writing ---------- */
+
+.entry-form { scroll-margin: 1rem; display: grid; gap: 1rem; margin-block: 0.375rem; padding: 1rem; border-radius: 1.125rem; background: var(--color-white); box-shadow: 0 0 0 2px var(--color-blue), var(--shadow-soft); }
+.entry-fields { display: grid; grid-template-columns: minmax(0, 1fr) 12rem; align-items: start; gap: 1rem; }
+.entry-fields > :only-child { grid-column: 1 / -1; }
+.entry-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.entry-buttons > :nth-child(3) { margin-inline-start: auto; }
+.entry-unsaved { display: flex; gap: 0.5rem; margin: 0; color: var(--color-danger); font-weight: 600; }
+.entry-unsaved > svg { flex: none; width: 1.25rem; height: 1.25rem; }
+
+/* ---------- Dialogs ---------- */
+
+/* The first of them has the focus, close to the edge of the scrolling box. */
+.entry-links .item-link:focus-visible { outline: 3px solid var(--color-blue); outline-offset: 0; box-shadow: none; }
+
+.delete-links { display: block; margin-top: 0.75rem; }
+.delete-links + .used-list { margin-bottom: 0; }
+
+.move { display: grid; gap: 1.25rem; }
+.move fieldset, .paste-columns { min-width: 0; margin: 0; padding: 0; border: 0; }
+.move legend, .paste-columns legend, .paste h3 { margin: 0 0 0.4375rem; padding: 0; font-family: var(--font-body); font-size: 1rem; font-weight: 700; }
+/* As high as all the places, also while a search leaves only a few of them. */
+.move-places { position: relative; height: min(18rem, var(--places) * var(--control) + 2px); margin-top: 0.5rem; overflow-y: auto; border: 1px solid var(--color-line); border-radius: 1rem; }
+.move-places > label { display: flex; align-items: center; gap: 0.625rem; min-height: var(--control); padding: 0.25rem 0.75rem; cursor: pointer; }
+.move-places > label > span { display: grid; flex: 1; min-width: 0; line-height: 1.3; }
+.move-places input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--color-blue); }
+.move-places small { color: var(--color-ink-2); font-size: 0.875rem; }
+.move-places > label:has(:checked) { background: var(--color-blue-soft); }
+.move-places > p { padding: 1rem; }
+
+.paste { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 1.5rem; }
+.paste-source { display: grid; gap: 1.25rem; }
+.paste-source textarea { min-height: 12rem; max-height: 18rem; white-space: pre; tab-size: 4; }
+.paste-columns { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.75rem; }
+.paste-result ul { margin: 0; padding: 0; list-style: none; }
+.paste-result li { display: flex; align-items: center; gap: 0.625rem; min-height: 2.5rem; padding: 0.25rem 0.75rem; }
+.paste-result li > span:first-child { display: flex; flex: 1; flex-wrap: wrap; column-gap: 0.75rem; min-width: 0; }
+.paste-result li > span:first-child > * + * { color: var(--color-ink-2); }
+.paste-result li > span:first-child > small { flex-basis: 100%; font-size: 0.9375rem; }
+.paste-result li > small { color: var(--color-ink-2); }
+.paste-result li[data-known] { color: var(--color-ink-2); }
+.paste-problem { color: var(--color-danger); font-weight: 600; }
+@media (width < 60rem) { .paste { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- On a phone ---------- */
+
+@media (width < 40rem) {
+  .curriculum-tree > .branches > li > .branch, .curriculum-lost > .branches { padding: 0.375rem 0.25rem 0.625rem 0.125rem; }
+  [dir='rtl'] :is(.curriculum-tree > .branches > li > .branch, .curriculum-lost > .branches) { padding: 0.375rem 0.125rem 0.625rem 0.25rem; }
+  .entry { min-height: 3.5rem; }
+  .entry-title { gap: 0.375rem; min-height: 3.5rem; padding-inline: 0.375rem 0; }
+  div.entry-title { padding-inline-start: 1.875rem; }
+  .entry-facts { display: block; }
+  .entry-level, .entry-games { display: none; }
+  .branch-below { margin-inline-start: 0.875rem; padding-inline-start: 0; }
+  .entry-form { margin-inline: 0.375rem; padding: 0.875rem; }
+  .entry-fields { grid-template-columns: minmax(0, 1fr); }
+  .entry-buttons > :nth-child(3) { margin-inline-start: 0; }
+}

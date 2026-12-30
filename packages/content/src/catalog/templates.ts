@@ -16,7 +16,7 @@ const templates: Omit<TemplateSeed, 'order'>[] = [
     ),
   },
   {
-    id: 'match-shadows', engineId: 'drag-drop', group: 'digital', preset: { mode: 'shadow' },
+    id: 'match-shadows', engineId: 'drag-drop', group: 'matching', preset: { mode: 'shadow' },
     name: text('Match the shadows', 'À chaque image son ombre', 'لكل صورة ظلها'),
     description: text(
       'Children drag each picture onto its shadow and practise moving things with the mouse or a finger.',

@@ -10,8 +10,11 @@ const S = defineStrings('admin.order', { saved: { en: 'The new order is saved', 
 /** Several steps with the arrow keys are one new order. */
 const PAUSE = 700;
 
+/** The kinds whose items have an order of their own. */
+type Ordered = 'world' | 'category' | 'activity' | 'reward' | 'template';
+
 /** Items in the order that somebody gives them. A new order is saved as soon as nobody moves anything for a moment. */
-export function useOrder<K extends 'world' | 'category' | 'activity' | 'reward'>(items: readonly AdminItem<K>[]): { ordered: AdminItem<K>[]; move(from: number, to: number): void } {
+export function useOrder<K extends Ordered>(items: readonly AdminItem<K>[]): { ordered: AdminItem<K>[]; move(from: number, to: number): void } {
   const { t } = useLocale();
   const { run } = useChanges();
   const [wanted, setWanted] = useState<readonly string[] | null>(null);
@@ -36,7 +39,7 @@ export function useOrder<K extends 'world' | 'category' | 'activity' | 'reward'>
     if (waiting.current) clearTimeout(waiting.current.timer);
     const save = async () => {
       waiting.current = null;
-      await run({ change: next.map((item, order) => changeOf<'world' | 'category' | 'activity' | 'reward'>(item, (data) => ({ ...data, order }))) }, t(S.saved));
+      await run({ change: next.map((item, order) => changeOf<Ordered>(item, (data) => ({ ...data, order }))) }, t(S.saved));
       // The rows stay where they are until the saved order is the same, also when somebody goes on meanwhile.
       setWanted((now) => (now === ids ? null : now));
     };

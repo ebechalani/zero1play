@@ -89,7 +89,8 @@ begin
   return new;
 end;
 $$;
-create trigger content_items_stamp before insert or update on public.content_items
+-- `updated_by` is not in the list: when an account is deleted, only that name goes, and nothing gets a new version.
+create trigger content_items_stamp before insert or update of kind, id, version, status, in_core, data, deleted_at on public.content_items
   for each row execute function private.stamp_content_item();
 
 ------------------------------------------------------------------ files
@@ -155,7 +156,7 @@ begin
   return null;
 end;
 $$;
-create trigger content_items_record after insert or update on public.content_items
+create trigger content_items_record after insert or update of kind, id, version, status, in_core, data, deleted_at on public.content_items
   for each row execute function private.record_content_item();
 
 create function private.record_content_file() returns trigger

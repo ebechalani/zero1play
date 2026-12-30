@@ -59,7 +59,7 @@ const EDITORS: Record<ItemKind, (id: string) => string> = {
   attribute: at('/categories/fact'),
   tag: () => '/categories?part=tags',
   skill: () => '/categories?part=skills',
-  curriculum: () => '/curriculum',
+  curriculum: (id) => `/curriculum?entry=${encodeURIComponent(id)}`,
   translation: (id) => `/translations?text=${encodeURIComponent(id)}`,
   difficulty: () => '/templates?part=levels',
 };

@@ -125,7 +125,8 @@ legend.z1-field-label:not(.sr-only) {
 .z1-textarea[aria-invalid] {
   border-color: var(--color-danger);
 }
-.z1-input:has(:disabled),
+/* A number at its limit has one button that is switched off. The field itself is not. */
+.z1-input:has(:is(input, select, textarea):disabled),
 .z1-textarea:disabled {
   border-color: var(--color-line);
   background: var(--color-mist);

@@ -40,7 +40,8 @@ other terminals.
    ```sql
    insert into public.admins (user_id, display_name)
    select id, case email when 'FIRST-ADDRESS' then 'Eddy' else 'Wissam' end
-   from auth.users where email in ('FIRST-ADDRESS', 'SECOND-ADDRESS');
+   from auth.users where email in ('FIRST-ADDRESS', 'SECOND-ADDRESS')
+   on conflict do nothing;
    ```
 
    An account that is not in this table can do nothing, even with the right password.
@@ -202,6 +203,9 @@ standard projects is in `apps/play/native`.
   Nothing has to be uploaded again.
 - **An administrator leaves.** Delete the account under **Authentication > Users**. The row in
   `public.admins` disappears with it.
+- **A password is forgotten, or the phone with the authenticator app is lost.** Delete the
+  account, add it again with a new password, and run the lines of part 1, step 4 once more.
+  Nothing that this person has made is lost. Only older entries no longer show the name.
 - **The signing key became known.** Make a new one, put *both* public keys into
   `VITE_CONTENT_KEYS`, and give out new versions of the website and the apps. When everybody has
   them, change the secret, publish, and remove the old key in the next version. Until then,

@@ -1,83 +1,60 @@
 # Status
 
-As of 26 December 2026. Work stopped here because a usage limit was reached.
+As of 30 December 2026.
 
-**Not ready for children or teachers yet.** The app opens and parts of it can be tried out,
-but one game has no screens, half of the admin portal is missing, and the activity editor
-freezes in an ordinary Chrome window (see Known faults). None of the 15 acceptance steps is
-verified from start to end. Nothing is committed.
+**Everything that was planned for the first release is built, and the complete way works:** an
+administrator uploads pictures and publishes them, a teacher makes a game with them, takes it to
+another computer as a file, and a child plays it there without internet. A test in a real browser
+walks this way in 15 steps.
 
-The type check reports no errors. All automated tests pass: 2,966, with 1 skipped. They cover
-rules, storage and data much better than screens.
+**Still open before schools get it:** a real address on the internet, real children, real
+tablets, and voices that somebody has listened to. See "Never tried".
 
-## Working
+## What is there, and how it was checked
 
-"Seen" means looked at in a browser with the real content, mostly at 1366x768 in English.
+"Seen" means looked at in Chrome with the real content, on the screens of a laptop, a tablet and
+a phone, in English, French and Arabic.
 
 | Part | How it was checked |
 | --- | --- |
-| Storage, progress, rewards, levels, Zero1 Magic, `.zero1` files, content releases | Tests |
-| Rules of the eight games | Tests |
-| Word game: screens, worksheets, French and Arabic | Played in the real app, 12 browser checks. Not reviewed by a second person |
-| Library data: pictures, 12 worlds, 7 packs, 62 rewards, sample curriculum | Tests. A native speaker should proofread the French and Arabic |
-| Create, Zero1 Magic, activity editor, picture picker | Tests, seen. Freezes with hardware drawing |
-| A present at the end of a game or story, chosen by the teacher | Tests, choosing it was seen |
-| World map, a world, activity browser, packs, settings for grown-ups | Seen, few tests |
-| Installed website starts without internet, after a restart of the browser | Tried once with a finished build |
-| Admin portal: sign-in, navigation, saving, conflicts, earlier versions, deleting, Collections | Tests, tried in demo mode |
+| Eight kinds of games on three levels: 73 games in 11 worlds, 5 in a story, and 74 more in 13 packs | Tests. A program plays all eight from beginning to end with mouse, finger and keys. Seen, also with large letters |
+| Home, map, worlds, "All the games", choosing the level | Tests, seen |
+| My World: room, own look, trophies, passport, progress report, certificates | Tests, seen, also as printed pages |
+| Create, Zero1 Magic, the editors for games, lessons and stories | Tests, seen |
+| Worksheets, showing a game to the class, `.zero1` files | Tests, seen, also as printed pages |
+| Working without internet, new content, packs, keeping everything after a restart | Tests in a browser |
+| Administration portal: every page, two people at once, earlier versions, deleting and bringing back | Tests, seen, in demo mode |
+| Publishing: signed releases, trying the next one, going back | Tests, also against a real Postgres database |
+| Every screen on three devices: nothing sticks out, nothing is cut off, everything is large enough to touch and has a name for screen readers | Test in a browser |
+| French and Arabic texts | Read through completely, by Claude and not by a native speaker |
+| Security and privacy | Reviewed. Names of children stay on the device, also when a voice from the internet reads aloud |
 
-## Stopped partway
+## Known weaknesses
 
-These load and pass the type check. How complete each one is has not been checked.
-
-| Part | State |
-| --- | --- |
-| Memory, drag and drop, counting, patterns, robot, sorting | Screens written in part or in full, not reviewed |
-| Home screen, My World (room and avatar) | Same |
-| Portal: Library (uploading), Overview, Releases (publishing), Log | Same |
-| Story editor for teachers | Rules are done and tested (`packages/core/src/story`). No screens |
-| Test of the 15 steps (`tests/e2e/workflow.spec.ts`) | Gets through steps 5 to 7, then stops at the freeze. Steps 1 to 4 are not written |
-
-## Not started
-
-- Listening game: only its rules exist
-- Trophies, progress and certificates
-- Portal: activities, lessons and stories, packs, worlds, categories, themes, templates,
-  curriculum, rewards, translations
-- Reviews of the games, accessibility, languages and security
-- `docs/ADMIN_GUIDE.md`, although the README links to it
-
-Stand-ins for missing screens are marked `STUB_SCREEN` or `STUB_VIEW` in the code.
-
-## Known faults
-
-1. **The activity editor freezes.** In Chrome with hardware drawing, the finished build shows
-   0 to 4 frames a second from the Scene tab on, and the picture picker stops reacting. With
-   `--disable-gpu` it runs at 60. Measured on one computer (Intel i7-6700HQ), also with nothing
-   else running. The cause is not known. Suspected: the detailed vector backgrounds, each with
-   about 400 shapes and 50 clipping paths. To try first: show them as bitmaps in lists.
-2. **The first tap can get lost.** A tap on a language while the opening animation runs ends the
-   animation, the buttons move, and the tap does nothing (`screens/home/Opening.tsx`).
-3. The message "New adventures have arrived!" appears in the middle of a game and covers
-   answers on phones (`apps/play/src/app/News.tsx`).
-4. `FitText` makes some long words far too small, and measures the wrong size when reduced
-   motion is on (`packages/engine-sdk/src/shared`).
+- With the browser slowed down five times, the list of all games needs about five seconds until
+  every picture is there.
+- Moving pictures by dragging works everywhere in the games. The small pictures in the editor can
+  be dragged with a mouse only; with a finger, tap them instead.
+- In the portal, the library forgets the chosen order when the page is loaded again, and undoing in
+  the translations ends there too. With 3,000 pictures, two actions take up to half a second.
+- The high-contrast mode of Windows is not handled. The app has a contrast setting of its own.
 
 ## Never tried
 
-- Desktop app (Tauri), Android and iPad: prepared, never compiled
-- A real Supabase project or web host: access rules and publishing were tested locally only
-- Sounds, music and spoken texts: no person has listened to them
-- Safari, Firefox, a real tablet, a screen reader, a printer
+- **Voices.** The names and instructions are read by the voice of the device. No person has
+  listened to all of them, and nobody has recorded any yet. Sounds and music were made by a program.
+- **A real Supabase project and web host.** Rules and publishing are tested with stand-ins.
+  [DEPLOYMENT.md](DEPLOYMENT.md) describes the way.
+- **Safari and Firefox, a real tablet, a real printer, a person with a screen reader.**
+- **The installers for Windows, macOS, Android and iPad.** `.github/workflows/apps.yml` builds
+  them.
+- **Children.** Watching three or four of them play will show more than all tests.
 
 ## Going on
 
-1. Fix faults 1 and 2, then resume the two stopped workflow runs of the building session:
-   `wf_05aa25c8-cec` (games) and `wf_3c88dc36-314` (home, My World, portal).
-2. Finish the story editor: player views, saving and `.zero1` files, editor, app screens.
-3. Review the games and screens, then complete and pass the test of the 15 steps.
-4. Delete `packages/content/build`, run `npm run art` and `npm run setup`, package, write the
-   admin guide.
-
-A Windows installer needs Rust and the Microsoft C++ Build Tools, which are not on this
-computer. Installing them needs the owner's permission.
+1. A person who speaks French and one who speaks Arabic read and listen through the app. Every text
+   can be changed in the portal under **Translations**, without a new version.
+2. Set up Supabase and the web host as in [DEPLOYMENT.md](DEPLOYMENT.md), with a test project first.
+3. Start **Actions > Apps** on GitHub for the installers, and try the one for Windows.
+4. Record voices for the names of the first pictures. The library shows which ones are missing.
+5. Build the next kinds of games. 35 are described in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).

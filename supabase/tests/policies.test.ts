@@ -94,6 +94,27 @@ describe('administrators', () => {
   });
 });
 
+describe('an administrator who leaves', () => {
+  it('takes nothing along: no item gets a new version, and only the name is gone', async () => {
+    const leaver = await database.addUser('leaver@example.test');
+    await database.db.query(`insert into public.admins (user_id, display_name) values ($1, 'Leaver')`, [leaver.id]);
+    await database.as(leaver, (q) => q(...save([newItem({ ...apple, id: 'cherry' })])));
+    const look = () =>
+      database.as(eddy, async (q) => ({
+        items: await q(`select id, version, data from public.content_items where id = 'cherry'`),
+        versions: await q(`select version, data from public.content_item_versions where id = 'cherry'`),
+        log: await q(`select action, detail from public.audit_log where item_id = 'cherry'`),
+      }));
+    const before = await look();
+    expect(before.items).toHaveLength(1);
+
+    await database.db.query('delete from auth.users where id = $1', [leaver.id]);
+    expect(await look()).toEqual(before);
+    expect(await database.as(eddy, (q) => q(`select updated_by from public.content_items where id = 'cherry'`))).toEqual([{ updated_by: null }]);
+    expect(await database.as(eddy, (q) => q(`select user_id from public.admins where display_name = 'Leaver'`))).toEqual([]);
+  });
+});
+
 describe('files', () => {
   const upload = (name: string) => [`insert into storage.objects (bucket_id, name) values ('content', $1) returning name`, [name]] as const;
 
