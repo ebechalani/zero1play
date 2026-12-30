@@ -148,7 +148,7 @@ export const S = defineStrings('studio.editor', {
   from: { en: 'From', fr: 'De', ar: 'من' },
   to: { en: 'To', fr: 'À', ar: 'إلى' },
   skills: { en: 'What children practise', fr: 'Ce que les enfants travaillent', ar: 'ما يتدرب عليه الأطفال' },
-  skillsHelp: { en: 'The progress page uses this.', fr: 'La page « Progression » s’en sert.', ar: 'تستخدمها صفحة التقدّم.' },
+  skillsHelp: { en: 'The progress page uses this.', fr: 'La page « Progrès » s’en sert.', ar: 'تستخدمها صفحة التقدّم.' },
   addSkill: { en: 'Choose skills', fr: 'Choisir des compétences', ar: 'اختيار المهارات' },
   objectives: { en: 'Curriculum', fr: 'Programme scolaire', ar: 'المنهاج' },
   addObjective: { en: 'Choose objectives', fr: 'Choisir des objectifs', ar: 'اختيار الأهداف' },

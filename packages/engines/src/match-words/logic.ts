@@ -31,7 +31,7 @@ const usable = (config: WordsConfig, ctx: Pick<PlanContext, 'resource' | 'lang'>
 export const matchWords: EngineLogic<WordsConfig, WordsRound> = {
   id: 'match-words',
   version: '1.0.0',
-  name: text('Pictures and words', 'Images et mots', 'صور وكلمات'),
+  name: text('Pictures and words', 'Images et mots', 'صُوَرٌ وَكَلِمَات'),
   description: text('Match pictures with their written words.', 'Associer les images aux mots écrits.', 'طابق الصور مع كلماتها المكتوبة.'),
   schema: zWordsConfig,
 
@@ -39,9 +39,9 @@ export const matchWords: EngineLogic<WordsConfig, WordsRound> = {
     zWordsConfig.parse({ ...startingConfig('match-words', catalog, preset), items: resources.filter(isPicture).map((resource) => resource.id) }),
   instructions: ({ mode }) =>
     ({
-      'picture-to-word': text('Look at the picture. Which word is it?', 'Regarde l’image. Quel est le bon mot ?', 'اُنْظُرْ إِلَى الصُّورَةِ وَاخْتَرِ الْكَلِمَةَ الْمُنَاسِبَة.'),
-      'word-to-picture': text('Read the word. Which picture is it?', 'Lis le mot. Quelle est la bonne image ?', 'اِقْرَأِ الْكَلِمَةَ وَاخْتَرِ الصُّورَةَ الْمُنَاسِبَة.'),
-      connect: text('Join each picture with its word.', 'Relie chaque image à son mot.', 'صِلْ كُلَّ صُورَةٍ بِكَلِمَتِهَا.'),
+      'picture-to-word': text('Look at the picture. Which word is it?', 'Regarde l’image. Quel est le bon mot ?', 'نَنْظُرُ إِلَى الصُّورَةِ وَنَخْتَارُ الْكَلِمَةَ الْمُنَاسِبَة.'),
+      'word-to-picture': text('Read the word. Which picture is it?', 'Lis le mot. Quelle est la bonne image ?', 'نَقْرَأُ الْكَلِمَةَ وَنَخْتَارُ الصُّورَةَ الْمُنَاسِبَة.'),
+      connect: text('Join each picture with its word.', 'Relie chaque image à son mot.', 'نَصِلُ كُلَّ صُورَةٍ بِكَلِمَتِهَا.'),
     })[mode],
   resourceIds: (config) => config.items,
 
@@ -165,10 +165,10 @@ export const matchWords: EngineLogic<WordsConfig, WordsRound> = {
         named.length >= 3
           ? [
               { id: 'match-words:picture-to-word', templateId: 'picture-to-word', engineId: 'match-words', title: text('Which word is it?', 'Quel est le bon mot ?', 'أَيُّ كَلِمَةٍ تُنَاسِبُ الصُّورَة؟'), reason, config: config('picture-to-word', named), score: 0.7 },
-              { id: 'match-words:connect', templateId: 'connect-words', engineId: 'match-words', title: text('Join picture and word', 'Relie l’image et le mot', 'صِلِ الصُّورَةَ بِالْكَلِمَة'), reason, config: config('connect', named), score: 0.55 },
+              { id: 'match-words:connect', templateId: 'connect-words', engineId: 'match-words', title: text('Join picture and word', 'Relie l’image et le mot', 'لِنَصِلِ الصُّورَةَ بِالْكَلِمَة'), reason, config: config('connect', named), score: 0.55 },
             ]
           : [],
-      missing: missingNames(pictures, text('Pictures and words', 'Images et mots', 'الصور والكلمات')),
+      missing: missingNames(pictures, text('Pictures and words', 'Images et mots', 'صور وكلمات')),
     };
   },
 };

@@ -38,7 +38,7 @@ export const S = defineStrings('admin.rewards', {
   wordsText: {
     en: 'Children read and hear them. A good description says what the child did, then something about the thing itself.',
     fr: 'Les enfants les lisent et les entendent. Une bonne description dit ce que l’enfant a fait, puis quelque chose sur l’objet.',
-    ar: 'يقرأ الأطفال هذه الكلمات ويسمعونها. الوصف الجيد يذكر ما فعله الطفل، ثم شيئًا عن الهدية نفسها.',
+    ar: 'يقرأ الأطفال هذه الكلمات ويسمعونها. الوصف الجيد يذكر ما فعله الطفل، ثم شيئًا عن المكافأة نفسها.',
   },
   vowels: { en: 'The voice needs vowel marks in Arabic. They are missing in: {words}', fr: 'En arabe, la voix a besoin des voyelles. Il en manque sur : {words}', ar: 'يحتاج الصوت إلى الحركات في العربية، وهي ناقصة في: {words}' },
   stillFits: { en: 'The goal is a different one now. Does the description still fit?', fr: 'L’objectif a changé. La description convient-elle toujours ?', ar: 'تغيّر الهدف. هل ما زال الوصف مناسبًا؟' },
@@ -81,7 +81,7 @@ export const S = defineStrings('admin.rewards', {
   on: { en: 'Can be won', fr: 'On peut la gagner', ar: 'يمكن ربحها' },
   onText: { en: 'Children win it as soon as they reach the goal.', fr: 'Les enfants la gagnent dès qu’ils atteignent l’objectif.', ar: 'يربحها الأطفال فور بلوغ الهدف.' },
   onStatus: { en: 'Children can win it once the status is “Ready”.', fr: 'Les enfants pourront la gagner quand l’état sera « Prêt ».', ar: 'يمكن للأطفال ربحها عندما تصبح الحالة "جاهز".' },
-  offText: { en: 'With the next release nobody else wins it. Children who have it keep it.', fr: 'Avec la prochaine version, plus personne ne la gagne. Les enfants qui l’ont la gardent.', ar: 'مع الإصدار القادم لن يربحها أحد غير من حصل عليها، وهم يحتفظون بها.' },
+  offText: { en: 'With the next release nobody else wins it. Children who have it keep it.', fr: 'Avec la prochaine version, plus personne ne la gagne. Les enfants qui l’ont la gardent.', ar: 'مع الإصدار القادم لن يربحها أحد بعد الآن، ومن حصل عليها يحتفظ بها.' },
   takenAway: {
     en: 'With this status it also disappears from the rooms of children who have won it. To let them keep it, choose “Ready” and switch it off here.',
     fr: 'Avec cet état, elle disparaît aussi de la chambre des enfants qui l’ont gagnée. Pour qu’ils la gardent, choisissez « Prêt » et désactivez-la ici.',
@@ -189,7 +189,7 @@ export const COUNTS = defineStrings('admin.rewards.counts', {
   },
   surprises: { en: 'These are the things that you hide in the worlds. Each one counts once.', fr: 'Ce sont les objets que vous cachez dans les mondes. Chacun compte une fois.', ar: 'هي الأشياء التي تخفيها في العوالم، ويُحسب كل منها مرة واحدة.' },
   mission: { en: 'The child has to reach one of its endings.', fr: 'L’enfant doit arriver à l’une de ses fins.', ar: 'على الطفل أن يصل إلى إحدى نهاياتها.' },
-  welcome: { en: 'It waits in the room, or comes with the first game.', fr: 'Elle attend dans la chambre, ou arrive avec le premier jeu.', ar: 'تنتظره في الغرفة، أو تصل مع أول لعبة.' },
+  welcome: { en: 'It waits in the room, or comes with the first game.', fr: 'Elle attend dans la chambre, ou arrive avec le premier jeu.', ar: 'تنتظر الطفل في الغرفة، أو تصل مع أول لعبة.' },
 }) satisfies Record<RuleKind, Phrase>;
 
 /** The sentence of a rule with a number in it. */

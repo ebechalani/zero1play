@@ -11,10 +11,10 @@ import { COMMANDS } from './strings.ts';
 import type { Block } from './world.ts';
 
 const S = defineStrings('robot-grid.paper', {
-  program: { en: 'Draw the arrows that lead the robot to its goal.', fr: 'Dessine les flèches qui mènent le robot à son but.', ar: 'اُرْسُمِ الْأَسْهُمَ الَّتِي تُوصِلُ الرُّوبُوتَ إِلَى هَدَفِه.' },
-  repeat: { en: 'Draw the arrows. A ring repeats what is inside: write how many times.', fr: 'Dessine les flèches. Un anneau répète ce qu’il contient : écris combien de fois.', ar: 'اُرْسُمِ الْأَسْهُم. اَلْحَلَقَةُ تُكَرِّرُ مَا فِي دَاخِلِهَا: اُكْتُبْ كَمْ مَرَّة.' },
-  debug: { en: 'Follow the program with your finger. Circle the mistake, then write the program again.', fr: 'Suis le programme avec le doigt. Entoure l’erreur, puis écris le programme corrigé.', ar: 'تَتَبَّعِ الْبَرْنَامَجَ بِإِصْبَعِك. ضَعْ دَائِرَةً حَوْلَ الْخَطَأِ، ثُمَّ اكْتُبِ الْبَرْنَامَجَ صَحِيحًا.' },
-  items: { en: 'Pick up everything on the way.', fr: 'Ramasse tous les objets en chemin.', ar: 'اِجْمَعْ كُلَّ شَيْءٍ فِي الطَّرِيق.' },
+  program: { en: 'Draw the arrows that lead the robot to its goal.', fr: 'Dessine les flèches qui mènent le robot à son but.', ar: 'نَرْسُمُ الْأَسْهُمَ الَّتِي تُوصِلُ الرُّوبُوتَ إِلَى هَدَفِه.' },
+  repeat: { en: 'Draw the arrows. A ring repeats what is inside: write how many times.', fr: 'Dessine les flèches. Un anneau répète ce qu’il contient : écris combien de fois.', ar: 'نَرْسُمُ الْأَسْهُم. اَلْحَلْقَةُ تُكَرِّرُ مَا فِي دَاخِلِهَا: نَكْتُبُ كَمْ مَرَّة.' },
+  debug: { en: 'Follow the program with your finger. Circle the mistake, then write the program again.', fr: 'Suis le programme avec le doigt. Entoure l’erreur, puis écris le programme corrigé.', ar: 'نَتَتَبَّعُ الْبَرْنَامَجَ بِالْإِصْبَع. نَضَعُ دَائِرَةً حَوْلَ الْخَطَأِ، ثُمَّ نَكْتُبُ الْبَرْنَامَجَ صَحِيحًا.' },
+  items: { en: 'Pick up everything on the way.', fr: 'Ramasse tous les objets en chemin.', ar: 'نَجْمَعُ كُلَّ شَيْءٍ فِي الطَّرِيق.' },
   right: { en: 'The right program', fr: 'Le bon programme', ar: 'اَلْبَرْنَامَجُ الصَّحِيح' },
 });
 

@@ -54,7 +54,7 @@ describe('memory: words for children', () => {
   it('carry all vowel marks', () => {
     expect(texts.flatMap(({ ar }) => unvowelledWords(ar!))).toEqual([]);
   });
-  it('speak to one child, like a school book', () => {
+  it('say what we do, like a school book', () => {
     expect(texts.map(({ ar }) => ar!).filter((text) => /(^|\s)لِن/.test(text))).toEqual([]);
   });
 });

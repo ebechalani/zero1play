@@ -105,7 +105,7 @@ export function relatedPairs(resources: Resource[]): DragConfig['pairs'] {
 export const dragDrop: EngineLogic<DragConfig, DragRound> = {
   id: 'drag-drop',
   version: '1.0.0',
-  name: text('Drag and match', 'Glisser et associer', 'السحب والمطابقة'),
+  name: text('Drag and match', 'Glisser et associer', 'السَّحْبُ وَالْمُطَابَقَة'),
   description: text('Drag each picture to where it belongs.', 'Glisser chaque image à sa place.', 'اسحب كل صورة إلى مكانها.'),
   schema: zDragConfig,
 
@@ -115,9 +115,9 @@ export const dragDrop: EngineLogic<DragConfig, DragRound> = {
   },
   instructions: ({ mode }) =>
     ({
-      shadow: text('Put each picture on its shadow.', 'Pose chaque image sur son ombre.', 'ضَعْ كُلَّ صُورَةٍ عَلَى ظِلِّهَا.'),
-      pairs: text('What belongs together? Put them together.', 'Qu’est-ce qui va ensemble ? Forme les paires.', 'ضَعْ كُلَّ شَيْءٍ مَعَ رَفِيقِه.'),
-      words: text('Put each picture on its word.', 'Pose chaque image sur son mot.', 'ضَعْ كُلَّ صُورَةٍ عَلَى كَلِمَتِهَا.'),
+      shadow: text('Put each picture on its shadow.', 'Pose chaque image sur son ombre.', 'نَضَعُ كُلَّ صُورَةٍ عَلَى ظِلِّهَا.'),
+      pairs: text('What belongs together? Put them together.', 'Qu’est-ce qui va ensemble ? Forme les paires.', 'نَضَعُ كُلَّ شَيْءٍ مَعَ رَفِيقِه.'),
+      words: text('Put each picture on its word.', 'Pose chaque image sur son mot.', 'نَضَعُ كُلَّ صُورَةٍ عَلَى كَلِمَتِهَا.'),
     })[mode],
   resourceIds: ({ mode, items, pairs }) => (mode === 'pairs' ? [...new Set([...items, ...idsIn(pairs)])] : items),
 
@@ -237,7 +237,7 @@ export const dragDrop: EngineLogic<DragConfig, DragRound> = {
     return {
       ideas: [
         ...(shadows.length >= 3
-          ? [{ id: 'drag-drop:shadow', templateId: 'match-shadows', engineId: 'drag-drop' as const, title: text('Find the shadow', 'Trouve l’ombre', 'اِبْحَثْ عَنِ الظِّلّ'), reason: text('The shadows are made from your pictures.', 'Les ombres sont créées à partir de vos images.', 'تُصنع الظلال من صورك.'), config: config('shadow', shadows), score: 0.9 }]
+          ? [{ id: 'drag-drop:shadow', templateId: 'match-shadows', engineId: 'drag-drop' as const, title: text('Find the shadow', 'Trouve l’ombre', 'لِنَبْحَثْ عَنِ الظِّلّ'), reason: text('The shadows are made from your pictures.', 'Les ombres sont créées à partir de vos images.', 'تُصنع الظلال من صورك.'), config: config('shadow', shadows), score: 0.9 }]
           : []),
         ...(pairs.length >= 2
           ? [{ id: 'drag-drop:pairs', templateId: 'match-related', engineId: 'drag-drop' as const, title: text('What belongs together?', 'Qu’est-ce qui va ensemble ?', 'لِكُلِّ شَيْءٍ رَفِيقُه'), reason: text(`${pairs.length} pairs belong together.`, `Vos images forment ${pairs.length} paires.`, `عدد الأزواج المتناسبة: ${pairs.length}.`), config: config('pairs', paired), score: 0.85 }]

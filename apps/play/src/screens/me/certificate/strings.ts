@@ -3,7 +3,7 @@ import { defineStrings } from '@zero1/i18n';
 /** Seen by children. Arabic is fully vowelled. */
 export const K = defineStrings('app.certificate', {
   title: { en: 'Certificate', fr: 'Diplôme', ar: 'شَهَادَةُ تَقْدِير' },
-  to: { en: 'This certificate goes to', fr: 'Ce diplôme est remis à', ar: 'تُمْنَحُ هٰذِهِ الشَّهَادَةُ إِلَى' },
+  to: { en: 'This certificate goes to', fr: 'Ce diplôme est remis à', ar: 'تُقَدَّمُ هٰذِهِ الشَّهَادَةُ إِلَى' },
   challenge: { en: 'for winning the big challenge:', fr: 'pour avoir réussi le grand défi :', ar: 'لِلنَّجَاحِ فِي التَّحَدِّي الْكَبِير:' },
   games: { en: 'for finishing every game:', fr: 'pour avoir terminé tous les jeux :', ar: 'لِإِكْمَالِ كُلِّ الْأَلْعَاب:' },
   // Zero1 Play is a name in Latin letters, also inside of an Arabic line.

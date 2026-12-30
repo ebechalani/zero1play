@@ -23,7 +23,7 @@ export interface SortRound {
 export const sortLogic: SmallLogic<SortConfig, SortRound> = {
   name: text('Sorting', 'Tri', 'فَرْزٌ'),
   schema: zSort,
-  instructions: () => text('Put each animal where it lives.', 'Mets chaque animal là où il vit.', 'ضَعْ كُلَّ حَيَوَانٍ فِي مَكَانِهِ.'),
+  instructions: () => text('Put each animal where it lives.', 'Mets chaque animal là où il vit.', 'نَضَعُ كُلَّ حَيَوَانٍ فِي مَكَانِهِ.'),
   plan({ resourceIds, attribute }, context) {
     const { catalog, difficulty, rng } = context;
     const values = catalog.attributes.find(({ id }) => id === attribute)?.values ?? [];
@@ -62,13 +62,13 @@ const planPairs = ({ resourceIds }: PairsConfig, context: PlanContext): PairsRou
 export const shadowLogic: SmallLogic<PairsConfig, PairsRound> = {
   name: text('Shadows', 'Ombres', 'ظِلَالٌ'),
   schema: zPictures,
-  instructions: () => text('Find the shadow of each picture.', 'Trouve l’ombre de chaque image.', 'اِبْحَثْ عَنْ ظِلِّ كُلِّ صُورَةٍ.'),
+  instructions: () => text('Find the shadow of each picture.', 'Trouve l’ombre de chaque image.', 'نَبْحَثُ عَنْ ظِلِّ كُلِّ صُورَةٍ.'),
   plan: planPairs,
 };
 
 export const wordsLogic: SmallLogic<PairsConfig, PairsRound> = {
   name: text('Pictures and words', 'Images et mots', 'صُوَرٌ وَكَلِمَاتٌ'),
   schema: zPictures,
-  instructions: () => text('Connect each picture with its word.', 'Relie chaque image à son mot.', 'صِلْ كُلَّ صُورَةٍ بِكَلِمَتِهَا.'),
+  instructions: () => text('Connect each picture with its word.', 'Relie chaque image à son mot.', 'نَصِلُ كُلَّ صُورَةٍ بِكَلِمَتِهَا.'),
   plan: planPairs,
 };

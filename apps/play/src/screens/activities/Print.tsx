@@ -24,7 +24,7 @@ const S = defineStrings('app.print', {
   level: { en: 'Level', fr: 'Niveau', ar: 'المستوى' },
   language: { en: 'Language', fr: 'Langue', ar: 'اللغة' },
   exercises: { en: 'Exercises', fr: 'Exercices', ar: 'التمارين' },
-  answers: { en: 'Add the answers', fr: 'Ajouter le corrigé', ar: 'إضافة الإجابات' },
+  answers: { en: 'Add the answers', fr: 'Ajouter le corrigé', ar: 'إضافة الحلول' },
   answersHelp: { en: 'On pages of their own, for you.', fr: 'Sur des pages à part, pour vous.', ar: 'على صفحات منفصلة لك.' },
   others: { en: 'Other exercises', fr: 'D’autres exercices', ar: 'تمارين أخرى' },
   paper: { en: 'A4, upright. Black and white is enough.', fr: 'A4, en portrait. Le noir et blanc suffit.', ar: 'A4 عمودي. يكفي الأبيض والأسود.' },

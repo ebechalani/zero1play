@@ -43,7 +43,7 @@ export const TRY_AGAIN = Object.values(
 export const K = defineStrings('player', {
   hint: { en: 'Look for the glow!', fr: 'Cherche ce qui brille !', ar: 'لِنَبْحَثْ عَنِ الشَّيْءِ الْمُضِيء!' },
   shown: { en: 'Look, it goes like this.', fr: 'Regarde, c’est comme ça.', ar: 'هٰكَذَا يَكُونُ الْحَلّ.' },
-  needHelp: { en: 'Shall I help? Tap the light bulb.', fr: 'Je t’aide ? Touche l’ampoule.', ar: 'هَلْ نَحْتَاجُ إِلَى مُسَاعَدَة؟ اِلْمَسِ الْمِصْبَاح.' },
+  needHelp: { en: 'Shall I help? Tap the light bulb.', fr: 'Je t’aide ? Touche l’ampoule.', ar: 'هَلْ نَحْتَاجُ إِلَى مُسَاعَدَة؟ لِنَلْمِسِ الْمِصْبَاح.' },
   help: { en: 'Help me', fr: 'Aide-moi', ar: 'مُسَاعَدَة' },
   next: { en: 'Go on', fr: 'Continuer', ar: 'لِنُتَابِعْ' },
   leave: { en: 'Stop playing', fr: 'Arrêter de jouer', ar: 'إِيقَافُ اللَّعِب' },

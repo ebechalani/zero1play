@@ -56,7 +56,7 @@ export const K = defineStrings('app.room', {
   keys: {
     en: 'The arrow keys move it, plus and minus change its size, F turns it around, and Delete puts it back in the drawer.',
     fr: 'Les flèches le déplacent, plus et moins changent sa taille, F le retourne et Suppr le range dans le tiroir.',
-    ar: 'اَلْأَسْهُمُ تُحَرِّكُهُ، وَعَلَامَتَا الزَّائِدِ وَالنَّاقِصِ تُغَيِّرَانِ حَجْمَهُ، وَالْحَرْفُ F يُدِيرُهُ، وَزِرُّ الْحَذْفِ يُعِيدُهُ إِلَى الدُّرْج.',
+    ar: 'اَلْأَسْهُمُ تُحَرِّكُهُ، وَعَلَامَتَا الزَّائِدِ وَالنَّاقِصِ تُغَيِّرَانِ حَجْمَهُ، وَالْحَرْفُ F يُدِيرُهُ، وَمِفْتَاحُ الْحَذْفِ يُعِيدُهُ إِلَى الدُّرْج.',
   },
   notSaved: { en: 'Your room could not be saved', fr: 'Ta chambre n’a pas pu être enregistrée', ar: 'لَمْ نَتَمَكَّنْ مِنْ حِفْظِ الْغُرْفَة' },
 });

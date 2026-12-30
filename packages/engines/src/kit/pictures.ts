@@ -62,7 +62,7 @@ const MESSAGES = {
       `أضف المزيد من الصور (${min - have}). تحتاج هذه اللعبة إلى ${min} على الأقل.`,
     ),
   noName: (name: string, lang: Lang) => {
-    const language = { en: text('English', 'anglais', 'الإنجليزية'), fr: text('French', 'français', 'الفرنسية'), ar: text('Arabic', 'arabe', 'العربية') }[lang];
+    const language = { en: text('English', 'anglais', 'الإنكليزية'), fr: text('French', 'français', 'الفرنسية'), ar: text('Arabic', 'arabe', 'العربية') }[lang];
     return text(`"${name}" has no name in ${language.en}.`, `« ${name} » n'a pas de nom en ${language.fr}.`, `"${name}" بلا اسم باللغة ${language.ar}.`);
   },
   sameName: (name: string) => text(`Two pictures are called "${name}". Children cannot tell them apart by name.`, `Deux images s'appellent « ${name} ». Les enfants ne peuvent pas les distinguer par leur nom.`, `صورتان تحملان الاسم نفسه "${name}". لا يستطيع الأطفال التمييز بينهما بالاسم.`),

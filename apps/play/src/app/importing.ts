@@ -44,7 +44,7 @@ const S = defineStrings('import', {
   inPack: {
     en: 'They are in the pack "{name}", which you can download.',
     fr: 'Elles se trouvent dans le pack « {name} », que vous pouvez télécharger.',
-    ar: 'تجدونها في الحزمة "{name}" التي يمكنكم تنزيلها.',
+    ar: 'تجدها في الحزمة "{name}" التي يمكنك تنزيلها.',
   },
   seePack: { en: 'See the pack', fr: 'Voir le pack', ar: 'عرض الحزمة' },
 });

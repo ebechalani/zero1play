@@ -12,6 +12,6 @@ export const PAPER = defineStrings('sorting.paper', {
   cut: {
     en: 'Cut out the pictures and glue them into the right basket.',
     fr: 'Découpe les images et colle-les dans le bon panier.',
-    ar: 'لِنَقُصَّ الصُّوَرَ وَلْنُلْصِقْ كُلَّ صُورَةٍ فِي سَلَّتِهَا.',
+    ar: 'نَقُصُّ الصُّوَرَ وَنُلْصِقُ كُلَّ صُورَةٍ فِي سَلَّتِهَا.',
   },
 });

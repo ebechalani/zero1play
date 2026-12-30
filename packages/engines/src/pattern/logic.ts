@@ -66,7 +66,7 @@ const TYPE_OPTIONS = PATTERN_TYPES.map((value) => ({ value, label: text(value, v
 export const pattern: EngineLogic<PatternConfig, PatternRound> = {
   id: 'pattern',
   version: '1.0.0',
-  name: text('Patterns', 'Suites logiques', 'الأنماط'),
+  name: text('Patterns', 'Suites logiques', 'الْأَنْمَاط'),
   description: text('Find out how a row goes on.', 'Trouver comment continue une suite.', 'اكتشف كيف يستمر الصف.'),
   schema: zPatternConfig,
 
@@ -74,8 +74,8 @@ export const pattern: EngineLogic<PatternConfig, PatternRound> = {
     zPatternConfig.parse({ ...startingConfig('pattern', catalog, preset), items: resources.filter(isPicture).map((resource) => resource.id) }),
   instructions: ({ mode }) =>
     mode === 'continue'
-      ? text('Look at the row. What comes next?', 'Regarde la suite. Qu’est-ce qui vient après ?', 'اُنْظُرْ إِلَى الصَّفّ. مَاذَا يَأْتِي بَعْدَ ذٰلِك؟')
-      : text('Look at the row. What is missing?', 'Regarde la suite. Qu’est-ce qui manque ?', 'اُنْظُرْ إِلَى الصَّفّ. مَا النَّاقِص؟'),
+      ? text('Look at the row. What comes next?', 'Regarde la suite. Qu’est-ce qui vient après ?', 'نَنْظُرُ إِلَى الصَّفّ. مَاذَا يَأْتِي بَعْدَ ذٰلِك؟')
+      : text('Look at the row. What is missing?', 'Regarde la suite. Qu’est-ce qui manque ?', 'نَنْظُرُ إِلَى الصَّفّ. مَا النَّاقِص؟'),
   resourceIds: (config) => config.items,
 
   slots: [

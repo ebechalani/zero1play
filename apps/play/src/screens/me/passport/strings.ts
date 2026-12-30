@@ -2,7 +2,7 @@ import { definePlural, defineStrings } from '@zero1/i18n';
 
 /** Seen by children. Arabic is fully vowelled. */
 export const K = defineStrings('app.passport', {
-  hello: { en: 'This is your passport. Every world puts its stamp in it.', fr: 'Voici ton passeport. Chaque monde y met son tampon.', ar: 'هٰذَا جَوَازُ سَفَرِنَا. كُلُّ عَالَمٍ يَضَعُ فِيهِ خَتْمَهُ.' },
+  hello: { en: 'This is your passport. Every world puts its stamp in it.', fr: 'Voici ton passeport. Chaque monde y met son tampon.', ar: 'هٰذَا جَوَازُ سَفَرِنَا. كُلُّ عَالَمٍ يَضَعُ فِيهِ خَتْمَه.' },
   stamps: { en: 'My stamps', fr: 'Mes tampons', ar: 'أَخْتَامِي' },
   photo: { en: 'My look', fr: 'Mon look', ar: 'مَظْهَرِي' },
   soon: { en: '{name}, a stamp for later', fr: '{name}, un tampon pour plus tard', ar: '{name}، خَتْمٌ يَنْتَظِرُنَا' },
@@ -38,6 +38,6 @@ export const FACTS = {
   search: definePlural('app.passport.discoveries', {
     en: { one: '{count} discovery', other: '{count} discoveries' },
     fr: { one: '{count} découverte', other: '{count} découvertes' },
-    ar: { zero: 'اِكْتِشَافَاتٌ تَنْتَظِرُنَا', one: 'اِكْتِشَافٌ وَاحِد', two: 'اِكْتِشَافَان', few: '{count} اِكْتِشَافَات', many: '{count} اِكْتِشَافًا', other: '{count} اِكْتِشَاف' },
+    ar: { zero: 'اِكْتِشَافَاتٌ تَنْتَظِرُنَا', one: 'اِكْتِشَافٌ وَاحِد', two: 'اِكْتِشَافَان', few: '{count} اكْتِشَافَات', many: '{count} اكْتِشَافًا', other: '{count} اكْتِشَاف' },
   }),
 };

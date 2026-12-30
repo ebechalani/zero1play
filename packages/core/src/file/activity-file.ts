@@ -205,7 +205,7 @@ const PICTURE_CLEANED: FileText = {
 const PICTURE_REMOVED: FileText = {
   en: 'This picture could not be made safe, so it was left out.',
   fr: "Cette image n'a pas pu être rendue sûre. Elle a été laissée de côté.",
-  ar: 'تعذّر جعل هذه الصورة آمنة، لذلك تُركت.',
+  ar: 'تعذّر جعل هذه الصورة آمنة، لذلك استُبعدت.',
 };
 
 export interface ActivityFile {

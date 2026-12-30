@@ -14,7 +14,7 @@ export const S = defineStrings('pattern', {
   },
   waits: { en: 'Place {n} is waiting.', fr: 'La place {n} attend.', ar: 'اَلْمَكَانُ {n} يَنْتَظِر.' },
   waitsFor: { en: 'Place {n} is waiting for this bead: {name}.', fr: 'La place {n} attend cette perle : {name}.', ar: 'اَلْمَكَانُ {n} يَنْتَظِرُ هٰذِهِ الْخَرَزَة: {name}.' },
-  lookHere: { en: '{name}, look here', fr: '{name}, regarde ici', ar: '{name}، اُنْظُرْ هُنَا' },
+  lookHere: { en: '{name}, look here', fr: '{name}, regarde ici', ar: '{name}، لِنَنْظُرْ هُنَا' },
   fits: { en: 'Place {n}: {name}. It fits!', fr: 'Place {n} : {name}. C’est ça !', ar: 'اَلْمَكَانُ {n}: {name}. هٰذَا صَحِيح!' },
   whole: { en: 'The row is complete.', fr: 'La suite est complète.', ar: 'اِكْتَمَلَ الصَّفّ.' },
   lookAgain: { en: '{name}. Let us look again.', fr: '{name}. Regardons encore.', ar: '{name}. لِنَنْظُرْ مَرَّةً أُخْرَى.' },
@@ -23,16 +23,16 @@ export const S = defineStrings('pattern', {
 
 /** On paper nobody drags anything. */
 export const PAPER = defineStrings('pattern.paper', {
-  tickNext: { en: 'What comes next? Tick it.', fr: 'Qu’est-ce qui vient après ? Coche la bonne image.', ar: 'مَاذَا يَأْتِي بَعْدَ ذٰلِك؟ ضَعْ عَلَامَةً بِجَانِبِ الصُّورَةِ الصَّحِيحَة.' },
-  tickMissing: { en: 'What is missing? Tick it.', fr: 'Qu’est-ce qui manque ? Coche la bonne image.', ar: 'مَا النَّاقِص؟ ضَعْ عَلَامَةً بِجَانِبِ الصُّورَةِ الصَّحِيحَة.' },
+  tickNext: { en: 'What comes next? Tick it.', fr: 'Qu’est-ce qui vient après ? Coche la bonne image.', ar: 'مَاذَا يَأْتِي بَعْدَ ذٰلِك؟ نَضَعُ عَلَامَةً بِجَانِبِ الصُّورَةِ الصَّحِيحَة.' },
+  tickMissing: { en: 'What is missing? Tick it.', fr: 'Qu’est-ce qui manque ? Coche la bonne image.', ar: 'مَا النَّاقِص؟ نَضَعُ عَلَامَةً بِجَانِبِ الصُّورَةِ الصَّحِيحَة.' },
   drawNext: {
     en: 'What comes next? Draw it into the rings, or write the number of the picture.',
     fr: 'Qu’est-ce qui vient après ? Dessine dans les anneaux, ou écris le numéro de l’image.',
-    ar: 'مَاذَا يَأْتِي بَعْدَ ذٰلِك؟ اُرْسُمْهُ دَاخِلَ الْحَلَقَاتِ، أَوِ اكْتُبْ رَقْمَ الصُّورَة.',
+    ar: 'مَاذَا يَأْتِي بَعْدَ ذٰلِك؟ نَرْسُمُهُ دَاخِلَ الْحَلَقَاتِ، أَوْ نَكْتُبُ رَقْمَ الصُّورَة.',
   },
   drawMissing: {
     en: 'What is missing? Draw it into the rings, or write the number of the picture.',
     fr: 'Qu’est-ce qui manque ? Dessine dans les anneaux, ou écris le numéro de l’image.',
-    ar: 'مَا النَّاقِص؟ اُرْسُمْهُ دَاخِلَ الْحَلَقَاتِ، أَوِ اكْتُبْ رَقْمَ الصُّورَة.',
+    ar: 'مَا النَّاقِص؟ نَرْسُمُهُ دَاخِلَ الْحَلَقَاتِ، أَوْ نَكْتُبُ رَقْمَ الصُّورَة.',
   },
 });

@@ -15,7 +15,7 @@ export const K = defineStrings('app.home', {
   playSays: { en: 'Play! Here you visit all the worlds.', fr: 'Jouer ! Ici, tu visites tous les mondes.', ar: 'لِنَلْعَبْ! مِنْ هُنَا نَزُورُ كُلَّ الْعَوَالِم.' },
   createSays: { en: 'Create! In the workshop, new games are made.', fr: 'Créer ! Dans l’atelier, on fabrique de nouveaux jeux.', ar: 'إِنْشَاء! فِي الْوَرْشَةِ نَصْنَعُ أَلْعَابًا جَدِيدَة.' },
   activitiesSays: { en: 'My activities! The chest keeps your own games.', fr: 'Mes activités ! Le coffre garde tes jeux à toi.', ar: 'أَنْشِطَتِي! فِي الصُّنْدُوقِ أَلْعَابُنَا الْمَحْفُوظَة.' },
-  packsSays: { en: 'Zero1 Packs! The balloon brings more games.', fr: 'Packs Zero1 ! La montgolfière apporte d’autres jeux.', ar: 'حُزَمُ زِيرُو وَنْ! الْمُنْطَادُ يَحْمِلُ أَلْعَابًا أُخْرَى.' },
+  packsSays: { en: 'Zero1 Packs! The balloon brings more games.', fr: 'Packs Zero1 ! La montgolfière apporte d’autres jeux.', ar: 'حُزَمُ زِيرُو وَنْ! اَلْمُنْطَادُ يَحْمِلُ أَلْعَابًا أُخْرَى.' },
   worldSays: { en: 'My world! This house belongs to you.', fr: 'Mon monde ! Cette maison est à toi.', ar: 'عَالَمِي! هٰذَا الْبَيْتُ لَنَا.' },
 
   // Zero asks who is playing. The last answer leads to everybody else and to a new player.
@@ -32,11 +32,11 @@ export const K = defineStrings('app.home', {
 
   // Small things at the edges.
   settings: { en: 'Small settings', fr: 'Petits réglages', ar: 'إِعْدَادَاتٌ سَرِيعَة' },
-  languages: { en: 'Language', fr: 'Langue', ar: 'اللُّغَة' },
+  languages: { en: 'Language', fr: 'Langue', ar: 'اَللُّغَة' },
   mute: { en: 'Turn the sound off', fr: 'Couper le son', ar: 'إِيقَافُ الصَّوْت' },
   unmute: { en: 'Turn the sound on', fr: 'Remettre le son', ar: 'تَشْغِيلُ الصَّوْت' },
-  soundIsOff: { en: 'The sound is off', fr: 'Le son est coupé', ar: 'الصَّوْتُ مُتَوَقِّف' },
-  soundIsOn: { en: 'The sound is on', fr: 'Le son est activé', ar: 'الصَّوْتُ يَعْمَل' },
+  soundIsOff: { en: 'The sound is off', fr: 'Le son est coupé', ar: 'اَلصَّوْتُ مُتَوَقِّف' },
+  soundIsOn: { en: 'The sound is on', fr: 'Le son est activé', ar: 'اَلصَّوْتُ يَعْمَل' },
   moreSound: { en: 'Volume and voice', fr: 'Volume et voix', ar: 'مُسْتَوَى الصَّوْتِ وَالْقِرَاءَة' },
   access: { en: 'Accessibility', fr: 'Accessibilité', ar: 'سُهُولَةُ الِاسْتِخْدَام' },
   fullScreen: { en: 'Full screen', fr: 'Plein écran', ar: 'مِلْءُ الشَّاشَة' },

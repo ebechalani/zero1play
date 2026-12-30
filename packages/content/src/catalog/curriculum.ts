@@ -55,7 +55,7 @@ const TITLES: Record<string, Text> = {
   'sample-kg1-t2-u1-l2': text('Shapes and shadows', 'Formes et ombres', 'أَشْكَالٌ وَظِلَال'),
   'sample-kg1-t2-u1-l2-o1': text(
     'Recognise a circle, a square and a triangle',
-    'Reconnaître le rond, le carré et le triangle',
+    'Reconnaître le cercle, le carré et le triangle',
     'التَّعَرُّفُ إِلَى الدَّائِرَةِ وَالْمُرَبَّعِ وَالْمُثَلَّث',
   ),
   'sample-kg1-t2-u1-l2-o2': text('Match things with their shadows', 'Associer des objets à leur ombre', 'مُطَابَقَةُ الْأَشْيَاءِ مَعَ ظِلَالِهَا'),
@@ -388,7 +388,7 @@ const NOTES: Record<string, Text> = {
   sample: text(
     'This sample shows how activities are linked to learning objectives. Put your own curriculum in its place.',
     'Cet exemple montre comment relier les activités aux objectifs d’apprentissage. Mettez votre propre programme à sa place.',
-    'يُبَيِّنُ هٰذَا النَّمُوذَجُ كَيْفَ نَرْبِطُ الْأَنْشِطَةَ بِأَهْدَافِ التَّعَلُّم. ضَعُوا مِنْهَاجَكُمْ مَكَانَه.',
+    'يُبَيِّنُ هٰذَا النَّمُوذَجُ كَيْفَ نَرْبِطُ الْأَنْشِطَةَ بِأَهْدَافِ التَّعَلُّم. يُمْكِنُ وَضْعُ مِنْهَاجِ الْمَدْرَسَةِ مَكَانَه.',
   ),
   'sample-kg1': text('Age 3 to 4', 'De 3 à 4 ans', 'مِنْ ثَلَاثِ سَنَوَاتٍ إِلَى أَرْبَع'),
   'sample-kg2': text('Age 4 to 5', 'De 4 à 5 ans', 'مِنْ أَرْبَعِ سَنَوَاتٍ إِلَى خَمْس'),

@@ -23,7 +23,7 @@ export const S = defineStrings('app.browse', {
   classroomText: {
     en: 'Teachers and parents make games under Create. Every finished one appears here.',
     fr: 'Les enseignants et les parents créent des jeux avec « Créer ». Chaque jeu terminé apparaît ici.',
-    ar: 'يصنع المعلمون والأهل ألعابًا في «إنشاء». كل لعبة جاهزة تظهر هنا.',
+    ar: 'يصنع المعلمون والأهل ألعابًا في "إنشاء". كل لعبة جاهزة تظهر هنا.',
   },
   create: { en: 'Make a game', fr: 'Créer un jeu', ar: 'اصنع لعبة' },
 

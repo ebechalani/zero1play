@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { LANGS, WORLD_IDS, matchResources, parseTeacherRequest, unknownTopicWords, zCatalog, type Catalog, type LocalizedText } from '@zero1/core';
 import { REWARD_ART_IDS } from '@zero1/art/rewards/index.ts';
 import { isForChildren } from '@zero1/i18n/check.ts';
+import { ordersIn } from '@zero1/i18n/orders.ts';
 import { unvowelledWords } from '@zero1/i18n/vowels.ts';
 import { ATTRIBUTE_VALUES, CORE_IDS, PACK_IDS } from '../ids.ts';
 import { WORLD_ACTIVITIES } from '../activities/worlds.ts';
@@ -41,12 +42,13 @@ describe.each(PARTS)('%s', (part) => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  // Only teachers read about templates. Grown-ups read Arabic without the marks, except where one keeps a word from being misread.
-  const forTeachers = part === 'templates';
-  it(`says everything in three languages, Arabic ${forTeachers ? 'for grown-ups' : 'with all its vowel marks'}`, async () => {
+  // Children read everything but the descriptions of the templates: the name of a template begins the title of a game.
+  // Grown-ups read Arabic without the marks, except where one keeps a word from being misread.
+  const isForTeachers = (path: string) => part === 'templates' && !path.endsWith('.name');
+  it('says everything in three languages, and in Arabic to every child, with all vowel marks', async () => {
     const wrong = texts(await load(part), part).flatMap(([path, text]) => [
       ...LANGS.filter((lang) => !text[lang]?.trim()).map((lang) => `${path}: ${lang} is missing`),
-      ...(forTeachers ? [text.ar ?? ''].filter(isForChildren) : unvowelledWords(text.ar ?? '')).map((word) => `${path}: ${word}`),
+      ...(isForTeachers(path) ? [text.ar ?? ''].filter(isForChildren) : [...unvowelledWords(text.ar ?? ''), ...ordersIn(text.ar ?? '')]).map((word) => `${path}: ${word}`),
       ...[text.en, text.fr].filter((words) => words?.includes("'")).map((words) => `${path}: straight apostrophe in "${words}"`),
     ]);
     expect(wrong).toEqual([]);

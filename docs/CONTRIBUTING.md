@@ -22,9 +22,11 @@ every exported component of any `*.demo.tsx` file under `packages/*/src` and
    `audio/src/types.ts` are shared by everybody. Do not change them alone.
 3. Relative imports carry the file extension. Only erasable TypeScript syntax.
 4. No interface text in components. Use `defineStrings` with English, French and
-   Arabic, Arabic fully vowelled wherever children read it. Write the texts out as plain
-   literals: the portal offers all of them for rewording, and `tools/lib/phrases.ts` reads
-   them from the source code. What has to be computed is listed there under `COMPUTED`.
+   Arabic, Arabic fully vowelled wherever children read it. Arabic orders speak to one boy
+   or to one girl, so children read "we" instead ("نَضَعُ", "لِنَبْحَثْ"); the tests find the
+   usual orders. Write the texts out as plain literals: the portal offers all of them for
+   rewording, and `tools/lib/phrases.ts` reads them from the source code. What has to be
+   computed is listed there under `COMPUTED`.
 5. No emoji anywhere in the product. No stock pictures. Icons come from
    `packages/art`.
 6. A control that does nothing must not exist. Never report a success that did not

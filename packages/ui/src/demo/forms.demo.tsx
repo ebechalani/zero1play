@@ -74,7 +74,7 @@ export function Forms() {
 function FormSheet() {
   const t = useT();
   const [title, setTitle] = useState<LocalizedText>({ en: 'Farm friends', fr: 'Les amis de la ferme' });
-  const [text, setText] = useState<LocalizedText>({ en: 'Find two animals that are the same.', ar: 'اِبْحَثْ عَنْ حَيَوَانَيْنِ مُتَشَابِهَيْنِ.' });
+  const [text, setText] = useState<LocalizedText>({ en: 'Find two animals that are the same.', ar: 'نَبْحَثُ عَنْ حَيَوَانَيْنِ مُتَشَابِهَيْنِ.' });
   const [author, setAuthor] = useState('Wissam');
   const [password, setPassword] = useState('zero');
   const [notes, setNotes] = useState('');

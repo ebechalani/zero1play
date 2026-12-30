@@ -145,7 +145,7 @@ export function composePacks({ items, engines }: ComposeInput): Composition {
     const steps = data.steps.filter((step) => activities.has(step.activityId));
     if (steps.length < data.steps.length) {
       const count = data.steps.length - steps.length;
-      report('warning', perLang((lang) => ({ en: `"${pickText(data.title, lang)}" skips ${count} unpublished activities.`, fr: `« ${pickText(data.title, lang)} » ignore ${count} activités non publiées.`, ar: `"${pickText(data.title, lang)}" يتخطى ${count} من الأنشطة غير المنشورة.` })[lang]), 'sequence', item.id);
+      report('warning', perLang((lang) => ({ en: `"${pickText(data.title, lang)}" skips unpublished activities: ${count}.`, fr: `« ${pickText(data.title, lang)} » ignore des activités non publiées : ${count}.`, ar: `"${pickText(data.title, lang)}" يتخطى أنشطة غير منشورة: ${count}.` })[lang]), 'sequence', item.id);
     }
     if (steps.length > 0) sequences.set(item.id, { ...data, steps, version: item.version, status: 'published' });
   }

@@ -24,7 +24,7 @@ export const S = defineStrings('admin.library.thing', {
   wasReplaced: { en: 'The new picture is in place. Save to keep it.', fr: 'La nouvelle image est en place. Enregistrez pour la garder.', ar: 'الصورة الجديدة في مكانها. احفظ للاحتفاظ بها.' },
   paleOnLight: { en: 'On light ground this picture almost disappears. A darker outline helps.', fr: 'Sur fond clair, cette image disparaît presque. Un contour plus foncé aiderait.', ar: 'تكاد هذه الصورة تختفي على خلفية فاتحة. يساعد إطار أغمق حولها.' },
   darkOnDark: { en: 'On dark ground this picture almost disappears. A lighter outline helps.', fr: 'Sur fond sombre, cette image disparaît presque. Un contour plus clair aiderait.', ar: 'تكاد هذه الصورة تختفي على خلفية داكنة. يساعد إطار أفتح حولها.' },
-  hasGround: { en: 'It has a background of its own, so it looks like a photo and not like a toy, and its shadow is a rectangle. A picture with a transparent background works best.', fr: 'Elle a son propre fond : elle ressemble à une photo, pas à un jouet, et son ombre est un rectangle. Préférez une image à fond transparent.', ar: 'للصورة خلفيتها الخاصة، فتبدو فوتوغرافية لا كلعبة، وظلها مستطيل. الأفضل أن تكون خلفيتها شفافة.' },
+  hasGround: { en: 'It has a background of its own, so it looks like a photo and not like a toy, and its shadow is a rectangle. A picture with a transparent background works best.', fr: 'Elle a son propre fond : elle ressemble à une photo, pas à un jouet, et son ombre est un rectangle. Préférez une image à fond transparent.', ar: 'للصورة خلفيتها الخاصة، فتبدو كصورة فوتوغرافية لا كلعبة، وظلها مستطيل. الأفضل أن تكون خلفيتها شفافة.' },
   isEmpty: { en: 'There is nothing to be seen in this picture.', fr: 'On ne voit rien sur cette image.', ar: 'لا يظهر شيء في هذه الصورة.' },
   puppet: { en: 'This character is a puppet that lives in the app. It needs no pictures.', fr: 'Ce personnage est une marionnette qui vit dans l’application. Il n’a pas besoin d’images.', ar: 'هذه الشخصية دمية متحركة داخل التطبيق ولا تحتاج إلى صور.' },
 
@@ -143,19 +143,19 @@ export const S = defineStrings('admin.library.thing', {
   colour: { en: 'Colour', fr: 'Couleur', ar: 'اللون' },
   makeIt: { en: 'Make it', fr: 'Créer', ar: 'إنشاء' },
   notInFont: { en: 'The letters of the library do not have this one. Upload a picture of it instead.', fr: 'Cette lettre manque dans la police de la bibliothèque. Importez plutôt une image.', ar: 'هذا الحرف غير موجود في خط المكتبة. ارفع صورة له بدلًا من ذلك.' },
-  isThere: { en: 'The library has “{name}” already.', fr: 'La bibliothèque a déjà « {name} ».', ar: 'يوجد "{name}" في المكتبة من قبل.' },
+  isThere: { en: 'The library has “{name}” already.', fr: 'La bibliothèque a déjà « {name} ».', ar: 'يوجد "{name}" في المكتبة مسبقًا.' },
   seeIt: { en: 'See it', fr: 'Voir', ar: 'عرضه' },
 });
 
 export const FACES = defineStrings('admin.library.faces', {
-  idle: { en: 'Resting', fr: 'Au repos', ar: 'هدوء' },
+  idle: { en: 'Calm', fr: 'Calme', ar: 'هدوء' },
   thinking: { en: 'Thinking', fr: 'Réfléchit', ar: 'تفكير' },
   happy: { en: 'Happy', fr: 'Sourit', ar: 'سعادة' },
   celebrating: { en: 'Celebrating', fr: 'Fait la fête', ar: 'احتفال' },
   encouraging: { en: 'Encouraging', fr: 'Encourage', ar: 'تشجيع' },
   surprised: { en: 'Surprised', fr: 'S’étonne', ar: 'دهشة' },
-  waving: { en: 'Waving', fr: 'Salue', ar: 'تلويح' },
+  waving: { en: 'Waving', fr: 'Fait signe', ar: 'تلويح' },
   explaining: { en: 'Explaining', fr: 'Explique', ar: 'شرح' },
   walking: { en: 'Walking', fr: 'Marche', ar: 'مشي' },
-  hint: { en: 'Giving a hint', fr: 'Donne un indice', ar: 'تلميح' },
+  hint: { en: 'Has an idea', fr: 'A une idée', ar: 'فكرة' },
 }) satisfies Record<Expression, Phrase>;

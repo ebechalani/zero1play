@@ -8,14 +8,14 @@ export const S = defineStrings('counting', {
   again: { en: 'Watch again', fr: 'Revoir', ar: 'مُشَاهَدَةٌ مِنْ جَدِيد' },
 
   /** Said to put a number of things into the basket. */
-  goal: { en: 'Put {n} into the basket.', fr: 'Mets-en {n} dans le panier.', ar: 'ضَعْ {n} فِي السَّلَّة.' },
+  goal: { en: 'Put {n} into the basket.', fr: 'Mets-en {n} dans le panier.', ar: 'نَضَعُ {n} فِي السَّلَّة.' },
   different: { en: 'That makes {n}. We need {goal}.', fr: 'Ça fait {n}. Il en faut {goal}.', ar: 'هٰذِهِ {n}. نَحْتَاجُ إِلَى {goal}.' },
   ready: { en: 'Ready', fr: 'C’est prêt', ar: 'اِنْتَهَيْنَا' },
   /** About the keys. */
   howTo: {
     en: 'Press Enter to put it into the basket. In the basket, Enter takes it out again.',
     fr: 'Appuie sur Entrée pour le mettre dans le panier. Dans le panier, Entrée le remet sur la table.',
-    ar: 'اِضْغَطْ مِفْتَاحَ الْإِدْخَالِ لِتَضَعَهُ فِي السَّلَّة. وَإِذَا كَانَ فِي السَّلَّةِ، فَاضْغَطْهُ لِتُخْرِجَهُ مِنْهَا.',
+    ar: 'نَضْغَطُ مِفْتَاحَ الْإِدْخَالِ لِنَضَعَهُ فِي السَّلَّة. وَإِذَا كَانَ فِي السَّلَّةِ، نَضْغَطُهُ لِنُخْرِجَهُ مِنْهَا.',
   },
 
   /* Only heard, by children who use a screen reader. */
@@ -34,8 +34,8 @@ export const S = defineStrings('counting', {
 
 /** What to do with a pencil. */
 export const PAPER = defineStrings('counting.paper', {
-  count: { en: 'Count and write the number in the box.', fr: 'Compte et écris le nombre dans la case.', ar: 'عُدَّ وَاكْتُبِ الْعَدَدَ فِي الْمُرَبَّع.' },
-  collect: { en: 'Circle as many as the number says.', fr: 'Entoure le nombre d’images demandé.', ar: 'حَوِّطْ عَدَدًا مِنَ الصُّوَرِ يُسَاوِي الْعَدَدَ الْمَكْتُوب.' },
-  add: { en: 'How many are there altogether? Write the number in the box.', fr: 'Combien y en a-t-il en tout ? Écris le nombre dans la case.', ar: 'كَمْ عَدَدُهَا جَمِيعًا؟ اُكْتُبِ الْعَدَدَ فِي الْمُرَبَّع.' },
+  count: { en: 'Count and write the number in the box.', fr: 'Compte et écris le nombre dans la case.', ar: 'نَعُدُّ وَنَكْتُبُ الْعَدَدَ فِي الْمُرَبَّع.' },
+  collect: { en: 'Circle as many as the number says.', fr: 'Entoure le nombre d’images demandé.', ar: 'نُحَوِّطُ عَدَدًا مِنَ الصُّوَرِ يُسَاوِي الْعَدَدَ الْمَكْتُوب.' },
+  add: { en: 'How many are there altogether? Write the number in the box.', fr: 'Combien y en a-t-il en tout ? Écris le nombre dans la case.', ar: 'كَمْ عَدَدُهَا جَمِيعًا؟ نَكْتُبُ الْعَدَدَ فِي الْمُرَبَّع.' },
   subtract: { en: 'What is crossed out goes away. How many are left?', fr: 'Ce qui est barré s’en va. Combien en reste-t-il ?', ar: 'مَا شُطِبَ يَذْهَب. كَمْ يَبْقَى؟' },
 });

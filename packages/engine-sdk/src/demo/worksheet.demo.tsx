@@ -26,7 +26,7 @@ function Words() {
   const { t } = useLocale();
   const library = useLibrary();
   return (
-    <ExercisePages items={ANIMALS} perPage={5} instruction={say('Write the names of the animals.', 'Écris le nom des animaux.', 'اُكْتُبْ أَسْمَاءَ الْحَيَوَانَاتِ.')}>
+    <ExercisePages items={ANIMALS} perPage={5} instruction={say('Write the names of the animals.', 'Écris le nom des animaux.', 'نَكْتُبُ أَسْمَاءَ الْحَيَوَانَاتِ.')}>
       {(id, i) => (
         <>
           <PictureBox resource={library.resource(id)} size={32} />

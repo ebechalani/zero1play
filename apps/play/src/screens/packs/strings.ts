@@ -12,7 +12,7 @@ export const K = defineStrings('app.packs', {
   pause: { en: 'Pause', fr: 'Pause', ar: 'إِيقَافٌ مُؤَقَّت' },
   goOn: { en: 'Go on', fr: 'Continuer', ar: 'لِنُتَابِعْ' },
   cancel: { en: 'Stop the download', fr: 'Arrêter le téléchargement', ar: 'إِيقَافُ التَّنْزِيل' },
-  gone: { en: 'This pack is not here', fr: 'Ce pack n’est pas là', ar: 'هَذِهِ الْحُزْمَةُ لَيْسَتْ هُنَا' },
+  gone: { en: 'This pack is not here', fr: 'Ce pack n’est pas là', ar: 'هٰذِهِ الْحُزْمَةُ لَيْسَتْ هُنَا' },
 
   // The small flag on a box.
   stateReady: { en: 'Ready', fr: 'Prêt', ar: 'جَاهِزَة' },
@@ -46,7 +46,7 @@ export const S = defineStrings('app.packs.info', {
   lastLooked: { en: 'Last checked: {date}', fr: 'Dernière vérification : {date}', ar: 'آخر تحقق: {date}' },
 
   downloading: { en: 'Downloading {names}', fr: 'Téléchargement : {names}', ar: 'جارٍ تنزيل {names}' },
-  waiting: { en: '{names}: the download waits', fr: '{names} : téléchargement en attente', ar: '{names}: التنزيل متوقف' },
+  waiting: { en: '{names}: the download waits', fr: '{names} : téléchargement en attente', ar: '{names}: التنزيل في الانتظار' },
   bytesOf: { en: '{done} of {total}', fr: '{done} sur {total}', ar: '{done} من {total}' },
   aPack: { en: 'a pack', fr: 'un pack', ar: 'حزمة' },
   noConnection: { en: 'The download could not start', fr: 'Le téléchargement n’a pas pu commencer', ar: 'تعذّر بدء التنزيل' },

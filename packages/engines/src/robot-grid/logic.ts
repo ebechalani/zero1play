@@ -108,7 +108,7 @@ const single = (id: 'robotId' | 'goalId' | 'itemId') => ({
 export const robotGrid: EngineLogic<RobotConfig, RobotRound> = {
   id: 'robot-grid',
   version: '1.0.0',
-  name: text('Robot coding', 'Programmer un robot', 'برمجة الروبوت'),
+  name: text('Robot coding', 'Programmer un robot', 'بَرْمَجَةُ الرُّوبُوت'),
   description: text('Give a robot commands so that it reaches its goal.', 'Guider un robot jusqu’à son but avec des commandes.', 'أعطِ الروبوت أوامر ليصل إلى هدفه.'),
   schema: zRobotConfig,
 
@@ -127,8 +127,8 @@ export const robotGrid: EngineLogic<RobotConfig, RobotRound> = {
   // Short, because on a phone the companion says it in a narrow bubble.
   instructions: ({ mode }) =>
     mode === 'debug'
-      ? text('Find the mistake and repair it.', 'Trouve l’erreur et corrige-la.', 'اِبْحَثْ عَنِ الْخَطَأِ وَأَصْلِحْه.')
-      : text('Show the robot the way, then press play.', 'Montre le chemin au robot et fais-le partir.', 'أَرِ الرُّوبُوتَ الطَّرِيقَ، ثُمَّ شَغِّلْه.'),
+      ? text('Find the mistake and repair it.', 'Trouve l’erreur et corrige-la.', 'نَبْحَثُ عَنِ الْخَطَأِ وَنُصْلِحُه.')
+      : text('Show the robot the way, then press play.', 'Montre le chemin au robot et fais-le partir.', 'نُرِي الرُّوبُوتَ الطَّرِيقَ، ثُمَّ نُشَغِّلُه.'),
   resourceIds: ({ robotId, goalId, itemId, wallIds }) => [...new Set([robotId, goalId, itemId, ...wallIds].filter((id) => id !== null))],
 
   slots: [
@@ -246,8 +246,8 @@ export const robotGrid: EngineLogic<RobotConfig, RobotRound> = {
     const reason = text('One picture is the goal, the others are obstacles.', 'Une image sert de but, les autres d’obstacles.', 'صورة واحدة هي الهدف، والصور الأخرى عوائق.');
     return {
       ideas: [
-        { id: 'robot-grid:program', templateId: 'robot-first-steps', engineId: 'robot-grid', title: text('Show the way', 'Montre le chemin', 'أَرِنِي الطَّرِيق'), reason, config: config({ mode: 'program' }), score: 0.35 },
-        { id: 'robot-grid:debug', templateId: 'robot-debug', engineId: 'robot-grid', title: text('Repair the program', 'Répare le programme', 'أَصْلِحِ الْبَرْنَامَج'), reason, config: config({ mode: 'debug' }), score: 0.25 },
+        { id: 'robot-grid:program', templateId: 'robot-first-steps', engineId: 'robot-grid', title: text('Show the way', 'Montre le chemin', 'لِنُرِ الرُّوبُوتَ الطَّرِيق'), reason, config: config({ mode: 'program' }), score: 0.35 },
+        { id: 'robot-grid:debug', templateId: 'robot-debug', engineId: 'robot-grid', title: text('Repair the program', 'Répare le programme', 'لِنُصْلِحِ الْبَرْنَامَج'), reason, config: config({ mode: 'debug' }), score: 0.25 },
       ],
       missing: [],
     };

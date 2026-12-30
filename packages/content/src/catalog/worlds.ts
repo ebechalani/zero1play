@@ -233,7 +233,7 @@ const worlds: World[] = [
         fact: text(
           'A mistake in a program is called a bug. One day, people found a real moth inside a computer!',
           "Une erreur dans un programme s'appelle un « bug », comme « insecte » en anglais. Un jour, on a trouvé un vrai papillon de nuit dans un ordinateur !",
-          'يُسَمَّى خَطَأُ الْبَرْنَامَجِ بِالْإِنْجِلِيزِيَّةِ «حَشَرَة». وَذَاتَ يَوْمٍ وَجَدَ النَّاسُ فَرَاشَةً حَقِيقِيَّةً دَاخِلَ حَاسُوب!',
+          'يُسَمَّى خَطَأُ الْبَرْنَامَجِ بِالْإِنْكِلِيزِيَّةِ «حَشَرَة». وَذَاتَ يَوْمٍ وَجَدَ النَّاسُ فَرَاشَةً حَقِيقِيَّةً دَاخِلَ حَاسُوب!',
         ),
       },
       {
@@ -485,7 +485,7 @@ const worlds: World[] = [
     tagline: text(
       'Stay safe online and protect your secrets!',
       'Navigue en sécurité et protège tes secrets !',
-      'لِنَبْقَ آمِنِينَ عَلَى الْإِنْتَرْنِتْ وَنَحْمِ أَسْرَارَنَا!',
+      'لِنَبْقَ آمِنِينَ عَلَى الْإِنْتَرْنِتِ وَنَحْمِ أَسْرَارَنَا!',
     ),
     palette: { primary: '#6938D9', secondary: '#F1F5FF', accent: '#FBBF24' },
     backgroundId: 'bg-cyber',

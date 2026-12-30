@@ -43,10 +43,10 @@ round, saving. A stage renders one round and reports what happened.
 
 | Member | What it does | Keep in mind |
 | --- | --- | --- |
-| `id`, `version`, `name`, `description` | Who it is. Name and description are for teachers. | See section 8 for versions. |
+| `id`, `version`, `name`, `description` | Who it is. The name begins the title of a new game ("Counting: Fruit"), so children read it. The description is for teachers. | The name is fully vowelled in Arabic. See section 8 for versions. |
 | `schema` | A zod schema that completes and checks a configuration. | Every key has a default, so `schema.parse({})` works. Every number and list has a limit: files are imported from anywhere. |
 | `createConfig` | A playable configuration from chosen pictures and the preset of a template. | `startingConfig` from the kit merges the preset with the administrator's level settings. |
-| `instructions` | One spoken sentence for children, in three languages. | Arabic is fully vowelled. It may depend on the configuration. |
+| `instructions` | One spoken sentence for children, in three languages. | Arabic is fully vowelled and says what we do ("نَعُدُّ"), never what one boy has to do ("عُدَّ"). It may depend on the configuration. |
 | `resourceIds` | Every resource the configuration mentions. | Forget one, and it is missing in saved activities, downloads and exports. |
 | `slots` | Where the teacher puts pictures in the studio. | `get` and `set` return new objects. `set(config, ids, resource)` can look up what is known about a new picture, for example to put it into the right basket. |
 | `settings` | Toggles, numbers and choices in the studio. | `level: true` for settings that differ per difficulty. |
@@ -250,7 +250,7 @@ import { ExercisePages, PictureBox, TickCircle, type WorksheetProps } from '@zer
 import type { OddConfig, OddRound } from './logic.ts';
 
 const S = defineStrings('odd-one-out', {
-  tick: { en: 'Tick the picture that does not belong.', fr: "Coche l'intrus.", ar: 'ضَعْ عَلَامَةً تَحْتَ الصُّورَةِ الْمُخْتَلِفَةِ.' },
+  tick: { en: 'Tick the picture that does not belong.', fr: "Coche l'intrus.", ar: 'نَضَعُ عَلَامَةً تَحْتَ الصُّورَةِ الْمُخْتَلِفَة.' },
 });
 
 export function Worksheet({ rounds, env }: WorksheetProps<OddConfig, OddRound>) {

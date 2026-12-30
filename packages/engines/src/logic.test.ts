@@ -1,4 +1,5 @@
 import { createRng, EMPTY_CATALOG, zAttribute, zResource, type Catalog, type Difficulty, type EngineLogic, type PlanContext, type Resource } from '@zero1/core';
+import { ordersIn, unvowelledWords } from '@zero1/i18n';
 import { describe, expect, it } from 'vitest';
 import type { CountingRound } from './counting/logic.ts';
 import type { DragRound } from './drag-drop/logic.ts';
@@ -25,7 +26,7 @@ const RESOURCES: Resource[] = [
 ];
 const CATALOG: Catalog = {
   ...EMPTY_CATALOG,
-  attributes: [zAttribute.parse({ id: 'habitat', name: { en: 'Habitat' }, question: { en: 'Where do they live?', fr: 'Où vivent-ils ?', ar: 'أين تعيش؟' }, values: [{ id: 'farm', name: { en: 'Farm' } }, { id: 'sea', name: { en: 'Sea' } }] })],
+  attributes: [zAttribute.parse({ id: 'habitat', name: { en: 'Habitat' }, question: { en: 'Where do they live?', fr: 'Où vivent-ils ?', ar: 'أَيْنَ تَعِيش؟' }, values: [{ id: 'farm', name: { en: 'Farm' } }, { id: 'sea', name: { en: 'Sea' } }] })],
 };
 const byId = new Map(RESOURCES.map((resource) => [resource.id, resource]));
 const context = (difficulty: Difficulty, seed = 7, rules: Partial<PlanContext['rules']> = {}): PlanContext => ({
@@ -98,6 +99,11 @@ describe.each(engines.map((engine) => [engine.id, engine] as const))('%s', (_, e
   it('explains itself in three languages', () => {
     const texts = [engine.name, engine.description, engine.instructions(make(engine)), ...engine.slots.flatMap((slot) => [slot.label, slot.help]), ...engine.settings.map((setting) => setting.label)];
     for (const text of texts) for (const lang of ['en', 'fr', 'ar'] as const) expect(text[lang]?.trim(), JSON.stringify(text)).toBeTruthy();
+  });
+  it('speaks to every child in Arabic, with all vowel marks', () => {
+    const titles = engine.suggest({ resources: RESOURCES, catalog: CATALOG, lang: 'ar' }).ideas.map((idea) => idea.title);
+    const words = [engine.name, engine.instructions(make(engine)), ...titles].map((text) => text.ar!);
+    expect(words.flatMap((text) => [...unvowelledWords(text), ...ordersIn(text)])).toEqual([]);
   });
   it('suggests activities that can be played as they are', () => {
     const { ideas } = engine.suggest({ resources: RESOURCES, catalog: CATALOG, lang: 'en' });

@@ -2,9 +2,9 @@ import { definePlural, defineStrings } from '@zero1/i18n';
 
 /** For children, who see the title under "New adventures are available!". */
 export const TITLES = defineStrings('admin.release-titles', {
-  first: { en: 'A whole world to discover', fr: 'Tout un monde à découvrir', ar: 'عَالَمٌ كَامِلٌ نَكْتَشِفُهُ' },
+  first: { en: 'A whole world to discover', fr: 'Tout un monde à découvrir', ar: 'عَالَمٌ كَامِلٌ نَكْتَشِفُه' },
   pack: { en: 'New: {name}', fr: 'Nouveau : {name}', ar: 'جَدِيدٌ: {name}' },
-  better: { en: 'Everything is even better', fr: 'Tout est encore mieux', ar: 'كُلُّ شَيْءٍ صَارَ أَجْمَلَ' },
+  better: { en: 'Everything is even better', fr: 'Tout est encore mieux', ar: 'كُلُّ شَيْءٍ صَارَ أَجْمَل' },
 });
 
 export const NEW_FOR_CHILDREN = {

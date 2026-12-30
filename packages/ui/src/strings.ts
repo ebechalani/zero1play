@@ -3,7 +3,7 @@ import { definePlural, defineStrings } from '@zero1/i18n';
 /** Texts of the controls for children. Arabic is fully vowelled. */
 export const K = defineStrings('ui.kids', {
   close: { en: 'Close', fr: 'Fermer', ar: 'إِغْلَاق' },
-  listen: { en: 'Listen', fr: 'Écouter', ar: 'اِسْتَمِعْ' },
+  listen: { en: 'Listen', fr: 'Écouter', ar: 'اِسْتِمَاع' },
   round: { en: 'Round {n} of {count}', fr: 'Manche {n} sur {count}', ar: 'اَلْجَوْلَةُ {n} مِنْ {count}' },
   roundsDone: { en: 'All rounds done', fr: 'Toutes les manches sont terminées', ar: 'اِنْتَهَتْ كُلُّ الْجَوْلَات' },
   page: { en: 'Page {n} of {count}', fr: 'Page {n} sur {count}', ar: 'اَلصَّفْحَةُ {n} مِنْ {count}' },
@@ -72,7 +72,7 @@ export const S = defineStrings('ui', {
   yellow: { en: 'Yellow', fr: 'Jaune', ar: 'أصفر' },
   orange: { en: 'Orange', fr: 'Orange', ar: 'برتقالي' },
   coral: { en: 'Coral', fr: 'Corail', ar: 'مرجاني' },
-  pink: { en: 'Pink', fr: 'Rose', ar: 'وردي' },
+  pink: { en: 'Pink', fr: 'Rose', ar: 'زهري' },
   purple: { en: 'Purple', fr: 'Violet', ar: 'بنفسجي' },
   wood: { en: 'Sand', fr: 'Sable', ar: 'رملي' },
   slate: { en: 'Slate', fr: 'Ardoise', ar: 'أردوازي' },

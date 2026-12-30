@@ -21,7 +21,7 @@ export const S = defineStrings('app.create', {
   language: { en: 'Words and sounds', fr: 'Mots et sons', ar: 'كلمات وأصوات' },
   logic: { en: 'Sort and think', fr: 'Trier et réfléchir', ar: 'تصنيف وتفكير' },
   coding: { en: 'First steps in coding', fr: 'Premiers pas en programmation', ar: 'خطوات أولى في البرمجة' },
-  digital: { en: 'Computers and safety', fr: 'Numérique et sécurité', ar: 'الحاسوب والسلامة' },
+  digital: { en: 'Computers and safety', fr: 'Numérique et sécurité', ar: 'الحاسوب والأمان' },
 
   finish: { en: 'Finish', fr: 'Terminer', ar: 'إنهاء' },
   finished: { en: 'Your game is ready', fr: 'Votre jeu est prêt', ar: 'لعبتك جاهزة' },

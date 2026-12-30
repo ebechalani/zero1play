@@ -9,7 +9,7 @@ const S = defineStrings('app.finish', {
   goOnEditing: { en: 'Go on editing', fr: 'Continuer à modifier', ar: 'متابعة التعديل' },
   mine: { en: 'My activities', fr: 'Mes activités', ar: 'أنشطتي' },
   show: { en: 'Show it to children', fr: 'Montrer aux enfants', ar: 'أظهرها للأطفال' },
-  showText: { en: 'They find it in My Classroom on the map.', fr: 'À retrouver dans Ma classe, sur la carte.', ar: 'يجدونها في «صفي» على الخريطة.' },
+  showText: { en: 'They find it in My Classroom on the map.', fr: 'À retrouver dans « Ma classe », sur la carte.', ar: 'يجدونها في "صفّي" على الخريطة.' },
 });
 
 /** What a grown-up can do with something that is ready. */

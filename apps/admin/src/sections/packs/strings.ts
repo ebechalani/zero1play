@@ -35,10 +35,10 @@ export const S = defineStrings('admin.packs', {
   preview: { en: 'The box, as the app shows it', fr: 'La boîte, vue dans l’application', ar: 'الحزمة كما يعرضها التطبيق' },
   about: { en: 'Name and description', fr: 'Nom et description', ar: 'الاسم والوصف' },
   nameHint: { en: 'On the farm', fr: 'À la ferme', ar: 'في المزرعة' },
-  cover: { en: 'Picture on the box', fr: 'Image sur la boîte', ar: 'الصورة على العلبة' },
+  cover: { en: 'Picture on the box', fr: 'Image sur la boîte', ar: 'الصورة على الحزمة' },
   coverHelp: { en: 'Without one, the first picture inside looks out of the window.', fr: 'Sans choix, la première image du pack apparaît à la fenêtre.', ar: 'من دونها تظهر أول صورة من المحتوى في النافذة.' },
   seasonHelp: { en: 'The app offers the box only in this time. Whoever has it keeps it.', fr: 'L’application ne propose la boîte que pendant cette période. Ceux qui l’ont déjà la gardent.', ar: 'لا يعرض التطبيق الحزمة إلا في هذه الفترة، ومن لديه الحزمة يحتفظ بها.' },
-  languagesHelp: { en: 'The languages that the box names in the app.', fr: 'Les langues indiquées sur la boîte dans l’application.', ar: 'اللغات المذكورة على العلبة في التطبيق.' },
+  languagesHelp: { en: 'The languages that the box names in the app.', fr: 'Les langues indiquées sur la boîte dans l’application.', ar: 'اللغات المذكورة على الحزمة في التطبيق.' },
   content: { en: 'What is inside', fr: 'Contenu', ar: 'المحتوى' },
   pictures: { en: 'Extra pictures', fr: 'Images en plus', ar: 'صور إضافية' },
   picturesText: { en: 'For the games that teachers make. The pictures of the games inside come along by themselves.', fr: 'Pour les jeux que créent les enseignants. Les images des jeux du pack s’ajoutent automatiquement.', ar: 'للألعاب التي يصنعها المعلمون. أما صور ألعاب الحزمة فتأتي تلقائيًا.' },
@@ -59,7 +59,7 @@ export const S = defineStrings('admin.packs', {
   size: { en: 'Size', fr: 'Taille', ar: 'الحجم' },
   sizeAll: { en: 'Everything in the box', fr: 'Tout le contenu de la boîte', ar: 'كل ما في الحزمة' },
   sizeText: { en: 'Files that every app has already are not downloaded again.', fr: 'Les fichiers déjà présents dans chaque application ne sont pas téléchargés de nouveau.', ar: 'الملفات الموجودة في كل تطبيق لا تُنزَّل من جديد.' },
-  counting: { en: 'Counting …', fr: 'Calcul…', ar: 'جارٍ الحساب…' },
+  counting: { en: 'Counting…', fr: 'Calcul…', ar: 'جارٍ الحساب…' },
 });
 
 export const P = {

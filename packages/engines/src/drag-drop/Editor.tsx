@@ -24,12 +24,12 @@ const S = defineStrings('drag-drop.editor', {
   down: { en: 'Move down', fr: 'Descendre', ar: 'نقل إلى أسفل' },
   remove: { en: 'Remove this pair', fr: 'Retirer cette paire', ar: 'إزالة هذا الزوج' },
   both: { en: '{a} and {b}', fr: '{a} et {b}', ar: '{a} و{b}' },
-  moved: { en: '{pair}: now number {n} of {count}', fr: '{pair} : maintenant numéro {n} sur {count}', ar: '{pair}: الآن في المرتبة {n} من {count}' },
+  moved: { en: '{pair}: now number {n} of {count}', fr: '{pair} : maintenant numéro {n} sur {count}', ar: '{pair}: الآن رقم {n} من {count}' },
   removed: { en: '{pair}: removed', fr: '{pair} : paire retirée', ar: '{pair}: تمت الإزالة' },
   lost: { en: 'Missing picture', fr: 'Image introuvable', ar: 'صورة مفقودة' },
   missing: { en: 'A picture is missing. Touch it to choose another one.', fr: 'Une image est introuvable. Touchez-la pour en choisir une autre.', ar: 'هناك صورة مفقودة. المسها لاختيار صورة أخرى.' },
   same: { en: 'Both pictures are the same. Choose two different ones.', fr: 'Les deux images sont identiques. Choisissez-en deux différentes.', ar: 'الصورتان متطابقتان. اختر صورتين مختلفتين.' },
-  again: { en: 'This pair is already in the list.', fr: 'Cette paire est déjà dans la liste.', ar: 'هذا الزوج موجود في القائمة.' },
+  again: { en: 'This pair is already in the list.', fr: 'Cette paire est déjà dans la liste.', ar: 'هذا الزوج موجود مسبقًا في القائمة.' },
 });
 const ADDED = definePlural('drag-drop.editor.added', {
   en: { one: '{count} pair added', other: '{count} pairs added' },

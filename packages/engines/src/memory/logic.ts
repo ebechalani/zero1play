@@ -41,7 +41,7 @@ function usable({ items, pairing }: MemoryConfig, ctx: Pick<PlanContext, 'resour
 export const memory: EngineLogic<MemoryConfig, MemoryRound> = {
   id: 'memory',
   version: '1.0.0',
-  name: text('Memory', 'Jeu de mémoire', 'لعبة الذاكرة'),
+  name: text('Memory', 'Jeu de mémoire', 'لُعْبَةُ الذَّاكِرَة'),
   description: text('Turn over two cards and find the pairs.', 'Retourner deux cartes et trouver les paires.', 'اقلب بطاقتين وابحث عن المتشابهتين.'),
   schema: zMemoryConfig,
 
@@ -49,9 +49,9 @@ export const memory: EngineLogic<MemoryConfig, MemoryRound> = {
     zMemoryConfig.parse({ ...startingConfig('memory', catalog, preset), items: resources.filter(isPicture).map((resource) => resource.id) }),
   instructions: ({ pairing }) =>
     ({
-      same: text('Find the two cards that are the same.', 'Trouve les deux cartes identiques.', 'اِبْحَثْ عَنِ الْبِطَاقَتَيْنِ الْمُتَشَابِهَتَيْن.'),
-      shadow: text('Find each picture and its shadow.', 'Trouve chaque image et son ombre.', 'اِبْحَثْ عَنْ كُلِّ صُورَةٍ وَظِلِّهَا.'),
-      word: text('Find each picture and its word.', 'Trouve chaque image et son mot.', 'اِبْحَثْ عَنْ كُلِّ صُورَةٍ وَكَلِمَتِهَا.'),
+      same: text('Find the two cards that are the same.', 'Trouve les deux cartes identiques.', 'نَبْحَثُ عَنِ الْبِطَاقَتَيْنِ الْمُتَشَابِهَتَيْن.'),
+      shadow: text('Find each picture and its shadow.', 'Trouve chaque image et son ombre.', 'نَبْحَثُ عَنْ كُلِّ صُورَةٍ وَظِلِّهَا.'),
+      word: text('Find each picture and its word.', 'Trouve chaque image et son mot.', 'نَبْحَثُ عَنْ كُلِّ صُورَةٍ وَكَلِمَتِهَا.'),
     })[pairing],
   resourceIds: (config) => config.items,
 
@@ -160,7 +160,7 @@ export const memory: EngineLogic<MemoryConfig, MemoryRound> = {
                 id: 'memory:same',
                 templateId: 'memory-pictures',
                 engineId: 'memory' as const,
-                title: text('Find the pairs', 'Trouve les paires', 'اِبْحَثْ عَنِ الْمُتَشَابِهَات'),
+                title: text('Find the pairs', 'Trouve les paires', 'لِنَبْحَثْ عَنِ الْمُتَشَابِهَات'),
                 reason: text(`Works with any ${pictures.length} pictures.`, `Fonctionne avec ces ${pictures.length} images.`, `تعمل مع هذه الصور (${pictures.length}).`),
                 config: base(pictures, { pairing: 'same' }),
                 score: 0.8,
@@ -181,7 +181,7 @@ export const memory: EngineLogic<MemoryConfig, MemoryRound> = {
             ]
           : []),
       ],
-      missing: missingNames(pictures, text('Memory with words', 'Jeu de mémoire avec des mots', 'لعبة الذاكرة بالكلمات')),
+      missing: missingNames(pictures, text('Memory with words', 'Jeu de mémoire avec des mots', 'ذاكرة الكلمات')),
     };
   },
 };

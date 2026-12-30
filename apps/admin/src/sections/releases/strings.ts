@@ -13,7 +13,7 @@ export const R = defineStrings('admin.releases', {
   comesNext: { en: 'Comes next', fr: 'À venir', ar: 'القادم' },
   nothingLive: { en: 'Nothing is published yet', fr: 'Rien n’est encore publié', ar: 'لم يُنشر شيء بعد' },
   publish: { en: 'Publish release {number}', fr: 'Publier la version {number}', ar: 'نشر الإصدار {number}' },
-  checking: { en: 'Looking at what has changed …', fr: 'Recherche des modifications…', ar: 'جارٍ البحث عن التعديلات…' },
+  checking: { en: 'Looking at what has changed…', fr: 'Recherche des modifications…', ar: 'جارٍ البحث عن التعديلات…' },
   checkFailed: { en: 'The next release could not be put together', fr: 'La prochaine version n’a pas pu être préparée', ar: 'تعذّر تجهيز الإصدار القادم' },
   mayBeOld: { en: 'This may be out of date.', fr: 'Ces informations ne sont peut-être plus à jour.', ar: 'قد لا تكون هذه أحدث حالة.' },
   lookAgain: { en: 'Look again', fr: 'Actualiser', ar: 'تحديث' },
@@ -68,7 +68,7 @@ export const R = defineStrings('admin.releases', {
 
   // Packs
   packs: { en: 'What the apps download', fr: 'Ce que les applications téléchargent', ar: 'ما تنزّله التطبيقات' },
-  packsText: { en: 'Only what a device does not have yet.', fr: 'Uniquement ce que l’appareil n’a pas encore.', ar: 'ما ليس على الجهاز بعد فقط.' },
+  packsText: { en: 'Only what a device does not have yet.', fr: 'Uniquement ce que l’appareil n’a pas encore.', ar: 'فقط ما ليس على الجهاز بعد.' },
   packNew: { en: 'New pack', fr: 'Nouveau pack', ar: 'حزمة جديدة' },
   packUpdated: { en: 'Version {from} becomes {to}', fr: 'La version {from} devient {to}', ar: 'النسخة {from} تصبح {to}' },
   packRemoved: { en: 'No longer offered. Devices that have it keep it.', fr: 'N’est plus proposé. Les appareils qui l’ont le gardent.', ar: 'لم تعد تُعرض. الأجهزة التي لديها الحزمة تحتفظ بها.' },
@@ -91,7 +91,7 @@ export const R = defineStrings('admin.releases', {
   tryCopy: { en: 'Copy the address', fr: 'Copier l’adresse', ar: 'نسخ العنوان' },
   tryCopied: { en: 'The address is copied', fr: 'L’adresse est copiée', ar: 'نُسخ العنوان' },
   tryCopyFailed: { en: 'The address could not be copied', fr: 'L’adresse n’a pas pu être copiée', ar: 'تعذّر نسخ العنوان' },
-  tryPreparing: { en: 'The next release is being prepared …', fr: 'La prochaine version se prépare…', ar: 'يجري تجهيز الإصدار القادم…' },
+  tryPreparing: { en: 'The next release is being prepared…', fr: 'La prochaine version se prépare…', ar: 'يجري تجهيز الإصدار القادم…' },
   tryBlocked: { en: 'First repair what stops the release.', fr: 'Corrigez d’abord ce qui bloque la publication.', ar: 'أصلح أولًا ما يمنع النشر.' },
   tryNoAddress: {
     en: 'The portal does not know the address of the app yet. It belongs in VITE_PLAY_URL when the portal is built.',

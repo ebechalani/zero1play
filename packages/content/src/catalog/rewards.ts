@@ -307,7 +307,7 @@ const WORLDS: Entry[] = [
   },
   {
     id: 'badge-engineer', type: 'badge', rule: { kind: 'activities', count: 3, worldId: 'robotics-factory' },
-    name: text('Nuts and bolts', 'Vis et boulons', 'بَرَاغِيُّ وَتُرُوس'),
+    name: text('Nuts and bolts', 'Vis et boulons', 'بَرَاغِيُّ وَمُسَنَّنَات'),
     description: text(
       'You finished three games in Robotics Factory. Even the biggest machine is made of small parts.',
       'Tu as terminé trois jeux dans l’usine à robots. Même la plus grande machine est faite de petites pièces.',
@@ -571,7 +571,7 @@ const LONG_WAY: Entry[] = [
   },
   {
     id: 'invention-gear-lamp', type: 'invention', rule: { kind: 'perseverance', count: 40 },
-    name: text('Clockwork lamp', 'Lampe à engrenages', 'مِصْبَاحُ التُّرُوس'),
+    name: text('Clockwork lamp', 'Lampe à engrenages', 'مِصْبَاحُ الْمُسَنَّنَات'),
     description: text(
       'Forty times, you finished a tricky game. The first light bulbs took a great many tries, too.',
       'Quarante fois, tu as terminé un jeu difficile. Les premières ampoules aussi ont demandé beaucoup d’essais.',

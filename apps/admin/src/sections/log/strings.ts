@@ -54,7 +54,7 @@ export const L = defineStrings('admin.log', {
     ar: 'تبقى الملفات حتى لو لم يعد أي شيء يستخدمها، لأن الإصدارات السابقة والعناصر المحذوفة تحتاج إليها عند استعادتها.',
   },
   storageDemo: { en: 'They are on this computer, in the folder of the demo server.', fr: 'Ils se trouvent sur cet ordinateur, dans le dossier du serveur de démonstration.', ar: 'هي على هذا الحاسوب، في مجلد الخادم التجريبي.' },
-  storageCloud: { en: 'They are in the storage of your Supabase project.', fr: 'Ils se trouvent dans le stockage de votre projet Supabase.', ar: 'هي في مساحة التخزين لمشروعك على Supabase.' },
+  storageCloud: { en: 'They are in the storage of your Supabase project.', fr: 'Ils se trouvent dans le stockage de votre projet Supabase.', ar: 'هي في مساحة تخزين مشروعك على Supabase.' },
   drawings: { en: 'Drawings', fr: 'Dessins', ar: 'رسوم' },
   photos: { en: 'Photos and painted pictures', fr: 'Photos et images peintes', ar: 'صور فوتوغرافية ولوحات' },
   animations: { en: 'Animations', fr: 'Animations', ar: 'رسوم متحركة' },

@@ -22,7 +22,7 @@ export default group<typeof CORE_IDS['computers']>(
       tags: ['touch screen', 'iPad', 'drawing'],
     },
     mouse: {
-      words: ['mouse/mice', 'souris/souris', 'فَأْرَة/فَأْرَات'],
+      words: ['mouse/mice', 'souris/souris', 'فَأْرَة/فَأَرَات'],
       attributes: { color: 'red', io: 'input' },
       tags: ['click', 'pointer', 'hardware', 'input device'],
       related: ['keyboard'],

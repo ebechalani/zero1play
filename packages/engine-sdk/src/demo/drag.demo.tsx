@@ -138,7 +138,7 @@ function ShadowStage({ round: { left, right }, env, api }: StageProps<unknown, P
   );
 }
 
-const JOIN = text('Join each picture with its shadow.', 'Relie chaque image à son ombre.', 'صِلْ كُلَّ صُورَةٍ بِظِلِّهَا.');
+const JOIN = text('Join each picture with its shadow.', 'Relie chaque image à son ombre.', 'نَصِلُ كُلَّ صُورَةٍ بِظِلِّهَا.');
 
 function ShadowSheet({ rounds, env }: WorksheetProps<unknown, PairsRound>) {
   const { t } = useLocale();

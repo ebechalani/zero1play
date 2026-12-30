@@ -99,7 +99,7 @@ function present({ items }: SortingConfig, ctx: Pick<PlanContext, 'resource'>): 
 export const sorting: EngineLogic<SortingConfig, SortingRound> = {
   id: 'sorting',
   version: '1.0.0',
-  name: text('Sorting into baskets', 'Trier dans des paniers', 'التصنيف في سلال'),
+  name: text('Sorting into baskets', 'Trier dans des paniers', 'التَّصْنِيفُ فِي سِلَال'),
   description: text('Put each picture into the right basket.', 'Mettre chaque image dans le bon panier.', 'ضع كل صورة في السلة الصحيحة.'),
   schema: zSortingConfig,
 
@@ -123,7 +123,7 @@ export const sorting: EngineLogic<SortingConfig, SortingRound> = {
   instructions: ({ question }) => ({
     en: `${question.en ?? ''} Put each one in its basket.`.trim(),
     fr: `${question.fr ?? ''} Mets chaque image dans son panier.`.trim(),
-    ar: `${question.ar ?? ''} ضَعْ كُلَّ وَاحِدٍ فِي سَلَّتِه.`.trim(),
+    ar: `${question.ar ?? ''} نَضَعُ كُلَّ وَاحِدٍ فِي سَلَّتِه.`.trim(),
   }),
   resourceIds: (config) => [...new Set([...config.items.map((item) => item.resourceId), ...config.baskets.flatMap((basket) => basket.iconId ?? [])])],
 

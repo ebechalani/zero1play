@@ -10,8 +10,8 @@ export const S = defineStrings('drag-drop', {
 
 /** On paper nobody drags. */
 export const PAPER = defineStrings('drag-drop.paper', {
-  shadow: { en: 'Draw a line from each picture to its shadow.', fr: 'Relie chaque image à son ombre.', ar: 'صِلْ كُلَّ صُورَةٍ بِظِلِّهَا.' },
-  pairs: { en: 'Draw a line between things that belong together.', fr: 'Relie les choses qui vont ensemble.', ar: 'صِلْ كُلَّ شَيْءٍ بِرَفِيقِه.' },
-  words: { en: 'Draw a line from each picture to its word.', fr: 'Relie chaque image à son mot.', ar: 'صِلْ كُلَّ صُورَةٍ بِكَلِمَتِهَا.' },
+  shadow: { en: 'Draw a line from each picture to its shadow.', fr: 'Relie chaque image à son ombre.', ar: 'نَصِلُ كُلَّ صُورَةٍ بِظِلِّهَا.' },
+  pairs: { en: 'Draw a line between things that belong together.', fr: 'Relie les choses qui vont ensemble.', ar: 'نَصِلُ كُلَّ شَيْءٍ بِرَفِيقِه.' },
+  words: { en: 'Draw a line from each picture to its word.', fr: 'Relie chaque image à son mot.', ar: 'نَصِلُ كُلَّ صُورَةٍ بِكَلِمَتِهَا.' },
   alone: { en: 'Some pictures stay alone.', fr: 'Certaines images restent seules.', ar: 'تَبْقَى بَعْضُ الصُّوَرِ وَحْدَهَا.' },
 });

@@ -12,7 +12,7 @@ const WORLDS: WorldSeeds = {
   'computer-island': [
     {
       id: 'meet-the-computer', template: 'listen-pick', ages: [3, 7], skills: ['computer-parts', 'listening-vocabulary'],
-      title: text('Meet the computer', "Découvre l'ordinateur", 'تَعَرَّفْ إِلَى الْحَاسُوب'),
+      title: text('Meet the computer', "Découvre l'ordinateur", 'لِنَتَعَرَّفْ إِلَى الْحَاسُوب'),
       resources: ['computer', 'mouse', 'keyboard', 'printer', 'headphones', 'speaker'],
     },
     {
@@ -22,12 +22,12 @@ const WORLDS: WorldSeeds = {
     },
     {
       id: 'device-pairs', template: 'memory-pictures', ages: [4, 8], skills: ['computer-parts', 'visual-memory'],
-      title: text('Device pairs', "Paires d'appareils", 'أَجْهِزَةٌ مُتَشَابِهَة'),
+      title: text('Device pairs', "Paires d'appareils", 'ذَاكِرَةُ الْأَجْهِزَة'),
       resources: ['computer', 'laptop', 'tablet', 'mouse', 'keyboard', 'printer', 'headphones', 'camera', 'phone'],
     },
     {
       id: 'listen-to-the-machines', template: 'sounds-pick', ages: [4, 8], skills: ['sounds-around-us', 'computer-parts'],
-      title: text('Listen to the machines', 'Écoute les machines', 'اِسْتَمِعْ إِلَى الْآلَات'),
+      title: text('Listen to the machines', 'Écoute les machines', 'لِنَسْتَمِعْ إِلَى الْآلَات'),
       resources: ['keyboard', 'camera', 'phone', 'clock', 'robot'],
     },
     {
@@ -44,12 +44,12 @@ const WORLDS: WorldSeeds = {
   'number-kingdom': [
     {
       id: 'count-the-fruit', template: 'count-objects', ages: [3, 6], skills: ['count-to-5'],
-      title: text('Count the fruit', 'Compte les fruits', 'عُدَّ الْفَوَاكِه'),
+      title: text('Count the fruit', 'Compte les fruits', 'لِنَعُدَّ الْفَوَاكِه'),
       resources: ['apple', 'strawberry', 'lemon', 'pear', 'orange'],
     },
     {
       id: 'collect-the-eggs', template: 'count-tap', ages: [3, 6], skills: ['count-to-5', 'number-recognition'],
-      title: text('Collect the eggs', 'Ramasse les œufs', 'اِجْمَعِ الْبَيْض'), resources: ['egg'], background: 'bg-farm',
+      title: text('Collect the eggs', 'Ramasse les œufs', 'لِنَجْمَعِ الْبَيْض'), resources: ['egg'], background: 'bg-farm',
     },
     {
       id: 'the-number-i-hear', template: 'listen-pick', ages: [4, 7], skills: ['number-recognition'],
@@ -61,7 +61,7 @@ const WORLDS: WorldSeeds = {
     },
     {
       id: 'count-the-stars', template: 'count-objects', ages: [4, 8], level: 2, skills: ['count-to-10'],
-      title: text('Count in the night sky', 'Compte dans le ciel étoilé', 'عُدَّ فِي سَمَاءِ اللَّيْل'), resources: ['star', 'moon', 'planet', 'rocket'], background: 'bg-space',
+      title: text('Count in the night sky', 'Compte dans le ciel étoilé', 'لِنَعُدَّ فِي سَمَاءِ اللَّيْل'), resources: ['star', 'moon', 'planet', 'rocket'], background: 'bg-space',
     },
     {
       id: 'how-many-altogether', template: 'first-additions', ages: [5, 9], skills: ['addition-to-10'],
@@ -103,7 +103,7 @@ const WORLDS: WorldSeeds = {
     },
     {
       id: 'join-the-words', template: 'connect-words', ages: [5, 9], level: 2, skills: ['reading-words'],
-      title: text('Join the words', 'Relie les mots', 'صِلِ الْكَلِمَات'), resources: ['apple', 'banana', 'orange', 'strawberry', 'grapes', 'lemon', 'pear'],
+      title: text('Join the words', 'Relie les mots', 'لِنَصِلِ الْكَلِمَات'), resources: ['apple', 'banana', 'orange', 'strawberry', 'grapes', 'lemon', 'pear'],
     },
     {
       id: 'word-memory', template: 'memory-words', ages: [6, 10], level: 2, mastery: true, skills: ['reading-words', 'visual-memory'],
@@ -158,7 +158,7 @@ const WORLDS: WorldSeeds = {
     },
     {
       id: 'collect-the-batteries', template: 'robot-maze', ages: [6, 10], level: 2, skills: ['sequencing-commands', 'left-right'], preset: { itemId: 'battery' },
-      title: text('Collect the batteries', 'Ramasse les piles', 'اِجْمَعِ الْبَطَّارِيَّات'), resources: ['robot', 'computer', 'gear', 'magnet'], background: 'bg-factory',
+      title: text('Collect the batteries', 'Ramasse les piles', 'لِنَجْمَعِ الْبَطَّارِيَّات'), resources: ['robot', 'computer', 'gear', 'magnet'], background: 'bg-factory',
     },
     {
       id: 'again-and-again', template: 'robot-loops', ages: [7, 12], level: 3, skills: ['loops'],
@@ -166,7 +166,7 @@ const WORLDS: WorldSeeds = {
     },
     {
       id: 'find-the-mistake', template: 'robot-debug', ages: [7, 12], level: 2, mastery: true, skills: ['debugging'], preset: { itemId: 'gear' },
-      title: text('Find the mistake', "Trouve l'erreur", 'اِبْحَثْ عَنِ الْخَطَأ'), resources: ['star', 'planet', 'volcano'],
+      title: text('Find the mistake', "Trouve l'erreur", 'لِنَبْحَثْ عَنِ الْخَطَأ'), resources: ['star', 'planet', 'volcano'],
     },
   ],
   'science-valley': [
@@ -202,7 +202,7 @@ const WORLDS: WorldSeeds = {
   'creative-studio': [
     {
       id: 'listen-to-the-colours', template: 'listen-pick', ages: [3, 6], skills: ['colours', 'listening-vocabulary'],
-      title: text('Listen to the colours', 'Écoute les couleurs', 'اِسْتَمِعْ إِلَى الْأَلْوَان'), resources: PAINTS,
+      title: text('Listen to the colours', 'Écoute les couleurs', 'لِنَسْتَمِعْ إِلَى الْأَلْوَان'), resources: PAINTS,
     },
     {
       id: 'painted-patterns', template: 'continue-pattern', ages: [4, 7], skills: ['patterns-ab', 'colours'],
@@ -228,7 +228,7 @@ const WORLDS: WorldSeeds = {
   'discovery-world': [
     {
       id: 'pack-the-suitcase', template: 'count-tap', ages: [3, 7], skills: ['count-to-5', 'number-recognition'],
-      title: text('Get ready to travel', 'Prépare ton voyage', 'اِسْتَعِدَّ لِلسَّفَر'), resources: ['compass', 'map', 'water-bottle', 'camera'],
+      title: text('Get ready to travel', 'Prépare ton voyage', 'لِنَسْتَعِدَّ لِلسَّفَر'), resources: ['compass', 'map', 'water-bottle', 'camera'],
     },
     {
       id: 'flag-pairs', template: 'memory-pictures', ages: [4, 9], skills: ['countries', 'visual-memory'],
@@ -268,7 +268,7 @@ const WORLDS: WorldSeeds = {
     },
     {
       id: 'tidy-the-house', template: 'sort-baskets', ages: [4, 8], skills: ['daily-life', 'sort-by-attribute'],
-      title: text('Tidy the house', 'Range la maison', 'رَتِّبِ الْبَيْت'),
+      title: text('Tidy the house', 'Range la maison', 'لِنُرَتِّبِ الْبَيْت'),
       resources: ['bed', 'teddy-bear', 'shirt', 'cup', 'spoon', 'cheese', 'milk', 'toothbrush', 'toothpaste', 'soap'],
       preset: {
         question: text('Where do they belong?', 'Où est leur place ?', 'أَيْنَ مَكَانُهَا؟'),
@@ -299,7 +299,7 @@ const WORLDS: WorldSeeds = {
     },
     {
       id: 'pay-with-coins', template: 'count-tap', ages: [5, 10], level: 2, mastery: true, skills: ['count-to-10', 'money'],
-      title: text('Pay with coins', 'Paye avec des pièces', 'اِدْفَعْ بِالْقِطَعِ النَّقْدِيَّة'), resources: ['coin'],
+      title: text('Pay with coins', 'Paye avec des pièces', 'لِنَدْفَعْ بِالْقِطَعِ النَّقْدِيَّة'), resources: ['coin'],
     },
   ],
   'robotics-factory': [
@@ -313,7 +313,7 @@ const WORLDS: WorldSeeds = {
     },
     {
       id: 'count-the-gears', template: 'count-objects', ages: [5, 9], level: 2, skills: ['count-to-10'], preset: { layout: 'rows' },
-      title: text('Count the parts', 'Compte les pièces', 'عُدَّ الْقِطَع'), resources: ['gear', 'wheel', 'battery', 'light-bulb'],
+      title: text('Count the parts', 'Compte les pièces', 'لِنَعُدَّ الْقِطَع'), resources: ['gear', 'wheel', 'battery', 'light-bulb'],
     },
     {
       id: 'electric-or-by-hand', template: 'two-groups', ages: [6, 10], skills: ['electricity', 'sort-by-attribute'], preset: { attributeId: 'power' },
@@ -321,11 +321,11 @@ const WORLDS: WorldSeeds = {
     },
     {
       id: 'bring-the-battery', template: 'robot-maze', ages: [6, 10], level: 2, skills: ['sequencing-commands', 'left-right'],
-      title: text('Bring the battery', 'Apporte la pile', 'أَحْضِرِ الْبَطَّارِيَّة'), resources: ['robot', 'battery', 'gear', 'motor', 'wheel'],
+      title: text('Bring the battery', 'Apporte la pile', 'لِنُحْضِرِ الْبَطَّارِيَّة'), resources: ['robot', 'battery', 'gear', 'motor', 'wheel'],
     },
     {
       id: 'repair-the-program', template: 'robot-debug', ages: [7, 12], level: 3, mastery: true, skills: ['debugging', 'loops'],
-      title: text('Repair the program', 'Répare le programme', 'أَصْلِحِ الْبَرْنَامَج'), resources: ['robot', 'light-bulb', 'gear', 'magnet'],
+      title: text('Repair the program', 'Répare le programme', 'لِنُصْلِحِ الْبَرْنَامَج'), resources: ['robot', 'light-bulb', 'gear', 'magnet'],
     },
   ],
   'digital-heroes': [
@@ -337,7 +337,7 @@ const WORLDS: WorldSeeds = {
     },
     {
       id: 'safety-pairs', template: 'memory-pictures', ages: [5, 9], skills: ['online-safety', 'visual-memory'],
-      title: text('Safety pairs', 'Les paires de la sécurité', 'ذَاكِرَةُ الْأَبْطَال'), resources: SAFETY,
+      title: text('Safety pairs', 'Les paires de la sécurité', 'ذَاكِرَةُ الْأَمَان'), resources: SAFETY,
     },
     {
       id: 'secret-or-share', template: 'two-groups', ages: [6, 12], skills: ['private-information'],

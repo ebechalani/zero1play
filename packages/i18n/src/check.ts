@@ -1,5 +1,6 @@
 // What can be wrong with a text in three languages. For the tests of everything people read.
 import { LANGS } from '@zero1/core';
+import { ordersIn } from './orders.ts';
 import type { Phrase } from './strings.ts';
 import { unvowelledWords } from './vowels.ts';
 
@@ -33,6 +34,8 @@ export function phraseProblems(phrase: Phrase): string[] {
   if (isForChildren(phrase.ar)) {
     const words = unvowelledWords(phrase.ar);
     if (words.length > 0) problems.push(`ar: vowel marks are missing in ${words.join(' ')}`);
+    const orders = ordersIn(phrase.ar);
+    if (orders.length > 0) problems.push(`ar: speaks to one boy in ${orders.join(' ')}, but "we" speaks to every child`);
   }
   return problems;
 }

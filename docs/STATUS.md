@@ -21,9 +21,10 @@ a phone, in English, French and Arabic.
 | Home, map, worlds, "All the games", choosing the level | Tests, seen |
 | My World: room, own look, trophies, passport, progress report, certificates | Tests, seen, also as printed pages |
 | Create, Zero1 Magic, the editors for games, lessons and stories | Tests, seen |
-| Worksheets, showing a game to the class, `.zero1` files | Tests, seen, also as printed pages |
+| Worksheets, showing a game to the class, `.zero1` files | Tests, seen, also as printed pages. A test in a browser prints a sheet of every kind of game |
 | Working without internet, new content, packs, keeping everything after a restart | Tests in a browser |
 | Administration portal: every page, two people at once, earlier versions, deleting and bringing back | Tests, seen, in demo mode |
+| The app for Linux | Built and used by a program, on a computer without a graphics card: playing, saving, opening files, full screen, printing |
 | Publishing: signed releases, trying the next one, going back | Tests, also against a real Postgres database |
 | Every screen on three devices: nothing sticks out, nothing is cut off, everything is large enough to touch and has a name for screen readers | Test in a browser |
 | French and Arabic texts | Read through completely, by Claude and not by a native speaker |
@@ -38,6 +39,9 @@ a phone, in English, French and Arabic.
 - In the portal, the library forgets the chosen order when the page is loaded again, and undoing in
   the translations ends there too. With 3,000 pictures, two actions take up to half a second.
 - The high-contrast mode of Windows is not handled. The app has a contrast setting of its own.
+- The app for Linux draws with the browser engine of the system (WebKitGTK). Version 2.52 of it
+  puts the vowel marks of Arabic in the wrong places. The app notices that and leaves the marks
+  out on the screen; the voice still reads with them. The website in Chrome shows them.
 
 ## Never tried
 

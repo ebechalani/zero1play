@@ -52,7 +52,7 @@ export const S = defineStrings('app.present', {
   nothing: { en: 'There is nothing to present here', fr: 'Il n’y a rien à présenter ici', ar: 'لا يوجد ما يُعرض هنا' },
   nothingText: { en: 'The activity is not on this device any more.', fr: 'L’activité n’est plus sur cet appareil.', ar: 'لم يعد النشاط على هذا الجهاز.' },
   back: { en: 'Back', fr: 'Retour', ar: 'رجوع' },
-  wellDone: { en: 'Well done, everybody!', fr: 'Bravo à tous !', ar: 'أَحْسَنْتُمْ جَمِيعًا!' },
+  wellDone: { en: 'Well done, everybody!', fr: 'Bravo tout le monde !', ar: 'أَحْسَنَّا جَمِيعًا!' },
 });
 
 export const POINTS = definePlural('app.present.points', {

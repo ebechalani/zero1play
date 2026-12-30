@@ -37,7 +37,7 @@ export const S = defineStrings('admin.starter', {
   progressLabel: { en: 'Pictures, games and everything around them', fr: 'Images, jeux et tout ce qui va avec', ar: 'الصور والألعاب وكل ما يتعلق بها' },
   progress: { en: '{done} of {all}', fr: '{done} sur {all}', ar: '{done} من {all}' },
   stop: { en: 'Pause', fr: 'Mettre en pause', ar: 'إيقاف مؤقت' },
-  stopping: { en: 'Finishing the last ones …', fr: 'Derniers éléments en cours…', ar: 'جارٍ إنهاء آخر العناصر…' },
+  stopping: { en: 'Finishing the last ones…', fr: 'Derniers éléments en cours…', ar: 'جارٍ إنهاء آخر العناصر…' },
 
   ready: { en: 'Your library is ready', fr: 'Votre bibliothèque est prête', ar: 'مكتبتك جاهزة' },
   readyText: { en: 'Look around, change what you like, and publish the first release when you are happy with it.', fr: 'Parcourez-la, modifiez ce que vous voulez, puis publiez la première version quand elle vous plaît.', ar: 'تصفحها، وعدّل ما تشاء، ثم انشر الإصدار الأول عندما ترضى عنها.' },

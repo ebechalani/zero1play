@@ -4,4 +4,5 @@ export * from './ages.ts';
 export * from './locale.tsx';
 export * from './vowels.ts';
 export * from './marks.ts';
+export { ordersIn } from './orders.ts';
 export { phraseProblems } from './check.ts';

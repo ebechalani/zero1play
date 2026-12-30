@@ -25,7 +25,7 @@ export const S = defineStrings('admin.app', {
   security: { en: 'Password and security', fr: 'Mot de passe et sécurité', ar: 'كلمة المرور والأمان' },
   licences: { en: 'Third-party licences', fr: 'Licences tierces', ar: 'تراخيص الخطوط والبرامج' },
   signOut: { en: 'Sign out', fr: 'Se déconnecter', ar: 'تسجيل الخروج' },
-  loading: { en: 'Loading the library …', fr: 'Chargement de la bibliothèque…', ar: 'جارٍ تحميل المكتبة…' },
+  loading: { en: 'Loading the library…', fr: 'Chargement de la bibliothèque…', ar: 'جارٍ تحميل المكتبة…' },
   loadFailed: { en: 'The content could not be loaded', fr: 'Le contenu n’a pas pu être chargé', ar: 'تعذّر تحميل المحتوى' },
   tryAgain: { en: 'Try again', fr: 'Réessayer', ar: 'إعادة المحاولة' },
 

@@ -26,7 +26,7 @@ export function allPhrases(): Phrase[] {
 
 /**
  * Declares the texts of one feature:
- *   export const S = defineStrings('home', { play: { en: 'Play', fr: 'Jouer', ar: 'اِلْعَبْ' } });
+ *   export const S = defineStrings('home', { play: { en: 'Play', fr: 'Jouer', ar: 'لِنَلْعَبْ' } });
  * Every text exists in all three languages, or it does not compile.
  */
 export function defineStrings<const T extends Record<string, Entry>>(feature: string, entries: T): { [K in keyof T]: Phrase } {

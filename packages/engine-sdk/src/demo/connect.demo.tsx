@@ -42,7 +42,7 @@ function WordsStage({ round: { left, right }, env, api }: StageProps<unknown, Pa
   );
 }
 
-const JOIN = text('Join each picture with its word.', 'Relie chaque image à son mot.', 'صِلْ كُلَّ صُورَةٍ بِكَلِمَتِهَا.');
+const JOIN = text('Join each picture with its word.', 'Relie chaque image à son mot.', 'نَصِلُ كُلَّ صُورَةٍ بِكَلِمَتِهَا.');
 
 /** One page for each round. */
 function WordsSheet({ rounds, env }: WorksheetProps<unknown, PairsRound>) {

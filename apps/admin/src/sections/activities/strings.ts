@@ -21,7 +21,7 @@ export const S = defineStrings('admin.activities', {
   need: { en: 'Needs attention', fr: 'À vérifier', ar: 'يحتاج إلى مراجعة' },
   needsProblem: { en: 'With problems', fr: 'Avec des problèmes', ar: 'فيه مشكلات' },
   needsHome: { en: 'Ready, but nobody gets it', fr: 'Prêt, mais personne ne le reçoit', ar: 'جاهز، لكنه لا يصل إلى أحد' },
-  checking: { en: 'Looking at the games …', fr: 'Vérification des jeux…', ar: 'جارٍ فحص الألعاب…' },
+  checking: { en: 'Looking at the games…', fr: 'Vérification des jeux…', ar: 'جارٍ فحص الألعاب…' },
   byPath: { en: 'World by world', fr: 'Monde par monde', ar: 'حسب العالم' },
   byName: { en: 'By title', fr: 'Par titre', ar: 'حسب العنوان' },
   draftPicture: { en: '“{name}” is still a draft', fr: '« {name} » est encore un brouillon', ar: 'الصورة "{name}" ما زالت مسودة' },
@@ -46,7 +46,7 @@ export const S = defineStrings('admin.activities', {
   language: { en: 'Words and sounds', fr: 'Mots et sons', ar: 'كلمات وأصوات' },
   logic: { en: 'Sort and think', fr: 'Trier et réfléchir', ar: 'تصنيف وتفكير' },
   coding: { en: 'First steps in coding', fr: 'Premiers pas en programmation', ar: 'خطوات أولى في البرمجة' },
-  digital: { en: 'Computers and safety', fr: 'Numérique et sécurité', ar: 'الحاسوب والسلامة' },
+  digital: { en: 'Computers and safety', fr: 'Numérique et sécurité', ar: 'الحاسوب والأمان' },
 
   // Zero1 Magic
   magic: { en: 'Zero1 Magic', fr: 'Magie Zero1', ar: 'سحر زيرو ون' },

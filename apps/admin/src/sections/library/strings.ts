@@ -72,7 +72,7 @@ export const S = defineStrings('admin.library', {
     fr: 'Entrée passe au suivant, Tab à la langue suivante. Vous pouvez coller des noms depuis un tableur.',
     ar: 'ينقلك مفتاح Enter إلى الاسم التالي، ومفتاح Tab إلى اللغة التالية. يمكن لصق أسماء من جدول بيانات.',
   },
-  saving: { en: 'Saving …', fr: 'Enregistrement…', ar: 'جارٍ الحفظ…' },
+  saving: { en: 'Saving…', fr: 'Enregistrement…', ar: 'جارٍ الحفظ…' },
   allSaved: { en: 'Everything is saved', fr: 'Tout est enregistré', ar: 'كل شيء محفوظ' },
   namesFailed: { en: 'The names could not be saved', fr: 'Les noms n’ont pas pu être enregistrés', ar: 'تعذّر حفظ الأسماء' },
   tryAgain: { en: 'Try again', fr: 'Réessayer', ar: 'إعادة المحاولة' },

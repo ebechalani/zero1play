@@ -12,7 +12,7 @@ export const S = defineStrings('studio.story', {
   language: { en: 'Language of the texts', fr: 'Langue des textes', ar: 'لغة النصوص' },
 
   // The map
-  map: { en: 'The way of the story', fr: 'Le chemin de l’histoire', ar: 'مسار القصة' },
+  map: { en: 'The path of the story', fr: 'Le chemin de l’histoire', ar: 'مسار القصة' },
   mapHelp: {
     en: 'Arrow keys go from scene to scene. Alt with an arrow key moves a scene. Delete removes it.',
     fr: 'Les flèches passent d’une scène à l’autre. Alt + flèche déplace une scène. Suppr la retire.',
@@ -31,9 +31,9 @@ export const S = defineStrings('studio.story', {
   elsewhere: { en: 'Go to another scene…', fr: 'Aller à une autre scène…', ar: 'الانتقال إلى مشهد آخر…' },
   backToGame: { en: 'Back to the game', fr: 'Retour au jeu', ar: 'العودة إلى اللعبة' },
   backTo: { en: 'Back to “{name}”', fr: 'Retour à « {name} »', ar: 'العودة إلى "{name}"' },
-  cut: { en: 'Cut this way', fr: 'Couper ce chemin', ar: 'قطع هذا الطريق' },
+  cut: { en: 'Remove this path', fr: 'Supprimer ce chemin', ar: 'إزالة هذا الطريق' },
   whereTo: { en: 'Where does the story go on? Touch a scene.', fr: 'Où l’histoire continue-t-elle ? Touchez une scène.', ar: 'أين تستمر القصة؟ المس مشهدًا.' },
-  lost: { en: 'No way leads here yet', fr: 'Aucun chemin ne mène encore ici', ar: 'لا طريق يصل إلى هنا بعد' },
+  lost: { en: 'No path leads here yet', fr: 'Aucun chemin ne mène encore ici', ar: 'لا طريق يصل إلى هنا بعد' },
   full: { en: 'A story has room for 60 scenes.', fr: 'Une histoire peut contenir 60 scènes.', ar: 'تتسع القصة لستين مشهدًا.' },
 
   // Children who need more help
@@ -85,7 +85,7 @@ export const S = defineStrings('studio.story', {
   gameOver: { en: 'After the game the story goes on', fr: 'Après le jeu, l’histoire continue', ar: 'بعد اللعبة تستمر القصة' },
 
   // The end
-  lastWords: { en: 'The last words', fr: 'Les derniers mots', ar: 'الكلمات الأخيرة' },
+  lastWords: { en: 'The last words', fr: 'Le mot de la fin', ar: 'كلمة الختام' },
   presentHelp: {
     en: 'Something for the child’s own room or outfit. Everybody gets it once, for finishing the story.',
     fr: 'Quelque chose pour la chambre ou la tenue de l’enfant. Chacun le reçoit une fois, en terminant l’histoire.',
@@ -123,7 +123,7 @@ export const ISSUES: Record<StoryIssue['code'], Translatable> = defineStrings('s
   circle: { en: 'From “{name}” nobody gets to the end', fr: 'À partir de « {name} », personne n’arrive à la fin', ar: 'من "{name}" لا يصل أحد إلى النهاية' },
   untitled: { en: 'The story has no name yet', fr: 'L’histoire n’a pas encore de nom', ar: 'ليس للقصة اسم بعد' },
   'no-game': { en: 'A game is not here. Children go on without it.', fr: 'Un jeu est introuvable. Les enfants continuent sans lui.', ar: 'إحدى الألعاب غير موجودة هنا. يتابع الأطفال من دونها.' },
-  unreached: { en: 'No way leads to “{name}”', fr: 'Aucun chemin ne mène à « {name} »', ar: 'لا طريق يصل إلى "{name}"' },
+  unreached: { en: 'No path leads to “{name}”', fr: 'Aucun chemin ne mène à « {name} »', ar: 'لا طريق يصل إلى "{name}"' },
   untranslated: { en: 'Not written in {language} yet: “{name}”', fr: 'Texte à écrire ({language}) : « {name} »', ar: 'لم يُكتب بعد باللغة ({language}): "{name}"' },
 });
 

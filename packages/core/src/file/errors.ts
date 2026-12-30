@@ -10,7 +10,7 @@ export const FILE_ERROR_MESSAGES: Record<Zero1FileErrorCode, FileText> = {
   // Also shown for a pack where an activity is expected, and the other way round.
   'not-a-zero1-file': {
     en: 'This is not the right kind of file. Activities end in .zero1 and content packs in .zero1pack.',
-    fr: "Ce n'est pas le bon type de fichier. Les activités se terminent par .zero1 et les packs de contenu par .zero1pack.",
+    fr: "Ce n'est pas le bon type de fichier. Les fichiers d'activité se terminent par .zero1, les packs de contenu par .zero1pack.",
     // The marks keep the dot in front of the extension in right-to-left text.
     ar: 'هذا ليس النوع الصحيح من الملفات. تنتهي أسماء ملفات الأنشطة بـ \u200E.zero1\u200E وملفات حزم المحتوى بـ \u200E.zero1pack\u200E.',
   },
@@ -28,12 +28,12 @@ export const FILE_ERROR_MESSAGES: Record<Zero1FileErrorCode, FileText> = {
   unsafe: {
     en: 'This file contains something that does not belong in a Zero1 file. It was not opened and nothing was added.',
     fr: "Ce fichier contient des éléments qui n'ont pas leur place dans un fichier Zero1. Il n'a pas été ouvert et rien n'a été ajouté.",
-    ar: 'يحتوي هذا الملف على شيء لا مكان له في ملفات Zero1. لم يُفتح الملف ولم يُضَف منه أي شيء.',
+    ar: 'يحتوي هذا الملف على شيء لا مكان له في ملفات زيرو ون. لم يُفتح الملف ولم يُضَف منه أي شيء.',
   },
   'newer-format': {
     en: 'This file was made with a newer version of Zero1 Play. Update the app and open the file again.',
     fr: "Ce fichier a été créé avec une version plus récente de Zero1 Play. Mettez l'application à jour, puis ouvrez-le de nouveau.",
-    ar: 'أُنشئ هذا الملف بإصدار أحدث من Zero1 Play. حدّث التطبيق ثم افتح الملف من جديد.',
+    ar: 'أُنشئ هذا الملف بإصدار أحدث من زيرو ون بلاي. حدّث التطبيق ثم افتح الملف من جديد.',
   },
   empty: {
     en: 'This file is empty. There is no activity in it.',

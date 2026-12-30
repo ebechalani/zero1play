@@ -35,7 +35,7 @@ const WORDS: Record<string, readonly [fr: string, ar: string]> = {
   cave: ['grotte', 'كهف'], river: ['rivière', 'نهر'], ice: ['glace', 'جليد'], snow: ['neige', 'ثلج'], ocean: ['océan', 'محيط'], underwater: ['sous l’eau', 'تحت الماء'], sky: ['ciel', 'سماء'],
   weather: ['météo', 'طقس'], sunny: ['ensoleillé', 'مشمس'], cloudy: ['nuageux', 'غائم'], rainy: ['pluvieux', 'ممطر'], snowy: ['neigeux', 'مثلج'], drops: ['gouttes', 'قطرات'], wind: ['vent', 'ريح'],
   crescent: ['croissant', 'هلال'], shine: ['briller', 'لمعان'], plant: ['plante', 'نبات'], park: ['parc', 'حديقة عامة'], petals: ['pétales', 'بتلات'], fungus: ['champignon', 'فطر'],
-  landscape: ['paysage', 'منظر طبيعي'], high: ['haut', 'عال'], lava: ['lave', 'حمم'], planting: ['plantation', 'زراعة'], growing: ['croissance', 'نمو'], seedling: ['jeune pousse', 'شتلة'],
+  landscape: ['paysage', 'منظر طبيعي'], high: ['haut', 'عالٍ'], lava: ['lave', 'حمم'], planting: ['plantation', 'زراعة'], growing: ['croissance', 'نمو'], seedling: ['jeune pousse', 'شتلة'],
   stone: ['pierre', 'حجر'], sand: ['sable', 'رمل'], 'palm tree': ['palmier', 'نخلة'], hills: ['collines', 'تلال'], waterfall: ['cascade', 'شلال'], oasis: ['oasis', 'واحة'],
   rainforest: ['forêt tropicale', 'غابة استوائية'], coral: ['corail', 'مرجان'], countryside: ['campagne', 'ريف'], polar: ['polaire', 'قطبي'], ferns: ['fougères', 'سرخس'], maple: ['érable', 'قيقب'],
   hay: ['foin', 'تبن'], straw: ['paille', 'قش'], harvest: ['moisson', 'حصاد'], rock: ['rocher', 'صخرة'], coast: ['côte', 'ساحل'], honeycomb: ['nid d’abeilles', 'قرص العسل'],
@@ -73,13 +73,13 @@ const WORDS: Record<string, readonly [fr: string, ar: string]> = {
   'school bag': ['sac d’école', 'حقيبة مدرسية'], schoolbag: ['cartable', 'حقيبة مدرسية'], bag: ['sac', 'حقيبة'], cutting: ['découpage', 'قص'], craft: ['bricolage', 'أشغال يدوية'], paper: ['papier', 'ورق'],
   length: ['longueur', 'طول'], 'wax crayons': ['crayons de cire', 'أقلام شمع'], colouring: ['coloriage', 'تلوين'], 'desk bell': ['sonnette', 'جرس المكتب'], ring: ['sonner', 'رنين'],
   reception: ['accueil', 'مكتب الاستقبال'], blackboard: ['tableau noir', 'لوح'], toy: ['jouet', 'لعبة'], play: ['jouer', 'لعب'], 'beach ball': ['ballon de plage', 'كرة الشاطئ'],
-  'soft toy': ['peluche', 'دمية محشوة'], cuddly: ['doudou', 'ناعم'], sport: ['sport', 'رياضة'], instrument: ['instrument', 'آلة موسيقية'], percussion: ['percussion', 'إيقاعية'], rhythm: ['rythme', 'إيقاع'],
+  'soft toy': ['peluche', 'دمية محشوة'], cuddly: ['doudou', 'ناعم'], sport: ['sport', 'رياضة'], instrument: ['instrument', 'آلة موسيقية'], percussion: ['percussion', 'آلات إيقاعية'], rhythm: ['rythme', 'إيقاع'],
   strings: ['cordes', 'أوتار'], brass: ['cuivres', 'آلات نحاسية'], 'wind instrument': ['instrument à vent', 'آلة نفخ'], sound: ['son', 'صوت'], song: ['chanson', 'أغنية'], lute: ['luth', 'عود'],
 
   // Home and clothes
   building: ['bâtiment', 'مبنى'], family: ['famille', 'عائلة'], address: ['adresse', 'عنوان'], furniture: ['meuble', 'أثاث'], sit: ['s’asseoir', 'جلوس'], seat: ['siège', 'مقعد'], light: ['lumière', 'ضوء'],
   electricity: ['électricité', 'كهرباء'], 'alarm clock': ['réveil', 'منبه'], time: ['heure', 'وقت'], hours: ['heures', 'ساعات'], minutes: ['minutes', 'دقائق'], 'telling the time': ['lire l’heure', 'قراءة الساعة'],
-  mug: ['mug', 'كوب'], tableware: ['vaisselle', 'أوان'], cutlery: ['couverts', 'أدوات المائدة'], lock: ['serrure', 'قفل'], door: ['porte', 'باب'], open: ['ouvrir', 'فتح'], indoors: ['à l’intérieur', 'في الداخل'],
+  mug: ['mug', 'كوب'], tableware: ['vaisselle', 'أوانٍ'], cutlery: ['couverts', 'أدوات المائدة'], lock: ['serrure', 'قفل'], door: ['porte', 'باب'], open: ['ouvrir', 'فتح'], indoors: ['à l’intérieur', 'في الداخل'],
   'getting dressed': ['s’habiller', 'ارتداء الملابس'], wear: ['porter', 'لبس'], 'sun hat': ['chapeau de soleil', 'قبعة الشمس'], 'straw hat': ['chapeau de paille', 'قبعة قش'], 'T-shirt': ['tee-shirt', 'تيشيرت'],
   top: ['haut', 'بلوزة'], trainer: ['basket', 'حذاء رياضي'], sneaker: ['chaussure de sport', 'حذاء رياضي'], laces: ['lacets', 'رباط الحذاء'], pair: ['paire', 'زوج'], sock: ['chaussette', 'جورب'],
   fireplace: ['cheminée', 'موقد'], bucket: ['seau', 'دلو'], money: ['argent', 'نقود'], pay: ['payer', 'دفع'], shop: ['magasin', 'دكان'], buy: ['acheter', 'شراء'], glass: ['verre', 'زجاج'],
@@ -106,11 +106,11 @@ const WORDS: Record<string, readonly [fr: string, ar: string]> = {
   'mixing colours': ['mélange de couleurs', 'مزج الألوان'], 'primary colour': ['couleur primaire', 'لون أساسي'], 'mixed colour': ['couleur secondaire', 'لون ممزوج'], violet: ['violet', 'بنفسجي'],
   shape: ['forme', 'شكل'], geometry: ['géométrie', 'هندسة'], round: ['rond', 'مستدير'], corners: ['coins', 'زوايا'], 'five points': ['cinq branches', 'خمسة رؤوس'], rhombus: ['losange', 'معين'],
   ellipse: ['ellipse', 'إهليلج'], 'egg shape': ['forme d’œuf', 'شكل بيضة'], number: ['nombre', 'عدد'], counting: ['compter', 'عد'], mathematics: ['mathématiques', 'رياضيات'], maths: ['maths', 'رياضيات'],
-  even: ['pair', 'زوجي'], odd: ['impair', 'فردي'], digit: ['chiffre', 'رقم'], letter: ['lettre', 'حرف'], alphabet: ['alphabet', 'أبجدية'], Latin: ['latin', 'لاتيني'], English: ['anglais', 'إنجليزي'],
+  even: ['pair', 'زوجي'], odd: ['impair', 'فردي'], digit: ['chiffre', 'رقم'], letter: ['lettre', 'حرف'], alphabet: ['alphabet', 'أبجدية'], Latin: ['latin', 'لاتيني'], English: ['anglais', 'إنكليزي'],
   French: ['français', 'فرنسي'], Arabic: ['arabe', 'عربي'], vowel: ['voyelle', 'حرف صوتي'], consonant: ['consonne', 'حرف ساكن'], 'moon letter': ['lettre lunaire', 'حرف قمري'], 'sun letter': ['lettre solaire', 'حرف شمسي'],
 
   // Places
-  geography: ['géographie', 'جغرافيا'], world: ['monde', 'عالم'], country: ['pays', 'بلد'], countries: ['pays', 'بلدان'], flag: ['drapeau', 'علم'], 'famous place': ['lieu célèbre', 'معلم مشهور'], monument: ['monument', 'معلم'],
+  geography: ['géographie', 'جغرافيا'], world: ['monde', 'عالم'], country: ['pays', 'بلد'], countries: ['pays', 'بلدان'], flag: ['drapeau', 'علم'], 'famous place': ['lieu célèbre', 'مَعلم مشهور'], monument: ['monument', 'مَعلم'],
   tower: ['tour', 'برج'], history: ['histoire', 'تاريخ'], museum: ['musée', 'متحف'], village: ['village', 'قرية'], king: ['roi', 'ملك'], queen: ['reine', 'ملكة'], knight: ['chevalier', 'فارس'],
   'fairy tale': ['conte de fées', 'حكاية خرافية'], Africa: ['Afrique', 'أفريقيا'], Asia: ['Asie', 'آسيا'], Europe: ['Europe', 'أوروبا'], Antarctica: ['Antarctique', 'أنتاركتيكا'],
   'North America': ['Amérique du Nord', 'أميركا الشمالية'], 'South America': ['Amérique du Sud', 'أميركا الجنوبية'], 'Middle East': ['Moyen-Orient', 'الشرق الأوسط'], 'Arab countries': ['pays arabes', 'بلدان عربية'],
@@ -120,7 +120,7 @@ const WORDS: Record<string, readonly [fr: string, ar: string]> = {
   background: ['arrière-plan', 'خلفية'], scene: ['décor', 'مشهد'], mascot: ['mascotte', 'شخصية'], companion: ['compagnon', 'رفيق'], imagination: ['imagination', 'خيال'], job: ['métier', 'مهنة'],
 
   // Festivities and Lebanon
-  birthday: ['anniversaire', 'عيد ميلاد'], 'birthday cake': ['gâteau d’anniversaire', 'كعكة عيد ميلاد'], party: ['fête', 'حفلة'], celebration: ['célébration', 'احتفال'], December: ['décembre', 'كانون الأول'], Christmas: ['Noël', 'عيد الميلاد'], Easter: ['Pâques', 'عيد الفصح'], Eid: ['Aïd', 'عيد الفطر والأضحى'], 'egg hunt': ['chasse aux œufs', 'البحث عن البيض'], foil: ['papier brillant', 'ورق لامع'], dates: ['dattes', 'تمر'], walnuts: ['noix', 'جوز'], pistachios: ['pistaches', 'فستق حلبي'], twigs: ['brindilles', 'أغصان صغيرة'], pattern: ['motif', 'نقش'], 'cherry tree': ['cerisier', 'شجرة كرز'], 'fir tree': ['sapin', 'تنوب'],
+  birthday: ['anniversaire', 'عيد ميلاد'], 'birthday cake': ['gâteau d’anniversaire', 'كعكة عيد ميلاد'], party: ['fête', 'حفلة'], celebration: ['célébration', 'احتفال'], December: ['décembre', 'كانون الأول'], Christmas: ['Noël', 'عيد الميلاد'], Easter: ['Pâques', 'عيد الفصح'], Eid: ['Aïd', 'عيد الفطر وعيد الأضحى'], 'egg hunt': ['chasse aux œufs', 'البحث عن البيض'], foil: ['papier brillant', 'ورق لامع'], dates: ['dattes', 'تمر'], walnuts: ['noix', 'جوز'], pistachios: ['pistaches', 'فستق حلبي'], twigs: ['brindilles', 'أغصان صغيرة'], pattern: ['motif', 'نقش'], 'cherry tree': ['cerisier', 'شجرة كرز'], 'fir tree': ['sapin', 'تنوب'],
   decoration: ['décoration', 'زينة'], present: ['cadeau', 'هدية'], presents: ['cadeaux', 'هدايا'], ribbon: ['ruban', 'شريط'], 'carrot nose': ['nez en carotte', 'أنف من جزر'],
   'Santa Claus': ['père Noël', 'بابا نويل'], 'Father Christmas': ['père Noël', 'بابا نويل'], bauble: ['boule de Noël', 'كرة زينة'], 'Christmas ball': ['boule de Noël', 'كرة الميلاد'], flame: ['flamme', 'لهب'],
   fire: ['feu', 'نار'], sledge: ['luge', 'زلاجة'], sled: ['traîneau', 'زلاجة'], mill: ['moulin', 'طاحونة'], weaving: ['tressage', 'نسج'], Lebanese: ['libanais', 'لبناني'], Raouche: ['Raouché', 'الروشة'],

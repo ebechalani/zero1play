@@ -71,7 +71,7 @@ function button(name: string | RegExp, inside: HTMLElement = document.body): HTM
   return all[0];
 }
 const press = (name: string | RegExp, inside?: HTMLElement) => fireEvent.click(button(name, inside));
-const map = () => screen.getByLabelText('The way of the story');
+const map = () => screen.getByLabelText('The path of the story');
 const desk = () => screen.getByLabelText('The scene');
 /** The cards on the map, from top to bottom. */
 const cards = () => [...map().querySelectorAll<HTMLElement>('[data-card]')];
@@ -269,7 +269,7 @@ describe('the map', () => {
     fireEvent.click(cards().find(({ dataset }) => dataset.card === third.id)!);
     expect((story().scenes.find(({ id }) => id === first.id) as DialogueScene).next).toBe(third.id);
     // The scene between them is not lost. It waits at the side.
-    expect(screen.getByText('No way leads here yet')).toBeTruthy();
+    expect(screen.getByText('No path leads here yet')).toBeTruthy();
   });
 
   it('sends children back to the game that was hard, and cuts that way again', () => {
@@ -283,7 +283,7 @@ describe('the map', () => {
     const helped = () => story().scenes.find(({ id }) => id === helper) as DialogueScene;
     expect(helped().next).toBe(game);
     expect(button(/^Back to “?Find the lost parts/, map())).toBeTruthy();
-    choose('Add something after “Try it slowly.”', 'Cut this way');
+    choose('Add something after “Try it slowly.”', 'Remove this path');
     expect(helped().next).toBeNull();
     expect(within(map()).getByText('What happens next?')).toBeTruthy();
   });

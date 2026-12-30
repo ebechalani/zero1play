@@ -11,25 +11,25 @@ export const S = defineStrings('admin.translations', {
   },
   help: {
     en: 'Write over a text to change it, or empty its field to get the original back. The app fills in the parts in braces, such as {example}, so they have to stay.',
-    fr: 'Écrivez sur un texte pour le changer, ou videz son champ pour retrouver l’original. L’application remplit les parties entre accolades, comme {example} : elles doivent rester.',
+    fr: 'Écrivez par-dessus un texte pour le modifier, ou videz son champ pour retrouver l’original. L’application remplit les parties entre accolades, comme {example} : elles doivent rester.',
     ar: 'اكتب فوق النص لتغييره، أو أفرغ حقله ليعود النص الأصلي. يملأ التطبيق الأجزاء التي بين قوسين مثل {example}، لذلك يجب أن تبقى.',
   },
 
   // Finding a text
   place: { en: 'Place in the app', fr: 'Endroit dans l’application', ar: 'المكان في التطبيق' },
   allPlaces: { en: 'The whole app', fr: 'Toute l’application', ar: 'التطبيق كله' },
-  onlyOwn: { en: 'Only changed texts', fr: 'Seulement les textes changés', ar: 'النصوص المتغيّرة فقط' },
+  onlyOwn: { en: 'Only changed texts', fr: 'Seulement les textes modifiés', ar: 'النصوص المعدّلة فقط' },
   elsewhere: {
     en: 'Try another word. The names of pictures, games and worlds are in their own sections.',
     fr: 'Essayez un autre mot. Les noms des images, des jeux et des mondes sont dans leurs propres rubriques.',
     ar: 'جرّب كلمة أخرى. أسماء الصور والألعاب والعوالم موجودة في أقسامها.',
   },
-  noneOwn: { en: 'No text has been changed yet', fr: 'Aucun texte n’a encore été changé', ar: 'لم يتغيّر أي نص بعد' },
-  noneOwnText: { en: 'All of them are as they came with the app.', fr: 'Ils sont tous tels que l’application les apporte.', ar: 'كلها كما جاءت مع التطبيق.' },
+  noneOwn: { en: 'No text has been changed yet', fr: 'Aucun texte n’a encore été modifié', ar: 'لم يُعدَّل أي نص بعد' },
+  noneOwnText: { en: 'All of them are as they came with the app.', fr: 'Tous sont dans leur version d’origine.', ar: 'كلها كما جاءت مع التطبيق.' },
 
   // One text
   original: { en: 'Original', fr: 'Texte d’origine', ar: 'النص الأصلي' },
-  putBack: { en: 'Put it back', fr: 'Le remettre', ar: 'إعادته' },
+  putBack: { en: 'Put it back', fr: 'Le rétablir', ar: 'إعادته' },
   missing: { en: 'Not saved yet. This is missing:', fr: 'Pas encore enregistré. Il manque :', ar: 'لم يُحفظ بعد. ينقصه:' },
   insert: { en: 'Add {slot}', fr: 'Ajouter {slot}', ar: 'إضافة {slot}' },
   unknown: { en: 'Not saved yet. The app cannot fill in {slots} here.', fr: 'Pas encore enregistré. L’application ne peut pas remplir {slots} ici.', ar: 'لم يُحفظ بعد. لا يستطيع التطبيق ملء {slots} هنا.' },
@@ -72,8 +72,8 @@ export const PLACES = defineStrings('admin.translations.places', {
   browse: { en: 'Finding games', fr: 'Trouver des jeux', ar: 'البحث عن الألعاب' },
   create: { en: 'Create', fr: 'Créer', ar: 'إنشاء' },
   activities: { en: 'My activities', fr: 'Mes activités', ar: 'أنشطتي' },
-  studio: { en: 'Studio', fr: 'Studio', ar: 'الاستوديو' },
-  stories: { en: 'Making stories', fr: 'Créer des histoires', ar: 'صنع القصص' },
+  studio: { en: 'Studio', fr: 'Atelier', ar: 'الاستوديو' },
+  stories: { en: 'Making stories', fr: 'Créer des histoires', ar: 'تأليف القصص' },
   pictures: { en: 'Picture library', fr: 'Bibliothèque d’images', ar: 'مكتبة الصور' },
   present: { en: 'Showing to the class', fr: 'Montrer à la classe', ar: 'العرض أمام الصف' },
   worksheets: { en: 'Worksheets', fr: 'Fiches', ar: 'أوراق العمل' },

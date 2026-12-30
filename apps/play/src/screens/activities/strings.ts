@@ -52,7 +52,7 @@ export const S = defineStrings('app.activities', {
   versions: { en: 'Earlier versions', fr: 'Versions précédentes', ar: 'النسخ السابقة' },
   show: { en: 'Show to children', fr: 'Montrer aux enfants', ar: 'إظهار للأطفال' },
   hide: { en: 'Hide from children', fr: 'Cacher aux enfants', ar: 'إخفاء عن الأطفال' },
-  hidden: { en: 'Hidden from children', fr: 'Invisible aux enfants', ar: 'مخفي عن الأطفال' },
+  hidden: { en: 'Hidden from children', fr: 'Caché aux enfants', ar: 'مخفي عن الأطفال' },
   draft: { en: 'Not finished', fr: 'À terminer', ar: 'غير مكتمل' },
   delete: { en: 'Delete', fr: 'Supprimer', ar: 'حذف' },
   more: { en: 'More for "{name}"', fr: 'Autres actions pour « {name} »', ar: 'المزيد: "{name}"' },
@@ -84,7 +84,7 @@ export const S = defineStrings('app.activities', {
   // Lesson editor
   lessonTitle: { en: 'Name of the lesson', fr: 'Nom de la leçon', ar: 'اسم الدرس' },
   lessonHint: { en: 'For example: Our farm', fr: 'Par exemple : Notre ferme', ar: 'مثلًا: مزرعتنا' },
-  ourLesson: { en: 'Our lesson', fr: 'Notre leçon', ar: 'درسنا' },
+  ourLesson: { en: 'Our lesson', fr: 'Notre leçon', ar: 'دَرْسُنَا' },
   description: { en: 'A note to yourself', fr: 'Une note pour vous', ar: 'ملاحظة لنفسك' },
   color: { en: 'Colour', fr: 'Couleur', ar: 'اللون' },
   steps: { en: 'Games in this lesson', fr: 'Jeux de cette leçon', ar: 'ألعاب هذا الدرس' },

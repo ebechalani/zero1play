@@ -18,6 +18,7 @@ describe('a text in three languages', () => {
     [{ fr: 'Joue à {game}!' }, 'fr: no space before a sign'],
     [{ ar: 'لِنَلْعَبْ {game}, هَيَّا' }, 'ar: a sign that is not Arabic'],
     [{ ar: 'لِنَلْعَبْ مَعًا لعبة {game}' }, 'ar: vowel marks are missing in لعبة'],
+    [{ ar: 'اِلْعَبْ {game}!' }, 'ar: speaks to one boy in اِلْعَبْ, but "we" speaks to every child'],
   ])('%j', (changes, problem) => {
     expect(phraseProblems(phrase(changes))).toContain(problem);
   });

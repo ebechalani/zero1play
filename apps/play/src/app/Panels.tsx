@@ -1,47 +1,47 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { LANG_INFO, LANGS, type Lang, type Numerals } from '@zero1/core';
 import { useCanSpeak } from '@zero1/audio';
-import { defineStrings, useT, type Translatable } from '@zero1/i18n';
+import { canDrawVowelMarks, defineStrings, useT, type Translatable } from '@zero1/i18n';
 import { TEXT_SIZES, useApp, useSettings, type Settings } from '@zero1/runtime';
 import { KidDialog, Segmented, Slider, Toggle, ToyButton } from '@zero1/ui';
 import { usePanel, type PanelId } from './navigation.ts';
 import './panels.css';
 
 const P = defineStrings('panels', {
-  language: { en: 'Language', fr: 'Langue', ar: 'اللُّغَةُ' },
-  playIn: { en: 'Play games in', fr: 'Langue des jeux', ar: 'لُغَةُ الْأَلْعَابِ' },
-  same: { en: 'The same language', fr: 'La même langue', ar: 'اللُّغَةُ نَفْسُهَا' },
-  numbers: { en: 'Numbers', fr: 'Chiffres', ar: 'الْأَرْقَامُ' },
-  vowels: { en: 'Show vowel marks', fr: 'Afficher les voyelles', ar: 'أَظْهِرِ التَّشْكِيلَ' },
+  language: { en: 'Language', fr: 'Langue', ar: 'اَللُّغَة' },
+  playIn: { en: 'Play games in', fr: 'Langue des jeux', ar: 'لُغَةُ الْأَلْعَاب' },
+  same: { en: 'The same language', fr: 'La même langue', ar: 'اَللُّغَةُ نَفْسُهَا' },
+  numbers: { en: 'Numbers', fr: 'Chiffres', ar: 'اَلْأَرْقَام' },
+  vowels: { en: 'Show vowel marks', fr: 'Afficher les voyelles', ar: 'إِظْهَارُ التَّشْكِيل' },
   noVoice: {
     en: 'This device has no voice for this language. The words are always written.',
     fr: 'Cet appareil n’a pas de voix dans cette langue. Les mots sont toujours écrits.',
-    ar: 'لا يوجد صوت لهذه اللغة على هذا الجهاز. الكلمات مكتوبة دائمًا.',
+    ar: 'لَا يُوجَدُ صَوْتٌ لِهٰذِهِ اللُّغَةِ عَلَى هٰذَا الْجِهَاز. اَلْكَلِمَاتُ مَكْتُوبَةٌ دَائِمًا.',
   },
-  sound: { en: 'Sound', fr: 'Son', ar: 'الصَّوْتُ' },
-  soundOn: { en: 'Sound on', fr: 'Son activé', ar: 'الصَّوْتُ يَعْمَلُ' },
-  effects: { en: 'Sounds', fr: 'Bruitages', ar: 'الْأَصْوَاتُ' },
-  music: { en: 'Music', fr: 'Musique', ar: 'الْمُوسِيقَى' },
-  voice: { en: 'Voice', fr: 'Voix', ar: 'صَوْتُ الْقِرَاءَةِ' },
-  voiceRate: { en: 'Speed of the voice', fr: 'Vitesse de la voix', ar: 'سُرْعَةُ الْقِرَاءَةِ' },
+  sound: { en: 'Sound', fr: 'Son', ar: 'اَلصَّوْت' },
+  soundOn: { en: 'Sound on', fr: 'Son activé', ar: 'اَلصَّوْتُ يَعْمَل' },
+  effects: { en: 'Sounds', fr: 'Bruitages', ar: 'اَلْأَصْوَات' },
+  music: { en: 'Music', fr: 'Musique', ar: 'اَلْمُوسِيقَى' },
+  voice: { en: 'Voice', fr: 'Voix', ar: 'صَوْتُ الْقِرَاءَة' },
+  voiceRate: { en: 'Speed of the voice', fr: 'Vitesse de la voix', ar: 'سُرْعَةُ الْقِرَاءَة' },
   hello: { en: 'Hello! I am Zero.', fr: 'Bonjour ! Je suis Zéro.', ar: 'مَرْحَبًا! أَنَا زِيرُو.' },
-  access: { en: 'See, hear, move', fr: 'Voir, entendre, bouger', ar: 'الرُّؤْيَةُ وَالسَّمْعُ وَالْحَرَكَةُ' },
-  textSize: { en: 'Text size', fr: 'Taille du texte', ar: 'حَجْمُ الْكِتَابَةِ' },
+  access: { en: 'See, hear, move', fr: 'Voir, entendre, bouger', ar: 'اَلرُّؤْيَةُ وَالسَّمْعُ وَالْحَرَكَة' },
+  textSize: { en: 'Text size', fr: 'Taille du texte', ar: 'حَجْمُ الْكِتَابَة' },
   contrast: { en: 'Stronger contrast', fr: 'Contraste renforcé', ar: 'تَبَايُنٌ أَقْوَى' },
-  font: { en: 'Font for dyslexia', fr: 'Police pour la dyslexie', ar: 'خَطٌّ لِعُسْرِ الْقِرَاءَةِ' },
-  fontHelp: { en: 'For English and French', fr: 'Pour l’anglais et le français', ar: 'لِلْإِنْجْلِيزِيَّةِ وَالْفَرَنْسِيَّةِ' },
-  calm: { en: 'Less movement', fr: 'Moins de mouvements', ar: 'حَرَكَةٌ أَقَلُّ' },
-  taps: { en: 'Tap instead of drag', fr: 'Toucher au lieu de glisser', ar: 'اللَّمْسُ بَدَلَ السَّحْبِ' },
+  font: { en: 'Font for dyslexia', fr: 'Police pour la dyslexie', ar: 'خَطٌّ لِعُسْرِ الْقِرَاءَة' },
+  fontHelp: { en: 'For English and French', fr: 'Pour l’anglais et le français', ar: 'لِلْإِنْكِلِيزِيَّةِ وَالْفَرَنْسِيَّة' },
+  calm: { en: 'Less movement', fr: 'Moins de mouvements', ar: 'حَرَكَةٌ أَقَلّ' },
+  taps: { en: 'Tap instead of drag', fr: 'Toucher au lieu de glisser', ar: 'اَللَّمْسُ بَدَلَ السَّحْب' },
   tapsHelp: {
     en: 'Tap a thing, then tap its place.',
     fr: 'Toucher un objet, puis sa place.',
-    ar: 'اِلْمَسِ الشَّيْءَ، ثُمَّ اِلْمَسْ مَكَانَهُ.',
+    ar: 'نَلْمِسُ الشَّيْءَ، ثُمَّ نَلْمِسُ مَكَانَه.',
   },
-  words: { en: 'Words under pictures', fr: 'Mots sous les images', ar: 'كَلِمَاتٌ تَحْتَ الصُّوَرِ' },
-  speed: { en: 'Speed of the games', fr: 'Vitesse des jeux', ar: 'سُرْعَةُ الْأَلْعَابِ' },
-  slow: { en: 'Calm', fr: 'Calme', ar: 'هَادِئَةٌ' },
-  usual: { en: 'Usual', fr: 'Normale', ar: 'عَادِيَّةٌ' },
-  done: { en: 'Done', fr: 'Terminé', ar: 'تَمَّ' },
+  words: { en: 'Words under pictures', fr: 'Mots sous les images', ar: 'كَلِمَاتٌ تَحْتَ الصُّوَر' },
+  speed: { en: 'Speed of the games', fr: 'Vitesse des jeux', ar: 'سُرْعَةُ الْأَلْعَاب' },
+  slow: { en: 'Calm', fr: 'Calme', ar: 'هَادِئَة' },
+  usual: { en: 'Usual', fr: 'Normale', ar: 'عَادِيَّة' },
+  done: { en: 'Done', fr: 'Terminé', ar: 'تَمّ' },
 });
 
 /** Language, sound and accessibility: open over any screen and work at once. */
@@ -118,7 +118,7 @@ function Language() {
               { value: 'arabic', label: '١ ٢ ٣' },
             ]}
           />
-          <Toggle row label={t(P.vowels)} checked={tashkeel} onChange={(value) => update({ tashkeel: value })} />
+          {canDrawVowelMarks() && <Toggle row label={t(P.vowels)} checked={tashkeel} onChange={(value) => update({ tashkeel: value })} />}
         </>
       ) : null}
     </>

@@ -85,7 +85,7 @@ function drawSums({ rng, rules }: PlanContext, all: Sum[], rounds: number): Sum[
 export const counting: EngineLogic<CountingConfig, CountingRound> = {
   id: 'counting',
   version: '1.0.0',
-  name: text('Counting', 'Compter', 'العدّ'),
+  name: text('Counting', 'Compter', 'الْعَدّ'),
   description: text('Count things, collect a number of them, add and take away.', 'Compter des objets, en ramasser un certain nombre, ajouter et enlever.', 'عدّ الأشياء واجمع عددًا منها وأضف واطرح.'),
   schema: zCountingConfig,
 
@@ -96,8 +96,8 @@ export const counting: EngineLogic<CountingConfig, CountingRound> = {
     }),
   instructions: ({ mode }) =>
     ({
-      count: text('How many are there? Count them.', 'Combien y en a-t-il ? Compte-les.', 'كَمْ عَدَدُهَا؟ عُدَّهَا.'),
-      collect: text('Collect the right number.', 'Ramasse le bon nombre d’objets.', 'ضَعِ الْعَدَدَ الْمَطْلُوبَ فِي السَّلَّة.'),
+      count: text('How many are there? Count them.', 'Combien y en a-t-il ? Compte-les.', 'نَعُدُّهَا: كَمْ عَدَدُهَا؟'),
+      collect: text('Collect the right number.', 'Ramasse le bon nombre d’objets.', 'نَضَعُ الْعَدَدَ الْمَطْلُوبَ فِي السَّلَّة.'),
       add: text('How many are there altogether?', 'Combien y en a-t-il en tout ?', 'كَمْ عَدَدُهَا جَمِيعًا؟'),
       subtract: text('Some go away. How many are left?', 'Il y en a qui s’en vont. Combien en reste-t-il ?', 'بَعْضُهَا يَذْهَب. كَمْ يَبْقَى؟'),
     })[mode],
@@ -221,7 +221,7 @@ export const counting: EngineLogic<CountingConfig, CountingRound> = {
     return {
       ideas: [
         { id: 'counting:count', templateId: 'count-objects', engineId: 'counting', title: text('How many?', 'Combien ?', 'كَمْ عَدَدُهَا؟'), reason, config: config('count'), score: 0.8 },
-        { id: 'counting:collect', templateId: 'count-tap', engineId: 'counting', title: text('Collect them', 'Ramasse-les', 'اِجْمَعْهَا'), reason, config: config('collect'), score: 0.6 },
+        { id: 'counting:collect', templateId: 'count-tap', engineId: 'counting', title: text('Collect them', 'Ramasse-les', 'لِنَجْمَعْهَا'), reason, config: config('collect'), score: 0.6 },
         { id: 'counting:add', templateId: 'first-additions', engineId: 'counting', title: text('Altogether', 'En tout', 'الْمَجْمُوع'), reason, config: config('add'), score: 0.4 },
       ],
       missing: [],

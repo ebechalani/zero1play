@@ -48,7 +48,7 @@ const noSound = ({ id, name }: Resource): ConfigIssue => ({
 export const listenSelect: EngineLogic<ListenConfig, ListenRound> = {
   id: 'listen-select',
   version: '1.0.0',
-  name: text('Listen and choose', 'Écouter et choisir', 'استمع واختر'),
+  name: text('Listen and choose', 'Écouter et choisir', 'لِنَسْتَمِعْ وَنَخْتَرْ'),
   description: text('Hear a word or a sound and touch the right picture.', 'Écouter un mot ou un bruit et toucher la bonne image.', 'استمع إلى كلمة أو صوت والمس الصورة الصحيحة.'),
   schema: zListenConfig,
 
@@ -56,8 +56,8 @@ export const listenSelect: EngineLogic<ListenConfig, ListenRound> = {
     zListenConfig.parse({ ...startingConfig('listen-select', catalog, preset), items: resources.filter(isPicture).map((resource) => resource.id) }),
   instructions: ({ prompt }) =>
     prompt === 'sound'
-      ? text('Listen. What makes this sound?', 'Écoute. Qu’est-ce qui fait ce bruit ?', 'اِسْتَمِعْ. مَا الَّذِي يُصْدِرُ هٰذَا الصَّوْت؟')
-      : text('Listen, then touch the right picture.', 'Écoute, puis touche la bonne image.', 'اِسْتَمِعْ، ثُمَّ الْمَسِ الصُّورَةَ الصَّحِيحَة.'),
+      ? text('Listen. What makes this sound?', 'Écoute. Qu’est-ce qui fait ce bruit ?', 'نَسْتَمِعُ: مَا الَّذِي يُصْدِرُ هٰذَا الصَّوْت؟')
+      : text('Listen, then touch the right picture.', 'Écoute, puis touche la bonne image.', 'نَسْتَمِعُ، ثُمَّ نَلْمِسُ الصُّورَةَ الصَّحِيحَة.'),
   resourceIds: (config) => config.items,
 
   slots: [
@@ -153,7 +153,7 @@ export const listenSelect: EngineLogic<ListenConfig, ListenRound> = {
         ...(named.length >= 3
           ? [{
               id: 'listen-select:name', templateId: 'listen-pick', engineId: 'listen-select' as const,
-              title: text('Listen and find', 'Écoute et trouve', 'اِسْتَمِعْ وَابْحَثْ'),
+              title: text('Listen and find', 'Écoute et trouve', 'لِنَسْتَمِعْ وَنَبْحَثْ'),
               reason: text('The names can be spoken.', 'Les noms peuvent être lus à voix haute.', 'يمكن نطق الأسماء.'),
               config: config(named, 'name'), score: 0.85,
             }]
@@ -167,7 +167,7 @@ export const listenSelect: EngineLogic<ListenConfig, ListenRound> = {
             }]
           : []),
       ],
-      missing: missingNames(pictures, text('Listen and choose', 'Écouter et choisir', 'استمع واختر')),
+      missing: missingNames(pictures, text('Listen and choose', 'Écouter et choisir', 'لنستمع ونختر')),
     };
   },
 };

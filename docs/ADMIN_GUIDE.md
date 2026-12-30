@@ -121,7 +121,7 @@ real problem stops the next release, so that no child ever meets it.
 | **Worlds** | The islands of the map: their picture, colours, music, first words, and the games on the path. Hide three to five small **discoveries** in each picture. A world without a game sleeps in the mist |
 | **Categories and facts** | The shelves of the library, the questions about pictures, tags, and the skills that children practise |
 | **Themes** | Looks that a teacher can put on any game: place, character, colours and music at once |
-| **Templates and levels** | What teachers begin with, and what easy, medium and hard mean for each kind of game |
+| **Templates and levels** | What teachers begin with, and what easy, medium and hard mean for each kind of game. The name of a template begins the title of new games, so its Arabic needs all vowel marks |
 | **Curriculum** | Grades, units and objectives. A list can be pasted from a spreadsheet. Each game says in its editor which objectives it works on |
 | **Rewards** | What children can win, and how. The page warns you about a goal that nobody can reach |
 | **Translations** | Every text of the app in three languages. Write over a text to change it; empty the field to get the original back |

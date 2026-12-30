@@ -6,17 +6,17 @@ import { Frame } from './frame.tsx';
 
 const COLORS: ToyColor[] = ['blue', 'turquoise', 'yellow', 'coral', 'purple', 'leaf', 'orange', 'pink', 'white'];
 const T = {
-  play: { en: 'Play', fr: 'Jouer', ar: 'اِلْعَبْ' },
-  again: { en: 'Play again', fr: 'Rejouer', ar: 'اِلْعَبْ مَرَّةً أُخْرَى' },
+  play: { en: 'Play', fr: 'Jouer', ar: 'لِنَلْعَبْ' },
+  again: { en: 'Play again', fr: 'Rejouer', ar: 'لِنَلْعَبْ مَرَّةً أُخْرَى' },
   next: { en: 'Next game', fr: 'Jeu suivant', ar: 'اَللُّعْبَةُ التَّالِيَةُ' },
   worlds: { en: 'Letter Forest', fr: 'La forêt des lettres', ar: 'غَابَةُ الْحُرُوفِ' },
-  shapes: { en: 'Find the pairs', fr: 'Trouve les paires', ar: 'اِبْحَثْ عَنِ الْأَزْوَاجِ' },
+  shapes: { en: 'Find the pairs', fr: 'Trouve les paires', ar: 'لِنَبْحَثْ عَنِ الْأَزْوَاجِ' },
   hello: { en: 'Hi! Can you find all the animals that live on a farm?', fr: 'Salut ! Peux-tu trouver tous les animaux de la ferme ?', ar: 'مَرْحَبًا! هَلْ تَسْتَطِيعُ أَنْ تَجِدَ كُلَّ حَيَوَانَاتِ الْمَزْرَعَةِ؟' },
   short: { en: 'Good idea!', fr: 'Bonne idée !', ar: 'فِكْرَةٌ جَيِّدَةٌ!' },
   leave: { en: 'Stop playing?', fr: 'Arrêter de jouer ?', ar: 'هَلْ تُرِيدُ التَّوَقُّفَ؟' },
   leaveText: { en: 'Your game waits for you here. You can go on later.', fr: 'Ton jeu t’attend ici. Tu pourras continuer plus tard.', ar: 'لُعْبَتُكَ تَنْتَظِرُكَ هُنَا. يُمْكِنُكَ أَنْ تُكْمِلَهَا لَاحِقًا.' },
   stop: { en: 'Stop', fr: 'Arrêter', ar: 'تَوَقَّفْ' },
-  goOn: { en: 'Keep playing', fr: 'Continuer', ar: 'أَكْمِلِ اللَّعِبَ' },
+  goOn: { en: 'Keep playing', fr: 'Continuer', ar: 'لِنُكْمِلِ اللَّعِبَ' },
   home: { en: 'Home', fr: 'Accueil', ar: 'اَلرَّئِيسِيَّةُ' },
 };
 
