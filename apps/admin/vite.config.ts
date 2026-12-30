@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, loadEnv } from 'vite';
 import { licences } from '../../tools/lib/licences.ts';
+import { phrases } from '../../tools/lib/phrases.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
@@ -36,6 +37,7 @@ export default defineConfig(({ mode, command }) => {
     plugins: [
       react(),
       tailwindcss(),
+      phrases(),
       licences(['@fontsource-variable/fredoka', '@fontsource-variable/nunito', '@fontsource-variable/cairo', '@fontsource/fredoka', '@fontsource/baloo-bhaijaan-2', '@fontsource/opendyslexic']),
       {
         name: 'zero1-security-policy',

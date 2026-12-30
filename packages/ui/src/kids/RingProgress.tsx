@@ -5,7 +5,7 @@ import { cx } from '../lib/cx.ts';
 import { K } from '../strings.ts';
 
 const zero = (state: string, paint: RampName) => draw(`ui-zero-${state}`, (a) => a.ring(256, 256, 216, 252, 104, paint));
-const ZEROS = { next: zero('next', 'snow'), now: zero('now', 'yellow'), done: zero('done', 'leaf') };
+const ZEROS = { next: zero('next', 'metal'), now: zero('now', 'yellow'), done: zero('done', 'leaf') };
 
 export interface RingProgressProps {
   /** Number of rounds. */

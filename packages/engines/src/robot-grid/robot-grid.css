@@ -426,8 +426,12 @@
 
   .rg-place {
     position: absolute;
+    box-sizing: content-box;
+    margin: calc(var(--b) * -0.13) calc(var(--b) * -0.06);
     padding: 0;
-    border: 0;
+    /* The room around it can be touched as well, like that of a bead. */
+    border: solid transparent;
+    border-width: calc(var(--b) * 0.13) calc(var(--b) * 0.06);
     border-radius: 50%;
     background: none;
   }

@@ -12,6 +12,8 @@
   --words: max(1.125rem, calc(var(--u) * 20));
   /* Everything at the edges is measured in em of this size. */
   --edge: clamp(1rem, calc(var(--u) * 16), 1.75rem);
+  /* At the top they share the room with the logo, so large letters stop growing earlier there. */
+  --top: min(var(--edge), max(16px, calc(var(--u) * 20)));
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -140,6 +142,8 @@
   gap: 0.6em;
   width: max-content;
   max-width: calc(var(--u) * var(--card, 280));
+  /* Larger letters grow as far as a name still fits on it. */
+  --most: max(18px, calc(var(--u) * 24));
   padding: 0.45em;
   padding-inline-end: 0.9em;
   border: 0;
@@ -147,7 +151,7 @@
   background: var(--color-white);
   box-shadow: 0 0.25rem 0 rgb(30 42 90 / 0.14), var(--shadow-lift);
   font-family: var(--font-display);
-  font-size: var(--words);
+  font-size: min(var(--words), var(--most));
   text-align: start;
   touch-action: manipulation;
   transition: transform 260ms var(--ease-toy), background-color 200ms, opacity 240ms;
@@ -157,17 +161,17 @@
 .home-carry[data-lit] { background: var(--color-yellow); transform: scale(1.06); }
 @media (hover: hover) { .home-carry:hover { transform: translateY(-0.25rem) scale(1.03); } }
 .home-carry:active { transform: scale(0.97); }
-.home-carry-picture { position: relative; flex: none; width: max(4.5rem, calc(var(--u) * 92)); }
+.home-carry-picture { position: relative; flex: none; width: max(72px, calc(var(--u) * 92)); }
 .home-carry-cover { width: 100%; aspect-ratio: 1.15; border-radius: 1.1em; }
 .home-carry-play { position: absolute; inset-block-end: -0.2em; inset-inline-end: -0.3em; display: grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--color-yellow); box-shadow: 0 0.125rem 0 var(--color-yellow-deep); }
 .home-carry-text { display: grid; min-width: 0; line-height: 1.15; }
 .home-carry-text:lang(ar) { line-height: 1.55; }
-.home-carry-text > span { color: var(--color-ink-2); font-size: max(1rem, 0.86em); }
+.home-carry-text > span { color: var(--color-ink-2); font-size: max(16px, 0.86em); }
 .home-carry-text > strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: var(--font-weight-semibold); }
 
 /* ---------- small things at the edges ---------- */
 
-.home-player, .home-settings, .home-grown-ups { position: absolute; z-index: 5; display: flex; align-items: center; font-size: var(--edge); }
+.home-player, .home-settings, .home-grown-ups { position: absolute; z-index: 5; display: flex; align-items: center; font-size: var(--top); }
 .home-player { inset-block-start: 0.875em; inset-inline-start: max(1em, env(safe-area-inset-left)); gap: 0.6em; padding: 0.25em; padding-inline-end: 1em; border: 0; border-radius: 3em; background: rgb(255 255 255 / 0.94); box-shadow: 0 0.1875em 0 rgb(30 42 90 / 0.12), var(--shadow-soft); touch-action: manipulation; transition: transform 240ms var(--ease-toy); }
 .home-face { width: 3.5em; height: 3.5em; border-radius: 50%; }
 .home-player-name { overflow: hidden; max-width: 8em; font-family: var(--font-display); font-size: 1.25em; font-weight: var(--font-weight-semibold); text-overflow: ellipsis; white-space: nowrap; }
@@ -180,7 +184,7 @@
 /* Round puffs that make a little cloud together. */
 .home-settings { inset-block-start: 0.875em; inset-inline-end: max(1em, env(safe-area-inset-right)); padding: 0.125em 0.25em; }
 .home-settings::before { content: ''; position: absolute; z-index: -1; inset: 42% 0 -0.25em; border-radius: 2em; background: rgb(255 255 255 / 0.94); box-shadow: var(--shadow-soft); }
-.home-puff { display: grid; place-items: center; width: max(2.75rem, 3.125em); height: max(2.75rem, 3.125em); padding: 0; border: 0; border-radius: 50%; background: var(--color-white); color: var(--color-ink-2); font-size: 1em; touch-action: manipulation; }
+.home-puff { display: grid; place-items: center; width: max(44px, 3.125em); height: max(44px, 3.125em); padding: 0; border: 0; border-radius: 50%; background: var(--color-white); color: var(--color-ink-2); font-size: 1em; touch-action: manipulation; }
 .home-puff > svg { width: 1.6em; height: 1.6em; }
 .home-puff[data-off] { color: var(--color-coral-shade); }
 @media (hover: hover) { .home-puff:hover { color: var(--color-blue); } }
@@ -189,8 +193,8 @@
 .home-note { position: absolute; inset-block-start: calc(100% + 0.75em); inset-inline-end: -1.5em; display: grid; justify-items: start; gap: 0.25em; width: max-content; padding: 0.625em 0.875em 0.75em; border-radius: 1.25em; background: var(--color-white); box-shadow: var(--shadow-lift); font-weight: 600; animation: home-pop 260ms var(--ease-toy) backwards; }
 .home-note button { display: flex; align-items: center; gap: 0.4em; min-height: 2.75rem; padding: 0 0.875em; border: 0; border-radius: 1.375rem; background: var(--color-blue-soft); color: var(--color-blue-deep); font-weight: 700; }
 
-.home-grown-ups { inset-block-end: max(0.75em, env(safe-area-inset-bottom)); inset-inline-start: max(1em, env(safe-area-inset-left)); gap: 0.5em; }
-.home-tag { display: flex; align-items: center; gap: 0.4em; min-height: 2.75rem; padding: 0 0.875em; border: 0; border-radius: 100px; background: rgb(255 255 255 / 0.9); color: var(--color-ink-2); font-size: 0.9375em; font-weight: 700; white-space: nowrap; }
+.home-grown-ups { inset-block-end: max(0.75em, env(safe-area-inset-bottom)); font-size: var(--edge); inset-inline-start: max(1em, env(safe-area-inset-left)); gap: 0.5em; }
+.home-tag { display: flex; align-items: center; gap: 0.4em; min-height: max(44px, 2.1em); padding: 0 0.875em; border: 0; border-radius: 100px; background: rgb(255 255 255 / 0.9); color: var(--color-ink-2); font-size: 0.9375em; font-weight: 700; white-space: nowrap; }
 @media (hover: hover) { .home-tag:hover { background: var(--color-white); color: var(--color-ink); } }
 .home-tag-star { color: var(--color-yellow-deep); }
 .home-tag-news { padding: 0 0.5em; border-radius: 1em; background: var(--color-leaf-soft); color: var(--color-leaf-shade); }
@@ -267,7 +271,7 @@
 
 /* An upright tablet: two places above Zero and One, two below. */
 @container home (aspect-ratio < 1) {
-  .home-scene { --bw: 768; --bh: 1024; --hz: 35; --md: 42; --l: calc(var(--u) * 0.84); }
+  .home-scene { --bw: 768; --bh: 1024; --hz: 35; --md: 42; --l: calc(var(--u) * 0.84); --top: min(var(--edge), max(16px, calc(var(--u) * 17))); }
   .home-logo { --y: 21.5; --w: 280; }
   .home-play { --y: 79.5; --w: 290; }
   .home-zero { --x: 18.6; --y: 76.4; --w: 262; }
@@ -283,6 +287,7 @@
   .home-scene:has(.home-faces) .home-logo { --x: 46; --y: 17; }
   .home-faces { display: grid; grid-template-columns: 1fr 1fr; }
   .home-carry, .home-one-says { --x: 82; --y: 49; --card: 262; }
+  .home-carry { --most: max(18px, calc(var(--u) * 21)); }
   .home-grown-ups { inset-inline: 0; flex-direction: column; width: max-content; margin-inline: auto; }
   .home-flowers-end { display: none; }
   .welcome-zero { --x: 25; --y: 93; --w: 320; }
@@ -298,13 +303,13 @@
 
 /* A phone held upright: Zero, One and the big button, and below them the places like on a small map. */
 @container home (aspect-ratio < 1) and (width < 600px) {
-  .home-scene { --bw: 390; --bh: 844; --hz: 26; --md: 32.5; --l: calc(var(--u) * 0.52); --edge: clamp(0.8rem, calc(var(--u) * 14), 1rem); }
+  .home-scene { --bw: 390; --bh: 844; --hz: 26; --md: 32.5; --l: calc(var(--u) * 0.52); --edge: clamp(0.8rem, calc(var(--u) * 14), 1rem); --top: min(var(--edge), max(12.8px, calc(var(--u) * 17))); }
   .home-sun, .home-sunlight { left: 40%; top: 5%; }
   /* Between the small things at the edges, which change sides. */
   [dir='rtl'] :is(.home-sun, .home-sunlight) { left: 60%; }
   .home-player-name { max-width: 4.2em; }
   /* Larger letters grow as far as there is room beside each other. */
-  .home-sign { --sign: 18; font-size: min(max(1.125rem, calc(var(--u) * var(--sign))), max(18px, 5.2cqw)); }
+  .home-sign { --sign: 18; font-size: min(max(1.125rem, calc(var(--u) * var(--sign))), max(18px, 4.9cqw)); }
   .home-play .home-sign { --sign: 32; font-size: min(max(1.75rem, calc(var(--u) * var(--sign))), max(28px, 9.6cqw)); }
   .home-logo { --y: 18.4; --w: 172; }
   .home-play { --y: 47.2; --w: 178; }
@@ -313,10 +318,11 @@
   /* His hair blows to the left in every language. */
   [dir='rtl'] .home-one { --x: 82; }
   .home-create { --x: 24; --y: 76; --w: 158; }
-  .home-packs { --x: 79; --y: 73.6; --w: 92; }
+  .home-packs { --x: 78; --y: 73.6; --w: 92; }
   .home-activities { --x: 24; --y: 92.2; --w: 150; }
   .home-world { --x: 77; --y: 92.2; --w: 152; }
   .home-say { --x: 3; --y: 25.8; --tail: 1rem; max-width: 94%; }
+  .home-listen { --cap: max(64px, 17cqw); margin-block-end: 14px; }
   .home-say:not([data-open]) .home-bubble { display: none; }
   /* While he talks, his words need the place of the logo. */
   .home-scene:has(.home-say[data-open]):not(:has(.home-faces)) .home-logo { opacity: 0; }
@@ -327,9 +333,10 @@
   .home-scene:has(.home-faces) .home-play { --y: 50.4; }
   .home-scene:has(.home-faces) .home-friend { --y: 50; }
   .home-carry, .home-one-says { --x: 45; --y: 57.2; --card: 290; }
+  .home-carry { --most: max(18px, 5.2cqw); }
   .home-carry::after { top: -0.5rem; bottom: auto; left: 76%; }
-  .home-carry-picture { width: 3.75rem; }
-  .home-grown-ups { inset-inline: max(1em, env(safe-area-inset-left)) auto; flex-direction: row; margin: 0; }
+  .home-carry-picture { width: 60px; }
+  .home-grown-ups { inset-block-end: max(8px, env(safe-area-inset-bottom)); inset-inline: max(1em, env(safe-area-inset-left)) auto; flex-direction: row; margin: 0; }
   .welcome-zero { --x: 26; --y: 95; --w: 206; }
   .welcome-one { --x: 75; --y: 95; --w: 206; }
   .welcome-languages { --y: 64; --w: 320; --disc: 104; flex-direction: column; align-items: center; gap: calc(var(--u) * 18); }
@@ -353,27 +360,27 @@
   .home-scene:has(.home-faces) .home-friend { --y: 58; }
   .home-say:has(.home-faces) { --y: 34.6; }
   .home-create { --y: 78.6; }
-  .home-packs { --y: 76; }
+  .home-packs { --x: 77.6; --y: 76; }
   .home-activities { --x: 22.4; --y: 97; }
   .home-world { --x: 78.6; --y: 97; }
   .home-carry, .home-one-says { --y: 61; }
-  .home-carry { min-height: 4rem; padding: 0.3em; padding-inline-end: 0.9em; }
-  .home-carry-picture { width: 3.25rem; }
+  .home-carry { min-height: 64px; padding: 0.3em; padding-inline-end: 0.9em; }
+  .home-carry-picture { width: 52px; }
   .home-carry-text > span { display: none; }
   .home-grown-ups { inset-inline: 0; flex-direction: column; margin-inline: auto; }
   .welcome-languages { --y: 65.6; }
-  .home-tag { justify-content: center; min-width: 2.75rem; padding: 0 0.625rem; font-size: 0; }
-  .home-tag svg { font-size: 1.125rem; }
-  .home-tag-news { font-size: 0.875rem; }
+  .home-tag { justify-content: center; min-width: 44px; padding: 0 10px; font-size: 0; }
+  .home-tag svg { font-size: 18px; }
+  .home-tag-news { font-size: 14px; }
   .welcome-companion { --y: 97; gap: 0.5rem; }
   .welcome-actions .z1-toy { --cap: 3rem; font-size: 1.125rem; }
 }
 
 /* A phone on its side. */
 @container home (aspect-ratio >= 1.45) and (height < 480px) {
-  .home-scene { --bw: 844; --bh: 390; --hz: 40; --md: 52; --l: calc(var(--u) * 0.6); --edge: clamp(0.8rem, calc(var(--u) * 14), 1rem); }
-  .home-sign { --sign: 18; }
-  .home-play .home-sign { --sign: 32; }
+  .home-scene { --bw: 844; --bh: 390; --hz: 40; --md: 52; --l: calc(var(--u) * 0.6); --edge: clamp(0.8rem, calc(var(--u) * 14), 1rem); --top: min(var(--edge), max(12.8px, calc(var(--u) * 15))); }
+  .home-sign { --sign: 18; font-size: min(max(1.125rem, calc(var(--u) * var(--sign))), max(18px, calc(var(--u) * 21))); }
+  .home-play .home-sign { --sign: 32; font-size: min(max(1.75rem, calc(var(--u) * var(--sign))), max(28px, calc(var(--u) * 38))); }
   .home-logo { --x: 46; --y: 18; --w: 122; }
   .home-play { --y: 97; --w: 186; }
   .home-zero { --x: 32; --y: 96.5; --w: 172; }
@@ -383,6 +390,7 @@
   .home-packs { --x: 88; --y: 45.6; --w: 78; }
   .home-world { --x: 88.4; --y: 96; --w: 140; }
   .home-say { --x: 21.5; --y: 46; --tail: 1.25rem; max-width: max(23rem, calc(var(--u) * 390)); }
+  .home-listen { --cap: max(64px, calc(var(--u) * 64)); }
   .home-say:not([data-open]) .home-bubble { display: none; }
   /* While he talks, his words need the place of the card. */
   .home-scene:has(.home-say[data-open]) .home-carry { opacity: 0; pointer-events: none; }
@@ -395,13 +403,13 @@
   .home-scene:has(.home-faces) .home-logo { --x: 9.4; --y: 17.4; --w: 116; }
   [dir='rtl'] :is(.home-sun, .home-sunlight) { left: 42%; }
   .home-carry, .home-one-says { --x: 69; --y: 43; }
-  .home-carry { max-width: max(11.875rem, calc(var(--u) * 200)); }
-  .home-carry-picture { width: 4rem; }
+  .home-carry { max-width: max(190px, calc(var(--u) * 236)); }
+  .home-carry-picture { width: 64px; }
   .home-carry-text > span { display: none; }
   .home-flowers-start, .home-flowers-end { display: none; }
-  .home-grown-ups { inset-block: 0.875em auto; inset-inline: auto calc(max(1em, env(safe-area-inset-right)) + 4 * max(2.75rem, 3.125em) + 0.75em); }
-  .home-tag { gap: 0.25rem; justify-content: center; min-width: 2.75rem; padding: 0 0.625rem; font-size: 0; }
-  .home-tag svg, .home-tag-news { font-size: 1.125rem; }
+  .home-grown-ups { inset-block: 0.875em auto; inset-inline: auto calc(max(1em, env(safe-area-inset-right)) + 4 * max(44px, 3.125em) + 0.75em); font-size: var(--top); }
+  .home-tag { gap: 4px; justify-content: center; min-width: 44px; padding: 0 10px; font-size: 0; }
+  .home-tag svg, .home-tag-news { font-size: 18px; }
   .welcome-zero { --x: 14; --y: 97; --w: 190; }
   .welcome-one { --x: 86; --y: 97; --w: 190; }
   .welcome-languages { --y: 72; --w: 500; --disc: 134; --hello: 25; }
@@ -455,13 +463,15 @@ div:has(> .home:is([data-waiting], [data-opening])) ~ .news { display: none; }
 @container page (width < 37.5rem) {
   div:has(> .home) ~ .news { inset-inline: 1rem; max-width: none; }
 }
-/* A big window has room for it at the balloon, which leads to the same place. */
 /* The largest letters on a phone. */
 @container page (width < 19rem) {
   .home-player-name { display: none; }
-  .home-puff { width: 2.25rem; height: 2.25rem; }
-  .home-tag { min-height: 2rem; }
+  .home-logo { --y: 19.6; --w: 160; }
+  @container home (height < 740px) {
+    .home-logo { --y: 22; --w: 136; }
+  }
 }
+/* A big window has room for it at the balloon, which leads to the same place. */
 @media (height >= 44rem) {
   @container page (width >= 85rem) {
     div:has(> .home) ~ .news { inset-block: 5.25rem auto; }

@@ -1,0 +1,94 @@
+/* ---------- The list ---------- */
+
+.reward-tools { display: grid; gap: 0.75rem; }
+.reward-tools > .z1-search { max-width: 26rem; }
+.reward-types { display: flex; flex-wrap: wrap; gap: 0.3125rem; }
+.reward-types .z1-chip-main { padding-inline: 0.375rem 0.625rem; }
+.reward-types img { flex: none; width: 1.75rem; height: 1.75rem; object-fit: contain; }
+
+.reward-rows { container: rewards / inline-size; gap: 0.5rem; }
+.reward-row { display: flex; align-items: center; gap: 0.5rem; min-height: 5rem; padding-block: 0.3125rem; padding-inline: 0.375rem 1rem; border-radius: var(--radius-panel); background: var(--color-white); box-shadow: var(--shadow-soft); }
+.reward-row > a { display: flex; flex: 1; align-items: center; gap: 0.875rem; min-width: 0; min-height: 4.5rem; border-radius: 1rem; color: inherit; text-decoration: none; }
+.reward-look { position: relative; flex: none; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); width: 5.25rem; height: 4.25rem; padding: 0.3125rem; border-radius: 1rem; background: radial-gradient(circle at 50% 45%, var(--color-yellow-light), var(--color-yellow-soft) 70%); }
+.reward-look > img { width: 100%; height: 100%; object-fit: contain; transition: transform 240ms var(--ease-toy); }
+.reward-look > i { position: absolute; inset-block-start: 0.25rem; inset-inline-start: 0.25rem; display: grid; place-items: center; min-width: 1.5rem; height: 1.5rem; padding-inline: 0.25rem; border-radius: 0.75rem; background: var(--color-white); box-shadow: var(--shadow-soft); font-family: var(--font-display); font-size: 0.875rem; font-style: normal; font-weight: var(--font-weight-semibold); }
+.reward-text { display: grid; flex: 1 1 0; min-width: 0; line-height: 1.3; }
+.reward-text strong { font-family: var(--font-display); font-size: 1.125rem; font-weight: var(--font-weight-semibold); }
+.reward-text > span { color: var(--color-ink-2); font-size: 0.9375rem; }
+.reward-text > .reward-warning { display: flex; gap: 0.375rem; color: var(--color-coral-shade); font-weight: 600; }
+.reward-warning > svg { flex: none; width: 1.125rem; height: 1.125rem; margin-top: 0.0625rem; }
+/* What the app tells the child, where there is room for it. */
+.reward-says { flex: 1.25 1 0; padding-inline: 1rem; border-inline-start: 2px solid var(--color-line); color: var(--color-ink-2); font-size: 0.9375rem; line-height: 1.4; text-wrap: pretty; }
+@container rewards (width < 54rem) { .reward-says { display: none; } }
+.reward-row[data-off] .reward-look { filter: grayscale(0.85); opacity: 0.6; }
+@media (hover: hover) { .reward-row > a:hover .reward-look > img { transform: translateY(-2px) scale(1.06); } }
+
+@media (width < 40rem) {
+  .reward-types { flex-wrap: nowrap; margin: -0.25rem -1rem; padding: 0.25rem 1rem; overflow-x: auto; position: relative; scrollbar-width: none; }
+  .reward-types > * { flex: none; }
+  .reward-row { gap: 0.25rem; padding-inline: 0.125rem 0.625rem; }
+  .reward-row > a { gap: 0.625rem; }
+  .reward-look { width: 4.25rem; }
+  .reward-row > .z1-badge { position: absolute; inset-block-end: 0.25rem; inset-inline-start: 3rem; }
+}
+
+/* ---------- One reward ---------- */
+
+.reward-page .stage-panel > .z1-panel-body { grid-template-columns: minmax(0, 1fr) 23rem; }
+@media (width < 78rem) { .reward-page .stage-panel > .z1-panel-body { grid-template-columns: minmax(0, 1fr); } }
+/* Both pictures together are as high as the screen, below the head of the page. */
+.reward-stages { --stage-height: 100rem; display: grid; gap: 0.875rem; width: 100%; max-width: max(18rem, (100dvh - 17rem) * 0.93); }
+.reward-stages > figure { display: grid; gap: 0.625rem; margin: 0; }
+.reward-stages figcaption { color: var(--color-ink-2); font-size: 0.9375rem; text-align: center; }
+
+.reward-pictures { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr)); gap: 0.375rem; }
+.reward-pictures > label { position: relative; display: grid; aspect-ratio: 1; padding: 0.375rem; border-radius: 1rem; cursor: pointer; }
+.reward-pictures img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.reward-pictures input { position: absolute; inset: 0; z-index: 1; margin: 0; appearance: none; border-radius: inherit; cursor: inherit; }
+.reward-pictures > label:has(:checked) { background: var(--color-blue-soft); box-shadow: 0 0 0 2px var(--color-blue); }
+@media (hover: hover) { .reward-pictures > label:not(:has(:checked)):hover { background: var(--color-mist); } }
+
+.reward-rules .z1-cards { --narrowest: 7.5rem; }
+.reward-rules .z1-card-picture { height: 3rem; color: var(--color-ink-2); font-size: 1.625rem; }
+.reward-rules .z1-card:has(:checked) .z1-card-picture { background: var(--color-blue); color: var(--color-white); }
+.reward-rules .z1-card-mark { top: 1.375rem; inset-inline-end: 1.375rem; }
+.reward-rule { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); align-items: start; gap: 0.75rem 1.25rem; }
+.reward-note { display: flex; gap: 0.5rem; margin: 0; padding: 0.625rem 0.75rem; border-radius: 0.875rem; background: var(--color-blue-soft); font-size: 0.9375rem; line-height: 1.4; }
+.reward-note[data-serious] { background: var(--color-coral-soft); }
+.reward-note > svg { flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.0625rem; }
+.reward-goal { display: flex; align-items: center; gap: 0.875rem; padding: 0.875rem 1rem; border-radius: 1.125rem; background: var(--color-yellow-soft); }
+.reward-goal > svg { flex: none; width: 2rem; height: 2rem; }
+.reward-goal strong { font-family: var(--font-display); font-size: 1.1875rem; font-weight: var(--font-weight-semibold); }
+.reward-goal p { margin: 0; color: var(--color-ink-2); }
+.reward-on { display: grid; gap: 0.625rem; }
+
+/* ---------- The app, in the pixels of its own screen. These rules stand in apps/play: parts/reward-dialog.css and screens/me/room/{awaited,room}.css. ---------- */
+
+.reward-screen { height: 100%; container: page / inline-size; font-family: var(--font-display); }
+.reward-screen p { margin: 0; }
+.reward-won { position: relative; display: grid; align-items: safe center; height: 100%; padding: 2.5rem 1.25rem 1rem; }
+.reward-won > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.62); }
+.reward-won > .z1-kid-dialog { animation: none; }
+.reward { display: grid; justify-items: center; gap: 0.5rem; text-align: center; font-size: 1.25rem; }
+.reward-picture { position: relative; display: grid; place-items: center; width: 16rem; aspect-ratio: 1; }
+.reward-picture::before { content: ''; position: absolute; inset: -6%; border-radius: 50%; background: radial-gradient(circle, var(--color-yellow-light), transparent 68%); }
+.reward-picture > * { position: relative; width: 100%; }
+.reward-name { font-family: var(--font-display); font-size: 1.75rem; font-weight: var(--font-weight-semibold); }
+
+.reward-drawer { display: grid; align-items: center; height: 100%; padding: 0.75rem; background: linear-gradient(to bottom, #a86f3b, #c08a50); box-shadow: inset 0 0.375rem 0.75rem rgb(87 49 43 / 0.45); }
+.reward-asked { display: flex; align-items: center; gap: 12px; padding-inline-end: 20px; border-radius: 54px; background: var(--color-paper); }
+.awaited { position: relative; flex: none; display: grid; place-items: center; width: 104px; aspect-ratio: 1; padding: 14px; border-radius: 50%; background: #c08a50; }
+.awaited > img { width: 100%; height: 100%; object-fit: contain; filter: brightness(0) invert(1); opacity: 0.82; }
+.awaited[data-print] { isolation: isolate; }
+.awaited[data-print] > img { border-radius: 8%; filter: contrast(0.8) brightness(1.3); mix-blend-mode: luminosity; }
+.awaited > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgb(255 255 255 / 0.45); stroke-width: 7; }
+.awaited circle + circle { stroke: var(--color-yellow); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.how-to { flex: 1; font-size: 1.125rem; line-height: 1.3; }
+.how-to:lang(ar) { line-height: 1.6; }
+.how-to-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.125rem 0.625rem; font-size: 1.25rem; font-weight: var(--font-weight-semibold); }
+.how-far { padding: 0 0.625rem; border-radius: 1rem; background: var(--color-yellow-soft); font-size: 1.125rem; white-space: nowrap; }
+.how-to-go { flex: none; white-space: nowrap; }
+[data-narrow] .reward-asked { gap: 10px; padding-inline-end: 10px; }
+[data-narrow] .awaited { width: 72px; margin-inline-start: 6px; padding: 10px; }
+[data-narrow] .how-to { padding-block: 10px; }
+[data-narrow] .how-far, [data-narrow] .how-to-go .z1-toy-content > span { display: none; }

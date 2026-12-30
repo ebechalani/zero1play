@@ -83,7 +83,7 @@ export function Stage({ config, round: { cards: dealt, peek }, roundIndex, env, 
     },
   });
 
-  const { open, found, help } = table;
+  const { open, found } = table;
   const isFound = ({ resourceId }: MemoryCard) => found.includes(resourceId);
   const isWanted = (card: MemoryCard) => advice?.wanted.includes(card) ?? false;
   const pairOf = ({ resourceId }: MemoryCard) => pairs.indexOf(resourceId);
@@ -132,7 +132,8 @@ export function Stage({ config, round: { cards: dealt, peek }, roundIndex, env, 
     const mark = marks.of(card.key);
     if (isFound(card)) return mark === 'correct' ? mark : 'matched';
     if (open.includes(card)) return mark;
-    return help?.level === 2 && isWanted(card) ? 'hint' : 'idle';
+    // "Look for the glow", says the friend, so whatever still matters glows.
+    return advice?.lively.includes(card) ? 'hint' : 'idle';
   };
   const isOpen = (card: MemoryCard) => env.reveal || looking !== null || isFound(card) || open.includes(card) || (isShowing && isWanted(card));
   const labelOf = (card: MemoryCard) => {

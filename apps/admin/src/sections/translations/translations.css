@@ -1,0 +1,52 @@
+.texts-help { margin: 0; max-width: 60rem; }
+
+.texts { width: 100%; table-layout: fixed; border: 1px solid var(--color-line); border-collapse: separate; border-spacing: 0; border-radius: var(--radius-panel); background: var(--color-white); box-shadow: var(--shadow-soft); }
+.portal-page:has(.texts tbody:focus-within) { overflow-anchor: none; }
+.texts th { text-align: start; }
+.texts th > span { display: block; }
+.texts thead th { position: sticky; top: 0; z-index: 3; height: 2.75rem; padding: 0 0.9375rem; background: var(--color-mist); color: var(--color-ink-2); font-size: 0.875rem; font-weight: 700; }
+.texts thead th:first-child { border-start-start-radius: var(--radius-panel); }
+.texts thead th:last-child { border-start-end-radius: var(--radius-panel); }
+.texts-place th { position: sticky; top: 2.75rem; z-index: 2; height: 3rem; padding: 0 0.9375rem; border-block: 1px solid var(--color-line); background: var(--color-white); font-family: var(--font-display); font-size: 1.125rem; font-weight: var(--font-weight-semibold); }
+.texts-place th > span { display: flex; align-items: center; gap: 0.625rem; }
+.texts-place svg { flex: none; width: 1.375rem; height: 1.375rem; }
+.texts-place small { color: var(--color-ink-3); font-family: var(--font-body); font-size: 0.875rem; font-weight: 600; }
+.texts td { padding: 0.25rem; border-top: 1px solid var(--color-line); vertical-align: top; }
+.texts-place + tbody td { border-top: 0; }
+
+.text { display: grid; border-radius: 0.75rem; }
+.text + .text { margin-top: 0.25rem; }
+.text > small { justify-self: start; padding: 0.375rem 0.6875rem 0; color: var(--color-ink-3); font-size: 0.875rem; font-weight: 700; }
+.text > textarea { display: block; width: 100%; min-height: var(--control); padding: 0.5625rem 0.625rem; border: 1.5px solid transparent; border-radius: 0.75rem; background: none; color: var(--color-ink); font: inherit; line-height: 1.5; resize: none; scroll-margin-block: 7rem 5rem; field-sizing: content; }
+.text > textarea:lang(ar) { font-size: 1.125rem; line-height: 1.7; }
+@media (hover: hover) { .text > textarea:hover { border-color: var(--color-edge); } }
+.text > textarea[aria-invalid] { border-color: var(--color-danger); }
+.text > textarea:focus { border-color: var(--color-blue); outline: 2px solid var(--color-blue); outline-offset: -1px; background: var(--color-white); }
+.text[data-own] { background: var(--color-blue-soft); }
+.text[data-own] small { color: var(--color-ink-2); }
+.text[data-own] > textarea { font-weight: 700; }
+.text-original { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 0.5rem; padding: 0.375rem 0.25rem 0 0; padding-inline-start: 0.6875rem; }
+.text-original > p { flex: 1 1 8rem; margin: 0; padding-bottom: 0.375rem; font-size: 0.9375rem; line-height: 1.4; }
+.text-original small { display: block; font-size: 0.875rem; font-weight: 700; }
+.text-notes { display: grid; gap: 0.25rem; padding: 0.25rem 0.6875rem 0.5rem; font-size: 0.9375rem; line-height: 1.4; }
+.text-notes > p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; margin: 0; }
+.text-notes > p > span { flex: 1 1 10rem; }
+.text-notes svg { flex: none; width: 1.125rem; height: 1.125rem; }
+.text-notes > [data-serious] { color: var(--color-coral-shade); font-weight: 700; }
+
+/* On a narrow page every text becomes a small card. */
+@media (width < 48rem) {
+  .texts, .texts tbody, .texts tr, .texts td, .texts-place th { display: block; }
+  .texts { border: 0; background: none; box-shadow: none; }
+  .texts thead { display: none; }
+  .texts tbody { margin-bottom: 0.75rem; border: 1px solid var(--color-line); border-radius: var(--radius-panel); background: var(--color-white); box-shadow: var(--shadow-soft); }
+  .texts .texts-place { position: sticky; top: 0; z-index: 2; margin-inline: -1rem; border: 0; border-radius: 0; background: var(--color-paper); box-shadow: none; }
+  .texts-place th { position: static; height: auto; padding: 0.5rem 1rem; border: 0; background: none; line-height: 1.3; }
+  .texts-place th > span { display: grid; grid-template-columns: auto 1fr; gap: 0 0.625rem; }
+  .texts-place svg { grid-row: span 2; }
+  .texts td { position: relative; padding: 0.25rem; padding-inline-start: 2.5rem; }
+  .texts tbody td:not(:first-child) { border-top: 1px solid var(--color-line); }
+  .texts tbody td:first-child { border-top: 0; }
+  .texts td::before { content: var(--lang); position: absolute; inset-block-start: 0.875rem; inset-inline-start: 0.875rem; color: var(--color-ink-3); font-size: 0.875rem; font-weight: 700; }
+  .texts td:has(.text > small)::before { inset-block-start: 0.625rem; }
+}
