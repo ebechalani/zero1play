@@ -87,6 +87,20 @@ describe('the voices of an Android tablet', () => {
   });
 });
 
+describe('recording a voice', () => {
+  it('is allowed in every app that people install', async () => {
+    const [tablet, iPad, mac, signature] = await Promise.all(
+      ['native/android/app/src/main/AndroidManifest.xml', 'native/ios/App/App/Info.plist', 'src-tauri/Info.plist', `src-tauri/${tauri.bundle.macOS.entitlements}`].map(read),
+    );
+    // Capacitor asks for both, and one that is missing here counts as a no.
+    for (const permission of ['RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS']) expect(tablet).toContain(`<uses-permission android:name="android.permission.${permission}" />`);
+    // A tablet without a microphone can still have the app.
+    expect(tablet).toContain('<uses-feature android:name="android.hardware.microphone" android:required="false" />');
+    for (const info of [iPad, mac]) expect(info).toMatch(/<key>NSMicrophoneUsageDescription<\/key>\s*<string>[^<]+<\/string>/);
+    expect(signature).toMatch(/<key>com\.apple\.security\.device\.audio-input<\/key>\s*<true\/>/);
+  });
+});
+
 describe('what a computer still needs', () => {
   const nothing = () => null;
   it('is said before anything is built', () => {

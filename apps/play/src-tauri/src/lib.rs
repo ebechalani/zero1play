@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use tauri::ipc::Response;
+use tauri::webview::{PermissionKind, PermissionResponse};
 use tauri::{AppHandle, Emitter, Manager, State};
 
 /// Generous, but it stops somebody from opening a film as an activity.
@@ -110,6 +111,12 @@ pub fn run() {
         .plugin(tauri_plugin_process::init())
         .manage(OpenedFiles::default())
         .invoke_handler(tauri::generate_handler![take_opened_file])
+        // The page asks when a grown-up presses "Record". Without an answer from us, Linux
+        // refuses, and Windows asks on behalf of an address that nobody knows.
+        .on_permission_request(|_webview, kind| match kind {
+            PermissionKind::Microphone => PermissionResponse::Allow,
+            _ => PermissionResponse::Default,
+        })
         .setup(|app| {
             receive_files(app.handle(), std::env::args().skip(1));
             Ok(())

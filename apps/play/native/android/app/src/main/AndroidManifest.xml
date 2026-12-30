@@ -54,6 +54,11 @@
     <!-- Only for downloading new content. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Only for grown-ups who record their voice. The tablet asks them the first time. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
     <!-- Without this, the tablet does not tell the app that it has voices. -->
     <queries>
         <intent>

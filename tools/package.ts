@@ -46,7 +46,7 @@ export function missingTools(target: Target, platform: NodeJS.Platform = process
     }
     if (platform === 'darwin' && !look('xcode-select', '-p')) missing.push('The command line tools of Xcode: xcode-select --install');
     if (platform === 'linux' && look('pkg-config', '--modversion', 'webkit2gtk-4.1') === null) {
-      missing.push('System packages: sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils build-essential');
+      missing.push('System packages: sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev gstreamer1.0-pulseaudio patchelf xdg-utils build-essential');
     }
     if (!look('cargo', '--version')) missing.push('Rust: https://rustup.rs');
   }

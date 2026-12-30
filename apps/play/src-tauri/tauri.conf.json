@@ -90,9 +90,13 @@
       }
     },
     "macOS": {
-      "minimumSystemVersion": "11.0"
+      "minimumSystemVersion": "11.0",
+      "entitlements": "Entitlements.plist"
     },
     "linux": {
+      "deb": {
+        "recommends": ["gstreamer1.0-pulseaudio"]
+      },
       "appimage": {
         "bundleMediaFramework": true
       }

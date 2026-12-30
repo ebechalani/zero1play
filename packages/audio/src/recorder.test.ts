@@ -3,7 +3,7 @@ import { microphone } from './microphone.ts';
 import { createRecorder, RecorderError } from './recorder.ts';
 
 /** A microphone, as far as the recorder can see it. */
-class FakeTrack {
+class FakeTrack extends EventTarget {
   stopped = false;
   stop() {
     this.stopped = true;
@@ -18,6 +18,7 @@ class FakeMediaRecorder {
   static formats = ['audio/webm;codecs=opus', 'audio/webm'];
   static all: FakeMediaRecorder[] = [];
   static isTypeSupported = (format: string) => FakeMediaRecorder.formats.includes(format);
+  static sound = 'sound';
   state: 'inactive' | 'recording' = 'inactive';
   mimeType: string;
   ondataavailable: ((event: { data: Blob }) => void) | null = null;
@@ -34,7 +35,7 @@ class FakeMediaRecorder {
     this.state = 'inactive';
     // Browsers deliver the last piece and the end a moment later.
     setTimeout(() => {
-      this.ondataavailable?.({ data: new Blob(['sound']) });
+      this.ondataavailable?.({ data: new Blob([FakeMediaRecorder.sound]) });
       this.onstop?.();
     }, 5);
   }
@@ -70,6 +71,7 @@ beforeEach(() => {
   Object.assign(room, { loudness: 0.1, closed: 0 });
   FakeMediaRecorder.all = [];
   FakeMediaRecorder.formats = ['audio/webm;codecs=opus', 'audio/webm'];
+  FakeMediaRecorder.sound = 'sound';
   getUserMedia.mockClear();
 });
 afterEach(() => {
@@ -133,8 +135,9 @@ describe('recorder', () => {
     expect((await recorder.stop()).bytes.length).toBeGreaterThan(0);
   });
 
-  it('chooses a format that the library stores', async () => {
-    FakeMediaRecorder.formats = ['audio/mp4'];
+  it('chooses the format of Apple in Safari, because older iPads cannot play the other', async () => {
+    vi.stubGlobal('GestureEvent', class {});
+    FakeMediaRecorder.formats.push('audio/mp4');
     const recorder = createRecorder();
     await recorder.start();
     const stopping = recorder.stop();
@@ -168,6 +171,15 @@ describe('recorder', () => {
     expect(await outcomeAfter(1000)).toBe('silent');
     expect(await outcomeAfter(100)).toBe('fine');
   });
+  it('never hands over an empty file', async () => {
+    FakeMediaRecorder.sound = '';
+    const recorder = createRecorder();
+    await recorder.start();
+    await vi.advanceTimersByTimeAsync(1000);
+    const outcome = codeOf(recorder.stop());
+    await vi.advanceTimersByTimeAsync(10);
+    expect(await outcome).toBe('silent');
+  });
   it('never throws a word away that only the meter has missed', async () => {
     room.loudness = 0;
     const heard = new Float32Array(1000);
@@ -183,6 +195,79 @@ describe('recorder', () => {
     expect(await outcome()).toBe('silent');
     heard[700] = 0.02;
     expect(await outcome()).toBe('fine');
+  });
+
+  describe('where the browser promises files and makes empty ones, as on Linux', () => {
+    const BLOCK = 8192;
+    /** What the microphone hears next. */
+    let hear: (value: number) => void;
+    beforeEach(() => {
+      FakeMediaRecorder.formats = ['audio/mp4'];
+      const collector = { onaudioprocess: null as ((event: unknown) => void) | null, connect() {}, disconnect() {} };
+      hear = (value) => collector.onaudioprocess?.({ inputBuffer: { getChannelData: () => new Float32Array(BLOCK).fill(value) } });
+      vi.stubGlobal('AudioContext', class extends FakeAudioContext { sampleRate = 48_000; createScriptProcessor = () => collector; });
+      vi.stubGlobal('MediaStreamAudioSourceNode', class { connect() {} disconnect() {} });
+    });
+
+    it('writes down the samples, from the first sound on', async () => {
+      const recorder = createRecorder();
+      let isReady = false;
+      const starting = recorder.start().then(() => (isReady = true));
+      await vi.advanceTimersByTimeAsync(1500);
+      hear(0);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(isReady).toBe(false);
+      hear(0.5);
+      await starting;
+      expect(recorder.elapsedMs).toBeLessThan(5);
+      hear(0);
+      const stopping = recorder.stop();
+      hear(-0.25);
+      await vi.advanceTimersByTimeAsync(0);
+      hear(1);
+      const { bytes, mime } = await stopping;
+      expect(mime).toBe('audio/wav');
+      expect(FakeMediaRecorder.all).toEqual([]);
+      const view = new DataView(bytes.buffer);
+      expect(view.getUint32(24, true)).toBe(24_000);
+      expect(bytes.length).toBe(44 + 3 * BLOCK);
+      expect([0, 1, 2].map((block) => view.getInt16(44 + block * BLOCK, true) / 32767)).toEqual([0.5, 0, -0.25].map((value) => expect.closeTo(value, 3)));
+      expect(room.closed).toBe(2);
+      expect(stream.track.stopped).toBe(true);
+    });
+    it('keeps what there is when the microphone is unplugged', async () => {
+      const onEnded = vi.fn();
+      const recorder = createRecorder({ onEnded });
+      const starting = recorder.start();
+      await vi.advanceTimersByTimeAsync(0);
+      hear(0.5);
+      await starting;
+      stream.track.dispatchEvent(new Event('ended'));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(onEnded).toHaveBeenCalledOnce();
+      expect((await recorder.stop()).bytes.length).toBe(44 + BLOCK);
+    });
+    it('does not wait for ever for a microphone that is switched off', async () => {
+      room.loudness = 0;
+      const recorder = createRecorder();
+      const starting = recorder.start();
+      await vi.advanceTimersByTimeAsync(4000);
+      await starting;
+      const stopping = codeOf(recorder.stop());
+      await vi.advanceTimersByTimeAsync(400);
+      expect(await stopping).toBe('silent');
+    });
+    it('can be cancelled while it waits for the first sound', async () => {
+      const recorder = createRecorder();
+      const starting = codeOf(recorder.start());
+      await vi.advanceTimersByTimeAsync(500);
+      recorder.cancel();
+      hear(0.5);
+      expect(await starting).toBe('cancelled');
+      expect(stream.track.stopped).toBe(true);
+      await vi.advanceTimersByTimeAsync(400);
+      expect(room.closed).toBe(1);
+    });
   });
 
   it('can be cancelled, even while the question for the microphone is still open', async () => {

@@ -1,5 +1,6 @@
 import { MIME_EXTENSIONS, type Mime } from '@zero1/core';
 import { microphone } from './microphone.ts';
+import { browserWriter, sampleWriter, type Writer } from './writer.ts';
 
 export type RecorderErrorCode =
   /** Somebody said no, or the system does not allow this app to listen. */
@@ -54,12 +55,14 @@ const LIMIT_SECONDS = 60;
 /** Plenty for a voice, and a minute stays below half a megabyte. */
 const BITS_PER_SECOND = 64_000;
 
+/** What the browser can write by itself, if anything. */
 function pickFormat(): string | undefined {
   if (typeof MediaRecorder === 'undefined') return undefined;
   const opus = ['audio/webm;codecs=opus', 'audio/webm'];
   const aac = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4'];
-  // New versions of Safari write both, but older iPads can only play the second.
-  const formats = 'GestureEvent' in globalThis ? [...aac, ...opus] : [...opus, ...aac];
+  // New versions of Safari write both, but older iPads can only play the second. Nobody else
+  // needs that one, and the browser engine of Linux promises it but makes empty files.
+  const formats = 'GestureEvent' in globalThis ? [...aac, ...opus] : opus;
   return formats.find((format) => MediaRecorder.isTypeSupported(format));
 }
 
@@ -146,30 +149,24 @@ interface Session {
   finish(): void;
 }
 
-function record(stream: MediaStream, format: string, seconds: number, onEnded: () => void): Session {
-  const recorder = new MediaRecorder(stream, { mimeType: format, audioBitsPerSecond: BITS_PER_SECOND });
-  const chunks: Blob[] = [];
+function record(stream: MediaStream, writer: Writer, seconds: number, onEnded: () => void): Session {
   let asked = false;
-  recorder.ondataavailable = ({ data }) => chunks.push(data);
-  const stopped = new Promise<void>((resolve) => (recorder.onstop = () => resolve()));
-  recorder.start();
-
   const session: Session = {
     meter: createMeter(stream),
     startedAt: performance.now(),
     endedAt: null,
-    result: stopped.then(collect),
+    result: writer.sound.then(collect),
     finish() {
       asked = true;
-      if (recorder.state !== 'inactive') recorder.stop();
+      writer.stop();
     },
   };
-  const timer = setTimeout(() => recorder.stop(), seconds * 1000);
+  const timer = setTimeout(writer.stop, seconds * 1000);
   // Whoever calls `stop` gets the error. Until then nobody is listening.
   session.result.catch(() => {});
   return session;
 
-  async function collect(): Promise<Recording> {
+  async function collect(bytes: Uint8Array<ArrayBuffer>): Promise<Recording> {
     const { meter, startedAt } = session;
     const { mute } = meter;
     session.endedAt = performance.now();
@@ -178,10 +175,9 @@ function record(stream: MediaStream, format: string, seconds: number, onEnded: (
     // Gives the microphone back at once, so that its light goes out.
     for (const track of stream.getTracks()) track.stop();
     if (!asked) onEnded();
-    const mime = (recorder.mimeType || format).split(';')[0].trim();
+    const mime = writer.format.split(';')[0].trim();
     if (!(mime in MIME_EXTENSIONS)) throw new RecorderError('unsupported');
-    const bytes = new Uint8Array(await new Blob(chunks).arrayBuffer());
-    if (mute && (await isEmpty(bytes))) throw new RecorderError('silent');
+    if (bytes.length === 0 || (mute && (await isEmpty(bytes)))) throw new RecorderError('silent');
     return { bytes, mime: mime as Mime, durationMs: Math.round(session.endedAt - startedAt) };
   }
 }
@@ -204,8 +200,7 @@ export function createRecorder({ maxSeconds = LIMIT_SECONDS, onEnded }: Recorder
     async start() {
       cancel();
       const mine = attempt;
-      const format = pickFormat();
-      if (!format || !navigator.mediaDevices) throw new RecorderError('unsupported');
+      if (!navigator.mediaDevices) throw new RecorderError('unsupported');
       const over = microphone.open();
       quietOver = over;
       let stream: MediaStream | undefined;
@@ -214,7 +209,13 @@ export function createRecorder({ maxSeconds = LIMIT_SECONDS, onEnded }: Recorder
           audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
         });
         if (mine !== attempt) throw new RecorderError('cancelled');
-        const now = record(stream, format, Math.min(LIMIT_SECONDS, maxSeconds), () => {
+        const format = pickFormat();
+        const writer = format ? browserWriter(stream, format, BITS_PER_SECOND) : await sampleWriter(stream);
+        if (mine !== attempt) {
+          writer.stop();
+          throw new RecorderError('cancelled');
+        }
+        const now = record(stream, writer, Math.min(LIMIT_SECONDS, maxSeconds), () => {
           if (session === now) onEnded?.();
         });
         session = now;

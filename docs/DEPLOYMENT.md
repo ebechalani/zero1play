@@ -190,6 +190,8 @@ screen** in the menu of the browser.
   `ZERO1_KEY_PASSWORD`, then run `npm run package -- android release`.
 - **iPad:** `npm run package -- ios` on a Mac with Xcode prepares the project. Xcode signs it
   and sends it to the App Store.
+- **Both stores** ask why the app uses the microphone: a grown-up can record their voice for a
+  game or a story. The app sends recordings nowhere.
 
 `apps/play/android` and `apps/play/ios` are made by these commands. What differs from the
 standard projects is in `apps/play/native`.

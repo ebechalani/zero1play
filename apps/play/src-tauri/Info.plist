@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Tauri adds this to the Info.plist that it makes. macOS shows the text when it asks for the microphone. -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>To record your voice for your own games and stories.
+Pour enregistrer votre voix dans vos propres jeux et histoires.
+لتسجيل صوتك في ألعابك وقصصك.</string>
+</dict>
+</plist>

@@ -96,6 +96,11 @@
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<!-- The iPad shows this when it asks for the microphone, and refuses it without a reason. -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>To record your voice for your own games and stories.
+Pour enregistrer votre voix dans vos propres jeux et histoires.
+لتسجيل صوتك في ألعابك وقصصك.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

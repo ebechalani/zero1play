@@ -160,6 +160,18 @@ async function recording(): Promise<void> {
   const rest = await short.stop();
   expect('A recording ends by itself when the time is up', ended === 1 && Math.abs(rest.durationMs - 1200) < 200, `${ended} notice, ${rest.durationMs} ms`);
 
+  // As if it were the browser engine of Linux, which cannot write files.
+  const { MediaRecorder: usual } = globalThis;
+  Object.assign(globalThis, { MediaRecorder: undefined });
+  const plain = createRecorder();
+  await plain.start();
+  await sleep(1.2);
+  const samples = await plain.stop();
+  Object.assign(globalThis, { MediaRecorder: usual });
+  const sound = await context().decodeAudioData(samples.bytes.slice().buffer);
+  const loud = averageLoudness([sound.getChannelData(0)], sound.sampleRate);
+  expect('A browser that cannot write files records as well', samples.mime === 'audio/wav' && Math.abs(sound.duration * 1000 - samples.durationMs) < 450 && loud > -50, `${samples.mime}, ${samples.bytes.length} bytes, ${Math.round(sound.duration * 1000)} of ${samples.durationMs} ms, ${dB(loud)}`);
+
   const cancelled = createRecorder();
   const starting = cancelled.start().then(() => 'started', (error: unknown) => (error instanceof RecorderError ? error.code : String(error)));
   cancelled.cancel();
