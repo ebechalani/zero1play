@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
-import { useBlocker, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { useStore } from 'zustand';
 import { Mascot } from '@zero1/art';
 import { useLocale } from '@zero1/i18n';
@@ -7,6 +7,7 @@ import { Button, Dialog, EmptyState, IconButton, LinkButton, Panel, ProgressBar,
 import { useWorkspace } from '../../../app/context.tsx';
 import { Page } from '../../../parts/Page.tsx';
 import { S as K } from '../../../parts/strings.ts';
+import { useAskBeforeLeaving } from '../../../parts/useAskBeforeLeaving.ts';
 import { ChosenBar, useRemoveMany } from '../ChosenBar.tsx';
 import { CollectDialog } from '../collect.tsx';
 import type { Thing } from '../find.ts';
@@ -60,7 +61,7 @@ export function NewThings() {
   const settled = useRef<readonly Thing[]>([]);
   if (coming === 0) settled.current = isBeside && chosen.length > 0 ? chosen : things;
   const desk = useRef<HTMLDivElement>(null);
-  useAskBeforeLeaving(coming > 0);
+  useAskBeforeLeaving(() => coming > 0, { title: t(S.leaveFiles), message: t(S.leaveFilesText), icon: 'upload' });
   useTellWhatIsLeft(coming > 0, list.filter(({ state }) => state === 'failed' || state === 'loose').length, desk);
   useEffect(() => {
     Object.assign(shelf, { ids, back: '/library?new' });
@@ -216,14 +217,4 @@ function useTellWhatIsLeft(isBusy: boolean, left: number, desk: RefObject<HTMLEl
     }
     wasBusy.current = isBusy;
   }, [isBusy]);
-}
-
-function useAskBeforeLeaving(isBusy: boolean) {
-  const { t } = useLocale();
-  const confirm = useConfirm();
-  const blocker = useBlocker(({ currentLocation, nextLocation }) => isBusy && currentLocation.pathname !== nextLocation.pathname);
-  useEffect(() => {
-    if (blocker.state !== 'blocked') return;
-    void confirm({ title: t(S.leaveFiles), message: t(S.leaveFilesText), confirmLabel: t(K.leave), cancelLabel: t(K.stay), icon: 'upload' }).then((yes) => (yes ? blocker.proceed() : blocker.reset()));
-  }, [blocker.state]);
 }

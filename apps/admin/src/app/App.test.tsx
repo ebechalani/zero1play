@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { zCollection, type ReleasePreview, type SaveInput } from '@zero1/core';
 import { createMemoryBackend, picture, words } from '../test-kit.tsx';
@@ -41,6 +41,29 @@ describe('the portal', () => {
     expect(location.hash).toBe('#/collections/colours');
     expect(name.value).toBe('All colours');
 
+    fireEvent.click(publish);
+    fireEvent.click(await screen.findByText('Leave'));
+    await waitFor(() => expect(location.hash).toBe('#/releases'));
+  }, 60_000);
+
+  it('asks about every link, also while an earlier question is still there', async () => {
+    await openPortal('/collections/colours', ONE_CHANGE);
+    const [name] = await screen.findAllByDisplayValue('Colours');
+    fireEvent.change(name, { target: { value: 'All colours' } });
+    const publish = await publishLink();
+    const games = (await screen.findByText('Activities', { selector: 'a, a *' })).closest('a')!;
+
+    // The next link is followed before the page has drawn the answer.
+    fireEvent.click(publish);
+    const stay = await screen.findByText('Stay here');
+    await act(async () => {
+      fireEvent.click(stay);
+      await Promise.resolve();
+      fireEvent.click(games);
+    });
+    expect((await screen.findAllByText('Leave without saving?')).length).toBe(1);
+
+    // Another way out than the links, such as the button of the browser, replaces the question.
     fireEvent.click(publish);
     fireEvent.click(await screen.findByText('Leave'));
     await waitFor(() => expect(location.hash).toBe('#/releases'));

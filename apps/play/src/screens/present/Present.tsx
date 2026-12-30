@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useParams } from 'react-router';
 import { Icon, type IconName } from '@zero1/art';
 import type { Difficulty, PlayResult } from '@zero1/core';
@@ -220,7 +220,8 @@ function Controls({ game, steps, index, onActivity, onLeave, onGroup, onRestart,
   };
   const latest = useRef(actions);
   latest.current = actions;
-  useEffect(() => {
+  // A key counts from the moment the game can be seen.
+  useLayoutEffect(() => {
     // The keys of remote controls for presentations, and letters that are easy to remember.
     const keys: Record<string, keyof typeof actions> = {
       PageDown: 'next', n: 'next', PageUp: 'previous', p: 'previous', h: 'hint', a: 'answer', r: 'restart', f: 'fullscreen', c: 'hide',

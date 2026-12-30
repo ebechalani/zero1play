@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useBlocker, useLocation, useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { useStore } from 'zustand';
 import type { AdminItem, ItemKind, Status } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
-import { Button, cx, Dialog, IconButton, Menu, Panel, RadioCards, Toggle, useConfirm, useToast, type MenuEntry } from '@zero1/ui';
+import { Button, cx, Dialog, IconButton, Menu, Panel, RadioCards, Toggle, useToast, type MenuEntry } from '@zero1/ui';
 import { useWorkspace } from '../app/context.tsx';
 import { editorPath } from '../app/nav.ts';
 import { whereUsed } from '../app/references.ts';
 import { History } from './History.tsx';
 import { ItemLink } from './ItemLink.tsx';
 import { P, S } from './strings.ts';
+import { useAskBeforeLeaving } from './useAskBeforeLeaving.ts';
 import type { Draft } from './useDraft.ts';
 import { useRemove } from './useRemove.tsx';
 
@@ -184,13 +185,8 @@ export function useSaveKey(isOn: boolean, save: () => unknown) {
 /** Asks before unsaved changes are lost, inside the portal and when the window closes. */
 export function useLeaveGuard(isDirty: boolean) {
   const { t } = useLocale();
-  const confirm = useConfirm();
   const [free] = useState({ current: false });
-  const blocker = useBlocker(({ currentLocation, nextLocation }) => isDirty && !free.current && currentLocation.pathname !== nextLocation.pathname);
-  useEffect(() => {
-    if (blocker.state !== 'blocked') return;
-    void confirm({ title: t(S.leaveTitle), message: t(S.leaveText), confirmLabel: t(S.leave), cancelLabel: t(S.stay), danger: true }).then((yes) => (yes ? blocker.proceed() : blocker.reset()));
-  }, [blocker.state]);
+  useAskBeforeLeaving(() => isDirty && !free.current, { title: t(S.leaveTitle), message: t(S.leaveText), danger: true });
   useEffect(() => {
     if (!isDirty) return;
     const ask = (event: BeforeUnloadEvent) => event.preventDefault();
