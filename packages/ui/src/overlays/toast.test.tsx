@@ -36,6 +36,16 @@ describe('useToast', () => {
     expect(screen.queryByText('Saved')).toBeNull();
   });
 
+  it('stays longer when there is more to read', async () => {
+    const toast = setup();
+    const long = 'This device does not allow the microphone. Allow it in the settings of the browser or the device.';
+    act(() => void toast.warning(long));
+    await wait(7000);
+    expect(screen.queryByText(long)).toBeTruthy();
+    await wait(2000);
+    expect(screen.queryByText(long)).toBeNull();
+  });
+
   it('waits while somebody is reading it', async () => {
     const toast = setup();
     act(() => void toast.info('Read me'));

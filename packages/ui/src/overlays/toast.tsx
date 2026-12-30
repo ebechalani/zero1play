@@ -112,7 +112,7 @@ function ToastCard({ toast, held, onDismiss, onGone }: Omit<ToastListProps, 'toa
   const ref = useRef<HTMLDivElement>(null);
   const { id, title, message, tone = 'info', action, leaving = false } = toast;
   // Longer texts and buttons need more time.
-  const { duration = 4000 + 40 * (message?.length ?? 0) + (action || tone === 'error' ? 4000 : 0) } = toast;
+  const { duration = 4000 + 40 * (title.length + (message?.length ?? 0)) + (action || tone === 'error' ? 4000 : 0) } = toast;
 
   useEffect(() => {
     if (held || leaving || duration === null) return;
