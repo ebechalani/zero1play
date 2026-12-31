@@ -6,7 +6,6 @@ import { basename, dirname, extname, resolve } from 'node:path';
 import { withBrowser } from './lib/browser.mjs';
 
 const args = process.argv.slice(2);
-if (args[0]?.endsWith('.png') && !args.includes('--out')) await import('./screens.mjs'); // for a while
 const option = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
   return i === -1 ? fallback : args[i + 1];
