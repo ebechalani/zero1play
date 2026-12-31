@@ -86,6 +86,8 @@ describe('animals', () => {
       for (const place of places) expect(things.some(({ homes }) => homes.includes(place))).toBe(true);
       expect(new Set(things.map(({ id }) => id)).size).toBe(things.length);
       expect(things.map(({ id }) => id)).not.toContain('cow');
+      // Three find room at one place. Some animals have two homes, and whoever is put there first must not take the room of another one.
+      for (const place of places) expect(things.filter(({ homes }) => homes.includes(place)).length).toBeLessThanOrEqual(3);
     }
   });
   it('know that penguins live in the south and polar bears in the north', () => {

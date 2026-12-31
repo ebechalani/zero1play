@@ -106,7 +106,10 @@ export interface Lodger {
 /** So many can stand around one place. */
 const CROWD = 3;
 
-/** Places on the map and the animals that live there. Every place gets at least one. */
+/**
+ * Places on the map and the animals that live there. Every place gets at least one. Some animals are at home in two
+ * of them, and the child decides. So a place has room for everybody who could live there, whoever comes first.
+ */
 export function herdsFor(rng: Rng, animals: readonly Lodger[], counts: readonly { places: number; things: number }[], shuffle: boolean): { places: string[]; things: Lodger[] }[] {
   const uses = new Map<string, number>();
   const used = (id: string) => uses.get(id) ?? 0;
@@ -115,16 +118,18 @@ export function herdsFor(rng: Rng, animals: readonly Lodger[], counts: readonly 
   return counts.map((count) => {
     const places: string[] = [];
     const things: Lodger[] = [];
-    const lodgers = (place: string) => things.filter(({ homes }) => homes.find((home) => places.includes(home)) === place).length;
+    const isRoomy = (place: string, others: readonly Lodger[]) => others.filter(({ homes }) => homes.includes(place)).length <= CROWD;
     for (const place of seldom(known, (id) => id)) {
-      const [animal] = seldom(animals.filter((one) => one.homes.includes(place) && !things.includes(one)), ({ id }) => id);
-      if (!animal || places.length >= count.places) continue;
+      if (places.length >= count.places) break;
+      const all = [...places, place];
+      const animal = seldom(animals.filter((one) => one.homes.includes(place) && !things.includes(one)), ({ id }) => id).find((one) => all.every((home) => isRoomy(home, [...things, one])));
+      if (!animal) continue;
       places.push(place);
       things.push(animal);
     }
     for (const animal of seldom(animals, ({ id }) => id)) {
-      const home = animal.homes.find((one) => places.includes(one));
-      if (home && things.length < count.things && !things.includes(animal) && lodgers(home) < CROWD) things.push(animal);
+      const isHome = animal.homes.some((home) => places.includes(home));
+      if (isHome && things.length < count.things && !things.includes(animal) && places.every((home) => isRoomy(home, [...things, animal]))) things.push(animal);
     }
     for (const id of [...places, ...things.map((thing) => thing.id)]) uses.set(id, used(id) + 1);
     return { places: rng.shuffle(places), things: rng.shuffle(things).map(({ id, homes }) => ({ id, homes: homes.filter((home) => places.includes(home)) })) };

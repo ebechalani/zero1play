@@ -2,6 +2,7 @@ import { createRng } from '@zero1/core';
 import { describe, expect, it } from 'vitest';
 import { robotGrid, zRobotConfig, type RobotRound } from './logic.ts';
 import { answersFor, closestAnswer, runWheel, type WheelTask } from './wheel.ts';
+import { onTheWay } from './orders.ts';
 import { ahead, isFree, isInside, runProgram, same, solve, TURN_COMMANDS } from './world.ts';
 
 const LEVELS = [1, 2, 3] as const;
@@ -61,6 +62,21 @@ describe.each(['read', 'read-turns'])('orders that are given (%s)', (mode) => {
       for (const step of steps) if (step.command.startsWith('turn')) expect(isInside(map, ahead(step, step.dir))).toBe(true);
     }
   });
+});
+
+it('a way that comes back to a tile can be touched to its end', () => {
+  // The battery lies on one side of the robot and the goal on the other, so the way leads over the start again.
+  for (const level of LEVELS) {
+    const maps = LEVELS.map((own) => ({ level: own, cols: 3, rows: 2, start: { x: 1, y: 0, dir: 'left' }, goal: { x: 2, y: 0 }, items: [{ x: 0, y: 0 }], walls: [0, 1, 2].map((x) => ({ x, y: 1 })) }));
+    const [{ map, solution }] = game({ mode: 'read', maps }, 1, level);
+    const { steps } = runProgram(map, solution);
+    expect(steps.map(({ x }) => x)).toEqual([0, 1, 2]);
+    for (let done = 0; done < steps.length; done++) expect(onTheWay(map, steps, done, steps[done])).toEqual({ is: 'next', order: done });
+    // Where the way has been counts as known, and what comes later is not its turn yet.
+    expect(onTheWay(map, steps, 0, { x: 1, y: 0 }).is).toBe('known');
+    expect(onTheWay(map, steps, 0, { x: 2, y: 0 }).is).toBe('other');
+    expect(onTheWay(map, steps, 2, { x: 0, y: 0 }).is).toBe('known');
+  }
 });
 
 describe('the wheel', () => {

@@ -5,7 +5,7 @@ import { useLocale } from '@zero1/i18n';
 import { Board, type Pose } from './Board.tsx';
 import type { RobotConfig, RobotRound } from './logic.ts';
 import { OrderRow } from './OrderRow.tsx';
-import type { Answer } from './orders.ts';
+import { onTheWay, type Answer } from './orders.ts';
 import './read.css';
 import { planRead } from './readLayout.ts';
 import './robot-grid.css';
@@ -45,6 +45,8 @@ export function ReadStage({ round, roundIndex, env, api, answer }: StageProps<Ro
 
   /** So many orders are followed already. */
   const [done, setDone] = useState(0);
+  /** The same, known at once: a quick finger comes over several tiles before the screen is drawn again. */
+  const followed = useRef(0);
   const [isFound, setFound] = useState(false);
   const [isOver, setOver] = useState(false);
   const [shake, setShake] = useState(0);
@@ -123,6 +125,7 @@ export function ReadStage({ round, roundIndex, env, api, answer }: StageProps<Ro
   const goOn = (index: number, cell: Cell) => {
     const { item } = steps[index];
     api.note(noteFor(steps.slice(0, index).filter((_, i) => isStep(i)).length), { instrument: 'marimba' });
+    followed.current = index + 1;
     setDone(index + 1);
     if (index === orders.length - 1) return find(`order-${index + 1}`);
     api.attempt({ question: `order-${index + 1}`, correct: true, quiet: true });
@@ -135,7 +138,8 @@ export function ReadStage({ round, roundIndex, env, api, answer }: StageProps<Ro
 
   /** Returns true when a finger that leads the way may go on. */
   const touch = (cell: Cell): boolean => {
-    if (!isActive) return false;
+    const now = followed.current;
+    if (!isActive || now === orders.length) return false;
     if (answer === 'end') {
       if (same(cell, map.start)) return greet(cell);
       if (isStone(cell)) return knock(cell);
@@ -146,21 +150,21 @@ export function ReadStage({ round, roundIndex, env, api, answer }: StageProps<Ro
       setTried((before) => (before.some((other) => same(other, cell)) ? before : [...before, cell]));
       return refuse(cell, 'end');
     }
-    if (same(cell, here)) return greet(cell);
     if (answer === 'path') {
-      if (steps.slice(0, done).some((step) => same(step, cell)) || same(cell, map.start)) return greet(cell);
-      if (isStone(cell)) return knock(cell);
-      const next = orders.findIndex((_, i) => i >= done && isStep(i));
-      if (!same(steps[next], cell)) return refuse(cell, `order-${next + 1}`);
-      goOn(next, cell);
+      const { is, order } = onTheWay(map, steps, now, cell);
+      if (is === 'known') return greet(cell);
+      if (is === 'other') return isStone(cell) ? knock(cell) : refuse(cell, `order-${order + 1}`);
+      goOn(order, cell);
       return true;
     }
-    const dir = directionTo(here, cell);
+    const from = now > 0 ? steps[now - 1] : map.start;
+    if (same(cell, from)) return greet(cell);
+    const dir = directionTo(from, cell);
     // Somewhere else on the board: a tile that hops, and nothing more.
     if (dir === null) return greet(cell) && false;
-    if (dir !== steps[done].dir) return isStone(cell) ? knock(cell) : refuse(cell, `order-${done + 1}`);
-    goOn(done, cell);
-    return isStep(done);
+    if (dir !== steps[now].dir) return isStone(cell) ? knock(cell) : refuse(cell, `order-${now + 1}`);
+    goOn(now, cell);
+    return isStep(now);
   };
 
   /* ---------- Help and the answer ---------- */
@@ -180,6 +184,7 @@ export function ReadStage({ round, roundIndex, env, api, answer }: StageProps<Ro
   }, [env.hint]);
 
   const showAnswer = useEffectEvent(() => {
+    followed.current = 0;
     setDone(0);
     start(run, { playing: true, pace: Math.min(PACE / env.speed, WHOLE / steps.length) });
     return stop;
@@ -262,7 +267,7 @@ export function ReadStage({ round, roundIndex, env, api, answer }: StageProps<Ro
               {!isWalking &&
                 !isThere &&
                 pads.map(({ x, y, number }) => (
-                  <i key={`pad${x},${y}`} className="rg-pad" data-shown={answer === 'end' || undefined} style={at({ x, y })}>
+                  <i key={`pad${number}`} className="rg-pad" data-shown={answer === 'end' || undefined} style={at({ x, y })}>
                     <b>{n(number)}</b>
                   </i>
                 ))}

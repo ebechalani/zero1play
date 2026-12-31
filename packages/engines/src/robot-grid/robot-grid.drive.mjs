@@ -285,6 +285,17 @@ check('one stroke of the finger leads the robot along the whole way', demo('Read
   await reported(table, 'complete');
 });
 
+check('a quick finger that comes over all tiles at once makes no mistake', demo('Read', '&level=2&speed=2'), async (table) => {
+  const { page, at } = table;
+  const [from, to] = [await at(tileAt(table, 1, 4)), await at(tileAt(table, 4, 4))];
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y);
+  await page.mouse.up();
+  await reported(table, 'complete');
+  truthy(`a mistake in ${await reports(table)}`, !(await answers(table)).some((line) => line.endsWith('retry')));
+});
+
 check('arrow keys lead the robot, and at level 3 they look for the last tile', demo('Read', '&level=1&speed=2'), async (table) => {
   const { page } = table;
   await page.locator('.rg-touch button[tabindex="0"]').focus();

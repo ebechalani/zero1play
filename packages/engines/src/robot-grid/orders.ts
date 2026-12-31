@@ -1,6 +1,6 @@
 // Rows of orders that are given, and the child is the one who follows them. Pure functions.
 import type { Rng } from '@zero1/core';
-import { ahead, isInside, runProgram, same, solveNicely, turn, type Cell, type Command, type Control, type Direction, type RobotMap, DIRECTIONS } from './world.ts';
+import { ahead, isInside, runProgram, same, solveNicely, turn, type Cell, type Command, type Control, type Direction, type RobotMap, type Step, DIRECTIONS } from './world.ts';
 
 /** What the child shows: every single step, the tiles of the way, or only the last one of them. */
 export const ANSWERS = ['steps', 'path', 'end'] as const;
@@ -19,6 +19,16 @@ export interface OrdersWish {
 export interface Orders {
   map: RobotMap;
   orders: Command[];
+}
+
+/**
+ * What a tile means for a child that touches the way tile by tile, after `done` orders: the next one, one where the way
+ * has been, or another one. A way may come back to a tile, for something that lies at its side. So the next one counts first.
+ */
+export function onTheWay(map: RobotMap, steps: readonly Step[], done: number, cell: Cell): { is: 'next' | 'known' | 'other'; order: number } {
+  const order = steps.findIndex(({ command }, i) => i >= done && !command.startsWith('turn'));
+  if (order >= 0 && same(steps[order], cell)) return { is: 'next', order };
+  return { is: [map.start, ...steps.slice(0, done)].some((known) => same(known, cell)) ? 'known' : 'other', order };
 }
 
 const GO: Record<Direction, Command> = { up: 'go-up', right: 'go-right', down: 'go-down', left: 'go-left' };
