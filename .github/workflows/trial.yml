@@ -7,7 +7,7 @@ on:
         description: The run of "Apps" that has built it
         required: true
       system:
-        description: windows or android
+        description: windows, macos or android
         required: true
 permissions:
   contents: read
@@ -45,6 +45,22 @@ jobs:
       - if: always()
         run: bash tools/trial/show.sh
         shell: bash
+  macos:
+    if: inputs.system == 'macos'
+    runs-on: macos-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v6
+        with:
+          name: zero1-play-macos
+          path: installers
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - run: bash tools/trial/mac.sh installers
+        timeout-minutes: 6
+      - if: always()
+        run: bash tools/trial/show.sh
   android:
     if: inputs.system == 'android'
     runs-on: ubuntu-latest
