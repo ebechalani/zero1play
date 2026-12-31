@@ -1,10 +1,8 @@
 import { useEffect, useEffectEvent, useState } from 'react';
-import type { Run } from './world.ts';
+import type { Run, Step } from './world.ts';
 
-/** What a walk needs to know of its run. */
-type AnyRun = Pick<Run, 'success'> & { steps: readonly unknown[] };
-interface Walk<R extends AnyRun> {
-  run: R;
+interface Walk {
+  run: Run;
   /** How many steps were walked. */
   done: number;
   /** Goes on by itself. Otherwise every press is one step. */
@@ -19,23 +17,23 @@ interface Walk<R extends AnyRun> {
 const START_AFTER = 0.4;
 const HOME_AFTER = 2.4;
 
-interface WalkOptions<R extends AnyRun> {
+interface WalkOptions {
   paused: boolean;
-  onStep(step: R['steps'][number], number: number): void;
+  onStep(step: Step, number: number): void;
   /** Called once for every walk that comes to its end, by itself or one step at a time. */
-  onEnd(run: R, playing: boolean): void;
+  onEnd(run: Run, playing: boolean): void;
 }
 
 /** Lets the robot walk: by itself, or step by step. A pause stops it where it is. */
-export function useWalk<R extends AnyRun = Run>({ paused, onStep, onEnd }: WalkOptions<R>) {
-  const [walk, setWalk] = useState<Walk<R> | null>(null);
+export function useWalk({ paused, onStep, onEnd }: WalkOptions) {
+  const [walk, setWalk] = useState<Walk | null>(null);
 
-  const take = (walk: Walk<R>) => {
+  const take = (walk: Walk) => {
     setWalk({ ...walk, done: walk.done + 1 });
     onStep(walk.run.steps[walk.done], walk.done + 1);
   };
   const advance = useEffectEvent(take);
-  const finish = useEffectEvent((walk: Walk<R>) => {
+  const finish = useEffectEvent((walk: Walk) => {
     setWalk({ ...walk, end: walk.run.success ? 'arrived' : 'missed' });
     onEnd(walk.run, walk.playing);
   });
@@ -56,8 +54,8 @@ export function useWalk<R extends AnyRun = Run>({ paused, onStep, onEnd }: WalkO
   return {
     walk,
     /** Starts a walk. With `playing: false` it takes only the first step. */
-    start(run: R, { playing, pace }: Pick<Walk<R>, 'playing' | 'pace'>) {
-      const fresh: Walk<R> = { run, done: 0, playing, pace, end: null };
+    start(run: Run, { playing, pace }: Pick<Walk, 'playing' | 'pace'>) {
+      const fresh: Walk = { run, done: 0, playing, pace, end: null };
       if (playing || run.steps.length === 0) setWalk(fresh);
       else take(fresh);
     },

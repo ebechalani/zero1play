@@ -49,16 +49,14 @@ const ARROW_DIRECTION: Record<(typeof ARROW_COMMANDS)[number], Direction> = { 'g
 const MAX_STEPS = 300;
 
 export const same = (a: Cell, b: Cell) => a.x === b.x && a.y === b.y;
-export const isInside = (map: Pick<RobotMap, 'cols' | 'rows'>, { x, y }: Cell) => x >= 0 && y >= 0 && x < map.cols && y < map.rows;
-/** The tile in front of somebody who stands here and looks that way. It may lie outside the map. */
-export const ahead = ({ x, y }: Cell, dir: Direction): Cell => ({ x: x + DELTA[dir].x, y: y + DELTA[dir].y });
-export const isFree = (map: RobotMap, cell: Cell) => isInside(map, cell) && !map.walls.some((wall) => same(wall, cell));
-export const turn = (dir: Direction, by: 1 | -1) => DIRECTIONS[(DIRECTIONS.indexOf(dir) + by + 4) % 4];
+const inside = (map: RobotMap, { x, y }: Cell) => x >= 0 && y >= 0 && x < map.cols && y < map.rows;
+const isFree = (map: RobotMap, cell: Cell) => inside(map, cell) && !map.walls.some((wall) => same(wall, cell));
+const turn = (dir: Direction, by: 1 | -1) => DIRECTIONS[(DIRECTIONS.indexOf(dir) + by + 4) % 4];
 
-export interface State extends Cell {
+interface State extends Cell {
   dir: Direction;
 }
-export function apply(map: RobotMap, state: State, command: Command): State & { bump: boolean } {
+function apply(map: RobotMap, state: State, command: Command): State & { bump: boolean } {
   if (command === 'turn-left') return { ...state, dir: turn(state.dir, -1), bump: false };
   if (command === 'turn-right') return { ...state, dir: turn(state.dir, 1), bump: false };
   const dir = command === 'forward' ? state.dir : ARROW_DIRECTION[command];
@@ -142,18 +140,6 @@ function* waysTo({ from }: Moment): Generator<Command[]> {
 export function solve(map: RobotMap, control: Control): Command[] | null {
   const [arrival] = search(map, control);
   return arrival ? waysTo(arrival).next().value! : null;
-}
-
-/** Of all the shortest ways the first one that is good, or any of them when none is. */
-export function solveNicely(map: RobotMap, control: Control, isGood: (way: Command[]) => boolean): Command[] | null {
-  let compared = 0;
-  for (const arrival of search(map, control)) {
-    for (const way of waysTo(arrival)) {
-      if (isGood(way)) return way;
-      if (++compared === MANY) break;
-    }
-  }
-  return solve(map, control);
 }
 
 /** So many ways of the same length are compared. An empty map of the largest size has a few more. */

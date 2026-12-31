@@ -2,7 +2,6 @@ import type { IconName } from '@zero1/art';
 import { definePlural, defineStrings, type Phrase } from '@zero1/i18n';
 import type { ToyColor } from '@zero1/ui';
 import type { NewBead } from './program.ts';
-import type { StoneOrder } from './wheel.ts';
 import type { Direction } from './world.ts';
 
 /** What children hear, and read when words are shown. */
@@ -57,31 +56,6 @@ export const S = defineStrings('robot-grid', {
   hintSwap: { en: 'Place {n}: {bead} fits better', fr: 'Place {n} : mets plutôt {bead}', ar: 'اَلْأَنْسَبُ لِلْمَكَانِ {n}: {bead}' },
   hintPlay: { en: 'Press play', fr: 'Touche le bouton vert', ar: 'لِنَضْغَطْ زِرَّ التَّشْغِيل' },
 
-  /* Orders that are given, and the child shows where they lead. */
-  orders: { en: 'The orders', fr: 'Les ordres', ar: 'اَلْأَوَامِر' },
-  surprise: { en: 'Something is hidden at the end', fr: 'Une surprise est cachée au bout', ar: 'فِي النِّهَايَةِ مُفَاجَأَة' },
-  anotherTile: { en: 'Try another tile', fr: 'Essaie une autre case', ar: 'لِنُجَرِّبْ مُرَبَّعًا آخَر' },
-  hintOrder: { en: 'Now: {bead}', fr: 'Maintenant : {bead}', ar: 'اَلْآن: {bead}' },
-  hintSoFar: { en: 'After {n} orders: {cell}', fr: 'Après {n} ordres : {cell}', ar: 'بَعْدَ الْأَمْرِ {n}: {cell}' },
-  found: { en: 'Here it is!', fr: 'Trouvé !', ar: 'وَجَدْنَا الْمُفَاجَأَة!' },
-
-  /* A wheel that goes round with a few orders. */
-  stoneLeft: { en: 'If there is a stone in front, turn left', fr: 'S’il y a une pierre devant, tourne à gauche', ar: 'إِذَا كَانَ أَمَامَكَ حَجَرٌ، اِسْتَدِرْ يَسَارًا' },
-  stoneRight: { en: 'If there is a stone in front, turn right', fr: 'S’il y a une pierre devant, tourne à droite', ar: 'إِذَا كَانَ أَمَامَكَ حَجَرٌ، اِسْتَدِرْ يَمِينًا' },
-  wheel: { en: 'The wheel', fr: 'La roue', ar: 'اَلْعَجَلَة' },
-  untilThere: { en: 'The wheel turns until we are there', fr: 'La roue tourne jusqu’au but', ar: 'تَدُورُ الْعَجَلَةُ حَتَّى نَصِل' },
-  more: { en: 'One turn more', fr: 'Un tour de plus', ar: 'دَوْرَةٌ أُخْرَى' },
-  less: { en: 'One turn less', fr: 'Un tour de moins', ar: 'أَقَلُّ بِدَوْرَة' },
-  emptyWheel: { en: 'First put an order on the wheel', fr: 'Mets d’abord un ordre sur la roue', ar: 'لِنَضَعْ أَمْرًا عَلَى الْعَجَلَةِ أَوَّلًا' },
-  noStone: { en: 'No stone here', fr: 'Pas de pierre ici', ar: 'لَا حَجَرَ هُنَا' },
-  endless: { en: 'Now we go round and round for ever!', fr: 'On tourne en rond sans fin !', ar: 'نَدُورُ وَنَدُورُ بِلَا نِهَايَة!' },
-  hintTimes: { en: 'Look at the number in the middle', fr: 'Regarde le nombre au milieu', ar: 'لِنَنْظُرْ إِلَى الْعَدَدِ فِي الْوَسَط' },
-  wheelHowTo: {
-    en: 'Press Enter to put an order on the wheel. To move it, press Enter, choose a place with the arrow keys and press Enter again. Delete takes it off, Escape puts it back.',
-    fr: 'Appuie sur Entrée pour mettre un ordre sur la roue. Pour le déplacer, appuie sur Entrée, choisis une place avec les flèches, puis appuie encore sur Entrée. Suppr le retire, Échap le remet à sa place.',
-    ar: 'نَضْغَطُ مِفْتَاحَ الْإِدْخَالِ لِنَضَعَ أَمْرًا عَلَى الْعَجَلَة. لِنَقْلِهِ نَضْغَطُ مِفْتَاحَ الْإِدْخَالِ، ثُمَّ نَخْتَارُ مَكَانًا بِالْأَسْهُمِ، وَنَضْغَطُ مِفْتَاحَ الْإِدْخَالِ مَرَّةً أُخْرَى. مِفْتَاحُ Delete يُزِيلُهُ، وَمِفْتَاحُ Escape يُعِيدُهُ إِلَى مَكَانِه.',
-  },
-
   cell: { en: 'column {x}, row {y}', fr: 'colonne {x}, ligne {y}', ar: 'اَلْعَمُودُ {x}، الصَّفُّ {y}' },
   map: { en: 'Map, {cols} columns and {rows} rows', fr: 'Carte, {cols} colonnes et {rows} lignes', ar: 'خَرِيطَةٌ، عَدَدُ الْأَعْمِدَةِ {cols} وَعَدَدُ الصُّفُوفِ {rows}' },
   robotAt: { en: 'The robot is at {cell}', fr: 'Le robot est ici : {cell}', ar: 'اَلرُّوبُوت: {cell}' },
@@ -107,7 +81,7 @@ export const TIMES_OF = definePlural('robot-grid.times', {
 export const DIRECTION_NAMES: Record<Direction, Phrase> = { up: S.up, down: S.down, left: S.left, right: S.right };
 
 /** Commands keep their picture and colour on the shelf, on the string and on paper. None of them is mirrored in Arabic. */
-export const COMMANDS: Record<NewBead | StoneOrder, { name: Phrase; short: Phrase; icon: IconName; paint: ToyColor }> = {
+export const COMMANDS: Record<NewBead, { name: Phrase; short: Phrase; icon: IconName; paint: ToyColor }> = {
   'go-up': { name: S.goUp, short: S.shortUp, icon: 'arrow-up', paint: 'blue' },
   'go-down': { name: S.goDown, short: S.shortDown, icon: 'arrow-down', paint: 'leaf' },
   'go-left': { name: S.goLeft, short: S.shortLeft, icon: 'arrow-left', paint: 'turquoise' },
@@ -116,7 +90,4 @@ export const COMMANDS: Record<NewBead | StoneOrder, { name: Phrase; short: Phras
   'turn-left': { name: S.turnLeft, short: S.shortLeft, icon: 'turn-left', paint: 'turquoise' },
   'turn-right': { name: S.turnRight, short: S.shortRight, icon: 'turn-right', paint: 'orange' },
   repeat: { name: S.repeat, short: S.repeat, icon: 'repeat', paint: 'purple' },
-  // The same colours as turning without a condition. The stone in their picture makes the difference.
-  'stone-left': { name: S.stoneLeft, short: S.shortLeft, icon: 'turn-left', paint: 'turquoise' },
-  'stone-right': { name: S.stoneRight, short: S.shortRight, icon: 'turn-right', paint: 'orange' },
 };

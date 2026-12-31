@@ -44,40 +44,6 @@ export const STAR = draw(
   200,
 );
 
-/** What waits at the end of a way when nobody chose a picture. */
-export const GIFT = draw(
-  'robot-gift',
-  (a) => {
-    a.pill(28, 92, 164, 122, 'pink', { r: 22, gloss: false, shade: 0.12 });
-    a.pill(92, 92, 36, 122, 'yellow', { r: 6, gloss: false, shade: 0.12 });
-    a.pill(14, 66, 192, 46, 'pink', { r: 18, shade: 0.12 });
-    a.pill(90, 66, 40, 46, 'yellow', { r: 8, gloss: false, shade: 0.12 });
-    a.solid('M108 66C84 70 48 62 46 38C45 18 70 10 86 26C97 37 104 52 108 66Z', 'yellow', { shade: 0.12 });
-    a.solid('M112 66C136 70 172 62 174 38C175 18 150 10 134 26C123 37 116 52 112 66Z', 'yellow', { shade: 0.12 });
-    a.flat('M100 60C86 60 66 54 65 41C65 32 76 30 83 38C90 45 96 52 100 60Z', '#C9620F', 0.6);
-    a.flat('M120 60C134 60 154 54 155 41C155 32 144 30 137 38C130 45 124 52 120 60Z', '#C9620F', 0.6);
-    a.ball(110, 64, 17, 14, 'yellow');
-    a.shine(50, 80, 17, 6, -4, 0.7);
-  },
-  220,
-  220,
-);
-
-const [DEEP, GROOVE] = ['#47249E', { light: '#E9DEFF', base: '#C9B4FF', deep: '#A98BF5', shade: '#6938D9' }];
-/** A thick Zero that turns: orders lie in its groove, and its middle says how often it goes round. */
-export const WHEEL_BODY = draw(
-  'robot-wheel',
-  (a) => {
-    a.ball(200, 211, 188, 188, { light: DEEP, base: DEEP, deep: DEEP, shade: DEEP }, { gloss: false, shade: 0 });
-    a.ball(200, 196, 190, 190, 'purple', { gloss: false, shade: 0.05 });
-    a.ball(200, 197, 171, 171, GROOVE, { gloss: false, shade: 0.03 });
-    a.ball(200, 200, 73, 73, 'purple', { gloss: false, shade: 0.05 });
-    a.shine(74, 82, 32, 9, -45, 0.6);
-  },
-  400,
-  400,
-);
-
 /** A tool of the map editor. */
 export const ERASER = draw(
   'robot-eraser',

@@ -1,19 +1,15 @@
 import type { CSSProperties } from 'react';
+import { Icon } from '@zero1/art';
 import { Caption, DragPiece, DropTarget, Tile, useIsAsking } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { RoundButton } from '@zero1/ui';
 import { BUTTON_GAP, BUTTON_LIP, commandRoom, PLAY, type StagePlan } from './layout.ts';
 import type { NewBead } from './program.ts';
-import { OrderMark } from './OrderMark.tsx';
 import { COMMANDS, S } from './strings.ts';
-import { isStoneOrder, type StoneOrder } from './wheel.ts';
-
-/** The shelf of the wheel has two orders more. */
-type ShelfBead = NewBead | StoneOrder;
 
 const NEW = 'new:';
 /** The id that a command has on the shelf, and the command of such an id. Null: this is a bead on the string. */
-export const pieceOf = (type: ShelfBead) => `${NEW}${type}`;
+export const pieceOf = (type: NewBead) => `${NEW}${type}`;
 export const newBeadOf = (pieceId: string) => (pieceId.startsWith(NEW) ? (pieceId.slice(NEW.length) as NewBead) : null);
 
 export const SHELF = 'shelf';
@@ -23,15 +19,14 @@ const TRAY = 0.45;
 /** The commands in one, two or more columns, as areas of a grid. In every language left is on the left, and up is above down. */
 const ARROWS = [['up', 'left', 'right', 'down', 'repeat'], ['up down', 'left right', 'repeat repeat'], ['. up repeat', 'left down right'], ['left up down right', '. repeat repeat .'], ['left up down right repeat']];
 const TURNS = [['ahead', 'left', 'right', 'repeat'], ['ahead repeat', 'left right'], ['left ahead right', '. repeat .'], ['left ahead right repeat']];
-const STONES = [['ahead', 'left', 'right', 'stoneleft', 'stoneright'], ['ahead ahead', 'left right', 'stoneleft stoneright'], ['left ahead right', 'stoneleft . stoneright'], ['left stoneleft stoneright right', '. ahead ahead .'], ['left stoneleft ahead stoneright right']];
-const AREAS: Record<ShelfBead, string> = { 'stone-left': 'stoneleft', 'stone-right': 'stoneright', 'go-up': 'up', 'go-down': 'down', 'go-left': 'left', 'go-right': 'right', forward: 'ahead', 'turn-left': 'left', 'turn-right': 'right', repeat: 'repeat' };
+const AREAS: Record<NewBead, string> = { 'go-up': 'up', 'go-down': 'down', 'go-left': 'left', 'go-right': 'right', forward: 'ahead', 'turn-left': 'left', 'turn-right': 'right', repeat: 'repeat' };
 
 interface ShelfProps {
   plan: StagePlan;
-  commands: readonly ShelfBead[];
+  commands: readonly NewBead[];
   words: boolean;
   /** The command that belongs on the string next. */
-  wanted: ShelfBead | null;
+  wanted: NewBead | null;
   /** The string has no room for another bead. */
   full: boolean;
   still: boolean;
@@ -43,12 +38,12 @@ export function Shelf({ plan, commands, words, wanted, full, still }: ShelfProps
   const isAsking = useIsAsking();
   const { palette: room, tile, tileCols: cols } = plan;
   const { width: column, height: row, word } = commandRoom(tile, words);
-  const areas = (commands.some(isStoneOrder) ? STONES : commands.includes('forward') ? TURNS : ARROWS)[cols - 1].slice(0, Math.ceil(commands.length / cols));
+  const areas = (commands.includes('forward') ? TURNS : ARROWS)[cols - 1].slice(0, Math.ceil(commands.length / cols));
   // Without a ring beside it, "forward" stands in the middle above both turns.
   if (!commands.includes('repeat') && areas[0] === 'ahead repeat') areas[0] = 'ahead ahead';
   const [width, height] = [cols * column, areas.length * row];
   /** A command takes the place of the bead that the hint marks, or of the one in hand. That needs no room. */
-  const isClosed = (type: ShelfBead) => full && type !== wanted && !(isAsking && type !== 'repeat');
+  const isClosed = (type: NewBead) => full && type !== wanted && !(isAsking && type !== 'repeat');
   return (
     <DropTarget
       id={SHELF}
@@ -71,12 +66,12 @@ export function Shelf({ plan, commands, words, wanted, full, still }: ShelfProps
       <i className="z1-stage-tray rg-tray" />
       <div className="rg-commands" dir="ltr" style={{ gridTemplateAreas: areas.map((line) => `"${line}"`).join(' '), gridAutoColumns: column, gridAutoRows: row }}>
         {commands.map((type) => {
-          const { name, short, paint } = COMMANDS[type];
+          const { name, short, icon, paint } = COMMANDS[type];
           return (
             <div key={type} className="rg-command" style={{ gridArea: AREAS[type] }}>
               <DragPiece id={pieceOf(type)} label={t(name)} copy disabled={still || isClosed(type)}>
                 <Tile paint={paint} state={type === wanted ? 'hint' : isClosed(type) ? 'disabled' : 'idle'}>
-                  <OrderMark type={type} />
+                  <Icon name={icon} />
                 </Tile>
               </DragPiece>
               {words && <Caption style={{ fontSize: word }}>{t(short)}</Caption>}

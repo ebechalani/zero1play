@@ -17,11 +17,6 @@ export const Game = demo({ levels: { 1: { control: 'arrows', cols: 4, rows: 3, w
 export const Maze = demo({ levels: { 1: { control: 'arrows', cols: 5, rows: 4, walls: 9 }, 2: { control: 'turns', cols: 5, rows: 4, walls: 9, items: 1 }, 3: { control: 'turns', repeat: false, cols: 7, rows: 5, walls: 16, items: 1 } } }, { background: 'bg-forest' });
 export const Loops = demo({ levels: { 1: { control: 'arrows', repeat: true, cols: 5, rows: 4, walls: 2 }, 2: { control: 'arrows', repeat: true, cols: 6, rows: 5, walls: 4 }, 3: { control: 'turns', repeat: true, cols: 6, rows: 5, walls: 6, items: 1 } } });
 export const Debug = demo({ mode: 'debug' });
-/** Orders that are given. The numbers are those of the templates. */
-export const Read = demo({ mode: 'read', levels: { 1: { cols: 4, rows: 3, walls: 2, items: 1, orders: 5, rounds: 5 }, 2: { cols: 5, rows: 4, walls: 4, items: 0, orders: 8, rounds: 5 }, 3: { cols: 6, rows: 5, walls: 6, items: 0, orders: 11, rounds: 5 } } });
-export const ReadTurns = demo({ mode: 'read-turns', levels: { 1: { cols: 4, rows: 3, walls: 1, items: 1, orders: 6, rounds: 5 }, 2: { cols: 5, rows: 4, walls: 3, items: 0, orders: 9, rounds: 5 }, 3: { cols: 6, rows: 5, walls: 6, items: 0, orders: 12, rounds: 5 } } });
-export const ReadPictures = demo({ ...PICTURES, mode: 'read', levels: { 1: { walls: 4, items: 1 } } }, { background: 'bg-farm', resources: ['robot', 'house', 'tree', 'flower', 'cow', 'apple'] });
-export const Wheel = demo({ mode: 'loop', levels: { 1: { control: 'arrows', cols: 5, rows: 4, walls: 3, slots: 2, turning: 'given', rounds: 5 }, 2: { control: 'turns', cols: 6, rows: 5, walls: 4, slots: 4, turning: 'set', rounds: 5 }, 3: { control: 'turns', cols: 6, rows: 5, walls: 7, slots: 3, turning: 'until', rounds: 5 } } });
 
 export const Pictures = demo({ ...PICTURES, levels: { 1: { walls: 4, items: 1 } } }, { background: 'bg-farm', resources: LIBRARY });
 /** The largest board and the most of everything. */

@@ -16,8 +16,6 @@ interface MapPictureProps {
   /** Any CSS length: the side of a tile. */
   tile: string;
   className?: string;
-  /** Finding the goal is the task, so it is not shown. */
-  isSecret?: boolean;
   /** Goes on top of everything, in the units of the map. */
   children?: ReactNode;
 }
@@ -25,7 +23,7 @@ interface MapPictureProps {
 const at = ({ x, y }: Cell) => ({ '--x': x, '--y': y }) as CSSProperties;
 
 /** A flat little map, for paper and for the editor. The world is never mirrored. */
-export function MapPicture({ map, look, resource, turns, tile, className, isSecret, children }: MapPictureProps) {
+export function MapPicture({ map, look, resource, turns, tile, className, children }: MapPictureProps) {
   const picture = (id: string | null, fallback: string) => (id ? <Picture resource={resource(id)} still alt="" /> : <Drawing svg={fallback} />);
   const { cols, rows, start, goal, walls, items } = map;
   return (
@@ -43,12 +41,10 @@ export function MapPicture({ map, look, resource, turns, tile, className, isSecr
           {picture(look.itemId, STAR)}
         </span>
       ))}
-      {!isSecret && (
-        <span data-kind="goal" style={at(goal)}>
-          {look.goalId && <Drawing svg={FLAG} className="rg-flag" />}
-          {picture(look.goalId, FLAG)}
-        </span>
-      )}
+      <span data-kind="goal" style={at(goal)}>
+        {look.goalId && <Drawing svg={FLAG} className="rg-flag" />}
+        {picture(look.goalId, FLAG)}
+      </span>
       <span data-kind="robot" style={at(start)}>
         {turns && <b style={{ rotate: `${DIRECTIONS.indexOf(start.dir) * 90}deg` }} />}
         <CharacterView id={look.robotId ?? 'one'} still className="rg-map-robot" />
