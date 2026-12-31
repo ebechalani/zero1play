@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { createRng, EMPTY_CATALOG, zAttribute, zResource, type Catalog, type Difficulty, type EngineLogic, type PlanContext, type Resource } from '@zero1/core';
 import { ordersIn, unvowelledWords } from '@zero1/i18n';
 import { describe, expect, it } from 'vitest';
@@ -37,6 +38,11 @@ const engines = Object.values(ENGINES);
 const LEVELS = [1, 2, 3] as const;
 const make = (engine: EngineLogic, preset?: Record<string, unknown>, resources = RESOURCES) => engine.createConfig({ resources, catalog: CATALOG, preset });
 const rounds = <R>(engine: EngineLogic, config: unknown, difficulty: Difficulty = 1, seed = 7, rules = {}) => engine.plan(config, context(difficulty, seed, rules)) as R[];
+
+it('loads without a screen, as on the server that checks the games', () => {
+  const load = `await import(${JSON.stringify(new URL('./logic.ts', import.meta.url).href)})`;
+  expect(spawnSync(process.execPath, ['--input-type=module', '--eval', load], { encoding: 'utf8' }).stderr).toBe('');
+});
 
 describe.each(engines.map((engine) => [engine.id, engine] as const))('%s', (_, engine) => {
   it('makes a ready game from any handful of pictures, at every level', () => {

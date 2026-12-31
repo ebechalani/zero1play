@@ -66,6 +66,7 @@
 .ed-games li > button > span svg { flex: none; width: 1.125rem; height: 1.125rem; color: var(--color-blue); }
 .ed-games li > button[aria-current] .z1-cover { outline: 3px solid var(--color-blue); outline-offset: 2px; }
 .ed-games li small { padding-inline: 0.125rem; color: var(--color-blue-deep); font-size: 0.875rem; }
+.ed-games-more { width: 100%; margin-top: 1rem; }
 .ed-games-cover { width: 100%; aspect-ratio: 16 / 9; border-radius: 1.25rem; }
 .ed-more-games { display: grid; gap: 0.5rem; padding-top: 1.25rem; border-top: 1.5px solid var(--color-line); }
 .ed-more-games h3 { margin: 0; font-size: 1.125rem; }

@@ -1,6 +1,7 @@
 import type { Locale } from '@zero1/i18n';
 import { crayonSvg, potSvg } from './drawings.ts';
-import { COLOR_NAMES, type ColorId } from './palette.ts';
+import { COLOR_NAMES } from './names.ts';
+import { type ColorId } from './palette.ts';
 import type { Thing } from './Table.tsx';
 
 /** The smallest hands take pots with a lot of paint, the others crayons. */

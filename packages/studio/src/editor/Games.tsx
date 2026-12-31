@@ -6,9 +6,13 @@ import { useLocale } from '@zero1/i18n';
 import { ActivityCover, engineIcon } from '@zero1/player';
 import { Button, Dialog } from '@zero1/ui';
 import { useStudio } from '../host.tsx';
+import { S as K } from '../kinds/strings.ts';
 import { useEditor } from './context.ts';
 import { inAnotherGame, picturesOf } from './draft.ts';
 import { S } from './strings.ts';
+
+/** So many games are shown before somebody asks for all of them. */
+const FIRST = 12;
 
 /** The templates that can be used, in their order. */
 export const useTemplates = (): Template[] => {
@@ -26,8 +30,9 @@ export function Games({ onAnother }: { onAnother?(activity: Activity): void }) {
   const editor = useEditor();
   const { activity, library, lang, change } = editor;
   const { engines } = useStudio();
-  const { t } = useLocale();
+  const { t, n } = useLocale();
   const templates = useTemplates();
+  const [isAll, setAll] = useState(false);
   const [chosen, setChosen] = useState<{ template: Template; activity: Activity } | null>(null);
   const [open, setOpen] = useState(false);
   const covers = useMemo(() => {
@@ -52,7 +57,7 @@ export function Games({ onAnother }: { onAnother?(activity: Activity): void }) {
     <div className="ed-games">
       <p>{t(S.otherGamesText)}</p>
       <ul>
-        {covers.map((cover) => {
+        {(isAll ? covers : covers.slice(0, FIRST)).map((cover) => {
           const current = cover.template.id === activity.templateId;
           return (
             <li key={cover.template.id}>
@@ -68,6 +73,11 @@ export function Games({ onAnother }: { onAnother?(activity: Activity): void }) {
           );
         })}
       </ul>
+      {!isAll && covers.length > FIRST && (
+        <Button className="ed-games-more" onClick={() => setAll(true)}>
+          {t(K.allOf, { count: n(covers.length) })}
+        </Button>
+      )}
       <Dialog
         open={open}
         onClose={close}

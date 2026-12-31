@@ -11,6 +11,7 @@ export { ResourcePicker, useResourcePicker, type PickRequest, type ResourcePicke
 /* Choosing a kind of game. */
 export { KindsOfGames, type KindsOfGamesProps, type Look } from './kinds/KindsOfGames.tsx';
 export { GROUPS } from './kinds/strings.ts';
+export { useKindsIn } from './kinds/useKindsIn.ts';
 
 /* Choosing and ordering activities. */
 export { ActivityPicker, type ActivityGroup, type ActivityPickerProps } from './ActivityPicker.tsx';

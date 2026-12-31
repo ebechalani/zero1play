@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import { createRng } from '@zero1/core';
+import { createRng, type Rng } from '@zero1/core';
 import { heard, useEnding, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale, type Phrase } from '@zero1/i18n';
 import { backward, beginning, forward, now, reportsOf, resultFor, seedFor, timesSeen, verdict, type Partner, type Report, type Result } from './match.ts';
@@ -20,6 +20,10 @@ export interface MatchOptions<State, Move> {
   strength: Strength;
   /** How good the tips are. Default: a strong friend without a whim. */
   tips?: Strength;
+  /** Finds the moves of the friend, and the tips, instead of the search. For games in which something is hidden, or whose best move is easy to say. */
+  choose?(state: State, rng: Rng, why: 'answer' | 'tip'): Move;
+  /** Milliseconds until a move has been seen, when pieces fall, slide or are sown. The friend and the end of the match wait for it. */
+  takes?(move: Move, state: State): number;
   /** A move in a few words, for those who listen to the screen: "column 3". `state` is the position before it. */
   describe(move: Move, state: State): string;
   /** Somebody has moved. Without it every move makes the sound of a piece that is put down. */
@@ -87,8 +91,13 @@ const PAUSE = [500, 900] as const;
 /** The last move is seen before anybody says who has won. */
 const LOOK = 900;
 
+// eslint-disable-next-line require-yield
+function* chosen<Move>(move: Move): Generator<void, { move: Move }> {
+  return { move };
+}
+
 export function useMatch<State, Move>(options: MatchOptions<State, Move>): Match<State, Move> {
-  const { rules, start, child = 0, seed, strength, tips = FRIENDS.strong, sides = SIDE_NAMES, words, isDrawBest, env, api } = options;
+  const { rules, start, child = 0, seed, tips = FRIENDS.strong, sides = SIDE_NAMES, words, isDrawBest, env, api } = options;
   const { t, spoken } = useLocale();
   const [partner, setPartner] = usePartner(api);
   const [track, setTrack] = useState(() => beginning<State, Move>(start));
@@ -132,11 +141,16 @@ export function useMatch<State, Move>(options: MatchOptions<State, Move>): Match
     show(beginning(start, track.run + 1));
   };
 
+  const find = (strength: Strength, rng: Rng, why: 'answer' | 'tip') =>
+    options.choose ? chosen(options.choose(state, rng, why)) : think(rules, state, strength, rng, timesSeen(rules, track.states));
+  /** The last move is still on its way. Nothing moves in calm mode. */
+  const settling = () => (track.moves.length === 0 || env.reducedMotion ? 0 : (options.takes?.(track.moves.at(-1)!, track.states.at(-2)!) ?? 0));
+
   /* The friend thinks for as long as somebody would who sits at the table. */
   const answer = useEffectEvent(() => {
     const rng = createRng(seedFor(seed, track.run, track.moves.length));
-    const pause = rng.int(...PAUSE) / env.speed;
-    return ponder(think(rules, state, strength, rng, timesSeen(rules, track.states)), pause, ({ move }) => play(move, true));
+    const pause = (settling() + rng.int(...PAUSE)) / env.speed;
+    return ponder(find(options.strength, rng, 'answer'), pause, ({ move }) => play(move, true));
   });
   const isThinking = isFriendsTurn && !isStill;
   useEffect(() => (isThinking ? answer() : undefined), [isThinking, track]);
@@ -144,7 +158,7 @@ export function useMatch<State, Move>(options: MatchOptions<State, Move>): Match
   /* A tip is what a strong friend would play. */
   const wantsTip = env.hint > answered && turn !== null && !isFriendsTurn && !isStill;
   const advise = useEffectEvent(() =>
-    ponder(think(rules, state, { ...tips, variety: 0 }, createRng(seedFor(seed, -1, track.moves.length)), timesSeen(rules, track.states)), 0, ({ move }) => {
+    ponder(find({ ...tips, variety: 0 }, createRng(seedFor(seed, -1, track.moves.length)), 'tip'), 0, ({ move }) => {
       setTip(move);
       setAnswered(env.hint);
       api.announce(t(S.tip, { move: options.describe(move, state) }));
@@ -170,10 +184,11 @@ export function useMatch<State, Move>(options: MatchOptions<State, Move>): Match
     api.announce(endingText(t));
     void heard(api.say(endingText(spoken)), env.speed).then(() => setHeardRun(run));
   });
+  const wait = useEffectEvent(() => LOOK + settling());
   const isEndNew = outcome !== null && shownRun !== track.run && !isStill;
   useEffect(() => {
     if (!isEndNew) return;
-    const timer = setTimeout(finish, LOOK / env.speed);
+    const timer = setTimeout(finish, wait() / env.speed);
     return () => clearTimeout(timer);
   }, [isEndNew, env.speed]);
   const isChoice = isEnded && result === 'lost' && !isShared;
