@@ -1,5 +1,5 @@
 // Turns what the content manager knows into the boxes on the shelf.
-import { CORE_PACK_ID, type ContentState, type InstalledPack, type OfferedPack, type PackSummary } from '@zero1/core';
+import { CORE_PACK_ID, isInSeason, type ContentState, type InstalledPack, type OfferedPack, type PackSummary } from '@zero1/core';
 
 /**
  * `ready` to play, `update`: a newer version waits, `new`: can be downloaded,
@@ -24,13 +24,16 @@ export interface Shelf {
   available: ShelfPack[];
 }
 
-const byName = (lang: string) => (a: ShelfPack, b: ShelfPack) =>
-  Number(b.id === CORE_PACK_ID) - Number(a.id === CORE_PACK_ID) ||
-  // What fits the season comes first, it will not be there for long.
-  Number(Boolean(b.summary.season)) - Number(Boolean(a.summary.season)) ||
-  (a.summary.name[lang as 'en'] ?? a.id).localeCompare(b.summary.name[lang as 'en'] ?? b.id, lang);
+const inOrder = (lang: string, today: Date) => {
+  // What fits the season comes first. An app with all packs inside has Christmas in summer too, but not in front.
+  const isTimely = ({ summary: { season } }: ShelfPack) => Boolean(season) && isInSeason(season, today);
+  return (a: ShelfPack, b: ShelfPack) =>
+    Number(b.id === CORE_PACK_ID) - Number(a.id === CORE_PACK_ID) ||
+    Number(isTimely(b)) - Number(isTimely(a)) ||
+    (a.summary.name[lang as 'en'] ?? a.id).localeCompare(b.summary.name[lang as 'en'] ?? b.id, lang);
+};
 
-export function arrange({ installed, offer, job }: Pick<ContentState, 'installed' | 'offer' | 'job'>, lang: string): Shelf {
+export function arrange({ installed, offer, job }: Pick<ContentState, 'installed' | 'offer' | 'job'>, lang: string, today = new Date()): Shelf {
   const newer = new Map([...(offer?.updates ?? []), ...(offer?.available ?? []), ...(offer?.rolledBack ?? [])].map((pack) => [pack.summary.id, pack]));
   const takenBack = new Set(offer?.rolledBack.map((pack) => pack.summary.id));
   const stateOf = (id: string, own: boolean): PackState => {
@@ -59,7 +62,7 @@ export function arrange({ installed, offer, job }: Pick<ContentState, 'installed
       state: stateOf(offered.summary.id, false),
       takenBack: takenBack.has(offered.summary.id),
     }));
-  return { ready: ready.sort(byName(lang)), available: available.sort(byName(lang)) };
+  return { ready: ready.sort(inOrder(lang, today)), available: available.sort(inOrder(lang, today)) };
 }
 
 export function findPack(state: Pick<ContentState, 'installed' | 'offer' | 'job'>, id: string): ShelfPack | undefined {

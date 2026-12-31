@@ -32,7 +32,7 @@ export interface ComputerOptions {
 
 /**
  * Usually the Chrome of this computer. E2E_BROWSER=webkit uses the engine of Safari, which is also the one of the Mac app
- * and of every iPad, E2E_BROWSER=firefox that of Firefox. These two cannot open a window like an installed app.
+ * and of every iPad, E2E_BROWSER=firefox that of Firefox.
  */
 export const BROWSER = (process.env.E2E_BROWSER ?? 'chrome') as 'chrome' | 'webkit' | 'firefox';
 /** How a browser complains about an internet that is not there. */
@@ -74,6 +74,13 @@ export async function newComputer(name: string, options: ComputerOptions = {}): 
     context.on('request', (request) => {
       if (!/^(http:\/\/localhost:\d+\/|data:|blob:)/.test(request.url())) computer.strangers.push(request.url());
     });
+    // Only Chrome can open a window like an installed app. The others say that they are one, as an iPad does for an app on its home screen.
+    if (installed && BROWSER !== 'chrome') {
+      await context.addInitScript(() => {
+        const ask = window.matchMedia.bind(window);
+        window.matchMedia = (query) => ask(query.includes('display-mode: standalone') ? 'all' : query);
+      });
+    }
     // A step that cannot be done should say so, instead of using up the time of the whole test.
     context.setDefaultTimeout(60_000);
     const page = context.pages()[0] ?? (await context.newPage());

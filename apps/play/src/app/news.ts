@@ -8,7 +8,7 @@ const KEY = 'news-known';
 
 /** What this device had when somebody was last told about it. */
 export interface Known {
-  /** Packs that could be downloaded. Null until the library was seen for the first time. */
+  /** Packs that could be downloaded. Null until the first look is over. */
   offered: string[] | null;
   installed: string[];
   /** Games, lessons and stories in the installed packs. */
@@ -81,19 +81,21 @@ export function useNews(): { things: Thing[]; packs: OfferedPack[]; told(): void
     });
   }, [app, known, keep]);
 
-  // The first look is over when everything is here that comes by itself.
-  const isComplete = offer !== null && !job && !(isAutomatic && offer.updates.some((pack) => pack.compatible));
+  // The first look is over when everything is here that comes by itself. Without a library there is nothing to wait for.
+  const isComplete = app.newPacks !== 'library' || (offer !== null && !job && !(isAutomatic && offer.updates.some((pack) => pack.compatible)));
   const isFirstLook = known !== null && known.offered === null;
   useEffect(() => {
     if (isFirstLook && isComplete) told();
   }, [isFirstLook, isComplete]);
-  // Whoever adds a pack hears about it at once. Only what comes into it later is news.
+  // Whoever adds a pack hears about it at once. Only what comes into it later is news. But where packs
+  // come with a new version of the app, nobody has added them, so everything in them is news as well.
   useEffect(() => {
     if (!known) return;
     const added = installed.filter(({ id }) => !known.installed.includes(id));
     if (added.length === 0 && installed.length === known.installed.length) return;
-    keep({ ...known, installed: installed.map(({ id }) => id), things: [...new Set([...known.things, ...idsIn(added)])] });
-  }, [installed, known, keep]);
+    const things = app.newPacks === 'new-version' ? known.things : [...new Set([...known.things, ...idsIn(added)])];
+    keep({ ...known, installed: installed.map(({ id }) => id), things });
+  }, [app, installed, known, keep]);
 
   const things = useMemo(() => (known && known.offered !== null ? freshThings(installed, known, lang) : []), [installed, known, lang]);
   const packs = known?.offered ? (offer?.available ?? []).filter(({ summary, compatible }) => compatible && !known.offered!.includes(summary.id)) : [];

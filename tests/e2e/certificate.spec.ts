@@ -1,7 +1,7 @@
 // A child wins the big challenge of a world and takes the certificate home: on paper, or as a picture.
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { goTo, newComputer } from './computers.ts';
+import { BROWSER, goTo, newComputer } from './computers.ts';
 import { openInternet } from './internet.ts';
 import { button, openPresents, photograph, playMemory, welcome } from './people.ts';
 
@@ -33,10 +33,13 @@ test('from the last game of a world to its certificate', async () => {
     // An empty sheet would be much smaller.
     expect(picture.length).toBeGreaterThan(400_000);
 
-    const print = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
-    expect(print.match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
-    const [, width, height] = print.match(/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)/)!.map(Number);
-    expect([width, height].map(Math.round)).toEqual([842, 595]);
+    // Only Chrome can print into a file for a test.
+    if (BROWSER === 'chrome') {
+      const print = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
+      expect(print.match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+      const [, width, height] = print.match(/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)/)!.map(Number);
+      expect([width, height].map(Math.round)).toEqual([842, 595]);
+    }
 
     // Back leads to the world, and the passport shows the seal from now on, also after a restart.
     await page.locator('.screen-head').getByRole('button').first().click();

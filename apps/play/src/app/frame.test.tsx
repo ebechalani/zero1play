@@ -153,6 +153,24 @@ describe('news', () => {
     await staysSilent(app);
   }, 60_000);
 
+  it('tells about games that came with a new version of an app without a library', async () => {
+    const world = await createWorld([await collection([inWorld('kites')])]);
+    const computer = world.computer({ installed: true, allInside: true, contentUrl: '', trustedKeys: {} });
+    const { app } = await openApp('/browse', { computer });
+    await waitFor(async () => expect(await app.storage.kv.get('news-known')).toMatchObject({ offered: [] }), PATIENT);
+    await staysSilent(app);
+
+    // In a pack that was there, and in one that nobody has asked for.
+    const sea = await pack('sea', ['fish'], { activities: [game('whales', ANIMALS, { title: { en: 'The game whales' } })] });
+    computer.starter = await world.server.publish([await collection([inWorld('kites'), inWorld('boats')]), sea]);
+    await openApp('/browse', { computer });
+    const news = await card('New adventures have arrived!');
+    expect(within(news).getByRole('button', { name: 'The game boats' })).toBeTruthy();
+    fireEvent.click(within(news).getByRole('button', { name: 'The game whales' }));
+    await waitFor(() => expect(location.hash).toBe('#/play/whales'), PATIENT);
+    await staysSilent((await openApp('/browse', { computer })).app);
+  }, 60_000);
+
   it('leads to the island of several new games, and each picture to its own game', async () => {
     const world = await createWorld([await collection([])]);
     const computer = world.computer();

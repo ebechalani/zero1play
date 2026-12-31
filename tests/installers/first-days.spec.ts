@@ -6,8 +6,8 @@
 // It installs programs for good, so it only runs on the computers of GitHub.
 import { _android as android, chromium, expect, test, type Page } from '@playwright/test';
 import { execFileSync, spawn } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
@@ -126,8 +126,9 @@ const nextDay = (open: () => Promise<OpenApp>, name = 'The next day') =>
   });
 
 /** On two systems no test can look inside. But the app stores a first child once its page has started and works. */
-async function firstStart([program, ...args]: string[], data: string) {
-  const app = spawn(program, args, { stdio: 'inherit' });
+async function firstStart([program, ...args]: string[], data: string, env: NodeJS.ProcessEnv = {}) {
+  // In a group of its own, so that everything ends that it has started.
+  const app = spawn(program, args, { stdio: 'inherit', detached: true, env: { ...process.env, ...env } });
   await expect(() => {
     const database = new DatabaseSync(join(data, 'zero1play.db'), { readOnly: true });
     try {
@@ -145,7 +146,7 @@ async function firstStart([program, ...args]: string[], data: string) {
     expect(x >= 0 && y >= 0 && x + width <= screenWidth && y + height <= screenHeight, `${width} x ${height} at ${x}, ${y} on ${screenWidth} x ${screenHeight}`).toBe(true);
   }
   expect(app.exitCode).toBeNull();
-  app.kill();
+  process.kill(-app.pid!);
 }
 
 test(`the app on ${SYSTEM}`, async () => {
@@ -184,10 +185,17 @@ test(`the app on ${SYSTEM}`, async () => {
       await firstStart([join(app, 'Contents', 'MacOS', 'zero1-play')], join(homedir(), 'Library', 'Application Support', ID));
       break;
     }
-    case 'linux':
+    case 'linux': {
+      const onAScreen = ['xvfb-run', '-a', 'dbus-run-session', '--'];
       run('sudo', 'apt-get', 'install', '-y', installer('.deb'));
-      await firstStart(['xvfb-run', '-a', 'dbus-run-session', '--', 'zero1-play'], join(homedir(), '.config', ID));
+      await firstStart([...onAScreen, 'zero1-play'], join(homedir(), '.config', ID));
+      // The file for every other Linux, for somebody who has never played.
+      const everyLinux = installer('.AppImage');
+      chmodSync(everyLinux, 0o755);
+      const settings = mkdtempSync(join(tmpdir(), 'zero1-play-'));
+      await firstStart([...onAScreen, everyLinux], join(settings, ID), { XDG_CONFIG_HOME: settings });
       break;
+    }
     default:
       throw new Error(`There is no app for "${SYSTEM}".`);
   }

@@ -32,6 +32,15 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # The app compares its own number with the newest one, and so do the installers.
+      - name: The tag has to name the version of the app
+        if: github.ref_type == 'tag'
+        run: |
+          version="v$(node -p "require('./apps/play/package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$version" ]; then
+            echo "::error::The tag says $GITHUB_REF_NAME, apps/play/package.json says $version. Raise the version there, then push a tag that fits."
+            exit 1
+          fi
       - run: npm ci
       - name: Without a library on the internet, publish the content of this repository on this machine
         if: vars.VITE_CONTENT_URL == ''
@@ -228,6 +237,17 @@ jobs:
           path: installers
       # Names that people understand, and a text that says which file is for whom.
       - run: node tools/release.ts installers downloads notes.md
-      - run: gh release create "$GITHUB_REF_NAME" downloads/* --draft --title "Zero1 Play $GITHUB_REF_NAME" --notes-file notes.md
+      # A second run for the same tag replaces the draft of the first. What is public already is never touched.
+      - name: Put everything on a draft release
+        run: |
+          before=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name == env.GITHUB_REF_NAME) | "\(.id) \(.draft)"')
+          if grep -q ' false$' <<< "$before"; then
+            echo "::error::$GITHUB_REF_NAME is published already. Raise the version for the next one."
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" downloads/* --draft --title "Zero1 Play $GITHUB_REF_NAME" --notes-file notes.md
+          while read -r id _; do
+            if [ -n "$id" ]; then gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"; fi
+          done <<< "$before"
         env:
           GH_TOKEN: ${{ github.token }}

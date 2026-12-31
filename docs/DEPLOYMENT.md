@@ -182,7 +182,7 @@ The apps contain the website, everything that is published with all packs, and t
 `.github/workflows/apps.yml` builds all of them in about 20 minutes, without any program on your
 computer.
 
-1. Raise `version` in `apps/play/package.json`.
+1. Raise `version` in `apps/play/package.json`. A tag that says something else is refused.
 2. Once there is a library on the internet (part 1), enter `VITE_CONTENT_URL` and `VITE_CONTENT_KEYS`
    under **Settings > Secrets and variables > Actions > Variables**. Without them the apps hold the
    games of this repository.
@@ -195,9 +195,11 @@ computer.
 To build without a release, start **Actions > Apps > Run workflow**. The files are at the bottom of the
 page of that run.
 
-Before a file reaches the draft, a program installs it on a fresh computer with Windows, macOS or Linux
-or on an imitated Android tablet, plays a game, closes the app, and looks for the stars on the next
-start. Photographs of the screens are at the bottom of the same page.
+Before a file reaches the draft, a program installs it on a fresh computer. On Windows and on an
+imitated Android tablet it plays a game, closes the app, and looks for the stars on the next start. On
+macOS and Linux nothing can look inside the app from outside: there it only makes sure that the app
+starts, stores its first child and keeps running. Photographs of the screens (Windows, macOS and
+Android) are at the bottom of the same page.
 
 ### On your own computer
 
