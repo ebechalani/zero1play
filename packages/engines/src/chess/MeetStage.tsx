@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { Drawing } from '@zero1/art';
-import { heard, useEnding, usePress, type StageProps } from '@zero1/engine-sdk';
+import { heard, showPace, useEnding, usePress, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { RoundButton } from '@zero1/ui';
 import { EMPTY, letterOf, setCell } from './board.ts';
@@ -114,9 +114,12 @@ export function MeetStage({ config, round, env, api }: StageProps<ChessConfig, M
     if (way === null) return restart();
     if (way.length > 0) api.sfx(moveTo(way[0]!) === STAR_CELL ? 'collect' : 'drop');
   });
+  const pace = useRef(0);
   useEffect(() => {
     if (!env.reveal || done) return;
-    const timer = setTimeout(showStep, STEP / env.speed);
+    // Whoever is stuck goes back to the start first.
+    pace.current ||= showPace(way?.length ?? best + 1, STEP / env.speed);
+    const timer = setTimeout(showStep, pace.current);
     return () => clearTimeout(timer);
   }, [env.reveal, env.speed, done, count]);
 

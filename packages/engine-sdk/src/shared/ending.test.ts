@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { useEnding } from './ending.ts';
+import { ANSWER_TIME, showPace, useEnding } from './ending.ts';
 
 afterEach(cleanup);
 
@@ -30,4 +30,13 @@ it('says nothing about a round whose answer had to be shown', () => {
   now({ isRight: true, isHeard: true, reveal: true });
   expect(api.markSolved).not.toHaveBeenCalled();
   expect(api.complete).not.toHaveBeenCalled();
+});
+
+it('shows a solution at the wished pace while there is time', () => {
+  expect(showPace(3, 750)).toBe(750);
+  expect(showPace(0, 750)).toBe(750);
+});
+
+it('shows a long solution quicker, so that its last step is seen too', () => {
+  for (const steps of [1, 8, 10, 14, 25]) for (const wished of [420, 750, 1500]) expect(steps * showPace(steps, wished)).toBeLessThan(ANSWER_TIME - 1000);
 });
