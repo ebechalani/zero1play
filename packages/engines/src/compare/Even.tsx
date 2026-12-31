@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { DragArea, DragPiece, DropTarget, heard, useEnding, usePress, useStageSize, type Drop, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { Crowd } from './Crowd.tsx';
@@ -6,12 +6,13 @@ import { DOORS, doorOf, type Door, type EvenRound } from './crowds.ts';
 import { DoorToy } from './DoorToy.tsx';
 import { DOOR_SHAPE, roomForDoors } from './layout.ts';
 import type { CompareConfig } from './logic.ts';
-import { march, marchTime } from './march.ts';
 import { gulp, shake } from './moves.ts';
 import { S } from './strings.ts';
 import { Units } from './Units.tsx';
+import { useMarch } from './useMarch.ts';
 import { useMisses } from './useMisses.ts';
 import { useSentences } from './useSentences.ts';
+import { useShown } from './useShown.ts';
 import { useTold } from './useTold.ts';
 
 const WORDS = { even: S.even, odd: S.odd };
@@ -33,12 +34,19 @@ export function Even({ round, env, api }: StageProps<CompareConfig, EvenRound>) 
   const isDone = done === numbers.length;
   useEnding(isDone, isHeard, env, api);
 
-  const number = numbers[Math.min(done, numbers.length - 1)];
+  /** Which number stands in front of the doors. A shown solution sends the rest in, one after the other. */
+  const at = done + useShown(env.reveal && !leaving, numbers.length - done, env.speed);
+  const number = numbers[Math.min(at, numbers.length - 1)];
   const right = doorOf(number);
-  const help = Math.max(env.hint, misses > 0 ? 1 : 0);
+  // The glowing door helps with one number. Those that come after it only keep the first help, or the rest would be no game.
+  const [asked, setAsked] = useState({ hint: env.hint, at: 0 });
+  if (asked.hint !== env.hint) setAsked({ hint: env.hint, at: leaving ? done + 1 : done });
+  const hint = asked.at === at ? env.hint : Math.min(env.hint, 1);
+  const help = env.reveal ? 1 : Math.max(hint, misses > 0 ? 1 : 0);
   const unit = number % 10;
   const why = spoken(right === 'even' ? S.together : S.alone);
-  useTold(isDone ? 0 : env.hint, env.hint === 1 && !hasThings ? spoken(S.lastDigit, { n: n(unit) }) : why, api);
+  const lastDigit = spoken(S.lastDigit, { n: n(unit) });
+  useTold(isDone ? 0 : env.reveal ? 3 : env.hint, !hasThings && (env.reveal || env.hint === 1) ? lastDigit : why, api);
 
   const doorAt = (door: Door) => stage.current?.querySelector(`[data-target="${door}"] .cmp-door`);
   const arrive = (door: Door) => {
@@ -48,16 +56,7 @@ export function Even({ round, env, api }: StageProps<CompareConfig, EvenRound>) 
     gulp(doorAt(door), env);
     api.sparkle(doorAt(door) ?? null);
   };
-  const finishMarch = useEffectEvent(arrive);
-  useEffect(() => {
-    if (!leaving) return;
-    const stop = march(stage.current!, doorAt(leaving)!, env.speed, (i) => api.note(72 + 2 * i, { instrument: 'marimba', seconds: 0.25, volume: 0.6 }));
-    const timer = setTimeout(() => finishMarch(leaving), marchTime(hasThings ? number : 1) / env.speed);
-    return () => {
-      stop();
-      clearTimeout(timer);
-    };
-  }, [leaving]);
+  useMarch({ stage, door: leaving, doorAt, count: hasThings ? number : 1, env, api, onEnd: arrive });
 
   // Whoever plays with keys goes on with the next number, although the one before has gone.
   const focusNumber = () => stage.current?.querySelector<HTMLElement>('[data-piece]')?.focus({ preventScroll: true });
@@ -73,7 +72,7 @@ export function Even({ round, env, api }: StageProps<CompareConfig, EvenRound>) 
     if (!correct) {
       shake(doorAt(door), env);
       refuse(door);
-      void api.say(hasThings ? why : spoken(S.lastDigit, { n: n(unit) }));
+      void api.say(hasThings ? why : lastDigit);
       return false;
     }
     const sentence = words.about(door === 'even' ? S.isEven : S.isOdd, number);
@@ -90,12 +89,12 @@ export function Even({ round, env, api }: StageProps<CompareConfig, EvenRound>) 
     '--z1-speed': env.speed, '--band': `${room.band}px`, '--gap': `${room.gap}px`, '--side-w': `${room.side.width}px`, '--side-h': `${room.side.width * DOOR_SHAPE}px`,
     '--chips': `${room.chips}px`, '--middle': `${room.middle.width}px`, '--middle-h': `${room.middle.height}px`,
   } as CSSProperties;
-  const inside = env.reveal ? numbers : numbers.slice(0, done);
-  const isShown = !isDone && !env.reveal;
+  const inside = numbers.slice(0, at);
+  const isShown = at < numbers.length;
 
   const gate = (door: Door) => (
     <DropTarget key={door} id={door} label={t(LABELS[door])} className="cmp-gate" data-side={door}>
-      <DoorButton door={door} isOpen={leaving === door} look={refused === door ? 'refused' : isShown && help > 1 && door === right ? 'hint' : 'idle'} word={t(WORDS[door])} label={t(LABELS[door])} onTouch={() => send(door, true)} />
+      <DoorButton door={door} isOpen={leaving === door || (env.reveal && isShown && door === right)} look={refused === door ? 'refused' : isShown && help > 1 && door === right ? 'hint' : 'idle'} word={t(WORDS[door])} label={t(LABELS[door])} onTouch={() => send(door, true)} />
       <Chips numbers={inside.filter((each) => doorOf(each) === door)} width={room.side.width + room.gap} height={room.chips} />
     </DropTarget>
   );
@@ -105,18 +104,18 @@ export function Even({ round, env, api }: StageProps<CompareConfig, EvenRound>) 
       {width > 0 && (
         <DragArea env={{ ...env, paused: env.paused || leaving !== null }} api={api} onDrop={({ targetId }: Drop) => send(targetId as Door, false)} onFocus={(event) => event.target === event.currentTarget && focusNumber()}>
           <div className="cmp-band">
-            {isShown && help > 0 && !leaving && (hasThings ? env.hint > 1 && <span className="cmp-board" dir="auto">{t(right === 'even' ? S.together : S.alone)}</span> : <Units unit={unit} text={t(S.lastDigit, { n: n(unit) })} />)}
+            {isShown && help > 0 && !leaving && (hasThings ? (hint > 1 || env.reveal) && <span className="cmp-board" dir="auto">{t(right === 'even' ? S.together : S.alone)}</span> : <Units unit={unit} text={t(S.lastDigit, { n: n(unit) })} />)}
           </div>
           <div className="cmp-square">
             {gate(DOORS[0])}
             <div className="cmp-yard">
               {isShown && (
-                <DragPiece key={done} id={PIECE} label={n(number)} disabled={leaving !== null} className="cmp-crowd-home">
-                  <Crowd env={env} number={number} pictureId={pictureIds[done]} hasThings={hasThings} seed={seed + done} room={room.middle} isPaired={help > 0 || leaving !== null} isLeaving={leaving !== null} />
+                <DragPiece key={at} id={PIECE} label={n(number)} disabled={leaving !== null || env.reveal} className="cmp-crowd-home">
+                  <Crowd env={env} number={number} pictureId={pictureIds[at]} hasThings={hasThings} seed={seed + at} room={room.middle} isPaired={help > 0 || leaving !== null} isLeaving={leaving !== null} />
                 </DragPiece>
               )}
-              {isShown && done + 1 < numbers.length && (
-                <div className="cmp-queue" aria-hidden>{numbers.slice(done + 1).map((each) => <i key={each} />)}</div>
+              {isShown && at + 1 < numbers.length && (
+                <div className="cmp-queue" aria-hidden>{numbers.slice(at + 1).map((each) => <i key={each} />)}</div>
               )}
             </div>
             {gate(DOORS[1])}

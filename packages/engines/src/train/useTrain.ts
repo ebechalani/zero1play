@@ -188,6 +188,7 @@ export function useTrain({ round, hasPictures, table, nameOf, sayName, env, api 
   }, [hint]);
 
   /** The answer: the wagons fly to their places, one after the other. */
+  const due = useRef(0);
   const flight = useRef<{ place: number; from: DOMRect | undefined }>(null);
   // One step more than there are, because the last wagon has to land in time as well.
   const pace = showPace(asked.length + 1, REVEAL.step / speed);
@@ -197,7 +198,13 @@ export function useTrain({ round, hasPictures, table, nameOf, sayName, env, api 
   });
   useEffect(() => {
     if (!reveal || isWhole) return;
-    const timer = setTimeout(() => showNext(), filled.length === 0 ? REVEAL.before : pace);
+    const now = performance.now();
+    // A slow computer must not be late in the end, so every wagon has its time from the beginning on.
+    if (due.current === 0) due.current = now + REVEAL.before;
+    const timer = setTimeout(() => {
+      due.current += pace;
+      showNext();
+    }, due.current - now);
     return () => clearTimeout(timer);
   }, [reveal, isWhole, filled.length, pace]);
   const land = useEffectEvent(() => {

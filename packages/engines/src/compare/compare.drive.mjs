@@ -191,4 +191,46 @@ check('doors: the last digit helps, and the second hint points at the right door
   equal('dots', await page.locator('.cmp-unit-dots svg').count(), number % 10);
   equal('glows', await page.locator('.cmp-door[data-look="hint"]').getAttribute('data-door'), doorFor(number));
 });
+const tool = (table, name) => table.page.locator(`.z1-harness-tool[aria-label="${name}"]`).first();
+
+check('doors: a shown solution sends in all of them before the player goes on, also at half speed', demo('Even', '&level=3&speed=0.5'), async (table) => {
+  const { page } = table;
+  await page.locator('.cmp-roller').waitFor();
+  const start = Date.now();
+  await tool(table, 'Show answer').click();
+  await page.locator('.cmp-door[data-open]').waitFor();
+  await page.waitForFunction(() => document.querySelectorAll('.cmp-chips > b').length === 8, null, { timeout: 15_000 });
+  const took = Date.now() - start;
+  truthy(`it took ${took} ms`, took < 6800);
+  truthy('nothing was said', (await lines(table, 'say')).length > 0);
+});
+check('doors: whoever is on the way stands still while a menu is open', demo('Even', '&level=1&speed=0.5'), async (table) => {
+  const { page } = table;
+  await page.locator(`.cmp-door[data-door="${doorFor(await waiting(page))}"]`).click();
+  await tool(table, 'Pause').click();
+  await page.waitForTimeout(3500);
+  equal('went in', await page.locator('.cmp-chips > b').count(), 0);
+  await tool(table, 'Pause').click();
+  await nextAfter(page, 1);
+});
+check('doors: the glowing door helps with one number, not with those after it', demo('Even', '&level=2&hint=2'), async ({ page }) => {
+  const glows = page.locator('.cmp-door[data-look="hint"]');
+  equal('glows', await glows.count(), 1);
+  await glows.click();
+  await nextAfter(page, 1);
+  equal('glows for the next', await glows.count(), 0);
+  equal('dots for the next', await page.locator('.cmp-units').count(), 1);
+});
+check('groups and signs: a shown solution is read out', demo('Game'), async (table) => {
+  const { page } = table;
+  for (const name of ['Game', 'Sign']) {
+    await page.goto(page.url().replace(/[?].*/, `?${demo(name)}`));
+    await page.locator('.cmp-tray').first().waitFor();
+    const before = (await lines(table, 'say')).length;
+    await tool(table, 'Show answer').click();
+    await page.locator('.cmp-board[data-found]').waitFor();
+    await page.waitForTimeout(200);
+    truthy(`${name}: nothing was said`, (await lines(table, 'say')).length > before);
+  }
+});
 await runChecks();

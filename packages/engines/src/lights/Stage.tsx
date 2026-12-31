@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Drawing } from '@zero1/art';
 import { createRng } from '@zero1/core';
 import { usePress, useStageSize, type StageProps } from '@zero1/engine-sdk';
@@ -16,7 +16,7 @@ import { S } from './strings.ts';
 import { useHouse } from './useHouse.ts';
 import { Window } from './Window.tsx';
 
-export function Stage({ config, round, roundIndex, env, api }: StageProps<LightsConfig, LightsRound>) {
+export function Stage({ round, roundIndex, env, api }: StageProps<LightsConfig, LightsRound>) {
   const { t, lang } = useLocale();
   const stage = useRef<HTMLDivElement>(null);
   const { width, height } = useStageSize(stage);
@@ -24,18 +24,7 @@ export function Stage({ config, round, roundIndex, env, api }: StageProps<Lights
   const plan = useMemo(() => (width > 0 ? planHouse({ width, height }, size) : null), [width, height, size]);
   const house = useHouse({ round, roundIndex, env, api });
 
-  // Where sleep and party take turns, the friends say what they want now.
-  const isMixed = config.levels[env.difficulty].goal === 'both';
   const wish = goal === 'sleep' ? S.sleep : S.party;
-  const isTold = useRef(false);
-  const tell = useEffectEvent(() => {
-    if (isTold.current || env.reveal) return;
-    isTold.current = true;
-    void api.say(t(wish));
-  });
-  useEffect(() => {
-    if (isMixed && roundIndex > 0) tell();
-  }, [isMixed, roundIndex]);
   const askSign = usePress<HTMLButtonElement>(() => {
     if (!env.paused) void api.say(t(wish));
   });

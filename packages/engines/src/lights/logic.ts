@@ -85,7 +85,7 @@ export const lights: EngineLogic<LightsConfig, LightsRound> = {
   schema: zLightsConfig,
 
   createConfig: ({ catalog, preset }) => zLightsConfig.parse(startingConfig('lights', catalog, preset)),
-  instructions: ({ levels }, difficulty) => INSTRUCTIONS[levels[difficulty].goal],
+  instructions: ({ levels }, difficulty, round) => INSTRUCTIONS[round?.goal ?? levels[difficulty].goal],
   resourceIds: () => [],
   slots: [],
   settings: [

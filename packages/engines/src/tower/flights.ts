@@ -103,6 +103,7 @@ export function createFlights() {
     },
     /** While a menu is open, everything stops in the air. */
     freeze(freezes: boolean) {
+      if (freezes === isHeld) return;
       isHeld = freezes;
       for (const { running } of rings.values()) for (const animation of running) animation[freezes ? 'pause' : 'play']();
     },

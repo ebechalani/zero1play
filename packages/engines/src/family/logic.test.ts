@@ -1,5 +1,5 @@
-import { createRng, EMPTY_CATALOG, LANGS, type Difficulty, type Lang, type PlanContext } from '@zero1/core';
-import { phraseProblems } from '@zero1/i18n';
+import { createRng, EMPTY_CATALOG, LANGS, pickText, zActivity, type Difficulty, type Lang, type PlanContext } from '@zero1/core';
+import { phraseProblems, type Locale } from '@zero1/i18n';
 import { describe, expect, it } from 'vitest';
 import { inventFamily, KINDS, MOST, only, type Size } from './families.ts';
 import { allWho, kinOf, trueWords, wayTo, wordOf, type Kin, type Relative, type Sex } from './kin.ts';
@@ -8,6 +8,7 @@ import { family, type FamilyConfig } from './logic.ts';
 import { ME } from './plan.ts';
 import { NAME, S } from './strings.ts';
 import { divide } from './room.ts';
+import { sentences } from './talk.ts';
 import { WORDS } from './words.ts';
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1);
@@ -222,6 +223,23 @@ describe('the questions', () => {
       expect(rounds).toHaveLength(count);
       if (level < 3) rounds.slice(1).forEach(({ to }, i) => expect(to, `level ${level} seed ${seed} round ${i + 1}`).not.toBe(rounds[i]!.to));
     }
+  });
+});
+
+describe('the sentences', () => {
+  it('write a word that begins with an alif without its vowel inside a sentence, in Arabic', () => {
+    const write: Locale['t'] = (phrase, values = {}) => Object.entries(values).reduce((text, [key, value]) => text.replace(`{${key}}`, String(value)), typeof phrase === 'string' ? phrase : pickText(phrase, 'ar'));
+    const seen = new Set<string>();
+    for (const seed of SEEDS) {
+      for (const { people, from, to } of family.plan(family.schema.parse({}), { lang: 'ar', numerals: 'western', difficulty: 3, rules: zActivity.shape.rules.parse(undefined), rng: createRng(seed), catalog: EMPTY_CATALOG, resource: () => undefined })) {
+        const { fact, way } = sentences(write, people);
+        for (const sentence of [fact(from, to), ...(way(from, to).ids.length === 1 ? way(from, to).words : [])]) {
+          expect(sentence).not.toContain(' اِ');
+          if (sentence.includes(' ابْنُ')) seen.add(sentence);
+        }
+      }
+    }
+    expect(seen.size).toBeGreaterThan(5);
   });
 });
 

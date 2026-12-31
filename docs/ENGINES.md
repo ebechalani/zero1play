@@ -393,6 +393,10 @@ announcements for screen readers. Render a placed piece as a child of its target
 piece may be an attempt only when it was dropped on a target: one that is dropped beside
 them simply flies home.
 
+Small hands often tap twice. Two quick taps on the same spot count once, except on a stack
+(`copy`), where every tap brings one more. A piece that flies by itself does not catch
+taps: they are for what lies below it.
+
 ### Ropes
 
 `RopeBoard` connects two columns, such as pictures and words:

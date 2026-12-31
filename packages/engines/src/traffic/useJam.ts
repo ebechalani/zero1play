@@ -1,5 +1,5 @@
 // One car park while somebody plays with it: every move, the way back, help and the shown solution.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { showPace, type StageEnv } from '@zero1/engine-sdk';
 import { isOut, moved, wayOut, type Jam, type Move, type Places } from './jam.ts';
 
@@ -46,10 +46,14 @@ export function useJam(jam: Jam, env: StageEnv, isFirst: boolean) {
   const [shown, setShown] = useState(0);
   // One step more than there are, because the taxi has to drive off in time as well.
   const pace = showPace(way.length + 1, SHOWN / speed);
+  const began = useRef(0);
   useEffect(() => {
     if (!reveal || shown >= way.length) return;
+    const time = performance.now();
+    // A slow computer must not be late in the end, so every move has its time from the beginning on.
+    if (shown === 0) began.current = time;
     // A long way would flicker in calm mode, so only its end is shown: the taxi at the open gate.
-    const timer = setTimeout(() => setShown(reducedMotion && pace < CALM ? way.length : shown + 1), shown === 0 ? Math.max(pace, 500) : pace);
+    const timer = setTimeout(() => setShown(reducedMotion && pace < CALM ? way.length : shown + 1), began.current + Math.max(pace, 500) + shown * pace - time);
     return () => clearTimeout(timer);
   }, [reveal, shown, way, pace, reducedMotion]);
   const places = reveal ? way.slice(0, shown).reduce(moved, now.places) : now.places;

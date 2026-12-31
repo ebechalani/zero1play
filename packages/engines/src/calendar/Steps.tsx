@@ -23,7 +23,7 @@ export function Steps({ round, config, env, api }: StageProps<CalendarConfig, St
   const order = useMemo(() => (ring === 'week' ? weekFrom(config.firstDay) : Array.from({ length: RING_SIZE[ring] }, (_, i) => i)), [ring, config.firstDay]);
   const box = useRef<HTMLDivElement>(null);
   const { width, height } = useStageSize(box);
-  const room = useMemo(() => (width > 0 ? planRingRoom(order.length, { width: width - 8, height: height - 8 }, names.length) : null), [width, height, order.length, names.length]);
+  const room = useMemo(() => (width > 0 ? planRingRoom(order.length, { width: width - 8, height: height - 8 }, names.length, Object.values(HUB_SHAPES)) : null), [width, height, order.length, names.length]);
 
   const answer = endOf(round);
   const isBlind = names.length > 0;

@@ -151,7 +151,7 @@ export function Table({ round, env, plan, laid, isActive, mood, envied, signOf, 
             {calls?.(i) === 'softly' && have === 0 && !slots[i] && <i className="share-slot share-call" style={placeAt(middleOf(seat.plate, Math.min(seat.plate.height * 0.6, largest)))} />}
             {asks === 'plates' && have === 0 && <Question at={middleOf(seat.plate, Math.min(seat.plate.height, seat.plate.width) * 0.62)} />}
             <span className="share-sign-place" style={{ left: seat.plate.x + seat.plate.width / 2, top: seat.plate.y + seat.plate.height * 0.97 }}>{signOf(i)}</span>
-            {own && <WishSign wish={own} resource={resource} size={signSize} at={wishAt(i).style} label={t(S.wishAgain)} onPress={sayWish} />}
+            {own && <WishSign wish={own} resource={resource} size={signSize} at={wishAt(i).style} isLeft={wishAt(i).isLeft} label={t(S.wishAgain)} onPress={sayWish} />}
             {takeBack && have > 0 && isActive && hasBack?.(i) && <BackButton label={t(S.back, { friend: who })} size={backSize(seat.friend)} isCalling={callsBack?.(i)} style={{ [own && wishAt(i).isLeft ? 'right' : 'left']: 0, top: seat.plate.y - backSize(seat.friend) * 0.86 }} onPress={() => takeBack(i)} />}
           </DropTarget>
         );
@@ -217,11 +217,11 @@ function BackButton({ label, size, isCalling, style, onPress }: { label: string;
 }
 
 /** +2, twice, -1: the wish of a friend, with the thing that it is about. */
-function WishSign({ wish, resource, size, at, label, onPress }: { at: CSSProperties; wish: NonNullable<ShareRound['wish']>; resource: Resource | undefined; size: number; label: string; onPress?(): void }) {
+function WishSign({ wish, resource, size, at, isLeft, label, onPress }: { at: CSSProperties; isLeft: boolean; wish: NonNullable<ShareRound['wish']>; resource: Resource | undefined; size: number; label: string; onPress?(): void }) {
   const { n } = useLocale();
   const sign = { more: '+', twice: '×', fewer: '−' }[wish.kind];
   return (
-    <button type="button" className="share-wish" data-kind={wish.kind} aria-label={label} style={{ ...at, '--size': `${size}px` } as CSSProperties} {...usePress(() => onPress?.())}>
+    <button type="button" className="share-wish" data-kind={wish.kind} data-left={isLeft || undefined} aria-label={label} style={{ ...at, '--size': `${size}px` } as CSSProperties} {...usePress(() => onPress?.())}>
       <b dir="ltr">{sign}{n(wish.amount)}</b>
       <Picture resource={resource} still alt="" />
     </button>

@@ -99,6 +99,9 @@ const CLICK_AFTER_DRAG = 80;
 const REFUSED_FOR = 1000;
 /** Taps beside a target still count for it, up to this distance. */
 const TAP_REACH = 44;
+/** Small hands often tap twice. Within this time and distance the second tap is not another wish. */
+const TWICE = 300;
+const SAME_SPOT = 24;
 /** What the end of a rope covers. */
 const TIP = { width: 40, height: 40 };
 
@@ -122,6 +125,8 @@ export function createDragController(options: () => DragOptions) {
   let pointerType = 'mouse';
   let takenWith: 'tap' | 'key' = 'tap';
   let dragEnd = -Infinity;
+  /** The last tap that counted. */
+  let lastTap = { x: 0, y: 0, time: -Infinity };
   let refused: string | null = null;
   let refusal: ReturnType<typeof setTimeout> | undefined;
   /** The piece that a target has just taken: what it looked like when it was let go. */
@@ -392,8 +397,8 @@ export function createDragController(options: () => DragOptions) {
 
   const placeButtons = () => [...(area?.querySelectorAll<HTMLElement>('[data-place]') ?? [])];
   const pieceOrder = () => [...(area?.querySelectorAll<HTMLElement>('[data-piece]') ?? [])].map((body) => body.dataset.piece!);
-  const pieceAt = (event: Event) => (event.target as Element).closest<HTMLElement>('[data-piece]')?.dataset.piece;
-  const placeAt = (event: Event) => (event.target as Element).closest<HTMLElement>('[data-place]')?.dataset.place;
+  const pieceAt = (element: Element) => element.closest<HTMLElement>('[data-piece]')?.dataset.piece;
+  const placeAt = (element: Element) => element.closest<HTMLElement>('[data-place]')?.dataset.place;
 
   /** After a piece found its place, the keyboard goes on with the next one. */
   function focusNext(order: string[], placed: string) {
@@ -407,7 +412,7 @@ export function createDragController(options: () => DragOptions) {
   }
 
   function pointerDown(event: PointerEvent) {
-    const id = pieceAt(event);
+    const id = pieceAt(event.target as Element);
     const piece = id === undefined ? undefined : pieces.get(id);
     if (!piece || piece.now().disabled || !options().active || event.button !== 0 || state.finger) return;
     const { pointerId } = event;
@@ -449,14 +454,31 @@ export function createDragController(options: () => DragOptions) {
     on('pointercancel', (event) => finish(event, { type: 'cancel', pointerId }));
   }
 
+  /** What a tap is meant for. A piece that flies by itself does not catch it: that is for what lies below. */
+  function tapped({ target, detail, clientX, clientY }: MouseEvent): Element {
+    const flying = (target as Element).closest<HTMLElement>('[data-piece][data-lifted]');
+    // The click of a key or a screen reader has no place, and means what it says.
+    if (!flying || detail === 0 || flying.dataset.piece === state.inHand) return target as Element;
+    return document.elementsFromPoint(clientX, clientY).find((element) => area?.contains(element) && !element.closest('[data-lifted]')) ?? area!;
+  }
+
   function click(event: MouseEvent) {
     if (event.timeStamp - dragEnd < CLICK_AFTER_DRAG) return;
-    const [targetId, pieceId] = [placeAt(event), pieceAt(event)];
+    const element = tapped(event);
+    const [targetId, pieceId] = [placeAt(element), pieceAt(element)];
+    if (event.detail > 0) {
+      const { clientX: x, clientY: y, timeStamp: time } = event;
+      const isTwice = time - lastTap.time < TWICE && Math.hypot(x - lastTap.x, y - lastTap.y) < SAME_SPOT;
+      // A stack is different: every tap brings one more.
+      const isStack = pieceId !== undefined && pieces.get(pieceId)?.home.dataset.copy !== undefined;
+      if (isTwice && !isStack) return;
+      lastTap = { x, y, time };
+    }
     if (targetId !== undefined) return place(targetId);
     if (pieceId !== undefined) return state.inHand === pieceId ? putBack() : take(pieceId, 'tap');
     if (state.inHand === null || state.finger) return;
     // Another button among the places, such as one that says a word again.
-    if ((event.target as Element).closest('button, a, input, label, select')) return;
+    if (element.closest('button, a, input, label, select')) return;
     const point = { x: event.clientX, y: event.clientY };
     const [near] = spots(state.inHand)
       .map(({ id, box }) => ({ id, away: distanceTo(box, point) }))
@@ -465,7 +487,7 @@ export function createDragController(options: () => DragOptions) {
   }
 
   function keyDown(event: KeyboardEvent) {
-    const [targetId, pieceId] = [placeAt(event), pieceAt(event)];
+    const [targetId, pieceId] = [placeAt(event.target as Element), pieceAt(event.target as Element)];
     const { key, repeat } = event;
     const isPress = key === 'Enter' || key === ' ';
     if (key === 'Escape' ? state.inHand === null : (targetId ?? pieceId) === undefined || !(isPress || isArrow(key))) return;
@@ -497,8 +519,8 @@ export function createDragController(options: () => DragOptions) {
     element.addEventListener('pointerdown', pointerDown, { signal });
     element.addEventListener('click', click, { signal });
     element.addEventListener('keydown', keyDown, { signal });
-    element.addEventListener('focusin', (event) => takenWith === 'key' && aim(placeAt(event) ?? null), { signal });
-    element.addEventListener('pointerover', (event) => event.pointerType === 'mouse' && takenWith === 'tap' && aim(placeAt(event) ?? null), { signal });
+    element.addEventListener('focusin', (event) => takenWith === 'key' && aim(placeAt(event.target as Element) ?? null), { signal });
+    element.addEventListener('pointerover', (event) => event.pointerType === 'mouse' && takenWith === 'tap' && aim(placeAt(event.target as Element) ?? null), { signal });
     // A long press asks for a menu, and a picture can be dragged out of the page.
     for (const type of ['contextmenu', 'dragstart'] as const) element.addEventListener(type, (event) => event.preventDefault(), { signal });
     return () => {

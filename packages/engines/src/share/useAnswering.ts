@@ -68,9 +68,11 @@ export function useAnswering({ round, env, api }: Pick<StageProps<ShareConfig, S
     for (let due = steps.due(); due > 0; due--) {
       const next = nextMove(now, round);
       if (!next) break;
-      if (next.to === 'jar') knock();
-      else if (typeof next.to === 'number') ring(now.plates[next.to].length + 1);
       now = move(now, next.thing, next.to);
+      // With the last thing everybody cheers. That is sound enough.
+      if (!reveal && isShared(now, round)) break;
+      if (next.to === 'jar') knock();
+      else if (typeof next.to === 'number') ring(now.plates[next.to].length);
     }
     setLaid(now);
   });
@@ -79,8 +81,9 @@ export function useAnswering({ round, env, api }: Pick<StageProps<ShareConfig, S
     steps.begin(reveal ? showPace(count, QUICKLY / speed) : Math.min(QUICKLY, DEALING / Math.max(1, count)) / speed);
   });
   useEffect(() => {
-    if (isDealing) prepare();
-  }, [isDealing]);
+    // After a pause the clock starts anew, or everything that was due meanwhile would fly at once.
+    if (isDealing && (!paused || reveal)) prepare();
+  }, [isDealing, paused, reveal]);
   useEffect(() => {
     if (!isDealing || isDone || (paused && !reveal)) return;
     const timer = setTimeout(deal, pace());

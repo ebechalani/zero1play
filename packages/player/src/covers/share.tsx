@@ -91,7 +91,7 @@ function DealScene({ config, pictures: [thing], show }: CoverProps) {
         <Board />
         {SEATS.map(([x, , paint]) => <Plate key={x} x={x} paint={paint} />)}
         {isHungry && (
-          <g transform="translate(78 24)" direction="ltr">
+          <g transform="translate(76.5 34) scale(0.88)" direction="ltr">
             <rect x="-9" y="-6.500" width="20" height="15" rx="6" fill="#E66A1F" /><rect x="-9" y="-8" width="20" height="15" rx="6" fill="#FFF3E6" />
             <text x="1" y="3.200" textAnchor="middle" fontFamily="var(--font-display)" fontWeight="700" fontSize="10" fill={INK}>×2</text>
           </g>

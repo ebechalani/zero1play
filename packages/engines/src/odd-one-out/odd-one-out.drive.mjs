@@ -95,6 +95,19 @@ check('in a pause nothing happens', demo('Strangers', '&speed=2'), async (table)
   await complete(table, 1);
 });
 
+check('a pause in the middle of the end: everything waits, and goes on afterwards', demo('Strangers', '&speed=2'), async (table) => {
+  const { page } = table;
+  await tile(table, (await ids(table)).find(isStranger)).click();
+  await tool(table, 'Pause').click();
+  const phase = () => page.locator('.odd-stage').getAttribute('data-phase');
+  const before = await phase();
+  await page.waitForTimeout(2500);
+  equal('the round waits', await phase(), before);
+  equal('nothing is over', (await table.log()).filter((line) => line.startsWith('complete')).length, 0);
+  await tool(table, 'Pause').click();
+  await complete(table, 1);
+});
+
 check('sounds: one after the other, again with the button, and silence after the answer', demo('Sounds', '&speed=2'), async (table) => {
   const played = async () => (await table.log()).filter((line) => line.startsWith('playSound')).length;
   await table.page.keyboard.press('Shift');

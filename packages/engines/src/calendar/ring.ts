@@ -84,9 +84,11 @@ export interface RingRoom {
   plan: RingPlan;
 }
 const SPACE = 12;
+/** From this unit on, words in the middle can be read well. */
+const READABLE = 75;
 
-/** The ring, and a tray below it or beside it. */
-export function planRingRoom(count: number, { width, height }: Size, pieces: number): RingRoom {
+/** The ring, and a tray below it or beside it. `hubs` are the shapes that the middle may have, when words have to be read there. */
+export function planRingRoom(count: number, { width, height }: Size, pieces: number, hubs: readonly Size[] = []): RingRoom {
   if (pieces === 0) return { direction: 'column', ring: { width, height }, tray: { width: 0, height: 0 }, plan: planRing(count, { width, height }) };
   let best: RingRoom | null = null;
   let bestScore = 0;
@@ -99,7 +101,10 @@ export function planRingRoom(count: number, { width, height }: Size, pieces: num
       const plan = planRing(count, ring);
       const offered = trayPiece(tray, pieces);
       // Pieces to take are a little larger than those that lie there already.
-      const score = Math.min(plan.piece.height, offered * 0.86) + 0.12 * (plan.piece.height + offered);
+      const size = Math.min(plan.piece.height, offered * 0.86) + 0.12 * (plan.piece.height + offered);
+      // A slim ring has no room for words in its middle.
+      const middle = hubs.length ? Math.min(1, Math.max(...hubs.map((hub) => hubUnit(plan, hub, 1.35))) / READABLE) : 1;
+      const score = size * middle;
       if (score > bestScore) [best, bestScore] = [{ direction, ring, tray, plan }, score];
     }
   }

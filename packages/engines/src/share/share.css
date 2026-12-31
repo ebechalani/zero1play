@@ -138,6 +138,8 @@
     line-height: 1;
     cursor: pointer;
   }
+  /* The pointed corner is at the mouth of the friend. */
+  .share-wish[data-left] { border-radius: calc(var(--size) * 0.5) calc(var(--size) * 0.14) calc(var(--size) * 0.5) calc(var(--size) * 0.5); }
   .share-wish[data-kind='twice'] { box-shadow: 0 4px 0 #e66a1f, 0 0 0 3px #ff9640; background: linear-gradient(160deg, #ffffff, #fff3e6); }
   .share-wish[data-kind='fewer'] { box-shadow: 0 4px 0 #0e8f86, 0 0 0 3px #2cc7b6; background: linear-gradient(160deg, #ffffff, #e6fbf8); }
   .share-wish > .z1-picture { width: calc(var(--size) * 0.62); height: calc(var(--size) * 0.62); }

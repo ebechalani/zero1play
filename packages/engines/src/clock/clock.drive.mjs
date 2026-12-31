@@ -140,7 +140,8 @@ check('set: a wrong time shakes its head, and buttons that are held go on', demo
   equal('not complete', (await lines(table, 'complete')).length, 0);
   await page.locator('.ck-stepper[data-tone="minute"] .ck-turn').last().hover();
   await page.mouse.down();
-  await page.waitForTimeout(1100);
+  // As long as it takes: a busy computer goes on more slowly.
+  for (let i = 0; i < 60 && (await shown(page)) < 90; i++) await page.waitForTimeout(100);
   await page.mouse.up();
   const held = await shown(page);
   truthy('several steps', held >= 90);

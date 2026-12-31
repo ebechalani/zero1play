@@ -4,6 +4,7 @@ import { daysBetween, isLastOfItsKind, isSameDay, lengthOf, monthOf, pageOf, pla
 import { readFeast } from './feasts.ts';
 import { calendar, MODES } from './logic.ts';
 import { endOf, RING_SIZE, TRAY, trayAfter, type CalendarRound, type CountRound, type FindRound, type OrderRound, type StepsRound } from './rounds.ts';
+import { hubUnit, planRingRoom } from './ring.ts';
 
 const RULES = { rounds: null, timeLimitSec: null, attemptsPerRound: null, hints: true, shuffle: true, scoring: 'stars' as const, passAccuracy: 0.6 };
 const plan = (config: object, difficulty: Difficulty, seed: number, rounds: number | null = null) =>
@@ -212,6 +213,17 @@ it('makes as many rounds as a teacher wants, with every single task alone', () =
     for (const { value } of setting.options) for (const rounds of [1, 2, 20]) for (const level of LEVELS) for (const seed of [1, 2, 3]) {
       const config = setting.set(calendar.schema.parse({ mode }), [value], level);
       expect(plan(config, level, seed, rounds), `${value} ${rounds}`).toHaveLength(rounds);
+    }
+  }
+});
+
+it('leaves room for words in the middle of a ring, on a phone as well', () => {
+  const hubs = [{ width: 2.7, height: 1.06 }, { width: 1.55, height: 1.95 }];
+  for (const count of [7, 12]) {
+    for (const [width, height] of [[352, 380], [366, 560], [760, 600]]) {
+      const { plan } = planRingRoom(count, { width, height }, 4, hubs);
+      expect(Math.max(...hubs.map((hub) => hubUnit(plan, hub, 1.35))), `${count} in ${width}x${height}`).toBeGreaterThan(62);
+      expect(plan.piece.height).toBeGreaterThan(50);
     }
   }
 });
