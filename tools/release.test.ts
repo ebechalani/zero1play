@@ -1,0 +1,33 @@
+// The page where people download the installers. The names on the left are those of a real build.
+import { readFile } from 'node:fs/promises';
+import { expect, it } from 'vitest';
+import { downloadName, releaseNotes } from './release.ts';
+
+const BUILT = {
+  'zero1-play-windows/nsis/Zero1 Play_0.1.0_x64-setup.exe': 'Zero1-Play-Windows.exe',
+  'zero1-play-windows/nsis/Zero1 Play_0.1.0_x64-setup.exe.sig': 'Zero1-Play-Windows.exe.sig',
+  'zero1-play-windows/msi/Zero1 Play_0.1.0_x64_en-US.msi': 'Zero1-Play-Windows-for-schools.msi',
+  'zero1-play-macos/dmg/Zero1 Play_0.1.0_universal.dmg': 'Zero1-Play-Mac.dmg',
+  'zero1-play-macos/macos/Zero1 Play.app.tar.gz': 'Zero1-Play-Mac.app.tar.gz',
+  'zero1-play-linux/deb/Zero1 Play_0.1.0_amd64.deb': 'Zero1-Play-Linux.deb',
+  'zero1-play-linux/appimage/Zero1 Play_0.1.0_amd64.AppImage': 'Zero1-Play-Linux.AppImage',
+  'zero1-play-android-trial/app-debug.apk': 'Zero1-Play-Android-trial.apk',
+};
+
+it('gives every installer a name that says who needs it, and never loses one', () => {
+  for (const [built, name] of Object.entries(BUILT)) expect(downloadName(built)).toBe(name);
+  expect(() => downloadName('Zero1 Play_0.1.0_x64.rpm')).toThrow(/Nobody has said/);
+});
+
+it('says which file is for whom, but not which files only the app asks for', () => {
+  const text = releaseNotes(Object.values(BUILT), 'https://example.org/guide');
+  expect(text.match(/^\| .* \| \*\*Zero1-Play-.*\*\* \|$/gm)).toHaveLength(6);
+  expect(text).not.toMatch(/\.sig|\.tar\.gz/);
+  expect(releaseNotes(['Zero1-Play-Mac.dmg'], '')).not.toContain('Windows');
+});
+
+it('uses the names that the guide links to', async () => {
+  const guide = await readFile(new URL('../docs/USER_GUIDE.md', import.meta.url), 'utf8');
+  const linked = [...guide.matchAll(/releases\/latest\/download\/([\w.-]+)/g)].map(([, name]) => name);
+  expect(new Set(linked)).toEqual(new Set(Object.values(BUILT).filter((name) => !/\.sig$|\.tar\.gz$/.test(name))));
+});
