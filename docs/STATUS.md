@@ -1,11 +1,15 @@
 # Status
 
-As of 30 December 2026.
+As of 31 December 2026.
 
 **Everything that was planned for the first release is built, and the complete way works:** an
 administrator uploads pictures and publishes them, a teacher makes a game with them, takes it to
 another computer as a file, and a child plays it there without internet. A test in a real browser
 walks this way in 15 steps.
+
+**The installers for Windows, Mac, Linux and Android are built on GitHub**, and a program installs and
+plays each of them there. [USER_GUIDE.md](USER_GUIDE.md) shows teachers and parents how to install the
+app and use it.
 
 **Still open before schools get it:** a real address on the internet, real children, real
 tablets, and voices that somebody has listened to. See "Never tried".
@@ -26,6 +30,8 @@ a phone, in English, French and Arabic.
 | Working without internet, new content, packs, keeping everything after a restart | Tests in a browser |
 | Weeks of use in a random order, on a computer that is sometimes full or switched off, also with two windows open: nothing that was saved is lost | Test with 400 such weeks |
 | Administration portal: every page, two people at once, earlier versions, deleting and bringing back | Tests, seen, in demo mode |
+| The app for Windows (`.exe` and `.msi`) and for Android | On a fresh computer of GitHub, a program installs it, plays a game, closes it, and finds the stars on the next start. Android 15 on an imitated tablet |
+| The app for Mac (one `.dmg` for both kinds) | Installed and started by a program on macOS 15 (Intel) and on the newest macOS (Apple chip). It stores its first child and keeps running. Nobody has played in it yet, because no program can look into a Mac's window |
 | The app for Linux, as `.deb` and `.AppImage` | Built and used by a program, on a computer without a graphics card: playing, sound, recording a voice, saving, opening files, full screen, printing |
 | Publishing: signed releases, trying the next one, going back | Tests, also against a real Postgres database |
 | Every screen on three devices: nothing sticks out, nothing is cut off, everything is large enough to touch and has a name for screen readers | Test in a browser |
@@ -57,9 +63,9 @@ a phone, in English, French and Arabic.
 - **A real Supabase project and web host.** Rules and publishing are tested with stand-ins.
   [DEPLOYMENT.md](DEPLOYMENT.md) describes the way.
 - **Safari and Firefox, a real tablet, a real printer, a person with a screen reader.**
-- **The installers for Windows, macOS, Android and iPad.** `.github/workflows/apps.yml` builds
-  them, except the one for iPad, which needs a Mac with Xcode. The part of the Android app that
-  reads aloud was compiled and tested with a stand-in, not on a tablet.
+- **The installers on the devices of real people.** So far only the computers of GitHub have installed
+  them. The part of the Android app that reads aloud was tested with a stand-in, not on a tablet.
+- **The app for iPad** from the App Store. It needs a Mac with Xcode and an account at Apple.
 - **Children.** Watching three or four of them play will show more than all tests.
 
 ## Going on
@@ -67,6 +73,7 @@ a phone, in English, French and Arabic.
 1. A person who speaks French and one who speaks Arabic read and listen through the app. Every text
    can be changed in the portal under **Translations**, without a new version.
 2. Set up Supabase and the web host as in [DEPLOYMENT.md](DEPLOYMENT.md), with a test project first.
-3. Start **Actions > Apps** on GitHub for the installers, and try the one for Windows.
+3. Install the app on a Windows computer, a Mac and a tablet of your own, with
+   [USER_GUIDE.md](USER_GUIDE.md) in your hand, before you publish the release.
 4. Record voices for the names of the first pictures. The library shows which ones are missing.
 5. Build the next kinds of games. 35 are described in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).

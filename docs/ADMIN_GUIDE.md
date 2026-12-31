@@ -115,6 +115,8 @@ real problem stops the next release, so that no child ever meets it.
 - A pack can appear only at a certain time of the year. Whoever has it keeps it.
 - The **Zero1 library** is a pack that puts itself together. It holds everything that is for
   everybody, and every app has it from the start.
+- An app from an installer also has every other pack that was published when it was built. On the
+  website, families choose their packs.
 
 ## 6. Everything around the games
 

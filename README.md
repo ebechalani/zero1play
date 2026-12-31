@@ -7,6 +7,10 @@ a browser or as an installed app, needs no account, and works without the intern
 make their own activities without writing code. The owners of Zero1 Education publish new
 pictures, games and packs from a protected portal, without a new version of the app.
 
+**Get the app:** the installers for Windows, Mac, Linux and Android are on the page
+[Releases](https://github.com/ebechalani/zero1play/releases). [The guide for teachers and
+parents](docs/USER_GUIDE.md) shows how to install it, and the first steps.
+
 What works and what is still planned is listed in [docs/STATUS.md](docs/STATUS.md).
 
 ## Try it on your computer
@@ -34,6 +38,7 @@ Demo mode keeps everything on this computer, in `services/content-server/.data`.
 
 | For | Guide |
 | --- | --- |
+| Teachers and parents: installing the app, and using it | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) |
 | The owners, who add and publish content | [docs/ADMIN_GUIDE.md](docs/ADMIN_GUIDE.md) |
 | Putting the website, the portal and the installers on the internet | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | Knowing what the product is meant to be | [docs/PRODUCT.md](docs/PRODUCT.md) |
@@ -58,7 +63,7 @@ Demo mode keeps everything on this computer, in `services/content-server/.data`.
 ```
 apps/play        the app            apps/admin       the administration portal
 packages/core    rules, storage, content updates, .zero1 files, progress
-packages/engines the eight games    packages/engine-sdk  what they are built from
+packages/engines the kinds of games packages/engine-sdk  what they are built from
 packages/studio  the activity editor and Zero1 Magic
 packages/player  the game screen    packages/content     pictures, worlds and activities
 services/content-server             the demo content server
