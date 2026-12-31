@@ -94,7 +94,7 @@ export function Look({ config, round: { topic, things, tells }, env, api }: Stag
   }
   const Place = PLACES[topic];
   return (
-    <div className="di-stage" data-topic={topic} onKeyDown={open ? undefined : walkWithArrows}>
+    <div className="di-stage" data-topic={topic} data-near={open !== null || undefined} onKeyDown={open ? undefined : walkWithArrows}>
       <div ref={place} className="di-place" dir="ltr" role="group" aria-label={t(S.things)}>
         {room.width > 0 && <Place topic={topic} things={things} visited={visited} next={next} isHelped={isHelped} room={room} env={env} isBehind={open !== null} onOpen={come} />}
       </div>

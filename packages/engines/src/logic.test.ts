@@ -104,12 +104,12 @@ describe.each(engines.map((engine) => [engine.id, engine] as const))('%s', (_, e
     }
   });
   it('explains itself in three languages', () => {
-    const texts = [engine.name, engine.description, engine.instructions(make(engine)), ...engine.slots.flatMap((slot) => [slot.label, slot.help]), ...engine.settings.map((setting) => setting.label)];
+    const texts = [engine.name, engine.description, ...LEVELS.map((level) => engine.instructions(make(engine), level)), ...engine.slots.flatMap((slot) => [slot.label, slot.help]), ...engine.settings.map((setting) => setting.label)];
     for (const text of texts) for (const lang of ['en', 'fr', 'ar'] as const) expect(text[lang]?.trim(), JSON.stringify(text)).toBeTruthy();
   });
   it('speaks to every child in Arabic, with all vowel marks', () => {
     const titles = engine.suggest({ resources: RESOURCES, catalog: CATALOG, lang: 'ar' }).ideas.map((idea) => idea.title);
-    const words = [engine.name, engine.instructions(make(engine)), ...titles].map((text) => text.ar!);
+    const words = [engine.name, ...LEVELS.map((level) => engine.instructions(make(engine), level)), ...titles].map((text) => text.ar!);
     expect(words.flatMap((text) => [...unvowelledWords(text), ...ordersIn(text)])).toEqual([]);
   });
   it('suggests activities that can be played as they are', () => {

@@ -10,7 +10,7 @@ import { MAP, onMap } from './earth.ts';
 import { secondOf, type AskRound, type DiscoverConfig } from './logic.ts';
 import { HOMES } from './orchestra.ts';
 import { Lands } from './Places.tsx';
-import { CALLS, type InstrumentId } from './pools.ts';
+import type { InstrumentId } from './pools.ts';
 import { placeOf, sentenceOf } from './questions.ts';
 import { S } from './strings.ts';
 import { valueOf, wordOf } from './tales.ts';
@@ -110,8 +110,6 @@ function clueOf({ type, topic, answer, about }: AskRound, { env, isHelped, text 
   switch (type) {
     case 'read':
       return <Thing topic={topic} id={answer} resource={env.resource} />;
-    case 'call':
-      return <span className="di-balloon">{text(CALLS[answer])}</span>;
     case 'sound':
       return <Icon name="waveform" />;
     case 'fact': {

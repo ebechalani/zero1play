@@ -183,6 +183,18 @@ check('three orders with keys only', `${GAME}Turns&level=1&lang=fr`, async (tabl
   await finished(table, 0);
 });
 
+check('four quick orders are all remembered, and a tap on the board shows the buttons', `${GAME}Turns&level=1`, async (table) => {
+  const { maze } = await mazeOf(table);
+  const angle = () => table.page.evaluate(() => Number(/rotate\((-?[\d.]+)/.exec(document.querySelector('.mz-car').style.transform)[1]));
+  const before = await angle();
+  for (let i = 0; i < 4; i++) await table.page.locator('[data-order="right"]').dispatchEvent('click');
+  await table.page.waitForFunction((wanted) => document.querySelector('.mz-car').style.transform === `rotate(${wanted}deg)`, before + 360);
+  equal('no button glows', await table.page.locator('[data-order][data-glow]').count(), 0);
+  const { x, y } = await friendAt(table);
+  await table.page.mouse.click(x, y);
+  await table.page.waitForSelector(`[data-order="${ordersTo(maze, { place: maze.start })[0]}"][data-glow]`);
+});
+
 check('the lantern shows everything for a moment, then it needs steps', `${GAME}Night&level=2&round=1`, async (table) => {
   const lantern = table.page.locator('.mz-lantern');
   // It begins with a look at everything.

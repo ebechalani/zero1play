@@ -106,15 +106,17 @@ check('put: two taps on a phone', demo('Put', '&level=1&round=2&speed=3'), async
   });
   equal('things', things, 2);
 }, PHONE);
-check('put: keys only', demo('Put', '&level=1&round=1&speed=3'), async (table) => {
+check('put: keys only', demo('Put', '&level=2&round=1&speed=3'), async (table) => {
   const { page } = table;
   await putAll(table, async (table, id, place) => {
-    await table.piece(id).focus();
+    if (id === 'thing-0') await table.piece(id).focus();
+    else equal('the next thing has the focus', await page.evaluate(() => document.activeElement.closest('[data-piece]')?.dataset.piece), id);
     await page.keyboard.press('Enter');
-    for (const key of [...Array(8).fill('ArrowRight'), ...Array(8).fill('ArrowLeft'), ...Array(8).fill('ArrowDown')]) {
-      if ((await table.focused()) === `place ${place}`) break;
-      await page.keyboard.press(key);
-    }
+    truthy('a place has the focus', (await table.focused()).startsWith('place '));
+    // The arrows lead everywhere, as layout.test.ts proves. The tab key needs no map for that.
+    await page.keyboard.press('ArrowRight');
+    truthy('an arrow stays on the places', (await table.focused()).startsWith('place '));
+    for (let i = 0; i < 20 && (await table.focused()) !== `place ${place}`; i++) await page.keyboard.press(i < 10 ? 'Tab' : 'Shift+Tab');
     equal('the focus', await table.focused(), `place ${place}`);
     await page.keyboard.press('Enter');
   });

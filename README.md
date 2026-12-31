@@ -38,7 +38,8 @@ Demo mode keeps everything on this computer, in `services/content-server/.data`.
 | Putting the website, the portal and the installers on the internet | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | Knowing what the product is meant to be | [docs/PRODUCT.md](docs/PRODUCT.md) |
 | Developers | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) |
-| Building a new kind of game | [docs/ENGINES.md](docs/ENGINES.md), [docs/GAME_TEMPLATES.md](docs/GAME_TEMPLATES.md) |
+| All kinds of games, and what is still planned | [docs/GAMES.md](docs/GAMES.md), [docs/GAME_TEMPLATES.md](docs/GAME_TEMPLATES.md) |
+| Building a new kind of game | [docs/ENGINES.md](docs/ENGINES.md) |
 | Drawing for the library | [docs/ART_DIRECTION.md](docs/ART_DIRECTION.md), [docs/DRAWING_GUIDE.md](docs/DRAWING_GUIDE.md) |
 
 ## Commands
@@ -58,7 +59,7 @@ Demo mode keeps everything on this computer, in `services/content-server/.data`.
 ```
 apps/play        the app            apps/admin       the administration portal
 packages/core    rules, storage, content updates, .zero1 files, progress
-packages/engines the eight games    packages/engine-sdk  what they are built from
+packages/engines the kinds of games packages/engine-sdk  what they are built from
 packages/studio  the activity editor and Zero1 Magic
 packages/player  the game screen    packages/content     pictures, worlds and activities
 services/content-server             the demo content server

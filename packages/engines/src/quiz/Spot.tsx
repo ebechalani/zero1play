@@ -7,7 +7,7 @@ import { Board } from './Board.tsx';
 import { lineHeightOf, useMeasure } from './letters.ts';
 import type { QuizConfig } from './logic.ts';
 import type { SpotRound } from './plan.ts';
-import { planWindows } from './room.ts';
+import { gapOf, planWindows } from './room.ts';
 import { S } from './strings.ts';
 import { tell, useEntrance, useKeyFocus } from './talk.ts';
 
@@ -131,13 +131,15 @@ export function SpotStage({ round, env, api }: StageProps<QuizConfig, SpotRound>
   const isAsking = phase === 'asking' || phase === 'over' || env.reveal;
   const showsYes = env.reveal ? ask.seen : marks.of('yes') === 'correct';
   const showsNo = env.reveal ? !ask.seen : marks.of('no') === 'correct';
-  const cap = Math.min(76, Math.max(46, Math.min(panel.height * 0.36, panel.width * 0.2)));
+  const isNarrow = panel.width < 520;
+  // Three buttons stand side by side, so a narrow panel has smaller ones.
+  const cap = Math.min(76, Math.max(44, Math.min(panel.height * 0.36, panel.width * (isNarrow ? 0.155 : 0.2))));
   return (
     <div className="quiz-stage" {...keys} style={{ '--z1-speed': env.speed } as CSSProperties}>
-      <div className="quiz-table" data-beside={plan.isBeside || undefined}>
+      <div className="quiz-table" data-beside={plan.isBeside || undefined} style={{ gap: gapOf({ width, height }) }}>
         <div data-pop>
           <Board size={board} isDark isGlad={phase === 'over' || env.reveal}>
-            <div role="group" aria-label={t(S.list)} className="quiz-windows" data-column={direction === 'column' || undefined} dir={dir} style={{ gridTemplateColumns: `repeat(${plan.cols}, ${plan.window.width}px)`, gridAutoRows: plan.window.height, gap: plan.gap, fontSize: font, lineHeight: line }}>
+            <div role="group" aria-label={t(S.list)} className="quiz-windows" dir={dir} style={{ gridTemplateColumns: `repeat(${plan.cols}, ${plan.window.width}px)`, gridTemplateRows: `repeat(${Math.ceil(wordIds.length / plan.cols)}, ${plan.window.height}px)`, gridAutoFlow: direction === 'column' ? 'column' : 'row', gap: plan.gap, fontSize: font, lineHeight: line }}>
               {wordIds.map((id, i) => {
                 const isOpenNow = isWindowOpen(i);
                 return (
@@ -149,7 +151,7 @@ export function SpotStage({ round, env, api }: StageProps<QuizConfig, SpotRound>
             </div>
           </Board>
         </div>
-        <div className={cx('quiz-panel', panel.width < 520 && 'quiz-panel-narrow')} style={{ width: panel.width, height: panel.height, '--size': `${cap}px` } as CSSProperties}>
+        <div className={cx('quiz-panel', isNarrow && 'quiz-panel-narrow')} style={{ width: panel.width, height: panel.height, '--size': `${cap}px` } as CSSProperties}>
           {isAsking ? (
             <>
               <div className="quiz-seen">

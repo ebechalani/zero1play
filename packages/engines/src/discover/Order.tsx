@@ -50,14 +50,14 @@ export function Order({ round: { things, tray }, env, api }: StageProps<Discover
   const free = things.findIndex((id) => !placed.includes(id));
 
   return (
-    <DragArea env={env} api={api} onDrop={drop} onPick={(id) => void api.say(spoken(nameOf(id)))} placeFor={() => (free < 0 ? null : placeOf(free))} help={t(S.orderHelp)} className="di-order">
+    <DragArea env={env} api={api} onDrop={drop} onPick={(id) => void api.say(spoken(nameOf(id)))} placeFor={() => (free < 0 ? null : placeOf(free))} help={t(S.orderHelp)} className="di-order" dir="ltr">
       <StageLayout
         env={env}
         direction="column"
         question={{
           count: things.length + 1,
           aspect: 0.82,
-          max: 170,
+          max: 210,
           children: (
             <>
               <span className="di-first" aria-hidden="true">
@@ -86,7 +86,7 @@ export function Order({ round: { things, tray }, env, api }: StageProps<Discover
         tray={{
           count: tray.length,
           aspect: 0.86,
-          max: 150,
+          max: 180,
           children: tray.map((id) => (
             <span key={id} className="di-tray-place">
               {!placed.includes(id) && (

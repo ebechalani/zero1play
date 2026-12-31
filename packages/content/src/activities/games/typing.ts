@@ -29,7 +29,7 @@ const games: ActivitySeed[] = [
   },
   {
     id: 'a-page-of-my-own', world: 'computer-island', template: 'write-freely', ages: [5, 12], skills: ['typing-words'],
-    title: text('A page of my own', 'Ma page à moi', 'صَفْحَةٌ لِي'),
+    title: text('A page of my own', 'Ma page à moi', 'صَفْحَتِي الْخَاصَّة'),
     resources: [],
   },
   {

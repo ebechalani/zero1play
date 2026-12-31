@@ -49,7 +49,7 @@ round, saving. A stage renders one round and reports what happened.
 | `id`, `version`, `name`, `description` | Who it is. The name begins the title of a new game ("Counting: Fruit"), so children read it. The description is for teachers. | The name is fully vowelled in Arabic. See section 8 for versions. |
 | `schema` | A zod schema that completes and checks a configuration. | Every key has a default, so `schema.parse({})` works. Every number and list has a limit: files are imported from anywhere. |
 | `createConfig` | A playable configuration from chosen pictures and the preset of a template. | `startingConfig` from the kit merges the preset with the administrator's level settings. |
-| `instructions` | One spoken sentence for children, in three languages. | Arabic is fully vowelled and says what we do ("نَعُدُّ"), never what one boy has to do ("عُدَّ"). It may depend on the configuration. |
+| `instructions` | One spoken sentence for children, in three languages. | Arabic is fully vowelled and says what we do ("نَعُدُّ"), never what one boy has to do ("عُدَّ"). It may depend on the configuration, and on the level when the task changes with it: `instructions(config, difficulty)`. |
 | `resourceIds` | Every resource the configuration mentions. | Forget one, and it is missing in saved activities, downloads and exports. |
 | `slots` | Where the teacher puts pictures in the studio. Empty for games that are not about pictures, such as a maze: `suggest` then has no ideas. | `get` and `set` return new objects. `set(config, ids, resource)` can look up what is known about a new picture, for example to put it into the right basket. |
 | `settings` | What teachers can change in the studio: a `toggle`, a `number`, a `choice`, several of them (`multi`), or `lines` of their own words. | `level: true` for settings that differ per difficulty. |
@@ -105,7 +105,7 @@ mounted afresh for every round, so its state simply starts with `useState`.
 
 | `api` | Meaning |
 | --- | --- |
-| `attempt({ question, correct, resourceId })` | Report every answer, right or wrong. The player plays the sound and lets the companion react. `question` is unique within the round. The first report for a question decides "right the first time". `resourceId` is what is being learned, for revision later. |
+| `attempt({ question, correct, resourceId })` | Report every answer, right or wrong. The player plays the sound and lets the companion react. `question` is unique within the round. The first report for a question decides "right the first time". `resourceId` is what is being learned, for revision later. With `quiet: true` it only counts, for games that report several questions at once or say themselves how it went. |
 | `complete()` | The round is solved. Call it once, right after the last correct attempt. The player celebrates and goes on. |
 | `markSolved()` | Everything is right, but the game still says or shows something before `complete()`. A child who leaves in this moment keeps the round. `useEnding` calls it for you. |
 | `say(text)`, `sayResource(resource)`, `playSound(resource)` | Speak or play. They return promises. The friend is never cut off: words and sounds of the game wait for the end of their line. `playSound` resolves to false when a resource has no sound or nothing could be heard. |
@@ -547,7 +547,7 @@ reports. The address can start it in any situation: `level=1..3`, `round=0…`, 
 `reveal=1`, `paused=1`, `tap=1`, `words=1`, `numerals=arabic`, `scale=1.4`, `speed=0.5`,
 `seed=7`, `scene=bg-space`, `reduced=1`, `page=worksheet`, `page=answers`, and `bare=1` without the
 bar.
-`node tools/sheet.mjs out.png "engines/odd-one-out/odd-one-out&name=Game&bare=1&lang=ar&level=3@390x844" …`
+`node tools/screens.mjs out.png "engines/odd-one-out/odd-one-out&name=Game&bare=1&lang=ar&level=3@390x844" …`
 puts any number of such screens on one picture. `--click "selector;selector"` taps first.
 `createDemoLibrary(ids)` makes a library of demo pictures; pass complete resources, made
 with `demoResource({ id, … })`, for special cases such as a missing file or a very long

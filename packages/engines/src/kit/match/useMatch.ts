@@ -174,7 +174,8 @@ export function useMatch<State, Move>(options: MatchOptions<State, Move>): Match
     const kind = result === 'draw' ? (isDrawBest && !isShared ? 'best' : 'draw') : isShared ? 'beside' : result;
     return say(words?.[kind] ?? ENDING[kind], { name: say(nameOf(outcome === 0 || outcome === 1 ? outcome : other(child))) });
   };
-  const report = () => reportsOf(result!, partner, isDrawBest).forEach((question) => api.attempt(question));
+  // The ending says how it went. One sound is enough for the three questions, and none after a lost match.
+  const report = () => reportsOf(result!, partner, isDrawBest).forEach((question, i) => api.attempt({ ...question, quiet: i > 0 || result === 'lost' }));
   const finish = useEffectEvent(() => {
     const { run } = track;
     setShownRun(run);

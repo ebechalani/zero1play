@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { arrive, current, lowest, newWorld, readNumber, step, takeAway, type Sky } from './fall.ts';
 import { typing, type DiceRound, type LettersRound, type TypingRound, type WordRound } from './logic.ts';
 import { nameOfSign } from './names.ts';
+import { meadowPlan, wordPlan } from './room.ts';
 import { formsOf, isWritten, startOf, type } from './spell.ts';
 import { alphabetOf, isGiven, wordOf } from './words.ts';
 
@@ -189,5 +190,29 @@ describe('what comes down', () => {
     takeAway(world, 0);
     step(world, sky({ together: 1 }), 0.1);
     expect(world.fallers.map(({ index }) => index)).toEqual([1]);
+  });
+});
+
+describe('sizes', () => {
+  /** What is left of a stage beside or above the keyboard, from a phone to a big board. */
+  const ROOMS = [[340, 185], [374, 270], [235, 290], [630, 190], [740, 330], [990, 330], [1500, 480], [990, 610]].map(([width, height]) => ({ width, height }));
+  it('leave room for the picture, the word to copy and every letter', () => {
+    for (const room of ROOMS) for (const signs of [2, 5, 9, 12]) for (const hasModel of [true, false]) {
+      const { layout, picture, slot } = wordPlan(room, signs, hasModel);
+      const word = signs * slot * 1.12;
+      const what = JSON.stringify({ room, signs, hasModel, layout, picture, slot });
+      expect(word + (layout === 'wide' ? picture + 24 : 0), what).toBeLessThanOrEqual(Math.max(room.width, signs * 20 * 1.12));
+      if (layout === 'wide') expect(picture, what).toBeLessThanOrEqual(room.height - 8);
+      else expect(picture + slot * 1.4 + (hasModel && layout === 'stack' ? 52 : 0), what).toBeLessThanOrEqual(room.height);
+      expect(picture, what).toBeGreaterThanOrEqual(80);
+    }
+  });
+  it('leave a way to come down, however many come', () => {
+    for (const room of ROOMS) for (const together of [1, 2, 3, 4, 5]) for (const aspect of [1, 2]) {
+      const { thing, lanes, lane, top, ground } = meadowPlan(room, together, aspect);
+      expect(ground - top, JSON.stringify({ room, together, aspect })).toBeGreaterThan(thing * 0.5);
+      expect(lanes * lane).toBeCloseTo(room.width);
+      expect(lane).toBeGreaterThanOrEqual(thing * aspect);
+    }
   });
 });

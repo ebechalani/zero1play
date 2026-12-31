@@ -151,7 +151,7 @@
     .sm-ask { inset: 0 0 0 52cqw; }
     .sm-ask > .sm-plate { font-size: 17cqh; }
     .sm-again { right: 0; bottom: auto; top: 0; }
-    .sm-lineup { inset: 0 0 0 52cqw; --size: min(47cqw / min(4, var(--count)), 30cqh); flex-wrap: wrap; align-content: center; }
+    .sm-lineup { inset: 0 0 0 52cqw; --size: min(47cqw / clamp(3, var(--count), 6), 30cqh); flex-wrap: wrap; align-content: center; }
   }
 
   .sm-hat[data-still] * { animation: none; transition: none; }

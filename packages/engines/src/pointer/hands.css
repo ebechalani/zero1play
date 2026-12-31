@@ -3,7 +3,7 @@
 /* A friend, a ball and two pads. Left is left in every language, so this uses `left` on purpose. */
 @layer components {
   .ptr-hands {
-    --pad: min(34cqw, 52cqh, 21rem);
+    --pad: min(34cqw, 48cqh, 27rem);
     position: relative;
     height: 100%;
     user-select: none;
@@ -73,7 +73,7 @@
   .ptr-pad .ptr-key { display: none; }
   @media (any-hover: hover) {
     .ptr-pad .ptr-paw { display: none; }
-    .ptr-pad .ptr-key { display: block; inset: 12% auto auto 34%; width: 32%; height: auto; transform: scale(1, 0.8); }
+    .ptr-pad .ptr-key { display: block; inset: 15% auto auto 34.5%; width: 31%; height: auto; transform: scale(1, 0.8); }
   }
   .ptr-pad:focus-visible { outline: none; }
   .ptr-pad:focus-visible::before {

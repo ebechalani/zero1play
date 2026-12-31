@@ -132,10 +132,12 @@ export interface PlanetProps {
   id: SkyId;
   /** The surface glides past. */
   turns?: boolean;
+  /** Without the rays of the Sun, where only its size counts. */
+  isBare?: boolean;
   className?: string;
 }
 
-export const Planet = memo(function Planet({ id, turns = false, className }: PlanetProps) {
+export const Planet = memo(function Planet({ id, turns = false, isBare = false, className }: PlanetProps) {
   const own = useId();
   const [light, base, shade] = TONES[id];
   const isSun = id === 'sun';
@@ -169,13 +171,19 @@ export const Planet = memo(function Planet({ id, turns = false, className }: Pla
           <stop offset="0.72" stopColor={shade} stopOpacity={isSun ? 0.1 : 0.22} />
           <stop offset="1" stopColor={shade} stopOpacity={isSun ? 0.7 : 0.95} />
         </radialGradient>
+        {isSun && (
+          <radialGradient id={`${own}h`}>
+            <stop offset="0.6" stopColor="#FFD968" stopOpacity="0.9" />
+            <stop offset="1" stopColor="#FF9F3C" stopOpacity="0" />
+          </radialGradient>
+        )}
         <clipPath id={`${own}c`}>
           <circle cx="50" cy="50" r="40" />
         </clipPath>
       </defs>
-      {isSun && (
-        <g className="di-rays">
-          <circle cx="50" cy="50" r="42" fill="#FFB52E" opacity="0.35" />
+      {isSun && !isBare && (
+        <g>
+          <circle cx="50" cy="50" r="50" fill={`url(#${own}h)`} />
           {RAYS.map((angle) => (
             <path key={angle} d={angle % 60 ? 'M50 9.5V6.5' : 'M50 9.5V3.5'} transform={`rotate(${angle} 50 50)`} stroke={angle % 60 ? '#FFE08A' : '#FFB52E'} strokeWidth="6" strokeLinecap="round" />
           ))}

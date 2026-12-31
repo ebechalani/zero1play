@@ -22,7 +22,7 @@ const FIRST_HINT = 4;
 const SHINES = 2600;
 const REFILL = 8;
 /** Orders that may wait. More of them, and nobody knows any more what the friend is doing. */
-const WAITING = 2;
+const WAITING = 4;
 
 interface PlayProps {
   round: MazeRound;

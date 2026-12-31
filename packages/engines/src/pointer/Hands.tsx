@@ -45,10 +45,10 @@ export function Hands({ round, roundIndex, env, api }: Omit<StageProps<PointerCo
 
   /* ---------- The ball. Its places are parts of the stage. ---------- */
 
-  const ballSize = Math.min(height * 0.24, width * 0.24, 170 * env.scale);
+  const ballSize = Math.min(height * 0.24, width * 0.24, 210 * env.scale);
   const isTall = width < height * 0.9;
   const rest = { x: width / 2, y: height * (isTall ? 0.74 : 1) - ballSize * 0.62 };
-  const friendHigh = Math.min(height * (isTall ? 0.35 : 0.56), width * 0.6, 440 * env.scale);
+  const friendHigh = Math.min(height * (isTall ? 0.35 : 0.56), width * 0.6, 540 * env.scale);
   const friendTop = isTall ? height * 0.1 : 0;
   const hands = { x: width / 2, y: friendTop + friendHigh * 0.72 };
 

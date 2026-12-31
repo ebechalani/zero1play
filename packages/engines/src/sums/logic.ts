@@ -72,7 +72,7 @@ const has = (config: SumsConfig, ...signs: Sign[]) => isRocket(config) && signs.
 const INSTRUCTIONS: Record<SumsMode, LocalizedText> = {
   rocket: text('Every right answer lifts the rocket!', 'Chaque bonne réponse fait monter la fusée !', 'كُلُّ جَوَابٍ صَحِيحٍ يَرْفَعُ الصَّارُوخ!'),
   ten: text('Let’s make ten!', 'On fait dix !', 'لِنُكَوِّنِ الْعَدَدَ عَشَرَة!'),
-  hat: text('How many are in the hat now?', 'Combien y en a-t-il dans le chapeau, maintenant ?', 'كَمْ يُوجَدُ فِي الْقُبَّعَةِ الْآن؟'),
+  hat: text('How many are inside?', 'Combien dedans ?', 'كَمْ فِي الدَّاخِل؟'),
 };
 
 export const sums: EngineLogic<SumsConfig, SumsRound> = {

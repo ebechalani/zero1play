@@ -25,7 +25,6 @@ export function groupOf(count: number, aspect = 1): Group {
   const size = Math.min(width / across, height / Math.max(1, down), 0.62);
   // Things lie close together, so that they are seen as one group, and never at the rim.
   const step = { x: Math.min(width / across, size * 1.18), y: Math.min(height / Math.max(1, down), size * 1.18) };
-  // Pictures have a free rim of their own, so they can take a little more than their place.
   const places = rows.flatMap((inRow, row) =>
     Array.from({ length: inRow }, (_, i): Place => {
       const along = i - (inRow - 1) / 2;
@@ -34,5 +33,5 @@ export function groupOf(count: number, aspect = 1): Group {
       return { x: 0.5 + (x * step.x) / width, y: 0.5 + (y * step.y) / height };
     }),
   );
-  return { places, size: size * 1.04 };
+  return { places, size: size * 0.94 };
 }

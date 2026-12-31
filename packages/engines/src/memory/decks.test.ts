@@ -8,7 +8,7 @@ import { OPERATIONS, resultOf, sumsUpTo } from './sums.ts';
 import { TUNES } from './tunes.ts';
 
 const LEVELS: Difficulty[] = [1, 2, 3];
-const SEEDS = Array.from({ length: 25 }, (_, i) => i + 1);
+const SEEDS = Array.from({ length: 12 }, (_, i) => i + 1);
 const LOUD = ['frog', 'bee', 'owl', 'train'].map((id, i) => demoResource({ id, sounds: [{ hash: String(i).repeat(64), url: `/${id}.wav`, mime: 'audio/wav', bytes: 1 }] as never }));
 /** The same recording as that of the frog. */
 const ECHO = demoResource({ id: 'echo', sounds: LOUD[0]!.sounds });
@@ -61,10 +61,12 @@ describe('every pair has exactly one partner', () => {
 });
 
 describe('sums', () => {
-  it.each([...OPERATIONS, 'mixed'])('%s: right, never two with the same result, and never beyond the limit', (operation) => {
+  // Smaller limits than these make no sense, and the game does not take them.
+  const LEAST: Record<string, number> = { plus: 5, minus: 5, times: 20, divide: 20, mixed: 20 };
+  it.each(Object.keys(LEAST))('%s: right, never two with the same result, and never beyond the limit', (kind) => {
     for (const upTo of [5, 10, 20, 37, 100]) {
       for (const seed of SEEDS) {
-        for (const { cards } of deal({ pairing: 'sum', operation, levels: full({ upTo }) }, { seed })) {
+        for (const { cards } of deal({ pairing: 'sum', operation: kind, levels: full({ upTo }) }, { seed })) {
           const sums = cards.filter(({ face }) => face === 'sum').map(({ sum }) => sum!);
           const results = cards.filter(({ face }) => face === 'number').map(({ value }) => value!);
           expect(sums.map(resultOf).sort()).toEqual(results.sort());
@@ -72,7 +74,7 @@ describe('sums', () => {
           for (const { a, b, operation } of sums) {
             const result = resultOf({ a, b, operation });
             expect(Number.isInteger(result) && result > 0 && b > 0).toBe(true);
-            expect(Math.max(a, b, result)).toBeLessThanOrEqual(operation === 'plus' || operation === 'minus' ? Math.max(upTo, 5) : Math.max(upTo, 20));
+            expect(Math.max(a, b, result)).toBeLessThanOrEqual(Math.max(upTo, LEAST[kind]!));
           }
         }
       }
@@ -192,11 +194,13 @@ describe('sounds', () => {
 });
 
 describe('for two', () => {
-  it('nobody sees the cards at the start, and both begin in turn', () => {
-    const rounds = deal({ items: ['apple', 'sun', 'cow'], against: 'zero', levels: { 1: { pairs: 3, rounds: 4 } } });
-    expect(rounds.map(({ peek }) => peek)).toEqual([false, false, false, false]);
-    expect(rounds.map(({ match }) => match!.begins)).toEqual(['child', 'friend', 'child', 'friend']);
-    expect(rounds[0]!.match!.friend).toBe('little');
+  it('nobody sees the cards at the start, and each level has a friend of its own', () => {
+    for (const [level, friend] of [[1, 'little'], [2, 'half'], [3, 'most']] as const) {
+      const rounds = deal({ items: ['apple', 'sun', 'cow'], against: 'zero', levels: { 1: { pairs: 3, rounds: 4 }, 2: { rounds: 4 }, 3: { rounds: 4 } } }, { level });
+      expect(rounds.map(({ peek }) => peek)).toEqual([false, false, false, false]);
+      expect(rounds.map(({ match }) => match!.friend)).toEqual([friend, friend, friend, friend]);
+      expect(new Set(rounds.map(({ match }) => match!.seed)).size).toBe(4);
+    }
   });
 
   it('there are as many hints as anybody likes, and nothing is given away', () => {

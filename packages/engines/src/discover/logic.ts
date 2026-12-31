@@ -154,12 +154,13 @@ const settings: SettingSpec<DiscoverConfig>[] = [
   },
 ];
 
+/** The friend repeats it during the questions, so it speaks of both halves. */
 const INSTRUCTIONS: Record<Topic, ReturnType<typeof text>> = {
-  pictures: text('Touch something, and it will tell you about itself.', 'Touche ce que tu veux découvrir.', 'نَلْمَسُ كُلَّ شَيْءٍ لِنَتَعَرَّفَ إِلَيْهِ.'),
-  planets: text('Let us fly to the planets. Touch one!', 'Partons voir les planètes. Touches-en une !', 'لِنَزُرِ الْكَوَاكِبَ! نَلْمَسُهَا وَاحِدًا وَاحِدًا.'),
-  music: text('Touch an instrument and listen.', 'Touche un instrument et écoute.', 'نَلْمَسُ آلَةً مُوسِيقِيَّةً وَنُصْغِي.'),
-  colours: text('Touch a board and paint the fence.', 'Touche une planche pour peindre la clôture.', 'نَلْمَسُ لَوْحًا لِنَدْهَنَ السِّيَاجَ.'),
-  words: text('Turn the pages and listen to the words.', 'Tourne les pages et écoute les mots.', 'نُقَلِّبُ الصَّفَحَاتِ وَنَسْمَعُ الْكَلِمَاتِ.'),
+  pictures: text('Touch, look and listen, then answer.', 'Touche, écoute, puis réponds !', 'نَلْمَسُ وَنَسْمَعُ، ثُمَّ نُجِيبُ.'),
+  planets: text('Visit the planets, then answer.', 'Visite les planètes, puis réponds !', 'نَزُورُ الْكَوَاكِبَ، ثُمَّ نُجِيبُ.'),
+  music: text('Listen to the instruments, then answer.', 'Écoute les instruments, puis réponds !', 'نَسْمَعُ الْآلَاتِ، ثُمَّ نُجِيبُ.'),
+  colours: text('Paint the fence, then answer.', 'Peins la clôture, puis réponds !', 'نَدْهَنُ السِّيَاجَ، ثُمَّ نُجِيبُ.'),
+  words: text('Turn the pages, then answer.', 'Tourne les pages, puis réponds !', 'نُقَلِّبُ الصَّفَحَاتِ، ثُمَّ نُجِيبُ.'),
 };
 
 export const discover: EngineLogic<DiscoverConfig, DiscoverRound> = {

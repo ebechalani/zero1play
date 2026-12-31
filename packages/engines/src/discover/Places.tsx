@@ -1,6 +1,6 @@
 // The places in which everything waits to be touched: a meadow, the sky, a map and a fence.
 import { useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
-import { Caption, FitText, STEP, useGameLoop, usePress, useScene, type Size, type StageEnv } from '@zero1/engine-sdk';
+import { Caption, FitText, STEP, useGameLoop, usePress, type Size, type StageEnv } from '@zero1/engine-sdk';
 import { useT } from '@zero1/i18n';
 import { cx } from '@zero1/ui';
 import { LANDS, MAP } from './earth.ts';
@@ -92,7 +92,6 @@ const DRIFT = 0.035;
 
 export function SolarSystem(props: PlaceProps) {
   const { things, room, env, isBehind } = props;
-  const { dark } = useScene();
   const box = useRef<HTMLDivElement>(null);
   const plan = useMemo(() => sky(room, things.includes('pluto')), [room, things]);
   const time = useRef(0);
@@ -123,13 +122,14 @@ export function SolarSystem(props: PlaceProps) {
 
   const earth = plan.planets.find(({ id }) => id === 'earth')!;
   const moonSpot = plan.moon && { size: plan.moon.size, x: earth.x + Math.cos(-0.6) * plan.moon.orbit, y: earth.y + Math.sin(-0.6) * plan.moon.orbit };
+  // The balls turn only when they come near: nine of them at once would be too much for a small tablet.
   const draw = (id: SkyId, spot: Spot, className?: string) => (
     <Spotted key={id} place={props} id={id} spot={spot} className={cx('di-ball', className)} hasName={id !== 'moon'}>
-      <Thing topic="planets" id={id} resource={env.resource} turns={!env.reducedMotion && !isBehind} />
+      <Thing topic="planets" id={id} resource={env.resource} />
     </Spotted>
   );
   return (
-    <div ref={box} className="di-sky" data-panel={!dark || undefined}>
+    <div ref={box} className="di-sky">
       <svg className="di-orbits" width={room.width} height={room.height} aria-hidden="true">
         {STARS.map(([x, y, r]) => (
           <circle key={`${x} ${y}`} cx={`${x}%`} cy={`${y}%`} r={r} fill="#fff" opacity={r > 1.6 ? 0.8 : 0.45} />

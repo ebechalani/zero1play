@@ -50,7 +50,7 @@ Android and iPad apps. A separate, protected admin portal publishes content.
 | `packages/art` | Drawing kit, mascots, icons, avatars, islands, rewards. | core |
 | `packages/content` | Starter and demo pack content and its artwork, build scripts. | core, art |
 | `packages/engine-sdk` | Contracts and shared parts for games: pictures, drag and drop, layout. | core, audio, ui, art, i18n |
-| `packages/engines` | The eight engines, one folder each, and the registry. | engine-sdk and below |
+| `packages/engines` | The engines, one folder for each kind of game, and the registry. [GAMES.md](GAMES.md) lists them. | engine-sdk and below |
 | `packages/player` | Full-screen game player, completion screen, presentation mode, worksheets. | engines and below |
 | `packages/studio` | Activity editor, resource picker, Zero1 Magic. Used by Play and Admin. | player and below |
 | `packages/runtime` | App services: library, content sync, profiles, progress, settings, platform adapters, React hooks. | core, audio, i18n |

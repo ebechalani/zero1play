@@ -80,54 +80,65 @@ export function sky({ width, height }: Size, hasAll: boolean): Sky {
 
 /* ---------- The map ---------- */
 
-/** Pushes circles apart until none covers another, and keeps each of them as near to its home as possible. */
-export function spread(homes: readonly (readonly [number, number])[], { width, height }: Size, size: number): Spot[] {
-  const spots = homes.map(([x, y]) => ({ x, y }));
+type Point = [number, number];
+
+/** Pushes circles apart until none covers another, while each of them pulls towards its home. */
+function relax(homes: readonly Point[], { width, height }: Size, size: number, stretch: number): Point[] {
+  const middle = [0, 1].map((axis) => homes.reduce((sum, home) => sum + home[axis], 0) / homes.length);
+  const spots = homes.map((home): Point => [middle[0] + (home[0] - middle[0]) * stretch, middle[1] + (home[1] - middle[1]) * stretch]);
   const inside = (value: number, most: number) => clamp(value, size / 2, most - size / 2);
-  for (let round = 0; round < 260; round++) {
+  for (let round = 0; round < 240; round++) {
     // The wish to be at home gets weaker, and room for everybody wins in the end.
-    const pull = 0.06 * Math.max(0, 1 - round / 200);
+    const pull = 0.12 * Math.max(0, 1 - round / 170);
     spots.forEach((spot, i) => {
-      spot.x += (homes[i][0] - spot.x) * pull;
-      spot.y += (homes[i][1] - spot.y) * pull;
+      spot[0] += (homes[i][0] - spot[0]) * pull;
+      spot[1] += (homes[i][1] - spot[1]) * pull;
     });
     spots.forEach((one, i) => {
       for (const other of spots.slice(i + 1)) {
-        const [dx, dy] = [other.x - one.x || 0.1, other.y - one.y || 0.1];
+        const [dx, dy] = [other[0] - one[0] || 0.1, other[1] - one[1] || 0.1];
         const far = Math.hypot(dx, dy);
-        const missing = size * 1.06 - far;
-        if (missing <= 0) continue;
-        const [x, y] = [(dx / far) * missing * 0.5, (dy / far) * missing * 0.5];
-        one.x -= x;
-        one.y -= y;
-        other.x += x;
-        other.y += y;
+        const missing = Math.max(0, size * 1.05 - far) / 2;
+        const [x, y] = [(dx / far) * missing, (dy / far) * missing];
+        one[0] -= x;
+        one[1] -= y;
+        other[0] += x;
+        other[1] += y;
       }
     });
     for (const spot of spots) {
-      spot.x = inside(spot.x, width);
-      spot.y = inside(spot.y, height);
+      spot[0] = inside(spot[0], width);
+      spot[1] = inside(spot[1], height);
     }
   }
-  return spots.map((spot) => ({ ...spot, size }));
+  return spots;
+}
+
+/** Circles near their homes that do not cover each other. A crowd finds its places best when it begins farther apart. */
+export function spread(homes: readonly Point[], room: Size, size: number): Spot[] {
+  const farthest = (spots: Point[]) => Math.max(...spots.map(([x, y], i) => Math.hypot(x - homes[i][0], y - homes[i][1])));
+  const plans = [1, 1.3, 1.6, 2, 2.5].map((stretch) => relax(homes, room, size, stretch));
+  return plans.reduce((best, plan) => (farthest(plan) < farthest(best) ? plan : best)).map(([x, y]) => ({ x, y, size }));
 }
 
 export interface Atlas {
   map: { x: number; y: number; width: number; height: number };
   /** The true places. */
-  homes: [number, number][];
+  homes: Point[];
   spots: Spot[];
 }
 
 export function atlas(places: readonly (readonly [number, number])[], room: Size, scale = 1): Atlas {
-  const width = Math.min(room.width * 0.98, (room.height * 0.98 * MAP.width) / MAP.height);
-  const height = (width * MAP.height) / MAP.width;
-  const map = { x: (room.width - width) / 2, y: (room.height - height) / 2, width, height };
-  const homes = places.map((place): [number, number] => {
+  // On an upright phone the middle of the map comes nearer. Only a piece of the oceans is lost.
+  const isUpright = room.height > room.width;
+  const width = isUpright ? room.width * 1.3 : Math.min(room.width * 0.98, (room.height * 0.98 * MAP.width) / MAP.height);
+  const height = Math.min(room.height * 0.98, ((width * MAP.height) / MAP.width) * (isUpright ? 1.35 : 1));
+  const map = { x: room.width / 2 - width * (isUpright ? 0.555 : 0.5), y: (room.height - height) / 2, width, height };
+  const homes = places.map((place): Point => {
     const [x, y] = onMap(place);
     return [map.x + (x / MAP.width) * width, map.y + (y / MAP.height) * height];
   });
-  const size = clamp(Math.sqrt((room.width * room.height) / places.length) * 0.56, LEAST, 150 * scale);
+  const size = clamp(Math.sqrt((room.width * room.height) / places.length) * 0.52, LEAST, 170 * scale);
   return { map, homes, spots: spread(homes, room, size) };
 }
 

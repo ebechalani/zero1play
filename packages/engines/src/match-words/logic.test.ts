@@ -106,7 +106,7 @@ describe('match-words: fair questions', () => {
 });
 
 describe('match-words: words for children', () => {
-  const texts = [...MODES.map((mode) => matchWords.instructions(make(STREET, mode)).ar!), ...[...Object.values(S), ...Object.values(PAPER)].map(({ ar }) => ar)];
+  const texts = [...MODES.map((mode) => matchWords.instructions(make(STREET, mode), 1).ar!), ...[...Object.values(S), ...Object.values(PAPER)].map(({ ar }) => ar)];
   it('carry all vowel marks', () => expect(texts.flatMap(unvowelledWords)).toEqual([]));
   it('say what we do, like a school book', () => {
     // Only the comfort after a mistake says "let us", in all three languages and in every game.

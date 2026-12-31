@@ -23,8 +23,8 @@ export interface EngineLogic<Config = any, Round = any> {
 
   /** A playable configuration made from the chosen resources. `preset` comes from the template. */
   createConfig(input: CreateInput): Config;
-  /** Default spoken instruction for children, in all three languages. */
-  instructions(config: Config): LocalizedText;
+  /** Default spoken instruction for children, in all three languages. It may change with the level, when the task does. */
+  instructions(config: Config, difficulty: Difficulty): LocalizedText;
   /** Every resource the configuration mentions. Drives snapshots, downloads and exports. */
   resourceIds(config: Config): string[];
 

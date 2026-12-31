@@ -8,7 +8,7 @@ import { Board, BoardButton } from './Board.tsx';
 import { lineHeightOf, useMeasure } from './letters.ts';
 import type { QuizConfig } from './logic.ts';
 import type { OwnRound, WorldRound } from './plan.ts';
-import { badgeOf, fontFor, planQuestion, textRoom } from './room.ts';
+import { badgeOf, fontFor, gapOf, planQuestion, textRoom } from './room.ts';
 import { S } from './strings.ts';
 import { tell, useEntrance, useKeyFocus, useReader } from './talk.ts';
 
@@ -112,7 +112,7 @@ export function QuestionStage({ config, round, env, api }: StageProps<QuizConfig
   const saysFont = isShown && ask.fact ? fontFor([says], { ...textRoom(board, plan.picture) }, line, font, measure) : font;
   return (
     <div className="quiz-stage" {...keys} onKeyDown={walkWithArrows} style={{ '--z1-speed': env.speed } as CSSProperties}>
-      <div className="quiz-table" data-beside={plan.isBeside || undefined}>
+      <div className="quiz-table" data-beside={plan.isBeside || undefined} style={{ gap: gapOf({ width, height }) }}>
         <div data-pop>
           <Board size={board} isGlad={isShown}>
             {plan.picture > 0 && <Picture resource={picture} alt="" className="quiz-picture" style={{ width: plan.picture }} />}
@@ -128,7 +128,7 @@ export function QuestionStage({ config, round, env, api }: StageProps<QuizConfig
             )}
           </Board>
         </div>
-        <div role="group" aria-label={t(S.answers)} className="quiz-answers" dir={dir} style={{ width: plan.cols * card.width + (plan.cols - 1) * 16 }}>
+        <div role="group" aria-label={t(S.answers)} className="quiz-answers" dir={dir} style={{ width: plan.cols * card.width + (plan.cols - 1) * plan.gap, gap: plan.gap }}>
           {answers.map((answer, i) => (
             <span key={answer.id} data-pop data-answer={answer.id} data-spoken={reader.at === i + 1 || undefined}>
               <Tile

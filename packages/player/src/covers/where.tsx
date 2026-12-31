@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Drawing } from '@zero1/art';
 import { markArt } from '@zero1/engines/where/furniture.ts';
 import { handSvg } from '@zero1/engines/where/hands.ts';
+import type { WhereConfig } from '@zero1/engines/where/logic.ts';
 import type { MarkId } from '@zero1/engines/where/places.ts';
 import type { CoverProps, EngineCover } from './parts.tsx';
 
@@ -24,6 +25,9 @@ function Hideout({ id, x, floor, scale, children }: { id: MarkId; x: number; flo
 }
 const Guest = ({ left, top, size, children }: { left: number; top: number; size: number; children: ReactNode }) => <span style={at(left, top, size)}>{children}</span>;
 
+/** Only in, on and under, also at the higher levels. */
+const isAboutEasyWords = ({ levels }: CoverProps['config']) => (levels as WhereConfig['levels'])[2].places.length <= 3;
+
 /** Both hands, or somebody who peeps out of a box while others are on and under a table. */
 function Cover({ config, pictures, show }: CoverProps) {
   if (config.mode === 'hands') {
@@ -44,6 +48,19 @@ function Cover({ config, pictures, show }: CoverProps) {
         </Hideout>
         <Guest left={62} top={36} size={21}>{show(third)}</Guest>
         <Guest left={32} top={5} size={21}>{show(first)}</Guest>
+      </>
+    );
+  }
+  if (isAboutEasyWords(config)) {
+    return (
+      <>
+        <Hideout id="table" x={29} floor={56} scale={0.23}>
+          <Guest left={20} top={38} size={18}>{show(second)}</Guest>
+        </Hideout>
+        <Guest left={16} top={8} size={24}>{show(first)}</Guest>
+        <Hideout id="box" x={74} floor={56} scale={0.23}>
+          <Guest left={62} top={17} size={25}>{show(third)}</Guest>
+        </Hideout>
       </>
     );
   }

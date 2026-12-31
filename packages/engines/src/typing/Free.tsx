@@ -60,9 +60,8 @@ export function Free({ config, round, env, api }: StageProps<TypingConfig, FreeR
     api.sparkle(game.current?.querySelector('.ty-huge') ?? null);
     api.complete();
   };
-  const isWide = width > height * 1.2;
   const room = Math.min(height - 72, width * 0.64);
-  const show = (shown: Shown, onTouch: () => void) => <Show key={shown.id} shown={shown} {...thingsIn(countOf(shown), room, width, isWide)} isInviting={!last} onTouch={onTouch} />;
+  const show = (shown: Shown, onTouch: () => void) => <Show key={shown.id} shown={shown} {...thingsIn(countOf(shown), room, width)} isInviting={!last} onTouch={onTouch} />;
   return (
     <PadStage
       kind="keyboard"
@@ -94,12 +93,14 @@ export function Free({ config, round, env, api }: StageProps<TypingConfig, FreeR
 const countOf = ({ sign, resource }: Shown) => (DIGITS.includes(sign) ? Number(sign) : resource ? 1 : 0);
 
 /** As large as they can be beside the sign. Where there is room they stand in rows of five, like fingers. */
-function thingsIn(count: number, room: number, width: number, isWide: boolean) {
-  const cols = Math.max(1, isWide ? Math.min(count, 5) : Math.ceil(Math.sqrt(count)));
-  const rows = Math.ceil(count / cols);
-  // The sign takes 0.7 of the room, the gap beside it 0.06.
-  const cell = Math.min((width - 24 - room * 0.76) / cols, (room * 0.86) / Math.max(1, rows), room * 0.72);
-  return { cols, cell: Math.max(0, cell) };
+function thingsIn(count: number, room: number, width: number) {
+  let best = { cols: 1, cell: 0 };
+  for (let cols = Math.min(count, 5); cols > 0; cols--) {
+    // The sign takes 0.7 of the room, the gap beside it 0.06.
+    const cell = Math.min((width - 24 - room * 0.76) / cols, (room * 0.86) / Math.ceil(count / cols), room * 0.72);
+    if (cell > best.cell * 1.1) best = { cols, cell };
+  }
+  return best;
 }
 
 /** The sign, and beside it a picture or as many things as the digit says. */
