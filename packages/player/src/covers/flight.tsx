@@ -27,9 +27,9 @@ const Plane = () => (
     <circle cx="55" cy="42" r="8.5" fill="url(#z1c-flight-blue)" />
     <ellipse cx="55.8" cy="42.5" rx="5.2" ry="5.8" fill="#1e2a5a" />
     <ellipse cx="54" cy="42" rx="1" ry="1.5" fill="#a5f3ec" /><ellipse cx="58.5" cy="42" rx="1" ry="1.5" fill="#a5f3ec" />
-    <path d="M42 49c0-1.5 1-2.5 2.500-2.500h23c1.5 0 2.5 1 2.5 2.500s-1 2.500-2.5 2.500h-23c-1.5 0-2.500-1-2.500-2.500Z" fill="#fff3dc" />
-    <path d="M66 46c1-4 2.500-7 5-9 1.500-1 2.5 0 2.2 1.500-.4 3-1.2 5.500-2.7 7.500Z" fill="#dff4ff" opacity="0.8" />
-    <path d="M44 56h18c4 0 5 3 3 6l-4 8c-1.5 2.500-3.5 3.500-6 3.500h-5c-3 0-5-1.500-6-4l-3-8c-1-3 0-5.5 3-5.500Z" fill="url(#z1c-flight-yellow)" />
+    <path d="M42 49c0-1.5 1-2.5 2.5-2.5h23c1.5 0 2.5 1 2.5 2.5s-1 2.5-2.5 2.5h-23c-1.5 0-2.5-1-2.5-2.5Z" fill="#fff3dc" />
+    <path d="M66 46c1-4 2.5-7 5-9 1.5-1 2.5 0 2.2 1.5-.4 3-1.2 5.5-2.7 7.5Z" fill="#dff4ff" opacity="0.8" />
+    <path d="M44 56h18c4 0 5 3 3 6l-4 8c-1.5 2.5-3.5 3.5-6 3.5h-5c-3 0-5-1.5-6-4l-3-8c-1-3 0-5.5 3-5.5Z" fill="url(#z1c-flight-yellow)" />
     <path d="M46 59h9" stroke="#fff" strokeOpacity="0.75" strokeWidth="2" strokeLinecap="round" />
     <path d="M26 50c4-1.5 8-1.5 12-.8" stroke="#fff" strokeOpacity="0.6" strokeWidth="1.8" strokeLinecap="round" fill="none" />
     <ellipse cx="84" cy="56" rx="2.5" ry="13" fill="#fff" opacity="0.5" />
@@ -52,10 +52,32 @@ const Balloon = () => (
     <circle cx="50" cy="59" r="6" fill="url(#z1c-flight-blue)" />
     <ellipse cx="50.5" cy="59.3" rx="3.7" ry="4.2" fill="#1e2a5a" />
     <ellipse cx="49.3" cy="58.8" rx="0.8" ry="1.1" fill="#a5f3ec" /><ellipse cx="52.2" cy="58.8" rx="0.8" ry="1.1" fill="#a5f3ec" />
-    <path d="M40 63h20l-2 9c-.3 1.500-1.3 2-2.5 2h-11c-1.2 0-2.200-.5-2.500-2Z" fill="#dca05a" />
+    <path d="M40 63h20l-2 9c-.3 1.5-1.3 2-2.5 2h-11c-1.2 0-2.200-.5-2.5-2Z" fill="#dca05a" />
     <rect x="38.5" y="61.5" width="23" height="3.4" rx="1.7" fill="#f7cf93" />
   </g>
 );
+
+/** The sea below the letters, mountains in the evening below the leaps, and a meadow below the numbers. */
+function Ground({ mode }: { mode: string }) {
+  if (mode === 'letters') {
+    return (
+      <>
+        <path d="M0 68q5-2.4 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0V80H0Z" fill="#5cc4ee" />
+        <path d="M0 74q5-2.4 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0V80H0Z" fill="#2f9fdd" />
+      </>
+    );
+  }
+  if (mode === 'steps') {
+    return (
+      <>
+        <path d="M-6 80 16 50c2-2.5 5-2.5 7 0l22 30ZM52 80l20-24c2-2 4-2 6 0l22 24Z" fill="#9a8bdc" />
+        <path d="M10.5 57.5 16 50c2-2.5 5-2.5 7 0l5.5 7.5c-2.5.5-3.5-1-5.5-1-2.5 0-2.5 2.5-5 2.5s-3-2-7.5-1.5ZM67.5 61.5 72 56c2-2 4-2 6 0l4.5 5c-2.5.8-3.5-.5-5-.5-2 0-2.5 2-4.5 2s-3-1.5-5.5-1Z" fill="#fff" />
+        <path d="M0 74c20-6 40-5 62-1s40 1 58-2v9H0Z" fill="#5fa87e" />
+      </>
+    );
+  }
+  return <path d="M0 72c20-8 40-7 62-2s40 2 58-3v13H0Z" fill="#7fd08a" />;
+}
 
 function Cover({ config }: CoverProps) {
   const { lang, n } = useLocale();
@@ -65,18 +87,19 @@ function Cover({ config }: CoverProps) {
     <Scene>
       <defs>
         <linearGradient id="z1c-flight-sky" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#4fb2f7" /><stop offset="1" stopColor="#dff5ff" /></linearGradient>
+        <linearGradient id="z1c-flight-evening" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#6f8ff0" /><stop offset="0.45" stopColor="#c3a6f0" /><stop offset="1" stopColor="#ffc9a8" /></linearGradient>
         <linearGradient id="z1c-flight-red" x1="0" y1="0" x2="0.3" y2="1"><stop stopColor="#ffb3a9" /><stop offset="0.45" stopColor="#ff6b6b" /><stop offset="1" stopColor="#d93d58" /></linearGradient>
         <linearGradient id="z1c-flight-yellow" x1="0" y1="0" x2="0.3" y2="1"><stop stopColor="#ffe89d" /><stop offset="0.5" stopColor="#fbbf24" /><stop offset="1" stopColor="#ee8f1c" /></linearGradient>
         <radialGradient id="z1c-flight-blue" cx="0.34" cy="0.3"><stop stopColor="#93b8ff" /><stop offset="0.6" stopColor="#2563eb" /><stop offset="1" stopColor="#1b46b8" /></radialGradient>
       </defs>
-      <rect width="120" height="80" fill="url(#z1c-flight-sky)" />
+      <rect width="120" height="80" fill={`url(#z1c-flight-${config.mode === 'steps' ? 'evening' : 'sky'})`} />
       <g fill="#fff" opacity="0.4">
         <rect x="4" y="16" width="22" height="7" rx="3.5" /><circle cx="13" cy="16" r="5" /><circle cx="19" cy="17" r="3.5" />
       </g>
-      <path d="M0 72c20-8 40-7 62-2s40 2 58-3v13H0Z" fill="#7fd08a" />
+      <Ground mode={config.mode} />
       <Cloud x={88} y={18} size={0.95} tint="#a5b5ee" sign={signs[0]} />
       <Cloud x={101} y={41} size={0.8} tint="#f0a3c8" sign={signs[1]} />
-      <Cloud x={92} y={63} size={0.8} tint="#f0bd62" sign={signs[2]} />
+      <Cloud x={90} y={62} size={0.76} tint="#f0bd62" sign={signs[2]} />
       {flies === 'balloon' ? <g transform="translate(-6 0)"><Balloon /></g> : <g transform="translate(-10 -6)"><Plane /></g>}
     </Scene>
   );

@@ -1,0 +1,126 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .rc-stand { position: relative; flex: none; width: var(--board); }
+  .rc-board { position: relative; width: 100%; aspect-ratio: 216 / 220; }
+  .rc-board > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .rc-rings { position: absolute; top: calc(8 / 220 * 100%); left: calc(8 / 216 * 100%); width: calc(200 / 216 * 100%); height: calc(200 / 220 * 100%); touch-action: manipulation; }
+  .rc-ring { position: absolute; inset: var(--edge); padding: 0; border: 0; border-radius: 50%; background: none; cursor: crosshair; touch-action: manipulation; }
+  .rc-ring::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0; box-shadow: inset 0 0 0 0.4rem #fff, inset 0 0 0 0.7rem var(--color-yellow-deep); }
+  .rc-ring:active::after { opacity: 0.6; }
+  .rc-ring[data-glow]::after { opacity: 1; animation: rc-glow calc(var(--time) * 1.1) ease-in-out infinite; }
+  .rc-ring:focus-visible { outline: 0.3rem solid var(--color-ink); outline-offset: -0.3rem; box-shadow: inset 0 0 0 0.5rem #fff; }
+
+  .rc-shot { position: absolute; z-index: 2; width: 0; height: 0; pointer-events: none; }
+  .rc-shot > svg, .rc-quiver svg { display: block; filter: none; }
+  /* The tip of the arrow is a sixth of its picture away from the corner. */
+  .rc-shot > svg { width: calc(var(--board) * 0.24); height: calc(var(--board) * 0.24); margin: calc(var(--board) * -0.04) 0 0 calc(var(--board) * -0.04); transform-origin: 16.7% 16.7%; animation: rc-fly calc(var(--time) * 0.34) cubic-bezier(0.3, 0, 0.6, 1) backwards; }
+
+  .rc-panel { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: var(--gap); width: var(--panel); }
+  .rc-table[data-shape='tall'] .rc-panel { gap: calc(var(--gap) * 0.8); }
+
+  /* ---------- The sum ---------- */
+
+  .rc-sums { display: grid; gap: var(--gap); justify-items: center; }
+  .rc-sum {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: calc(var(--slot) * 0.13) calc(var(--slot) * 0.16) calc(var(--slot) * 0.17);
+    border-radius: calc(var(--slot) * 0.62);
+    background: linear-gradient(to bottom, #fff, #eef2ff);
+    box-shadow: 0 calc(var(--slot) * 0.08) 0 #b9c7ee, 0 calc(var(--slot) * 0.15) calc(var(--slot) * 0.2) rgb(30 42 90 / 0.24);
+    list-style: none;
+    transition: opacity calc(var(--time) * 0.3);
+  }
+  .rc-sum[data-state='later'] { opacity: 0.6; }
+  .rc-sum[data-state='found'] { background: linear-gradient(to bottom, #fff, #e8f8df 60%, #cdf0a4); box-shadow: 0 calc(var(--slot) * 0.08) 0 var(--color-leaf-deep), 0 calc(var(--slot) * 0.15) calc(var(--slot) * 0.2) rgb(30 42 90 / 0.24); }
+  .rc-sum > li { display: flex; align-items: center; }
+  .rc-sum i { width: calc(var(--slot) * 0.36); color: var(--color-purple-deep); font-size: calc(var(--slot) * 0.46); font-style: normal; line-height: 1; text-align: center; }
+  .rc-slot {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--slot);
+    height: var(--slot);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 80%, #e6ecff, #ccd7f7);
+    box-shadow: inset 0 calc(var(--slot) * 0.06) calc(var(--slot) * 0.08) rgb(30 42 90 / 0.26);
+    color: var(--color-ink);
+    font-size: calc(var(--slot) * 0.48);
+    line-height: 1;
+    touch-action: manipulation;
+  }
+  .rc-slot[data-next] { box-shadow: inset 0 calc(var(--slot) * 0.06) calc(var(--slot) * 0.08) rgb(30 42 90 / 0.26), 0 0 0 calc(var(--slot) * 0.05) var(--color-yellow); }
+  .rc-hit {
+    background: radial-gradient(circle at 32% 20%, var(--light), var(--base) 52%, color-mix(in oklab, var(--deep) 65%, var(--base)));
+    box-shadow: 0 calc(var(--slot) * 0.06) 0 var(--deep);
+    animation: rc-pop calc(var(--time) * 0.35) var(--ease-toy) calc(var(--time) * 0.2) backwards;
+  }
+  .rc-hit::before { content: ''; position: absolute; top: 9%; left: 19%; width: 24%; height: 11%; border-radius: 50%; background: rgb(255 255 255 / 0.85); transform: rotate(-28deg); }
+  .rc-hit > b { font-weight: inherit; }
+  .rc-hit[data-glow] { box-shadow: 0 0 0 calc(var(--slot) * 0.06) #fff, 0 0 0 calc(var(--slot) * 0.12) var(--color-orange); animation: rc-beckon calc(var(--time) * 1.2) ease-in-out infinite; }
+  .rc-hit:active { transform: scale(0.94); }
+  .rc-hit:focus-visible { outline: 0.25rem solid var(--focus); outline-offset: 0.15rem; }
+  .rc-goal {
+    display: grid;
+    place-items: center;
+    min-width: calc(var(--slot) * 1.18);
+    height: calc(var(--slot) * 1.06);
+    padding: 0 calc(var(--slot) * 0.16);
+    border-radius: calc(var(--slot) * 0.42);
+    background: linear-gradient(to bottom, #c4a6ff, #8453ee 45%, #6e3cdc);
+    box-shadow: inset 0 0.125rem 0 rgb(255 255 255 / 0.5), 0 calc(var(--slot) * 0.06) 0 #5224b4;
+    color: #fff;
+    font-size: calc(var(--slot) * 0.58);
+    font-weight: inherit;
+    line-height: 1;
+  }
+  .rc-goal[data-open] { background: radial-gradient(circle at 50% 80%, #e6ecff, #ccd7f7); box-shadow: inset 0 calc(var(--slot) * 0.06) calc(var(--slot) * 0.08) rgb(30 42 90 / 0.26); color: var(--color-purple-deep); }
+  .rc-sum[data-state='off'] .rc-goal { animation: rc-no calc(var(--time) * 0.6) ease-in-out; }
+
+  /* ---------- The arrows that wait ---------- */
+
+  .rc-below { position: relative; display: grid; width: 100%; height: var(--quiver); }
+  .rc-below > * { grid-area: 1 / 1; min-width: 0; min-height: 0; }
+  .rc-below > p { z-index: 1; display: grid; place-items: center; margin: 0; }
+  .rc-below .rc-note { font-size: clamp(1rem, calc(var(--quiver) * 0.2), 1.5rem); }
+  .rc-quiver {
+    --arrow: min(calc(var(--quiver) * 0.8), calc(var(--panel) / 6.4), 7.5rem);
+    display: flex;
+    align-items: center;
+    place-self: center;
+    gap: calc(var(--arrow) * 0.08);
+    padding: calc(var(--arrow) * 0.07) calc(var(--arrow) * 0.3) calc(var(--arrow) * 0.11);
+    border-radius: calc(var(--arrow) * 0.55);
+    background: linear-gradient(to bottom, #ffe9c2, #f2c078 45%, #dfa25f);
+    box-shadow: inset 0 0.125rem 0 rgb(255 255 255 / 0.7), 0 calc(var(--arrow) * 0.08) 0 #a86d38, 0 calc(var(--arrow) * 0.15) calc(var(--arrow) * 0.18) rgb(30 42 90 / 0.26);
+    transition: opacity calc(var(--time) * 0.2);
+  }
+  .rc-quiver[data-hidden] { opacity: 0; }
+  .rc-quiver > span { position: relative; width: var(--arrow); }
+  /* Where it lay, a groove stays behind. */
+  .rc-quiver > span::before { content: ''; position: absolute; inset: 41% 0 39%; border-radius: 99px; background: linear-gradient(to bottom, #a86d38, #c98a4b); box-shadow: 0 0.0625rem 0 rgb(255 255 255 / 0.6); transform: rotate(45deg); }
+  .rc-quiver > span > svg { position: relative; transition: opacity calc(var(--time) * 0.2), transform calc(var(--time) * 0.25); }
+  .rc-quiver > [data-gone] > svg { opacity: 0; transform: translate(-40%, -60%); }
+  .rc-quiver > [data-next] > svg { animation: rc-aim calc(var(--time) * 1.3) ease-in-out infinite; }
+  .rc-totals { height: 100%; }
+
+  /* Upright, the two buttons stand in the corners that the round target leaves free. */
+  .rc-table[data-shape='tall'] .rc-controls { position: absolute; top: 0.25rem; right: 0.25rem; left: 0.25rem; justify-content: space-between; pointer-events: none; }
+  .rc-table[data-shape='tall'] .rc-controls > span { pointer-events: auto; }
+}
+
+@keyframes rc-fly {
+  from { opacity: 0; transform: translate(190%, 240%) scale(2.2); }
+  40% { opacity: 1; }
+}
+@keyframes rc-aim {
+  50% { transform: translate(-9%, -14%); }
+}
+@keyframes rc-glow {
+  50% { opacity: 0.35; }
+}

@@ -45,6 +45,9 @@ export function arrowToTakeBack(thrown: readonly number[], round: TargetRound, f
   return thrown.length - 1;
 }
 
+/** More would be too narrow for a finger on a phone. */
+const RINGS = 4;
+
 /** Three different totals that children could take for the right one. */
 export function totalsNear(rng: Rng, total: number, rings: readonly number[]): number[] {
   const steps = rng.shuffle([1, 2, rings.at(-1)! + 1, rings[0]].filter((step, i, all) => all.indexOf(step) === i));
@@ -71,10 +74,9 @@ export interface TargetOptions {
 
 export function planTargets(rng: Rng, { way, arrows, aim, rounds }: TargetOptions): TargetRound[] {
   const used = new Set<string>();
-  const count = way === 'two' ? 5 : 4;
   return Array.from({ length: rounds }, (_, i): TargetRound => {
     const share = rounds > 1 ? i / (rounds - 1) : 0.5;
-    const largest = way === 'add' ? Math.max(count, Math.floor((aim / arrows) * (0.7 + 0.3 * share))) : Math.max(count + 2, Math.round(aim * 0.55));
+    const largest = way === 'add' ? Math.max(RINGS, Math.floor((aim / arrows) * (0.7 + 0.3 * share))) : Math.max(RINGS + 2, Math.round(aim * 0.55));
     // Large numbers begin with tens and fives.
     const step = way !== 'add' && aim >= 50 && aim % 5 === 0 && share < 0.5 ? 5 : 1;
     const values = Array.from({ length: Math.floor(largest / step) }, (_, k) => (k + 1) * step).filter((value) => way === 'add' || value >= aim * 0.04);
@@ -86,9 +88,9 @@ export function planTargets(rng: Rng, { way, arrows, aim, rounds }: TargetOption
       const ways = waysTo(aim, arrows, rings);
       return ways.length >= fewest && ways.length <= most && ways.some((found) => new Set(found).size > 1);
     };
-    let rings = values.length < count ? [] : rng.sample(values, count);
-    for (let tries = 0; tries < 150 && !(rings.length > 0 && isGood(rings)) && values.length >= count; tries++) rings = rng.sample(values, count);
-    if (way !== 'add' && waysTo(aim, arrows, rings).length < (way === 'two' ? 2 : 1)) rings = plainRings(aim, arrows, count);
+    let rings = values.length < RINGS ? [] : rng.sample(values, RINGS);
+    for (let tries = 0; tries < 150 && !(rings.length > 0 && isGood(rings)) && values.length >= RINGS; tries++) rings = rng.sample(values, RINGS);
+    if (way !== 'add' && waysTo(aim, arrows, rings).length < (way === 'two' ? 2 : 1)) rings = plainRings(aim, arrows, RINGS);
     used.add(keyOf(rings));
     return { mode: 'target', way, rings: rings.sort((a, b) => b - a), arrows, goal: way === 'add' ? null : aim, seed: rng.int(1, 2 ** 31 - 1) };
   });

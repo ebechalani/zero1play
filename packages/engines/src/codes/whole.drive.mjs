@@ -1,6 +1,6 @@
-// Plays the ready-made activities as children do, in the real player from the first round to the presents:
+// Plays the ready-made activities as children do, in the real player from the first round to the last:
 // node packages/engines/src/codes/whole.drive.mjs [words of a name]
-import { check, runChecks, truthy } from '@zero1/engine-sdk/harness/driver.mjs';
+import { check, equal, runChecks, truthy } from '@zero1/engine-sdk/harness/driver.mjs';
 import { toRoman } from './roman.ts';
 import { tableOf } from './tables.ts';
 
@@ -52,7 +52,7 @@ const romans = Array.from({ length: 400 }, (_, i) => (i === 0 ? '' : toRoman(i))
 const whole = (activity, level, lang, how, options) =>
   check(`${activity} at level ${level}, ${lang}, ${how}`, `demo=player/games&name=Play&activity=${activity}&level=${level}&lang=${lang}&seed=${level * 7}`, async ({ page, tap }) => {
     const known = { braille: Object.fromEntries(tableOf('braille', lang)), morse: Object.fromEntries(tableOf('morse', lang)), romans };
-    const isDone = () => page.locator('.zp-done').count();
+    const isDone = () => page.locator('pre').count();
     for (let steps = 0; steps < 400 && !(await isDone()); steps++) {
       const next = page.locator('[data-next]');
       if (await page.evaluate(findNext, known)) {
@@ -62,7 +62,11 @@ const whole = (activity, level, lang, how, options) =>
       }
       await page.waitForTimeout(how === 'keys' ? 250 : 180);
     }
-    truthy('the presents never came', await isDone());
+    truthy('the game never ended', await isDone());
+    const { completed, rounds, firstTry, questions, mistakes } = JSON.parse(await page.locator('pre').textContent());
+    truthy('it was left before the end', completed && rounds === 6);
+    equal('right the first time', firstTry, questions);
+    equal('mistakes', mistakes, 0);
   }, options);
 
 for (const activity of ['dots-you-can-read', 'the-telegraph', 'numbers-of-the-romans', 'zero-and-one-lamps']) {

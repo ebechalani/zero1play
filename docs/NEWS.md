@@ -3,6 +3,13 @@
 <!-- The page with the installers shows the part of its version (tools/release.ts). It is written for teachers and
 parents: what is possible now, and not how it was built. The newest version stands first. -->
 
+## 0.3.0
+
+- **@@KINDS@@ kinds of games**, and @@GAMES@@ games on the islands. There are mazes in the garden and at night, jigsaws
+  and sliding puzzles, tangram, pictures to compare, painting with brushes, stamps and a magic mirror, football,
+  shopping with coins and notes, fractions, jumps along the number line, and a garden full of sums.
+- **For teachers:** every new kind stands under "Choose a game to begin", with its own settings for each level.
+
 ## 0.2.0
 
 - **86 kinds of games instead of 23**, and 150 games on the islands instead of 77. There is music and rhythm, a

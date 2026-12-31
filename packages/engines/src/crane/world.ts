@@ -82,23 +82,25 @@ const PATIENCE = 3000;
 /** Every thing that is not at home counts as much as this many moves, and so does each one in its way. */
 const AWAY = 5;
 
+/** For each place those beside it, without posts. */
+const neighbours = (yard: Yard): number[][] =>
+  Array.from({ length: yard.cols * yard.rows }, (_, place) => DIRECTIONS.map((direction) => nextTo(yard, place, direction)).filter((next) => next !== null && !yard.posts.includes(next)) as number[]);
+
 /** How far it is home, when the things in the way have to be moved first. */
-function toil(yard: Yard, taken: readonly number[], from: number, to: number): number {
+function toil(beside: readonly number[][], taken: readonly boolean[], from: number, to: number): number {
   if (from === to) return 0;
-  const closed = new Set(yard.posts);
-  const best = new Map([[from, 0]]);
+  const best = beside.map(() => Infinity);
+  best[from] = 0;
   const waiting = [from];
   for (const place of waiting) {
-    for (const direction of DIRECTIONS) {
-      const next = nextTo(yard, place, direction);
-      if (next === null || closed.has(next)) continue;
-      const sum = best.get(place)! + 1 + (taken.includes(next) ? AWAY : 0);
-      if (sum >= (best.get(next) ?? Infinity)) continue;
-      best.set(next, sum);
+    for (const next of beside[place]) {
+      const sum = best[place] + (taken[next] ? 1 + AWAY : 1);
+      if (sum >= best[next]) continue;
+      best[next] = sum;
       waiting.push(next);
     }
   }
-  return AWAY + (best.get(to) ?? Infinity);
+  return AWAY + best[to];
 }
 
 /**
@@ -113,14 +115,20 @@ export function solve(yard: Yard, places: readonly number[], goals: readonly num
     rest: number;
     trips: Trip[];
   }
-  const restOf = (places: number[]) => places.reduce((sum, place, i) => sum + toil(yard, places, place, goals[i]), 0);
-  const worth = ({ moves, rest }: Situation) => rest + moves / 4;
-  const queue: Situation[] = [{ places: [...places], moves: 0, rest: restOf([...places]), trips: [] }];
+  const beside = neighbours(yard);
+  const restOf = (places: number[]) => {
+    const taken = beside.map((_, place) => places.includes(place));
+    return places.reduce((sum, place, i) => sum + toil(beside, taken, place, goals[i]), 0);
+  };
+  // Situations of the same worth lie on one pile, the oldest first. The best pile comes first.
+  const piles: Situation[][] = [];
+  const keep = (situation: Situation) => (piles[situation.rest * 4 + situation.moves] ??= []).push(situation);
+  keep({ places: [...places], moves: 0, rest: restOf([...places]), trips: [] });
   const seen = new Set([places.join()]);
-  for (let looked = 0; queue.length > 0 && looked < patience; looked++) {
-    let best = 0;
-    for (let i = 1; i < queue.length; i++) if (worth(queue[i]) < worth(queue[best])) best = i;
-    const [{ places, moves, rest, trips }] = queue.splice(best, 1);
+  for (let looked = 0; looked < patience; looked++) {
+    const best = piles.find((pile) => pile?.length > 0)?.shift();
+    if (!best) return null;
+    const { places, moves, rest, trips } = best;
     if (rest === 0) return trips;
     for (const [thing, place] of places.entries()) {
       const ways = waysFrom(yard, places.filter((_, i) => i !== thing), place);
@@ -131,7 +139,7 @@ export function solve(yard: Yard, places: readonly number[], goals: readonly num
         const key = next.join();
         if (seen.has(key)) continue;
         seen.add(key);
-        queue.push({ places: next, moves: moves + way.length, rest: restOf(next), trips: [...trips, { thing, to, way }] });
+        keep({ places: next, moves: moves + way.length, rest: restOf(next), trips: [...trips, { thing, to, way }] });
       }
     }
   }

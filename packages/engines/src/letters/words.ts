@@ -46,8 +46,15 @@ const PARTS: Record<string, string> = { œ: 'oe', æ: 'ae' };
 export const fits = (typed: string, wanted: string) => matches(typed, wanted, { loose: true }) || Boolean(PARTS[wanted.toLowerCase()]?.includes(plainSign(typed)));
 
 /** Letters that are easily taken for each other when a word is written, so that a question must not depend on them. */
-const KIN = ['اأإآٱىء', 'وؤء', 'يئىء', 'تة', 'هة'];
-export const areKin = (one: string, other: string) => fits(one, other) || fits(other, one) || KIN.some((kin) => kin.includes(one) && kin.includes(other));
+const KIN = ['اأإآىء', 'وؤء', 'يئىء', 'تة', 'هة'];
+const known = new Map<string, boolean>();
+/** Remembers its answers: a game asks for the same few hundred pairs again and again. */
+export function areKin(one: string, other: string): boolean {
+  const pair = one + other;
+  const isKin = known.get(pair) ?? (fits(one, other) || fits(other, one) || KIN.some((kin) => kin.includes(one) && kin.includes(other)));
+  known.set(pair, isKin);
+  return isKin;
+}
 
 /** Arabic letters that are not joined to the one after them. */
 const ALONE = 'اأإآٱدذرزوؤةىء';

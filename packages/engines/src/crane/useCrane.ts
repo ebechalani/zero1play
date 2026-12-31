@@ -123,6 +123,8 @@ export function useCrane({ round, env, api }: Pick<StageProps<CraneConfig, Crane
     show({ kind: 'bump', direction, ms: 320 / env.speed, against: thing >= 0 ? { thing } : place === null ? null : { post: place } });
   };
 
+  /** This way is over. The finger may have pointed further a moment ago, and that counts. */
+  const stopAiming = () => setAim((now) => (now === aim ? null : now));
   /** One place further. False when the way is over: something was in the way, or the thing has arrived. */
   const step = (direction: Direction, pace = STEP): boolean => {
     if (!isActive) return false;
@@ -135,7 +137,7 @@ export function useCrane({ round, env, api }: Pick<StageProps<CraneConfig, Crane
     setSteered(true);
     const next = nextTo(round, places[held], direction);
     if (next === null || round.posts.includes(next) || places.includes(next)) {
-      setAim(null);
+      stopAiming();
       bump(direction, next);
       return false;
     }
@@ -161,7 +163,7 @@ export function useCrane({ round, env, api }: Pick<StageProps<CraneConfig, Crane
     if (aim === null || held === null) return;
     const direction = towards(round, others(held), places[held], aim);
     if (direction) step(direction, RUN);
-    else setAim(null);
+    else stopAiming();
   });
   useEffect(() => {
     if (aim === null || held === null || !isActive) return;

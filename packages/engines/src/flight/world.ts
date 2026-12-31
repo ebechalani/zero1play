@@ -44,8 +44,12 @@ export interface World {
 
 /** Seconds in which a new wave glides in, before it drifts with the wind. */
 const ARRIVAL = 1.1;
+/** Before that, a second quick tap was still meant for the cloud that has just burst. */
+const BLINK = 0.45;
 /** So many seconds after steering, a cloud that is touched was meant. */
 const MEANT = 0.6;
+/** Seconds between seeing a cloud and touching it. */
+const REACTION = 0.25;
 const TAU = Math.PI * 2;
 
 export const isDone = ({ next, round }: World) => next >= round.signs.length;
@@ -68,6 +72,12 @@ export function createWorld(round: FlightRound, sky: SkyPlan, isStill: boolean):
 
 /** How far a wave glides in: until its last cloud can be seen completely. */
 const reach = ({ cols, follow, cloud }: SkyPlan) => (cols - 1) * follow + cloud.width * 1.3;
+
+/** Pixels in a second. A new wave comes quickly and then slows down. */
+function windOf({ sky, round, age, isStill }: World): number {
+  if (isStill) return 0;
+  return sky.width / round.crossing + (age < ARRIVAL ? (2 * reach(sky) * (1 - age / ARRIVAL)) / ARRIVAL : 0);
+}
 
 /** The next wave, with the sign that is looked for and with others. */
 export function launch(world: World): void {
@@ -109,9 +119,15 @@ function isInside({ sky }: World, { x, y }: Spot, cloud: Cloud): boolean {
   return across * across + down * down < 1;
 }
 
-/** The cloud below a finger. Small fingers may be a little beside it. */
-export const cloudAt = ({ clouds, sky }: World, { x, y }: Spot): Cloud | undefined =>
-  clouds.find((cloud) => Math.abs(x - cloud.x) < sky.cloud.width * 0.52 && Math.abs(y - cloud.y) < sky.cloud.height * 0.56);
+/** The cloud below a finger. Small fingers may be a little beside it, and the right one may have drifted on while the finger came down. */
+export function cloudAt(world: World, { x, y }: Spot): Cloud | undefined {
+  const { clouds, sky } = world;
+  const isBelow = (cloud: Cloud, drift = 0) => x > cloud.x - sky.cloud.width * 0.52 && x < cloud.x + sky.cloud.width * 0.52 + drift && Math.abs(y - cloud.y) < sky.cloud.height * 0.56;
+  return clouds.find((cloud) => cloud.isRight && isBelow(cloud, windOf(world) * REACTION)) ?? clouds.find((cloud) => isBelow(cloud));
+}
+
+/** The clouds have only just changed. */
+export const isTooEarly = ({ wave, age }: World) => wave > 1 && age < BLINK;
 
 /** A finger is on the plane itself. */
 export const isOnCraft = ({ plane, sky: { craft, nose } }: World, { x, y }: Spot): boolean => {
@@ -128,7 +144,10 @@ export function steerTo(world: World, { x, y }: Spot): void {
 }
 
 export function choose(world: World, id: number): void {
-  world.chosen = id;
+  const cloud = world.clouds.find((one) => one.id === id);
+  // Everybody knows already that it is not this one.
+  if (cloud?.isPuffed) steerTo(world, cloud);
+  else world.chosen = id;
 }
 
 /** Holds a key, or lets go of it. */
@@ -155,18 +174,18 @@ function flyOn(world: World, dt: number): void {
 function touched(world: World): Cloud | undefined {
   const { plane, aim, clouds, chosen, sky } = world;
   if (chosen !== null) return clouds.find((cloud) => cloud.id === chosen && isInside(world, plane, cloud));
-  const isMeant = world.age - world.steeredAt < MEANT && Math.hypot(aim.x - plane.x, aim.y - plane.y) < sky.cloud.height * 0.4;
+  // Nobody can steer around clouds that are only just rushing in.
+  const isMeant = world.age > ARRIVAL && world.age - world.steeredAt < MEANT && Math.hypot(aim.x - plane.x, aim.y - plane.y) < sky.cloud.height * 0.4;
   return clouds.find((cloud) => !cloud.isPuffed && cloud.x < sky.width - sky.cloud.width * 0.3 && (cloud.isRight || isMeant) && isInside(world, plane, cloud));
 }
 
 /** Moves the world on by `dt` seconds and says when something happened. */
 export function step(world: World, dt: number): Happening | null {
   if (isDone(world)) return null;
-  const { sky, round, clouds, isStill } = world;
+  const { sky, clouds, isStill } = world;
   world.age += dt;
   if (!isStill) {
-    const arriving = world.age < ARRIVAL ? (2 * reach(sky) * (1 - world.age / ARRIVAL)) / ARRIVAL : 0;
-    const travelled = (sky.width / round.crossing + arriving) * dt;
+    const travelled = windOf(world) * dt;
     for (const cloud of clouds) {
       cloud.x -= travelled;
       cloud.y = cloud.level + sky.bob * Math.sin(cloud.phase + world.age * 1.5);

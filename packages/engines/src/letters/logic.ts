@@ -182,7 +182,7 @@ export const letters: EngineLogic<LettersConfig, LettersRound> = {
     return {
       first: text('Which word begins with this letter?', 'Quel mot commence par cette lettre ?', 'أَيُّ كَلِمَةٍ تَبْدَأُ بِهٰذَا الْحَرْفِ؟'),
       anywhere: text('Where is this letter hiding?', 'Où se cache cette lettre ?', 'أَيْنَ يَخْتَبِئُ هٰذَا الْحَرْفُ؟'),
-      sound: text('Where do you hear this sound?', 'Où entends-tu ce son ?', 'أَيْنَ نَسْمَعُ هٰذَا الصَّوْتَ؟'),
+      sound: text('Where are these letters hiding?', 'Où se cachent ces lettres ?', 'أَيْنَ يَخْتَبِئُ هٰذَا الصَّوْتُ؟'),
     }[ask];
   },
   resourceIds: ({ items }) => items,

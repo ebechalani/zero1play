@@ -20,3 +20,9 @@ export const COUNTRIES: Record<Region, [string[], string[], string[]]> = {
 
 /** The countries of a region up to a level. */
 export const countriesOf = (region: Region, level: number): string[] => COUNTRIES[region].slice(0, level).flat();
+
+/** Famous places and the country in which they stand. */
+export const WONDERS: Record<string, string> = {
+  baalbek: 'lb', pyramids: 'eg', eiffel: 'fr', liberty: 'us', opera: 'au', 'great-wall': 'cn',
+  colosseum: 'it', 'big-ben': 'gb', 'taj-mahal': 'in', petra: 'jo', 'machu-picchu': 'pe', 'burj-khalifa': 'ae',
+};

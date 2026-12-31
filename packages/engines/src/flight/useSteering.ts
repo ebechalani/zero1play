@@ -2,7 +2,7 @@
 import { useEffect, useEffectEvent, useRef, type PointerEvent, type RefObject } from 'react';
 import type { SfxName } from '@zero1/audio';
 import type { Spot } from './layout.ts';
-import { choose, cloudAt, isOnCraft, pressKeys, steerTo, type World } from './world.ts';
+import { choose, cloudAt, isOnCraft, isTooEarly, pressKeys, steerTo, type World } from './world.ts';
 
 const ARROWS: Record<string, Spot> = { ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 }, ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 } };
 /** They need the arrow keys themselves. */
@@ -68,6 +68,7 @@ export function useSteering(sky: RefObject<HTMLElement | null>, world: World, is
         const at = inSky(event);
         touchedAt.current = at;
         finger.current = event.pointerId;
+        if (isTooEarly(world)) return onSky(at);
         const cloud = cloudAt(world, at);
         if (cloud) return flyTo(cloud.id);
         if (isOnCraft(world, at)) return onCraft();

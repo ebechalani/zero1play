@@ -100,7 +100,7 @@ export function planGoals(rng: Rng, options: GoalOptions): StonesRound[] {
 
 const GOAL = 24;
 /** One for each sign that is needed, in case chance finds none. */
-export const KNOWN: Record<Sign, number[]> = { plus: [5, 6, 4, 9], minus: [12, 9, 7, 4], times: [3, 1, 4, 2], divided: [8, 2, 9, 6] };
+export const KNOWN: Record<Sign, number[]> = { plus: [5, 6, 4, 9], minus: [12, 9, 7, 4], times: [3, 1, 4, 2], divided: [6, 2, 9, 5] };
 
 /** These numbers make 24 with this sign, and not with the signs before it. */
 export function needs(stones: readonly number[], sign: Sign, signs: readonly Sign[]): boolean {

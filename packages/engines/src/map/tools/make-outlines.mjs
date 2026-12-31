@@ -5,7 +5,7 @@
 //   knows the six older ones; the lines that divide the North and the Beqaa are drawn here, simplified by hand.
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { COUNTRIES, REGIONS } from '../countries.ts';
+import { COUNTRIES, REGIONS, WONDERS } from '../countries.ts';
 import { areaOf, boxOf, cut, heartOf, readTopology, simplify, topologyOf } from './geo.mjs';
 
 const [atlas, lebanonFile] = process.argv.slice(2);
@@ -86,7 +86,7 @@ const FRAMES = {
 };
 
 function outline(file, frame, groups) {
-  const { project, width, height, least = 26, smallest = 60 } = frame;
+  const { project, width, height, least = 26, smallest = 60, hearts = {} } = frame;
   const scale = WIDTH / width;
   const high = Math.round(height * scale);
   const place = (point) => {
@@ -113,7 +113,7 @@ function outline(file, frame, groups) {
   };
   const lands = {};
   const rest = [];
-  const spots = {};
+  const [spots, boxes] = [{}, {}];
   near.forEach(({ id }, i) => {
     const sizes = shapes[i].map((ring) => areaOf(pointsOf(ring)));
     const biggest = Math.max(...sizes);
@@ -124,7 +124,8 @@ function outline(file, frame, groups) {
     lands[id] = numbered;
     const main = pointsOf(shapes[i][sizes.indexOf(biggest)]);
     const [x0, y0, x1, y1] = boxOf(main);
-    spots[id] = heartOf(rings.map(pointsOf), [Math.max(0, x0), Math.max(0, y0), Math.min(WIDTH, x1), Math.min(high, y1)]);
+    boxes[id] = boxOf(rings.map(pointsOf).filter((ring) => areaOf(ring) >= biggest * 0.04).flat()).map((value, side) => Math.min(side % 2 === 0 ? WIDTH : high, Math.max(0, value)));
+    spots[id] = id in hearts ? [...place(hearts[id]).map(Math.round), 90] : heartOf(rings.map(pointsOf), [Math.max(0, x0), Math.max(0, y0), Math.min(WIDTH, x1), Math.min(high, y1)]);
   });
   // Every line as its first point and the steps to the next ones, all lines after each other.
   const steps = kept.map((line) => line.map((point, i) => (i === 0 ? point : [point[0] - line[i - 1][0], point[1] - line[i - 1][1]]).join(',').replace(',-', '-')).join(' ')).join('|');
@@ -132,7 +133,7 @@ function outline(file, frame, groups) {
   const body = Object.entries(data).map(([key, value]) => `  ${key}: ${JSON.stringify(value).replaceAll('"', "'")},`).join('\n');
   writeFileSync(new URL(`../outlines/${file}.ts`, import.meta.url), `// Written by tools/make-outlines.mjs, which says where the lines come from.\nimport type { Outline } from '../outline.ts';\n\nexport const outline: Outline = {\n${body}\n};\n`);
   console.log(file, `${WIDTH}x${high}`, Math.round((steps.length + JSON.stringify(lands).length) / 1024), 'KB', Object.keys(lands).join(' '));
-  return spots;
+  return { size: [WIDTH, high], spots, boxes };
 }
 
 /** Colours for lands, so that neighbours never have the same one. */
@@ -149,18 +150,18 @@ function tint(lands) {
   return tints;
 }
 
-const spots = {};
+const maps = {};
 for (const region of REGIONS) {
-  const wanted = new Set(COUNTRIES[region].flat());
+  const wanted = new Set([...COUNTRIES[region].flat(), ...(region === 'world' ? Object.values(WONDERS) : [])]);
   const groups = countries.map(({ id, polygons }) => ({ id: wanted.has(CODES[id]) ? CODES[id] : undefined, polygons }));
   if (region === 'world') {
     // Without the ice at the bottom there is more room for the countries.
     const inhabited = groups.filter((_, i) => countries[i].name !== 'Antarctica');
-    spots[region] = outline(region, { project: (point) => { const [x, y] = wholeWorld(point); return [x, y + 0.16]; }, width: 5.42, height: 2.5, least: 14, smallest: 40 }, inhabited.map(({ id, polygons }) => ({ id, polygons: polygons.filter(isWhole) })));
+    maps[region] = outline(region, { project: (point) => { const [x, y] = wholeWorld(point); return [x, y + 0.16]; }, width: 5.42, height: 2.5, least: 14, smallest: 40 }, inhabited.map(({ id, polygons }) => ({ id, polygons: polygons.filter(isWhole) })));
     continue;
   }
   const { at, width, height, least } = FRAMES[region];
-  spots[region] = outline(region, { project: around(...at), width: rad(width), height: rad(height), least }, groups.map(({ id, polygons }) => ({ id, polygons: polygons.filter(isNear(...at)) })));
+  maps[region] = outline(region, { project: around(...at), width: rad(width), height: rad(height), least }, groups.map(({ id, polygons }) => ({ id, polygons: polygons.filter(isNear(...at)) })));
 }
 
 /* ---------- Continents ---------- */
@@ -208,29 +209,54 @@ for (const { name, polygons } of countries) {
     else if (name === 'France') parts[x0 < -50 && polygon[0].length > 100 ? 'south-america' : 'europe'].push(polygon);
     else if (name === 'United States of America' && x1 < -154 && boxOf(polygon[0])[3] < 23) continue;
     else if (name === 'Antarctica') {
-      if (polygon[0].length > 1000) parts.antarctica.push([unrolled(polygon[0])]);
+      const coast = polygon.find((ring) => ring.length > 1000);
+      if (coast) parts.antarctica.push([unrolled(coast)]);
     } else if (!isWhole(polygon)) continue;
     else parts[continentOf.get(name) ?? 'asia'].push(polygon);
   }
 }
 /** Greenland and the islands of the far north stay, single small islands of the oceans do not. */
-spots.continents = outline('continents', { project: wholeWorld, width: 5.42, height: 2.86, least: 16, smallest: 60 }, Object.entries(parts).map(([id, polygons]) => ({ id, polygons })));
+maps.continents = outline('continents', { project: wholeWorld, width: 5.42, height: 2.86, least: 16, smallest: 60 }, Object.entries(parts).map(([id, polygons]) => ({ id, polygons })));
 
 /* ---------- Lebanon ---------- */
 
+/** Long and winding ones get their middle by hand, in degrees, so that no two of them are too close for a finger. */
+const HEARTS = { south: [35.27, 33.27], nabatieh: [35.61, 33.42], akkar: [36.16, 34.56], north: [35.9, 34.36] };
 const GOVERNORATES = { 'LB.BA': 'beirut', 'LB.JL': 'mount-lebanon', 'LB.JA': 'south', 'LB.NA': 'nabatieh' };
 const areas = readTopology(lebanonFile, 'lbn').flatMap(({ id, polygons }) => {
   if (id in GOVERNORATES) return [{ id: GOVERNORATES[id], polygons }];
   const [north, south] = id === 'LB.AS' ? ['akkar', 'north'] : ['baalbek-hermel', 'beqaa'];
-  const line = id === 'LB.AS' ? [[35.97, 34.52], [36.06, 34.47], [36.13, 34.42], [36.27, 34.4]] : [[35.86, 33.99], [35.93, 33.89], [36.02, 33.86], [36.1, 33.84], [36.25, 33.84]];
+  const line = id === 'LB.AS' ? [[35.97, 34.52], [36.06, 34.47], [36.13, 34.42], [36.27, 34.4]] : [[35.86, 33.99], [35.93, 33.89], [36.03, 33.86], [36.125, 33.846]];
   const [one, other] = cut(polygons[0][0], line);
   const isNorth = boxOf(one)[3] > boxOf(other)[3];
   return [{ id: north, polygons: [[isNorth ? one : other]] }, { id: south, polygons: [[isNorth ? other : one]] }];
 });
 const beside = readTopology(join(atlas, 'countries-10m.json'), 'countries').filter(({ name }) => ['Syria', 'Israel', 'Palestine', 'Jordan'].includes(name));
-spots.lebanon = outline('lebanon', { project: around(35.85, 33.87), width: rad(1.9), height: rad(1.9), least: 40 }, [...areas, ...beside.map(({ polygons }) => ({ polygons }))]);
+maps.lebanon = outline('lebanon', { project: around(35.85, 33.875), width: rad(2.6), height: rad(1.78), least: 30, hearts: HEARTS }, [...areas, ...beside.map(({ polygons }) => ({ polygons }))]);
 
 /* ---------- Where the middle of everything is, for planning rounds ---------- */
 
-const rows = Object.entries(spots).map(([map, places]) => `  '${map}': ${JSON.stringify(Object.fromEntries(Object.entries(places).map(([id, [x, y]]) => [id, [x, y]]))).replaceAll('"', "'")},`);
-writeFileSync(new URL('../places.ts', import.meta.url), `// Written by tools/make-outlines.mjs: the middle of every land on its map, which is ${WIDTH} wide.\nexport const PLACES: Record<string, Record<string, readonly [number, number]>> = {\n${rows.join('\n')}\n};\n`);
+const rows = Object.entries(maps).map(([map, { size, spots, boxes }]) => {
+  const lands = Object.entries(spots).map(([id, [x, y]]) => `${/-/.test(id) ? `'${id}'` : id}: [${[x, y, ...boxes[id]].join(', ')}]`);
+  return `  '${map}': { size: [${size.join(', ')}], lands: { ${lands.join(', ')} } },`;
+});
+const intro = `// Written by tools/make-outlines.mjs: the middle of every land on its map, and the box around it (left, top, right, bottom).
+export type Place = readonly [number, number, number, number, number, number];
+export const PLACES: Record<string, { size: readonly [number, number]; lands: Record<string, Place> }> = {`;
+writeFileSync(new URL('../places.ts', import.meta.url), `${intro}\n${rows.join('\n')}\n};\n`);
+
+/* ---------- Where the animals live: painted by hand as soft patches, the coast cuts them out ---------- */
+
+const PATCHES = {
+  forest: [[[-130, 60], [-95, 57], [-60, 54], [-62, 45], [-78, 34], [-95, 40], [-122, 38]], [[-10, 58], [20, 68], [60, 66], [130, 66], [160, 62], [140, 48], [115, 47], [90, 54], [60, 53], [35, 46], [10, 42], [-10, 42]], [[104, 36], [124, 42], [122, 26], [104, 26]], [[165, -34], [180, -34], [176, -48], [165, -48]], [[146, -28], [156, -26], [152, -39], [142, -39]]],
+  savanna: [[[-18, 15], [10, 14], [34, 14], [48, 8], [42, -4], [38, -18], [30, -28], [20, -18], [13, -12], [12, 6], [-10, 9]], [[-55, -4], [-38, -6], [-42, -18], [-52, -24], [-60, -16]], [[70, 25], [84, 25], [86, 18], [79, 9], [73, 14]], [[122, -14], [146, -15], [146, -22], [122, -19]], [[-64, 8], [-68, 3], [-73, 6], [-68, 10]]],
+  desert: [[[-17, 29], [10, 32], [32, 31], [48, 32], [60, 26], [56, 16], [43, 14], [32, 17], [0, 17], [-17, 19]], [[50, 38], [62, 45], [84, 46], [108, 44], [104, 38], [80, 37], [62, 32], [54, 32]], [[-118, 37], [-104, 38], [-102, 26], [-110, 25]], [[118, -21], [140, -20], [142, -30], [118, -29]], [[13, -18], [22, -20], [22, -28], [15, -28]], [[-72, -40], [-65, -38], [-66, -50], [-73, -50]]],
+  jungle: [[[-78, 3], [-62, 5], [-50, 1], [-50, -8], [-62, -14], [-75, -12], [-80, -2]], [[8, 5], [20, 5], [30, 3], [29, -5], [14, -6], [8, 0]], [[92, 24], [108, 23], [110, 8], [128, 8], [152, -4], [150, -11], [104, -10], [94, 4], [98, 14]], [[-94, 18], [-84, 16], [-76, 8], [-82, 6], [-92, 14]], [[42, -13], [51, -13], [51, -20], [47, -20]]],
+  ice: [[[-168, 72], [-130, 68], [-95, 63], [-76, 60], [-62, 60], [-40, 58], [-14, 68], [-12, 84], [-168, 84]], [[10, 73], [60, 68], [120, 70], [178, 66], [178, 82], [10, 82]], [[-168, -60], [0, -62], [190, -60], [190, -84], [0, -86], [-168, -84]]],
+};
+const onWorld = (point) => {
+  const [x, y] = wholeWorld(point);
+  return [Math.round((x * WIDTH) / 5.42 + WIDTH / 2), Math.round((y * WIDTH) / 5.42 + maps.continents.size[1] / 2)];
+};
+const patches = Object.entries(PATCHES).map(([id, all]) => `  ${id}: '${all.map((patch) => patch.map((point) => onWorld(point).join(' ')).join(',')).join('|')}',`);
+writeFileSync(new URL('../outlines/patches.ts', import.meta.url), `// Written by tools/make-outlines.mjs: where on the map of the continents there are forests, deserts and ice, roughly.\nexport const PATCHES = {\n${patches.join('\n')}\n};\n`);

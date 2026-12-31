@@ -2,8 +2,9 @@ import { createRng, EMPTY_CATALOG, zActivity, type Difficulty, type Lang, type P
 import { describe, expect, it } from 'vitest';
 import { ARABIC_NAMES, alphabetOf } from './alphabet.ts';
 import { planSky, type SkyPlan } from './layout.ts';
+import { LANDS, landOf } from './Lands.tsx';
 import { flight, type FlightRound } from './logic.ts';
-import { choose, createWorld, isDone, step, steerTo, type World } from './world.ts';
+import { choose, cloudAt, createWorld, isDone, isOnCraft, isTooEarly, step, steerTo, type World } from './world.ts';
 
 const RULES = zActivity.shape.rules.parse(undefined);
 const LEVELS: Difficulty[] = [1, 2, 3];
@@ -69,6 +70,22 @@ describe('the string of flags', () => {
       });
       for (const sign of [...signs, ...decoys.flat()]) if (typeof sign === 'number') expect(sign > 0 && sign <= 1100 && Number.isInteger(sign)).toBe(true);
     }
+  });
+
+  it('never speaks of the usual order when some rounds go backwards', () => {
+    for (const mode of ['letters', 'numbers', 'steps']) {
+      const config = flight.createConfig({ resources: [], catalog: EMPTY_CATALOG, preset: { mode } });
+      for (const level of LEVELS) {
+        const rounds = plan({ mode }, level);
+        const isBackwards = rounds.some(({ signs }) => signs.join() === signs.toSorted((a, b) => (typeof a === 'number' ? b as number - a : String(b).localeCompare(a))).join());
+        if (isBackwards) expect(flight.instructions(config, level).en).toContain('comes next?');
+      }
+    }
+  });
+
+  it('flies over every land in every level, and begins somewhere else each time', () => {
+    for (const level of LEVELS) expect(new Set(LANDS.map((_, round) => landOf(round, level))).size).toBe(LANDS.length);
+    expect(new Set(LEVELS.map((level) => landOf(0, level))).size).toBe(LEVELS.length);
   });
 
   it('can be as long and as full as a teacher wants', () => {
@@ -221,6 +238,49 @@ describe('the flight', () => {
     }
     // Now and then the right one is on the way there.
     expect(bumps).toBeGreaterThan(skies().length * 0.9);
+  });
+
+  it('forgives a second quick tap when the clouds have just changed', () => {
+    const [round, sky] = skies()[0];
+    const world = createWorld(round, sky, true);
+    expect(isTooEarly(world)).toBe(false);
+    choose(world, right(world).id);
+    until(world, (happening) => happening?.type === 'arrived');
+    expect(isTooEarly(world)).toBe(true);
+    expect(until(world, () => !isTooEarly(world))).toBeLessThan(0.5);
+  });
+
+  it('takes a tap for the right cloud when that has just rushed on', () => {
+    for (const [round, sky] of skies()) {
+      const world = createWorld(round, sky, false);
+      until(world, () => world.age > 0.5);
+      const seen = { x: right(world).x, y: right(world).y };
+      for (let i = 0; i < 9; i++) step(world, DT);
+      expect(cloudAt(world, seen)).toBe(right(world));
+    }
+  });
+
+  it('counts a wrong cloud once, however often it is tapped', () => {
+    for (const [round, sky] of skies()) {
+      const world = createWorld(round, sky, true);
+      const wrong = world.clouds.find(({ isRight }) => !isRight)!;
+      let bumps = 0;
+      for (let i = 0; i < 400; i++) {
+        if (i % 10 === 0) choose(world, wrong.id);
+        if (step(world, DT)?.type === 'bumped') bumps++;
+      }
+      expect(bumps).toBe(1);
+    }
+  });
+
+  it('has a plane to tap that lies on none of the clouds that wait', () => {
+    for (const [round, sky] of skies()) {
+      const world = createWorld(round, sky, true);
+      const middle = { x: world.plane.x + (0.5 - sky.nose.x) * sky.craft.width, y: world.plane.y + (0.5 - sky.nose.y) * sky.craft.height };
+      expect(isOnCraft(world, middle)).toBe(true);
+      expect(cloudAt(world, middle)).toBeUndefined();
+      for (const cloud of world.clouds) expect(isOnCraft(world, cloud)).toBe(false);
+    }
   });
 
   it('flies the same way for the same seed', () => {

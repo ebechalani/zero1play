@@ -65,6 +65,23 @@ check('the plane glides to the mouse, without a click', demo('&level=2'), async 
   equal('the reports', await reports(table), ['attempt flag-1: correct']);
 });
 
+check('a cloud that was clicked is reached although the mouse moves on', demo('&level=2'), async (table) => {
+  const { page } = table;
+  const { x, y } = await seen(table, RIGHT);
+  await page.mouse.click(x, y);
+  await page.mouse.move(x - 160, y < 420 ? y + 180 : y - 180, { steps: 4 });
+  await page.waitForFunction(() => document.querySelectorAll('.fl-flag[data-state="full"]').length === 2, null, { timeout: 4000 });
+  equal('the reports', await reports(table), ['attempt flag-1: correct']);
+});
+
+check('a tap on the plane is only fun', demo('&level=2'), async (table) => {
+  const { page } = table;
+  const plane = await table.at(page.locator('.fl-craft'));
+  await page.touchscreen.tap(plane.x, plane.y);
+  truthy('nothing happens', await page.evaluate(() => document.querySelector('.fl-craft-body').getAnimations().length > 1));
+  equal('the reports', await reports(table), []);
+}, PHONE);
+
 check('a finger that stays down pulls the plane along', demo('&level=2'), async (table) => {
   const start = await table.at(table.page.locator('.fl-sky'));
   await table.touch('touchStart', { x: start.x, y: start.y + 10 });
@@ -137,6 +154,19 @@ for (const [hint, glowing] of [[1, 0], [2, 1]]) {
     equal('glowing clouds', await table.page.locator('.fl-cloud[data-guide]').count(), glowing);
   });
 }
+
+check('the first hint is for one sign, the second one helps until the end', demo('&level=2&hint=1'), async (table) => {
+  const { page } = table;
+  await collect(table, async () => {
+    const { x, y } = await seen(table, RIGHT);
+    await page.mouse.click(x, y);
+  });
+  equal('on the next flag', await page.locator('.fl-asked').textContent(), '?');
+});
+
+check('counting in steps asks from the second round on, even at the first level', demo('&level=1&round=1&reduced=1', 'Steps'), async ({ page }) => {
+  equal('on the flag', await page.locator('.fl-asked').textContent(), '?');
+}, { reducedMotion: 'reduce' });
 
 for (const [name, more, options] of [['the answer flies through all of them', ''], ['in calm mode the answer is there at once', '&reduced=1', { reducedMotion: 'reduce' }]]) {
   check(`${name} and reports nothing`, demo(`&level=3&reveal=1${more}`, 'Steps'), async (table) => {

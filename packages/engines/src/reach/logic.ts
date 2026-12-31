@@ -43,9 +43,9 @@ const is24 = ({ mode }: ReachConfig) => mode === 'twenty-four';
 const isTarget = ({ mode }: ReachConfig) => mode === 'target';
 
 const MELT = text(
-  'Melt stones together until you reach the number. Some may be left over!',
-  'Fais fondre les pierres ensemble pour atteindre le nombre. Il peut en rester !',
-  'نَصْهَرُ الْأَحْجَارَ مَعًا حَتَّى نَصِلَ إِلَى الْعَدَد. قَدْ يَبْقَى بَعْضُهَا!',
+  'Melt stones to reach the number. Some may be left over!',
+  'Fais fondre les pierres et atteins le nombre. Il peut en rester !',
+  'نَصْهَرُ الْأَحْجَارَ لِنَصِلَ إِلَى الْعَدَد. قَدْ يَبْقَى بَعْضُهَا!',
 );
 const ALL_FOUR = text(
   'Make twenty-four. Every stone has to help!',
@@ -54,7 +54,7 @@ const ALL_FOUR = text(
 );
 const THROW: Record<TargetWay, LocalizedText> = {
   add: text('Throw your arrows, then add up the points!', 'Lance tes flèches, puis additionne les points !', 'نَرْمِي السِّهَام، ثُمَّ نَجْمَعُ النِّقَاط!'),
-  reach: text('Use all your arrows and reach the number exactly!', 'Lance toutes tes flèches et fais exactement ce nombre !', 'نَرْمِي كُلَّ السِّهَامِ لِنَصِلَ إِلَى الْعَدَدِ تَمَامًا!'),
+  reach: text('Use all your arrows to reach the number!', 'Fais ce nombre avec toutes tes flèches !', 'نَصِلُ إِلَى الْعَدَدِ بِكُلِّ السِّهَام!'),
   two: text('Reach the number in two different ways!', 'Atteins le nombre de deux façons différentes !', 'نَصِلُ إِلَى الْعَدَدِ بِطَرِيقَتَيْنِ مُخْتَلِفَتَيْن!'),
 };
 const taskOf = ({ mode, levels }: ReachConfig, difficulty: Difficulty) => (mode === 'goal' ? MELT : mode === 'twenty-four' ? ALL_FOUR : THROW[forLevel(levels, difficulty).way]);

@@ -109,10 +109,10 @@ export function useSteering({ view, isActive, world, placeAt, readTilt, tapLasts
 
   return {
     isUsed,
-    read({ ball, speed, time }) {
+    read({ ball, speed, time, phase }) {
       const { until, at: tapped } = hand.current ?? {};
-      // What a tap began ends at its place, in the end, or when somebody uses the keys.
-      if (until !== undefined && (time > until || keys.current.size > 0 || distance(tapped!, seen(view, ball)) < BALL)) hand.current = null;
+      // What a tap began ends at its place, after a while, in a hole, or when somebody uses the keys.
+      if (until !== undefined && (time > until || phase !== 'roll' || keys.current.size > 0 || distance(tapped!, seen(view, ball)) < BALL)) hand.current = null;
       const held = hand.current;
       if (held?.on === 'stick') return held.at;
       if (held) {

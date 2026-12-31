@@ -78,9 +78,10 @@ describe('news', () => {
     await app.checkContent();
     await waitFor(async () => expect(await app.storage.kv.get('news-known')).toBeDefined(), PATIENT);
   };
-  /** Everything that could still say something has had the time to do so. */
+  /** Everything that could still say something has had the time to do so. A game that is being left still speaks. */
   const staysSilent = async (app: Zero1App) => {
     await waitFor(() => expect(app.content.getState().job).toBeNull(), PATIENT);
+    await waitFor(() => expect(document.querySelector('.zp')).toBeNull(), PATIENT);
     await new Promise((done) => setTimeout(done, 150));
     expect(screen.queryByRole('complementary')).toBeNull();
     expect(screen.queryByText(/adventures/)).toBeNull();
@@ -166,7 +167,8 @@ describe('news', () => {
     await openApp('/browse', { computer });
     const news = await card('New adventures have arrived!');
     expect(within(news).getByRole('button', { name: 'The game boats' })).toBeTruthy();
-    fireEvent.click(within(news).getByRole('button', { name: 'The game whales' }));
+    // One pack after the other is put in, so its game may come a moment later.
+    fireEvent.click(await button('The game whales', news));
     await waitFor(() => expect(location.hash).toBe('#/play/whales'), PATIENT);
     await staysSilent((await openApp('/browse', { computer })).app);
   }, 60_000);

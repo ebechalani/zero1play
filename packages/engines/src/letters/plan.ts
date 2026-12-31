@@ -57,10 +57,13 @@ function gapsIn(rng: Rng, letters: Letter[], count: number, isFirst: boolean, al
   const plain = small.filter((i) => alphabet.includes(letters[i].sign));
   const places = plain.length >= count ? plain : small.length >= count ? small : all;
   if (isFirst && places.includes(0)) return [0];
+  // Two gaps side by side leave too little of the word. Some words have no better places.
+  const neighbours = (gaps: number[]) => gaps.filter((a) => gaps.includes(a + 1)).length;
   let gaps = rng.sample(places, count);
-  // Two gaps side by side leave too little of the word.
-  const isApart = (gaps: number[]) => gaps.every((a) => !gaps.includes(a + 1));
-  for (let i = 0; i < 12 && !isApart(gaps); i++) gaps = rng.sample(places, count);
+  for (let i = 0; i < 40 && neighbours(gaps) > 0; i++) {
+    const other = rng.sample(places, count);
+    if (neighbours(other) < neighbours(gaps)) gaps = other;
+  }
   return gaps.sort((a, b) => a - b);
 }
 

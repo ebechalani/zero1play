@@ -204,7 +204,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
     if (phase !== 'solved') return;
     let isOver = false;
     const { hint: hints, roundMistakes } = game.getState();
-    const usual = hints > 0 ? PRAISE.withHelp : roundMistakes > 0 ? PRAISE.keptTrying : PRAISE.firstTry;
+    const usual = hints > 0 ? PRAISE.withHelp : roundMistakes > 0 ? PRAISE.keptTrying : game.asks ? PRAISE.firstTry : PRAISE.played;
     audio.sfx('round');
     effects.sparkle(root.current?.querySelector('.zp-stage') ?? null, 36);
     void companion

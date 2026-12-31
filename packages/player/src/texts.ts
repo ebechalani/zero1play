@@ -16,6 +16,15 @@ export const PRAISE = {
       wonderful: { en: 'Wonderful work!', fr: 'Quel beau travail !', ar: 'عَمَلٌ رَائِع!' },
     }),
   ),
+  /** For what has no answer: a goal, a match, a picture that somebody has painted. */
+  played: Object.values(
+    defineStrings('player.praise.played', {
+      well: { en: 'Well played!', fr: 'Bien joué !', ar: 'لَعِبٌ رَائِع!' },
+      done: { en: 'You made it!', fr: 'Tu as réussi !', ar: 'نَجَحْنَا!' },
+      lovely: { en: 'Wonderful work!', fr: 'Quel beau travail !', ar: 'عَمَلٌ رَائِع!' },
+      watching: { en: 'That was great to watch!', fr: 'C’était beau à voir !', ar: 'مَا أَجْمَلَ هٰذَا!' },
+    }),
+  ),
   keptTrying: Object.values(
     defineStrings('player.praise.trying', {
       worked: { en: 'You kept trying, and it worked!', fr: 'Tu as continué, et ça a marché !', ar: 'مُحَاوَلَةٌ بَعْدَ مُحَاوَلَةٍ، وَنَجَحْنَا!' },

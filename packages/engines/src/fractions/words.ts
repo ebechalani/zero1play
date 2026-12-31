@@ -70,10 +70,10 @@ const COUNT = defineStrings('fractions.counts', {
   n15: { en: 'fifteen', fr: 'quinze', ar: 'خَمْسَةَ عَشَرَ' },
 });
 
-/** Numbers with tenths. In Arabic schools 1.4 is read "one and four tenths". */
+/** Numbers with tenths. */
 const POINT = defineStrings('fractions.point', {
-  mixed: { en: '{ones} point {digit}', fr: '{ones} virgule {digit}', ar: '{ones} وَ{tenths}' },
-  below: { en: 'zero point {digit}', fr: 'zéro virgule {digit}', ar: '{tenths}' },
+  mixed: { en: '{ones} point {tenths}', fr: '{ones} virgule {tenths}', ar: '{ones} وَ{tenths}' },
+  below: { en: 'zero point {tenths}', fr: 'zéro virgule {tenths}', ar: '{tenths}' },
   n0: { en: 'zero', fr: 'zéro', ar: 'صِفْر' },
   n1: { en: 'one', fr: 'un', ar: 'وَاحِدٌ' },
   n2: { en: 'two', fr: 'deux', ar: 'اِثْنَانِ' },
@@ -84,6 +84,19 @@ const POINT = defineStrings('fractions.point', {
   n7: { en: 'seven', fr: 'sept', ar: 'سَبْعَةٌ' },
   n8: { en: 'eight', fr: 'huit', ar: 'ثَمَانِيَةٌ' },
   n9: { en: 'nine', fr: 'neuf', ar: 'تِسْعَةٌ' },
+});
+
+/** What stands behind the point. In Arabic schools 1.4 is read "one and four tenths". */
+const BEHIND = defineStrings('fractions.behind', {
+  n1: { en: 'one', fr: 'un', ar: 'عُشُر' },
+  n2: { en: 'two', fr: 'deux', ar: 'عُشُرَان' },
+  n3: { en: 'three', fr: 'trois', ar: 'ثَلَاثَةُ أَعْشَار' },
+  n4: { en: 'four', fr: 'quatre', ar: 'أَرْبَعَةُ أَعْشَار' },
+  n5: { en: 'five', fr: 'cinq', ar: 'خَمْسَةُ أَعْشَار' },
+  n6: { en: 'six', fr: 'six', ar: 'سِتَّةُ أَعْشَار' },
+  n7: { en: 'seven', fr: 'sept', ar: 'سَبْعَةُ أَعْشَار' },
+  n8: { en: 'eight', fr: 'huit', ar: 'ثَمَانِيَةُ أَعْشَار' },
+  n9: { en: 'nine', fr: 'neuf', ar: 'تِسْعَةُ أَعْشَار' },
 });
 
 /** `t` for reading, `spoken` for the voice. */
@@ -98,13 +111,12 @@ export function fractionWords(say: Say, { above, below }: Fraction): string {
   return say(W[`${form}${below}` as keyof typeof W], { count });
 }
 
-const digit = (say: Say, value: number) => say(POINT[`n${value}` as keyof typeof POINT]);
+const whole = (say: Say, value: number) => say(POINT[`n${value}` as keyof typeof POINT]);
 
 export function tenthsWords(say: Say, tenths: number): string {
   const { wholes, slices } = splitTenths(tenths);
-  if (slices === 0) return digit(say, wholes);
-  const values = { ones: digit(say, wholes), digit: digit(say, slices), tenths: fractionWords(say, { above: slices, below: 10 }) };
-  return say(wholes === 0 ? POINT.below : POINT.mixed, values);
+  if (slices === 0) return whole(say, wholes);
+  return say(wholes === 0 ? POINT.below : POINT.mixed, { ones: whole(say, wholes), tenths: say(BEHIND[`n${slices}` as keyof typeof BEHIND]) });
 }
 
 /** 14 tenths as 1.4, 1,4 or ١٫٤. Put together from two whole numbers, never from a floating one. */

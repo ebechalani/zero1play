@@ -1,4 +1,5 @@
 // The sky behind the game: a sun, a land far below and three layers of clouds. The nearer a layer, the faster it goes by.
+import type { CSSProperties, ReactNode } from 'react';
 import type { Size } from '@zero1/engine-sdk';
 import { Ground, type Land } from './Lands.tsx';
 
@@ -37,17 +38,30 @@ const STARS = [[8, 20], [31, 12], [47, 34], [66, 18], [88, 28], [104, 10], [117,
 /** Seconds in which a layer goes by. */
 const LAYERS = { far: 110, land: 80, middle: 60, near: 34 };
 
+interface LayerProps {
+  name: keyof typeof LAYERS;
+  width: number;
+  height: number;
+  speed: number;
+  children: ReactNode;
+}
+
+function Layer({ name, width, height, speed, children }: LayerProps) {
+  const tile = height * TILE;
+  const copies = Math.ceil(width / tile) + 1;
+  const style = { width: copies * tile, height, animationDuration: `${LAYERS[name] / speed}s`, '--tile': `${-tile}px` } as CSSProperties;
+  return (
+    <div className="fl-layer" data-layer={name} style={style}>
+      {Array.from({ length: copies }, (_, i) => <svg key={i} viewBox="0 0 200 100" style={{ width: tile }}>{children}</svg>)}
+    </div>
+  );
+}
+
 export function Backdrop({ size: { width, height }, land, sunTop, speed }: { size: Size; land: Land; sunTop: number; speed: number }) {
   // On an upright phone the land stays low, below the clouds with signs.
-  const low = Math.min(height, width);
-  const content = {
-    far: FAR.map((puffs) => <Soft key={puffs.x} {...puffs} />),
-    land: <Ground land={land} />,
-    middle: MIDDLE.map((puffs) => <Soft key={puffs.x} {...puffs} />),
-    near: <Near />,
-  };
+  const low = Math.min(width, height);
+  const sun = low * 0.14;
   // In the evening it goes down behind the mountains.
-  const sun = Math.min(width, height) * 0.14;
   const place = land === 'mountains' ? { left: '46%', top: height - low * 0.4 } : { left: '4%', top: sunTop };
   return (
     <div className="fl-backdrop" aria-hidden="true">
@@ -55,16 +69,10 @@ export function Backdrop({ size: { width, height }, land, sunTop, speed }: { siz
       <svg className="fl-stars" viewBox="0 0 200 100" preserveAspectRatio="xMidYMin slice">
         {STARS.map(([x, y], i) => <circle key={x} cx={x} cy={y} r={0.35 + (i % 3) * 0.2} />)}
       </svg>
-      {(['far', 'land', 'middle', 'near'] as const).map((name) => {
-        const high = name === 'land' || name === 'near' ? low : height;
-        const tile = high * TILE;
-        const copies = Math.ceil(width / tile) + 1;
-        return (
-        <div key={name} className="fl-layer" data-layer={name} style={{ width: copies * tile, height: high, animationDuration: `${LAYERS[name] / speed}s`, '--tile': `${-tile}px` } as React.CSSProperties}>
-          {Array.from({ length: copies }, (_, i) => <svg key={i} viewBox="0 0 200 100" style={{ width: tile }}>{content[name]}</svg>)}
-        </div>
-        );
-      })}
+      <Layer name="far" width={width} height={height} speed={speed}>{FAR.map((puffs) => <Soft key={puffs.x} {...puffs} />)}</Layer>
+      <Layer name="land" width={width} height={low} speed={speed}><Ground land={land} /></Layer>
+      <Layer name="middle" width={width} height={height} speed={speed}>{MIDDLE.map((puffs) => <Soft key={puffs.x} {...puffs} />)}</Layer>
+      <Layer name="near" width={width} height={low} speed={speed}><Near /></Layer>
     </div>
   );
 }
