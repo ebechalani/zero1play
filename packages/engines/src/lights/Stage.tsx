@@ -142,6 +142,7 @@ function Windows({ round, plan, house }: { round: LightsRound; plan: Plan; house
             isLit={isLit}
             goal={goal}
             isDone={house.isDone}
+            isBegun={last !== null}
             hasMoon={(house.moons & bit) !== 0}
             invites={(house.inviting & bit) !== 0}
             isAimed={(aimed & bit) !== 0}

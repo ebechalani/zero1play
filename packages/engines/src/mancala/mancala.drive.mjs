@@ -71,9 +71,17 @@ check('a finger that stays shows where the last seed falls, and may change its m
 
 check('an empty pit and one of the other side shake their heads', demo(), async (table) => {
   await beside(table);
+  await table.page.evaluate(() => {
+    const { animate } = Element.prototype;
+    Element.prototype.animate = function (...how) {
+      document.body.dataset.shaken = Number(document.body.dataset.shaken ?? 0) + 1;
+      return animate.apply(this, how);
+    };
+  });
   await pit(table, 4).click();
   equal('the seeds', await seeds(table), [3, 3, 3, 3, 3, 3]);
-  truthy('nothing shakes', await table.page.evaluate(() => document.getAnimations().some(({ effect }) => effect.getTiming().duration === 360)));
+  // Three seeds and their number.
+  equal('what shakes', await table.page.evaluate(() => document.body.dataset.shaken), '4');
 });
 
 check('with keys only, and they show the last seed as well', demo(), async (table) => {

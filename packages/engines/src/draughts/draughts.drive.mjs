@@ -29,7 +29,8 @@ const said = ({ page }, text) => page.locator('.dr-says', { hasText: text }).wai
 const playToTheEnd = async ({ page }) => {
   for (let taps = 0; taps < 600; taps++) {
     const isOver = await page.evaluate(() => {
-      if (document.querySelector('.mt-says')) return true;
+      // The words at the end may be gone again before a busy computer looks.
+      if (document.querySelector('.mt-says') || [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent === 'complete')) return true;
       if (!document.querySelector('.dr-board[data-open]')) return false;
       const marks = [...document.querySelectorAll('.dr-square')];
       const buttons = [...document.querySelectorAll('.dr-place')];
@@ -44,7 +45,7 @@ const playToTheEnd = async ({ page }) => {
   throw new Error('The match never ended');
 };
 
-check('two children play a whole match with the mouse', demo('Game', '&speed=4'), async (table) => {
+check('two children play a whole match with the mouse', demo('Game', '&level=2&speed=4'), async (table) => {
   await beside(table);
   await playToTheEnd(table);
   await reported(table, 'complete');
@@ -143,7 +144,7 @@ check('what does not take everything comes back, and hints lead to the way', dem
     if (first === undefined) break;
     await place(first).click();
   }
-  await said(table, 'Some are still there!');
+  await reported(table, 'attempt all: retry');
   await open(table);
   equal('the pieces', await page.locator('.dr-place').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label'))), before);
   equal('the reports', await reports(table), ['attempt all: retry']);

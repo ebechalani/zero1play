@@ -1,7 +1,7 @@
 import { createRng, EMPTY_CATALOG, zResource, type Difficulty, type PlanContext } from '@zero1/core';
 import { describe, expect, it } from 'vitest';
 import { FRIENDS, share, type ShareConfig, type ShareRound } from './logic.ts';
-import { allTogether, at, envied, isRestLeft, isShared, move, nextMove, placeOf, solutionFrom, tryOut } from './sharing.ts';
+import { allTogether, at, envied, isRestLeft, isShared, missing, move, nextMove, placeOf, solutionFrom, tryOut } from './sharing.ts';
 import { allTasks, MOST_EACH, WISH_KINDS } from './tasks.ts';
 
 const time = '2026-01-01T00:00:00.000Z';
@@ -157,5 +157,13 @@ describe('the table', () => {
   it('tries out a number: too many, and the last one gets nothing', () => {
     expect(tryOut({ shares: [2, 2, 2], rest: 0, count: 6 }, 3).plates.map(({ length }) => length)).toEqual([3, 3, 0]);
     expect(tryOut({ shares: [2, 2, 2], rest: 0, count: 6 }, 1)).toEqual({ platter: [3, 4, 5], jar: [], plates: [[0], [1], [2]] });
+  });
+
+  it('knows how much is missing, so that a repair is not a mistake', () => {
+    const task = { shares: [2, 2, 2], rest: 1, count: 7 };
+    const unfair = [0, 1, 2, 3].reduce((laid, thing) => move(laid, thing, 0), allTogether(task));
+    expect(missing(unfair, task)).toBe(4);
+    expect(missing(move(unfair, 0, 1), task)).toBe(3);
+    expect(missing(solutionFrom(unfair, task).at(-1)!, task)).toBe(0);
   });
 });

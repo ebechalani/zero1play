@@ -28,11 +28,11 @@ export function PaperRing({ ring, order, gaps = [], width, height, words }: Pape
       {order.map((item, place) => (
         <div key={item} className="cal-paper-place" style={{ left: `${places[place].x}mm`, top: `${places[place].y}mm`, width: `${piece.height * PIECE_SHAPE}mm`, height: `${piece.height}mm` }}>
           {gaps.includes(item) ? (
-            <AnswerBox className="cal-paper-gap"><FitText dir="auto">{words.capital(words.t(words.itemName(ring, item)))}</FitText></AnswerBox>
+            <AnswerBox className="cal-paper-gap" style={{ '--piece-w': `${piece.width}mm`, '--piece-h': `${piece.height * 0.62}mm` } as CSSProperties}><FitText dir="auto">{words.t(words.itemName(ring, item))}</FitText></AnswerBox>
           ) : (
             <>
               <RingPicture ring={ring} item={item} />
-              <FitText dir="auto">{words.capital(words.t(words.itemName(ring, item)))}</FitText>
+              <FitText dir="auto">{words.t(words.itemName(ring, item))}</FitText>
             </>
           )}
         </div>

@@ -159,7 +159,7 @@ export function Look({ player, picture, name, place, count, before, after, frien
   return (
     <>
       <div className="look-place" dir="ltr">
-        <RoundButton icon="back" size="lg" color="white" className="look-step no-paper" label={words(-1)} disabled={!left} sound={null} onClick={() => step(-1)} data-side="left" />
+        <RoundButton icon="chevron-left" size="lg" color="white" className="look-step no-paper" label={words(-1)} disabled={!left} sound={null} onClick={() => step(-1)} data-side="left" />
         <figure ref={paper} tabIndex={-1} aria-label={t(K.which, { name: t(name), n: n(place), count: n(count) })} className="look-paper paper" data-wide={picture.width >= picture.height || undefined} {...swipe}>
           <span key={picture.id} className="look-in" style={{ '--from': from } as CSSProperties}>
             <Framed picture={picture} />
@@ -169,7 +169,7 @@ export function Look({ player, picture, name, place, count, before, after, frien
             <span>{t(K.painted, { date: dateText(picture.at, lang, { dateStyle: 'long' }) })}</span>
           </figcaption>
         </figure>
-        <RoundButton icon="forward" size="lg" color="white" className="look-step no-paper" label={words(1)} disabled={!right} sound={null} onClick={() => step(1)} data-side="right" />
+        <RoundButton icon="chevron-right" size="lg" color="white" className="look-step no-paper" label={words(1)} disabled={!right} sound={null} onClick={() => step(1)} data-side="right" />
       </div>
       <div className="look-actions no-paper">
         <ToyButton color="turquoise" icon="image" loading={busy === 'save'} onClick={() => void save()}>

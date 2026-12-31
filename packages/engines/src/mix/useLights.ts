@@ -11,7 +11,8 @@ import type { LightRound } from './rounds.ts';
 import { addLights, LAMPS, type Lamp, type Lights } from './spots.ts';
 import { COLORS, MORE, S } from './strings.ts';
 
-const NEAR = 9;
+/** From here on the chameleon is full of hope. */
+const NEAR = 7;
 /** Milliseconds between two lamps when the answer is shown. */
 const PACE = 900;
 const PITCH: Record<Lamp, number> = { red: 60, green: 64, blue: 67 };

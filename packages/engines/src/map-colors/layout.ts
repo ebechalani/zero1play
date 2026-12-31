@@ -67,9 +67,9 @@ export function neighbourTowards(places: readonly { at: Point }[], from: number,
   let [best, least] = [from, Infinity];
   places.forEach(({ at }, i) => {
     const ahead = (at[0] - x) * dx + (at[1] - y) * dy;
-    const aside = Math.abs((at[0] - x) * dy) + Math.abs((at[1] - y) * dx);
-    if (i === from || ahead <= 0 || aside > ahead * 2.5) return;
-    if (ahead + aside * 1.6 < least) [best, least] = [i, ahead + aside * 1.6];
+    // The smallest circle that begins here in this direction and reaches the other place.
+    const circle = ((at[0] - x) ** 2 + (at[1] - y) ** 2) / ahead;
+    if (i !== from && ahead > 0 && circle < least) [best, least] = [i, circle];
   });
   return best;
 }

@@ -10,7 +10,7 @@ const toy = (shape: 'circle' | 'star', color: 'blue' | 'orange' | 'pink' | 'purp
 const FIGURES = [toy('circle', 'blue', 2), toy('circle', 'orange', 1), toy('circle', 'pink', 3), toy('star', 'purple', 2)].map(drawFigure);
 
 /** Middle and radius of the plates: three on the long capsule, and one that leaves. */
-const PLACES = [[24, 27, 15.5], [56, 27, 15.5], [88, 27, 15.5], [86, 61, 14.5]] as const;
+const PLACES = [[24, 27, 15.5], [56, 27, 15.5], [88, 27, 15.5], [66, 61, 14.5]] as const;
 
 /** Three that belong together and one that does not. */
 function chosen({ config, pictures }: Pick<CoverProps, 'config' | 'pictures'>): Resource[] {
@@ -57,7 +57,7 @@ function Cover({ config, pictures, show }: CoverProps) {
       </Scene>
       <span style={{ position: 'absolute', left: 0, top: '50%', width: '100%', aspectRatio: '3 / 2', transform: 'translateY(-50%)' }}>
         {PLACES.map(([x, y, r], i) => <At key={x + y} x={x} y={y} size={r * 1.44}>{looks[i]}</At>)}
-        <At x={102} y={66} size={13}>
+        <At x={82} y={66} size={13}>
           <Drawing svg={HAND} style={{ width: '100%', height: '100%', transform: 'rotate(14deg)' }} />
         </At>
       </span>

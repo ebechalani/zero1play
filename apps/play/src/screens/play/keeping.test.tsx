@@ -59,7 +59,11 @@ it('keeps nothing on the board of a class, and promises nothing', async () => {
   await waitFor(() => expect(squares().length).toBeGreaterThan(4), PATIENT);
   fireEvent.click(squares()[0]);
   fireEvent.click(document.querySelector('[data-look="finish"]')!);
-  await waitFor(() => expect(squares()).toHaveLength(0), PATIENT);
+  // The teacher ends the game as soon as the picture is ready.
+  const finish = await button('Finish');
+  await waitFor(() => expect(finish.dataset.call).toBeDefined(), PATIENT);
+  fireEvent.click(finish);
+  await screen.findByRole('button', { name: /again/i }, PATIENT);
   expect(app.pictures.getState().pictures).toEqual([]);
   expect(document.querySelector('.z1-frame')).toBeNull();
 }, 90_000);

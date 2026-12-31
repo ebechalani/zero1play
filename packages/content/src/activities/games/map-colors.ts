@@ -6,6 +6,7 @@ const games: ActivitySeed[] = [
     id: 'an-island-of-colours', world: 'creative-studio', template: 'colour-the-island', ages: [5, 8], skills: ['colours', 'reasoning'],
     title: text('An island of colours', 'Une île tout en couleurs', 'جَزِيرَةُ الْأَلْوَان'),
     resources: [],
+    preset: { levels: { 1: { colours: 'spare' } } },
     background: 'bg-beach',
   },
   {

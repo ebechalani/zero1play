@@ -10,10 +10,10 @@ import { S } from './strings.ts';
 /** Puzzles on a page. */
 const PUZZLES = 6;
 
-/** A ring, or a dark bar: clear without any colour. `isAnswer` is for the copy of the teacher. */
-function PaperPiece({ x, y, side, isAnswer }: { x: number; y: number; side: number; isAnswer?: boolean }) {
-  if (side === 1) return <rect x={x - 0.16} y={y - 0.31} width=".32" height=".62" rx=".16" fill="#1E2A5A" />;
-  return <circle cx={x} cy={y} r=".235" fill="#fff" stroke={isAnswer ? '#E0455A' : '#1E2A5A'} strokeWidth=".13" strokeDasharray={isAnswer ? '.13 .115' : undefined} />;
+/** A ring, or a dark bar: clear without any colour. `r` is the circle around it, `isAnswer` is for the copy of the teacher. */
+function PaperPiece({ x = 0, y = 0, r, side, isAnswer }: { x?: number; y?: number; r: number; side: number; isAnswer?: boolean }) {
+  if (side === 1) return <rect x={x - r * 0.46} y={y - r * 0.88} width={r * 0.92} height={r * 1.76} rx={r * 0.46} fill="#1E2A5A" />;
+  return <circle cx={x} cy={y} r={r * 0.68} fill="#fff" stroke={isAnswer ? '#E0455A' : '#1E2A5A'} strokeWidth={r * 0.38} strokeDasharray={isAnswer ? `${r * 0.36} ${r * 0.35}` : undefined} />;
 }
 
 function PaperBoard({ board, cells, answer }: { board: Board; cells?: string; answer?: number }) {
@@ -28,8 +28,8 @@ function PaperBoard({ board, cells, answer }: { board: Board; cells?: string; an
       {board.places.map(({ x, y }, at) => (
         <g key={at}>
           <circle cx={x} cy={y} r={r} fill="#fff" stroke="#1E2A5A" strokeWidth=".04" />
-          {cells && cells[at] !== EMPTY && <PaperPiece x={x} y={y} side={Number(cells[at])} />}
-          {at === answer && <PaperPiece x={x} y={y} side={0} isAnswer />}
+          {cells && cells[at] !== EMPTY && <PaperPiece x={x} y={y} r={r} side={Number(cells[at])} />}
+          {at === answer && <PaperPiece x={x} y={y} r={r} side={0} isAnswer />}
         </g>
       ))}
     </svg>
@@ -60,7 +60,7 @@ export function Worksheet({ rounds }: WorksheetProps<MillConfig, MillRound>) {
               {Array.from({ length: board.men }, (_, piece) => (
                 <svg key={piece} viewBox="-.4 -.4 .8 .8" aria-hidden="true">
                   <circle r=".385" fill="#fff" stroke="#8593C4" strokeWidth=".012" strokeDasharray=".04 .03" />
-                  <PaperPiece x={0} y={0} side={side} />
+                  <PaperPiece r={0.33} side={side} />
                 </svg>
               ))}
             </div>

@@ -139,20 +139,26 @@ const beach: Place = {
 
 /* ---------- A city ---------- */
 
-/** A house with a ridge along the middle of its roof, and a chimney. */
-function house(a: Art, x: number, y: number, width: number, height: number, roof: [light: string, dark: string], chimney: Paint) {
-  const d = roundRect(x - width / 2, y - height / 2, width, height, 13);
+/** A house whose roof falls to all four sides, with a chimney. The side towards the light is the brightest. */
+function house(a: Art, x: number, y: number, width: number, height: number, [light, base, deep]: [string, string, string], chimney: Paint) {
+  const [left, right, top, bottom, fall] = [x - width / 2, x + width / 2, y - height / 2, y + height / 2, Math.min(width * 0.3, height * 0.48)];
+  const d = roundRect(left, top, width, height, 11);
   a.raw(`<path d="${d}" fill="#47249E" opacity="0.28" transform="translate(${width * 0.09} ${height * 0.14})"/>`);
   a.clip(d, () => {
-    a.flat(d, roof[0]);
-    a.flat(`M${x - width / 2} ${y}h${width}v${height}h${-width}Z`, roof[1]);
-    for (const share of [-0.3, -0.12, 0.17, 0.35]) a.line(`M${x - width / 2} ${y + height * share}h${width}`, '#47249E', 3.4, 0.13);
-    a.line(`M${x - width / 2 + 9} ${y}h${width - 18}`, '#FFFFFF', 6, 0.55);
+    a.flat(d, base);
+    a.flat(`M${left} ${top}H${right}L${right - fall} ${y}H${left + fall}Z`, light);
+    a.flat(`M${left} ${bottom}H${right}L${right - fall} ${y}H${left + fall}Z`, deep);
+    a.flat(`M${right} ${top}V${bottom}L${right - fall} ${y}Z`, deep, 0.55);
+    for (const share of [0.3, 0.62]) {
+      const [dx, dy] = [fall * share, (height / 2) * share];
+      a.line(`M${left + dx} ${top + dy}H${right - dx}V${bottom - dy}H${left + dx}Z`, '#47249E', 3, 0.13);
+    }
   });
-  a.shine(x - width * 0.3, y - height * 0.37, width * 0.11, 3.6, 0, 0.75);
-  a.dot(x + width * 0.24 + 4, y - height * 0.18 + 6, 11, 11, '#47249E', 0.3);
-  a.ball(x + width * 0.24, y - height * 0.18, 11, 11, chimney, { gloss: false });
-  a.dot(x + width * 0.24, y - height * 0.18, 5.5, 5.5, '#47249E', 0.75);
+  a.line(`M${left + 5} ${top + 5}L${left + fall} ${y}L${left + 5} ${bottom - 5}M${right - 5} ${top + 5}L${right - fall} ${y}L${right - 5} ${bottom - 5}M${left + fall} ${y}H${right - fall}`, '#FFFFFF', 5, 0.6);
+  const [chimneyX, chimneyY] = [x + width * 0.16, y - height * 0.24];
+  a.dot(chimneyX + 4, chimneyY + 6, 10, 10, '#47249E', 0.3);
+  a.ball(chimneyX, chimneyY, 10, 10, chimney, { gloss: false });
+  a.dot(chimneyX, chimneyY, 5, 5, '#47249E', 0.75);
 }
 
 const city: Place = {
@@ -161,17 +167,17 @@ const city: Place = {
   above(a, room) {
     const [{ width, height }, at] = [sizeOf(room), inside(room)];
     if (width > 190) {
-      house(a, ...at(0.3, 0.4), Math.min(130, width * 0.44), Math.min(110, height * 0.6), ['#FF8E84', '#E0586A'], 'cream');
-      house(a, ...at(0.78, 0.52), Math.min(100, width * 0.32), Math.min(84, height * 0.46), ['#6FE0D2', '#1FAE9F'], 'yellow');
-    } else house(a, ...at(0.5, 0.42), width * 0.72, Math.min(110, height * 0.55), ['#FF8E84', '#E0586A'], 'cream');
+      house(a, ...at(0.3, 0.4), Math.min(130, width * 0.44), Math.min(110, height * 0.6), ['#FF9C90', '#F07478', '#D9536A'], 'cream');
+      house(a, ...at(0.78, 0.52), Math.min(100, width * 0.32), Math.min(84, height * 0.46), ['#7FE8DB', '#3CC9B9', '#1BA395'], 'yellow');
+    } else house(a, ...at(0.5, 0.42), width * 0.72, Math.min(110, height * 0.55), ['#FF9C90', '#F07478', '#D9536A'], 'cream');
   },
   below(a, room) {
     const [{ width, height }, at] = [sizeOf(room), inside(room)];
     const r = Math.min(40, width * 0.26, height * 0.24);
-    if (height > 230) house(a, ...at(0.48, 0.28), Math.min(170, width * 0.66), Math.min(112, height * 0.34), ['#BBA2FF', '#8B63EC'], 'coral');
+    if (height > 230) house(a, ...at(0.48, 0.28), Math.min(170, width * 0.66), Math.min(112, height * 0.34), ['#C6B0FF', '#A282F5', '#7F57DF'], 'coral');
     else tree(a, ...at(0.5, 0.36), r, 'leaf');
     if (height > 230) tree(a, ...at(width > 230 ? 0.22 : 0.4, 0.77), r, 'leaf');
-    if (height > 230 && width > 230) house(a, ...at(0.7, 0.76), Math.min(110, width * 0.4), Math.min(86, height * 0.27), ['#FFD978', '#F2A33A'], 'cream');
+    if (height > 230 && width > 230) house(a, ...at(0.7, 0.76), Math.min(110, width * 0.4), Math.min(86, height * 0.27), ['#FFE08A', '#FFC04D', '#EE9A35'], 'cream');
   },
   corner: (a, x, y, r) => tree(a, x, y, r, 'leaf'),
   small(a, x, y, r) {

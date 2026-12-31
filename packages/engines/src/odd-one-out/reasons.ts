@@ -108,12 +108,12 @@ const FIGURES: Record<string, LocalizedText> = defineStrings('odd-one-out.figure
   'turn:down': { en: 'These swim down.', fr: 'Ceux-là nagent vers le bas.', ar: 'كُلُّهَا تَسْبَحُ إِلَى الْأَسْفَل.' },
   'stripes:true': { en: 'These all have stripes.', fr: 'Ils ont tous des rayures.', ar: 'كُلُّهَا مُخَطَّطَة.' },
   'stripes:false': { en: 'These have no stripes.', fr: 'Ceux-là n’ont pas de rayures.', ar: 'كُلُّهَا بِلَا خُطُوط.' },
-  'even:true': { en: 'These have an even number of dots: every dot has a partner.', fr: 'Ils ont un nombre pair de points : chaque point a un partenaire.', ar: 'عَدَدُ النِّقَاطِ زَوْجِيّ: لِكُلِّ نُقْطَةٍ رَفِيقَة.' },
-  'even:false': { en: 'These have an odd number of dots: one dot stays alone.', fr: 'Ils ont un nombre impair de points : un point reste seul.', ar: 'عَدَدُ النِّقَاطِ فَرْدِيّ: تَبْقَى نُقْطَةٌ وَحْدَهَا.' },
+  'even:true': { en: 'Every dot has a partner: an even number.', fr: 'Chaque point a un partenaire : un nombre pair.', ar: 'لِكُلِّ نُقْطَةٍ رَفِيقَة: عَدَدٌ زَوْجِيّ.' },
+  'even:false': { en: 'One dot stays alone: an odd number.', fr: 'Un point reste seul : un nombre impair.', ar: 'تَبْقَى نُقْطَةٌ وَحْدَهَا: عَدَدٌ فَرْدِيّ.' },
   'twin:true': { en: 'The same shape is inside and outside.', fr: 'C’est la même forme dedans et dehors.', ar: 'اَلشَّكْلُ نَفْسُهُ فِي الدَّاخِلِ وَفِي الْخَارِج.' },
   'corners:true': { en: 'These have as many dots as corners.', fr: 'Ils ont autant de points que de coins.', ar: 'عَدَدُ النِّقَاطِ يُسَاوِي عَدَدَ الزَّوَايَا.' },
   'symmetry:true': { en: 'Both wings are the same.', fr: 'Leurs deux ailes sont pareilles.', ar: 'اَلْجَنَاحَانِ مُتَشَابِهَان.' },
-  'mirror:true': { en: 'These are only turned. The other one is seen in a mirror.', fr: 'Ceux-là sont seulement tournés. L’autre est vu dans un miroir.', ar: 'هٰذِهِ مُدَوَّرَةٌ فَقَطْ، وَالْمُخْتَلِفُ مَعْكُوسٌ كَمَا فِي الْمِرْآة.' },
+  'mirror:true': { en: 'These are the same, only turned.', fr: 'Ce sont les mêmes, mais tournés.', ar: 'اَلشَّكْلُ نَفْسُهُ، لٰكِنَّهُ مُدَوَّر.' },
   'ten:true': { en: 'Their dots make ten.', fr: 'Leurs points font dix.', ar: 'مَجْمُوعُ نِقَاطِهَا عَشَرَة.' },
 });
 

@@ -130,10 +130,10 @@ export const Water = memo(function Water({ view }: { view: View }) {
         const wet = wide * 1.5;
         return (
           <g key={i}>
-            <path d={banks(river, wet * 1.5 + 7, wet + 6)} fill="#fff4dc" />
+            <path d={banks(river, wet * 1.7, wet + 6)} fill="#fff4dc" />
             <circle cx={x} cy={y} r={wet * 1.15 + 3} fill="#fff4dc" />
-            <path d={banks(river, wet * 1.5, wet * 0.8)} fill="#46b9e6" />
-            <circle cx={x} cy={y} r={wet * 1.15} fill="#46b9e6" />
+            <path d={banks(river, wet * 1.7, wet * 0.8)} fill="#5cc8ea" />
+            <circle cx={x} cy={y} r={wet * 1.15} fill="#5cc8ea" />
             <path d={`M${x - wet * 0.62} ${y}q${wet * 0.05} ${-wet * 0.62} ${wet * 0.72} ${-wet * 0.62}`} stroke="#fff" strokeWidth={wet * 0.28} opacity="0.9" />
             <path d={pathOf(river.slice(7, 13))} stroke="#fff" strokeWidth={wet * 0.22} opacity="0.7" />
           </g>

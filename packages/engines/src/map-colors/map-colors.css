@@ -78,6 +78,17 @@
   opacity: 0.85;
 }
 
+/* ---------- The sea and the sky answer, too ---------- */
+
+.mc-ripple {
+  opacity: 0;
+  animation: mc-ripple calc(0.8s / var(--z1-speed)) ease-out;
+}
+@keyframes mc-ripple {
+  from { transform: scale(0.2); opacity: 0.9; }
+  to { transform: scale(1.3); opacity: 0; }
+}
+
 /* ---------- The end ---------- */
 
 .mc-board[data-done] .mc-cheer {

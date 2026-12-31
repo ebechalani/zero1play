@@ -109,6 +109,9 @@ export function faceFor({ cols, rows }: Pick<Seats, 'cols' | 'rows'>, { width, h
   return Math.floor(face);
 }
 
+/** Rows never stand further apart than so many faces. */
+export const ROW = 2.1;
+
 /** The biggest tree that fits into a box, in its middle. */
 export function growTree(seats: Seats, box: { width: number; height: number }, below = 0): Tree {
   const face = faceFor(seats, box, below);
@@ -116,7 +119,7 @@ export function growTree(seats: Seats, box: { width: number; height: number }, b
   const hang = label / 2 + below;
   // Neither a lonely row nor a wide window pulls people too far apart.
   const step = Math.min(box.width / seats.cols, face * 1.7);
-  const rise = seats.rows > 1 ? Math.min((box.height - face - hang) / (seats.rows - 1), face * 1.95 + below) : 0;
+  const rise = seats.rows > 1 ? Math.min((box.height - face - hang) / (seats.rows - 1), face * ROW + below) : 0;
   const left = (box.width - step * (seats.cols - 1)) / 2;
   const top = (box.height - rise * (seats.rows - 1) - hang) / 2;
   const at = new Map([...seats.x].map(([id, x]) => [id, { x: left + x * step, y: top + seats.row.get(id)! * rise }]));

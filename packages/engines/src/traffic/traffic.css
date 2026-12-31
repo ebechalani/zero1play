@@ -229,7 +229,7 @@
   /* The boom of the gate. It turns around its upper post. */
   .tf-boom {
     position: absolute;
-    left: calc(var(--u) * 6.13);
+    left: calc(var(--u) * 6.11);
     top: calc(var(--u) * (var(--gate) - 0.07));
     z-index: 3;
     width: calc(var(--u) * 0.13);

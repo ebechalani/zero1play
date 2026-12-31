@@ -62,10 +62,10 @@ export const Lamp = memo(function Lamp({ place: { at: [x, y], room }, paint }: {
 });
 
 /** What has grown in a colour. It hops in, and shakes its head while the neighbour has the same. */
-export const Sign = memo(function Sign({ place: { sign }, paint, isShy, delay }: { place: Place; paint: PaintName; isShy: boolean; delay: number }) {
+export const Sign = memo(function Sign({ place: { sign }, paint, hops, isShy, delay }: { place: Place; paint: PaintName; hops: number; isShy: boolean; delay: number }) {
   return (
     <g transform={`translate(${sign.at.join(' ')}) scale(${sign.size / 100})`}>
-      <g key={paint} className="mc-grow">
+      <g key={`${paint} ${hops}`} className="mc-grow">
         <g className="mc-cheer" style={{ animationDelay: `${delay}ms` }}>
           <g className={isShy ? 'mc-shy' : undefined}>
             <Toy paint={paint} />

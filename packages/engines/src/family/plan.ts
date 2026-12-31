@@ -96,7 +96,7 @@ const WOMAN = /^(mother|stepmother|daughter|wife|sister|half-sister|grandmother|
 const sexOf = (kin: Kin): Sex => (WOMAN.test(kin) ? 'f' : 'm');
 const root = (kin: Kin) => kin.replace(/^(great-|half-)/, '').replace(/-.*$/, '').replace(/^uncle$/, 'aunt').replace(/^nephew$/, 'niece');
 /** Older, as old, or younger than the one who asks. */
-const generation = (kin: Kin) => (/^great-/.test(kin) ? 3 : /^grand[mf]/.test(kin) ? 2 : /^(mother|father|aunt|uncle)/.test(kin) ? 1 : /^(daughter|son|niece|nephew)/.test(kin) ? -1 : /^grand/.test(kin) ? -2 : 0);
+const generation = (kin: Kin) => (kin.startsWith('great-') ? 3 : /^grand[mf]/.test(kin) ? 2 : /^(mother|father|aunt|uncle)/.test(kin) ? 1 : /^(daughter|son|niece|nephew)/.test(kin) ? -1 : kin.startsWith('grand') ? -2 : 0);
 /** Only where a family has them, and never as a trap for the words that everybody else uses. */
 const isSpecial = (kin: Kin) => /^(half-|step|wife|husband|uncles-|aunts-)/.test(kin);
 

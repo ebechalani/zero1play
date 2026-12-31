@@ -21,6 +21,9 @@ const clamp = (value: number, low: number, high: number) => Math.min(high, Math.
 /** Everything in places: how much door there is around them. */
 const doorFor = (places: number, isLow: boolean) => (isLow ? { width: places * 1.16 + 3, height: 2.62 } : { width: Math.max(places * 1.16 + 1.3, 4.3), height: 4.05 });
 
+/** Large signs in the tray matter as well, but less than large places, as long as a finger can hit them. */
+const worth = (spot: number, peg: number) => spot + peg * 0.3 - Math.max(0, 44 - peg) * 3;
+
 /** The arrangement with the largest places. Below 44 pixels nobody could hit them, so the notes are the first to become smaller. */
 export function lockRoom({ width, height }: Size, places: number, signs: number, scale = 1): LockRoom {
   const gap = clamp(Math.min(width, height) * 0.025, 6, 18);
@@ -37,8 +40,7 @@ export function lockRoom({ width, height }: Size, places: number, signs: number,
         const door = { width: spot * shape.width, height: spot * shape.height };
         const tray = { width: peg * (perShelf * 1.14 + 0.36), height: peg * (shelves * 1.14 + 0.3) };
         if (door.width > main.width || door.height + tray.height + gap > main.height) continue;
-        // Large signs in the tray matter as well, but less than large places.
-        if (!best || spot + peg * 0.3 > best.spot + best.peg * 0.3) best = { isWide, isLow, spot, peg, perShelf, gap, door, tray, notes };
+        if (!best || worth(spot, peg) > worth(best.spot, best.peg)) best = { isWide, isLow, spot, peg, perShelf, gap, door, tray, notes };
         break;
       }
     }

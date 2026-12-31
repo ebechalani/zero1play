@@ -38,7 +38,7 @@ export function Light({ round, roundIndex, env, api }: StageProps<MixConfig, Lig
         <Cloth plan={plan} lights={lights} steps={steps} isCalm={env.reducedMotion} speed={env.speed} />
         <House plan={plan} width={width} height={height} />
         <Beams plan={plan} lights={lights} steps={steps} width={width} height={height} />
-        <span className="mix-place" style={placed(plan.friend)}>
+        <span className="mix-place" style={{ ...placed(plan.friend), '--tall': `${plan.friend.height}px` } as CSSProperties}>
           <Friend on="ball" wanted={toCss(addLights(wanted, steps))} name={t(COLORS[goal])} skin={toCss(color)} mood={verdict.mood} />
         </span>
         {LAMPS.map((lamp, i) => (

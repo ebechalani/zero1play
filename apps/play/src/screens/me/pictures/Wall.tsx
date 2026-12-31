@@ -28,7 +28,7 @@ export function Wall({ pictures, nameOf, last, onOpen }: WallProps) {
   }, []);
   return (
     <div className="pictures-wall">
-      <ul ref={wall}>
+      <ul ref={wall} data-few={pictures.length <= 3 ? 3 : pictures.length <= 6 ? 6 : undefined}>
         {pictures.map((picture, index) => (
           <Hanging key={picture.id} {...{ picture, pictures, index, onOpen }} name={nameOf(picture)} />
         ))}

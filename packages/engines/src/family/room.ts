@@ -1,5 +1,5 @@
 // How the stage is divided: a tree as big as possible, the question, and words to choose from. Pure.
-import { BIGGEST, faceFor, type Seats } from './layout.ts';
+import { BIGGEST, faceFor, ROW, type Seats } from './layout.ts';
 
 export interface Box {
   width: number;
@@ -22,7 +22,9 @@ export interface Room {
 
 const within = (low: number, value: number, high: number) => Math.max(low, Math.min(high, value));
 
-export function divide({ width, height }: Box, seats: Seats, words: number, scale = 1): Room {
+export function divide({ width, height }: Box, seats: Seats, words: number, wished = 1): Room {
+  // On a small screen the faces need the room more than the words do.
+  const scale = Math.min(width, height) < 420 ? Math.min(wished, 1.1) : wished;
   const small = Math.min(width, height);
   const gap = within(6, small * 0.02, 16);
   const rooms = [false, true].map((isBeside): Room => {
@@ -49,7 +51,7 @@ export function divide({ width, height }: Box, seats: Seats, words: number, scal
         cols = width / words < 100 ? 2 : words;
         const rows = Math.ceil(words / cols);
         word.width = Math.floor(Math.min(300 * scale, (width - gap * (cols - 1)) / cols));
-        word.height = Math.round(within(rows > 1 ? 48 : 54, height * 0.13 * scale, 92 * scale) / (rows > 1 && height > 600 ? 1.2 : 1));
+        word.height = Math.round(within(rows > 1 ? 44 : 54, height * 0.13 * scale, rows > 1 && height < 400 ? 44 : 92 * scale) / (rows > 1 && height > 600 ? 1.2 : 1));
         tree.height -= rows * (word.height + gap);
       }
     }
@@ -61,6 +63,8 @@ export function divide({ width, height }: Box, seats: Seats, words: number, scal
     // Few people do not need a crown as wide as the screen.
     const face = Math.min(faceFor(seats, people), BIGGEST * scale);
     crown.width = Math.min(crown.width, Math.max(crown.height * 0.95, seats.cols * face * 1.62 + leaves * 2));
+    // On a high screen the crown is not higher than the family needs.
+    crown.height = Math.min(crown.height, face * ((seats.rows - 1) * ROW + 1.5) + leaves * 2);
     return { isBeside, gap, crown, leaves, trunk, board, word, cols, face };
   });
   const [below, beside] = rooms as [Room, Room];

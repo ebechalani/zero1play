@@ -180,7 +180,7 @@ function riverIn(rng: Rng, region: Region, { borders, shores }: Pick<Island, 'bo
   const [dx, dy] = [(region.at[0] - mouth[0]) / long, (region.at[1] - mouth[1]) / long];
   const sway = rng.pick([-1, 1]) * long * 0.12;
   const along = (share: number, side: number): Point => [mouth[0] + dx * long * share - dy * side, mouth[1] + dy * long * share + dx * side];
-  const line = soften([along(-36 / long, -sway * 0.5), along(0.06, sway * 0.7), along(0.34, -sway), along(0.62, sway * 0.4)], false, 8);
+  const line = soften([along(-30 / long, 0), along(0.1, sway * 0.5), along(0.36, -sway * 0.8), along(0.62, sway * 0.3)], false, 8);
   const isFree = line.slice(9).every((point) => isInside(point, region.outline) && borders.every((border) => toLine(point, border.line) > 34));
   return isFree ? line : null;
 }

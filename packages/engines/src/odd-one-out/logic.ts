@@ -176,7 +176,7 @@ export const oddOneOut: EngineLogic<OddConfig, OddRound> = {
   instructions: ({ by }, difficulty) => {
     if (by === 'sound') return text('Listen. Which one does not belong?', 'Écoute bien. Où est l’intrus ?', 'نَسْتَمِعُ جَيِّدًا. مَا الَّذِي لَا يَنْتَمِي إِلَى الْبَقِيَّة؟');
     if (by === 'kind') return text('One of them does not belong. Which one?', 'Il y a un intrus. Où est-il ?', 'وَاحِدٌ مِنْهَا لَا يَنْتَمِي إِلَى الْبَقِيَّة. مَا هُوَ؟');
-    if (difficulty === 3) return text('The others share a secret. Which one does not fit?', 'Les autres ont un secret en commun. Où est l’intrus ?', 'لِلْبَقِيَّةِ سِرٌّ مُشْتَرَك. أَيُّهَا لَا يُشْبِهُهَا؟');
+    if (difficulty === 3) return text('The others share a secret. Which one does not fit?', 'Les autres ont un secret. Où est l’intrus ?', 'لِلْبَقِيَّةِ سِرّ. أَيُّهَا الْمُخْتَلِف؟');
     return text('One is different. Which one?', 'L’un d’eux est différent. Lequel ?', 'وَاحِدٌ مِنْهَا مُخْتَلِف. مَا هُوَ؟');
   },
   resourceIds: ({ by, items, others }) => (by === 'rule' ? [] : [...new Set([...items, ...others])]),

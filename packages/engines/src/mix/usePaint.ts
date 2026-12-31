@@ -13,7 +13,7 @@ import { COLORS, MORE, S } from './strings.ts';
 import { placeOf, type PoolView } from './usePool.ts';
 
 /** From here on the chameleon is full of hope. */
-const NEAR = 9;
+const NEAR = 6;
 /** Thick paint sounds deep. */
 const PITCH: Record<Paint, number> = { red: 60, yellow: 64, blue: 67, white: 72, black: 55 };
 export const HINTS = {

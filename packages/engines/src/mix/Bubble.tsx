@@ -18,7 +18,7 @@ interface BubbleProps {
 /** What the chameleon has to say: the name of its colour, and how close it is. */
 export function Bubble({ box, color, text, dream }: BubbleProps) {
   const { t } = useLocale();
-  const style = { ...placed(box), fontSize: Math.min(box.height * 0.34, 30) };
+  const style = { ...placed(box), fontSize: Math.min(box.height * 0.36, 42) };
   if (color || text) {
     return (
       <span className="mix-bubble" style={style} aria-hidden>

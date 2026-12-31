@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { FitText, usePress } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { Advice } from './advice.ts';
@@ -52,7 +53,7 @@ export function Lamp({ index, plan, step, steps, mark, way, invites, isActive, s
         type="button"
         className="mix-lamp"
         data-lamp={lamp}
-        style={{ width: plan.lamp, height: plan.lamp }}
+        style={{ width: plan.lamp, height: plan.lamp, '--label': `${plan.lamp * 0.18}px` } as CSSProperties}
         aria-label={`${t(S.lamp, { color: name })}${steps > 1 ? `, ${n(step)}` : ''}`}
         aria-pressed={steps === 1 ? step > 0 : undefined}
         aria-disabled={!isActive}

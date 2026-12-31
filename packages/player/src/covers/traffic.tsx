@@ -107,10 +107,11 @@ const House = ({ x, y, light, dark }: { x: number; y: number; light: string; dar
   <g transform={`translate(${x} ${y})`}>
     <rect x="-7" y="-6" width="20" height="17" rx="2.6" fill="#47249E" opacity="0.25" />
     <rect x="-9" y="-9" width="20" height="17" rx="2.6" fill={dark} />
-    <path d="M-9 -0.5V-6.4A2.6 2.6 0 0 1 -6.4 -9H8.4A2.6 2.6 0 0 1 11 -6.4V-0.5Z" fill={light} />
-    <path d="M-7 -0.5H9" stroke="#FFFFFF" strokeWidth="1.2" strokeLinecap="round" opacity="0.6" />
-    <circle cx="6" cy="-4" r="1.8" fill="#FFF3DC" />
-    <circle cx="6" cy="-4" r="0.9" fill="#47249E" />
+    <path d="M-8.2 -8.2A2.6 2.6 0 0 1 -6.4 -9H8.4A2.6 2.6 0 0 1 10.2 -8.2L4 -0.5H-2Z" fill={light} />
+    <path d="M-8.2 -8.2-2 -0.5-8.2 7.2A2.6 2.6 0 0 1 -9 5.4V-6.4A2.6 2.6 0 0 1 -8.2 -8.2Z" fill={light} opacity="0.5" />
+    <path d="M-7.6 -7.6-2 -0.5-7.6 6.6M9.6 -7.6 4 -0.5l5.6 7.1M-2 -0.5H4" fill="none" stroke="#FFFFFF" strokeWidth="1" strokeLinecap="round" opacity="0.65" />
+    <circle cx="3.4" cy="-5" r="1.7" fill="#FFF3DC" />
+    <circle cx="3.4" cy="-5" r="0.8" fill="#47249E" />
   </g>
 );
 const BESIDE: Record<Around, () => ReactNode> = {

@@ -86,7 +86,7 @@ export const share: EngineLogic<ShareConfig, ShareRound> = {
     const { wishes } = forLevel(levels, difficulty);
     if (wishes === 'none') return EQUALLY;
     if (wishes === 'birthday') return text('The same for everybody, and a little more for the birthday child!', 'Autant pour chacun, et un peu plus pour l’enfant qui fête son anniversaire !', 'لِلْجَمِيعِ الْعَدَدُ نَفْسُهُ، وَلِصَاحِبِ الْعِيدِ زِيَادَة!');
-    return text('Share fairly, and look who has a special wish.', 'Partage bien, et regarde qui a un souhait spécial.', 'نُوَزِّعُ بِالتَّسَاوِي، وَنَنْظُرُ مَنْ لَدَيْهِ طَلَبٌ خَاصّ.');
+    return text('Share fairly, and look out for special wishes.', 'Partage bien, et regarde s’il y a un souhait spécial.', 'نُوَزِّعُ بِالتَّسَاوِي، وَنَنْظُرُ إِنْ كَانَ لِأَحَدٍ طَلَبٌ خَاصّ.');
   },
   resourceIds: ({ items }) => items,
 

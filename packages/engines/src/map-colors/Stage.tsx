@@ -43,6 +43,10 @@ export function Stage({ round, roundIndex, env, api }: StageProps<MapColorsConfi
   const now = useRef(paints);
   const [chosen, setChosen] = useState(isSmall ? 2 : 1);
   const [touch, setTouch] = useState<{ place: number; at: Point } | null>(null);
+  /** How often a place was touched that had this colour already. Its sign hops then. */
+  const [hops, setHops] = useState(() => neighbours.map(() => 0));
+  /** Where the sea or the sky was touched. */
+  const [ripple, setRipple] = useState<{ at: Point; count: number } | null>(null);
   const [isTouched, setIsTouched] = useState(false);
   const [hinted, setHinted] = useState<number | null>(null);
   const [isRight, setIsRight] = useState(false);
@@ -62,7 +66,10 @@ export function Stage({ round, roundIndex, env, api }: StageProps<MapColorsConfi
     if (locked || isFinished(neighbours, now.current)) return;
     setIsTouched(true);
     setTouch({ place, at });
-    if (now.current[place] === colour) return colour ? ring(colour, 0.4) : api.sfx('tap');
+    if (now.current[place] === colour) {
+      setHops((before) => before.map((count, i) => (i === place ? count + 1 : count)));
+      return colour ? ring(colour, 0.4) : api.sfx('tap');
+    }
     fill([[place, colour]]);
     if (place === hinted) setHinted(null);
     if (colour === 0) return api.sfx('whoosh');
@@ -73,6 +80,11 @@ export function Stage({ round, roundIndex, env, api }: StageProps<MapColorsConfi
       api.sfx('bump');
       api.announce(t(S.same, { a: n(place + 1), b: n(twin + 1) }));
     } else if (isFinished(neighbours, now.current)) finish();
+  };
+  const splash = (at: Point) => {
+    if (env.paused || env.reveal) return;
+    api.sfx('tap');
+    setRipple((before) => ({ at, count: (before?.count ?? 0) + 1 }));
   };
   const finish = () => {
     for (let i = questions; i >= 1; i--) api.attempt({ question: `part-${i}`, correct: true, quiet: i > 1 });
@@ -152,13 +164,14 @@ export function Stage({ round, roundIndex, env, api }: StageProps<MapColorsConfi
         <>
           <BoardView
             ref={picture}
-            {...{ board, view, room, paints, touch, isDone: isRight }}
+            {...{ board, view, room, paints, touch, hops, ripple, isDone: isRight }}
             size={{ width, height }}
             label={t(board.form === 'map' ? S.island : S.lamps)}
             trouble={env.reveal ? [] : twins(neighbours, paints)}
             glow={hinted ?? invites}
             nameOf={(place) => t(board.form === 'map' ? S.region : S.lamp, { n: n(place + 1), colour: paints[place] ? nameOfColour(paints[place]) : t(S.empty), others: listed(neighbours[place]!) })}
             onPaint={(place, at) => paint(place, chosen, at)}
+            onMiss={splash}
           />
           <Pots
             room={room}

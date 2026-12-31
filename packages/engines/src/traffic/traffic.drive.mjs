@@ -3,7 +3,9 @@
 import { check, equal, runChecks, truthy } from '@zero1/engine-sdk/harness/driver.mjs';
 import { rangeOf, wayOut } from './jam.ts';
 
-const GAME = 'demo=engines/traffic/traffic&name=Game';
+const MOVING = 'demo=engines/traffic/traffic&name=Game';
+/** In calm mode, where nobody has to wait for a vehicle. */
+const GAME = `${MOVING}&reduced=1`;
 
 /** The car park as it stands on the screen, for our own search. */
 const read = async ({ page }) => {
@@ -42,12 +44,12 @@ const clear = async (table, move) => {
   for (const step of wayOut(jam, places)) await move(step);
 };
 
-check('the mouse pulls everybody out of the way, in the fewest moves', `${GAME}&level=2`, async (table) => {
+check('the mouse pulls everybody out of the way, in the fewest moves', `${MOVING}&level=2`, async (table) => {
   await clear(table, (move) => pull(table, move, 'mouse'));
   equal('the reports', await complete(table), PERFECT);
 });
 
-check('one single quick movement is enough for a move', `${GAME}&level=1&seed=4`, async (table) => {
+check('one single quick movement is enough for a move', `${MOVING}&level=1&seed=4`, async (table) => {
   await clear(table, (move) => pull(table, move, 'mouse', { steps: 1 }));
   equal('the reports', await complete(table), PERFECT);
 });
@@ -133,7 +135,7 @@ check('the second hint shows a move that helps', `${GAME}&level=3&hint=2`, async
   equal('moves that are left', wayOut(jam, after.places).length, before - 1);
 });
 
-check('the longest solution is over before the player goes on', `${GAME}&level=3&round=2&seed=6&reveal=1`, async (table) => {
+check('the longest solution is over before the player goes on', `${MOVING}&level=3&round=2&seed=6&reveal=1`, async (table) => {
   const start = Date.now();
   await table.page.locator('.tf-car[data-away]').waitFor({ state: 'attached' });
   truthy(`it took ${Date.now() - start} ms`, Date.now() - start < 7000);

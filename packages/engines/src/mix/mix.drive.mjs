@@ -154,16 +154,16 @@ check('the stage turns in the middle, and the paint is still there', demo('Game'
   truthy(`another colour: ${before} ${after}`, before.every((value, i) => Math.abs(value - after[i]) < 25));
 }, PHONE);
 
-check('while a menu is open nothing happens, and a mixture that is ready waits', demo('Game'), async (table) => {
+check('while a menu is open nothing happens, and a mixture that is ready waits', demo('Game', '&speed=0.25'), async (table) => {
   const recipe = RECIPES[await wanted(table)];
   for (const paint of recipe) await tube(table, paint).click();
   await holds(table, 2);
   await dish(table).click();
   await tool(table, 'Pause').click();
   await tube(table, 'red').click({ force: true });
-  await table.page.waitForTimeout(1800);
+  await table.page.waitForTimeout(4800);
   equal('reports', await reports(table), []);
-  await table.page.locator('.z1-harness-bar').getByRole('button', { name: /^(Pause|Play|Go on|Resume)$/ }).first().click();
+  await tool(table, 'Pause').click();
   await logged(table, 'complete');
 });
 
@@ -205,11 +205,12 @@ for (const level of [2, 3]) {
 check('more than the brightest is off again', demo('Light', '&level=2'), async (table) => {
   const { page } = table;
   for (let i = 0; i < 3; i++) await step(table, 'green', 'brighter').click();
-  await step(table, 'green', 'brighter').click();
+  // A button that has no more to do still takes a touch.
+  await step(table, 'green', 'brighter').click({ force: true });
   equal('the brightest', await lamp(table, 'green').getAttribute('aria-label'), 'Spotlight: green, 3');
   await lamp(table, 'green').click();
   equal('off', await lamp(table, 'green').getAttribute('aria-label'), 'Spotlight: green, 0');
-  await step(table, 'green', 'dimmer').click();
+  await step(table, 'green', 'dimmer').click({ force: true });
   equal('still off', await lamp(table, 'green').getAttribute('aria-label'), 'Spotlight: green, 0');
   equal('nobody speaks in the dark', await page.locator('.mix-bubble').count(), 0);
 });

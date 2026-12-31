@@ -30,17 +30,17 @@
     position: absolute;
     display: grid;
     place-items: center;
-    height: 13%;
+    height: 16%;
     padding-inline: 2%;
     border-radius: 999px;
     background: linear-gradient(to bottom, #fffdf6, #ffefc9);
     box-shadow: 0 2px 0 rgb(60 36 90 / 0.35);
-    font-size: 1.5rem;
-    line-height: 1.2;
+    font-size: calc(var(--tall) * 0.085);
+    line-height: 1.15;
     text-align: center;
   }
-  .mix-friend[data-on='pot'] .mix-wanted { top: 78%; left: 41%; width: 36%; }
-  .mix-friend[data-on='ball'] .mix-wanted { top: 78%; left: 39%; width: 34%; }
+  .mix-friend[data-on='pot'] .mix-wanted { top: 75%; left: 39%; width: 41%; }
+  .mix-friend[data-on='ball'] .mix-wanted { top: 75%; left: 38%; width: 38%; }
 
   .mix-bubble {
     position: absolute;
@@ -48,7 +48,7 @@
     place-items: center;
     pointer-events: none;
   }
-  .mix-bubble > .z1-fit-text { display: grid; place-items: center; width: 100%; height: 100%; }
+  .mix-bubble > .z1-fit-text { position: absolute; inset: 0; display: grid; place-items: center; }
   .mix-bubble > .z1-fit-text > span {
     display: flex;
     flex-wrap: wrap;
@@ -156,7 +156,7 @@
   }
   .mix-tube .mix-label { inset: 30% 12% 30%; padding: 3% 2%; border-radius: 22%; }
   .mix-label > .mix-sign { flex: none; height: 48%; }
-  .mix-label > .z1-fit-text { display: grid; place-items: center; width: 100%; height: 50%; font-size: 1.5rem; line-height: 1.15; text-align: center; }
+  .mix-label > .z1-fit-text { display: grid; place-items: center; width: 100%; height: 50%; font-size: var(--label, 1.5rem); line-height: 1.15; text-align: center; }
   .mix-tube[data-invites] > .mix-tube-toy { animation: mix-invite calc(var(--time) * 1.8) ease-in-out infinite; }
   .mix-tube-place:nth-of-type(3) .mix-tube[data-invites] > .mix-tube-toy { animation-delay: calc(var(--time) * 0.3); }
   .mix-tube-place:nth-of-type(4) .mix-tube[data-invites] > .mix-tube-toy { animation-delay: calc(var(--time) * 0.6); }

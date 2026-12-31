@@ -171,6 +171,8 @@
   border-radius: var(--round);
   background: linear-gradient(to bottom, #a9e67f, #5cc45a 45%, #45b25a);
   box-shadow: 0 0.5rem 0 #2e9e5b, 0 0.875rem 1.25rem rgb(30 42 90 / 0.22), inset 0 0.1875rem 0.125rem rgb(255 255 255 / 0.55);
+  /* It is always there, also over the loudspeaker. */
+  pointer-events: none;
   opacity: 0;
   transform: scale(0.7);
   transition: opacity calc(var(--time) * 0.35) calc(var(--time) * 0.2), transform calc(var(--time) * 0.5) calc(var(--time) * 0.2) var(--ease-toy);
@@ -181,18 +183,16 @@
 }
 .odd-reason {
   position: absolute;
-  display: grid;
-  place-items: center;
+  display: flex;
+  justify-content: center;
   animation: odd-pop calc(var(--time) * 0.5) calc(var(--time) * 0.45) var(--ease-toy) backwards;
 }
 .odd-reason-label {
   display: flex;
   align-items: center;
   max-width: 100%;
-  height: 100%;
   box-sizing: border-box;
   gap: calc(var(--h) * 0.14);
-  padding-block: calc(var(--h) * 0.1);
   padding-inline: calc(var(--h) * 0.2) calc(var(--h) * 0.42);
   border-radius: 999px;
   background: #ffffff;
@@ -212,7 +212,7 @@
 }
 .odd-reason-label > .z1-fit-text {
   min-width: 0;
-  height: 100%;
+  height: 88%;
   font-size: calc(var(--h) * 0.4);
 }
 

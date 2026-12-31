@@ -41,7 +41,9 @@ check('fingers find somebody, and whoever is touched by mistake says who they ar
   await open(table);
   await table.tap(face(table, wrong.id));
   await table.page.locator(`.fam-person[data-id="${wrong.id}"] .fam-word`).waitFor();
-  truthy('it is not said who that is', (await table.log()).some((line) => line.startsWith('say') && line.includes('جَدّ')));
+  const told = await table.page.locator(`.fam-person[data-id="${wrong.id}"] .fam-word`).textContent();
+  const said = (await table.log()).filter((line) => line.startsWith('say'));
+  truthy(`it is not said who that is: ${told} / ${said.join(' / ')}`, said.some((line) => line.includes(told.trim())));
   await table.tap(face(table, round.to));
   await reported(table, 'complete');
   equal('reports', await reports(table), ['attempt who: retry', 'attempt who: correct', 'complete']);

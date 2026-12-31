@@ -75,7 +75,8 @@ check('one step at a time, and stopping is no answer', known('&speed=0.2'), asyn
   for (const name of ['go-up', 'go-right', 'go-right']) await command(table, name).click();
   await play(table).click();
   await robotAt(table, [0, 0]);
-  await play(table).click();
+  // Pressed at once: a click of the mouse waits until nothing moves, and by then the robot may have arrived.
+  await play(table).evaluate((button) => button.click());
   await robotAt(table, [0, 1]);
   equal('the reports after stopping', await reports(table), []);
   for (const tile of [[0, 0], [1, 0], [2, 0]]) {

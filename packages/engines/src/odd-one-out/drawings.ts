@@ -69,7 +69,7 @@ function toy(a: Art, { shape, color, isSmall, isStriped, dots: count, inner }: E
     a.eyes(x, eyeY, eye * 4.2, eye);
     a.cheeks(x, eyeY + eye * 1.7, eye * 7.2, eye * 0.85, 0.4);
     a.smile(x, eyeY + eye * 1.5, eye * 1.9);
-    if (count > 0) dots(a, count, x, y + r * belly, shape === 'heart' || shape === 'star' ? 15 : 18);
+    if (count > 0) dots(a, count, x, y + r * belly, shape === 'star' ? 16.5 : 18.5);
     if (inner) {
       a.flat(outline(inner, x, y + r * belly + 5, 47), paint.shade, 0.55);
       a.solid(outline(inner, x, y + r * belly, 47), 'cream');

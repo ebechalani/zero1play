@@ -19,8 +19,8 @@ const EDGE = 6;
 const STEP = 1100;
 const TOLD = 2600;
 
-/** "grand-mère" stays on one line. */
-const whole = (words: string) => words.replaceAll('-', '\u2060-\u2060');
+/** "grand-mère" stays on one line. A longer word may break at its hyphens. */
+const whole = (words: string) => words.replace(/\S+/g, (one) => (one.length > 12 ? one : one.replaceAll('-', '\u2060-\u2060')));
 
 /** Somebody plays with keys. Every round is a new stage, so this is remembered outside of it. */
 let hasKeys = false;
@@ -143,7 +143,7 @@ export function Stage({ round, roundIndex, roundCount, env, api }: StageProps<Fa
     if (isShown) return lit.includes(id) ? 'way' : id === from && from !== ME ? 'asking' : 'idle';
     if (mode === 'name' && id === to) return 'asked';
     if (id === from) return from === ME ? 'idle' : 'asking';
-    if (isNarrow && mode === 'find') return id === to || id === decoy ? 'glow' : 'far';
+    if (isNarrow && mode === 'find') return id === to || id === decoy ? 'glow' : lit.includes(id) ? 'way' : 'far';
     return lit.includes(id) ? 'way' : 'idle';
   };
   const captionOf = (id: string) => {

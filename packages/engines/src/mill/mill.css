@@ -300,19 +300,18 @@
   .mt-extra > .ml-rack {
     --size: calc(var(--seat) * 0.165);
     display: grid;
-    grid-template-columns: repeat(5, auto);
+    grid-template-columns: repeat(var(--cols), auto);
     justify-content: center;
     gap: 0.0625rem;
   }
   .mt-extra > .ml-rack[data-few] {
     --size: calc(var(--seat) * 0.27);
-    grid-template-columns: repeat(3, auto);
   }
   .mt-table[data-mode='stacked'] .mt-extra > .ml-rack {
     --size: calc(var(--seat) * 0.31);
   }
   .mt-table[data-mode='stacked'] .mt-extra > .ml-rack[data-few] {
-    --size: calc(var(--seat) * 0.42);
+    --size: calc(var(--seat) * 0.36);
   }
   /* The face and the sign say who it is. */
   .mt-table[data-mode='stacked'] .mt-seat:has(.ml-rack) .mt-name {

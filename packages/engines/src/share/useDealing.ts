@@ -2,7 +2,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { heard, showPace, useEnding, type Drop, type StageProps } from '@zero1/engine-sdk';
 import type { ShareConfig, ShareRound } from './logic.ts';
-import { allTogether, at, isRestLeft, isShared, move, nextMove, nextThing, placeOf, solutionFrom, type Laid, type Place } from './sharing.ts';
+import { allTogether, at, isRestLeft, isShared, missing, move, nextMove, nextThing, placeOf, solutionFrom, type Laid, type Place } from './sharing.ts';
 import { S } from './strings.ts';
 import { placeOfTarget, thingOf } from './Table.tsx';
 import { useVoice } from './useVoice.ts';
@@ -27,6 +27,8 @@ export function useDealing({ round, env, api }: Pick<StageProps<ShareConfig, Sha
   const [shakes, setShakes] = useState(0);
   /** The plate or the jar that somebody touched last. */
   const [touched, setTouched] = useState<Place | null>(null);
+  /** How many things were missing when it was unfair the last time. Who repairs that step by step is not told again. */
+  const missed = useRef(Infinity);
   const toldAboutJar = useRef(false);
   const isActive = !paused && !reveal && !isSolved;
 
@@ -67,6 +69,10 @@ export function useDealing({ round, env, api }: Pick<StageProps<ShareConfig, Sha
       }
       return;
     }
+    const missingNow = missing(now, round);
+    const isBetter = missingNow < missed.current && missed.current < Infinity;
+    missed.current = missingNow;
+    if (isBetter) return;
     api.attempt({ question: 'share', correct: false });
     void say(now.jar.length >= friends.length ? S.enough : S.unfair);
   };

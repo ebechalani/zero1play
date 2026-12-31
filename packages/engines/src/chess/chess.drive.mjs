@@ -169,4 +169,14 @@ check('a king that nobody attacks has not got away: that is only a draw', demo('
   await reported(table, 'complete');
 });
 
+check('on a small phone a finger that just misses still plays what it meant', demo('Game', '&level=2&bare=1'), async (table) => {
+  const width = (await square(table, 'e2').boundingBox()).width;
+  truthy(`squares of ${width} pixels are not small`, width < 40);
+  await table.page.touchscreen.tap(...Object.values(await table.at(square(table, 'e2'))));
+  // Its middle is on f4, close to the edge of e4.
+  const { x, y } = await table.at(square(table, 'e4'));
+  await table.page.touchscreen.tap(x + width * 0.6, y);
+  await becomes(table, 'e4', 'e4: Pawn, White');
+}, { hasTouch: true, viewport: { width: 360, height: 640 } });
+
 await runChecks();

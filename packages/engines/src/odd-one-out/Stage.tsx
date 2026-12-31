@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react';
 import { FitText, heard, useEnding, useMarks, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { walkWithArrows } from '@zero1/engine-sdk/layout/arrows.ts';
 import { useLocale } from '@zero1/i18n';
 import { planRoom } from './layout.ts';
 import type { OddConfig, OddRound } from './logic.ts';
@@ -13,6 +14,9 @@ import { useSounds } from './useSounds.ts';
 /** Milliseconds: the right one hops, and everybody goes to a new place. */
 const JOY = 700;
 const LEAVING = 900;
+
+/** Somebody plays with keys. Every round is a new stage, so this is remembered outside of it. */
+let hasKeys = false;
 
 /** `ask`, then the right one is `found`, the others come `together`, and the odd one says `bye`. */
 type Phase = 'ask' | 'found' | 'together' | 'bye' | 'over';
@@ -59,6 +63,12 @@ export function Stage({ round, env, api }: StageProps<OddConfig, OddRound>) {
     if (env.hint > 0) help();
   }, [env.hint]);
 
+  const isReady = width > 0;
+  useEffect(() => {
+    // What had the focus is gone with the last round. Whoever plays with keys goes on here.
+    if (isReady && hasKeys && document.activeElement === document.body) stage.current!.querySelector<HTMLElement>('[data-thing] button')!.focus({ preventScroll: true });
+  }, [isReady]);
+
   const choose = (index: number, tile: HTMLElement) => {
     if (!isAsking || env.paused || index === aside) return;
     const correct = index === odd;
@@ -74,7 +84,7 @@ export function Stage({ round, env, api }: StageProps<OddConfig, OddRound>) {
     void (isLoud ? api.playSound(resource) : api.sayResource(resource));
   };
 
-  const room = width > 0 ? planRoom({ width, height, count: things.length, scale: env.scale, least: isLoud ? 72 : 54 }) : null;
+  const room = isReady ? planRoom({ width, height, count: things.length, scale: env.scale, least: isLoud ? 72 : 54 }) : null;
   const areTogether = now === 'together' || now === 'bye' || now === 'over';
   const spotOf = (index: number) => {
     if (!areTogether) return room!.places[index];
@@ -92,12 +102,21 @@ export function Stage({ round, env, api }: StageProps<OddConfig, OddRound>) {
 
   const box = ({ x, y, width, height }: { x: number; y: number; width: number; height: number }) => ({ left: x, top: y, width, height });
   return (
-    <div ref={stage} className="odd-stage" dir="ltr" data-phase={now} data-hint={env.hint} data-calm={env.reducedMotion || undefined} style={{ '--z1-speed': env.speed } as CSSProperties}>
+    <div
+      ref={stage}
+      className="odd-stage"
+      dir="ltr"
+      data-phase={now}
+      data-calm={env.reducedMotion || undefined}
+      style={{ '--z1-speed': env.speed } as CSSProperties}
+      onKeyDownCapture={() => void (hasKeys = true)}
+      onPointerDownCapture={() => void (hasKeys = false)}
+    >
       {room && (
         <>
           <Strip room={room} sign={isAsking && env.hint > 0 ? sign : null} isHidden={!isAsking} sounds={isLoud ? { isHeard: sounds.heard !== null, again: sounds.again } : null} />
           <span className="odd-mat" data-shown={areTogether || undefined} style={{ ...box(room.mat), '--round': `${Math.min(room.mat.height, room.group[0].scale * room.size + 40) / 2}px` } as CSSProperties} />
-          <div role="group" aria-label={t(S.things)}>
+          <div role="group" aria-label={t(S.things)} onKeyDown={walkWithArrows}>
             {things.map((thing, i) => (
               <Place
                 key={thing.id}

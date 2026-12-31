@@ -61,7 +61,7 @@ export function planRoom({ width, height, count, scale, least }: { width: number
   const across = grid.cols * grid.width + (grid.cols - 1) * grid.gap;
   const [left, top] = isUpright ? [Math.max(0, box.x + (box.width - across) / 2 - band - 1.5 * gap), (height - long) / 2] : [(width - long) / 2, gap / 2];
 
-  const captionHeight = clamp(height * 0.16, 52, 116);
+  const captionHeight = clamp(height * (width < height ? 0.18 : 0.16), 56, 116);
   const pad = clamp(short * 0.03, 6, 26);
   const others = count - 1;
   const rest = height - captionHeight - 3 * gap;
@@ -73,7 +73,9 @@ export function planRoom({ width, height, count, scale, least }: { width: number
     return { into, inside: inRow > best.width * 0.7 ? { ...best, cols: others, rows: 1, width: inRow, height: inRow } : best };
   };
   const [beneath, next] = [side({ x: gap / 2, y: gap, width: width - gap, height: rest * 0.62 }), side({ x: gap, y: gap, width: (width - 3 * gap) * 0.74, height: rest })];
-  const isWide = next.inside.width > beneath.inside.width;
+  // The one that leaves must not look much smaller than the others.
+  const besideIt = width - next.into.width - 3 * gap;
+  const isWide = Math.min(next.inside.width, besideIt * 1.1) > Math.min(beneath.inside.width, (rest * 0.38 - 2 * gap) * 1.1);
   const { into: groupBox, inside } = isWide ? next : beneath;
   const [matWidth, matHeight] = [inside.cols * inside.width + (inside.cols - 1) * inside.gap + 2 * pad, inside.rows * inside.width + (inside.rows - 1) * inside.gap + 2 * pad];
   // Below each other, or side by side with the one that leaves. Its box holds the hand that waves, too.

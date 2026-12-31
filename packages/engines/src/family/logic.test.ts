@@ -7,6 +7,7 @@ import { faceFor, growTree, seat } from './layout.ts';
 import { family, type FamilyConfig } from './logic.ts';
 import { ME } from './plan.ts';
 import { NAME, S } from './strings.ts';
+import { divide } from './room.ts';
 import { WORDS } from './words.ts';
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1);
@@ -221,5 +222,28 @@ describe('the questions', () => {
       expect(rounds).toHaveLength(count);
       if (level < 3) rounds.slice(1).forEach(({ to }, i) => expect(to, `level ${level} seed ${seed} round ${i + 1}`).not.toBe(rounds[i]!.to));
     }
+  });
+});
+
+describe('the stage', () => {
+  it('has room for everybody and for every word, on every screen', () => {
+    const bad: string[] = [];
+    for (const [width, height] of [[336, 376], [354, 480], [380, 620], [556, 246], [700, 300], [1010, 560], [1496, 896]] as const)
+      for (const kind of KINDS)
+        for (const size of SIZES)
+          for (const seed of SEEDS.slice(0, 12))
+            for (const words of [0, 2, 3, 4])
+              for (const scale of [1, 1.4]) {
+                const seats = seat(inventFamily(kind, size, createRng(seed), false));
+                const { face, word, board, crown, trunk, isBeside, cols, gap } = divide({ width, height }, seats, words, scale);
+                const rows = Math.ceil(words / cols);
+                const beside = [board.height + rows * (word.height + gap), crown.height + trunk, crown.width + gap + board.width] as const;
+                const above = [beside[0] + crown.height + trunk + gap, 0, Math.max(crown.width, board.width)] as const;
+                const [a, b, wide] = isBeside ? beside : above;
+                const isHigh = Math.max(a, b) <= height + 1 && wide <= width + 1;
+                const isBig = face >= (height < 400 ? 30 : height < 560 ? 38 : 46) && (words === 0 || (word.height >= 40 && word.width >= 70));
+                if (!isHigh || !isBig) bad.push(`${width}x${height} ${kind} ${size} ${words} words x${scale}: face ${Math.round(face)}, word ${word.width}x${word.height}, needs ${Math.round(wide)}x${Math.round(Math.max(a, b))}`);
+              }
+    expect([...new Set(bad)].slice(0, 30)).toEqual([]);
   });
 });

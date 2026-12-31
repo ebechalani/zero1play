@@ -9,6 +9,8 @@ export interface WindowProps extends Omit<ComponentPropsWithRef<'button'>, 'chil
   goal: 'sleep' | 'party';
   /** Everybody has what they wanted: the friend behind this window sleeps or dances. */
   isDone: boolean;
+  /** Somebody has pressed a window already. */
+  isBegun: boolean;
   /** A hint: this one has to be pressed. */
   hasMoon: boolean;
   invites: boolean;
@@ -21,7 +23,7 @@ export interface WindowProps extends Omit<ComponentPropsWithRef<'button'>, 'chil
 }
 
 /** A window with somebody or something behind it, a lamp, and a blind that comes down when it is dark. */
-export function Window({ room, wallpaper, isLit, goal, isDone, hasMoon, invites, isAimed, late, beat, style, ...button }: WindowProps) {
+export function Window({ room, wallpaper, isLit, goal, isDone, isBegun, hasMoon, invites, isAimed, late, beat, style, ...button }: WindowProps) {
   const isAsleep = isDone && goal === 'sleep' && room.asleep !== undefined;
   return (
     <button
@@ -40,9 +42,9 @@ export function Window({ room, wallpaper, isLit, goal, isDone, hasMoon, invites,
       <span className="lo-frame" data-beat={beat === 0 ? undefined : beat % 2}>
         <span className="lo-room" data-wallpaper={wallpaper}>
           <span className="lo-dark" />
-          {/* Both are there from the beginning, so that nobody waits for a picture at the end. */}
           <Drawing className="lo-somebody" data-hidden={isAsleep || undefined} svg={room.awake} />
-          {goal === 'sleep' && room.asleep && <Drawing className="lo-somebody" data-hidden={!isAsleep || undefined} svg={room.asleep} />}
+          {/* It is there before the end, so that nobody has to wait for it then. */}
+          {goal === 'sleep' && isBegun && room.asleep && <Drawing className="lo-somebody" data-hidden={!isAsleep || undefined} svg={room.asleep} />}
           <span className="lo-blind">
             <i />
           </span>

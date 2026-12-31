@@ -18,7 +18,7 @@ const SHORT_DAYS: Words = {
   en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
   fr: ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'],
   // As on many wall calendars, without the article.
-  ar: ['اِثْنَيْن', 'ثُلَاثَاء', 'أَرْبِعَاء', 'خَمِيس', 'جُمْعَة', 'سَبْت', 'أَحَد'],
+  ar: ['اِثْنَيْن', 'ثُلَاثَاء', 'أَرْبِعَاء', 'خَمِيس', 'جُمُعَة', 'سَبْت', 'أَحَد'],
 };
 export const dayName = (weekday: number, lang: Lang) => DAYS[lang][weekday];
 export const shortDayName = (weekday: number, lang: Lang) => SHORT_DAYS[lang][weekday];

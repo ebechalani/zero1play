@@ -34,7 +34,8 @@ for (const name of ['Game', 'Planets', 'Music', 'Colours']) {
       await page.locator('.di-done').click();
       await page.locator('.di-card').waitFor({ state: 'detached' });
     }
-    await page.locator('.di-trail[data-whole] .di-go').click();
+    // It calls without end, so nobody waits until it holds still.
+    await page.locator('.di-trail[data-whole] .di-go').click({ force: true });
     await once(table);
     equal('answers', await linesOf(table, 'attempt'), ['attempt look: correct']);
   });

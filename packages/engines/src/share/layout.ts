@@ -134,7 +134,7 @@ interface Sizes {
   sum: number;
 }
 /** What would be ideal on a tablet, in pixels. Bigger than that is only nice. */
-const WISHED: Sizes = { friend: 150, onPlate: 50, onPlatter: 46, number: 96, jar: 100, sum: 42 };
+const WISHED: Sizes = { friend: 150, onPlate: 50, onPlatter: 46, number: 132, jar: 100, sum: 42 };
 
 /** Things in front of the friends look better than things beside them, and a full table better than one with a gap. So much smaller may everything be for that. */
 const BESIDE = 0.12;

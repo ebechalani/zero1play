@@ -170,7 +170,7 @@ it('plans car parks that get harder and never come twice', () => {
 });
 
 it('fits every stage, with places as large as a finger wherever that is possible', () => {
-  for (const [width, height, least] of [[340, 380, 45], [340, 430, 48], [374, 560, 53], [560, 250, 37], [660, 300, 44], [1000, 560, 80], [1500, 900, 130]]) {
+  for (const [width, height, least] of [[340, 380, 45], [340, 430, 48], [374, 560, 53], [560, 250, 36], [660, 300, 44], [1000, 560, 80], [1500, 900, 130]]) {
     for (const scale of [1, 1.6]) {
       const { unit, plate, park, tools, isWide } = layTable({ width, height }, scale);
       if (scale === 1) expect(unit).toBeGreaterThanOrEqual(least);

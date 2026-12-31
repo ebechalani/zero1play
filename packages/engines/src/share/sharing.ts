@@ -42,6 +42,9 @@ export const isShared = (laid: Laid, { shares, rest }: Task) => laid.platter.len
 /** The plates are right, and only the rest lies there still. */
 export const isRestLeft = (laid: Laid, { shares }: Task) => laid.platter.length > 0 && havesOf(laid).every((have, i) => have === shares[i]);
 
+/** So many things are still missing on the plates. */
+export const missing = (laid: Laid, { shares }: Task) => havesOf(laid).reduce((sum, have, i) => sum + Math.max(0, shares[i] - have), 0);
+
 /** Somebody has more than belongs to them, or is two steps ahead where everybody gets the same. Then the others look at that plate. */
 export function envied(laid: Laid, { shares }: Task): { by: number[]; plate: number } | null {
   const ahead = havesOf(laid).map((have, i) => have - shares[i]);

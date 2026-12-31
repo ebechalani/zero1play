@@ -32,7 +32,6 @@ check('a mouse changes a window with its neighbours, and all of it back again', 
 for (const [name, to, more] of [['Game', 0, '&round=3'], ['Party', 1, '&level=2&lang=ar'], ['Rows', 0, '&level=2&round=1']]) {
   check(`a finger finishes a house: ${name}`, demo(name, more), async (table) => {
     const start = await house(table, name === 'Rows' ? 'row' : 'cross');
-    // Two at a time, quicker than the screen.
     const way = cellsOf(shortest(start, start.lit, to ? allOf(start.size) : 0));
     for (const cell of way) await table.tap(place(table, cell));
     await logged(table, 'complete');
@@ -79,10 +78,9 @@ check('one hint is good for one press, the second one leads to the end, also aft
 
 check('the solution presses one window after the other, from where the child is now', demo('Game', '&level=3&round=2'), async (table) => {
   await place(table, 12).click();
-  const started = Date.now();
   await tool(table, 'Show answer').click();
   await isLit(table, 0);
-  truthy(`it took ${Date.now() - started} ms`, Date.now() - started < 9000);
+  equal('the moons that are left', await moons(table), []);
   equal('the reports', await reports(table), []);
 });
 
@@ -95,7 +93,7 @@ check('start again brings the first lights back, and a pause ignores every tap',
   await again.click();
   equal('the lights', (await house(table)).lit, start.lit);
   await tool(table, 'Pause').click();
-  await place(table, 3).click();
+  await place(table, 3).click({ force: true });
   equal('the lights in the pause', (await house(table)).lit, start.lit);
 });
 

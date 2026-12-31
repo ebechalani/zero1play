@@ -21,13 +21,13 @@ export function Worksheet({ config, rounds, env, answers }: WorksheetProps<Calen
   const { firstDay } = config;
   const { t } = words;
   const calendars = rounds.filter((round) => round.mode === 'find' || round.mode === 'count');
-  const orders = rounds.filter((round) => round.mode === 'order');
+  const orders = ringsToFill(rounds.filter((round) => round.mode === 'order'));
   const steps = rounds.filter((round) => round.mode === 'steps');
   const pages: PaperPage[] = [
-    ...calendarSheets(calendars).map(({ items, rows, from }) => ({
+    ...calendarSheets(calendars).map(({ items, from }) => ({
       instruction: t(PAPER[calendars[0].mode]),
       body: (
-        <ol className="cal-paper-cards" style={{ '--lines': rows } as CSSProperties}>
+        <ol className="cal-paper-cards" style={{ '--lines': ROWS } as CSSProperties}>
           {items.map((round, i) => <CalendarCard key={i} number={from + i + 1} {...{ round, words, firstDay, answers }} />)}
         </ol>
       ),
@@ -60,20 +60,20 @@ const monthsOf = (round: Calendar) => {
   return [...new Set([other, round.goal.page])].sort((a, b) => a - b);
 };
 
-/** Two beside each other. A question over two months takes a whole row, and then the rows are lower. */
+const ROWS = 2;
+/** Two beside each other. A question over two months takes a whole row. */
 function calendarSheets(rounds: readonly Calendar[]) {
   const sizeOf = (round: Calendar) => monthsOf(round).length;
   // Single ones first, so that no row stays half empty between wide ones.
   const sorted = [...rounds.filter((round) => sizeOf(round) === 1), ...rounds.filter((round) => sizeOf(round) > 1)];
-  const rows = sorted.some((round) => sizeOf(round) > 1) ? 3 : 2;
-  const sheets: { items: Calendar[]; rows: number; from: number }[] = [];
+  const sheets: { items: Calendar[]; from: number }[] = [];
   let used = Infinity;
   sorted.forEach((round, i) => {
     const size = sizeOf(round);
     // A wide one begins on a new row.
     const begin = size > 1 ? used + (used % 2) : used;
-    if (!(begin + size <= rows * 2)) {
-      sheets.push({ items: [round], rows, from: i });
+    if (!(begin + size <= ROWS * 2)) {
+      sheets.push({ items: [round], from: i });
       used = size;
       return;
     }
@@ -107,17 +107,32 @@ function CalendarCard({ round, number, words, firstDay, answers }: { round: Cale
           );
         })}
       </div>
-      {asksName && <WritingLine height={10}>{words.capital(t(words.day(weekdayOf(round.goal))))}</WritingLine>}
-      {asksLength && <WritingLine height={10}>{n(round.days)}</WritingLine>}
+      {asksName && <WritingLine height={9}>{t(words.day(weekdayOf(round.goal)))}</WritingLine>}
+      {asksLength && <WritingLine height={9}>{n(round.days)}</WritingLine>}
     </li>
   );
 }
 
 /* ---------- The round year ---------- */
 
+type PaperOrder = Pick<OrderRound, 'ring' | 'gaps'>;
+/** So many names stay in the ring, to begin with. */
+const GIVEN = 2;
+/** On paper several rounds share a ring as long as enough names are left in it. */
+function ringsToFill(rounds: readonly OrderRound[]): PaperOrder[] {
+  const papers: PaperOrder[] = [];
+  for (const { ring, gaps } of rounds) {
+    const both = (paper: PaperOrder) => [...new Set([...paper.gaps, ...gaps])];
+    const shared = papers.findIndex((paper) => paper.ring === ring && both(paper).length <= Math.max(paper.gaps.length, RING_SIZE[ring] - GIVEN));
+    if (shared < 0) papers.push({ ring, gaps });
+    else papers[shared] = { ring, gaps: both(papers[shared]) };
+  }
+  return papers;
+}
+
 /** The year with its twelve months fills a page. Smaller rings share one. */
-function orderSheets(rounds: readonly OrderRound[]) {
-  const sheets: OrderRound[][] = [];
+function orderSheets(rounds: readonly PaperOrder[]) {
+  const sheets: PaperOrder[][] = [];
   for (const round of rounds) {
     const last = sheets.at(-1);
     if (last?.length === 1 && round.ring !== 'months' && last[0].ring !== 'months') last.push(round);
@@ -126,10 +141,10 @@ function orderSheets(rounds: readonly OrderRound[]) {
   return sheets;
 }
 
-function OrderCard({ round: { ring, gaps }, words, order, height }: { round: OrderRound; words: CalendarWords; order: readonly number[]; height: number }) {
+function OrderCard({ round: { ring, gaps }, words, order, height }: { round: PaperOrder; words: CalendarWords; order: readonly number[]; height: number }) {
   const { t } = words;
   // In the order of the alphabet, so that it gives nothing away.
-  const names = gaps.map((item) => words.capital(t(words.itemName(ring, item)))).sort((a, b) => a.localeCompare(b));
+  const names = gaps.map((item) => t(words.itemName(ring, item))).sort((a, b) => a.localeCompare(b));
   return (
     <section className="cal-paper-order">
       <PaperRing {...{ ring, order, gaps, height, words }} width={174} />
@@ -157,7 +172,7 @@ function StepsSheet({ items, words, firstDay }: { items: readonly StepsRound[]; 
       <PaperRing ring={ring} order={orderOf(ring, firstDay)} width={174} height={112} words={words} />
       <ol className="cal-paper-questions">
         {items.map((round, i) => (
-          <li key={i}><b>{n(i + 1)}</b><span>{t(words.askSteps(round))}</span><WritingLine height={10}>{words.capital(t(words.itemName(ring, endOf(round))))}</WritingLine></li>
+          <li key={i}><b>{n(i + 1)}</b><span>{t(words.askSteps(round))}</span><WritingLine height={10}>{t(words.itemName(ring, endOf(round)))}</WritingLine></li>
         ))}
       </ol>
     </>

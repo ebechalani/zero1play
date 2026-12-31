@@ -41,7 +41,8 @@ check('a mistake is no drama, and the right answer tells more', demo('Game'), as
   equal('reports', await attempts(table), ['attempt answer: retry', 'attempt answer: correct']);
   equal('complete', await count(table, 'complete'), 1);
 });
-check('the arrow goes on at once', demo('Game', '&level=3'), async (table) => {
+// Slowly, so that the arrow is still there on a busy computer.
+check('the arrow goes on at once', demo('Game', '&level=3', 0.25), async (table) => {
   await answer(table, 0).click();
   await table.page.getByRole('button', { name: 'Go on' }).click();
   await isLogged(table, 'complete');

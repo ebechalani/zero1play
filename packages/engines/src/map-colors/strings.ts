@@ -12,14 +12,14 @@ export const S = defineStrings('map-colors', {
   same: { en: 'Two neighbours have the same colour: {a} and {b}', fr: 'Deux voisins ont la même couleur : {a} et {b}', ar: 'جَارَانِ لَهُمَا اللَّوْنُ نَفْسُهُ: {a} وَ{b}' },
   /** On paper. */
   mapOnPaper: {
-    en: 'Colour the whole island. Neighbours need different colours. How many crayons you may use stands beside it.',
-    fr: 'Colorie toute l’île. Deux régions voisines ont des couleurs différentes. Les crayons à côté montrent combien de couleurs utiliser.',
-    ar: 'نُلَوِّنُ الْجَزِيرَةَ كُلَّهَا، وَلِكُلِّ جَارَيْنِ لَوْنَانِ مُخْتَلِفَان. عَدَدُ الْأَقْلَامِ هُوَ عَدَدُ الْأَلْوَان.',
+    en: 'Colour the whole island. Neighbours need different colours. The crayons show how many colours you may use.',
+    fr: 'Colorie toute l’île. Deux régions voisines ont des couleurs différentes. Les crayons montrent combien de couleurs tu peux prendre.',
+    ar: 'نُلَوِّنُ الْجَزِيرَةَ كُلَّهَا، وَلِكُلِّ جَارَيْنِ لَوْنَانِ مُخْتَلِفَان. نَسْتَعْمِلُ أَلْوَانًا بِعَدَدِ الْأَقْلَامِ الْمَرْسُومَةِ أَوْ أَقَلّ.',
   },
   netOnPaper: {
-    en: 'Colour all lamps. Two lamps on one rope need different colours. How many crayons you may use stands beside it.',
-    fr: 'Colorie toutes les lampes. Deux lampes reliées ont des couleurs différentes. Les crayons à côté montrent combien de couleurs utiliser.',
-    ar: 'نُلَوِّنُ كُلَّ الْمَصَابِيح، وَلِكُلِّ مِصْبَاحَيْنِ عَلَى حَبْلٍ وَاحِدٍ لَوْنَانِ مُخْتَلِفَان. عَدَدُ الْأَقْلَامِ هُوَ عَدَدُ الْأَلْوَان.',
+    en: 'Colour all lamps. Two lamps on one rope need different colours. The crayons show how many colours you may use.',
+    fr: 'Colorie toutes les lampes. Deux lampes reliées ont des couleurs différentes. Les crayons montrent combien de couleurs tu peux prendre.',
+    ar: 'نُلَوِّنُ كُلَّ الْمَصَابِيح، وَلِكُلِّ مِصْبَاحَيْنِ عَلَى حَبْلٍ وَاحِدٍ لَوْنَانِ مُخْتَلِفَان. نَسْتَعْمِلُ أَلْوَانًا بِعَدَدِ الْأَقْلَامِ الْمَرْسُومَةِ أَوْ أَقَلّ.',
   },
 });
 

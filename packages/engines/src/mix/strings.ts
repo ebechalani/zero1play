@@ -5,7 +5,7 @@ export const S = defineStrings('mix', {
   same: { en: 'The same colour!', fr: 'La même couleur !', ar: 'اللَّوْنُ نَفْسُه!' },
   near: { en: 'Very close!', fr: 'Tout près !', ar: 'اِقْتَرَبْنَا كَثِيرًا!' },
   closer: { en: 'Closer!', fr: 'Tu te rapproches !', ar: 'نَحْنُ نَقْتَرِب!' },
-  far: { en: 'Not yet. Look at the colour!', fr: 'Pas encore. Regarde la couleur !', ar: 'لَيْسَ بَعْد. لِنَنْظُرْ إِلَى اللَّوْن!' },
+  far: { en: 'Not yet!', fr: 'Pas encore !', ar: 'لَيْسَ بَعْد!' },
   full: { en: 'The palette is full. Wipe it clean!', fr: 'La palette est pleine. Un coup d’éponge !', ar: 'اِمْتَلَأَتِ اللَّوْحَة. لِنَمْسَحْهَا بِالْإِسْفَنْجَة!' },
   made: { en: 'Here it is: {color}!', fr: 'Et voilà : {color} !', ar: 'هَا هُوَ اللَّوْن: {color}!' },
 

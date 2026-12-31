@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Icon } from '@zero1/art';
 import { FitText, usePress } from '@zero1/engine-sdk';
-import { cx } from '@zero1/ui';
 import { Face } from './Face.tsx';
 import type { Person } from './families.ts';
 import type { Box } from './room.ts';
@@ -28,7 +27,7 @@ export function Board({ size, isTall, faces, text, way, isGlad, isReading, hear 
   // Faces above the text need a high board.
   const isStacked = isTall && size.height > 124;
   return (
-    <div className="fam-board" data-stacked={isStacked || undefined} data-glad={isGlad || undefined} style={{ width: size.width, height: size.height, '--s': `${small}px` } as CSSProperties}>
+    <div className="fam-board" data-stacked={isStacked || undefined} data-narrow={(isTall && !isStacked) || undefined} data-glad={isGlad || undefined} style={{ width: size.width, height: size.height, '--s': `${small}px` } as CSSProperties}>
       {/* Beside a low tree there is only room for the words. */}
       {(!isTall || isStacked) && <span className="fam-board-faces">
         {faces.map(({ person, look }) => (
@@ -44,7 +43,7 @@ export function Board({ size, isTall, faces, text, way, isGlad, isReading, hear 
         {way && <FitText key={way} className="fam-clue">{way}</FitText>}
       </span>
       {hear && (
-        <button type="button" className={cx('fam-hear')} aria-label={hear.label} {...press}>
+        <button type="button" className="fam-hear" aria-label={hear.label} {...press}>
           <Icon name="sound" />
         </button>
       )}

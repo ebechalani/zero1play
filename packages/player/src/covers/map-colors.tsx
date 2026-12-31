@@ -63,27 +63,33 @@ const REGIONS: { colour: Colour; line: string; at: [number, number] }[] = [
 ];
 const BORDERS = 'M58 13Q58 22 60 30Q52 32 45 37Q35 40 24 40M60 30Q70 34 78 41Q86 45 95 46M78 41Q74 46 73 52Q64 54 55 53Q50 44 45 37M55 53Q50 60 49 67';
 
-const Island = () => (
+/** For whoever has to think ahead, the island lies the other way round and has other neighbours. */
+const TRADED: Partial<Record<Colour, Colour>> = { yellow: 'blue', blue: 'leaf', leaf: 'coral', coral: 'yellow' };
+
+const Island = ({ isTraded }: { isTraded: boolean }) => {
+  const traded = (colour: Colour) => (isTraded && TRADED[colour]) || colour;
+  return (
   <>
-    <g strokeLinejoin="round">
+    <g strokeLinejoin="round" transform={isTraded ? 'matrix(-1 0 0 1 120 0)' : undefined}>
       <path d={COAST} fill="#1e2a5a" stroke="#1e2a5a" strokeWidth="9" opacity="0.18" transform="translate(1.5 5)" />
       <path d={COAST} fill="none" stroke={fill('sea')} strokeWidth="13" />
       <path d={COAST} fill="#c98a4b" stroke="#c98a4b" strokeWidth="5.4" transform="translate(0 2)" />
       <path d={COAST} fill="#ffe9c2" stroke="#ffe9c2" strokeWidth="5.4" />
       <clipPath id="mcc-coast"><path d={COAST} /></clipPath>
-      <g clipPath="url(#mcc-coast)">{REGIONS.map(({ colour, line }) => <path key={colour} d={line} fill={fill(colour)} stroke={fill(colour)} strokeWidth="2" />)}</g>
+      <g clipPath="url(#mcc-coast)">{REGIONS.map(({ colour, line }) => <path key={colour} d={line} fill={fill(traded(colour))} stroke={fill(traded(colour))} strokeWidth="2" />)}</g>
       <path d={BORDERS} fill="none" stroke="#cf9f63" strokeWidth="2.6" strokeLinecap="round" />
       <path d={BORDERS} fill="none" stroke="#fff4dc" strokeWidth="1.6" strokeLinecap="round" />
     </g>
-    {REGIONS.map(({ colour, at: [x, y] }) => <Toy key={colour} colour={colour} x={x} y={y} size={1.1} />)}
+    {REGIONS.map(({ colour, at: [x, y] }) => <Toy key={colour} colour={traded(colour)} x={isTraded ? 120 - x : x} y={y} size={1.1} />)}
     {/* The next drop is on its way. */}
-    <g transform="translate(62 38) rotate(8)">
+    <g transform={`translate(${isTraded ? 58 : 62} 38) rotate(${isTraded ? -8 : 8})`}>
       <path d="M0-15C4-8 10.5-3 10.5 4A10.5 10.5 0 0 1-10.5 4C-10.5-3-4-8 0-15Z" fill="#6938d9" transform="translate(0.6 1.6)" opacity="0.6" />
       <path d="M0-15C4-8 10.5-3 10.5 4A10.5 10.5 0 0 1-10.5 4C-10.5-3-4-8 0-15Z" fill="#9a6ff8" />
       <path d="M-6 4Q-6 0-3.4-3" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" opacity="0.8" />
     </g>
   </>
-);
+  );
+};
 
 const LAMPS: { colour: Colour; at: [number, number] }[] = [
   { colour: 'yellow', at: [37, 25] }, { colour: 'blue', at: [62, 23] }, { colour: 'glass', at: [86, 31] },
@@ -116,7 +122,7 @@ const Lamps = () => (
 const Cover = ({ config }: CoverProps) => (
   <Scene>
     <Paints />
-    {config.form === 'net' ? <Lamps /> : <Island />}
+    {config.form === 'net' ? <Lamps /> : <Island isTraded={config.levels?.[1]?.colours !== 'spare'} />}
   </Scene>
 );
 

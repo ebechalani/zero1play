@@ -39,7 +39,7 @@ export function unitFor(stage: Size, board: Board, racks: Racks): number {
 /** With places closer than this, the board gets the room of the racks. */
 const TIGHT = 52;
 /** And also when it can be so much bigger without them. */
-const MUCH = 1.4;
+const MUCH = 1.32;
 export function chooseRacks(stage: Size, board: Board): Racks {
   const [beside, ends, plates] = (['beside', 'ends', 'plates'] as const).map((racks) => unitFor(stage, board, racks)) as [number, number, number];
   const best = Math.max(beside, ends);

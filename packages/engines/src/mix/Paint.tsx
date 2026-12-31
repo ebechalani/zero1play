@@ -103,12 +103,12 @@ export function Paint({ round, roundIndex, env, api }: StageProps<MixConfig, Pai
     <div ref={stage} className="mix-stage" data-medium="paint" style={{ '--z1-speed': env.speed } as CSSProperties} {...WATCH_KEYS}>
       <TubeShades />
       <p className="sr-only">{t(S.goal, { color: t(COLORS[nameOf(goal)]) })}</p>
-      <span className="mix-place" style={placed(plan.friend)}>
+      <span className="mix-place" style={{ ...placed(plan.friend), '--tall': `${plan.friend.height}px` } as CSSProperties}>
         <Friend on="pot" wanted={toCss(goal)} name={t(COLORS[nameOf(goal)])} skin={toCss(game.skin ?? BARE)} mood={game.verdict?.mood ?? 'curious'} />
       </span>
       <Bubble box={plan.bubble} color={game.skin} text={game.verdict?.text ?? null} dream={{ color: goal, parts: round.room === 2 ? 2 : 1 }} />
 
-      <div className="mix-shelf" dir="ltr" style={{ ...placed(plan.shelf), '--tally': `${plan.tally}px` } as CSSProperties}>
+      <div className="mix-shelf" dir="ltr" style={{ ...placed(plan.shelf), '--tally': `${plan.tally}px`, '--label': `${plan.tally * 0.52}px` } as CSSProperties}>
         <span className="mix-rail" aria-hidden />
         {round.tubes.map((paint) => {
           const i = PAINTS.indexOf(paint);

@@ -3,8 +3,8 @@ import type { Size } from '@zero1/engine-sdk';
 import { SIDE } from './jam.ts';
 
 /** The kerb around the asphalt, and the green around the kerb. */
-export const KERB = 0.26;
-export const GREEN = 0.14;
+export const KERB = 0.22;
+export const GREEN = 0.09;
 export const PARK = SIDE + 2 * KERB;
 /** So much green may lie beside the park for the road and the buttons. */
 const WIDEST = 3.6;

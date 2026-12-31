@@ -21,34 +21,35 @@ function piece(a: Art, side: Side, isKing: boolean, x: number, y: number, size: 
   place(TOWERS[side], 1, 0);
   place(CROWNS[side], 0.88, 0);
 }
-/** The way of a hop. */
-const arc = (a: Art, d: string) => a.line(d, '#E8780F', 5.4).line(d, '#FFE58F', 3);
+/** The way of a hop, and where it ends. */
+const arc = (a: Art, d: string) => a.line(d, '#E8780F', 5.6).line(d, '#FFE58F', 3.2);
+const head = (a: Art, x: number, y: number, turn: number) => a.group(`rotate(${turn} ${x} ${y})`, () => a.solid(`M${x - 8} ${y - 9}L${x + 7} ${y}L${x - 8} ${y + 9}Z`, { light: '#FFF3B0', base: '#FFC933', deep: '#E8780F', shade: '#B4540B' }, { shade: 0.08 }));
 
 const COVERS: Record<string, (a: Art) => void> = {
-  /** In the middle of a hop. */
+  /** One hop over the other piece. */
   simple(a) {
     board(a, 12, 8, 24, 4, 3);
-    piece(a, 1, false, 60, 43, 23);
-    piece(a, 1, false, 84, 19, 23);
-    piece(a, 0, false, 24, 68, 23);
-    arc(a, 'M36 63C36 24 58 10 77 33');
-    piece(a, 0, false, 58, 17, 30, -14);
+    piece(a, 1, false, 96, 44, 23);
+    piece(a, 1, false, 48, 45, 25);
+    arc(a, 'M25 58C24 22 46 12 66 21');
+    head(a, 69, 22, 22);
+    piece(a, 0, false, 25, 65, 33, -8);
   },
   /** Kings that look far. */
   flying(a) {
     board(a, 12, 8, 24, 4, 3);
-    piece(a, 1, false, 60, 20, 22);
-    piece(a, 1, false, 96, 58, 22);
-    piece(a, 0, true, 42, 47, 47, -6);
-    piece(a, 1, true, 84, 44, 34, 8);
+    piece(a, 1, false, 72, 20, 22);
+    piece(a, 0, false, 24, 68, 22);
+    piece(a, 0, true, 47, 44, 46, -6);
+    piece(a, 1, true, 91, 46, 36, 8);
   },
   /** Three in one go. */
   puzzle(a) {
-    board(a, 0, 0, 20, 6, 4);
-    for (const [x, y] of [[30, 50], [50, 30], [70, 50]] as const) piece(a, 1, false, x, y, 19);
-    arc(a, 'M12 66Q24 40 40 41Q50 10 62 32Q84 26 89 60');
-    a.solid('M81 54L99 55L90 70Z', { light: '#FFE58F', base: '#FFC933', deep: '#E8780F', shade: '#B4540B' }, { shade: 0.1 });
-    piece(a, 0, false, 13, 66, 25);
+    board(a, -4, 0, 16, 8, 5);
+    for (const x of [36, 68, 100]) piece(a, 1, false, x, 41, 17);
+    arc(a, 'M20 54Q26 23 51 23Q79 22 84 55Q88 24 105 22');
+    head(a, 109, 22, -8);
+    piece(a, 0, false, 20, 56, 26);
   },
 };
 

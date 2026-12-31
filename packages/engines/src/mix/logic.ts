@@ -48,11 +48,11 @@ export const mix: EngineLogic<MixConfig, MixRound> = {
     if (medium === 'light') {
       return steps === 1
         ? text('The chameleon wants the colour of its ball. Switch on the lights!', 'Le caméléon veut la couleur de son ballon. Allume les projecteurs !', 'تُرِيدُ الْحِرْبَاءُ لَوْنَ كُرَتِهَا. لِنُشْعِلِ الْأَضْوَاء!')
-        : text('How bright is each light? Make the colour of the ball!', 'Quelle force pour chaque lumière ? Trouve la couleur du ballon !', 'مَا قُوَّةُ كُلِّ ضَوْء؟ لِنَصْنَعْ لَوْنَ الْكُرَة!');
+        : text('How bright are the lights? Make the colour of the ball!', 'Quelle force pour les lumières ? Fais la couleur du ballon !', 'مَا قُوَّةُ كُلِّ ضَوْء؟ لِنَصْنَعْ لَوْنَ الْكُرَة!');
     }
     return drops === 2
       ? text('The chameleon wants the colour of the pot. Mix two colours!', 'Le caméléon veut la couleur du pot. Mélange deux couleurs !', 'تُرِيدُ الْحِرْبَاءُ لَوْنَ الْوِعَاء. لِنَمْزُجْ لَوْنَيْن!')
-      : text('How many drops of each? Mix the colour of the pot!', 'Combien de gouttes de chaque ? Mélange la couleur du pot !', 'كَمْ قَطْرَةً مِنْ كُلِّ لَوْن؟ لِنَصْنَعْ لَوْنَ الْوِعَاء!');
+      : text('How many drops? Mix the colour of the pot!', 'Combien de gouttes ? Fais la couleur du pot !', 'كَمْ قَطْرَةً نَحْتَاج؟ لِنَصْنَعْ لَوْنَ الْوِعَاء!');
   },
   resourceIds: () => [],
   slots: [],
