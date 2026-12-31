@@ -171,6 +171,10 @@
     font: 600 clamp(1.125rem, calc(var(--i) * 0.42), 1.75rem) / 1.15 var(--font-display);
     text-align: center;
   }
+  /* Room for the vowel marks. */
+  .ci-goal-text:lang(ar) {
+    line-height: 1.32;
+  }
   .ci-cases {
     display: flex;
     justify-content: space-evenly;

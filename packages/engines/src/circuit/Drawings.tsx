@@ -92,12 +92,21 @@ const Push = ({ isClosed }: { isClosed: boolean }) => (
   <g>
     <circle cx="50" cy="52" r="34" fill="#8593C4" />
     <circle cx="50" cy="50" r="34" fill="url(#ci-snow)" />
-    <circle cx="50" cy="51" r="25" fill="#56639A" />
+    <circle cx="50" cy="51" r={isClosed ? 28 : 25} fill={isClosed ? '#FFC531' : '#56639A'} />
     <g className="ci-cap" data-closed={isClosed || undefined}>
       <circle cx="50" cy="52" r="23" fill="#A92B55" />
       <circle cx="50" cy="47" r="23" fill="url(#ci-red)" />
       <Shine x={41} y={37} rx={6} ry={3.6} />
     </g>
+  </g>
+);
+
+/** Presses a button in the picture of the goal. */
+export const Finger = () => (
+  <g transform="rotate(38 50 50)">
+    <rect x="38" y="-20" width="26" height="70" rx="13" fill="#0D8478" transform="translate(2 3)" />
+    <rect x="38" y="-20" width="26" height="70" rx="13" fill="url(#ci-teal)" />
+    <rect x="43" y="-12" width="5.5" height="48" rx="2.7" fill="#fff" opacity="0.6" />
   </g>
 );
 
