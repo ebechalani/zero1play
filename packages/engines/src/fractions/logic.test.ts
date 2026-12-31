@@ -43,6 +43,12 @@ describe('colour a fraction', () => {
       expect(hard.some(({ ask }) => ask.above > ask.below)).toBe(true);
     }
   });
+  it('goes on without other names where halves and thirds have none', () => {
+    for (const mode of ['make', 'name']) for (const parts of [2, 3]) {
+      const rounds = plan({ mode, levels: { 3: { rounds: 6, parts, above: true, finer: true, cards: 6, isBare: true, wholes: 5 } } }, 3, 7);
+      expect(rounds).toHaveLength(6);
+    }
+  });
   it('never shows the same toy or the same task twice in a row, and gives as many rounds as a teacher wants', () => {
     for (const level of LEVELS) for (const seed of SEEDS) {
       const rounds = plan<MakeRound>({}, level, seed);

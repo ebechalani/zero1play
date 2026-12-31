@@ -114,7 +114,7 @@ export const fractions: EngineLogic<FractionsConfig, FractionsRound> = {
     {
       id: 'finer', type: 'toggle', level: true, visible: isIn('make', 'name'),
       label: text('Other names of the same amount', 'Fractions égales', 'كسور متساوية'),
-      help: text('For example two thirds of a cake with six parts.', 'Par exemple deux tiers d’un gâteau de six parts.', 'مثل ثلثي كعكة من ستة أجزاء.'),
+      help: text('For example two thirds of a cake with six parts. It needs four parts at least.', 'Par exemple deux tiers d’un gâteau de six parts. Il faut au moins quatre parts.', 'مثل ثلثي كعكة من ستة أجزاء. يلزم أربعة أجزاء على الأقل.'),
       get: ({ levels }, level) => levels[level].finer,
       set: (config, finer, level) => setLevel(config, level, { finer }),
     },

@@ -108,8 +108,10 @@ function cutsOf(kind: Kind, most: number): Cut[] {
 }
 
 /** First what is usual, then other names for the same amount, and more than one whole at the end. */
-function kindsOf({ rounds, above, finer }: Limits): Kind[] {
-  const kinds: Kind[] = ['plain', ...(finer ? (['finer'] as const) : []), ...(above ? (['above'] as const) : [])];
+function kindsOf({ rounds, parts, above, finer }: Limits): Kind[] {
+  const wanted: Kind[] = ['plain', ...(finer ? (['finer'] as const) : []), ...(above ? (['above'] as const) : [])];
+  // With halves and thirds alone, no amount has another name.
+  const kinds = wanted.filter((kind) => cutsOf(kind, parts).length > 0);
   return range(0, rounds - 1).map((i) => kinds[Math.floor((i * kinds.length) / rounds)]);
 }
 
