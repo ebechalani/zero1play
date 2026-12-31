@@ -2,7 +2,7 @@
 
 <!-- Made by `npm run games` from the catalogue and the engines. Do not write here: a test compares. -->
 
-**138 kinds of games on 62 engines**, as teachers see them under "Choose a game to begin".
+**118 kinds of games on 32 engines**, as teachers see them under "Choose a game to begin".
 Each has three levels, three languages, and works with a finger, a mouse or keys. What all of them have in
 common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 
@@ -28,23 +28,28 @@ common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 | **Write the numbers** | The numbers from 0 to 9, stroke by stroke. Children who read Arabic numerals write ٠ to ٩. | `trace` |
 | **Dot to dot with numbers** | Children join 1, 2, 3 … in the right order, and a picture appears. At the third level, counting begins somewhere else, for example at 23. | `dots` |
 | **Dot to dot in steps** | The numbers go up by 2, by 5, by 10 or by any other number up to 10, or count backwards. You choose the times table that is practised. | `dots` |
-| **Roll in order** | Children roll a ball over 1, 2, 3 and so on. At the highest level they count in steps or backwards. | `balance` |
-| **Roman numerals** | Children read Roman numerals and build them from stones: up to 12, up to 50 and beyond. | `codes` |
 | **Numbers in order** | Children load number tiles onto a train, from small to large and later from large to small. Negative and decimal numbers are possible. | `order` |
-| **Fly through the numbers** | Children fly from cloud to cloud and collect the numbers one after the other. | `flight` |
-| **Fly in steps** | Children count by 2, by 5, by 10 or backwards. You can also choose a times table. | `flight` |
-| **What time is it?** | What time is it? | `clock` |
-| **The shop** | The shop | `shop` |
-| **Fractions** | Fractions | `fractions` |
-| **The scales** | The scales | `scales` |
-| **Share fairly** | Share fairly | `share` |
-| **More or less?** | More or less? | `compare` |
-| **On the number line** | On the number line | `number-line` |
-| **The calendar** | The calendar | `calendar` |
-| **Number hunt** | Number hunt | `number-hunt` |
-| **Reach the number** | Reach the number | `reach` |
-| **Quick sums** | Quick sums | `sums` |
-| **Sums in columns** | Sums in columns | `columns` |
+| **Going shopping** | Children pay a price with coins and notes. Choose toy money, euros, dollars or Lebanese pounds, with or without cents. | `shop` |
+| **Giving change** | A friend pays with a larger coin or note. Children count on from the price and give back the change. | `shop` |
+| **What can we buy?** | Children compare prices with what is in the purse, add prices, and look for things that cost exactly all the money. | `shop` |
+| **Colour the fraction** | Children colour three quarters of a cake, two thirds of a bar of chocolate, and later five quarters. You choose how many parts there are. | `fractions` |
+| **What is the fraction called?** | Some parts are coloured, and children turn two wheels until the fraction is right. One half counts for two quarters, too. | `fractions` |
+| **The same amount** | Children find two fractions that are the same amount, such as 1/2 and 2/4, and the one that is the most. With pictures or with numbers only. | `fractions` |
+| **Ten slices** | Ten slices make one whole bar. Children lay decimal numbers with bars and slices, and read them. | `fractions` |
+| **Add and take away slices** | Children add and subtract decimal numbers with real slices: ten of them jump together to a whole bar, and a bar is cut again when slices are missing. | `fractions` |
+| **Neighbours in the number street** | Every house has a number, and one is missing. Children find the number before, after or between, up to 1000 and also in steps of 2, 5 and 10. | `number-line` |
+| **Read the ruler** | A flag stands on a long ruler. Children read which number it marks. Fewer and fewer numbers are written, and in the end each mark counts 2, 5, 25 or 50. Tenths are possible, too. | `number-line` |
+| **Plant the flag** | A number is on the flag, and children plant it where it belongs: first on a mark, later on an empty line where a good estimate is enough. | `number-line` |
+| **How many jumps?** | A friend jumps from stone to stone. Children say how many jumps it takes: with a die up to 6, then up to 10 and back again, and finally over the next ten, such as from 7 to 23. | `number-line` |
+| **Hunt for sums** | A garden full of small sums. Children water all those that make the number on the sign, and they turn into flowers. Plus, minus, times and divided by, as you choose. | `number-hunt` |
+| **Everything but this number** | Nearly all sums in the garden make the same number. Children look for those that do not, so every single sum counts. | `number-hunt` |
+| **Hunt for multiples** | Children find the multiples of 2, 5 or 10 among many numbers, and later those of 7, 8, 9 or 12. You choose the times tables. | `number-hunt` |
+| **Hunt for factors** | By which numbers can 24 be divided with nothing left over? Whoever tries another number sees what is left. | `number-hunt` |
+| **Hunt for prime numbers** | Numbers that only 1 and they themselves divide. For every other number, children see the times table that it comes from. | `number-hunt` |
+| **Sums that lift a rocket** | Ten sums, and every right answer lifts the rocket: past the clouds and the moon, to another planet. Plus, minus, times, divided or mixed. | `sums` |
+| **Times tables** | Children practise the times tables you choose, and a rocket flies higher with every answer. | `sums` |
+| **Friends of ten** | Children fill a box up to ten, find two numbers that make ten, and stop at ten to solve larger sums. | `sums` |
+| **The magic hat** | Things go into a hat and some come out again. Children keep track, and in the end everybody counts together. | `sums` |
 | **Numbers and things** | A number and as many things make a pair: 5 and five apples. | `memory` |
 | **Sum pairs** | A sum and its result make a pair. Plus, minus, times or divided by, with small or big numbers. | `memory` |
 
@@ -65,11 +70,10 @@ common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 | **Put it there** | Children listen to where something belongs and drag it there: under the table, behind the tree, on the robot’s left. | `where` |
 | **Letters in order** | Children put letters in the order of the alphabet, and later whole words by their first letters. | `order` |
 | **Make a sentence** | Children put mixed words in the right order until they make a sentence. You can write your own sentences. | `order` |
-| **Fly through the alphabet** | Children steer a plane and collect the letters in the order of the alphabet of their language. | `flight` |
 | **Picture dictionary** | A book with a big picture and a word on every page, also in two languages. Afterwards children find pictures and words again. | `discover` |
-| **The family tree** | The family tree | `family` |
-| **Question time** | Question time | `quiz` |
-| **Play with letters** | Play with letters | `letters` |
+| **Quiz** | Write your own questions, one in each line, with two to six answers. The game reads them aloud and mixes the answers. | `quiz` |
+| **Word detectives** | Children find nouns and verbs in a sentence, and later adjectives, pronouns, articles and adverbs. Arabic has its own word classes. | `quiz` |
+| **Did you see it?** | Words appear for a moment, one after the other. Then children say which ones they have read. You choose the pictures whose names appear, the pace and the direction. | `quiz` |
 | **Big and small letters** | Find each capital and its small letter. In Arabic, a letter and the form it takes inside a word. | `memory` |
 
 ## Sort and think
@@ -89,19 +93,10 @@ common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 | **Tangram** | Children fill a figure with the seven pieces of the tangram, first with outlines to help, later with the silhouette alone. Every arrangement that fills it is right. | `tangram` |
 | **Spot the difference** | Children compare two pictures that are almost the same. Every game makes a new pair from your pictures. | `differences` |
 | **Find the detail** | Children see a small piece of a picture enlarged and look for it in the whole picture. | `differences` |
-| **Lay the mosaic** | Children rebuild a mosaic from squares, circles, triangles and half circles, and take care which way each tile points. | `grid-paint` |
 | **Left or right?** | Children tell left hands from right hands: seen from the back or the palm, turned around, or raised by a robot that looks at them. | `where` |
 | **Tell the story** | Children put the pictures of a small story in the order of time. Then the story plays as a film. | `order` |
 | **Warm or cold?** | A treasure lies under one of many stones. Every stone that is turned over tells how far away it is, by a colour, footprints or a number. Children who think need few stones. | `treasure` |
 | **Read the map** | Children find a square on a treasure map: where two signs meet, by a letter and a number such as C4, or by the four directions of the compass. | `treasure` |
-| **Sudoku** | Sudoku | `sudoku` |
-| **Traffic jam** | Traffic jam | `traffic` |
-| **The tower** | The tower | `tower` |
-| **Lights out** | Lights out | `lights` |
-| **Colour the map** | Colour the map | `map-colors` |
-| **Build the train** | Build the train | `train` |
-| **Odd one out** | Odd one out | `odd-one-out` |
-| **Crack the code** | Crack the code | `secret-code` |
 
 ## Board games and skill
 
@@ -111,12 +106,6 @@ common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 | **Four in a row** | Pieces fall into columns, and four in a row win: across, upwards or on a slope. Against a friend on the screen or between two children. | `line-up` |
 | **Kick the ball** | Children pull the ball back, see where it will go and how hard, and shoot. First at a big goal, then around cones and past a keeper, and at the top level off the boards. | `football` |
 | **Shoot and catch for two** | Two children play at one screen. One shoots, the other moves the keeper with a finger or with the keys A and D. A goal counts for one, a caught ball for the other. | `football` |
-| **Roll the ball** | Children tilt a wooden board and lead a ball past holes and walls to the flag. | `balance` |
-| **Chess** | Chess | `chess` |
-| **Draughts** | Draughts | `draughts` |
-| **The mill** | The mill | `mill` |
-| **Mancala** | Mancala | `mancala` |
-| **The last marble** | The last marble | `last-marble` |
 | **Memory for two** | Two children take turns, or a child plays against the friend on the screen. A pair gives another turn, and whoever finds more pairs wins. | `memory` |
 
 ## Science and the world
@@ -129,11 +118,9 @@ common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 | **Land softly** | Children brake a falling spaceship with its engine and land it on the Moon, on Mars and on the Earth. | `pilot` |
 | **Past the planets** | Children steer a spaceship past planets that pull it, all the way to the space station. | `pilot` |
 | **Dive with the submarine** | Children let water into the tanks to sink and press it out with air to rise. Later they work the propeller and the rudder as well. | `pilot` |
-| **Mix the colours** | Mix the colours | `mix` |
-| **How does it work?** | How does it work? | `lab` |
-| **On the map** | On the map | `map` |
 | **Look and listen** | Every picture comes close when it is touched, says its name and tells something surprising. Then come questions about what was seen. | `discover` |
 | **The solar system** | Children fly to the Sun and its planets, compare them with the Earth, answer questions and put the planets in order. | `discover` |
+| **Questions about the world** | Ready-made questions about animals, nature, the body, the Earth and everyday life. After each answer, children learn one surprising thing more. You choose the topics. | `quiz` |
 
 ## Drawing and music
 
@@ -142,15 +129,12 @@ common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 | **Play it back** | A friend plays a few notes on a xylophone, and children play them back. The tune grows by one note when all goes well. | `music` |
 | **Free piano** | A piano to play as you like. On the hardest level it has two octaves, six instruments and a recorder that writes the notes. | `music` |
 | **Name the note** | Notes stand on the staff, and children find their names. From five notes up to the treble and the bass clef. | `music` |
-| **Read and play** | A short tune stands on the staff, and children play it on the piano. Among them are songs that everybody knows. | `music` |
+| **Read and play** | Children read a song line by line and play it on the piano. At the end they hear all of it. You choose the songs. | `music` |
 | **Drum the rhythm** | A friend beats a rhythm on a drum, and children beat it back. Being faster or slower does not matter. | `music` |
 | **Free painting** | A big sheet of paper with paint, crayons and stamps. Older children also get a spray can, a rainbow brush, shapes and a bucket. The chosen pictures become stamps. | `paint` |
 | **Colour the picture** | Pictures with clear fields: one touch fills a field with colour. Small children get large fields, older ones a village, a mandala or a peacock. The pictures can be printed. | `paint` |
 | **Mirror painting** | Whatever children paint appears in the mirror as well: twice, four times or eight times like in a kaleidoscope. On paper they complete half a picture on squares. | `paint` |
 | **Drawing with wheels** | A toothed wheel rolls around in a ring and draws a flower of lines. Children choose the wheel, the hole for the pen and the colours, and turn it with a finger or let it run. | `paint` |
-| **Paint the squares** | Children paint big squares with a finger or the mouse. On the big board, mirrors paint along. | `grid-paint` |
-| **Paint the same picture** | Children copy pictures and patterns square by square, from 3 × 3 to 8 × 8. Also a worksheet on squared paper. | `grid-paint` |
-| **In the mirror** | Half of a picture is there, and children paint its mirror image. At level 3 the mirror also lies like a lake. | `grid-paint` |
 | **Music of the world** | Sixteen instruments live on a map of the world. Each one plays a short tune, and later children recognise them by their sound. | `discover` |
 | **Rare colours** | Turquoise, ochre, indigo: children paint a fence with colours that have beautiful names, learn where the names come from, and find them again. | `discover` |
 | **Sound pairs** | Every card makes a sound: animals and things, instruments, then little tunes. Which two sound the same? | `memory` |
@@ -166,7 +150,6 @@ common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 | **Find the way** | A friend walks through a maze seen from above. Children lead it with a finger, a tap or the arrow keys, and collect things on the way. | `maze` |
 | **Left, right, forward** | Children steer a toy car with three orders. Left and right are those of the driver, whichever way the car looks. | `maze` |
 | **A maze at night** | Only the places around the friend can be seen. A lantern shows the whole maze for a moment, and children remember the way. | `maze` |
-| **Build like the plan** | A plan shows where everything belongs. Children steer a crane with arrows or a finger and carry each thing to its place, later around posts and without lines to count. | `crane` |
 | **Follow the steps** | Cards tell the way to the treasure, such as 2 to the right and 3 up. First they show arrows, later words, and children follow them in their head. | `treasure` |
 
 ## Computers and safety
@@ -184,9 +167,6 @@ common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 | **Left or right button** | Things for the left basket want a left click, things for the right basket a right click. On a touch screen children press a big drawn mouse. | `pointer` |
 | **Look closer** | Tiny things hide in a wide landscape. Children zoom in with the wheel, two fingers or big buttons, and move the view. | `pointer` |
 | **Both hands** | Two hands act at the same moment: two Shift keys, two arrow keys or two thumbs throw the ball to a friend. This prepares for typing with both hands. | `pointer` |
-| **Dots for fingers** | Children read and write letters and short words in braille, the writing that blind people read with their fingers. | `codes` |
-| **Short and long** | Children read letters in Morse code and send words with a telegraph. | `codes` |
-| **Light the lamps** | Children switch on lamps worth 1, 2, 4, 8 and more until they make the number. This is how computers count. | `codes` |
 | **Doors for yes and no** | Children explore the logic gates AND, OR and NOT, later XOR and NAND: which switches open the door to the lamp? | `circuit` |
 
 ## What every engine takes
@@ -205,7 +185,7 @@ default, so a game is ready as soon as it has been chosen.
 | `listen-select` | Pictures: 2 to 60 | The child hears, Pictures to choose from ●, Rounds ●, Also show the word |
 | `robot-grid` | Who walks: none or up to 1; The goal: none or up to 1; Obstacles: none or up to 6; Things to pick up: none or up to 1 | What children do, Commands ●, Repeat block ●, Rounds ●, Width of the map ●, Height of the map ●, Number of obstacles ●, Number of things to pick up ● |
 | `line-up` | none | Game, How the friend plays ●, Matches ●, Columns ● |
-| `typing` | Pictures: none or up to 120 | What children do, Different letters ●, Letters (English and French) ●, They come down ●, At the same time ●, Largest number ●, Help with the word ●, Letters of the longest word ●, The right key glows ●, Accents and hamza count, How many come down in a round ●, Rounds ●, Order of the keys |
+| `typing` | Pictures: none or up to 120 | What children do, Different letters ●, Shapes of the letters ●, They come down ●, At the same time ●, Largest number ●, Help with the word ●, Letters of the longest word ●, The right key glows ●, Accents and hamza count, How many come down in a round ●, Rounds ●, Order of the keys |
 | `music` | none | What children do, Most notes in a round ●, Help for the eyes ●, Clef ●, Songs, Rounds ● |
 | `pointer` | Pictures: 1 to 60 | What children practise, The picture hides under, Pieces that cover the picture ●, How many in each round ●, Time between the two hands, in milliseconds ●, Rounds ● |
 | `trace` | Pictures: none or up to 80 | What children trace, English and French letters, Which letters in English and French, Also é, è, à and ç in French, Which letters in Arabic, Arabic letters also as inside a word ●, Which numbers, Which shapes, Which paths, Rounds ● |
@@ -215,46 +195,16 @@ default, so a game is ready as soon as it has been chosen.
 | `tangram` | none | Pieces, Pictures, Help on the board ●, Pieces have to be turned ●, Pieces at most ●, Places show the colour of their piece ●, Pieces that do not belong ●, Pictures to lay ● |
 | `differences` | Things in the picture: 3 to 60; Scenes: none or up to 12 | Game, Differences ●, Where to look ●, Things in the picture ●, What may be different |
 | `paint` | Stamps: none or up to 40; Scenes under the painting: none or up to 8 | What children do, Pictures to colour in, The mirror shows ●, Tools ●, Wheels to choose from ●, Colours ●, Paper at the beginning, Paintings ● |
-| `grid-paint` | none | Task, Motifs, Size of the pictures ●, Colours to choose from ●, Also with a lying mirror ● |
-| `crane` | Things for the crane: 2 to 60 | Things to move ●, Places side by side ●, Rows ●, Posts in the way ●, Lines on the plan ●, Rounds ● |
 | `where` | Things and animals: none or up to 40 | What children do, Words to practise ●, Two conditions at once ●, Answers to choose from ●, Things in one round ●, How far hands are turned (degrees) ●, Also show palms ●, Also show a robot, a child and a bear ●, Small pictures beside the words ●, Rounds ● |
 | `football` | none | In goal, Size of the goal ●, The keeper ●, Cones and players in the way ●, Some goals only work off the boards ●, Length of the dotted line while aiming ●, Shots ● |
-| `balance` | none | Task, Boards ●, How to count ●, Numbers on the last board ●, Speed of the ball ●, Offer to tilt the tablet itself |
-| `codes` | Words from pictures: none or up to 60 | Kind of writing, What children do ●, Whole words ●, Largest number ●, Lamps ●, Type numbers instead of choosing them ●, Rounds ● |
 | `order` | none | Numbers, Largest number ●, Direction ●, What is put in order ●, Small letters, Stories, Stories from real life, Years ●, Cards ● |
-| `flight` | none | What to collect, Letters, Times table, Steps ●, Highest number ●, Every second round backwards ●, The right cloud glows ●, Clouds at a time ●, Wind ●, Signs per round ●, We fly with ● |
 | `treasure` | Treasures: none or up to 60 | How to search, What the stones tell ●, Stones in a row ●, Rows of stones ●, How the map tells a place ●, What the cards show ●, Longest way, in parts ●, Treasures on a map ●, Columns of the map ●, Rows of the map ●, Rounds ● |
 | `circuit` | none | What children do, Tasks ●, Task ●, Gates ●, Parts to build with ●, Rounds ● |
 | `pilot` | none | What children steer, Rounds ●, Where the ship lands ●, Steer sideways too ●, Size of the landing place ●, Hills around it ●, The landing place moves ●, Planets on the way ●, What children work ●, Shells to collect ●, A cave on the way ● |
-| `mix` | none |  |
-| `lab` | none |  |
-| `clock` | none |  |
-| `shop` | none |  |
-| `fractions` | none |  |
-| `sudoku` | none |  |
-| `traffic` | none |  |
-| `tower` | none |  |
-| `scales` | none |  |
-| `share` | none |  |
-| `compare` | none |  |
-| `number-line` | none |  |
-| `lights` | none |  |
-| `map-colors` | none |  |
-| `train` | none |  |
-| `odd-one-out` | none |  |
-| `map` | none |  |
+| `shop` | Goods in the shop: 1 to 60 | What children do, Money ●, Prices with cents ●, Largest amount ●, Show the sum so far ●, Questions ●, Rounds ●, A star for few coins ●, Coins and notes in the purse ●, Things on the shelf ● |
+| `fractions` | none | Game, What is divided, Questions, Most parts of a whole ●, Other names of the same amount ●, More than one whole ●, Cards to choose from ●, Numbers without pictures ●, Numbers up to ●, Rounds ● |
+| `number-line` | What waits at the end of the jumps: none or up to 40 | Game, Largest number ●, From house to house ●, Houses in the street ●, Missing numbers at most ●, A line without marks ●, Numbers on the ruler ●, Tenths, How far it is ●, Largest number ●, Also jump back ●, How children answer ●, Rounds ● |
 | `discover` | Pictures: none or up to 60 | What there is to discover, Second language, Things to visit ●, Answers to choose from ●, Answers are ● |
-| `calendar` | none |  |
-| `family` | none |  |
-| `secret-code` | none |  |
 | `quiz` | Words from pictures: none or up to 120 | What the game asks, Topics, Word classes, Read questions and answers aloud, Where the words appear, Answers to choose from ●, Words in a list ●, Pace of the words ●, Questions after each list ●, Rounds ● |
-| `number-hunt` | none |  |
-| `reach` | none |  |
-| `chess` | none |  |
-| `draughts` | none |  |
-| `mill` | none |  |
-| `mancala` | none |  |
-| `last-marble` | none |  |
-| `letters` | none |  |
+| `number-hunt` | none | What children look for, Kinds of sums ●, Number on the sign ●, Largest number ●, Multiples of ●, Numbers to divide ●, Largest number ●, Size of the garden ●, A sleepy snail ●, Gardens ● |
 | `sums` | Things for the hat: none or up to 40 | Game, Kinds of sums, Largest number ●, Times tables ●, How children answer ●, Against my own best, Sums in one flight ●, Flights ●, What children do ●, What happens at the hat ●, Two kinds of things ●, Most things in the hat ●, Rounds ● |
-| `columns` | none |  |
