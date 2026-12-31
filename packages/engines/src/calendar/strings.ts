@@ -67,7 +67,7 @@ export const DAYS_AGO = definePlural('calendar.ago', {
 /** What to do with a pencil. */
 export const PAPER = defineStrings('calendar.paper', {
   find: { en: 'Look at the calendar and answer. Circle the day or write its name.', fr: 'Regarde le calendrier et réponds. Entoure le jour ou écris son nom.', ar: 'نَنْظُرُ إِلَى التَّقْوِيمِ وَنُجِيب. نُحِيطُ الْيَوْمَ بِدَائِرَةٍ أَوْ نَكْتُبُ اسْمَه.' },
-  count: { en: 'The black day is today. Count the days. Circle the day or write the number.', fr: 'Le jour en noir, c’est aujourd’hui. Compte les jours. Entoure le jour ou écris le nombre.', ar: 'الْيَوْمُ الْأَسْوَدُ هُوَ الْيَوْم. نَعُدُّ الْأَيَّام، ثُمَّ نُحِيطُ الْيَوْمَ بِدَائِرَةٍ أَوْ نَكْتُبُ الْعَدَد.' },
+  count: { en: 'The black day is today. Count the days. Circle the day or write the number.', fr: 'Le jour en noir, c’est aujourd’hui. Compte les jours. Entoure le jour ou écris le nombre.', ar: 'الدَّائِرَةُ السَّوْدَاءُ هِيَ الْيَوْم. نَعُدُّ الْأَيَّام، ثُمَّ نُحِيطُ الْيَوْمَ بِدَائِرَةٍ أَوْ نَكْتُبُ الْعَدَد.' },
   order: { en: 'What is missing in the ring? Write the names.', fr: 'Que manque-t-il dans la ronde ? Écris les noms.', ar: 'مَاذَا يَنْقُصُ فِي الدَّائِرَة؟ نَكْتُبُ الْأَسْمَاء.' },
   steps: { en: 'Count around the ring and write the name.', fr: 'Compte en faisant le tour et écris le nom.', ar: 'نَعُدُّ حَوْلَ الدَّائِرَةِ وَنَكْتُبُ الِاسْم.' },
 });

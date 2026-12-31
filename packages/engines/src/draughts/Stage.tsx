@@ -1,17 +1,8 @@
-import { Icon } from '@zero1/art';
 import type { StageProps } from '@zero1/engine-sdk';
-import { ToyButton } from '@zero1/ui';
+import { GameStage } from './GameStage.tsx';
 import type { DraughtsConfig, DraughtsRound } from './logic.ts';
+import { PuzzleStage } from './PuzzleStage.tsx';
 
-export function Stage({ round, env, api }: StageProps<DraughtsConfig, DraughtsRound>) {
-  const finish = () => {
-    if (env.paused) return;
-    api.attempt({ question: `${round.number}`, correct: true });
-    api.complete();
-  };
-  return (
-    <ToyButton size="lg" color="leaf" onClick={finish}>
-      <Icon name="check" />
-    </ToyButton>
-  );
-}
+/** Matches for two, and puzzles on the same board. */
+export const Stage = ({ round, ...rest }: StageProps<DraughtsConfig, DraughtsRound>) =>
+  round.mode === 'game' ? <GameStage {...rest} round={round} /> : <PuzzleStage {...rest} round={round} />;

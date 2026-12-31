@@ -43,6 +43,7 @@ export interface Seats {
   rows: number;
   /** The middle of everybody: from 0 to cols - 1. */
   x: ReadonlyMap<string, number>;
+  row: ReadonlyMap<string, number>;
   unions: Union[];
 }
 
@@ -66,7 +67,7 @@ export function seat(people: readonly Person[]): Seats {
       spread(wished, cols - 1).forEach((place, i) => x.set(row[i]!.id, place));
     }
   }
-  return { cols, rows: rows.length, x, unions };
+  return { cols, rows: rows.length, x, row: new Map(people.map(({ id, row }) => [id, row])), unions };
 }
 
 /* ---------- Pixels ---------- */
@@ -77,35 +78,108 @@ export interface Point {
 }
 
 export interface Tree {
-  width: number;
-  height: number;
   /** Diameter of a face. */
   face: number;
   /** Height of a name, half of which lies on the face. */
   label: number;
   /** How wide a name may be. */
   room: number;
+  /** The middle of every face. */
   at: ReadonlyMap<string, Point>;
   unions: Union[];
 }
 
-const BIGGEST = 168;
-/** Half of a name hangs below the face, and a ribbon passes between that and the next face. */
-const LABEL = 0.24;
+export const BIGGEST = 170;
+/** Names are never smaller than this, also on a phone. */
+const SMALLEST_LABEL = 17;
+/** Half of a name hangs below the face. Then a ribbon needs some room before the next face begins. */
+const LABEL = 0.23;
+const RIBBON = 0.16;
 
-export const labelFor = (face: number) => Math.max(17, face * LABEL);
+const labelFor = (face: number) => Math.max(SMALLEST_LABEL, face * LABEL);
 
-/** The biggest tree that fits into a box. */
-export function growTree({ cols, rows, x, unions }: Seats, box: { width: number; height: number }, biggest = BIGGEST): Tree {
-  const width = Math.min(box.width, cols * biggest * 1.5);
+/** The biggest face that fits. */
+export function faceFor({ cols, rows }: Pick<Seats, 'cols' | 'rows'>, { width, height }: { width: number; height: number }): number {
   const step = width / cols;
-  const high = box.height / rows;
-  const fromHeight = Math.min((high * 1) / (1 + LABEL / 2 + 0.2), high - 17 / 2 - 8);
-  const face = Math.floor(Math.min(biggest, step - Math.max(5, step * 0.09), fromHeight));
+  let face = Math.min(BIGGEST, step - Math.max(4, step * 0.08));
+  const needed = (face: number) => rows * (face + labelFor(face) / 2) + (rows - 1) * Math.max(8, face * RIBBON);
+  while (face > 20 && needed(face) > height) face -= 1;
+  return Math.floor(face);
+}
+
+/** The biggest tree that fits into a box, in its middle. */
+export function growTree(seats: Seats, box: { width: number; height: number }): Tree {
+  const face = faceFor(seats, box);
   const label = labelFor(face);
-  const height = Math.min(box.height, rows * face * 1.75);
-  const rise = height / rows;
-  // The last name needs its half below the last face.
-  const at = new Map([...x].map(([id, place]) => [id, { x: (place + 0.5) * step, y: 0 }]));
-  return { width, height, face, label, room: step - 4, at, unions, ...{ rise } } as Tree & { rise: number };
+  // Neither a lonely row nor a wide window pulls people too far apart.
+  const step = Math.min(box.width / seats.cols, face * 1.7);
+  const rise = seats.rows > 1 ? Math.min((box.height - face - label / 2) / (seats.rows - 1), face * 1.95) : 0;
+  const left = (box.width - step * (seats.cols - 1)) / 2;
+  const top = (box.height - rise * (seats.rows - 1) - label / 2) / 2;
+  const at = new Map([...seats.x].map(([id, x]) => [id, { x: left + x * step, y: top + seats.row.get(id)! * rise }]));
+  return { face, label, room: step - 3, at, unions: seats.unions };
+}
+
+/* ---------- Ribbons ---------- */
+
+/** Where a couple is joined, and where their children hang. */
+function jointOf({ at, label }: Tree, { parents, children }: Union): Point & { bar: number } {
+  const [top, bottom] = [at.get(parents[0]!)!.y, at.get(children[0]!)!.y];
+  return { x: mean(parents.map((id) => at.get(id)!.x)), y: top, bar: (top + label / 2 + bottom) / 2 };
+}
+
+/** A line through points, whose corners are as round as there is room. */
+export function bend(points: readonly Point[], round: number): string {
+  const line = points.filter((point, i) => i === 0 || Math.hypot(point.x - points[i - 1]!.x, point.y - points[i - 1]!.y) > 0.5);
+  const n = (value: number) => value.toFixed(1);
+  const towards = (from: Point, to: Point, far: number) => {
+    const length = Math.hypot(to.x - from.x, to.y - from.y);
+    const share = Math.min(far, length / 2) / length;
+    return `${n(from.x + (to.x - from.x) * share)} ${n(from.y + (to.y - from.y) * share)}`;
+  };
+  return line.map((point, i) => {
+    const [before, after] = [line[i - 1], line[i + 1]];
+    if (!before) return `M${n(point.x)} ${n(point.y)}`;
+    return after ? `L${towards(point, before, round)}Q${n(point.x)} ${n(point.y)} ${towards(point, after, round)}` : `L${n(point.x)} ${n(point.y)}`;
+  }).join('');
+}
+
+/** From a child up to its parents, and to the one of them who is meant. */
+function legUp(tree: Tree, union: Union, child: string, parent?: string): Point[] {
+  const joint = jointOf(tree, union);
+  const own = tree.at.get(child)!;
+  return [own, { x: own.x, y: joint.bar }, { x: joint.x, y: joint.bar }, { x: joint.x, y: joint.y }, ...(parent ? [tree.at.get(parent)!] : [])];
+}
+
+const roundOf = (tree: Tree) => tree.face * 0.22;
+
+/** All ribbons of the tree. */
+export function ribbonsOf(tree: Tree): string[] {
+  return tree.unions.flatMap((union) => [
+    ...(union.parents.length > 1 ? [bend(union.parents.map((id) => tree.at.get(id)!), 0)] : []),
+    ...union.children.map((child) => bend(legUp(tree, union, child), roundOf(tree))),
+  ]);
+}
+
+/** Beads where two people are joined. */
+export const beadsOf = (tree: Tree): Point[] => tree.unions.filter(({ parents }) => parents.length > 1).map((union) => jointOf(tree, union));
+
+/** The ribbon between two people who follow each other on a way: up, down, across to a sister, or to a partner. */
+export function ribbonBetween(tree: Tree, from: string, to: string, over: readonly string[]): string {
+  const { unions, at } = tree;
+  const together = unions.find(({ children }) => children.includes(from) && children.includes(to));
+  if (together) {
+    const { bar } = jointOf(tree, together);
+    const [a, b] = [at.get(from)!, at.get(to)!];
+    return bend([a, { x: a.x, y: bar }, { x: b.x, y: bar }, b], roundOf(tree));
+  }
+  const points = [from, ...over, to].flatMap((id, i, way) => {
+    const next = way[i + 1];
+    if (next === undefined) return [];
+    const up = unions.find(({ parents, children }) => children.includes(id) && parents.includes(next));
+    if (up) return legUp(tree, up, id, next);
+    const down = unions.find(({ parents, children }) => parents.includes(id) && children.includes(next));
+    return down ? legUp(tree, down, next, id).toReversed() : [at.get(id)!, at.get(next)!];
+  });
+  return bend(points, roundOf(tree));
 }

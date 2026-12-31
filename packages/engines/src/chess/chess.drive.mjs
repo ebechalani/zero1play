@@ -151,6 +151,22 @@ check('mate in two: the king answers in between', demo('Mate', '&level=3&lang=ar
   await hint(table);
   await table.page.locator('.ch-arrows').waitFor();
   equal('the reports', await reports(table), ['attempt first: correct']);
+  await play(table, 'h4c4');
+  await reported(table, 'complete');
+  equal('the reports at the end', await reports(table), ['attempt first: correct', 'attempt mate: correct', 'complete']);
+});
+
+check('a slow solution is over before the player goes on', demo('Mate', '&level=3&speed=0.4&reveal=1'), async (table) => {
+  const from = Date.now();
+  await table.page.locator('.ch-piece[data-mate]').waitFor();
+  truthy(`mate came after ${Date.now() - from} ms`, Date.now() - from < 7000);
+});
+
+check('a king that nobody attacks has not got away: that is only a draw', demo('Mate', '&seed=19'), async (table) => {
+  await play(table, 'e6e7');
+  await table.page.locator('.ch-says', { hasText: 'only a draw' }).waitFor();
+  await play(table, 'f2d4');
+  await reported(table, 'complete');
 });
 
 await runChecks();

@@ -1,5 +1,5 @@
 // The table with everything on it. Both games use it: things are dealt out by hand, or as a check.
-import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
 import type { Resource } from '@zero1/core';
 import { DragPiece, DropTarget, Picture, usePress, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
@@ -38,7 +38,11 @@ export interface TableProps {
   /** Without these the table is only there to look at. */
   give?(place: Place): void;
   takeBack?(place: Place): void;
+  /** A button for that would be too much on every plate all the time. */
+  hasBack?(place: Place): boolean;
   sayWish?(): void;
+  /** A big question mark: how many belong here? */
+  asks?: 'plates' | 'jar';
   /** On the platter the things stand in groups, one for each friend. */
   isGrouped?: boolean;
   /** Grows whenever the things on the platter should shake their heads. */
@@ -47,13 +51,24 @@ export interface TableProps {
   isInviting?: boolean;
 }
 
-export function Table({ round, env, plan, laid, isActive, mood, envied, signOf, slotsOf, calls, callsBack, give, takeBack, sayWish, isGrouped = false, shakes = 0, isInviting = false }: TableProps) {
+export function Table({ round, env, plan, laid, isActive, mood, envied, signOf, slotsOf, calls, callsBack, give, takeBack, hasBack, sayWish, asks, isGrouped = false, shakes = 0, isInviting = false }: TableProps) {
   const { t, n } = useLocale();
   const { friends, count, seed, wish } = round;
   const { seat, seats, tables, platter, jar } = plan;
   const resource = env.resource(round.resourceId);
   const name = t(resource?.name) || t(S.thing);
   const largest = seat.friend * 0.5;
+
+  const signSize = Math.max(26, Math.min(60, seat.friend * 0.34));
+
+  const thingsBox = useRef<HTMLDivElement>(null);
+  const shake = useEffectEvent(() => {
+    if (env.reducedMotion) return;
+    for (const body of thingsBox.current!.querySelectorAll('[data-on="platter"]')) body.animate([0, -9, 8, -6, 0].map((x) => ({ transform: `translateX(${x}%)` })), { duration: 420 / env.speed });
+  });
+  useEffect(() => {
+    if (shakes > 0) shake();
+  }, [shakes]);
 
   const onPlatter = useMemo(() => {
     const room = shifted(insideOf(platter, 'platter'), platter);
@@ -114,9 +129,10 @@ export function Table({ round, env, plan, laid, isActive, mood, envied, signOf, 
             {give && <SeatButton label={t(S.plate, { friend: who, n: n(have) })} disabled={!isActive} onPress={() => give(i)} />}
             {spotsOn(i).slice(have).map(({ x, y }, k) => <i key={k} className="share-slot" style={placeAt({ x: x - seats[i].x - fit.size * 0.42, y: y - seats[i].y - fit.size * 0.42, width: fit.size * 0.84, height: fit.size * 0.84 })} />)}
             {calls?.(i) === 'softly' && have === 0 && !slots[i] && <i className="share-slot share-call" style={placeAt(middleOf(seat.plate, Math.min(seat.plate.height * 0.6, largest)))} />}
+            {asks === 'plates' && have === 0 && <Question at={middleOf(seat.plate, Math.min(seat.plate.height, seat.plate.width) * 0.62)} />}
             <span className="share-sign-place" style={{ left: seat.plate.x + seat.plate.width / 2, top: seat.plate.y + seat.plate.height * 0.97 }}>{signOf(i)}</span>
-            {own && <WishSign wish={own} resource={resource} size={Math.max(26, Math.min(64, seat.friend * 0.36))} label={t(S.wishAgain)} onPress={sayWish} />}
-            {takeBack && have > 0 && isActive && <BackButton label={t(S.back, { friend: who })} size={backSize(seat.friend)} isCalling={callsBack?.(i)} style={{ left: 0, top: seat.plate.y - backSize(seat.friend) * 0.86 }} onPress={() => takeBack(i)} />}
+            {own && <WishSign wish={own} resource={resource} size={signSize} at={{ right: 0, top: seat.plate.y - signSize * 0.92 }} label={t(S.wishAgain)} onPress={sayWish} />}
+            {takeBack && have > 0 && isActive && hasBack?.(i) && <BackButton label={t(S.back, { friend: who })} size={backSize(seat.friend)} isCalling={callsBack?.(i)} style={{ left: 0, top: seat.plate.y - backSize(seat.friend) * 0.86 }} onPress={() => takeBack(i)} />}
           </DropTarget>
         );
       })}
@@ -126,17 +142,18 @@ export function Table({ round, env, plan, laid, isActive, mood, envied, signOf, 
           <span className="share-jar-place" style={placeAt(shifted(jarBox, { x: -jar.x, y: -jar.y }))}><JarBack /></span>
           {give && <SeatButton label={t(S.jar, { n: n(laid.jar.length) })} disabled={!isActive} onPress={() => give('jar')} />}
           <span className="share-jar-place share-glass" style={placeAt(shifted(jarBox, { x: -jar.x, y: -jar.y }))}><JarFront /></span>
+          {asks === 'jar' && <Question at={middleOf(shifted(jarBox, { x: -jar.x, y: -jar.y + jarBox.height * 0.08 }), jarBox.width * 0.6)} />}
           <span className="share-sign-place" style={{ left: jar.width / 2, top: jarBox.y - jar.y + jarBox.height * 0.93 }}>{signOf('jar')}</span>
-          {takeBack && laid.jar.length > 0 && isActive && <BackButton label={t(S.backFromJar)} size={backSize(jarBox.width)} isCalling={callsBack?.('jar')} style={{ left: 0, top: 0 }} onPress={() => takeBack('jar')} />}
+          {takeBack && laid.jar.length > 0 && isActive && hasBack?.('jar') && <BackButton label={t(S.backFromJar)} size={backSize(jarBox.width)} isCalling={callsBack?.('jar')} style={{ left: 0, top: 0 }} onPress={() => takeBack('jar')} />}
         </DropTarget>
       )}
 
-      <DropTarget id="platter" label={t(S.platter, { n: n(laid.platter.length) })} accepts={(id) => !laid.platter.includes(thingOf(id))} role="group" aria-label={t(S.platter, { n: n(laid.platter.length) })} className="share-platter z1-paint" data-paint="turquoise" style={placeAt(platter)}>
+      <DropTarget id="platter" label={t(S.platter, { n: n(laid.platter.length) })} accepts={(id) => !laid.platter.includes(thingOf(id))} role="group" aria-label={t(S.platter, { n: n(laid.platter.length) })} className="share-platter z1-paint" data-paint="turquoise" style={{ ...placeAt(platter), '--round': `${Math.min(platter.width, platter.height) * 0.3}px` } as CSSProperties}>
         {onPlatter.groups.map((group, i) => <i key={i} className="share-group" data-part={(i + 1) * friends.length > count || undefined} style={placeAt(shifted(group, { x: -platter.x, y: -platter.y }))} />)}
         <span className="share-sign-place" style={{ left: platter.width / 2, top: platter.height }}>{signOf('platter')}</span>
       </DropTarget>
 
-      <div key={shakes} className="share-things" data-shakes={shakes > 0 || undefined}>
+      <div ref={thingsBox} className="share-things">
         {things.map(({ thing, spot: { x, y, tilt }, size, place }) => (
           <DragPiece
             key={thing}
@@ -157,7 +174,7 @@ export function Table({ round, env, plan, laid, isActive, mood, envied, signOf, 
 }
 
 const middleOf = ({ x, y, width, height }: Box, size: number): Box => ({ x: x + (width - size) / 2, y: y + (height - size) / 2, width: size, height: size });
-const backSize = (around: number) => Math.max(34, Math.min(56, around * 0.36));
+const backSize = (around: number) => Math.max(32, Math.min(48, around * 0.32));
 
 /** A jar keeps its shape, whatever room it has. */
 const JAR_SHAPE = 0.88;
@@ -174,17 +191,17 @@ function SeatButton({ label, disabled, onPress }: { label: string; disabled: boo
 function BackButton({ label, size, isCalling, style, onPress }: { label: string; size: number; isCalling?: boolean; style: CSSProperties; onPress(): void }) {
   return (
     <button type="button" className="share-back" data-calls={isCalling || undefined} aria-label={label} style={{ ...style, '--size': `${size}px` } as CSSProperties} {...usePress(onPress)}>
-      <svg viewBox="-20 -20 40 40" aria-hidden><path d="M-9 0H9" stroke="currentColor" strokeWidth="6.500" strokeLinecap="round" /></svg>
+      <svg viewBox="-20 -20 40 40" aria-hidden><path d="M9-8Q11 8-6 6M-1-1-8 6-1 12" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>
   );
 }
 
 /** +2, twice, -1: the wish of a friend, with the thing that it is about. */
-function WishSign({ wish, resource, size, label, onPress }: { wish: NonNullable<ShareRound['wish']>; resource: Resource | undefined; size: number; label: string; onPress?(): void }) {
+function WishSign({ wish, resource, size, at, label, onPress }: { at: CSSProperties; wish: NonNullable<ShareRound['wish']>; resource: Resource | undefined; size: number; label: string; onPress?(): void }) {
   const { n } = useLocale();
   const sign = { more: '+', twice: '×', fewer: '−' }[wish.kind];
   return (
-    <button type="button" className="share-wish" data-kind={wish.kind} aria-label={label} style={{ '--size': `${size}px` } as CSSProperties} {...usePress(() => onPress?.())}>
+    <button type="button" className="share-wish" data-kind={wish.kind} aria-label={label} style={{ ...at, '--size': `${size}px` } as CSSProperties} {...usePress(() => onPress?.())}>
       <b dir="ltr">{sign}{n(wish.amount)}</b>
       <Picture resource={resource} still alt="" />
     </button>
@@ -203,7 +220,12 @@ function Hopping({ count, speed, isCalm, children, ...rest }: { count: number; s
   return <span ref={element} {...rest}>{children}</span>;
 }
 
+const Question = ({ at }: { at: Box }) => {
+  const { t } = useLocale();
+  return <b className="share-question" style={{ ...placeAt(at), fontSize: at.height * 0.78 }} aria-hidden>{t(S.unknown)}</b>;
+};
+
 /** A number on a plate, on the platter or on the jar. */
-export const Sign = ({ children, kind }: { children: ReactNode; kind?: 'question' | 'right' | 'wanted' }) => (
+export const Sign = ({ children, kind }: { children: ReactNode; kind?: 'right' | 'wanted' }) => (
   <b className="share-sign" data-kind={kind} dir="ltr">{children}</b>
 );

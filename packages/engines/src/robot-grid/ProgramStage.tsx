@@ -11,6 +11,7 @@ import { fitString, gapId, placeOfGap, planStage } from './layout.ts';
 import type { RobotConfig, RobotRound } from './logic.ts';
 import { beadAt, count, edit, find, fromBlocks, isRing, newRing, nextPlace, placeOf, toBlocks, type Edit, type NewBead, type Work } from './program.ts';
 import './robot-grid.css';
+import { showTimes } from './show.ts';
 import { COMMANDS, DIRECTION_NAMES, S } from './strings.ts';
 import { useAngle } from './useAngle.ts';
 import { useWalk } from './useWalk.ts';
@@ -18,8 +19,6 @@ import { DIRECTIONS, runProgram, same, type Cell, type Run } from './world.ts';
 
 /** One step takes this long at normal speed. */
 const PACE = 420;
-/** The answer is built and walked in this time, because the game goes on by itself afterwards. */
-const SHOW = { build: 1500, walk: 3600 } as const;
 /** A second tap this soon after play is not meant for the stop button that has just taken its place. */
 const DOUBLE_TAP = 500;
 
@@ -231,14 +230,10 @@ export function ProgramStage({ round, env, api }: StageProps<RobotConfig, RobotR
     stop();
     setMissed(null);
     const beads = fromBlocks(round.solution, newId);
-    const gap = Math.min(260 / env.speed, SHOW.build / Math.max(1, beads.length));
-    const timers = beads.map((_, i) => setTimeout(() => change({ type: 'set', program: beads.slice(0, i + 1) }), 300 + i * gap));
-    timers.push(
-      setTimeout(() => {
-        const answer = runProgram(map, round.solution);
-        start(answer, { playing: true, pace: Math.min(pace, SHOW.walk / Math.max(1, answer.steps.length)) });
-      }, 300 + beads.length * gap + 250),
-    );
+    const answer = runProgram(map, round.solution);
+    const times = showTimes({ beads: beads.length, steps: answer.steps.length, speed: env.speed });
+    const timers = beads.map((_, i) => setTimeout(() => change({ type: 'set', program: beads.slice(0, i + 1) }), times.first + i * times.gap));
+    timers.push(setTimeout(() => start(answer, { playing: true, pace: times.pace }), times.start));
     change({ type: 'set', program: [] });
     return () => timers.forEach(clearTimeout);
   });

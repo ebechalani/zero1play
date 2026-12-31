@@ -13,14 +13,17 @@ type Props = WorksheetProps<QuizConfig, QuizRound>;
 
 /** Letters of a question with its answers. Longer ones need more room. */
 const LONG = 150;
+/** A sentence with more letters than this may need a second line. */
+const LINE = 38;
 
 export function Worksheet(props: Props) {
   const { t } = useLocale();
   const { rounds, env, answers } = props;
   const sentences = rounds.filter((round): round is GrammarRound => round.mode === 'grammar');
   if (sentences.length > 0) {
+    const needsTwoLines = sentences.some((round) => wordsOf(round).reduce((sum, { text, after }) => sum + stripTashkeel(text + after).length + 1, 0) > LINE);
     return (
-      <ExercisePages items={sentences} perPage={8} instruction={t(S.circle)}>
+      <ExercisePages items={sentences} perPage={needsTwoLines ? 5 : 8} instruction={t(S.circle)}>
         {(round) => <Sentence round={round} hasAnswers={answers} />}
       </ExercisePages>
     );

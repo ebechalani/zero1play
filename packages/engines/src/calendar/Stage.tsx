@@ -1,17 +1,18 @@
-import { Icon } from '@zero1/art';
 import type { StageProps } from '@zero1/engine-sdk';
-import { ToyButton } from '@zero1/ui';
-import type { CalendarConfig, CalendarRound } from './logic.ts';
+import './calendar.css';
+import { Count } from './Count.tsx';
+import { Find } from './Find.tsx';
+import type { CalendarConfig } from './logic.ts';
+import { Order } from './Order.tsx';
+import type { CalendarRound } from './rounds.ts';
+import './ring.css';
+import { Steps } from './Steps.tsx';
 
-export function Stage({ round, env, api }: StageProps<CalendarConfig, CalendarRound>) {
-  const finish = () => {
-    if (env.paused) return;
-    api.attempt({ question: `${round.number}`, correct: true });
-    api.complete();
-  };
-  return (
-    <ToyButton size="lg" color="leaf" onClick={finish}>
-      <Icon name="check" />
-    </ToyButton>
-  );
+export function Stage({ round, ...rest }: StageProps<CalendarConfig, CalendarRound>) {
+  switch (round.mode) {
+    case 'find': return <Find round={round} {...rest} />;
+    case 'count': return <Count round={round} {...rest} />;
+    case 'order': return <Order round={round} {...rest} />;
+    case 'steps': return <Steps round={round} {...rest} />;
+  }
 }

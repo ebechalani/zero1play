@@ -40,7 +40,7 @@ export const NAMES = defineStrings('share.friend', {
   frog: { en: 'frog', fr: 'la grenouille', ar: 'الضِّفْدَع' },
   chick: { en: 'chick', fr: 'le poussin', ar: 'الصُّوص' },
   elephant: { en: 'elephant', fr: 'l’éléphant', ar: 'الْفِيل' },
-  pig: { en: 'piglet', fr: 'le cochon', ar: 'الْخِنْزِير' },
+  mouse: { en: 'mouse', fr: 'la souris', ar: 'الْفَأْر' },
   cat: { en: 'cat', fr: 'le chat', ar: 'الْقِطَّة' },
   panda: { en: 'panda', fr: 'le panda', ar: 'الْبَانْدَا' },
 });

@@ -93,7 +93,7 @@ function choose({ members, strangers, reason }: Group, count: number, isNear: bo
     const doubts = doubtsAbout(all.map(({ known }) => known), count, reason?.fact);
     const usual = all.reduce((sum, { id }) => sum + (seen.get(id) ?? 0), 0);
     const shared = Object.entries(odd.known).reduce((sum, [fact, value]) => sum + (value === undefined ? 0 : some.filter(({ known }) => known[fact] === value).length), 0) / count;
-    const cost = doubts * 100 + usual * 2 + (isNear ? -shared : shared);
+    const cost = doubts * 100 + usual * 2 + (isNear ? -shared : shared) + rng.next();
     if (cost < lowest) {
       lowest = cost;
       best = { members: some, odd, doubts };

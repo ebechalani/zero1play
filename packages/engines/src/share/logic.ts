@@ -8,7 +8,7 @@ export const SHARE_MODES = ['deal', 'how-many'] as const;
 const WISHES = ['none', 'birthday', 'all'] as const;
 
 /** The friends who can come to the table. They are drawn in `Friend.tsx`. */
-export const FRIENDS = ['bear', 'rabbit', 'frog', 'chick', 'elephant', 'pig', 'cat', 'panda'] as const;
+export const FRIENDS = ['bear', 'rabbit', 'frog', 'chick', 'elephant', 'mouse', 'cat', 'panda'] as const;
 export type FriendId = (typeof FRIENDS)[number];
 
 export const FEWEST_FRIENDS = 2;

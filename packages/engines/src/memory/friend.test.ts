@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createRng } from '@zero1/core';
-import { chooseCard, remembered, REMEMBERS } from './friend.ts';
+import { chooseCard, remembered, REMEMBERS, shareAfter } from './friend.ts';
 import type { FriendMemory, MemoryCard } from './logic.ts';
 import { scoreOf } from './useDuel.ts';
 import { closeCards, compare, EMPTY_TABLE, turnOver, type Table } from './table.ts';
@@ -60,6 +60,11 @@ describe('the friend on the screen', () => {
     const [little, half, most] = [tries('little'), tries('half'), tries('most')];
     expect(little).toBeGreaterThan(half + 2);
     expect(half).toBeGreaterThan(most + 1);
+  });
+
+  it('is kinder after every match that the child has lost, but never at its best', () => {
+    for (const memory of ['little', 'half'] as const) expect([1, 2, 3].map((losses) => shareAfter(memory, losses) < shareAfter(memory, losses - 1))).toEqual([true, true, true]);
+    expect([shareAfter('half', 0), shareAfter('most', 5)]).toEqual([REMEMBERS.half, REMEMBERS.most]);
   });
 
   it('does the same again with the same seed', () => {

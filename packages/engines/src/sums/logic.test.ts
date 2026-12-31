@@ -194,6 +194,20 @@ describe('the magic hat', () => {
   });
 });
 
+describe('what grown-ups and children are told', () => {
+  it('every way to ten has a sentence of its own', () => {
+    const config = sums.schema.parse({ mode: 'ten' });
+    expect(new Set(LEVELS.map((level) => sums.instructions(config, level).en)).size).toBe(3);
+  });
+  it('warns when only the table of 1 is there to divide by', () => {
+    const ctx = { resource: () => undefined } as unknown as PlanContext;
+    const issuesOf = (config: unknown) => sums.validate(sums.schema.parse(config), ctx).map(({ level }) => level);
+    expect(issuesOf({ signs: ['divided'], levels: { 1: { tables: [1] } } })).toEqual(['warning']);
+    expect(issuesOf({ signs: ['divided'] })).toEqual([]);
+    expect(issuesOf({ signs: ['times'], levels: { 1: { tables: [1] } } })).toEqual([]);
+  });
+});
+
 it('a teacher decides how many rounds there are', () => {
   for (const mode of ['rocket', 'ten', 'hat']) for (const level of LEVELS) for (const rounds of [1, 12, 20]) expect(plan({ mode }, level, 9, { rounds })).toHaveLength(rounds);
 });

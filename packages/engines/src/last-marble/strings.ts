@@ -10,6 +10,7 @@ export const S = defineStrings('last-marble', {
   left: { en: 'Marbles left: {n}', fr: 'Billes restantes : {n}', ar: 'الْكُلَلُ الْبَاقِيَة: {n}' },
   taken: { en: 'take {n}, {left} left', fr: 'prendre {n}, reste {left}', ar: 'أَخْذُ {n}، الْبَاقِي {left}' },
   trick: { en: 'A good trick: leave {n}!', fr: 'Une bonne astuce : laisses-en {n} !', ar: 'حِيلَةٌ جَيِّدَة: نَتْرُكُ {n}!' },
+  twins: { en: 'A good trick: leave two equal rows!', fr: 'Une bonne astuce : laisse deux rangées pareilles !', ar: 'حِيلَةٌ جَيِّدَة: نَتْرُكُ صَفَّيْنِ مُتَسَاوِيَيْن!' },
 
   asleep: { en: 'You win! The sleepy marble is not yours.', fr: 'Gagné ! La bille endormie n’est pas pour toi.', ar: 'فُزْنَا! الْكُلَّةُ النَّائِمَةُ لَيْسَتْ لَنَا.' },
   woken: { en: 'This time the last marble is yours, and {name} wins. Another match?', fr: 'Cette fois, la dernière bille est pour toi : {name} gagne. On refait une partie ?', ar: 'الْكُلَّةُ الْأَخِيرَةُ لَنَا، وَالْفَائِزُ {name}. هَلْ نَلْعَبُ مَرَّةً أُخْرَى؟' },

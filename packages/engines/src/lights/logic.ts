@@ -64,7 +64,7 @@ function makePuzzle(rng: Rng, house: House, to: number, wished: number, used: Re
 const INSTRUCTIONS: Record<(typeof GOALS)[number], LocalizedText> = {
   sleep: text('Everybody is sleepy. Let’s turn off all the lights!', 'Tout le monde a sommeil. Éteins toutes les lumières !', 'اَلْكُلُّ نَعْسَان. لِنُطْفِئْ كُلَّ الْأَضْوَاء!'),
   party: text('It’s party time! Let’s light up every window!', 'C’est la fête ! Allume toutes les fenêtres !', 'حَانَ وَقْتُ الْحَفْلَة! لِنُضِئْ كُلَّ النَّوَافِذ!'),
-  both: text('A moon on the roof? All lights off! Balloons? All lights on!', 'Une lune sur le toit ? Éteins tout ! Des ballons ? Allume tout !', 'هِلَالٌ عَلَى السَّطْح؟ لِنُطْفِئْ كُلَّ الْأَضْوَاء! بَالُونَات؟ لِنُضِئْهَا كُلَّهَا!'),
+  both: text('A moon? All lights off! Balloons? All lights on!', 'Une lune ? Éteins tout ! Des ballons ? Allume tout !', 'هِلَال؟ لِنُطْفِئِ الْأَضْوَاء! بَالُونَات؟ لِنُضِئْهَا كُلَّهَا!'),
 };
 
 const numberSetting = (id: 'size' | 'first' | 'last' | 'rounds', min: number, max: number, label: LocalizedText, help?: LocalizedText): EngineLogic<LightsConfig>['settings'][number] => ({

@@ -1,7 +1,8 @@
 import { Drawing } from '@zero1/art';
 import { StageHarness } from '@zero1/engine-sdk/harness.ts';
+import type { Heading } from './chassis.ts';
 import { traffic } from './logic.ts';
-import { isLong, MODELS, vehiclePicture, type Heading, type Model, type PaintName } from './vehicles.ts';
+import { isLong, MODELS, vehiclePicture, type Model, type PaintName } from './vehicles.ts';
 import { view } from './view.ts';
 
 export const Game = () => <StageHarness view={view} logic={traffic} config={{}} />;

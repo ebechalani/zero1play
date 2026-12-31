@@ -147,9 +147,9 @@
   .fx-move { cursor: pointer; touch-action: manipulation; transition: transform 160ms var(--ease-toy); }
   .fx-move:active:enabled { transform: scale(0.98); }
   .fx-move[data-empty] { opacity: 0.55; }
-  .fx-move[data-calling] { animation: fx-nudge calc(var(--time) * 1.4) ease-in-out infinite; outline: 5px solid var(--color-yellow); outline-offset: 0; }
+  :is(.fx-move, .fx-pile-button)[data-calling] { animation: fx-nudge calc(var(--time) * 1.4) ease-in-out infinite; outline: 5px solid var(--color-yellow); outline-offset: 0; }
 
-  :root[data-motion='reduced'] :is(.fx-slice, .fx-ribbon, .fx-move, .fx-plinth > *) { animation: none !important; }
+  :root[data-motion='reduced'] :is(.fx-slice, .fx-ribbon, .fx-move, .fx-pile-button, .fx-plinth > *) { animation: none !important; }
 }
 
 @keyframes fx-drop {

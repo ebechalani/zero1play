@@ -25,21 +25,25 @@ const SUNLIGHT = [
   { x1: 1, y1: 0.1, x2: 0, y2: 0.85 },
 ];
 
-/** The gradients of all pieces. One for each stage and for each sheet of paper. */
+/** The gradients of all pieces. */
+export const PaintColours = () => (
+  <defs>
+    {Object.entries(COLOURS).flatMap(([paint, [light, base, deep]]) =>
+      SUNLIGHT.map((direction, turn) => (
+        <linearGradient key={`${paint}${turn}`} id={`gp-${paint}-${turn}`} {...direction}>
+          <stop offset="0" stopColor={light} />
+          <stop offset="0.42" stopColor={base} />
+          <stop offset="0.78" stopColor={base} />
+          <stop offset="1" stopColor={deep} />
+        </linearGradient>
+      )),
+    )}
+  </defs>
+);
+/** One for each stage and for each sheet of paper. */
 export const PaintBox = () => (
   <svg className="gp-paint-box" width="0" height="0" aria-hidden="true">
-    <defs>
-      {Object.entries(COLOURS).flatMap(([paint, [light, base, deep]]) =>
-        SUNLIGHT.map((direction, turn) => (
-          <linearGradient key={`${paint}${turn}`} id={`gp-${paint}-${turn}`} {...direction}>
-            <stop offset="0" stopColor={light} />
-            <stop offset="0.42" stopColor={base} />
-            <stop offset="0.78" stopColor={base} />
-            <stop offset="1" stopColor={deep} />
-          </linearGradient>
-        )),
-      )}
-    </defs>
+    <PaintColours />
   </svg>
 );
 
@@ -101,7 +105,8 @@ export function Piece({ kind, sign }: { kind: Kind; sign: boolean }) {
         <path d={path} transform={turned(kind)} fill={deep} stroke={deep} strokeWidth={line} strokeLinejoin="round" />
       </g>
       <path d={path} transform={turned(kind)} fill={face} stroke={face} strokeWidth={line} strokeLinejoin="round" />
-      <path d={shines[turn] ?? shines[0]} className="gp-shine" />
+      {/* With attributes instead of a style sheet, because a picture in the album has none. */}
+      <path d={shines[turn] ?? shines[0]} fill="none" stroke="#fff" strokeWidth="6.5" strokeLinecap="round" opacity="0.72" />
       {sign && <Sign paint={paint} x={x} y={y} size={size} />}
     </svg>
   );

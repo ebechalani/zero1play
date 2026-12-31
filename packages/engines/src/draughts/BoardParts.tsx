@@ -1,7 +1,7 @@
 import type { CSSProperties, Ref } from 'react';
 import { Drawing } from '@zero1/art';
 import { isKing, sideOf, type Size } from './board.ts';
-import { CROWN, DISCS } from './drawings.ts';
+import { CROWNS, DISCS, TOWERS } from './drawings.ts';
 import type { Point } from './useCarry.ts';
 
 export interface TokenProps {
@@ -20,6 +20,18 @@ export interface TokenProps {
   crownedAfter?: number;
 }
 
+/** A man or a king. The crown is a picture of its own, because it drops onto the piece. */
+export function Figure({ letter, ...rest }: { letter: string; 'data-new'?: boolean }) {
+  const side = sideOf(letter);
+  if (!isKing(letter)) return <Drawing svg={DISCS[side]} />;
+  return (
+    <>
+      <Drawing svg={TOWERS[side]} />
+      <Drawing svg={CROWNS[side]} className="dr-crown" {...rest} />
+    </>
+  );
+}
+
 /** A piece on its square, with a crown when it is a king. */
 export const Token = ({ ref, letter, style, look, invites, dances, returns, isGone, crownedAfter }: TokenProps) => (
   <span
@@ -32,8 +44,7 @@ export const Token = ({ ref, letter, style, look, invites, dances, returns, isGo
     data-returns={returns || undefined}
   >
     <span className="dr-body">
-      <Drawing svg={DISCS[sideOf(letter)]} />
-      {isKing(letter) && <Drawing svg={CROWN} className="dr-crown" data-new={crownedAfter !== undefined || undefined} />}
+      <Figure letter={letter} data-new={crownedAfter !== undefined || undefined} />
     </span>
   </span>
 );

@@ -118,4 +118,7 @@ describe('the board', () => {
       expect(goneAfter(tracks[0]!, 0, 3)).toBeLessThan(1300);
     }
   });
+  it('is big enough for fingers on the smallest phone, also with eight in a row', () => {
+    for (let longest = 3; longest <= 8; longest++) expect(340 / layBoard([longest, 2, 1]).width).toBeGreaterThanOrEqual(40);
+  });
 });

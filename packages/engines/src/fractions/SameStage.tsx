@@ -40,7 +40,7 @@ export function SameStage({ round, env, api }: StageProps<FractionsConfig, SameR
   const hear = usePress<HTMLButtonElement>(() => void sayTask());
 
   const choose = (card: number, element: HTMLElement) => {
-    if (isOver || env.paused) return;
+    if (isOver || env.paused || stateOf(card) === 'away') return;
     if (ask === 'same' && picked === null) {
       setPicked(card);
       return api.sfx('pick');
@@ -61,13 +61,14 @@ export function SameStage({ round, env, api }: StageProps<FractionsConfig, SameR
     api.sparkle(element);
   };
 
-  // The first hint leaves one card fewer, or brings the pictures. The second one shows the way.
+  // The first hint leaves one card fewer, or brings the pictures. The second one shows the way. Of two cards none can go.
+  const isShown = env.hint > (isBare || cards.length > 2 ? 1 : 0);
   const stranger = cards.findIndex((_, i) => !right.includes(i));
   const stateOf = (i: number) => {
     if (isOver) return right.includes(i) ? 'right' : 'away';
     if (marks.of(String(i)) === 'retry') return 'retry';
     if (picked === i) return 'picked';
-    if (env.hint > 1 && right.includes(i)) return 'calling';
+    if (isShown && right.includes(i)) return 'calling';
     if (env.hint > 0 && !isBare && cards.length > 2 && i === stranger) return 'away';
     return 'idle';
   };

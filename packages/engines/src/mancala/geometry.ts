@@ -25,41 +25,52 @@ export const FRAME = 0.24;
 export const RX = 0.445;
 /** Between the two rows. */
 const MIDDLE = 0.08;
+/** Room for the numbers, or only a little air. */
 const SIGN = 0.36;
+const AIR = 0.12;
 const TRAY = 0.7;
 const GAP = 0.06;
-export const SEED = 0.34;
+export const SEED = 0.365;
+
+export interface Shape {
+  cols: number;
+  /** Every pit has its number. */
+  numbers: boolean;
+  /** At which end of the board the child sits: its tray stands beside its name. */
+  isLeft: boolean;
+}
 
 /** `beside`: the trays stand at both ends of the board. Otherwise they lie above and below the pits. */
-export function layBoard(cols: number, ry: number, beside: boolean): Layout {
+export function layBoard({ cols, numbers, isLeft }: Shape, ry: number, beside: boolean): Layout {
+  const sign = numbers ? SIGN : AIR;
   const left = FRAME + (beside ? TRAY + 0.1 : 0);
-  const top = FRAME + (beside ? 0 : TRAY + GAP) + SIGN;
+  const top = FRAME + (beside ? 0 : TRAY + GAP) + sign;
   const rows = [top + ry * 3 + MIDDLE, top + ry] as const;
   const width = 2 * left + cols;
   const height = 2 * top + 4 * ry + MIDDLE;
   const across = (place: number) => left + 0.5 + (place < cols ? place : 2 * cols - 1 - place);
   const all = Array.from({ length: 2 * cols }, (_, place) => place);
   const inner = { width: width - 2 * FRAME, height: height - 2 * FRAME };
+  const ends: [Tray, Tray] = [{ x: FRAME, y: FRAME, width: TRAY, height: inner.height }, { x: width - FRAME - TRAY, y: FRAME, width: TRAY, height: inner.height }];
   return {
     width,
     height,
     ry,
     pits: all.map((place) => ({ x: across(place), y: place < cols ? rows[0] : rows[1] })),
     signs: all.map((place) => ({ x: across(place), y: place < cols ? rows[0] + ry + SIGN * 0.52 : rows[1] - ry - SIGN * 0.52 })),
-    // The seeds arrive at the right end of the own row, so that is where the tray of the child stands.
     trays: beside
-      ? [{ x: width - FRAME - TRAY, y: FRAME, width: TRAY, height: inner.height }, { x: FRAME, y: FRAME, width: TRAY, height: inner.height }]
+      ? isLeft ? ends : [ends[1], ends[0]]
       : [{ x: FRAME, y: height - FRAME - TRAY, width: inner.width, height: TRAY }, { x: FRAME, y: FRAME, width: inner.width, height: TRAY }],
   };
 }
 
-const HEIGHTS = [0.445, 0.5, 0.56, 0.62];
+const HEIGHTS = [0.445, 0.5, 0.56, 0.62, 0.7];
 /** The arrangement with the biggest pits for this stage. Where there is room above, they become deeper bowls. */
-export function chooseLayout(cols: number, stage: Size): Layout {
-  let [best, most] = [layBoard(cols, HEIGHTS[0]!, false), 0];
+export function chooseLayout(shape: Shape, stage: Size): Layout {
+  let [best, most] = [layBoard(shape, HEIGHTS[0]!, false), 0];
   for (const beside of [false, true]) {
     for (const ry of HEIGHTS) {
-      const layout = layBoard(cols, ry, beside);
+      const layout = layBoard(shape, ry, beside);
       const unit = arrangeTable(stage, layout.width / layout.height).board.width / layout.width;
       if (unit * ry ** 0.3 <= most) continue;
       [best, most] = [layout, unit * ry ** 0.3];
@@ -81,7 +92,7 @@ export interface Lying extends Place {
 }
 const GOLDEN = 2.39996;
 /** How far from the middle a few seeds lie, by their number. */
-const RINGS = [0, 0, 0.155, 0.185, 0.215, 0.235];
+const RINGS = [0, 0, 0.17, 0.195, 0.22, 0.235];
 
 /** Few seeds lie side by side, so they can be counted at a glance. More of them become a heap. */
 export function inPit(layout: Layout, place: number, index: number, count: number, seed: number): Lying {
@@ -126,6 +137,8 @@ export const trayEnds = (tray: Tray): { sign: Place; star: Place } => {
 const REACH = 0.62;
 /** `up`: the hand of the child comes from below, that of the other side from above. */
 export const handAt = (layout: Layout, place: number, up: boolean): Place => ({ x: layout.pits[place]!.x, y: layout.pits[place]!.y + (up ? REACH : -REACH) });
+/** Before the first move it beckons from the side. */
+export const beckoning = (layout: Layout, place: number): Place => ({ x: layout.pits[place]!.x + 0.24, y: layout.pits[place]!.y + 0.5 });
 export function inHand(hand: Place, index: number, seed: number): Lying {
   const radius = Math.min(0.26, 0.085 * Math.sqrt(index));
   return { x: hand.x + Math.cos(index * GOLDEN) * radius, y: hand.y + Math.sin(index * GOLDEN) * radius, turn: chance(seed, 5) * 360 };

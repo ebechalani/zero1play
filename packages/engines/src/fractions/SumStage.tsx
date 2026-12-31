@@ -51,7 +51,7 @@ export function SumStage({ config, round, env, api }: StageProps<FractionsConfig
   const beside = barLength(Math.max(mainRows, otherRows), { width: (width - 110) / 2, height: height - 40 });
   const isBeside = beside > below;
   const length = Math.max(beside, below);
-  const isCalling = !isOver && !isDone && !env.paused && (env.hint > 0 || wheels.isHelped || (at === 0 && env.difficulty === 1));
+  const isCalling = !isOver && !isDone && !env.paused && (wheels.isHelped || env.difficulty === 1);
   const isCounted = (wheels.isHelped && isDone) || isOver;
   const labelOf = (pile: Pile) => {
     const { wholes, slices } = splitTenths(tenthsIn(pile));
@@ -80,7 +80,7 @@ export function SumStage({ config, round, env, api }: StageProps<FractionsConfig
           <span className="fx-sum" dir="ltr">
             <Decimal tenths={a} /> <i>{isPlus ? '+' : '−'}</i> <Decimal tenths={b} tone={isPlus ? 'b' : 'a'} /> <i>=</i>
           </span>
-          <DecimalWheels wheels={wheels} most={config.levels[env.difficulty].wholes} env={env} />
+          <DecimalWheels wheels={wheels} most={config.levels[env.difficulty].wholes} env={env} isLater={!isDone} />
         </>
       }
     >

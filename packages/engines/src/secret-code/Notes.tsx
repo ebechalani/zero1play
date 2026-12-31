@@ -6,17 +6,20 @@ import { MOST_NOTES, noteFor, notesPlan, type LockRoom } from './room.ts';
 import { S } from './strings.ts';
 import type { LockGame } from './useLock.ts';
 
-/** Room for the edge of the pad. */
+/** Room for the edge of the board, and for its clip. */
 const EDGE = 12;
+const CLIP = 14;
 
 /** Everything that was tried, with the answer of the lock. */
 export function Notes({ game: { tries, describe, refusal }, room, places, isCount }: { game: LockGame; room: LockRoom; places: number; isCount: boolean }) {
   const { t, n } = useLocale();
-  const { cols, rows, mini } = notesPlan({ width: room.notes.width - EDGE * 2, height: room.notes.height - EDGE * 2 }, tries.length, places, isCount);
+  const { cols, rows, mini } = notesPlan({ width: room.notes.width - EDGE * 2, height: room.notes.height - EDGE * 2 - CLIP }, tries.length, places, isCount, room.spot * 0.62);
   const { width, height } = noteFor(places, isCount);
+  const board = { width: Math.min(room.notes.width, Math.max(cols * width * mini + EDGE * 3, 120)), height: Math.min(room.notes.height, rows * height * mini + EDGE * 3 + CLIP) };
   const first = Math.max(0, tries.length - MOST_NOTES);
   return (
-    <div className="sc-notes" style={{ width: room.notes.width, height: room.notes.height, padding: EDGE, '--m': `${mini}px` } as CSSProperties}>
+    <div className="sc-notes" style={{ ...board, padding: EDGE, paddingTop: EDGE + CLIP, '--m': `${mini}px` } as CSSProperties}>
+      <i className="sc-clip" />
       <ol role="list" aria-label={t(S.notes)} style={{ gridTemplateColumns: `repeat(${cols}, ${width * mini}px)`, gridTemplateRows: `repeat(${rows}, ${height * mini}px)` }}>
         {tries.slice(first).map((attempt, i) => {
           const { row, marks } = attempt;

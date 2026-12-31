@@ -1,6 +1,6 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Drawing } from '@zero1/art';
-import { heard, useEnding, type StageProps } from '@zero1/engine-sdk';
+import { heard, showPace, useEnding, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { isSameMove } from '../kit/match/rules.ts';
 import { Board, boardAspect, type Arrow, type Trace } from './Board.tsx';
@@ -38,6 +38,8 @@ interface Now {
 
 /** Milliseconds before each step that the board makes by itself. */
 const WAIT = { answer: 750, escape: 650, back: 1500 } as const;
+/** The words about a draw are longer. */
+const READ = 1500;
 const SHOW = 900;
 
 /** Mate in one or two moves. Whatever does not work shows how the king gets away, and then the child tries again. */
@@ -51,6 +53,8 @@ export function MateStage({ config, round, env, api }: StageProps<ChessConfig, M
   });
   const [isHeard, setIsHeard] = useState(false);
   const { state, count, left, phase } = now;
+  /** The other side has no answer at all, and nobody attacks its king. */
+  const isStuck = phase === 'back' && state.turn === 1;
   /** What to play now. */
   const solution = phase === 'child' ? (left === 2 ? readMove(key) : (matesIn(rules, state)[0] ?? null)) : null;
   const go = (move: ChessMove, change: Partial<Now>) => {
@@ -62,13 +66,14 @@ export function MateStage({ config, round, env, api }: StageProps<ChessConfig, M
     setNow({ ...now, state: now.from, played: [], trace: { slides, isBack: true }, count: count + 1, phase: 'child' });
   };
 
-  const play = (move: ChessMove): boolean => {
+  const play = (move: ChessMove, square: HTMLElement): boolean => {
     if (env.paused || env.reveal || phase !== 'child' || !rules.moves(state).some((legal) => isSameMove(legal, move))) return false;
     const next = rules.play(state, move);
     api.sfx(next.took >= 0 ? 'flip' : 'drop');
     api.announce(describeMove(t, state, move, 8, 8));
     if (isMate(rules, next)) {
       go(move, { left: 0, phase: 'mate' });
+      api.sparkle(square);
       api.attempt({ question: 'mate', correct: true });
       void heard(api.say(spoken(S.mate)), env.speed).then(() => setIsHeard(true));
     } else if (left === 2 && isSameMove(move, solution)) {
@@ -93,14 +98,17 @@ export function MateStage({ config, round, env, api }: StageProps<ChessConfig, M
       api.sfx(next.took >= 0 ? 'flip' : 'drop');
       api.announce(phase === 'escape' ? t(S.escaped) : describeMove(t, state, answer, 8, 8));
       go(answer, phase === 'escape' ? { phase: 'back' } : { phase: 'child', from: next, played: [] });
-    } else setNow({ ...now, phase: 'back' });
+    } else {
+      api.announce(t(S.stalemate));
+      setNow({ ...now, phase: 'back' });
+    }
   });
   const isStill = env.paused || env.reveal;
   useEffect(() => {
     if (isStill || !(phase in WAIT)) return;
-    const timer = setTimeout(goOn, WAIT[phase as keyof typeof WAIT] / env.speed);
+    const timer = setTimeout(goOn, (WAIT[phase as keyof typeof WAIT] + (isStuck ? READ : 0)) / env.speed);
     return () => clearTimeout(timer);
-  }, [phase, isStill, env.speed]);
+  }, [phase, isStill, isStuck, env.speed]);
 
   /* The solution, one move after the other. */
   const show = useEffectEvent(() => {
@@ -112,9 +120,13 @@ export function MateStage({ config, round, env, api }: StageProps<ChessConfig, M
     if (phase === 'answer') go(move, { phase: 'child', from: next, played: [] });
     else go(move, isMate(rules, next) ? { left: 0, phase: 'mate' } : { left: left - 1, phase: 'answer' });
   });
+  const pace = useRef(0);
   useEffect(() => {
     if (!env.reveal || phase === 'mate') return;
-    const timer = setTimeout(show, SHOW / env.speed);
+    // With two moves to come the other side answers in between. Whatever did not work goes back first.
+    const steps = 2 * left - (phase === 'child' ? 1 : 0);
+    pace.current ||= showPace(steps, SHOW / env.speed);
+    const timer = setTimeout(show, pace.current);
     return () => clearTimeout(timer);
   }, [env.reveal, env.speed, phase]);
 
@@ -151,7 +163,7 @@ export function MateStage({ config, round, env, api }: StageProps<ChessConfig, M
           onMove={play}
           api={api}
         >
-          {phase === 'back' && <Says where={Math.floor(state.cells.indexOf('k') / 8) >= 4 ? 'top' : 'bottom'}>{t(S.escaped)}</Says>}
+          {phase === 'back' && <Says where={Math.floor(state.cells.indexOf('k') / 8) >= 4 ? 'top' : 'bottom'}>{t(isStuck ? S.stalemate : S.escaped)}</Says>}
         </Board>
       )}
     </Puzzle>

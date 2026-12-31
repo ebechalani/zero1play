@@ -9,13 +9,16 @@ import { useMatch } from '../kit/match/useMatch.ts';
 import { MarbleBoard, type Rolling } from './Board.tsx';
 import './last-marble.css';
 import type { LastMarbleConfig, LastMarbleRound } from './logic.ts';
-import { isLost, marbleRules, sumOf } from './nim.ts';
+import { isLost, marbleRules, type Take } from './nim.ts';
 import { strengthOf } from './strength.ts';
 import { S, WORDS } from './strings.ts';
 import { goneAfter, layBoard } from './tracks.ts';
 
+/** Marbles of so many moves can be on their way at the same time. */
+const SHOWN = 3;
+
 export function Stage({ round, roundIndex, roundCount, env, api }: StageProps<LastMarbleConfig, LastMarbleRound>) {
-  const { t, n } = useLocale();
+  const { t, n, spoken } = useLocale();
   const say = useNumberVoice(api);
   const { rows, most, last } = round;
   const rules = useMemo(() => marbleRules({ most, last }), [most, last]);
@@ -23,7 +26,7 @@ export function Stage({ round, roundIndex, roundCount, env, api }: StageProps<La
   const isLong = rows.length === 1;
   // Zero always has the ring, also when it is the friend.
   const child: Side = env.friend === 'zero' ? 1 : 0;
-  const [rolling, setRolling] = useState<Rolling | null>(null);
+  const [rolling, setRolling] = useState<readonly Rolling[]>([]);
   const match = useMatch({
     rules,
     start: { rows, turn: round.begins === 'child' ? child : other(child) },
@@ -38,7 +41,8 @@ export function Stage({ round, roundIndex, roundCount, env, api }: StageProps<La
     },
     onMove: ({ row, take }, _by, state) => {
       const left = state.rows[row]! - take;
-      setRolling((before) => ({ id: (before?.id ?? 0) + 1, row, left, take }));
+      // Moves that were taken back are forgotten.
+      setRolling((before) => [...before.filter((one) => one.left >= state.rows[one.row]!).slice(1 - SHOWN), { id: (before.at(-1)?.id ?? 0) + 1, row, left, take }]);
       if (isLong && left > 0) say(left);
     },
     words: WORDS[last],
@@ -48,11 +52,15 @@ export function Stage({ round, roundIndex, roundCount, env, api }: StageProps<La
 
   // A tip is more than a move: it says why. Where the friend can always win, there is nothing to say.
   const { tip, state } = match;
-  const leaves = tip && isLong && !isLost(state.rows, round) ? sumOf(state.rows) - tip.take : 0;
-  const explain = useEffectEvent((count: number) => void api.say(t(S.trick, { n: n(count) })));
+  const explain = useEffectEvent(({ row, take }: Take) => {
+    if (isLost(state.rows, round)) return;
+    const rest = state.rows.map((count, i) => (i === row ? count - take : count)).filter((count) => count > 0);
+    if (isLong && rest.length > 0) void api.say(spoken(S.trick, { n: String(rest[0]) }));
+    else if (rest.length === 2 && rest[0] === rest[1] && rest[0]! > 1) void api.say(spoken(S.twins));
+  });
   useEffect(() => {
-    if (leaves > 0) explain(leaves);
-  }, [leaves]);
+    if (tip) explain(tip);
+  }, [tip]);
 
   return (
     <MatchTable match={match} env={env} aspect={board.width / board.height}>

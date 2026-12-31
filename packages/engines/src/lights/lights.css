@@ -182,6 +182,9 @@
     object-fit: contain;
     object-position: 50% 100%;
   }
+  .lo-window .lo-somebody[data-hidden] {
+    opacity: 0;
+  }
   .lo-dark {
     position: absolute;
     inset: 0;
@@ -277,9 +280,9 @@
     transition-duration: calc(700ms / var(--speed));
     transition-delay: calc((500ms + var(--late) * 90ms) / var(--speed));
   }
-  .lo-window[data-asleep] .lo-dark {
-    opacity: 0.52;
-    transition-delay: calc((500ms + var(--late) * 90ms) / var(--speed));
+  /* The night shines through a little, so that they are as blue as the room. */
+  .lo-window[data-asleep] .lo-somebody {
+    opacity: 0.74;
   }
   .lo-snore {
     position: absolute;

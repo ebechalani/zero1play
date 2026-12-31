@@ -20,6 +20,8 @@ export interface Board {
 }
 
 const EDGE = 0.4;
+/** The longest rows need every pixel of a small phone. */
+const THIN_EDGE = 0.25;
 /** From one line to the next: there is a little wall between two grooves. */
 const LINE = 1.22;
 const SIGN = 0.86;
@@ -39,10 +41,11 @@ function winding(count: number): Board {
 
 function parallel(rows: readonly number[]): Board {
   const cols = Math.max(...rows);
-  const width = cols + 2 * EDGE;
+  const edge = cols > 7 ? THIN_EDGE : EDGE;
+  const width = cols + 2 * edge;
   const tracks = rows.map((_, line): Track => {
     const y = EDGE + 0.5 + line * LINE;
-    return { spots: Array.from({ length: cols }, (_, i) => ({ x: EDGE + 0.5 + i, y })), exit: { x: width + 0.8, y } };
+    return { spots: Array.from({ length: cols }, (_, i) => ({ x: edge + 0.5 + i, y })), exit: { x: width + 0.8, y } };
   });
   return { width, height: 2 * EDGE + 1 + (rows.length - 1) * LINE, tracks, sign: null };
 }

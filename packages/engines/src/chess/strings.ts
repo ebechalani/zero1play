@@ -23,6 +23,7 @@ export const S = defineStrings('chess', {
   movesLeft: { en: 'Moves: {used} of {best}', fr: 'Coups : {used} sur {best}', ar: 'الْحَرَكَات: {used} مِنْ {best}' },
   restart: { en: 'Start again', fr: 'Recommencer', ar: 'مِنَ الْبِدَايَة' },
   escaped: { en: 'The king gets away!', fr: 'Le roi s’échappe !', ar: 'الْمَلِكُ يَهْرُب!' },
+  stalemate: { en: 'Nobody attacks the king: that is only a draw!', fr: 'Personne n’attaque le roi : ce n’est qu’un pat !', ar: 'لَا أَحَدَ يُهَاجِمُ الْمَلِك: هٰذَا تَعَادُلٌ فَقَط!' },
   mate: { en: 'Checkmate!', fr: 'Échec et mat !', ar: 'كِشْ مَات!' },
 
   won: { en: 'Checkmate! Well played!', fr: 'Échec et mat ! Bien joué !', ar: 'كِشْ مَات! أَحْسَنَّا!' },

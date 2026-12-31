@@ -223,6 +223,14 @@ export function planYear(rng: Rng, tasks: readonly YearTask[], { firstDay, count
   });
 }
 
+/** What lies in the tray. Every piece keeps its place, and the next one takes the place of a piece that has gone. */
+export function trayAfter({ tray, gaps }: OrderRound, placed: readonly number[]): (number | undefined)[] {
+  const lying: (number | undefined)[] = [...tray];
+  const reserve = gaps.slice(tray.length);
+  for (const item of placed) lying[lying.indexOf(item)] = reserve.shift();
+  return lying;
+}
+
 function planSteps(rng: Rng, ring: 'week' | 'months', { nth, times, most }: { nth: number; times: number; most: number }): StepsRound {
   const size = RING_SIZE[ring];
   const longest = ring === 'months' ? Math.min(most, size - 1) : most;

@@ -96,8 +96,9 @@
     height: 100%;
   }
   .mp-paper-things .z1-print-answer small {
-    font-size: 3.6mm;
+    font-size: 4mm;
     line-height: 1.1;
+    white-space: nowrap;
   }
   .mp-paper-things li > small {
     font-size: 4mm;

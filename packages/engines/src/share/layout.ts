@@ -123,16 +123,22 @@ const steps = (from: number, to: number, by: number) => Array.from({ length: Mat
 const SHARES = steps(0.34, 0.76, 0.03);
 const PLATES = steps(0.34, 0.58, 0.04);
 
-/** The big things of a stage: a friend, a thing on a plate, one on the platter, a number to press, and the jar. */
+/** The things of a stage that have to be big: a friend, a thing on a plate, one on the platter, a number to press, and the jar. */
 interface Sizes {
   friend: number;
   onPlate: number;
   onPlatter: number;
   number: number;
   jar: number;
+  /** The letters of the sum. */
+  sum: number;
 }
 /** What would be ideal on a tablet, in pixels. Bigger than that is only nice. */
-const WISHED: Sizes = { friend: 150, onPlate: 50, onPlatter: 46, number: 96, jar: 100 };
+const WISHED: Sizes = { friend: 150, onPlate: 50, onPlatter: 46, number: 96, jar: 100, sum: 42 };
+
+/** Things in front of the friends look better than things beside them, and a full table better than one with a gap. So much smaller may everything be for that. */
+const BESIDE = 0.12;
+const UNEVEN = 0.05;
 
 /** First the smallest has to be comfortable, then all of them may grow. */
 function contentment(sizes: Partial<Sizes>, growth: number): number {
@@ -142,18 +148,21 @@ function contentment(sizes: Partial<Sizes>, growth: number): number {
 
 function planSeats(box: Box, rows: number, { friends, onPlate }: TableWish, gap: number) {
   const cols = Math.ceil(friends / rows);
-  const height = (box.height - gap * (rows - 1)) / rows;
-  const width = Math.min((box.width - gap * (cols + 1)) / cols, height * 1.15);
+  const room = (box.height - gap * (rows - 1)) / rows;
+  const width = Math.min((box.width - gap * (cols + 1)) / cols, room * 1.15);
   return PLATES.map((share) => {
-    const edge = Math.max(5, height * 0.07);
-    const plateHeight = height * share;
+    const edge = Math.max(5, room * 0.07);
+    // A plate may be long, but never higher than it is wide.
+    const plateHeight = Math.min(room * share, width * 0.9);
     const plateWidth = Math.min(width, plateHeight * 2.5);
     // The chin disappears behind the table, so a friend is a little higher than the room above it.
-    const friend = Math.min(width * 0.9, (height - plateHeight - edge) * 1.18);
+    const friend = Math.min(width * 0.92, (room - plateHeight - edge) * CHIN);
+    const height = friend / CHIN + plateHeight + edge;
     const plate = { x: (width - plateWidth) / 2, y: height - edge - plateHeight, width: plateWidth, height: plateHeight };
     return { cols, width, height, seat: { friend, plate, edge }, onPlate: fitThings(onPlate, insideOf(plate, 'plate'), Infinity).size };
   });
 }
+const CHIN = 1.18;
 
 /** The platter, with the jar and the button beside it or below it. */
 function planSupply(box: Box, { hasJar, hasButton }: TableWish, gap: number): Pick<TablePlan, 'platter' | 'jar' | 'button'>[] {
@@ -176,6 +185,9 @@ function planSupply(box: Box, { hasJar, hasButton }: TableWish, gap: number): Pi
   });
 }
 
+/** How big the sum can be written: about six letters, and two more with the jar. */
+export const sumLetter = ({ width, height }: Size, hasJar: boolean) => Math.min(height * 0.66, width / (hasJar ? 8.4 : 6.2));
+
 /** The sum and the numbers below it. */
 function planAnswers(box: Box, { choices, hasSum }: TableWish, gap: number) {
   const least = hasSum ? Math.max(34, Math.min(box.height * 0.36, 84)) : 0;
@@ -192,6 +204,9 @@ function split(box: Box, share: number, way: 'down' | 'across', gap: number): [B
   const width = (box.width - gap) * share;
   return [{ ...box, width }, { ...box, x: box.x + width + gap, width: box.width - gap - width }];
 }
+
+/** The number of the things hangs over the lower edge of the platter. */
+const numberBelow = (box: Box): Box => ({ ...box, height: box.height - 21 });
 
 export function planTable(wish: TableWish): TablePlan {
   const { width, height, scale, friends, things, choices, hasJar } = wish;
@@ -210,11 +225,12 @@ export function planTable(wish: TableWish): TablePlan {
       // The best of the lower half does not depend on the friends, so it is looked for only once.
       let low: { score: number; plan: Pick<TablePlan, 'platter' | 'jar' | 'button' | 'sum' | 'answers'>; sizes: Partial<Sizes> } | null = null;
       for (const { supply, asked } of controls) {
-        for (const plan of planSupply(supply, wish, gap)) {
+        for (const plan of planSupply(numberBelow(supply), wish, gap)) {
           if (plan.platter.width < 40 || plan.platter.height < 30) continue;
           const sizes: Partial<Sizes> = {
             onPlatter: fitThings(things, insideOf(plan.platter, 'platter'), Infinity).size * (choices > 0 ? 1.35 : 1),
             ...(asked && { number: asked.number }),
+            ...(asked?.sum && { sum: sumLetter(asked.sum, hasJar) }),
             ...((hasJar || plan.button) && { jar: Math.min(...[plan.jar, plan.button].flatMap((one) => (one ? [one.width, one.height] : []))) }),
           };
           const score = contentment(sizes, growth);
@@ -225,11 +241,14 @@ export function planTable(wish: TableWish): TablePlan {
       for (let rows = 1; rows <= Math.min(3, friends); rows++) {
         for (const { cols, width: w, height: h, seat, onPlate } of planSeats(upper, rows, wish, gap)) {
           if (seat.friend < 20 || w < 30) continue;
-          const score = contentment({ ...low.sizes, friend: seat.friend, onPlate }, growth);
+          const isUneven = friends % rows !== 0;
+          const score = contentment({ ...low.sizes, friend: seat.friend, onPlate }, growth) - (way === 'across' ? BESIDE : 0) - (isUneven ? UNEVEN : 0);
           if (score <= bestScore) continue;
           bestScore = score;
           const inRow = (row: number) => Math.min(cols, friends - row * cols);
-          const top = (row: number) => upper.y + row * (h + gap);
+          // What is left of the height goes between the rows, and above and below them.
+          const between = (upper.height - rows * h) / (rows + 1);
+          const top = (row: number) => upper.y + between + row * (h + between);
           const step = Math.min(w * 1.25, (upper.width - gap) / cols);
           best = {
             ...low.plan,

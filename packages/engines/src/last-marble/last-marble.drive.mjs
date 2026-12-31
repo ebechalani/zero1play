@@ -71,4 +71,17 @@ check('a tip shows the marble and says why', demo('Game', '&level=2&hint=2'), as
   truthy('the trick is said', (await table.log()).some((line) => line.includes('leave')));
 });
 
+check('two quick children do not wait for each other’s marbles, and taking back brings both home', demo('Game'), async (table) => {
+  await beside(table);
+  const start = await marbles(table);
+  const rolling = () => table.page.locator('.lm-leaving').count();
+  for (const index of [start - 1, start - 2]) await place(table, index).click();
+  equal('marbles', await marbles(table), start - 2);
+  equal('marbles that roll', await rolling(), 2);
+  await tool(table, 'Take back').click();
+  equal('marbles that roll after one move back', await rolling(), 1);
+  await tool(table, 'Take back').click();
+  equal('marbles in the row again', [await marbles(table), await rolling()], [start, 0]);
+});
+
 await runChecks();

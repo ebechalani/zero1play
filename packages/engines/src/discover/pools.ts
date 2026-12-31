@@ -12,6 +12,8 @@ export const PLANETS = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn'
 export const SKY = ['sun', 'earth', 'jupiter', 'saturn', 'mars', 'venus', 'mercury', 'neptune', 'uranus', 'moon', 'pluto'] as const;
 export type SkyId = (typeof SKY)[number];
 export const isPlanet = (id: string) => (PLANETS as readonly string[]).includes(id);
+/** Its place, counted from the Sun. Mars is the fourth one, also where only a part of the row is asked for. */
+export const rankOf = (id: string) => (PLANETS as readonly string[]).indexOf(id) + 1;
 
 interface InstrumentFacts {
   /** Instruments that sound alike. They are never offered together when one of them is heard. */

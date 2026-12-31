@@ -1,6 +1,6 @@
 // Chooses the colours to be made, from easy to difficult.
 import type { Difficulty, Rng } from '@zero1/core';
-import { distance, type Rgb } from './color.ts';
+import { distance, toLab, type Rgb } from './color.ts';
 import { dropsIn, mixPaint, PAINTS, recipesOf, type Paint, type Recipe } from './pigments.ts';
 import { addLights, lightsOf, type Lights } from './spots.ts';
 
@@ -39,6 +39,7 @@ export function rightRecipes({ tubes, room, wanted, tolerance }: Omit<PaintRound
     .sort((a, b) => dropsIn(a) - dropsIn(b));
 }
 
+const isPale = (color: Rgb) => Math.hypot(...toLab(color).slice(1)) < 11;
 const usesOf = (amounts: readonly number[]) => amounts.filter((amount) => amount > 0).length;
 
 /** One candidate for every round. `effort` says how difficult one is; it rises from the first round to the last. */
@@ -93,7 +94,7 @@ export function planLight(rng: Rng, steps: number, count: number, difficulty: Di
   }
   const candidates = all
     .filter(({ lights, color }) => usesOf(lights) > 1 && Math.max(...lights) > steps / 2 && all.every((other) => other.lights === lights || distance(other.color, color) >= tolerance))
-    // A lamp that is neither off nor fully on has to be found by looking.
-    .map((one) => ({ ...one, effort: one.lights.filter((step) => step > 0 && step < steps).length * 2 + usesOf(one.lights) }));
+    // A lamp that is neither off nor fully on has to be found by looking, and pale colours are the hardest to judge.
+    .map((one) => ({ ...one, effort: one.lights.filter((step) => step > 0 && step < steps).length * 2 + usesOf(one.lights) + (isPale(one.color) ? 3 : 0) }));
   return climb(rng, candidates, count).map(({ lights }) => round(lights));
 }

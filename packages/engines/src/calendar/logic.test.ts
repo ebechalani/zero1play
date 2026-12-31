@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { daysBetween, isLastOfItsKind, isSameDay, lengthOf, monthOf, pageOf, placeOf, plus, rankOf, rowsOf, seasonOf, WEEK, weekdayOf, weekFrom, yearOf, type Day } from './dates.ts';
 import { readFeast } from './feasts.ts';
 import { calendar, MODES } from './logic.ts';
-import { endOf, RING_SIZE, TRAY, type CalendarRound, type CountRound, type FindRound, type OrderRound, type StepsRound } from './rounds.ts';
+import { endOf, RING_SIZE, TRAY, trayAfter, type CalendarRound, type CountRound, type FindRound, type OrderRound, type StepsRound } from './rounds.ts';
 
 const RULES = { rounds: null, timeLimitSec: null, attemptsPerRound: null, hints: true, shuffle: true, scoring: 'stars' as const, passAccuracy: 0.6 };
 const plan = (config: object, difficulty: Difficulty, seed: number, rounds: number | null = null) =>
@@ -169,6 +169,21 @@ describe('the round year', () => {
       expect(new Set(places).size).toBe(places.length);
       expect(Math.min(...places)).toBeGreaterThan(0);
       expect([...tray].sort()).toEqual(gaps.slice(0, TRAY).sort());
+    }
+  });
+  it('always has the piece in the tray that belongs into the glowing place', () => {
+    for (const { round } of rounds) {
+      if (round.mode !== 'order') continue;
+      const rng = createRng(round.gaps.length);
+      let placed: number[] = [];
+      while (placed.length < round.gaps.length) {
+        const lying = trayAfter(round, placed).filter((item) => item !== undefined);
+        expect(lying).toContain(round.gaps.find((item) => !placed.includes(item)));
+        expect(new Set(lying).size).toBe(lying.length);
+        // A child may put any of them where it belongs, not only the one that is asked for.
+        placed = [...placed, rng.pick(lying)];
+      }
+      expect(trayAfter(round, placed).every((item) => item === undefined)).toBe(true);
     }
   });
   it('counts steps that lead somewhere else, and offers one right name', () => {

@@ -2,10 +2,11 @@
 // touch gets the next colour. Older ones choose colours, and on the big board mirrors paint along.
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Icon } from '@zero1/art';
-import { useEnding, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { svgPicture, useEnding, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { Board, type BoardHandle } from './Board.tsx';
 import { hop } from './hop.ts';
+import { KeptSheet } from './KeptSheet.tsx';
 import { planRoom } from './layout.ts';
 import type { GridPaintConfig, GridPaintRound, Size } from './logic.ts';
 import { imagesOf } from './painting.ts';
@@ -29,6 +30,7 @@ export function Free({ round: { size, seed, mirrors }, roundIndex, env, api }: S
   const { t, n } = useLocale();
   const stage = useRef<HTMLDivElement>(null);
   const sheet = useRef<BoardHandle>(null);
+  const picture = useRef<SVGSVGElement>(null);
   const { width, height } = useStageSize(stage);
   const [long, short] = BOARDS[size];
   /** Whoever turns the tablet keeps the picture as it is. */
@@ -95,6 +97,11 @@ export function Free({ round: { size, seed, mirrors }, roundIndex, env, api }: S
     api.attempt({ question: 'made', correct: true, quiet: true });
   };
 
+  const keep = useEffectEvent(() => api.keep(svgPicture(picture.current!)));
+  useEffect(() => {
+    if (isFinished) keep();
+  }, [isFinished]);
+
   // At the end the picture plays itself, column by column like a music box.
   const isPlayed = beat !== null && beat >= cols;
   const play = useEffectEvent((column: number) => {
@@ -122,6 +129,11 @@ export function Free({ round: { size, seed, mirrors }, roundIndex, env, api }: S
   return (
     <div ref={stage} className="gp-stage" style={{ '--z1-speed': env.speed } as CSSProperties} data-calm={env.reducedMotion || undefined}>
       <PaintBox />
+      {isFinished && (
+        <div hidden>
+          <KeptSheet ref={picture} {...{ cells, cols, kinds }} />
+        </div>
+      )}
       {width > 0 && (
         <>
           <Board

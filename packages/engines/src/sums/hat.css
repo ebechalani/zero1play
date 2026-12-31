@@ -151,7 +151,7 @@
     .sm-hat[data-shown] .sm-hat-place { transform: rotate(38deg) scale(0.85) translate(-4%, -10%); }
     .sm-ask { inset: 0 0 0 52cqw; }
     .sm-ask > .sm-plate { font-size: 17cqh; }
-    .sm-again { right: 0; bottom: auto; top: 0; }
+    .sm-again { right: 0; bottom: 0; }
     .sm-lineup { inset: 0 0 0 52cqw; --size: min(47cqw / clamp(3, var(--count), 6), 30cqh); flex-wrap: wrap; align-content: center; }
   }
 

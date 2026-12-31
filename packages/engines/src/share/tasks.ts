@@ -72,7 +72,7 @@ export function allTasks(kind: WishKind | null, limits: TaskLimits): Task[] {
     const tasks = range(fewest, limits.friends).flatMap((friends) => tasksFor(friends, kind, limits));
     if (tasks.length === 0) continue;
     // One each is hardly sharing, and three things are none for somebody who can share thirty.
-    const real = tasks.filter(({ each, count }) => each > 1 && count >= limits.most * 0.3);
+    const real = tasks.filter(({ each, count }) => each > 1 && count >= limits.most * 0.4);
     return (real.length > 0 ? real : tasks).sort((a, b) => a.count - b.count);
   }
   return [];

@@ -1,5 +1,5 @@
 // The album: what each child has painted, to look at, save, print and hang up.
-import { newId, nowIso, sha256, type AlbumPicture, type ContentManager, type FileRef, type Profile, type WriteOp, type ZeroStorage } from '@zero1/core';
+import { newId, nowIso, sha256, type AlbumPicture, type ContentManager, type FileRef, type KeptPicture, type Profile, type WriteOp, type ZeroStorage } from '@zero1/core';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { HeldFiles } from './held-files.ts';
 import type { ProfilesStore } from './profiles.ts';
@@ -12,15 +12,12 @@ export interface PicturesState {
   pictures: AlbumPicture[];
 }
 
-/** A picture that has just been finished. */
-export type NewPicture = Pick<AlbumPicture, 'mime' | 'width' | 'height'> & { bytes: Uint8Array<ArrayBuffer> };
-
 export interface PicturesStore extends StoreApi<PicturesState> {
   /**
    * Puts a picture into the album of the active child. Null when there is nobody to keep it for.
    * On a full device it rejects with a StorageFullError, and the album stays as it was.
    */
-  keep(picture: NewPicture, activityId: string): Promise<AlbumPicture | null>;
+  keep(picture: KeptPicture, activityId: string): Promise<AlbumPicture | null>;
   /** Throws a picture of the active child away, also from the wall of the room. */
   remove(id: string): Promise<void>;
 }

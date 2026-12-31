@@ -54,16 +54,18 @@ export function QuestionStage({ config, round, env, api }: StageProps<QuizConfig
   };
   const right = answers.find(({ id }) => id === rightId)!;
   const finish = useEffectEvent(async () => {
-    const more = ask.fact ?? right.text;
+    // Whoever is shown the answer hears just that. There are seconds, not minutes, and the question has to stay beside it.
+    const more = (isOver && ask.fact) || right.text;
     // An own answer in another language is only read with the eyes.
     if (canRead) await tell(api, more, env.speed);
     setTold(true);
   });
   useEffect(() => {
-    if (!isShown) return;
+    // Nobody talks behind an open menu.
+    if (!isShown || isTold || (env.paused && !env.reveal)) return;
     const timer = setTimeout(() => void finish(), 700 / env.speed);
     return () => clearTimeout(timer);
-  }, [isShown, env.speed]);
+  }, [isShown, isTold, env.paused, env.reveal, env.speed]);
 
   /* ---------- Hints ---------- */
 
@@ -109,15 +111,16 @@ export function QuestionStage({ config, round, env, api }: StageProps<QuizConfig
   if (!plan) return <div className="quiz-stage" {...keys} />;
 
   const { board, font, card, answerFont } = plan;
-  const says = isShown && ask.fact ? digits(ask.fact) : digits(ask.question);
-  const saysFont = isShown && ask.fact ? fontFor([says], { ...textRoom(board, plan.picture) }, line, font, measure) : font;
+  const fact = isOver ? ask.fact : undefined;
+  const says = digits(fact ?? ask.question);
+  const saysFont = fact ? fontFor([says], { ...textRoom(board, plan.picture) }, line, font, measure) : font;
   return (
     <div className="quiz-stage" {...keys} onKeyDown={walkWithArrows} style={{ '--z1-speed': env.speed } as CSSProperties}>
       <div className="quiz-table" data-beside={plan.isBeside || undefined} style={{ gap: gapOf({ width, height }) }}>
         <div data-pop>
           <Board size={board} isGlad={isShown}>
             {plan.picture > 0 && <Picture resource={picture} alt="" className="quiz-picture" style={{ width: plan.picture }} />}
-            <p key={says} className="quiz-says" lang={ask.lang} dir={ask.lang === 'ar' ? 'rtl' : 'ltr'} data-spoken={reader.at === 0 || undefined} data-fact={(isShown && !!ask.fact) || undefined} style={{ fontSize: saysFont, lineHeight: line }}>
+            <p key={says} className="quiz-says" lang={ask.lang} dir={ask.lang === 'ar' ? 'rtl' : 'ltr'} data-spoken={reader.at === 0 || undefined} data-fact={fact !== undefined || undefined} style={{ fontSize: saysFont, lineHeight: line }}>
               {says}
             </p>
             {isOver && !isTold && ask.fact ? (

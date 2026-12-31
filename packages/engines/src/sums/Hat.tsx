@@ -79,10 +79,10 @@ export function Hat({ round, env, api }: StageProps<SumsConfig, HatRound>) {
     } else setHeard(true);
   });
   useEffect(() => {
-    if (!isFound || isHeard) return;
+    if (!isFound || isHeard || env.paused) return;
     const timer = setTimeout(countOne, (counted === 0 ? PAUSE : counted < total ? COUNT : 1400) / env.speed);
     return () => clearTimeout(timer);
-  }, [isFound, isHeard, counted, total, env.speed]);
+  }, [isFound, isHeard, counted, total, env.paused, env.speed]);
   /** So many things have their number. */
   const known = env.reveal ? total : counted;
 
@@ -101,6 +101,8 @@ export function Hat({ round, env, api }: StageProps<SumsConfig, HatRound>) {
   }, [isOver, asked]);
 
   const showsStory = !isShown && (env.hint > 0 || env.reducedMotion);
+  /** Of two kinds, the voice names the one that is asked for. */
+  const hear = () => void api.say(ask.of === 'all' ? spoken(S.inside) : `${spoken(env.resource(kinds[ask.of] ?? '')?.name ?? (ask.of === 0 ? S.yellowStar : S.blueStar))}. ${spoken(S.inside)}`);
   const askedKinds = ask.of === 'all' ? kinds.map((_, kind) => kind as 0 | 1) : [ask.of];
   let withNumber = 0;
   return (
@@ -153,7 +155,7 @@ export function Hat({ round, env, api }: StageProps<SumsConfig, HatRound>) {
         <div className="sm-ask" data-waits={!isOver || undefined}>
           {isOver && (
             <>
-              <SumPlate id={asked} ems={3.4 + askedKinds.length * 1.4} label={`${t(S.inside)} (${askedKinds.map(nameOf).join(' + ')})`} onHear={() => void api.say(spoken(S.inside))}>
+              <SumPlate id={asked} ems={3.4 + askedKinds.length * 1.4} label={`${t(S.inside)} (${askedKinds.map(nameOf).join(' + ')})`} onHear={hear}>
                 {askedKinds.map((kind) => <span key={kind} className="sm-asked">{thingOf(kind)}</span>)}
                 <i>=</i>
                 <Slot />

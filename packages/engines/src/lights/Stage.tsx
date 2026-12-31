@@ -140,7 +140,8 @@ function Windows({ round, plan, house }: { round: LightsRound; plan: Plan; house
             room={room}
             wallpaper={wallpaper}
             isLit={isLit}
-            mood={house.isDone ? goal : null}
+            goal={goal}
+            isDone={house.isDone}
             hasMoon={(house.moons & bit) !== 0}
             invites={(house.inviting & bit) !== 0}
             isAimed={(aimed & bit) !== 0}

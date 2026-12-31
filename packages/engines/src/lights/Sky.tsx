@@ -29,11 +29,11 @@ interface SkyProps {
 
 export function Sky({ plan, seed, dark, windows, isAsleep, isCalm, onMoon }: SkyProps) {
   const stars = useMemo(() => {
-    const { width, height, roof, wall, ground, moon, tool } = plan;
+    const { width, height, roof, wall, ground, moon, trees, tool } = plan;
     const rng = createRng(seed);
     const isFree = (x: number, y: number) =>
       (y < roof.y - 8 || x < wall.x - 14 - Math.max(0, y - roof.y) * 0.2 || x > wall.x + wall.w + 14) &&
-      Math.hypot(x - moon.x, y - moon.y) > moon.r * 1.5 && !(x > width - tool * 1.6 && y < tool * 1.6);
+      [{ ...moon, r: moon.r * 1.4 }, ...trees].every((one) => Math.hypot(x - one.x, y - one.y) > one.r + 8) && !(x > width - tool * 1.6 && y < tool * 1.6);
     const found: { x: number; y: number; r: number; turn: number }[] = [];
     // On a narrow screen there is little sky, and then there are fewer stars.
     for (let i = 0; i < 400 && found.length < windows + 5; i++) {
@@ -64,7 +64,7 @@ export function Sky({ plan, seed, dark, windows, isAsleep, isCalm, onMoon }: Sky
 
 /** A string of lamps below the roof and balloons at both sides say from afar that there is a party. */
 export function PartyThings({ plan, isOn }: { plan: Plan; isOn: boolean }) {
-  const { roof, wall, cell, ground, width, trees } = plan;
+  const { roof, wall, cell, ground, sign } = plan;
   const [left, right, y] = [wall.x + 2, wall.x + wall.w - 2, roof.y + roof.h - 2];
   const count = Math.max(6, Math.round(wall.w / Math.max(38, cell.w * 0.42)));
   const step = (right - left) / count;
@@ -73,8 +73,9 @@ export function PartyThings({ plan, isOn }: { plan: Plan; isOn: boolean }) {
   const high = Math.min(side * 1.38, wall.h * 0.8);
   return (
     <>
-      {side > 44 && [wall.x - (high / 1.38) * 0.98, wall.x + wall.w + (high / 1.38) * 0.02].map((x, i) => (
-        (i === 0 || trees.length > 0 || x + high / 1.38 < width) && <Drawing key={i} className="lo-balloons" svg={BALLOONS} style={{ left: x, top: ground - high * (i ? 1.5 : 1.24), height: high, '--late': i } as CSSProperties} />
+      {/* On the left there may be the sign already. */}
+      {side > 44 && [wall.x - (high / 1.38) * 0.98, wall.x + wall.w + (high / 1.38) * 0.02].slice(sign.hasPost ? 1 : 0).map((x, i) => (
+        <Drawing key={x} className="lo-balloons" svg={BALLOONS} style={{ left: x, top: ground - high * (1.24 + i * 0.26), height: high, '--late': i } as CSSProperties} />
       ))}
       <svg className="lo-lamps" width={plan.width} height={plan.height} aria-hidden="true" data-on={isOn || undefined}>
         <path d={`M${left} ${y}${Array.from({ length: count }, () => `q${step / 2} ${r * 1.5} ${step} 0`).join('')}`} />

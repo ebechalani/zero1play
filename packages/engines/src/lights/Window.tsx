@@ -6,8 +6,9 @@ export interface WindowProps extends Omit<ComponentPropsWithRef<'button'>, 'chil
   room: Room;
   wallpaper: number;
   isLit: boolean;
+  goal: 'sleep' | 'party';
   /** Everybody has what they wanted: the friend behind this window sleeps or dances. */
-  mood: 'sleep' | 'party' | null;
+  isDone: boolean;
   /** A hint: this one has to be pressed. */
   hasMoon: boolean;
   invites: boolean;
@@ -20,8 +21,8 @@ export interface WindowProps extends Omit<ComponentPropsWithRef<'button'>, 'chil
 }
 
 /** A window with somebody or something behind it, a lamp, and a blind that comes down when it is dark. */
-export function Window({ room, wallpaper, isLit, mood, hasMoon, invites, isAimed, late, beat, style, ...button }: WindowProps) {
-  const isAsleep = mood === 'sleep' && room.asleep !== undefined;
+export function Window({ room, wallpaper, isLit, goal, isDone, hasMoon, invites, isAimed, late, beat, style, ...button }: WindowProps) {
+  const isAsleep = isDone && goal === 'sleep' && room.asleep !== undefined;
   return (
     <button
       type="button"
@@ -31,15 +32,17 @@ export function Window({ room, wallpaper, isLit, mood, hasMoon, invites, isAimed
       data-invites={invites || undefined}
       data-aimed={isAimed || undefined}
       data-asleep={isAsleep || undefined}
-      data-dances={(mood === 'party' && room.asleep !== undefined) || undefined}
+      data-dances={(isDone && goal === 'party' && room.asleep !== undefined) || undefined}
       style={{ ...style, '--late': late } as CSSProperties}
       {...button}
     >
       <span className="lo-halo" />
       <span className="lo-frame" data-beat={beat === 0 ? undefined : beat % 2}>
         <span className="lo-room" data-wallpaper={wallpaper}>
-          <Drawing className="lo-somebody" svg={(isAsleep && room.asleep) || room.awake} />
           <span className="lo-dark" />
+          {/* Both are there from the beginning, so that nobody waits for a picture at the end. */}
+          <Drawing className="lo-somebody" data-hidden={isAsleep || undefined} svg={room.awake} />
+          {goal === 'sleep' && room.asleep && <Drawing className="lo-somebody" data-hidden={!isAsleep || undefined} svg={room.asleep} />}
           <span className="lo-blind">
             <i />
           </span>

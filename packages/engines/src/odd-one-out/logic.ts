@@ -1,5 +1,4 @@
-import { type EngineLogic, type LocalizedText, type PlanContext, type Resource, type SettingSpec } from '@zero1/core';
-import { forLevel } from '@zero1/core';
+import { forLevel, type EngineLogic, type LocalizedText, type Resource, type SettingSpec } from '@zero1/core';
 import { z } from 'zod';
 import { setLevel, startingConfig, zIds, zLevels } from '../kit/config.ts';
 import { available, isPicture, text } from '../kit/pictures.ts';
@@ -213,7 +212,7 @@ export const oddOneOut: EngineLogic<OddConfig, OddRound> = {
     if (trouble === 'too-few') return [{ level: 'error', slotId: 'items', message: MESSAGES[config.by === 'sound' ? 'too-quiet' : 'too-few'] }];
     return [{ level: 'warning', slotId: 'items', message: MESSAGES[trouble] }];
   },
-  plan: (config, ctx: PlanContext) => {
+  plan: (config, ctx) => {
     if (!isRule(config)) return planPictures(config, ctx);
     const level = forLevel(config.levels, ctx.difficulty);
     const rules = level.rules.length > 0 ? level.rules : LEVELS[ctx.difficulty].rules;

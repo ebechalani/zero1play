@@ -1,0 +1,171 @@
+.mc-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mc-board {
+  position: absolute;
+  inset: 0;
+  display: block;
+  -webkit-tap-highlight-color: transparent;
+}
+.mc-place {
+  cursor: pointer;
+  outline: none;
+}
+.mc-above {
+  pointer-events: none;
+}
+
+/* ---------- Paint spreads, and something grows in it ---------- */
+
+.mc-splash {
+  animation: mc-splash calc(0.42s / var(--z1-speed)) ease-out both;
+}
+.mc-dry {
+  animation: mc-dry calc(0.3s / var(--z1-speed)) calc(0.22s / var(--z1-speed)) ease-in both;
+}
+.mc-grow {
+  animation: mc-grow calc(0.5s / var(--z1-speed)) calc(0.16s / var(--z1-speed)) cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+@keyframes mc-splash {
+  from { transform: scale(0.05); }
+}
+@keyframes mc-dry {
+  from { opacity: 0; }
+}
+@keyframes mc-grow {
+  from { transform: scale(0); }
+}
+
+/* ---------- Two neighbours with the same colour ---------- */
+
+.mc-shiver {
+  animation: mc-shiver calc(2.6s / var(--z1-speed)) linear infinite;
+}
+.mc-shy {
+  animation: mc-shy calc(2.6s / var(--z1-speed)) ease-in-out infinite;
+}
+@keyframes mc-shiver {
+  0%, 26%, 100% { transform: none; }
+  3%, 11%, 19% { transform: translate(-3.5px, 1.5px); }
+  7%, 15%, 23% { transform: translate(3.5px, -1.5px); }
+}
+@keyframes mc-shy {
+  0%, 30%, 100% { transform: none; }
+  5%, 17% { transform: rotate(-13deg); }
+  11%, 23% { transform: rotate(13deg); }
+}
+
+/* ---------- Light ---------- */
+
+.mc-glow {
+  animation: mc-glow calc(1.3s / var(--z1-speed)) ease-in-out infinite alternate;
+}
+@keyframes mc-glow {
+  from { opacity: 0.25; }
+  to { opacity: 1; }
+}
+.mc-current {
+  opacity: 0;
+  transition: opacity calc(0.4s / var(--z1-speed)) calc(0.25s / var(--z1-speed));
+}
+.mc-current[data-lit] {
+  opacity: 0.85;
+}
+
+/* ---------- The end ---------- */
+
+.mc-board[data-done] .mc-cheer {
+  animation: mc-cheer calc(0.62s / var(--z1-speed)) ease-in-out 2;
+}
+@keyframes mc-cheer {
+  0%, 100% { transform: none; }
+  20% { transform: scale(1.12, 0.86); }
+  55% { transform: translateY(-26px) scale(0.95, 1.12); }
+}
+.mc-float {
+  animation: mc-float calc(4s / var(--z1-speed)) ease-in-out infinite alternate;
+}
+@keyframes mc-float {
+  from { transform: translateY(-3px) rotate(-3deg); }
+  to { transform: translateY(3px) rotate(3deg); }
+}
+
+/* ---------- Pots ---------- */
+
+.mc-pots {
+  position: absolute;
+  display: grid;
+}
+.mc-pot {
+  position: relative;
+  width: var(--b);
+  height: var(--b);
+  padding: 0;
+  border: 0;
+  border-radius: 34%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mc-pot::before {
+  position: absolute;
+  inset: 1px;
+  border: calc(var(--b) * 0.055) solid #ffc93c;
+  border-radius: inherit;
+  background: #fffdf3;
+  box-shadow: 0 calc(var(--b) * 0.05) 0 #d98312;
+  opacity: 0;
+  transition: opacity 0.12s;
+  content: '';
+}
+.mc-pot[aria-pressed='true']::before {
+  opacity: 1;
+}
+.mc-pot > svg {
+  position: absolute;
+  inset: 9%;
+  width: 82%;
+  height: 82%;
+  overflow: visible;
+  transform-origin: 50% 90%;
+  transition: transform calc(0.22s / var(--z1-speed)) cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.mc-pot[aria-pressed='false'] > svg {
+  transform: scale(0.94);
+}
+.mc-pot:active > svg {
+  transform: scale(1.02, 0.86);
+}
+.mc-pot:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 1px;
+  box-shadow: inset 0 0 0 3px var(--focus-inside);
+}
+.mc-ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.mc-ghost > svg {
+  position: absolute;
+  width: calc(var(--b) * 0.85);
+  height: calc(var(--b) * 0.85);
+  translate: -50% -78%;
+}
+
+.mc-stage[data-calm] *,
+.mc-stage[data-calm] *::before {
+  animation: none !important;
+  transition: none !important;
+}

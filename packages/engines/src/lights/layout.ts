@@ -69,8 +69,8 @@ export function planHouse({ width, height }: Size, size: number): Plan {
     : { x: width / 2, y: roof.y + roofHigh * 0.54, r, hasPost };
 
   const tool = clamp(Math.min(width, height) * 0.13, 48, 72);
-  const moonR = clamp(Math.min(side * 0.34, height * 0.12), Math.min(width * 0.066, 26), 62);
-  const moon = { x: margin + Math.max(moonR * 1.15, Math.min(side * 0.42, 210) * 0.8), y: margin + moonR * (side > 90 ? 1.35 : 1.1), r: moonR };
+  const moonR = clamp(Math.min(side * 0.34, height * 0.12), Math.min(width * 0.06, 26), 62);
+  const moon = { x: margin * 0.6 + Math.max(moonR * 1.1, Math.min(side * 0.42, 210) * 0.8), y: margin + moonR * (side > 90 ? 1.35 : 1.1), r: moonR };
 
   // Round trees where there is room, the bigger one far from the door.
   const trees: Round[] = [];

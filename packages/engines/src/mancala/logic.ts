@@ -54,17 +54,9 @@ export const mancala: EngineLogic<MancalaConfig, MancalaRound> = {
 
   createConfig: ({ catalog, preset }) => zMancalaConfig.parse(startingConfig('mancala', catalog, preset)),
   instructions: ({ levels }, difficulty) =>
-    levels[difficulty ?? 1].chain
-      ? text(
-          'Sow your seeds! Make 2 or 3 in the last pits over there, and they are yours.',
-          'Sème tes graines ! Fais 2 ou 3 dans les derniers trous d’en face, et elles sont à toi.',
-          'لِنَزْرَعِ الْبُذُورَ! إِذَا صَارَ فِي آخِرِ الْحُفَرِ الْمُقَابِلَةِ 2 أَوْ 3 فَهِيَ لَنَا.',
-        )
-      : text(
-          'Sow your seeds! Make 2 or 3 in the last pit over there, and they are yours.',
-          'Sème tes graines ! Fais 2 ou 3 dans le dernier trou, en face, et elles sont à toi.',
-          'لِنَزْرَعِ الْبُذُورَ! إِذَا صَارَ فِي آخِرِ حُفْرَةٍ مُقَابِلَةٍ 2 أَوْ 3 فَهِيَ لَنَا.',
-        ),
+    levels[difficulty].chain
+      ? text('Sow, and harvest twos and threes over there, even several pits at once!', 'Sème, et récolte les 2 et les 3 en face, même plusieurs trous à la fois !', 'لِنَزْرَعْ، وَنَحْصُدْ كُلَّ اثْنَتَيْنِ أَوْ ثَلَاثٍ فِي الْمُقَابِلِ، حَتَّى مِنْ عِدَّةِ حُفَرٍ مَعًا!')
+      : text('Sow your seeds, and harvest twos and threes over there!', 'Sème tes graines, et récolte les 2 et les 3 en face !', 'لِنَزْرَعِ الْبُذُورَ، وَنَحْصُدْ كُلَّ اثْنَتَيْنِ أَوْ ثَلَاثٍ فِي الْمُقَابِل!'),
   resourceIds: () => [],
   slots: [],
   settings: [

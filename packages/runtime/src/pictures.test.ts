@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
-import { StorageFullError, type AlbumPicture } from '@zero1/core';
+import { StorageFullError, type AlbumPicture, type KeptPicture } from '@zero1/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Zero1App } from './app.ts';
-import { isHung, MAX_PICTURES, type NewPicture } from './pictures.ts';
+import { isHung, MAX_PICTURES } from './pictures.ts';
 import { AVATAR, createWorld, noRoom, type Computer } from './test-kit.ts';
 
 const world = await createWorld();
@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 /** A painting. Every name is another one. */
-const painting = (name: string): NewPicture => ({ bytes: new TextEncoder().encode(`painting ${name}`), mime: 'image/webp', width: 1400, height: 1000 });
+const painting = (name: string): KeptPicture => ({ bytes: new TextEncoder().encode(`painting ${name}`), mime: 'image/webp', width: 1400, height: 1000 });
 /** An app in which these children live. The first of them plays. */
 async function home(...names: string[]) {
   const computer = world.computer();

@@ -49,16 +49,22 @@ export function askable(candidates: Candidate[]): Candidate[] {
 
 export const factOf = (resource: Resource | undefined, fact: string): string | undefined => resource?.attributes[fact];
 
-/** Questions about one fact: whoever has another value is certainly wrong, and whoever has none stays away. */
+/** Animals of all kinds walk and swim, not only those of whom the library says it first. The cards tell it, and nobody is asked. */
+const UNASKED = ['movement:walk', 'movement:swim'];
+/** What could be right as well: cats and bees live on many a farm, and cakes are made from grain, too. */
+const CLOSE: Record<string, readonly string[]> = { 'habitat:farm': ['home', 'garden'], 'food-group:grain': ['sweet'], 'food-group:dairy': ['sweet'] };
+
+/** Questions about one fact: whoever has another value is certainly wrong, and whoever has none or one that is close stays away. */
 export function aboutFact(things: Resource[], fact: string): Candidate[] {
   const known = things.filter((thing) => factOf(thing, fact) !== undefined);
   return askable(
-    known.map((thing) => ({
-      type: 'fact' as const,
-      answer: thing.id,
-      about: `${fact}:${factOf(thing, fact)}`,
-      others: known.filter((other) => factOf(other, fact) !== factOf(thing, fact)).map(({ id }) => id),
-    })),
+    known.flatMap((thing) => {
+      const value = factOf(thing, fact)!;
+      const about = `${fact}:${value}`;
+      if (UNASKED.includes(about)) return [];
+      const others = known.filter((other) => ![value, ...(CLOSE[about] ?? [])].includes(factOf(other, fact)!)).map(({ id }) => id);
+      return [{ type: 'fact' as const, answer: thing.id, about, others }];
+    }),
   ).filter(({ others }) => others.length >= Math.min(2, things.length - 1));
 }
 

@@ -61,15 +61,15 @@ export interface NotesPlan {
 /** Room of one try, in small pegs. */
 export const noteFor = (places: number, isCount: boolean) => ({ width: places * 1.14 + (isCount ? 3.5 : 0) + 0.7, height: isCount ? 1.5 : 1.72 });
 
-/** As few columns as possible, as large as possible, with one line more than there are tries. */
-export function notesPlan({ width, height }: Size, tries: number, places: number, isCount: boolean): NotesPlan {
+/** As few columns as possible, as large as possible. There is always a line that waits for the next try. */
+export function notesPlan({ width, height }: Size, tries: number, places: number, isCount: boolean, largest = 64): NotesPlan {
   const note = noteFor(places, isCount);
-  const count = Math.min(MOST_NOTES, Math.max(tries, height > width ? 6 : 4));
+  const count = Math.min(MOST_NOTES, Math.max(tries + 1, height > width ? 5 : 4));
   let best: NotesPlan = { cols: 1, rows: count, mini: 0 };
   for (let cols = 1; cols <= 5; cols++) {
     const rows = Math.ceil(count / cols);
-    const mini = Math.min(width / cols / note.width, height / rows / note.height, 50);
+    const mini = Math.min(width / cols / note.width, height / rows / note.height, largest);
     if (mini > best.mini * 1.02) best = { cols, rows, mini };
   }
-  return { ...best, rows: Math.max(best.rows, Math.floor(height / (best.mini * note.height))) };
+  return best;
 }

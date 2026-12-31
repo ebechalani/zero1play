@@ -1,17 +1,91 @@
-import { Icon } from '@zero1/art';
-import type { StageProps } from '@zero1/engine-sdk';
-import { ToyButton } from '@zero1/ui';
+import { useMemo, useRef } from 'react';
+import { useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { useLocale } from '@zero1/i18n';
+import { useNumberVoice } from '../counting/counting.ts';
+import { MatchTable } from '../kit/match/MatchTable.tsx';
+import { other, type Side } from '../kit/match/rules.ts';
+import { growing } from '../kit/match/search.ts';
+import { useMatch } from '../kit/match/useMatch.ts';
+import { advise, dream, STRENGTHS, TIPS } from './friends.ts';
+import { chooseLayout } from './geometry.ts';
 import type { MancalaConfig, MancalaRound } from './logic.ts';
+import './mancala.css';
+import { seedRules, sow, startOf, type Game } from './rules.ts';
+import { SeedBoard } from './SeedBoard.tsx';
+import { framesOf, pilesOf, timeOf, useSowing, type Frame } from './sowing.ts';
+import { S, WORDS } from './strings.ts';
 
-export function Stage({ round, env, api }: StageProps<MancalaConfig, MancalaRound>) {
-  const finish = () => {
-    if (env.paused) return;
-    api.attempt({ question: `${round.number}`, correct: true });
-    api.complete();
+/** Every seed of a move sounds a little higher than the one before. */
+const STEPS = [0, 2, 4, 7, 9];
+const climbing = (index: number) => 55 + STEPS[index % 5]! + 12 * Math.floor(index / 5);
+
+export function Stage({ round, roundIndex, roundCount, env, api }: StageProps<MancalaConfig, MancalaRound>) {
+  const { t, n } = useLocale();
+  const say = useNumberVoice(api);
+  const { cols, chain, seeds, begins, aloud, numbers } = round;
+  const game = useMemo<Game>(() => ({ cols, chain }), [cols, chain]);
+  const rules = useMemo(() => seedRules(game), [game]);
+  // Zero always has the ring, also when it is the friend.
+  const child: Side = env.friend === 'zero' ? 1 : 0;
+  const start = useMemo(() => startOf(game, seeds, begins === 'child' ? child : other(child)), [game, seeds, begins, child]);
+
+  const harvest = (taken: number, high: number) => {
+    for (let i = 0; i < Math.min(taken, 4); i++) api.note(67 + high * 2 + i * 5, { instrument: 'kalimba', seconds: 0.5, volume: 0.7 });
   };
+  const match = useMatch({
+    rules,
+    start,
+    child,
+    seed: round.seed,
+    strength: growing(STRENGTHS[round.friend], roundIndex, roundCount),
+    tips: TIPS,
+    choose: round.friend === 'careless' ? (state, rng, why) => (why === 'tip' ? advise(state, game) : dream(state, rng, game)) : undefined,
+    // The friend waits until the last seed lies still.
+    takes: (pit, state) => timeOf(framesOf(pilesOf(state), state, pit, game, aloud)),
+    describe: (pit, state) => {
+      const { taken, after } = sow(state, pit, game);
+      const place = { pit: n((pit % cols) + 1) };
+      return taken.length > 0 ? t(S.harvest, { ...place, n: n(after.stores[state.turn] - state.stores[state.turn]) }) : t(S.pit, { n: place.pit });
+    },
+    onMove: (pit, by, state) => {
+      // Nothing moves in calm mode, so the whole move sounds at once.
+      const { taken } = sow(state, pit, game);
+      if (!env.reducedMotion || taken.length === 0) return api.sfx('drop');
+      harvest(taken.length + 1, 0);
+      if (aloud && by === child) say(sow(state, pit, game).after.stores[by]);
+    },
+    words: WORDS,
+    env,
+    api,
+  });
+
+  const onFrame = (frame: Frame, index: number, frames: readonly Frame[]) => {
+    const { kind, piles } = frame;
+    if (kind === 'sow') {
+      api.note(climbing(index - 1), { instrument: 'marimba', seconds: 0.3 });
+      if (aloud) say(index);
+    }
+    if (kind === 'take') {
+      harvest(frame.moving.length, frames.slice(0, index).filter((one) => one.kind === 'take').length);
+      // What is in the tray now, once everything is there.
+      if (aloud && frames[index + 1]?.kind !== 'take' && match.last !== null) say(piles[2 * cols + (match.last < cols ? 0 : 1)]!.length);
+    }
+    if (kind === 'spare') void api.say(t(S.spared));
+    if (kind === 'gather') {
+      api.sfx('whoosh');
+      void api.say(t(S.gather));
+    }
+  };
+  const sowing = useSowing({ match, game, aloud, env, onFrame });
+
+  const area = useRef<HTMLDivElement>(null);
+  const stage = useStageSize(area);
+  const layout = useMemo(() => chooseLayout({ cols, numbers, isLeft: env.dir === 'ltr' }, stage), [cols, numbers, env.dir, stage]);
   return (
-    <ToyButton size="lg" color="leaf" onClick={finish}>
-      <Icon name="check" />
-    </ToyButton>
+    <div ref={area} className="mc-area">
+      <MatchTable match={match} env={env} aspect={layout.width / layout.height}>
+        {(size) => <SeedBoard match={match} round={round} game={game} layout={layout} sowing={sowing} size={size} env={env} api={api} />}
+      </MatchTable>
+    </div>
   );
 }

@@ -7,6 +7,7 @@ export * from './GameStage.tsx';
 export * from './Player.tsx';
 export { LEVEL_LOOK, type LevelChoices } from './Levels.tsx';
 export * from './Completion.tsx';
+export * from './PictureFrame.tsx';
 export * from './ActivityCover.tsx';
 export * from './LessonCover.tsx';
 export * from './world/WorldPicture.tsx';

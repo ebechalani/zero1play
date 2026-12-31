@@ -10,7 +10,7 @@ import { askOf, KNOWN_FACTS, tellOf } from './facts.ts';
 import { discover, type AskRound, type DiscoverConfig, type DiscoverRound } from './logic.ts';
 import { HOMES, MUSIC_WORDS } from './orchestra.ts';
 import { PAINT_WORDS } from './paints.ts';
-import { CALLS, COLOUR_IDS, COLOURS, INSTRUMENT_IDS, INSTRUMENTS, isPlanet, PLANETS, SKY, soundAlike, TOLD, type InstrumentId, type Topic } from './pools.ts';
+import { CALLS, COLOUR_IDS, COLOURS, INSTRUMENT_IDS, INSTRUMENTS, isPlanet, PLANETS, rankOf, SKY, soundAlike, TOLD, type InstrumentId, type Topic } from './pools.ts';
 import { SKY_WORDS, WIDTHS } from './sky.ts';
 import { S } from './strings.ts';
 
@@ -82,6 +82,15 @@ describe('one right answer', () => {
     }
     expect(asked).toBeGreaterThan(200);
   });
+  it('facts: nobody is asked what is true for others as well', () => {
+    const farm = ['cow', 'sheep', 'hen', 'horse', 'chick', 'duck', 'goat', 'rabbit', 'donkey', 'dog', 'cat', 'bee'];
+    const facts = [farm, ANIMALS, OBJECTS].flatMap((items) => every('pictures', { items })).flatMap(asksOf).filter(({ type }) => type === 'fact');
+    expect(facts.filter(({ about }) => about === 'movement:walk' || about === 'movement:swim')).toEqual([]);
+    const onFarms = facts.filter(({ about }) => about === 'habitat:farm');
+    // Cats, dogs and bees live on farms, too.
+    for (const { choices } of onFarms) expect(choices.filter((id) => ['dog', 'cat', 'bee'].includes(id))).toEqual([]);
+    expect(onFarms.length).toBeGreaterThan(0);
+  });
   it('calls: nobody else sounds alike', () => {
     for (const rounds of every('pictures')) {
       for (const { type, answer, choices } of asksOf(rounds)) if (type === 'call') expect(choices.filter((id) => soundAlike(id, answer))).toEqual([answer]);
@@ -112,6 +121,9 @@ describe('one right answer', () => {
         expect(round.tray).not.toEqual(round.things);
       }
     }
+  });
+  it('planets: the places in the row have their true numbers', () => {
+    expect([...PLANETS].map(rankOf)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
   it('two languages: asks in both, and only where both have a word', () => {
     const foreign = every('words', { second: 'fr' }).flatMap(asksOf).filter((round) => round.foreign);

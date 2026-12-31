@@ -10,7 +10,7 @@ import { sumOf, type Table, type Take } from './nim.ts';
 import { S } from './strings.ts';
 import { FOLLOW, rollTime, wayOut, type Board, type Spot } from './tracks.ts';
 
-/** The marbles of the newest move, on their way out. */
+/** The marbles of a move, on their way out. */
 export interface Rolling extends Take {
   id: number;
   /** So many stay in the row. */
@@ -20,7 +20,8 @@ interface MarbleBoardProps {
   match: Match<Table, Take>;
   round: LastMarbleRound;
   board: Board;
-  rolling: Rolling | null;
+  /** The newest moves, the last one at the end: two quick children do not wait for each other’s marbles. */
+  rolling: readonly Rolling[];
   size: Size;
   env: StageEnv;
   api: StageApi;
@@ -118,9 +119,14 @@ export function MarbleBoard({ match, round, board, rolling, size, env, api }: Ma
                 </button>
               );
             })}
-            {rolling?.row === row && rolling.left === marbles && Array.from({ length: rolling.take }, (_, i) => {
-              const index = rolling.left + i;
-              return <Leaving key={`${rolling.id} ${index}`} way={wayOut(track, index)} late={(rolling.take - 1 - i) * FOLLOW} env={env} api={api} index={index * 5 + row * 2} kind={kindOf(index, left === 0 && rolling.take === 1)} />;
+            {rolling.map((move) => {
+              // Whoever takes a move back has all its marbles in the row again.
+              if (move.row !== row || move.left < marbles) return null;
+              const isEnd = left === 0 && move === rolling.at(-1);
+              return Array.from({ length: move.take }, (_, i) => {
+                const index = move.left + i;
+                return <Leaving key={`${move.id} ${index}`} way={wayOut(track, index)} late={(move.take - 1 - i) * FOLLOW} env={env} api={api} index={index * 5 + row * 2} kind={kindOf(index, isEnd && i === 0)} />;
+              });
             })}
           </div>
         );
@@ -164,7 +170,7 @@ function Leaving({ way, late, index, kind, env, api }: LeavingProps) {
   const sound = useEffectEvent(() => api.note(72 + [0, 4, 7, 12, 16][Math.round(late / FOLLOW) % 5]!, { instrument: 'marimba', seconds: 0.35 }));
   useEffect(() => {
     roll();
-    const timer = setTimeout(sound, late);
+    const timer = setTimeout(sound, late / env.speed);
     return () => clearTimeout(timer);
   }, [late]);
   return (

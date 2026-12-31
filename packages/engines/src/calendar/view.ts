@@ -1,5 +1,6 @@
 import type { EngineView } from '@zero1/engine-sdk';
-import type { CalendarConfig, CalendarRound } from './logic.ts';
+import type { CalendarConfig } from './logic.ts';
+import type { CalendarRound } from './rounds.ts';
 import { Stage } from './Stage.tsx';
 
 export const view: EngineView<CalendarConfig, CalendarRound> = { engineId: 'calendar', Stage };

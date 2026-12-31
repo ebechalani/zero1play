@@ -106,6 +106,13 @@ export function SpotStage({ round, env, api }: StageProps<QuizConfig, SpotRound>
     if (told) void goOn();
   }, [told]);
 
+  /** What there is to say about the word: that it was here, that it was not, or still only the question. */
+  const verdict = env.reveal ? (ask.seen ? 'here' : 'nowhere') : told;
+  const sayAnswer = useEffectEvent(() => void api.say(spoken(ask.seen ? S.here : S.nowhere, { word: spokenName(ask.id) })));
+  useEffect(() => {
+    if (env.reveal) sayAnswer();
+  }, [env.reveal]);
+
   const isWindowOpen = (index: number) => {
     if (phase === 'running') return index === at;
     if (staysOpen || isShown || told === 'nowhere') return true;
@@ -141,7 +148,7 @@ export function SpotStage({ round, env, api }: StageProps<QuizConfig, SpotRound>
       <div className="quiz-table" data-beside={plan.isBeside || undefined} style={{ gap: gapOf({ width, height }) }}>
         <div data-pop>
           <Board size={board} isDark isGlad={phase === 'over' || env.reveal}>
-            <div role="group" aria-label={t(S.list)} className="quiz-windows" dir={dir} style={{ gridTemplateColumns: `repeat(${plan.cols}, ${plan.window.width}px)`, gridTemplateRows: `repeat(${Math.ceil(wordIds.length / plan.cols)}, ${plan.window.height}px)`, gridAutoFlow: direction === 'column' ? 'column' : 'row', gap: plan.gap, fontSize: font, lineHeight: line }}>
+            <div role="group" aria-label={t(S.list)} className="quiz-windows" data-direction={direction} dir={dir} style={{ '--window-w': `${plan.window.width}px`, '--window-h': `${plan.window.height}px`, '--cols': plan.cols, '--rows': Math.ceil(wordIds.length / plan.cols), gap: plan.gap, width: plan.cols * plan.window.width + (plan.cols - 1) * plan.gap + 1, fontSize: font, lineHeight: line } as CSSProperties}>
               {wordIds.map((id, i) => {
                 const isOpenNow = isWindowOpen(i);
                 return (
@@ -158,7 +165,7 @@ export function SpotStage({ round, env, api }: StageProps<QuizConfig, SpotRound>
             <>
               <div className="quiz-seen">
                 <Picture resource={env.resource(ask.id)} alt="" />
-                <FitText className="quiz-seen-words">{t(told === 'here' ? S.here : told === 'nowhere' ? S.nowhere : S.seen, { word: nameOf(ask.id) })}</FitText>
+                <FitText className="quiz-seen-words">{t(verdict ? S[verdict] : S.seen, { word: nameOf(ask.id) })}</FitText>
               </div>
               <div className="quiz-choices">
                 <span data-mark={marks.of('yes')} data-chosen={showsYes || undefined}>

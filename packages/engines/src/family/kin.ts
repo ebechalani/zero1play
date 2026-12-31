@@ -59,12 +59,13 @@ function areHalf(family: Family, one: string, other: string): boolean {
 }
 
 /** Who `to` is to `from`. Null for the same person, and for ties that have no word here. */
-export function kinOf(family: Family, from: string, to: string): Kin | null {
-  if (from === to) return null;
+export const kinOf = (family: Family, from: string, to: string): Kin | null => (from === to ? null : (byBirth(family, from, to) ?? byPartner(family, from, to)));
+
+function byBirth(family: Family, from: string, to: string): Kin | null {
   const sex = find(family, to).sex;
   const pick = <F, M>(woman: F, man: M) => (sex === 'f' ? woman : man);
   const way = meet(family, from, to);
-  if (!way) return byPartner(family, from, to);
+  if (!way) return null;
   const { up, down } = way;
   const sexOf = (id: string) => find(family, id).sex;
   switch (`${up.length - 1}${down.length - 1}`) {
@@ -85,7 +86,7 @@ function byPartner(family: Family, from: string, to: string): Kin | null {
   const isTheirs = isWoman(family, to);
   for (const partner of partnersOf(family, to)) {
     if (partner === from) return isTheirs ? 'wife' : 'husband';
-    const kin = kinOf(family, from, partner);
+    const kin = byBirth(family, from, partner);
     if (kin === 'mother' || kin === 'father') return isTheirs ? 'stepmother' : 'stepfather';
     if (kin === 'aunt-f' || kin === 'aunt-m' || kin === 'uncle-f' || kin === 'uncle-m') return `${isTheirs ? 'uncles-wife' : 'aunts-husband'}-${kin.at(-1) as Sex}`;
   }
@@ -126,10 +127,16 @@ export const allWho = <P extends Relative>(family: readonly P[], from: string, w
 export function wayTo(family: Family, from: string, to: string): string[] {
   const way = meet(family, from, to);
   if (!way) {
-    const partner = partnersOf(family, to).find((id) => id === from || kinOf(family, from, id) !== null);
+    const partner = partnersOf(family, to).find((id) => id === from || byBirth(family, from, id) !== null);
     return partner === undefined ? [] : partner === from ? [to] : [...wayTo(family, from, partner), to];
   }
   const { up, down } = way;
   const isLong = up.length > 1 && down.length > 1 && up.length + down.length > 4;
   return [...up.slice(1, isLong ? -1 : undefined), ...down.slice(1)].filter((id) => !find(family, id).isUnseen);
+}
+
+/** Those between two people who follow each other on such a way, but are not named there: a shared parent, or an empty place. */
+export function between(family: Family, from: string, to: string): string[] {
+  const way = meet(family, from, to);
+  return way ? [...way.up.slice(1), ...way.down.slice(1, -1)].filter((id) => id !== to) : [];
 }

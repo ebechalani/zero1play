@@ -15,8 +15,8 @@ export const EDGE = 12;
 const LARGEST = 190;
 /** A train in one piece is easier to read than one in two rows, as long as its wagons are not smaller than this. */
 const READABLE = 70;
-/** In the shed there is often more room than on the rails. */
-const LARGER = 1.3;
+/** How much bigger the wagons in the shed may be than those on the rails, or how much smaller. */
+const RATIOS = [1, 1.08, 1.16, 1.24, 1.3, 0.92, 0.84];
 
 export interface Room {
   /** Pixels: the width of a wagon on the rails. */
@@ -49,6 +49,7 @@ export function planRoom({ width, height }: Size, { wagons, shed, scale }: { wag
   const down = height - roof - lamp * 0.3 - 3 * EDGE;
   const largest = LARGEST * scale;
   let best: Room | undefined;
+  let score = 0;
   for (const count of [1, 2, 3]) {
     if (best && best.rows.length === 1 && best.unit >= READABLE) break;
     const rows = intoRows(wagons, count);
@@ -56,11 +57,13 @@ export function planRoom({ width, height }: Size, { wagons, shed, scale }: { wag
     const trainHigh = rows.length * (TALL + BED + AIR);
     for (let lines = 1; lines <= 4; lines++) {
       const cols = Math.ceil(shed / lines);
-      const [cell, shedHigh] = [1 + 2 * AROUND, lines * (TALL + 2 * AROUND)];
-      const unit = Math.min(across / wide, across / (cols * cell), down / (trainHigh + shedHigh), largest);
-      const choice = Math.min(across / (cols * cell), (down - unit * trainHigh) / shedHigh, unit * LARGER, largest);
-      const isBetter = !best || unit > best.unit + 0.5 || (unit > best.unit - 0.5 && choice > best.choice + 0.5);
-      if (isBetter) best = { unit, rows, choice, cols, lines, roof, lamp };
+      for (const ratio of RATIOS) {
+        const unit = Math.min(across / wide, (across / (cols * (1 + 2 * AROUND)) - 1) / ratio, down / (trainHigh + ratio * lines * (TALL + 2 * AROUND)), largest / Math.max(1, ratio));
+        const choice = unit * ratio;
+        if (unit * choice <= score * 1.01) continue;
+        score = unit * choice;
+        best = { unit, rows, choice, cols, lines, roof, lamp };
+      }
     }
   }
   return { ...best!, unit: Math.floor(best!.unit), choice: Math.floor(best!.choice) };

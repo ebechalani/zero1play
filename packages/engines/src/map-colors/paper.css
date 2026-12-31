@@ -1,0 +1,19 @@
+.mc-paper {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 4mm;
+}
+.mc-paper > svg {
+  flex: none;
+}
+.mc-crayons {
+  display: grid;
+  gap: 2.5mm;
+}
+.mc-crayons svg {
+  display: block;
+  width: 24mm;
+  height: 8.5mm;
+}

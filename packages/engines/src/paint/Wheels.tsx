@@ -5,6 +5,7 @@ import { useLocale } from '@zero1/i18n';
 import { toolSvg } from './drawings.ts';
 import { RADIUS, Ring, VIEW, Wheel } from './Gears.tsx';
 import { Invitation } from './Guides.tsx';
+import { pictureOfPaint } from './keep.ts';
 import type { PaintConfig, WheelsRound } from './logic.ts';
 import { noteOf } from './notes.ts';
 import type { ColorId } from './palette.ts';
@@ -39,7 +40,7 @@ export function Wheels({ round, env, api }: StageProps<PaintConfig, WheelsRound>
   const gear = useRef<SVGSVGElement>(null);
   const pen = useRef<HTMLSpanElement>(null);
 
-  const finish = useFinish({ env, api }, isMade);
+  const finish = useFinish({ env, api }, isMade, (framed) => pictureOfPaint(framed, { paper: isNight ? 'night' : 'white', isRound: true }));
   const isOff = env.paused || finish.isFramed;
   const machine = useWheel({
     canvas, gear, pen, wheel, hole, color, isOff,

@@ -185,8 +185,8 @@
     position: absolute;
     inset: calc(var(--u) * (1 - var(--piece)) / 2 - var(--u) * 0.1);
     border-radius: 50%;
-    background: radial-gradient(closest-side, #ffffff 74%, #ff6b6b 76% 92%, rgb(255 107 107 / 0));
-    animation: ml-glow calc(1s / var(--z1-speed, 1)) ease-in-out infinite;
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.55) 74%, #ff5a5f 76% 88%, rgb(255 179 169 / 0.8) 90% 96%, rgb(255 179 169 / 0));
+    animation: ml-throb calc(1s / var(--z1-speed, 1)) ease-in-out infinite;
   }
   .ml-piece[data-take] .ml-body {
     animation: ml-tremble calc(900ms / var(--z1-speed, 1)) ease-in-out infinite;
@@ -211,9 +211,9 @@
   }
   .ml-sails {
     position: absolute;
-    left: calc((var(--rim) + var(--span) / 2 - 0.62) * var(--u));
-    top: calc((var(--rim) + var(--span) / 2 - 0.62) * var(--u));
-    width: calc(1.24 * var(--u));
+    left: calc((var(--rim) + var(--span) / 2 - 0.58) * var(--u));
+    top: calc((var(--rim) + var(--span) / 2 - 0.58) * var(--u));
+    width: calc(1.16 * var(--u));
     pointer-events: none;
   }
   .ml-sails > * {
@@ -296,13 +296,27 @@
     width: 74%;
     height: 74%;
   }
-  /* On the plate of a phone there is room for two short rows. */
+  /* On a plate there is room for two short rows. */
   .mt-extra > .ml-rack {
-    --size: calc(var(--seat) * 0.33);
+    --size: calc(var(--seat) * 0.165);
     display: grid;
-    grid-template-rows: repeat(2, auto);
-    grid-auto-flow: column;
+    grid-template-columns: repeat(5, auto);
+    justify-content: center;
     gap: 0.0625rem;
+  }
+  .mt-extra > .ml-rack[data-few] {
+    --size: calc(var(--seat) * 0.27);
+    grid-template-columns: repeat(3, auto);
+  }
+  .mt-table[data-mode='stacked'] .mt-extra > .ml-rack {
+    --size: calc(var(--seat) * 0.31);
+  }
+  .mt-table[data-mode='stacked'] .mt-extra > .ml-rack[data-few] {
+    --size: calc(var(--seat) * 0.42);
+  }
+  /* The face and the sign say who it is. */
+  .mt-table[data-mode='stacked'] .mt-seat:has(.ml-rack) .mt-name {
+    display: none;
   }
   .mt-extra .ml-waits {
     width: 100%;
@@ -340,6 +354,9 @@
 
   @keyframes ml-glow {
     50% { opacity: 0.5; }
+  }
+  @keyframes ml-throb {
+    50% { transform: scale(0.92); }
   }
   @keyframes ml-wave {
     0%, 30%, 100% { opacity: 0; transform: scale(0.8); }

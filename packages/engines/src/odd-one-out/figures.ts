@@ -57,7 +57,7 @@ export function traitsOf(figure: Figure): Record<string, Value> {
   switch (figure.kind) {
     case 'toy': {
       const { shape, color, isSmall, isStriped, dots, inner } = figure;
-      return { shape, color, size: isSmall, stripes: isStriped, dots, even: dots % 2 === 0, inner: inner ?? '', twin: inner === shape, corners: dots === CORNERS[shape] };
+      return { shape, color, size: isSmall, stripes: isStriped, dots, even: dots % 2 === 0, inner: inner ?? '', twin: inner === shape, corners: dots > 0 && dots === CORNERS[shape] };
     }
     case 'fish':
       return { color: figure.color, size: figure.isSmall, stripes: figure.isStriped, turn: figure.turn, axis: figure.turn === 'left' || figure.turn === 'right' };
@@ -91,6 +91,8 @@ const POLYGONS: readonly Shape[] = ['triangle', 'square', 'pentagon', 'hexagon']
 /** One of each pair is much lighter than the other, so that also those see it who cannot tell the colours apart. */
 const DARK: readonly Color[] = ['blue', 'purple'];
 const LIGHT: readonly Color[] = ['yellow', 'orange', 'pink'];
+/** Black dots can be seen on these. */
+const PALE: readonly Color[] = [...LIGHT, 'green', 'red'];
 
 /** One value for each figure, in a mix where nobody stands out. */
 function spread<T extends Value>(rng: Rng, values: readonly T[], count: number): T[] {
@@ -120,15 +122,15 @@ type Fish = Extract<Figure, { kind: 'fish' }>;
 type Lists<F> = { [K in Exclude<keyof F, 'kind'>]?: F[K][] };
 
 /** Figures whose traits come from lists, one list for each trait. What is not named is the same for all. */
-function toys({ rng, count, isBusy }: Wish, own: Lists<Toy>, mixed: readonly (keyof Lists<Toy>)[]): Toy[] {
-  const mixes: Required<Lists<Toy>> = {
+function toys({ rng, count, isBusy }: Wish, own: Lists<Toy>, mixed: readonly ('shape' | 'color' | 'isSmall' | 'isStriped' | 'dots')[]): Toy[] {
+  const mixes = {
     shape: spread(rng, BASIC, count), color: spread(rng, COLORS, count), isSmall: spread(rng, [true, false], count),
-    isStriped: spread(rng, [true, false], count), dots: spread(rng, [1, 2, 3, 4], count), inner: same(null, count),
+    isStriped: spread(rng, [true, false], count), dots: spread(rng, [1, 2, 3, 4], count),
   };
-  const usual = { shape: rng.pick(BASIC), color: rng.pick(COLORS), isSmall: false, isStriped: false, dots: 0, inner: null };
+  const usual: Toy = { kind: 'toy', shape: rng.pick(BASIC), color: rng.pick(COLORS), isSmall: false, isStriped: false, dots: 0, inner: null };
   const busy = isBusy ? rng.sample(mixed, 2) : [];
-  const at = <K extends keyof Lists<Toy>>(key: K, i: number): Toy[K] => (own[key] ?? (busy.includes(key) ? mixes[key] : undefined))?.[i] as Toy[K] ?? usual[key];
-  return Array.from({ length: count }, (_, i) => ({ kind: 'toy', shape: at('shape', i), color: at('color', i), isSmall: at('isSmall', i), isStriped: at('isStriped', i), dots: at('dots', i), inner: at('inner', i) }));
+  const lists = { ...Object.fromEntries(busy.map((key) => [key, mixes[key]])), ...own };
+  return Array.from({ length: count }, (_, i) => ({ ...usual, ...Object.fromEntries(Object.entries(lists).map(([key, list]) => [key, list[i]])) }));
 }
 
 const colors = ({ rng, count, isBusy }: Wish) => (isBusy ? spread(rng, COLORS, count) : same(rng.pick(COLORS), count));
@@ -188,8 +190,8 @@ const MAKERS: Record<Rule, (wish: Wish) => Figure[]> = {
     return spread(rng, [0, 1, 2, 3], count).map((turn, i): Figure => ({ kind: 'blocks', color: color[i], piece, turn, isMirrored: i === count - 1 ? !isMirrored : isMirrored }));
   },
   ten: (wish) => {
-    const { rng, count } = wish;
-    const color = colors(wish);
+    const { rng, count, isBusy } = wish;
+    const color = isBusy ? spread(rng, PALE, count) : same(rng.pick(PALE), count);
     return color.map((own, i): Figure => {
       const left = rng.int(2, 8);
       const total = i === count - 1 ? rng.pick([9, 11]) : 10;

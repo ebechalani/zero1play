@@ -70,10 +70,11 @@ export function GrammarStage({ config, round, env, api }: StageProps<QuizConfig,
     setTold(true);
   });
   useEffect(() => {
-    if (!isShown) return;
+    // Nobody talks behind an open menu.
+    if (!isShown || isTold || (env.paused && !env.reveal)) return;
     const pause = setTimeout(() => void finish(), 600 / env.speed);
     return () => clearTimeout(pause);
-  }, [isShown, env.speed]);
+  }, [isShown, isTold, env.paused, env.reveal, env.speed]);
 
   /* ---------- Hints: how many there are and what they do, and then only one word too many ---------- */
 

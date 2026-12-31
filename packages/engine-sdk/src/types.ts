@@ -4,6 +4,7 @@ import type {
   Difficulty,
   EngineId,
   Expression,
+  KeptPicture,
   Lang,
   Library,
   LocalizedText,
@@ -13,6 +14,8 @@ import type {
   Theme,
 } from '@zero1/core';
 import type { NoteOptions, SfxName, SpokenBy } from '@zero1/audio';
+
+export type { KeptPicture };
 
 /** What a stage knows about the world around it. Read-only. */
 export interface StageEnv {
@@ -76,6 +79,11 @@ export interface StageApi {
   mascot(expression: Expression, ms?: number): void;
   /** Tells screen readers what just happened. */
   announce(text: string): void;
+  /**
+   * Puts something that the child has made into the album: call it before `complete()`, and only
+   * when somebody has really painted. Where nobody plays for themselves, nothing is kept.
+   */
+  keep(picture: KeptPicture): void;
 }
 
 export interface StageProps<Config = any, Round = any> {

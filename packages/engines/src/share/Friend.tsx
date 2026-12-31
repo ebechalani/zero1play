@@ -20,7 +20,7 @@ export const LOOKS: Record<FriendId, Look> = {
   frog: { light: '#C9F08D', base: '#6CCB58', deep: '#2E9E5B', soft: '#E9FAC4', own: 'coral' },
   chick: { light: '#FFF0A6', base: '#FFCB3D', deep: '#EE8F1C', soft: '#FFF5CC', own: 'blue' },
   elephant: { light: '#C3D8FF', base: '#7FA6F8', deep: '#4468CF', soft: '#FFC9DF', own: 'yellow' },
-  pig: { light: '#FFD9E8', base: '#FF9DC3', deep: '#D95C95', soft: '#FFC4DB', own: 'leaf' },
+  mouse: { light: '#F1EAFF', base: '#CDBBF3', deep: '#8F74CF', soft: '#FFF3FA', own: 'leaf' },
   cat: { light: '#FFD0A1', base: '#FF9C4A', deep: '#DB5F22', soft: '#FFF1E0', own: 'pink' },
   panda: { light: '#FFFFFF', base: '#EEF2FF', deep: '#A9B7E2', soft: '#FFFFFF', own: 'orange' },
 };
@@ -58,8 +58,8 @@ function Ears({ id }: { id: FriendId }) {
       return both((side) => <g transform={`translate(${side * 27} -84) rotate(${side * 11})`}><rect x="-15" y="-38" width="30" height="78" rx="15" fill={skin(id)} /><rect x="-7" y="-28" width="14" height="56" rx="7" fill={soft} /></g>);
     case 'cat':
       return both((side) => <><path d={`M${side * 64}-34Q${side * 68}-92 ${side * 54}-90 ${side * 36}-88 ${side * 14}-66Z`} fill={skin(id)} /><path d={`M${side * 54}-48Q${side * 57}-76 ${side * 50}-75 ${side * 40}-74 ${side * 28}-62Z`} fill="#FFC0A8" /></>);
-    case 'pig':
-      return both((side) => <path d={`M${side * 62}-40Q${side * 78}-82 ${side * 62}-84 ${side * 36}-84 ${side * 22}-64Z`} fill={deep} />);
+    case 'mouse':
+      return both((side) => <><circle cx={side * 57} cy="-60" r="33" fill={skin(id)} /><circle cx={side * 57} cy="-57" r="21" fill="#FFB6D3" /></>);
     case 'elephant':
       return both((side) => <><ellipse cx={side * 70} cy="-22" rx="31" ry="41" fill={skin(id)} /><ellipse cx={side * 72} cy="-18" rx="18" ry="27" fill={soft} opacity=".8" /></>);
     case 'frog':
@@ -78,19 +78,17 @@ function Nose({ id }: { id: FriendId }) {
   switch (id) {
     case 'elephant':
       return <><path d="M0-14V22Q0 44 20 44" fill="none" stroke={deep} strokeWidth="27" strokeLinecap="round" /><path d="M-1-16V20Q-1 41 19 41" fill="none" stroke="#8DB0FA" strokeWidth="23" strokeLinecap="round" /><path d="M-8 4h11M-8 15h11" stroke={deep} strokeWidth="3.4" strokeLinecap="round" opacity=".5" /></>;
-    case 'pig':
-      return <><ellipse cx="0" cy="1" rx="25" ry="17" fill={deep} /><ellipse cx="0" cy="-1.500" rx="24" ry="15.500" fill="#FFB9D5" />{both((side) => <ellipse cx={side * 9} cy="-1" rx="3.600" ry="5.600" fill="#B4407A" />)}</>;
     case 'chick':
       return null;
     case 'frog':
       return <>{both((side) => <circle cx={side * 7} cy="-22" r="2.600" fill="#1B7256" />)}</>;
     default:
-      return <><ellipse cx="0" cy="10" rx="31" ry="23" fill={soft} /><ellipse cx="0" cy="-3" rx="9.500" ry="6.800" fill={id === 'rabbit' || id === 'cat' ? '#F06A9B' : INK} /><ellipse cx="-3" cy="-5.400" rx="3" ry="1.700" fill="#FFF" opacity=".75" /></>;
+      return <><ellipse cx="0" cy="10" rx="31" ry="23" fill={soft} /><ellipse cx="0" cy="-3" rx="9.500" ry="6.800" fill={id === 'rabbit' || id === 'cat' || id === 'mouse' ? '#F06A9B' : INK} /><ellipse cx="-3" cy="-5.400" rx="3" ry="1.700" fill="#FFF" opacity=".75" /></>;
   }
 }
 
 /** Where the mouth is, and how wide. */
-const MOUTHS: Partial<Record<FriendId, [x: number, y: number, size: number]>> = { frog: [0, -8, 1.7], pig: [0, 23, 1], elephant: [-24, 18, 0.8] };
+const MOUTHS: Partial<Record<FriendId, [x: number, y: number, size: number]>> = { frog: [0, -8, 1.7], elephant: [-24, 18, 0.8] };
 
 function Mouth({ id, mood }: { id: FriendId; mood: Mood }) {
   if (id === 'chick') {

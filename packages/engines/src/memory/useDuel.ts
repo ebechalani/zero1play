@@ -3,11 +3,11 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { createRng } from '@zero1/core';
 import { heard, useEnding, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
-import { reportsOf, resultFor, seedFor, type Partner, type Report } from '../kit/match/match.ts';
+import { reportsOf, resultFor, seedFor, type Partner } from '../kit/match/match.ts';
 import { other, type Outcome, type Side } from '../kit/match/rules.ts';
 import { ENDING, S as MATCH } from '../kit/match/strings.ts';
 import type { TableMatch } from '../kit/match/useMatch.ts';
-import { chooseCard, remembered, REMEMBERS } from './friend.ts';
+import { chooseCard, remembered, shareAfter } from './friend.ts';
 import { useLater } from './later.ts';
 import type { MemoryCard, MemoryRound } from './logic.ts';
 import type { Play } from './play.ts';
@@ -59,7 +59,8 @@ export function useDuel({ play, dealt, match, child, opponent: [partner, setPart
   const [shownRun, setShownRun] = useState(-1);
   const [heardRun, setHeardRun] = useState(-1);
   const [hasLeft, setHasLeft] = useState(false);
-  const reported = useRef(new Set<Report['question']>());
+  /** Matches that the friend has won in this round. */
+  const losses = useRef(0);
 
   const { cards, table, player, owners, turned } = play;
   const score = scoreOf(owners);
@@ -79,7 +80,7 @@ export function useDuel({ play, dealt, match, child, opponent: [partner, setPart
   const isChoosing = isFriendsTurn && !isStill && !table.isCompared && table.open.length < 2;
   const rngFor = (use: number) => createRng(seedFor(seed, use, turned.length));
   useLater(
-    () => play.turn(chooseCard({ cards, table, known: remembered(turned, REMEMBERS[match.friend], seed), rng: rngFor(1) }), other(child)),
+    () => play.turn(chooseCard({ cards, table, known: remembered(turned, shareAfter(match.friend, losses.current), seed), rng: rngFor(1) }), other(child)),
     isChoosing ? (rngFor(2).int(...PAUSE) + (table.open.length > 0 ? listen : 0)) / env.speed : null,
     table,
   );
@@ -96,14 +97,14 @@ export function useDuel({ play, dealt, match, child, opponent: [partner, setPart
     const kind = result === 'draw' ? 'draw' : isShared ? 'beside' : result;
     return say(kind === 'won' ? S.won : ENDING[kind], { name: say(nameOf(outcome === 0 || outcome === 1 ? outcome : child)) });
   };
+  // The ending says how it went. One sound is enough for the three questions, and none after a lost match.
+  const report = () => reportsOf(result!, partner).forEach((question, i) => api.attempt({ ...question, quiet: i > 0 || result === 'lost' }));
   useLater(
     () => {
       setShownRun(run);
-      for (const { question, correct } of reportsOf(result!, partner)) {
-        // A second match can only make it better.
-        if (correct || !reported.current.has(question)) api.attempt({ question, correct });
-        reported.current.add(question);
-      }
+      // A lost match only counts when the child does not play it again.
+      if (result === 'lost' && !isShared) losses.current++;
+      else report();
       api.announce(endingText(t));
       void heard(api.say(endingText(spoken)), env.speed).then(() => setHeardRun(run));
     },
@@ -134,6 +135,10 @@ export function useDuel({ play, dealt, match, child, opponent: [partner, setPart
     // Nobody can forget a card again that was open.
     canUndo: false,
     again: () => canRestart && restart(),
-    goOn: () => !isStill && isChoice && setHasLeft(true),
+    goOn: () => {
+      if (isStill || !isChoice || hasLeft) return;
+      report();
+      setHasLeft(true);
+    },
   };
 }

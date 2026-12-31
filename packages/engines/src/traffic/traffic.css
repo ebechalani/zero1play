@@ -1,0 +1,310 @@
+@layer theme, base, components, utilities;
+
+/* The car park looks the same in every language, so everything on it uses `left` on purpose.
+   `--u` is one place, `--x0` and `--y0` are the upper left corner of the asphalt. */
+@layer components {
+  .tf-stage {
+    position: absolute;
+    inset: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .tf-plate {
+    --round: calc(var(--u) * 0.5);
+    position: absolute;
+    border-radius: var(--round);
+    box-shadow:
+      0 0.375rem 0 #2e8a55,
+      0 0.75rem 1.125rem rgb(30 42 90 / 0.28);
+  }
+  .tf-ground {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    background: #7ccf63;
+  }
+  .tf-ground > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .tf-ground::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 0.1875rem 0.125rem rgb(255 255 255 / 0.65),
+      inset 0 -0.25rem 0.25rem rgb(18 100 70 / 0.35);
+    pointer-events: none;
+  }
+  .tf-park {
+    position: absolute;
+    left: var(--x0);
+    top: var(--y0);
+  }
+
+  /* ---------- Vehicles ---------- */
+
+  .tf-car,
+  .tf-ghost,
+  .tf-arrow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(var(--u) * var(--long, 1));
+    height: calc(var(--u) * var(--high, 1));
+    padding: 0;
+    border: 0;
+    background: none;
+    transform: translate(calc(var(--u) * (var(--col) + var(--pull-x, 0))), calc(var(--u) * (var(--row) + var(--pull-y, 0))));
+  }
+  .tf-car {
+    --pull: 0;
+    --pull-y: var(--pull);
+    z-index: 2;
+    touch-action: none;
+    cursor: grab;
+    outline: none;
+    transition: transform var(--pace, 240ms) cubic-bezier(0.3, 0.8, 0.35, 1);
+  }
+  .tf-car[data-across] {
+    --pull-x: var(--pull);
+    --pull-y: 0;
+  }
+  .tf-car[data-held] {
+    z-index: 3;
+    cursor: grabbing;
+    transition: none;
+  }
+  .tf-body {
+    position: absolute;
+    inset: calc(var(--u) * -0.1);
+    pointer-events: none;
+  }
+  .tf-body > img,
+  .tf-ghost > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: transform 140ms var(--ease-toy);
+  }
+  .tf-ghost > img {
+    inset: calc(var(--u) * -0.1);
+    width: calc(100% + var(--u) * 0.2);
+    height: calc(100% + var(--u) * 0.2);
+  }
+  .tf-car[data-held] .tf-body > img {
+    transform: scale(1.045);
+  }
+  /* A ring around it: with keys, as help, and when the taxi can go. */
+  .tf-car::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--u) * 0.01);
+    border-radius: calc(var(--u) * 0.32);
+    opacity: 0;
+  }
+  .tf-car:focus-visible::before {
+    opacity: 1;
+    box-shadow:
+      0 0 0 calc(var(--u) * 0.02 + 1px) var(--color-white),
+      0 0 0 calc(var(--u) * 0.05 + 3px) var(--color-ink);
+  }
+  .tf-car[data-help],
+  .tf-car[data-ready] {
+    z-index: 3;
+  }
+  .tf-car[data-help]::before,
+  .tf-car[data-ready]::before {
+    opacity: 1;
+    background: rgb(255 236 140 / 0.75);
+    box-shadow:
+      0 0 0 calc(var(--u) * 0.05) #fff3b0,
+      0 0 0 calc(var(--u) * 0.11) #ffc21a;
+  }
+  .tf-plate:not([data-calm]) .tf-car[data-help] .tf-body,
+  .tf-plate:not([data-calm]) .tf-car[data-ready] .tf-body {
+    animation: tf-call 1.3s ease-in-out infinite;
+  }
+  @keyframes tf-call {
+    0%, 40%, 100% { transform: none; }
+    50%, 70% { transform: scale(1.05) rotate(1.6deg); }
+    60%, 80% { transform: scale(1.05) rotate(-1.6deg); }
+  }
+
+  /* The lids of the taxi. It winks with one eye, and now and then it blinks with both. */
+  .tf-lids > i {
+    position: absolute;
+    left: 63.6%;
+    top: 28.4%;
+    width: 12%;
+    height: 21%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, #ffa79b, #f0403f 55%, #c6223f);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    animation: tf-blink 5.2s linear infinite;
+  }
+  .tf-lids > i + i {
+    top: 50%;
+    animation-name: tf-wink;
+  }
+  .tf-lids[data-quiet] > i {
+    animation: none;
+  }
+  @keyframes tf-blink {
+    0%, 68%, 73%, 100% { transform: scaleX(0); }
+    70%, 71% { transform: scaleX(1); }
+  }
+  @keyframes tf-wink {
+    0%, 22%, 32%, 68%, 73%, 100% { transform: scaleX(0); }
+    24%, 30%, 70%, 71% { transform: scaleX(1); }
+  }
+
+  /* On its way home the taxi hurries, and the others hop. */
+  .tf-car[data-away] {
+    z-index: 4;
+    transition-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  .tf-plate:not([data-calm]) .tf-car[data-cheer] .tf-body {
+    animation: tf-hop 460ms calc(var(--turn) * 70ms) ease-in-out 2;
+  }
+  @keyframes tf-hop {
+    0%, 100% { transform: none; }
+    45% { transform: translateY(calc(var(--u) * -0.09)) scale(1.05); }
+  }
+
+  /* ---------- What is painted on the asphalt ---------- */
+
+  .tf-arrow {
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .tf-arrow > svg {
+    width: 52%;
+    rotate: var(--angle);
+    fill: none;
+    stroke: var(--color-white);
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .tf-arrow-side {
+    stroke: #3d4888;
+    opacity: 0.55;
+  }
+  .tf-arrow[data-calling] > svg {
+    width: 62%;
+    stroke: #ffd84d;
+  }
+  .tf-plate:not([data-calm]) .tf-arrow[data-calling] > svg {
+    animation: tf-point 1.2s calc(var(--turn) * 130ms) ease-in-out infinite;
+  }
+  @keyframes tf-point {
+    0%, 100% { opacity: 0.45; scale: 0.86; }
+    45% { opacity: 1; scale: 1.1; }
+  }
+  .tf-ghost {
+    z-index: 1;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* The boom of the gate. It turns around its upper post. */
+  .tf-boom {
+    position: absolute;
+    left: calc(var(--u) * 6.13);
+    top: calc(var(--u) * (var(--gate) - 0.07));
+    z-index: 3;
+    width: calc(var(--u) * 0.13);
+    height: calc(var(--u) * 1.14);
+    margin-left: calc(var(--u) * -0.065);
+    border-radius: calc(var(--u) * 0.07);
+    background:
+      linear-gradient(to right, rgb(255 255 255 / 0.5), transparent 45%, rgb(80 20 70 / 0.3)),
+      repeating-linear-gradient(to bottom, #ff5d5d 0 calc(var(--u) * 0.19), #ffffff calc(var(--u) * 0.2) calc(var(--u) * 0.38));
+    box-shadow: calc(var(--u) * 0.03) calc(var(--u) * 0.05) 0 rgb(30 42 90 / 0.28);
+    transform-origin: 50% 0;
+    transition: transform 620ms var(--ease-toy);
+    pointer-events: none;
+  }
+  .tf-boom[data-open] {
+    transform: rotate(-178deg);
+  }
+
+  /* ---------- Beside the park ---------- */
+
+  .tf-tools {
+    position: absolute;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--size) * 0.3);
+    pointer-events: none;
+  }
+  .tf-tools[data-column] {
+    flex-direction: column;
+    gap: calc(var(--size) * 0.22);
+  }
+  .tf-tools > button {
+    pointer-events: auto;
+    transition: scale 200ms var(--ease-toy);
+  }
+  /* Nothing to take back yet: it waits, a little smaller. */
+  .tf-tools > [data-off] {
+    scale: 0.8;
+  }
+  .tf-sign {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-width: calc(var(--size) * 1.12);
+    height: calc(var(--size) * 1.12);
+    border-radius: calc(var(--size) * 0.34);
+    background: linear-gradient(160deg, #6fa0ff, #2563eb 55%, #1b46b8);
+    box-shadow:
+      inset 0 0 0 calc(var(--size) * 0.05) rgb(255 255 255 / 0.92),
+      0 calc(var(--size) * 0.09) 0 #1b46b8,
+      0 calc(var(--size) * 0.17) calc(var(--size) * 0.14) rgb(18 80 60 / 0.3);
+    color: var(--color-white);
+    font-family: var(--font-display);
+    line-height: 1;
+  }
+  .tf-sign > b {
+    font-size: calc(var(--size) * 0.5);
+    font-weight: 600;
+  }
+  .tf-sign > span {
+    display: flex;
+    align-items: center;
+    gap: 0.15em;
+    margin-top: 0.1em;
+    font-size: calc(var(--size) * 0.27);
+    font-weight: 600;
+    color: #ffe08a;
+  }
+  .tf-praise {
+    position: absolute;
+    left: calc(var(--x0) + var(--u) * 3);
+    top: calc(var(--y0) + var(--u) * (var(--gate) + 0.5));
+    z-index: 6;
+    translate: -50% -50%;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .tf-plate[data-calm] :is(.tf-car, .tf-boom, .tf-body > img) {
+    transition: none;
+  }
+}

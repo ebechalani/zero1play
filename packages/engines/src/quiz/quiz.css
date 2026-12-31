@@ -253,12 +253,23 @@
 
   /* ---------- Windows ---------- */
 
+  /* Lines of words; a short last one stands in the middle. */
   .quiz-windows {
-    display: grid;
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
     align-content: center;
     justify-content: center;
   }
+  .quiz-windows[data-direction='column'] {
+    display: grid;
+    grid-template: repeat(var(--rows), var(--window-h)) / repeat(var(--cols), var(--window-w));
+    grid-auto-flow: column;
+  }
   .quiz-window {
+    flex: none;
+    width: var(--window-w);
+    height: var(--window-h);
     position: relative;
     display: grid;
     place-items: center;
@@ -499,10 +510,11 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    justify-content: center;
     gap: 3mm;
+    box-sizing: border-box;
     min-width: 0;
     height: 100%;
+    padding-top: 1mm;
     color: #000000;
   }
   .quiz-paper p {

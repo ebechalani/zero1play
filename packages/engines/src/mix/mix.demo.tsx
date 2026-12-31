@@ -2,4 +2,9 @@ import { StageHarness } from '@zero1/engine-sdk/harness.ts';
 import { mix } from './logic.ts';
 import { view } from './view.ts';
 
-export const Game = () => <StageHarness view={view} logic={mix} config={{}} />;
+const demo = (config: object, background: string) => () => <StageHarness view={view} logic={mix} config={config} background={background} />;
+
+export const Game = demo({}, 'bg-valley');
+export const Light = demo({ medium: 'light' }, 'bg-valley');
+/** The most that a teacher can wish for. */
+export const Most = demo({ levels: { 3: { drops: 6, white: true, black: true } } }, 'bg-studio');

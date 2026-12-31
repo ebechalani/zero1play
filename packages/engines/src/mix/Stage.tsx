@@ -1,17 +1,10 @@
-import { Icon } from '@zero1/art';
 import type { StageProps } from '@zero1/engine-sdk';
-import { ToyButton } from '@zero1/ui';
-import type { MixConfig, MixRound } from './logic.ts';
+import { Light } from './Light.tsx';
+import type { LightRound, MixConfig, MixRound, PaintRound } from './logic.ts';
+import './mix.css';
+import { Paint } from './Paint.tsx';
 
-export function Stage({ round, env, api }: StageProps<MixConfig, MixRound>) {
-  const finish = () => {
-    if (env.paused) return;
-    api.attempt({ question: `${round.number}`, correct: true });
-    api.complete();
-  };
-  return (
-    <ToyButton size="lg" color="leaf" onClick={finish}>
-      <Icon name="check" />
-    </ToyButton>
-  );
+/** Paint on a palette, or light in a theatre. */
+export function Stage(props: StageProps<MixConfig, MixRound>) {
+  return props.round.medium === 'light' ? <Light {...(props as StageProps<MixConfig, LightRound>)} /> : <Paint {...(props as StageProps<MixConfig, PaintRound>)} />;
 }

@@ -106,6 +106,17 @@ describe('tenths', () => {
     });
     for (const seed of SEEDS) for (const level of LEVELS) expect(new Set(plan<TenthsRound>({ mode: 'tenths' }, level, seed).map(({ way }) => way)).size).toBe(2);
   });
+  it('asks at level 3 for a number in tenths, such as 14/10, and has a name for it', () => {
+    for (const seed of SEEDS) {
+      const inTenths = plan<TenthsRound>({ mode: 'tenths' }, 3, seed).filter(({ asFraction }) => asFraction);
+      expect(inTenths).toHaveLength(1);
+      for (const { way, tenths, room } of inTenths) {
+        expect(way).toBe('lay');
+        expect(isNamed({ above: tenths, below: 10 })).toBe(true);
+        expect(tenths).toBeLessThanOrEqual(room * 10);
+      }
+    }
+  });
   it.each(['tenths-plus', 'tenths-minus', 'tenths-both'])('%s: sums are right, never below zero and never too large', (mode) => {
     for (const wholes of [1, 2, 3, 4, 5]) for (const seed of SEEDS) {
       const rounds = plan<SumRound>({ mode, levels: { 2: { wholes } } }, 2, seed);

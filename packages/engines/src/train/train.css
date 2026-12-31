@@ -3,7 +3,6 @@
 /* `--u` is the width of a wagon, and `--h` its height. */
 @layer components {
   .train-stage {
-    --h: calc(var(--u) * var(--tall));
     --ahead: -1;
     height: 100%;
   }
@@ -11,6 +10,7 @@
     --ahead: 1;
   }
   .train-table {
+    --h: calc(var(--u) * var(--tall));
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -348,6 +348,15 @@
       transform calc(520ms / var(--speed)) ease-in-out,
       opacity calc(520ms / var(--speed)) ease-in;
     transform-origin: top;
+  }
+  /* The bar to pull it down. */
+  .train-door::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 0.75rem;
+    border-radius: 0 0 1rem 1rem;
+    background: linear-gradient(var(--color-yellow-light), var(--color-yellow) 40%, var(--color-yellow-deep));
   }
   .train-shed[data-open] .train-door {
     opacity: 0;

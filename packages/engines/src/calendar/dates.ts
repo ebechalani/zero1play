@@ -53,6 +53,8 @@ export function placeOf({ page, day }: Day, first: FirstDay): { row: number; col
 }
 /** Weeks that a month touches: four, five or six. */
 export const rowsOf = (page: number, first: FirstDay) => placeOf({ page, day: lengthOf(page) }, first).row + 1;
+/** Weeks on the longest of these pages, the first and the last included. */
+export const mostRows = ([from, to]: readonly [number, number], first: FirstDay) => Math.max(...Array.from({ length: to - from + 1 }, (_, i) => rowsOf(from + i, first)));
 
 /** The third Tuesday of a month has the rank 3. */
 export const rankOf = ({ day }: Day) => Math.ceil(day / WEEK);

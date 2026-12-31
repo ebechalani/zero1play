@@ -88,7 +88,8 @@ describe('pictures', () => {
           const known = ids.map((id) => factsOf(LIBRARY.get(id)!));
           const odd = ids.indexOf(oddId);
           expect(new Set(ids).size).toBe(ids.length);
-          expect(ids.length).toBe(level === 3 ? 5 : 4);
+          // Some facts have only three pictures.
+          expect(level === 3 ? [4, 5] : [4]).toContain(ids.length);
           known.forEach((facts, i) => expect(facts[reason!.fact] === reason!.value, `${ids[i]} in ${ids.join(' ')}`).toBe(i !== odd));
           expect(isOther(reason!.fact, reason!.value, known[odd][reason!.fact])).toBe(true);
           expect(doubtsAbout(known, odd, reason!.fact), `level ${level}, ${reason!.fact}: ${ids.join(' ')}, not ${oddId}`).toBeLessThan(10);

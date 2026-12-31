@@ -1,0 +1,205 @@
+@layer theme, base, components, utilities;
+
+/* The board looks the same in every language, so everything on it uses `left` on purpose.
+   `--u` is the distance between two pits. */
+@layer components {
+  .mc-area {
+    position: absolute;
+    inset: 0;
+  }
+  .mc-board {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: calc(var(--u) * 0.44);
+    box-shadow: 0 calc(var(--u) * 0.12) calc(var(--u) * 0.2) rgb(30 42 90 / 0.34);
+    touch-action: none;
+  }
+  .mc-wood {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .mc-star-face {
+    fill: #a55c30;
+    stroke: #a55c30;
+    transition: fill 300ms, stroke 300ms;
+  }
+  .mc-star[data-full] .mc-star-face {
+    fill: var(--color-yellow-light);
+    stroke: var(--color-yellow);
+  }
+  .mc-star[data-full] {
+    animation: mc-star calc(900ms / var(--z1-speed, 1)) var(--ease-toy) 3;
+  }
+  @keyframes mc-star {
+    50% { transform: scale(1.5) rotate(20deg); }
+  }
+
+  /* ---------- Pits ---------- */
+
+  .mc-pit {
+    position: absolute;
+    left: calc(var(--u) * var(--x));
+    top: calc(var(--u) * var(--y));
+    width: calc(var(--u) * 0.98);
+    height: calc(var(--u) * (var(--ry) * 2 + 0.06));
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    transform: translate(-50%, -50%);
+    touch-action: none;
+  }
+  .mc-pit[data-open] {
+    cursor: pointer;
+  }
+  .mc-pit::before,
+  .mc-pit::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--u) * 0.035);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  /* These can be sown. */
+  .mc-pit[data-open]::before {
+    box-shadow: 0 0 0 calc(var(--u) * 0.03) #fff3c4, 0 0 calc(var(--u) * 0.16) calc(var(--u) * 0.05) rgb(255 226 122 / 0.85);
+    animation: mc-glow calc(2s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  @keyframes mc-glow {
+    50% { opacity: 0.45; }
+  }
+  .mc-pit:is([data-from], [data-tip])::before {
+    background: rgb(255 243 176 / 0.35);
+    animation: none;
+  }
+  .mc-pit[data-path]::after {
+    background: rgb(255 255 255 / 0.2);
+  }
+  .mc-pit:is([data-landing], [data-ripe], [data-stays])::after {
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0) 60%, rgb(255 255 255 / 0.6));
+    box-shadow: 0 0 0 calc(var(--u) * 0.055) var(--color-white), 0 0 calc(var(--u) * 0.18) calc(var(--u) * 0.06) rgb(255 255 255 / 0.7);
+  }
+  .mc-pit[data-ripe]::after {
+    background: radial-gradient(closest-side, rgb(255 232 140 / 0.15) 40%, rgb(255 214 92 / 0.85));
+    box-shadow: 0 0 0 calc(var(--u) * 0.06) var(--color-yellow), 0 0 calc(var(--u) * 0.24) calc(var(--u) * 0.09) rgb(255 226 122 / 0.95);
+  }
+  .mc-pit:focus-visible {
+    z-index: 3;
+    outline: 0.25rem solid var(--color-ink);
+    outline-offset: 0.125rem;
+    box-shadow: 0 0 0 0.1875rem var(--color-white);
+  }
+
+  /* ---------- Seeds ---------- */
+
+  .mc-seeds {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .mc-seed,
+  .mc-hand {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate(calc(var(--u) * var(--x) - 50%), calc(var(--u) * var(--y) - 50%));
+    transition: transform calc(var(--step) / var(--z1-speed, 1)) cubic-bezier(0.35, 0.1, 0.3, 1);
+  }
+  .mc-seed {
+    width: calc(var(--u) * var(--seed));
+    height: calc(var(--u) * var(--seed) * 0.8);
+  }
+  .mc-hop,
+  .mc-turn,
+  .mc-bean {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .mc-hop::before {
+    content: '';
+    position: absolute;
+    inset: 14% -6% -18% 4%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(52 16 6 / 0.62) 45%, rgb(52 16 6 / 0));
+  }
+  .mc-hop[data-hop='a'] {
+    animation: mc-hop-a calc(var(--step) / var(--z1-speed, 1)) ease-in-out;
+  }
+  .mc-hop[data-hop='b'] {
+    animation: mc-hop-b calc(var(--step) / var(--z1-speed, 1)) ease-in-out;
+  }
+  @keyframes mc-hop-a {
+    45% { transform: translateY(-55%) scale(1.22); }
+  }
+  @keyframes mc-hop-b {
+    45% { transform: translateY(-55%) scale(1.22); }
+  }
+
+  /* ---------- The hand ---------- */
+
+  .mc-hand {
+    z-index: 50;
+    width: calc(var(--u) * 0.94);
+    height: calc(var(--u) * 1);
+    opacity: 0;
+    transition-property: transform, opacity;
+  }
+  .mc-hand[data-shown] {
+    opacity: 1;
+  }
+  .mc-mitten {
+    width: 100%;
+    height: 100%;
+  }
+  .mc-hand[data-invite] .mc-mitten {
+    scale: 0.72;
+    animation: mc-beckon calc(1.5s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  @keyframes mc-beckon {
+    50% { transform: translateY(calc(var(--way) * -26%)); }
+  }
+
+  /* ---------- Numbers ---------- */
+
+  .mc-sign {
+    position: absolute;
+    left: calc(var(--u) * var(--x));
+    top: calc(var(--u) * var(--y));
+    display: grid;
+    place-items: center;
+    min-width: calc(var(--u) * 0.36);
+    height: calc(var(--u) * 0.32);
+    margin: calc(var(--u) * -0.16) 0 0;
+    padding-inline: calc(var(--u) * 0.07);
+    border-radius: calc(var(--u) * 0.16);
+    background: linear-gradient(160deg, var(--color-white), #ffefd2);
+    box-shadow: 0 calc(var(--u) * 0.03) 0 #8e4a22, 0 calc(var(--u) * 0.05) calc(var(--u) * 0.06) rgb(60 20 8 / 0.4);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: max(1.125rem, calc(var(--u) * 0.27));
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .mc-sign[data-ripe] {
+    background: var(--color-yellow);
+  }
+  .mc-score {
+    min-width: calc(var(--u) * 0.5);
+    height: calc(var(--u) * 0.48);
+    margin-top: calc(var(--u) * -0.24);
+    border-radius: calc(var(--u) * 0.24);
+    font-size: max(1.25rem, calc(var(--u) * 0.36));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mc-board :is(.mc-seed, .mc-hand, .mc-hop, .mc-mitten, .mc-star, .mc-pit, .mc-pit::before) { animation: none; transition: none; }
+  }
+  :root[data-motion='reduced'] .mc-board :is(.mc-seed, .mc-hand, .mc-hop, .mc-mitten, .mc-star, .mc-pit, .mc-pit::before) { animation: none !important; transition: none; }
+}

@@ -4,6 +4,7 @@ import {
   withSnapshots,
   type Activity,
   type Difficulty,
+  type KeptPicture,
   type Lang,
   type Library,
   type LocalizedText,
@@ -16,7 +17,7 @@ import { LocaleProvider, useLocale } from '@zero1/i18n';
 import { KidDialog, Plate, RingProgress, RoundButton, SpeechBubble, Spinner, ToyButton } from '@zero1/ui';
 import { useStore } from 'zustand';
 import { createCompanion } from './companion.ts';
-import { HostContext } from './Completion.tsx';
+import { HostContext, KeptContext } from './Completion.tsx';
 import { EffectsContext, EffectsLayer, useEffects } from './effects/Effects.tsx';
 import { instructionOf, openGame } from './game.ts';
 import { GameStage, type PlayerSettings } from './GameStage.tsx';
@@ -58,6 +59,11 @@ export interface PlayerProps {
   onFinish(result: PlayResult): void;
   /** The child leaves. The snapshot is null when there is nothing to continue. */
   onExit(snapshot: SessionSnapshot | null): void;
+  /**
+   * Keeps something that the child has made, and resolves to true once it is in the album. The end
+   * of the game shows it then. Left out where there is no album.
+   */
+  onKeep?(picture: KeptPicture): Promise<boolean>;
   /** Takes the place of the game when it is over. */
   outro?: ReactNode;
   /**
@@ -129,7 +135,7 @@ function createAlarm(isAwake: boolean) {
 }
 
 function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof createAlarm> }) {
-  const { activity, library, difficulty, companion: friend, settings, muted, onMuted, onProgress, onPlayed, onFinish, onExit, outro, game, levels, relaxed = false, controls, quiet = false, alarm, onAnswer } = props;
+  const { activity, library, difficulty, companion: friend, settings, muted, onMuted, onProgress, onPlayed, onFinish, onExit, outro, game, levels, relaxed = false, controls, quiet = false, alarm, onAnswer, onKeep } = props;
   const { lang, dir, t, spoken } = useLocale();
   const shared = useAudio();
   const [audio] = useState(() => (quiet ? sleepy(shared, alarm.isAwake) : shared));
@@ -154,6 +160,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   const [levelsOpen, setLevelsOpen] = useState(false);
   const [offersHelp, setOffersHelp] = useState(false);
   const [luck] = useState(() => Math.floor(Math.random() * 100));
+  const [kept, setKept] = useState<KeptPicture[]>([]);
   const root = useRef<HTMLDivElement>(null);
   const tall = useIsTall(root);
   const look = useGaze(root, !settings.reducedMotion && phase === 'playing');
@@ -322,7 +329,9 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
         <EffectsContext value={effects}>
           {isOver ? (
             <section className="zp-outro">
-              <HostContext value={scene.characterId}>{outro}</HostContext>
+              <HostContext value={scene.characterId}>
+                <KeptContext value={kept}>{outro}</KeptContext>
+              </HostContext>
             </section>
           ) : (
             <>
@@ -358,6 +367,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
                     settings={settings}
                     theme={scene.theme}
                     friend={scene.friendId}
+                    onKeep={(picture) => void onKeep?.(picture).then((isKept) => isKept && setKept((before) => [...before, picture]))}
                     onAnswer={(outcome) => {
                       onAnswer?.(outcome);
                       const { roundMistakes, mistakes } = game.getState();

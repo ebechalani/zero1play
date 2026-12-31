@@ -31,17 +31,41 @@ const disc = (side: Side) =>
   );
 export const DISCS: Record<Side, string> = { 0: disc(0), 1: disc(1) };
 
-const GOLD: Paint = { light: '#FFF3B0', base: '#FFD23F', deep: '#F2960F', shade: '#B4540B' };
-export const CROWN = draw(
-  'draughts-crown',
-  (a) => {
-    // A soft shadow on the disc below, then three points with a Zero on each.
-    a.dot(63, 74, 37, 15, '#1E2A5A', 0.3);
-    a.solid(polygon([[21, 32], [42, 47], [60, 20], [78, 47], [99, 32], [90, 76], [30, 76]], 0.12), GOLD, { shade: 0.06 });
-    a.pill(28, 65, 64, 16, GOLD, { shade: 0.14 });
-    for (const [x, y, r] of [[21, 29, 7.5], [60, 17, 8.5], [99, 29, 7.5]] as const) a.ball(x, y, r, r, 'coral', { shade: 0.12 });
-    a.shine(46, 56, 4, 9, 28, 0.7);
-  },
-  120,
-  120,
-);
+/** Two discs, one on top of the other, with a dark hollow in which the crown shines. */
+const tower = (side: Side) =>
+  draw(
+    `draughts-tower-${side}`,
+    (a) => {
+      const paint = PAINTS[side];
+      const wall = { light: paint.deep, base: paint.deep, deep: paint.shade, shade: paint.shade };
+      a.solid(ellipse(MIDDLE, TOP + 15, RADIUS, RADIUS), wall, { shade: 0.05 });
+      a.solid(ellipse(MIDDLE, TOP + 5, RADIUS, RADIUS), paint, { shade: 0.09 });
+      a.solid(ellipse(MIDDLE, TOP + 3, RADIUS - 1, RADIUS - 1), wall, { shade: 0.05 });
+      a.solid(ellipse(MIDDLE, TOP - 4, RADIUS, RADIUS), paint, { shade: 0.05 });
+      a.dot(MIDDLE, TOP - 4, 40, 40, paint.shade, 0.92);
+      a.dot(MIDDLE + 1.6, TOP - 1.8, 37.6, 37.6, DIMPLES[side], 0.95);
+      a.shine(27, 19, 10, 3.6, -42, 0.85);
+    },
+    120,
+    120,
+  );
+export const TOWERS: Record<Side, string> = { 0: tower(0), 1: tower(1) };
+
+const GOLD: Paint = { light: '#FFF9D6', base: '#FFDF5E', deep: '#F5A313', shade: '#B4540B' };
+/** The crown of Zero's kings has a ring in front, and that of One's a bar. */
+const crown = (side: Side) =>
+  draw(
+    `draughts-crown-${side}`,
+    (a) => {
+      a.dot(63, 86, 38, 13, '#1E1657', 0.4);
+      a.solid(polygon([[18, 34], [41, 50], [60, 19], [79, 50], [102, 34], [92, 82], [28, 82]], 0.1), GOLD, { shade: 0.06 });
+      a.pill(25, 69, 70, 20, GOLD, { shade: 0.14, gloss: false });
+      for (const [x, y, r] of [[18, 31, 8.5], [60, 16, 9.5], [102, 31, 8.5]] as const) a.ball(x, y, r, r, 'coral', { shade: 0.12 });
+      if (side === 0) a.ring(60, 65, 12.5, 12.5, 7, PAINTS[0]);
+      else a.pill(54, 51, 12, 29, { ...PAINTS[1], light: '#FFB067', base: '#F0641A', deep: '#C93D0A' }, { shade: 0.12 });
+      a.shine(40, 60, 3.4, 8, 24, 0.8);
+    },
+    120,
+    120,
+  );
+export const CROWNS: Record<Side, string> = { 0: crown(0), 1: crown(1) };

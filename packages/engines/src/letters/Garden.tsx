@@ -62,7 +62,8 @@ export function Garden({ round, env, api }: StageProps<LettersConfig, GuessRound
     void heard(speak(), env.speed).then(() => setHeard(true));
   });
   useEffect(() => {
-    if (!isDone) return;
+    // Nothing sounds behind an open menu. The end goes on when it is closed.
+    if (!isDone || isClosed || env.paused) return;
     const pause = (isRain ? RAIN : env.reducedMotion ? 200 : 700) / env.speed;
     const open = setTimeout(() => setWet(true), isRain ? pause - 300 : 0);
     const end = setTimeout(() => close(), pause);
@@ -70,7 +71,7 @@ export function Garden({ round, env, api }: StageProps<LettersConfig, GuessRound
       clearTimeout(open);
       clearTimeout(end);
     };
-  }, [isDone, isRain, env.speed, env.reducedMotion]);
+  }, [isDone, isRain, isClosed, env.paused, env.speed, env.reducedMotion]);
 
   const change = (key: string): boolean => {
     const before = now.current;

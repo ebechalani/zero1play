@@ -275,6 +275,13 @@
   .zp-done[data-step='present'] :is(.zp-done-title, .zp-done-text > span) { visibility: hidden; animation: none; }
   .zp-done-actions[inert] { visibility: hidden; }
   .zp-done-text { margin: 0; max-width: 34rem; font-size: 1.5rem; text-align: center; text-wrap: balance; }
+  /* What the child has painted. It takes the place that the words and buttons leave. */
+  .zp-done-kept { --room-h: clamp(3rem, 26cqh, 15rem); --frame: clamp(0.375rem, 1.6cqh, 0.75rem); display: grid; justify-items: center; gap: var(--gap, clamp(0.75rem, 2.6cqh, 1.75rem)); }
+  .zp-done-wall { --room-w: 21rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem 1.25rem; animation: z1-pop 420ms 420ms var(--ease-toy) backwards; }
+  .zp-done-wall > :nth-child(odd) { rotate: -1.5deg; }
+  .zp-done-wall > :nth-child(even) { rotate: 1.5deg; }
+  .zp-done-wall:not([data-count='1']) { --room-h: clamp(2.75rem, 20cqh, 11rem); --room-w: calc((min(86cqw, 48rem) - 6rem) / 2); }
+  .zp-done-wall:is([data-count='3'], [data-count='4']) { --room-w: calc((min(86cqw, 48rem) - 9rem) / 4); }
   .zp-done-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem; }
   .zp-done-friend { position: absolute; bottom: 4cqh; inset-inline-start: 5cqw; width: min(21cqw, 42cqh); pointer-events: none; }
   /* The rays reach further than the present. Contained, they give nobody something to scroll. */

@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react';
-import { heard, useEnding, useKeys, type StageProps } from '@zero1/engine-sdk';
+import { heard, showPace, useEnding, useKeys, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { Board, type Refusal } from './Board.tsx';
 import type { SudokuConfig, SudokuRound } from './logic.ts';
@@ -11,10 +11,11 @@ import { boardOf, clashes, nextStep, type Cage, type Puzzle, type Unit } from '.
 import { ERASER, Tray } from './Tray.tsx';
 import { useCarry } from './useCarry.ts';
 
-/** Milliseconds: how long a sign that does not fit can be seen, from bow to bow, and for the whole solution. */
+/** Milliseconds: how long a sign that does not fit can be seen, from bow to bow and for all bows, and from sign to sign of the solution. */
 const REFUSAL = 1500;
 const BOW = 170;
-const SHOW = 1800;
+const BOWS = 900;
+const SHOW = 260;
 /** Any of these notes sound good together, one for each sign. */
 const TUNE = [60, 62, 64, 67, 69, 72, 74, 76, 79];
 
@@ -239,7 +240,7 @@ export function Game({ round, roundIndex, puzzle, room, env, api }: GameProps) {
   useEffect(() => {
     if (!env.reveal) return;
     if (env.reducedMotion) return showNext(true);
-    const timer = setInterval(() => showNext(false), SHOW / env.speed / given.filter((sign) => !sign).length);
+    const timer = setInterval(() => showNext(false), showPace(given.filter((sign) => !sign).length, SHOW / env.speed));
     return () => clearInterval(timer);
   }, [env.reveal, env.reducedMotion, env.speed, given]);
 
@@ -252,7 +253,7 @@ export function Game({ round, roundIndex, puzzle, room, env, api }: GameProps) {
   });
   useEffect(() => {
     if (!isRight) return;
-    const timers = Array.from({ length: size }, (_, i) => setTimeout(() => bow(i + 1), (350 + i * BOW) / env.speed));
+    const timers = Array.from({ length: size }, (_, i) => setTimeout(() => bow(i + 1), (350 + i * Math.min(BOW, BOWS / size)) / env.speed));
     let isGone = false;
     void heard(undefined, env.speed).then(() => {
       if (!isGone) setHeard(true);

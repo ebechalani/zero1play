@@ -35,7 +35,7 @@ export const S = defineStrings('mix', {
 });
 
 /** The first hint: what is missing, or what there is too much of. */
-export const MORE = defineStrings('mix', {
+export const MORE = defineStrings('mix-hints', {
   moreRed: { en: 'Add a little red.', fr: 'Ajoute un peu de rouge.', ar: 'نُضِيفُ قَلِيلًا مِنَ الْأَحْمَر.' },
   moreYellow: { en: 'Add a little yellow.', fr: 'Ajoute un peu de jaune.', ar: 'نُضِيفُ قَلِيلًا مِنَ الْأَصْفَر.' },
   moreBlue: { en: 'Add a little blue.', fr: 'Ajoute un peu de bleu.', ar: 'نُضِيفُ قَلِيلًا مِنَ الْأَزْرَق.' },
@@ -56,7 +56,7 @@ export const MORE = defineStrings('mix', {
 });
 
 /** The names of colours, as they stand on tubes, on the pot and in sentences. */
-export const COLORS = defineStrings('mix', {
+export const COLORS = defineStrings('mix-colors', {
   red: { en: 'red', fr: 'rouge', ar: 'أَحْمَر' },
   darkRed: { en: 'dark red', fr: 'rouge foncé', ar: 'أَحْمَرُ دَاكِن' },
   orange: { en: 'orange', fr: 'orange', ar: 'بُرْتُقَالِيّ' },
@@ -83,7 +83,7 @@ export const COLORS = defineStrings('mix', {
   black: { en: 'black', fr: 'noir', ar: 'أَسْوَد' },
 });
 
-export const PAPER = defineStrings('mix', {
+export const PAPER = defineStrings('mix-paper', {
   todo: {
     en: 'Paint the circles. Which colour appears where they overlap? Write its name.',
     fr: 'Peins les ronds. Quelle couleur apparaît là où ils se croisent ? Écris son nom.',

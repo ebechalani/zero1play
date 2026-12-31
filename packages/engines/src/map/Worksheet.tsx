@@ -72,7 +72,8 @@ function Animals({ sheet: { by, places, things }, env }: { sheet: AnimalSheet; e
           <li key={id}>
             <span className="mp-paper-picture">{id.startsWith(GUEST) ? <Guest id={id.slice(GUEST.length)} /> : <Picture resource={env.resource(id)} still alt="" />}</span>
             <small>{words.t(words.animal(id, env.resource))}</small>
-            <AnswerBox size={12}>{homes.length === 1 ? right(homes)[0] : <small>{right(homes).join(' ')}</small>}</AnswerBox>
+            {/* Wide enough for several numbers, and as wide for everybody, so that the box gives nothing away. */}
+            <AnswerBox size={12} style={{ width: '20mm' }}>{homes.length === 1 ? right(homes)[0] : <small>{right(homes).join(' · ')}</small>}</AnswerBox>
           </li>
         ))}
       </ul>

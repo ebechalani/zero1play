@@ -320,6 +320,12 @@
     .sm-sky[data-way='balloons'] .sm-board > .sm-plate { font-size: min(10cqh, 78cqw / var(--ems)); }
     .sm-balloons { inset: 19cqh 14cqw 51cqh 2cqw; }
     .sm-balloon { --size: min(22cqh, 26cqw); }
+    /* The picture that helps gets a place of its own, and everything else moves down a little. */
+    .sm-sky[data-way='balloons'][data-help] .sm-board { bottom: 61cqh; }
+    .sm-sky[data-way='balloons'][data-help] .sm-board > .sm-help { flex: 1 1 0; }
+    .sm-sky[data-way='balloons'][data-help] .sm-balloons { inset: 39cqh 14cqw 36cqh 2cqw; }
+    .sm-sky[data-way='balloons'][data-help] .sm-pilot { transform: scale(0.68); }
+    .sm-sky[data-way='balloons'][data-help] .sm-balloon { --size: min(18cqh, 26cqw); }
   }
 }
 

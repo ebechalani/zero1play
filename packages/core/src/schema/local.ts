@@ -119,6 +119,8 @@ export const zAlbumPicture = z.object({
   height: z.number().positive(),
 });
 export type AlbumPicture = z.infer<typeof zAlbumPicture>;
+/** A picture that has just been finished, on its way into the album. */
+export type KeptPicture = Pick<AlbumPicture, 'mime' | 'width' | 'height'> & { bytes: Uint8Array<ArrayBuffer> };
 
 /** An earlier state of a teacher activity, kept so work can be restored. */
 export const zActivityRevision = z.object({

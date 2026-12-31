@@ -13,7 +13,7 @@ const LONGEST = 2600;
 /** Milliseconds that cards need to be heard before they are compared. */
 export const listenFor = ({ pairing }: Pick<MemoryConfig, 'pairing'>): number => (pairing === 'sounds' ? 1250 : 0);
 
-export function useListening(env: Pick<StageEnv, 'resource' | 'speed'>, api: Pick<StageApi, 'note' | 'playSound'>) {
+export function useListening(env: Pick<StageEnv, 'resource' | 'speed' | 'paused'>, api: Pick<StageApi, 'note' | 'playSound'>) {
   const [sounding, setSounding] = useState<string | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const stopped = useRef<() => void>(undefined);
@@ -22,7 +22,11 @@ export function useListening(env: Pick<StageEnv, 'resource' | 'speed'>, api: Pic
     timers.current = [];
     stopped.current?.();
   };
-  useEffect(() => stop, []);
+  // Nothing sounds after the game has gone or while it stands still.
+  useEffect(() => {
+    if (env.paused) setSounding(null);
+    return stop;
+  }, [env.paused]);
 
   /** Lets a card sound. The promise ends when it is quiet again, or when another card sounds. */
   const listen = ({ key, resourceId, tune }: MemoryCard) =>

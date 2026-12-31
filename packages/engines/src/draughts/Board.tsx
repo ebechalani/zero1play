@@ -2,10 +2,10 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { usePress, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useT } from '@zero1/i18n';
 import { usePlaces } from '../kit/match/places.ts';
-import type { Side } from '../kit/match/rules.ts';
+import { other, type Side } from '../kit/match/rules.ts';
 import { SIDE_NAMES } from '../kit/match/strings.ts';
 import { Arrows, Token } from './BoardParts.tsx';
-import { colOf, countOf, darkCount, EMPTY, isKing, isOf, nameOf, rowOf, sideOf, type Cells, type Size } from './board.ts';
+import { colOf, darkCount, EMPTY, isKing, isOf, nameOf, rowOf, sideOf, type Cells, type Size } from './board.ts';
 import './draughts.css';
 import { flyOff, FLIGHT, HOP, hopUp, shake, travel, WALK } from './motion.ts';
 import type { DraughtsMove } from './rules.ts';
@@ -122,7 +122,7 @@ export function Board(props: BoardProps) {
   const canTake = new Set(isOpen ? moves.flatMap(({ from, took }) => (took.length > 0 ? [from] : [])) : []);
 
   const { reducedMotion: isCalm, speed } = env;
-  const landed = useEffectOnce();
+  const landed = useTimers();
   /* What has moved is seen: hop by hop, from where it was or from where a finger let it go. */
   const before = useRef({ count, steps: 0 });
   const dropped = useRef<Point | null>(null);
@@ -145,7 +145,7 @@ export function Board(props: BoardProps) {
     const element = pieces.current.get(last);
     const points = [...(drop ? [drop] : []), ...way.map((at) => squares[at]!)].map(({ x, y }) => ({ x: x - squares[last]!.x, y: y - squares[last]!.y }));
     const time = drop ? hop / 2 : hop;
-    const plate = root.current!.closest('.mt-table, .dr-puzzle')?.querySelector(`[data-tray="${turnOf(isStep, turn, trace, cells)}"]`);
+    const plate = root.current!.closest('.mt-table, .dr-puzzle')?.querySelector(`[data-tray="${isStep ? other(turn) : turn}"]`);
     if (!isCalm) {
       if (element && points.length > 1) travel(element, points, square, time, isTaking);
       const skips = keepsTaken ? 0 : was.steps;
@@ -211,7 +211,7 @@ export function Board(props: BoardProps) {
   });
 
   /** What a finger has done since it picked the piece up. Kept outside of React, because fingers are quicker. */
-  const pull = useRef<{ from: number; steps: readonly number[]; trail: number[]; way: readonly number[] }>({ from: 0, steps: NOWHERE, trail: [], way: NOWHERE });
+  const pull = useRef<{ from: number; steps: readonly number[]; trail: number[] }>({ from: 0, steps: NOWHERE, trail: [] });
   const squareNear = ({ x, y }: Point, near: number) => squares.findIndex((place) => Math.hypot(place.x + 0.5 - x, place.y + 0.5 - y) < near);
   const carry = useCarry({
     square,
@@ -222,7 +222,7 @@ export function Board(props: BoardProps) {
     element: (at) => pieces.current.get(at) ?? null,
     onLift(at) {
       const isOn = hand !== null && at === standing;
-      pull.current = isOn ? { from: hand.at, steps, trail: [], way: steps } : { from: at, steps: NOWHERE, trail: [], way: NOWHERE };
+      pull.current = isOn ? { from: hand.at, steps, trail: [] } : { from: at, steps: NOWHERE, trail: [] };
       if (!isOn) pickUp(at);
     },
     onOver(point) {
@@ -231,8 +231,8 @@ export function Board(props: BoardProps) {
       if (at < 0 || at === trail.at(-1) || (trail.length === 0 && at === (done.at(-1) ?? from))) return;
       const way = wayTo(moves, from, done, at, trail);
       trail.push(at);
+      if (at === (done.at(-1) ?? from) && !way) setAhead(NOWHERE);
       if (!way) return;
-      pull.current.way = way;
       setAhead(way);
     },
     onDrop(point) {
@@ -245,7 +245,7 @@ export function Board(props: BoardProps) {
         .sort((one, two) => one.away - two.away);
       const home = done.at(-1) ?? from;
       for (const { at } of near) {
-        const way = wayTo(moves, from, done, at, trail.slice(0, trail.lastIndexOf(at) < 0 ? undefined : trail.lastIndexOf(at)));
+        const way = wayTo(moves, from, done, at, trail);
         if (way) {
           dropped.current = { x: point.x - 0.5, y: point.y - 0.5 };
           return go(from, way);
@@ -318,11 +318,8 @@ export function Board(props: BoardProps) {
   );
 }
 
-/** Whose pieces were taken: the side that has not moved. */
-const turnOf = (isStep: boolean, turn: Side, trace: Trace | null, cells: Cells): Side => (isStep ? (turn === 0 ? 1 : 0) : trace!.gone ? sideOf(trace!.gone[0]!) : countOf(cells, turn) > 0 ? turn : 0);
-
 /** Sounds that come with the hops. They fall silent when something new begins, and when the board goes. */
-function useEffectOnce() {
+function useTimers() {
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const stop = () => {
     timers.current.forEach(clearTimeout);

@@ -25,7 +25,7 @@ export function Rack({ side, board, state, name, isNext }: RackProps) {
   const { t, n } = useLocale();
   const [waits, taken] = [state.hand[side], takenBy(side, board, state)];
   return (
-    <span className="ml-rack" data-side={side} role="img" aria-label={t(S.waiting, { name, n: n(waits), taken: n(taken) })}>
+    <span className="ml-rack" data-side={side} data-few={board.men === 3 || undefined} role="img" aria-label={t(S.waiting, { name, n: n(waits), taken: n(taken) })}>
       {Array.from({ length: board.men }, (_, i) => {
         const holds = i < waits ? side : i >= board.men - taken ? other(side) : null;
         const goes = isNext && i === waits - 1;

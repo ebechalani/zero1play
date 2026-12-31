@@ -22,7 +22,7 @@ const SHORT_DAYS: Words = {
 export const dayName = (weekday: number, lang: Lang) => DAYS[lang][weekday];
 export const shortDayName = (weekday: number, lang: Lang) => SHORT_DAYS[lang][weekday];
 /** After "the day of" and before another word. Only Arabic changes. */
-const dayBefore = (weekday: number, lang: Lang) => dayName(weekday, lang) + (lang === 'ar' ? '\u0650' : '');
+export const dayBefore = (weekday: number, lang: Lang) => dayName(weekday, lang) + (lang === 'ar' ? '\u0650' : '');
 
 /* ---------- Months and seasons ---------- */
 
@@ -38,7 +38,7 @@ export const monthAfter = (month: number, lang: Lang, names: MonthNames) => mont
 
 const SEASONS: Words = {
   en: ['winter', 'spring', 'summer', 'autumn'],
-  fr: ['l’hiver', 'le printemps', 'l’été', 'l’automne'],
+  fr: ['hiver', 'printemps', 'été', 'automne'],
   ar: ['الشِّتَاء', 'الرَّبِيع', 'الصَّيْف', 'الْخَرِيف'],
 };
 export const seasonName = (season: number, lang: Lang) => SEASONS[lang][season];
@@ -51,6 +51,9 @@ const RANKS: Words = {
   fr: ['dernier', 'premier', 'deuxième', 'troisième', 'quatrième'],
   ar: ['الْأَخِير', 'الْأَوَّل', 'الثَّانِي', 'الثَّالِث', 'الرَّابِع'],
 };
+/** Short, for a small leaf. */
+const RANK_SIGNS: Words = { en: ['last', '1st', '2nd', '3rd', '4th'], fr: ['dernier', '1er', '2e', '3e', '4e'], ar: RANKS.ar };
+export const rankSign = (rank: number, lang: Lang) => RANK_SIGNS[lang][rank];
 export const rankName = (rank: number, lang: Lang) => RANKS[lang][rank];
 
 /* ---------- The 14th of March ---------- */
@@ -110,3 +113,5 @@ export function lengthWords(count: number, noun: 'day' | 'month', lang: Lang): s
   const tens = count < 30 ? 'عِشْرِينَ' : 'ثَلَاثِينَ';
   return `${count % 10 === 0 ? tens : `${AR_ONES[count % 10]} وَ${tens}`} ${many}`;
 }
+/** بَعْدَ تِسْعَةِ أَيَّام. The other languages can read a digit aloud, and Arabic would not know its ending. */
+export const arabicFromNow = (days: number, isAgo: boolean) => (days === 1 ? (isAgo ? 'أَمْسِ' : 'غَدًا') : `${isAgo ? 'قَبْلَ' : 'بَعْدَ'} ${lengthWords(days, 'day', 'ar')}`);

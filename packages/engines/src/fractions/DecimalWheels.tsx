@@ -46,12 +46,13 @@ export function useDecimalWheels({ answer, env, api, onRight }: Options) {
   };
 }
 
-export function DecimalWheels({ wheels, most, env }: { wheels: ReturnType<typeof useDecimalWheels>; most: number; env: StageEnv }) {
+/** `isLater`: something else wants to be touched first. */
+export function DecimalWheels({ wheels, most, env, isLater = false }: { wheels: ReturnType<typeof useDecimalWheels>; most: number; env: StageEnv; isLater?: boolean }) {
   const locale = useLocale();
   const { t } = locale;
   const { now, goal, misses, isOver, isTouched, turn } = wheels;
   const callsTo = (key: 'wholes' | 'slices') => (env.hint > 1 && !isOver ? wayTo(now[key], goal[key]) : null);
-  const isInviting = !isTouched && !isOver && !env.paused && env.difficulty === 1;
+  const isInviting = !isLater && !isTouched && !isOver && !env.paused && env.difficulty === 1;
   return (
     <div className="fx-point" dir="ltr">
       <Wheel tone="ones" label={t(S.ones)} value={now.wholes} max={Math.max(1, most, goal.wholes)} isStill={env.paused} isRight={isOver} shaken={misses.wholes} calling={callsTo('wholes')} onChange={(wholes) => turn({ wholes })} />

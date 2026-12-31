@@ -63,12 +63,12 @@ export const SAILS = draw(
   (a) => {
     for (const turn of [0, 90, 180, 270]) {
       a.group(`rotate(${turn} 100 100)`, () => {
-        a.pill(96, 14, 8, 84, { light: '#C98A4B', base: '#A8693F', deep: '#7F4A33', shade: '#57312B' }, { gloss: false });
-        a.pill(103, 14, 32, 62, { light: '#FFFFFF', base: '#FFF3DC', deep: '#F2CF9C', shade: '#D9AE7C' }, { r: 9, gloss: false, shade: 0.09 });
-        for (const y of [30, 45, 60]) a.pill(106, y, 26, 3.4, { light: '#F2CF9C', base: '#E9BE84', deep: '#D9AE7C', shade: '#C98A4B' }, { gloss: false, shade: 0 });
+        a.pill(102, 12, 50, 66, { light: '#FFFFFF', base: '#FFF3DC', deep: '#F2CF9C', shade: '#D9AE7C' }, { r: 14, gloss: false, shade: 0.07 });
+        for (const y of [25, 41, 57]) a.pill(110, y, 34, 8, { light: '#FFB3A9', base: '#FF8F86', deep: '#F2705F', shade: '#E0455A' }, { gloss: false, shade: 0 });
+        a.pill(94, 8, 12, 92, { light: '#C98A4B', base: '#A8693F', deep: '#7F4A33', shade: '#57312B' }, { gloss: false });
       });
     }
-    a.ball(100, 100, 15, 15, { light: '#FFB3A9', base: '#FF6B6B', deep: '#E0455A', shade: '#A92B55' });
+    a.ball(100, 100, 19, 19, { light: '#FFB3A9', base: '#FF6B6B', deep: '#E0455A', shade: '#A92B55' });
   },
   200,
   200,
