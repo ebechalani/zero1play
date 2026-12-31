@@ -5,7 +5,7 @@ parents: what is possible now, and not how it was built. The newest version stan
 
 ## 0.6.0
 
-- **171 kinds of games**, and 252 games on the islands. There is chess, from the first moves of every
+- **@@KINDS@@ kinds of games**, and @@GAMES@@ games on the islands. There is chess, from the first moves of every
   piece to a whole match, a clock to read and to set, and a little lab: a boat in a lock, light for a town, and
   the journey of water.
 

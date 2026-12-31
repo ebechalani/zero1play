@@ -21,7 +21,7 @@ a phone, in English, French and Arabic.
 
 | Part | How it was checked |
 | --- | --- |
-| 171 kinds of games on three levels, made by 48 engines ([GAMES.md](GAMES.md)): 252 games on 12 islands, 5 in a story, and 74 more in 13 packs | Tests. A program plays the games of every engine with mouse, finger and keys. Seen, on every kind of screen and also with large letters |
+| Eight kinds of games on three levels: 77 games in the worlds, 5 in a story, and 74 more in 13 packs | Tests. A program plays all eight from beginning to end with mouse, finger and keys. Seen, also with large letters |
 | Home, map, worlds, "All the games" with islands and packs, choosing the level | Tests, seen |
 | What the friend says in a game, the end with its presents, and the windows for children: words in the bubble and every button in sight on 16 screens, also with large letters. Fingers that swipe lead nowhere by accident | Test in a browser |
 | My World: room, own look, trophies, passport, progress report, certificates | Tests, seen, also as printed pages |
@@ -42,8 +42,6 @@ a phone, in English, French and Arabic.
 
 - With the browser slowed down five times, the list of all games needs about five seconds until
   every picture is there.
-- On a phone, some games have small things to touch: pictures with many dots, the two octaves of the
-  piano, the columns of Four in a row. They are better on a tablet.
 - Moving pictures by dragging works everywhere in the games. The small pictures in the editor can
   be dragged with a mouse only; with a finger, tap them instead.
 - In the portal, the library forgets the chosen order when the page is loaded again, and undoing in
@@ -64,9 +62,7 @@ a phone, in English, French and Arabic.
   listened to all of them, and nobody has recorded any yet. Sounds and music were made by a program.
 - **A real Supabase project and web host.** Rules and publishing are tested with stand-ins.
   [DEPLOYMENT.md](DEPLOYMENT.md) describes the way.
-- **A real tablet, a real printer, the real Safari, a person with a screen reader.** The complete way
-  runs on GitHub in the browser engine of Safari and in Firefox.
-- **Listening to the new music games.** A program compared their notes. No person has heard them.
+- **Safari and Firefox, a real tablet, a real printer, a person with a screen reader.**
 - **The installers on the devices of real people, and on macOS 14.** So far only the computers of GitHub
   have installed them. The part of the Android app that reads aloud was tested with a stand-in, not on a tablet.
 - **The app for iPad** from the App Store. It needs a Mac with Xcode and an account at Apple.
@@ -80,4 +76,4 @@ a phone, in English, French and Arabic.
 3. Install the app on a Windows computer, a Mac and a tablet of your own, with
    [USER_GUIDE.md](USER_GUIDE.md) in your hand, before you publish the release.
 4. Record voices for the names of the first pictures. The library shows which ones are missing.
-5. Build the kinds of games that are still planned: [GAME_TEMPLATES.md](GAME_TEMPLATES.md) describes them.
+5. Build the next kinds of games. 35 are described in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).

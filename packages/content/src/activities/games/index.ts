@@ -22,21 +22,35 @@ import flight from './flight.ts';
 import treasure from './treasure.ts';
 import circuit from './circuit.ts';
 import pilot from './pilot.ts';
+import mix from './mix.ts';
 import lab from './lab.ts';
 import clock from './clock.ts';
 import shop from './shop.ts';
 import fractions from './fractions.ts';
 import sudoku from './sudoku.ts';
+import traffic from './traffic.ts';
 import tower from './tower.ts';
 import scales from './scales.ts';
+import share from './share.ts';
 import compare from './compare.ts';
 import numberLine from './number-line.ts';
+import lights from './lights.ts';
+import mapColors from './map-colors.ts';
+import train from './train.ts';
+import oddOneOut from './odd-one-out.ts';
 import map from './map.ts';
 import discover from './discover.ts';
+import calendar from './calendar.ts';
+import family from './family.ts';
+import secretCode from './secret-code.ts';
 import quiz from './quiz.ts';
 import numberHunt from './number-hunt.ts';
 import reach from './reach.ts';
 import chess from './chess.ts';
+import draughts from './draughts.ts';
+import mill from './mill.ts';
+import mancala from './mancala.ts';
+import lastMarble from './last-marble.ts';
 import letters from './letters.ts';
 import sums from './sums.ts';
 import columns from './columns.ts';
@@ -66,21 +80,35 @@ export const GAMES: ActivitySeed[] = [
   ...treasure,
   ...circuit,
   ...pilot,
+  ...mix,
   ...lab,
   ...clock,
   ...shop,
   ...fractions,
   ...sudoku,
+  ...traffic,
   ...tower,
   ...scales,
+  ...share,
   ...compare,
   ...numberLine,
+  ...lights,
+  ...mapColors,
+  ...train,
+  ...oddOneOut,
   ...map,
   ...discover,
+  ...calendar,
+  ...family,
+  ...secretCode,
   ...quiz,
   ...numberHunt,
   ...reach,
   ...chess,
+  ...draughts,
+  ...mill,
+  ...mancala,
+  ...lastMarble,
   ...letters,
   ...sums,
   ...columns,

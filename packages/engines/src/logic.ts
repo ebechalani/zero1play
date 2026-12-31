@@ -30,21 +30,35 @@ import { flight } from './flight/logic.ts';
 import { treasure } from './treasure/logic.ts';
 import { circuit } from './circuit/logic.ts';
 import { pilot } from './pilot/logic.ts';
+import { mix } from './mix/logic.ts';
 import { lab } from './lab/logic.ts';
 import { clock } from './clock/logic.ts';
 import { shop } from './shop/logic.ts';
 import { fractions } from './fractions/logic.ts';
 import { sudoku } from './sudoku/logic.ts';
+import { traffic } from './traffic/logic.ts';
 import { tower } from './tower/logic.ts';
 import { scales } from './scales/logic.ts';
+import { share } from './share/logic.ts';
 import { compare } from './compare/logic.ts';
 import { numberLine } from './number-line/logic.ts';
+import { lights } from './lights/logic.ts';
+import { mapColors } from './map-colors/logic.ts';
+import { train } from './train/logic.ts';
+import { oddOneOut } from './odd-one-out/logic.ts';
 import { map } from './map/logic.ts';
 import { discover } from './discover/logic.ts';
+import { calendar } from './calendar/logic.ts';
+import { family } from './family/logic.ts';
+import { secretCode } from './secret-code/logic.ts';
 import { quiz } from './quiz/logic.ts';
 import { numberHunt } from './number-hunt/logic.ts';
 import { reach } from './reach/logic.ts';
 import { chess } from './chess/logic.ts';
+import { draughts } from './draughts/logic.ts';
+import { mill } from './mill/logic.ts';
+import { mancala } from './mancala/logic.ts';
+import { lastMarble } from './last-marble/logic.ts';
 import { letters } from './letters/logic.ts';
 import { sums } from './sums/logic.ts';
 import { columns } from './columns/logic.ts';
@@ -81,21 +95,35 @@ export const ENGINES: Readonly<Record<EngineId, EngineLogic>> = {
   treasure,
   circuit,
   pilot,
+  mix,
   lab,
   clock,
   shop,
   fractions,
   sudoku,
+  traffic,
   tower,
   scales,
+  share,
   compare,
   'number-line': numberLine,
+  lights,
+  'map-colors': mapColors,
+  train,
+  'odd-one-out': oddOneOut,
   map,
   discover,
+  calendar,
+  family,
+  'secret-code': secretCode,
   quiz,
   'number-hunt': numberHunt,
   reach,
   chess,
+  draughts,
+  mill,
+  mancala,
+  'last-marble': lastMarble,
   letters,
   sums,
   columns,
