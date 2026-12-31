@@ -147,15 +147,19 @@ function Path({ world, stops, found, onDiscover }: PathProps) {
   const isReady = size.width > 0 && size.height > 0;
 
   const room = useMemo(() => {
-    const { left = 0, right = 0 } = box.current?.getBoundingClientRect() ?? {};
+    const { left = 0, right = 0, bottom = 0 } = box.current?.getBoundingClientRect() ?? {};
     const margins = [left, window.innerWidth - right];
-    const [before, after] = dir === 'rtl' ? margins.reverse() : margins;
-    return { ...size, before, after, rtl: dir === 'rtl', scale };
+    const rtl = dir === 'rtl';
+    const [before, after] = rtl ? margins.reverse() : margins;
+    // On most screens the companion is taller than its words and looks into the path.
+    const friend = box.current?.closest('.world')?.querySelector('.world-friend')?.getBoundingClientRect();
+    const reach = friend?.width && friend.top < bottom ? Math.max(0, rtl ? right - friend.left : friend.right - left) : 0;
+    return { ...size, before, after, rtl, scale, friend: reach };
   }, [size, dir, scale]);
   const nextAt = stops.findIndex((stop) => stop.state === 'next');
   const [turned, setTurned] = useState<number | null>(null);
   const part = turned ?? Math.floor(Math.max(0, nextAt) / partsOf(stops.length, room).perPage);
-  const { page, pages, first, points, size: stopSize, label, line, back, on, hasDots, buttons, names } = useMemo(() => layPage(stops.length, part, room), [stops.length, part, room]);
+  const { page, pages, first, points, size: stopSize, label, line, back, on, dots, buttons, names } = useMemo(() => layPage(stops.length, part, room), [stops.length, part, room]);
 
   const background = world.backgroundId ? library.resource(world.backgroundId) : undefined;
   const spots = useMemo(() => {
@@ -226,7 +230,11 @@ function Path({ world, stops, found, onDiscover }: PathProps) {
           </ol>
           {back && <RoundButton icon="previous" color="white" size="lg" label={t(K.previousPart)} className="world-turn" style={{ left: back.x, top: back.y }} onClick={() => setTurned(page - 1)} />}
           {on && <RoundButton icon="next" color="white" size="lg" label={t(K.nextPart)} className="world-turn" style={{ left: on.x, top: on.y }} onClick={() => setTurned(page + 1)} />}
-          {hasDots && <PagerDots count={pages} index={page} onChange={setTurned} className="world-dots" />}
+          {dots !== null && (
+            <div className="world-dots" style={{ left: dots }}>
+              <PagerDots count={pages} index={page} onChange={setTurned} />
+            </div>
+          )}
         </>
       )}
     </div>

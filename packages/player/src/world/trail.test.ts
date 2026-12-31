@@ -21,14 +21,14 @@ describe('layPage', () => {
 
     it(`keeps every stop inside and apart from the others on a ${name}`, () => {
       for (const count of [3, 7, 12, 64]) {
-        for (const { points, size, hasDots } of parts(count)) {
+        for (const { points, size, dots } of parts(count)) {
           expect(size).toBeGreaterThanOrEqual(72);
           for (const { x, y } of points) {
             expect(x).toBeGreaterThanOrEqual(size * 0.4);
             expect(x).toBeLessThanOrEqual(width - size * 0.4);
             expect(y).toBeGreaterThanOrEqual(size * 0.45);
             // Two lines of words fit below it, above the dots.
-            expect(y + size / 2 + 44).toBeLessThanOrEqual(height - (hasDots ? 40 : 0));
+            expect(y + size / 2 + 44).toBeLessThanOrEqual(height - (dots !== null ? 40 : 0));
           }
           points.slice(1).forEach((point, i) => expect(away(point, points[i])).toBeGreaterThan(size * 0.95));
         }
@@ -59,14 +59,33 @@ describe('layPage', () => {
   it('has a dot for every part only where all of them fit side by side', () => {
     for (const { name, ...room } of SCREENS) {
       for (const count of [9, 17, 30, 64, 120]) {
-        const { pages, hasDots, buttons } = layPage(count, 0, room);
-        expect(hasDots && pages * 64 > room.width, `${count} games on a ${name}`).toBe(false);
+        const { pages, dots, buttons } = layPage(count, 0, room);
+        expect(dots !== null && pages * 64 > room.width, `${count} games on a ${name}`).toBe(false);
         // Nothing keeps a place free for dots that are not there.
-        expect(buttons.length, `${count} games on a ${name}`).toBe(hasDots ? 2 : 1);
+        expect(buttons.length, `${count} games on a ${name}`).toBe(dots !== null ? 2 : 1);
       }
     }
-    expect(layPage(64, 0, { width: 1175, height: 547, before: 96, after: 96 }).hasDots).toBe(true);
-    expect(layPage(64, 0, { width: 336, height: 550, before: 27, after: 27 }).hasDots).toBe(false);
+    expect(layPage(64, 0, { width: 1175, height: 547, before: 96, after: 96 }).dots).toBe(1175 / 2);
+    expect(layPage(64, 0, { width: 336, height: 550, before: 27, after: 27 }).dots).toBe(null);
+  });
+
+  it('hides no dot behind the companion', () => {
+    // How far it reaches into the path of a laptop, of a tablet, and of a tablet that stands upright.
+    const reaches = { laptop: 110, tablet: 125, 'tablet upright': 187 };
+    for (const [name, friend] of Object.entries(reaches)) {
+      const { name: _, ...room } = SCREENS.find((screen) => screen.name === name)!;
+      for (let count = 1; count < 90; count++) {
+        for (const rtl of [false, true]) {
+          const { pages, dots } = layPage(count, 0, { ...room, rtl, friend });
+          if (dots === null) continue;
+          const fromStart = rtl ? room.width - dots : dots;
+          expect(fromStart - pages * 32, `${count} games on a ${name}`).toBeGreaterThanOrEqual(friend);
+          expect(fromStart + pages * 32, `${count} games on a ${name}`).toBeLessThanOrEqual(room.width);
+        }
+      }
+    }
+    // The 55 games of Number Kingdom on a tablet: eleven dots, a little beside the middle.
+    expect(layPage(55, 0, { width: 880, height: 547, before: 72, after: 72, friend: 125 }).dots).toBe(125 + 11 * 32);
   });
 
   it('shows every game once', () => {
