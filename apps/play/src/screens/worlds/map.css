@@ -16,6 +16,11 @@
   scrollbar-width: none;
 }
 .map-view::-webkit-scrollbar { display: none; }
+/* On an upright phone the sign has a line of its own. */
+@media (orientation: portrait) {
+  @container page (width < 40rem) { .map-view { --head: 8.5rem; } }
+  @container page (width < 19rem) { .map-view { --head: 7.5rem; } }
+}
 .map-sea {
   /* The names of the lowest islands hang over the edge of the picture. */
   --u: max(0.4px, (100cqh - var(--head) - 1.75rem) / 1300);
@@ -70,8 +75,10 @@
   transform: translate(-50%, 50%);
 }
 .map-name:lang(ar) { padding-block: 0; }
-/* On low screens the next island is so near that long names need two lines. */
-@container (height < 42rem) { .map-place .map-name { max-width: calc(var(--u) * 480); text-wrap: balance; white-space: normal; } }
+/* On low screens the next island is so near that long names need two lines, and that large letters stay a little smaller. */
+@container (height < 42rem) {
+  .map-place .map-name { max-width: calc(var(--u) * 480); padding-inline: min(0.875rem, calc(var(--u) * 30)); font-size: min(clamp(1.125rem, calc(var(--u) * 34), 2rem), calc(var(--u) * 55)); text-wrap: balance; white-space: normal; }
+}
 .map-place[data-invited] .map-name { background: var(--color-yellow); }
 .map-ring { flex: none; width: 1.25em; height: 1.4em; margin-inline-start: -0.25em; fill: none; stroke-width: 6; stroke: var(--color-line); }
 .map-place[data-invited] .map-ring { stroke: rgb(255 255 255 / 0.75); }

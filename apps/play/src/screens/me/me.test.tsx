@@ -21,10 +21,10 @@ const plugInPrinter = () => {
 };
 
 const palette = { primary: '#8B5CF6', secondary: '#8B5CF6', accent: '#FBBF24' };
-const place = (id: string, order: number, name: string) => ({ id, order, name: { en: name }, tagline: {}, palette, backgroundId: null });
+const place = (id: string, order: number, en: string, others = {}) => ({ id, order, name: { en, ...others }, tagline: {}, palette, backgroundId: null });
 const present = (id: string, type: string, name: string, rule: object, order: number) => ({ id, type, order, name: { en: name }, description: { en: `${name}: that is how it was.` }, rule });
 const catalog = zCatalog.parse({
-  worlds: [place('kingdom', 1, 'Number Kingdom'), place('forest', 2, 'Letter Forest')],
+  worlds: [place('kingdom', 1, 'Number Kingdom', { fr: 'Le royaume des nombres', ar: 'مَمْلَكَةُ الْأَعْدَاد' }), place('forest', 2, 'Letter Forest')],
   skills: [{ id: 'count', name: { en: 'Count to 5' }, worldId: 'kingdom', order: 1 }],
   rewards: [
     present('first', 'badge', 'First steps', { kind: 'activities', count: 1 }, 1),
@@ -36,13 +36,14 @@ const at = (id: string, worldId: string, changes: Partial<Activity> = {}) => gam
 const activities = [at('count', 'kingdom'), at('final', 'kingdom', { mastery: true }), at('letters', 'forest', { mastery: true })];
 const computer = async () => (await createWorld([await farm(undefined, { activities, catalog })])).computer();
 
-/** Maya plays these games, one after the other. */
-const plays =
-  (...games: [id: string, changes?: Parameters<typeof result>[1]][]) =>
+/** A child plays these games, one after the other. */
+const playsAs =
+  (name: string, ...games: [id: string, changes?: Parameters<typeof result>[1]][]) =>
   async (app: Zero1App) => {
-    await app.profiles.select((await app.profiles.create({ name: 'Maya', avatar: AVATAR })).id);
+    await app.profiles.select((await app.profiles.create({ name, avatar: AVATAR })).id);
     for (const [id, changes] of games) await app.progress.finish(result(app.library.activity(id)!, changes), 'en');
   };
+const plays = (...games: [id: string, changes?: Parameters<typeof result>[1]][]) => playsAs('Maya', ...games);
 
 it('leads from a stamp in the passport to the certificate, and prints it', async () => {
   const { app, heard } = await openApp('/me/progress', { computer: await computer(), prepare: plays(['count'], ['final']) });
@@ -61,6 +62,40 @@ it('leads from a stamp in the passport to the certificate, and prints it', async
   fireEvent.click(await button('Print it'));
   await waitFor(() => expect(print).toHaveBeenCalledOnce(), PATIENT);
   expect(app.profiles.active()!.certificates).toHaveLength(1);
+}, 90_000);
+
+it('reads the certificate of a child without a name in whole sentences', async () => {
+  const { app, heard, go } = await openApp('/', { computer: await computer(), prepare: playsAs('', ['final']) });
+  // In Arabic, "to" and "me" are one word, so nothing may be put together from two parts.
+  for (const [lang, words] of [
+    ['en', 'Certificate. This certificate goes to me, for winning the big challenge: Number Kingdom. Well done!'],
+    ['fr', 'Diplôme. Ce diplôme est pour moi, pour avoir réussi le grand défi : Le royaume des nombres. Bravo !'],
+    ['ar', 'شَهَادَةُ تَقْدِير. هٰذِهِ الشَّهَادَةُ لِي, لِلنَّجَاحِ فِي التَّحَدِّي الْكَبِير: مَمْلَكَةُ الْأَعْدَاد. عَمَلٌ رَائِع!'],
+  ] as const) {
+    app.settings.update({ lang });
+    go('/me/certificate/kingdom');
+    // French has narrow spaces before some signs.
+    await waitFor(() => expect(heard.map(({ text }) => text.replace(/\s/g, ' '))).toContain(words), PATIENT);
+    go('/me');
+    await waitFor(() => expect(document.querySelector('.certificate-room')).toBeNull(), PATIENT);
+  }
+}, 90_000);
+
+it('keeps the stamp of a world whose certificate is won, also when a grown-up has deleted the play history', async () => {
+  const { app } = await openApp('/me/progress', {
+    computer: await computer(),
+    prepare: async (app) => {
+      await plays(['final'])(app);
+      await app.progress.clearHistory(app.profiles.active()!.id);
+    },
+  });
+  expect(app.progress.getState().attempts).toEqual([]);
+  fireEvent.click(await button('Number Kingdom. We finished 0 of 2 games here. My certificate'));
+  const dialog = await screen.findByRole('dialog', undefined, PATIENT);
+  within(dialog).getByText('We finished 0 of 2 games here.');
+  // The stamp is there already. Nobody has to earn it a second time.
+  expect(within(dialog).queryByText('Play here once, and the stamp is yours.')).toBeNull();
+  await button('My certificate', dialog);
 }, 90_000);
 
 it('shows the way to a certificate that still waits, and knows of none elsewhere', async () => {

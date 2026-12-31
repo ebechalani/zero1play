@@ -8,6 +8,8 @@ export const S = defineStrings('app.create', {
   noTitle: { en: 'Without a title', fr: 'Sans titre', ar: 'بلا عنوان' },
   story: { en: 'Tell a story', fr: 'Raconter une histoire', ar: 'تأليف قصة' },
   storyText: { en: 'Zero and One lead children through your games.', fr: 'Zéro et One guident les enfants à travers vos jeux.', ar: 'زيرو ووَن يرافقان الأطفال عبر ألعابك.' },
+  ours: { en: 'Use one of our games', fr: 'Partir d’un de nos jeux', ar: 'استخدام لعبة جاهزة' },
+  oursText: { en: 'Present it, print it, or change it for your class.', fr: 'Présentez-le, imprimez-le ou adaptez-le à votre classe.', ar: 'اعرضها على اللوح أو اطبعها أو عدّلها لتناسب صفك.' },
   lesson: { en: 'Put a lesson together', fr: 'Composer une leçon', ar: 'إعداد درس' },
   lessonText: { en: 'Games in a row, with your own notes, for the board.', fr: 'Des jeux à la suite, avec vos notes, pour le tableau.', ar: 'ألعاب متتالية للعرض على اللوح، مع ملاحظاتك الخاصة.' },
   choose: { en: 'Choose a game to begin', fr: 'Choisissez un jeu pour commencer', ar: 'اختر لعبة لتبدأ' },

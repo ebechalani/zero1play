@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 // What surrounds the screens: the teacher's code, news, and files from outside.
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CORE_PACK_ID } from '@zero1/core';
-import { createPin } from '@zero1/runtime';
+import { CORE_PACK_ID, zCatalog, type Activity, type PackDraft } from '@zero1/core';
+import { createPin, type Zero1App } from '@zero1/runtime';
 import { pack } from '../../../../packages/core/src/content/test-kit.ts';
-import { ANIMALS, button, createWorld, farm, game, heading, openApp, PATIENT, toast } from '../test-kit.tsx';
+import { ANIMALS, button, CATALOG, createWorld, farm, game, heading, openApp, PATIENT, toast } from '../test-kit.tsx';
 
 beforeEach(() => {
   for (const kind of ['warn', 'error'] as const) vi.spyOn(console, kind).mockImplementation(() => {});
@@ -69,21 +69,41 @@ describe('the code of the teacher', () => {
 });
 
 describe('news', () => {
+  const inWorld = (id: string, worldId: string | null = 'meadow') => game(id, ANIMALS, { worldId, title: { en: `The game ${id}` } });
+  const catalog = zCatalog.parse({ ...CATALOG, worlds: [{ id: 'meadow', name: { en: 'Meadow' }, tagline: {}, palette: { primary: '#22c55e', secondary: '#facc15', accent: '#2563eb' }, backgroundId: 'bg-meadow', order: 1 }] });
+  const collection = (games: Activity[], changes: Partial<PackDraft> = {}) => farm(ANIMALS, { activities: [game('farm'), ...games], catalog, ...changes });
+  const card = (name: string) => screen.findByRole('complementary', { name }, PATIENT);
+  /** The library was seen once, and what is in it is remembered. */
+  const firstLook = async (app: Zero1App) => {
+    await app.checkContent();
+    await waitFor(async () => expect(await app.storage.kv.get('news-known')).toBeDefined(), PATIENT);
+  };
+  /** Everything that could still say something has had the time to do so. */
+  const staysSilent = async (app: Zero1App) => {
+    await waitFor(() => expect(app.content.getState().job).toBeNull(), PATIENT);
+    await new Promise((done) => setTimeout(done, 150));
+    expect(screen.queryByRole('complementary')).toBeNull();
+    expect(screen.queryByText(/adventures/)).toBeNull();
+  };
+
   it('asks in an installed app, downloads, and says when it is there', async () => {
     const world = await createWorld();
-    const { app } = await openApp('/worlds', { computer: world.computer({ installed: true }) });
+    const { app } = await openApp('/browse', { computer: world.computer({ installed: true }) });
     await world.server.publish([await farm([...ANIMALS, 'goat'])]);
     await app.content.check();
-    await toast('New adventures are available!');
+    await card('New adventures are available!');
     expect(app.library.resource('goat')).toBeUndefined();
     fireEvent.click(await button(/^Download now/));
     await toast('New adventures have arrived!');
+    // Only a picture has come. Whoever makes games is glad about it.
+    await toast('1 new picture for your own games');
     expect(app.library.resource('goat')).toBeDefined();
+    expect(screen.queryByText('New adventures are available!')).toBeNull();
   }, 60_000);
 
   it('waits with its news until a game is over', async () => {
     const world = await createWorld();
-    const { app, go } = await openApp('/worlds', { computer: world.computer({ installed: true }), prepare: (app) => app.workshop.save(game('my-game', ANIMALS)) });
+    const { app, go } = await openApp('/browse', { computer: world.computer({ installed: true }), prepare: (app) => app.workshop.save(game('my-game', ANIMALS)) });
     await world.server.publish([await farm([...ANIMALS, 'goat'])]);
     await app.content.check();
     // The download goes on only when the game is there. Otherwise it is over first on a slow computer.
@@ -97,31 +117,112 @@ describe('news', () => {
     await waitFor(() => expect(app.library.resource('goat')).toBeDefined(), PATIENT);
     await waitFor(() => expect(app.content.getState().job).toBeNull(), PATIENT);
     expect(screen.queryByText('New adventures have arrived!')).toBeNull();
+    // A short message covers no island.
     go('/worlds');
     await toast('New adventures have arrived!');
   }, 60_000);
 
-  it('says everything in one message when an update came by itself and there is more to see', async () => {
-    const world = await createWorld();
-    const { app } = await openApp('/worlds', { computer: world.computer() });
-    await world.server.publish([await farm([...ANIMALS, 'goat']), await pack('space', ['rocket'])]);
-    await app.checkContent();
-    await button('See what is new');
-    await waitFor(() => expect(app.library.resource('goat')).toBeDefined(), PATIENT);
-    await toast('New adventures have arrived!');
-    expect(screen.queryByText('New adventures are available!')).toBeNull();
-  }, 60_000);
-
   it('leaves people alone who say "later"', async () => {
     const world = await createWorld();
-    const { app } = await openApp('/worlds', { computer: world.computer({ installed: true }) });
+    const { app } = await openApp('/browse', { computer: world.computer({ installed: true }) });
     await world.server.publish([await farm([...ANIMALS, 'goat'])]);
     await app.content.check();
-    await toast('New adventures are available!');
+    await card('New adventures are available!');
     fireEvent.click((await screen.findAllByRole('button', { name: 'Later' }))[0]);
     expect(screen.queryByText('New adventures are available!')).toBeNull();
     expect(app.content.getState().installed.find(({ id }) => id === CORE_PACK_ID)?.release).not.toBe(app.content.getState().offer!.release);
     expect(app.library.resource('goat')).toBeUndefined();
+  }, 60_000);
+
+  it('leads to a new game, and does not cover the map with it', async () => {
+    const world = await createWorld([await collection([])]);
+    const { app, go } = await openApp('/worlds', { computer: world.computer() });
+    await firstLook(app);
+    await world.server.publish([await collection([inWorld('boats')])]);
+    await app.checkContent();
+    await waitFor(() => expect(app.library.activity('boats')).toBeDefined(), PATIENT);
+    await staysSilent(app);
+    go('/browse');
+    const news = await card('New adventures have arrived!');
+    expect(news.textContent).toContain('The game boats');
+    expect(news.textContent).toContain('Meadow');
+    fireEvent.click(within(news).getByRole('button', { name: 'Let us play!' }));
+    await waitFor(() => expect(location.hash).toBe('#/play/boats'), PATIENT);
+    go('/browse');
+    await waitFor(() => expect(document.querySelector('.browse')).not.toBeNull(), PATIENT);
+    await staysSilent(app);
+  }, 60_000);
+
+  it('leads to the island of several new games, and each picture to its own game', async () => {
+    const world = await createWorld([await collection([])]);
+    const computer = world.computer();
+    const { app } = await openApp('/browse', { computer });
+    await firstLook(app);
+    await world.server.publish([await collection([inWorld('boats'), inWorld('kites')])]);
+    await app.checkContent();
+    await card('New adventures have arrived!');
+
+    // Nobody has looked at it yet, so it is still news tomorrow.
+    await openApp('/browse', { computer });
+    let news = await card('New adventures have arrived!');
+    fireEvent.click(within(news).getByRole('button', { name: 'See what is new' }));
+    await waitFor(() => expect(location.hash).toBe('#/worlds/meadow'), PATIENT);
+
+    const again = await openApp('/browse', { computer });
+    await staysSilent(again.app);
+    await world.server.publish([await collection([inWorld('boats'), inWorld('kites'), inWorld('trains', null), inWorld('planes')])]);
+    await again.app.checkContent();
+    news = await card('New adventures have arrived!');
+    fireEvent.click(within(news).getByRole('button', { name: 'The game planes' }));
+    await waitFor(() => expect(location.hash).toBe('#/play/planes'), PATIENT);
+  }, 60_000);
+
+  it('says nothing when a word was corrected or something was taken back', async () => {
+    const world = await createWorld([await collection([inWorld('boats'), inWorld('kites')])]);
+    const { app } = await openApp('/browse', { computer: world.computer() });
+    await firstLook(app);
+    await world.server.publish([await collection([{ ...inWorld('boats'), title: { en: 'All the boats' } }])]);
+    await app.checkContent();
+    await waitFor(() => expect(app.library.activity('boats')?.title.en).toBe('All the boats'), PATIENT);
+    expect(app.library.activity('kites')).toBeUndefined();
+    await staysSilent(app);
+  }, 60_000);
+
+  it('answers whoever has asked for an update that only corrects something', async () => {
+    const world = await createWorld([await collection([inWorld('boats')])]);
+    const { app } = await openApp('/browse', { computer: world.computer({ installed: true }) });
+    await firstLook(app);
+    await world.server.publish([await collection([{ ...inWorld('boats'), title: { en: 'All the boats' } }])]);
+    await app.checkContent();
+    await card('An update of the games is ready');
+    fireEvent.click(await button(/^Download now/));
+    await toast('Everything is up to date');
+    expect(screen.queryByText(/adventures/)).toBeNull();
+  }, 60_000);
+
+  it('does not call the first look at the library news, but tells about every pack that comes later, once', async () => {
+    const world = await createWorld([await collection([])]);
+    await world.server.publish([await collection([inWorld('boats')]), await pack('space', ['rocket'])]);
+    const { app, go } = await openApp('/browse', { computer: world.computer() });
+    await firstLook(app);
+    expect(app.library.activity('boats')).toBeDefined();
+    await staysSilent(app);
+
+    await world.server.publish([await collection([inWorld('boats')]), await pack('space', ['rocket']), await pack('ocean', ['whale'])]);
+    await app.checkContent();
+    const news = await card('New adventures are available!');
+    expect(news.textContent).toContain('ocean');
+    expect(news.textContent).not.toContain('space');
+    fireEvent.click(within(news).getByRole('button', { name: 'See what is new' }));
+    await waitFor(() => expect(location.hash).toBe('#/packs/ocean'), PATIENT);
+
+    // Whoever adds it hears that it is there. What is in it is no news after that.
+    await app.content.install(['ocean']);
+    await toast('New adventures have arrived!');
+    go('/browse');
+    await waitFor(() => expect(document.querySelector('.browse')).not.toBeNull(), PATIENT);
+    await waitFor(() => expect(screen.queryByText('New adventures have arrived!')).toBeNull(), PATIENT);
+    await staysSilent(app);
   }, 60_000);
 });
 
@@ -139,11 +240,60 @@ describe('files from outside', () => {
     expect(home.app.workshop.getState().activities[0]).toMatchObject({ title: { en: 'Our animals' }, origin: 'imported' });
   }, 60_000);
 
+  it('opens a copy of everything as what it is, also when it holds a single lesson', async () => {
+    const world = await createWorld();
+    const school = await openApp('/activities', {
+      computer: world.computer(),
+      prepare: async (app) => {
+        await app.workshop.save(game('my-game', ANIMALS, { title: { en: 'Our animals' } }));
+        await app.workshop.saveLesson({ title: { en: 'Monday' }, steps: [{ activityId: 'my-game' }] });
+      },
+    });
+    const { bytes, fileName } = await school.app.workshop.exportAll({ en: 'My activities' });
+    const home = await openApp('/worlds', { computer: world.computer() });
+    await home.arrive([{ name: fileName, bytes }]);
+    await toast('Everything from the file was added');
+    await toast('Games: 1 · Lessons: 1 · Stories: 0');
+    await waitFor(() => expect(location.hash).toBe('#/activities?show=games'), PATIENT);
+  }, 60_000);
+
   it('explains why it does not open something else', async () => {
     const { arrive, app } = await openApp('/worlds');
     await arrive([{ name: 'holiday.zero1', bytes: new TextEncoder().encode('just some text') }]);
     await toast('"holiday.zero1" could not be opened');
     expect(app.workshop.getState().activities).toEqual([]);
     expect(location.hash).toBe('#/worlds');
+  }, 60_000);
+});
+
+describe('a screen whose files do not arrive', () => {
+  afterEach(() => vi.doUnmock('../screens/packs/Packs.tsx'));
+
+  it('is not blank: it says so, and opens as soon as they are there', async () => {
+    vi.doMock('../screens/packs/Packs.tsx', () => {
+      throw new Error('There is no internet');
+    });
+    const { go } = await openApp('/packs');
+    await heading('This part is not here yet');
+    // Everything else is still there.
+    fireEvent.click(await button('Go home'));
+    await waitFor(() => expect(location.hash).toBe('#/'), PATIENT);
+
+    vi.doUnmock('../screens/packs/Packs.tsx');
+    go('/packs');
+    await heading('Zero1 Packs');
+  }, 60_000);
+
+  it('asks for the code of the teacher first, like the screen itself', async () => {
+    vi.doMock('../screens/activities/MyActivities.tsx', () => {
+      throw new Error('There is no internet');
+    });
+    await openApp('/activities', { settings: { pin: await createPin('4821') } });
+    await heading('For grown-ups');
+    type('4821');
+    await heading('This part is not here yet');
+    vi.doUnmock('../screens/activities/MyActivities.tsx');
+    fireEvent.click(await button('Try again'));
+    await heading('My activities');
   }, 60_000);
 });

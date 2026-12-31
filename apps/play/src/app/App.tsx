@@ -7,6 +7,7 @@ import { StudioProvider } from '@zero1/studio';
 import { SoundFeedbackProvider, UiProvider } from '@zero1/ui';
 import { usePlayerSettings } from '../parts/players.ts';
 import { createRouter } from './routes.tsx';
+import { useIgnoreSwipes } from './swipes.ts';
 
 interface AppProps {
   app: Zero1App;
@@ -16,6 +17,7 @@ interface AppProps {
 
 export function App({ app, router: early }: AppProps) {
   const [router] = useState(() => early ?? createRouter());
+  useIgnoreSwipes();
   return (
     <AppProvider app={app}>
       <AudioProvider engine={app.audio}>

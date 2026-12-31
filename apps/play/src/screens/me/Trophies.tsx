@@ -79,17 +79,26 @@ function Trophies({ player }: { player: Profile }) {
           </ScreenHead>
           <Podium state={state} ref={picture} onTouch={() => state && enjoy(state)}>
             <CharacterView id={companion.id} expression={!talking ? 'idle' : way ? 'explaining' : 'happy'} talking={talking} className="podium-friend" />
-            <SpeechBubble tail="start" speaking={talking} onListen={state && (() => tell(state))} live wordy className="podium-bubble">
+            <SpeechBubble
+              tail="start"
+              speaking={talking}
+              onListen={state && (() => tell(state))}
+              live
+              wordy
+              className="podium-bubble"
+              foot={
+                way && (
+                  <div className="podium-way">
+                    {state!.need > 1 && <span className="how-far">{t(ROOM.howFar, { have: n(state!.have), need: n(state!.need) })}</span>}
+                    <ToyButton color="yellow" iconEnd="forward" onClick={(event) => void go(way.to, { origin: event })}>
+                      {t(ROOM.letsGo)}
+                    </ToyButton>
+                  </div>
+                )
+              }
+            >
               <span className="podium-story">{state ? (way?.text ?? t(rewardText(state.reward, player))) : t(K.soon)}</span>
               {wonAt && state.earned && <span className="podium-date">{t(K.since, { date: dateText(wonAt, lang, { dateStyle: 'long' }) })}</span>}
-              {way && (
-                <span className="podium-way">
-                  {state!.need > 1 && <span className="how-far">{t(ROOM.howFar, { have: n(state!.have), need: n(state!.need) })}</span>}
-                  <ToyButton color="yellow" iconEnd="forward" onClick={(event) => void go(way.to, { origin: event })}>
-                    {t(ROOM.letsGo)}
-                  </ToyButton>
-                </span>
-              )}
             </SpeechBubble>
           </Podium>
           <Cabinet

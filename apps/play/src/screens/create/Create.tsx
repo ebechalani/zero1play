@@ -14,6 +14,7 @@ import { useLibraryContent } from '../../parts/activities.ts';
 import { ToolPage } from '../../parts/ToolPage.tsx';
 import { useNewLesson } from '../activities/NewLesson.tsx';
 import { useNewStory } from '../activities/NewStory.tsx';
+import { placeOf } from '../worlds/place.ts';
 import { GROUPS, S } from './strings.ts';
 import './create.css';
 
@@ -102,10 +103,11 @@ function useSampleGames(): Activity[] {
   );
 }
 
-/** What can be made of several games: a story that leads through them, or a lesson that puts them in order. */
+/** What can be made of games that are there already: one of them for the class, a story that leads through several, or a lesson that puts them in order. */
 function Together() {
   const { t } = useLocale();
   const library = useLibraryContent();
+  const go = useGo();
   const newOne = { story: useNewStory(), lesson: useNewLesson() };
   const games = useSampleGames();
   const blank = useMemo(() => newStory({ createdAt: nowIso() }), []);
@@ -127,6 +129,7 @@ function Together() {
   return (
     <>
       <ul className="create-together">
+        {games[0] && way(<ActivityCover activity={games[0]} plain />, S.ours, S.oursText, (origin) => void go(placeOf({ tools: true, from: paths.create }), { origin }))}
         {way(<StoryCover story={story} plain />, S.story, S.storyText, newOne.story.begin)}
         {way(
           games.map((game) => <ActivityCover key={game.id} activity={game} plain />),

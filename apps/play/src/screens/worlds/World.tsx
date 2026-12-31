@@ -150,7 +150,7 @@ function Path({ world, stops, found, onDiscover }: PathProps) {
   const nextAt = stops.findIndex((stop) => stop.state === 'next');
   const [turned, setTurned] = useState<number | null>(null);
   const part = turned ?? Math.floor(Math.max(0, nextAt) / partsOf(stops.length, room).perPage);
-  const { page, pages, first, points, size: stopSize, label, line, back, on, hasDots, buttons } = useMemo(() => layPage(stops.length, part, room), [stops.length, part, room]);
+  const { page, pages, first, points, size: stopSize, label, line, back, on, hasDots, buttons, names } = useMemo(() => layPage(stops.length, part, room), [stops.length, part, room]);
 
   const background = world.backgroundId ? library.resource(world.backgroundId) : undefined;
   const spots = useMemo(() => {
@@ -166,8 +166,8 @@ function Path({ world, stops, found, onDiscover }: PathProps) {
       const spot = spotIn(scene, { width, height }, surprise);
       return { x: spot.x + scene.left - own.left, y: spot.y + scene.top - own.top };
     });
-    return freeSpots(wanted, points, stopSize * 0.62 + 44, size.width, size.height, 40, companion ? [companion, ...buttons] : buttons);
-  }, [isReady, world, points, stopSize, buttons, size, background]);
+    return freeSpots(wanted, points, stopSize * 0.62 + 44, size.width, size.height, 40, [...(companion ? [companion] : []), ...buttons, ...names]);
+  }, [isReady, world, points, stopSize, buttons, names, size, background]);
 
   const enter = ({ activity }: Stop, element: Element) => {
     audio.sfx('open');

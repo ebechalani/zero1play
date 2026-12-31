@@ -36,7 +36,7 @@ export function StoryItem({ story }: { story: Mission }) {
     });
   const show = (on: boolean) =>
     attempt(async () => {
-      await app.workshop.saveStory({ ...story, status: on ? 'published' : 'hidden' });
+      await app.workshop.setVisible(story.id, on);
       toast.success(t(on ? S.nowShown : S.nowHidden));
     });
   const remove = () =>

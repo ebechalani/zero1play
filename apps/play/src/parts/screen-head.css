@@ -43,6 +43,14 @@
   .screen-head > .z1-plate { grid-row: 2; grid-column: 1 / -1; justify-self: center; font-size: clamp(1.25rem, 6.2vw, 1.75rem); }
   .screen-head > span:empty { display: none; }
 }
+/* On its side a phone has no height for that. The sign stays between the buttons, as large as they allow. */
+@media (orientation: landscape) {
+  @container page (width < 40rem) {
+    .screen-head { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .screen-head > .z1-plate { grid-area: auto; padding-inline: 1em; font-size: clamp(1.125rem, 3.4vw, 1.5rem); }
+    .screen-head > .z1-plate::before, .screen-head > .z1-plate::after { content: none; }
+  }
+}
 /* The largest letters on a phone. */
 @container page (width < 19rem) {
   .screen-head { gap: 0.5rem; padding-inline: 0.75rem; }

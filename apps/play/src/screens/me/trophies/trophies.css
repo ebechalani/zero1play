@@ -27,7 +27,8 @@
 .podium-bubble::before, .podium-bubble::after { top: auto !important; bottom: 1.75rem; }
 .podium-story { display: block; }
 .podium-date { display: block; margin-top: 0.25rem; color: var(--color-ink-2); font-size: 1.125rem; }
-.podium-way { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: 0.5rem; }
+.podium-way { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.podium-way .z1-toy { white-space: nowrap; }
 
 /* ---------- the cabinet ---------- */
 
@@ -67,8 +68,13 @@
   .podium-garland { top: 0; }
   .podium-friend { display: none; }
   .podium-bubble { font-size: 1.125rem; }
-  .podium-date { font-size: 1rem; }
+  .podium-way .z1-toy-cap { padding-inline: 0.75em; }
   .wardrobe.cabinet { padding-top: 1.375rem; }
+}
+/* A short one, or large letters: the words begin at the top, beside the way back. */
+@container me (width < 640px) and (height < 46rem) {
+  .trophies-count { display: none; }
+  .podium-corner { padding-top: 0.75rem; }
 }
 /* A phone on its side. */
 @container me (height < 480px) and (orientation: landscape) {
@@ -78,9 +84,40 @@
   .podium-bubble { font-size: 1.125rem; }
   .wardrobe.cabinet { height: auto; padding-top: 18px; }
 }
-/* The largest letters on a phone: more room for the words. */
-@container me (width < 19rem) {
+/* Large letters: more room for the words than for the trophy. */
+@container me (width < 22rem) and (orientation: portrait) {
+  .podium-corner { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+}
+@container me (width < 19rem) and (orientation: portrait) {
+  .dressing-page.trophies-page { grid-template-rows: repeat(2, minmax(0, 1fr)); }
   .podium-corner { grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); }
-  .podium-bubble { font-size: 1rem; }
-  .podium-bubble > .z1-bubble-flow { padding: 0.5rem 0.75rem; }
+}
+@container me (height < 30rem) and (orientation: landscape) {
+  .podium-corner { grid-template-rows: minmax(38%, 1fr) minmax(0, max-content); }
+}
+/* Little room for the words: the friend steps aside, and the buttons are not bigger than a finger needs. The ring around the picture tells as well how far it is. */
+@container me ((width < 38rem) and (orientation: portrait)) or ((height < 30rem) and (orientation: landscape)) {
+  .podium-way > .how-far { display: none; }
+}
+@container me ((width < 38rem) and (orientation: portrait)) or (((width < 48rem) or (960px <= width < 57rem)) and (orientation: landscape)) {
+  .podium-friend { display: none; }
+  .podium-bubble > .z1-bubble-flow { padding: 0.5rem 0.75rem 0.25rem; }
+  .podium-bubble > .z1-bubble-foot { padding: 0.25rem 0.75rem 0.625rem; }
+  .podium-bubble .z1-toy { --cap: 2.75rem; font-size: max(18px, 1rem); }
+  .podium-way .z1-toy-cap { padding-inline: 0.75em; }
+}
+@container me ((width < 48rem) or (960px <= width < 57rem)) and (orientation: landscape) {
+  .podium-bubble { font-size: max(18px, 1rem); }
+}
+@container me (width < 19rem) and (orientation: portrait) {
+  .podium-bubble { font-size: clamp(18px, 1rem, 6cqw); }
+}
+/* Large letters on a phone on its side, and a very small one. */
+@container me ((height < 19rem) or (height < 340px)) and (orientation: landscape) {
+  .podium-corner { grid-template-rows: minmax(28%, 1fr) minmax(0, max-content); }
+  .podium-bubble { font-size: clamp(18px, 1rem, 6cqh); line-height: 1.2; }
+  .podium-bubble:lang(ar) { line-height: 1.45; }
+  .podium-bubble > .z1-bubble-flow { padding: 0.375rem 0.75rem 0.125rem; }
+  .podium-bubble > .z1-bubble-foot { padding: 0.125rem 0.75rem 0.5rem; }
+  .podium-bubble .z1-toy { --cap: min(2.75rem, 14cqh); font-size: clamp(18px, 1rem, 6cqh); }
 }

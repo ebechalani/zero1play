@@ -27,9 +27,8 @@ export const S = defineStrings('app.browse', {
   },
   create: { en: 'Make a game', fr: 'Créer un jeu', ar: 'اصنع لعبة' },
 
-  title: { en: 'All the games', fr: 'Tous les jeux', ar: 'كل الألعاب' },
   search: { en: 'Search for a game or a picture', fr: 'Chercher un jeu ou une image', ar: 'ابحث عن لعبة أو صورة' },
-  world: { en: 'World', fr: 'Monde', ar: 'العالم' },
+  worlds: { en: 'Worlds and packs', fr: 'Mondes et packs', ar: 'العوالم والحزم' },
   age: { en: 'Age', fr: 'Âge', ar: 'العمر' },
   allAges: { en: 'All ages', fr: 'Tous les âges', ar: 'كل الأعمار' },
   kind: { en: 'Kind of game', fr: 'Type de jeu', ar: 'نوع اللعبة' },
