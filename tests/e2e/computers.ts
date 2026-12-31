@@ -36,7 +36,7 @@ export interface ComputerOptions {
  */
 export const BROWSER = (process.env.E2E_BROWSER ?? 'chrome') as 'chrome' | 'webkit' | 'firefox';
 /** How a browser complains about an internet that is not there. */
-const NO_INTERNET = BROWSER === 'chrome' ? /net::ERR_|Failed to fetch/ : /Failed to load resource: (?!the server responded)|Load failed|NetworkError|due to access control checks/;
+const NO_INTERNET = BROWSER === 'chrome' ? /net::ERR_|Failed to fetch/ : /Failed to load resource: (?!the server responded)|Load failed|NetworkError|due to access control checks|CORS request did not succeed/;
 /** What Firefox says when a picture was not needed any more before it had come. */
 const CUT_OFF = /Failed to load ‘(\S+)’\. A ServiceWorker intercepted the request/;
 const launch = (folder: string, options: Parameters<typeof chromium.launchPersistentContext>[1] & object, installed: string | false) => {
