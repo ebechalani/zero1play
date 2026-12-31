@@ -1,10 +1,12 @@
-// The adventures of the eleven worlds, easiest first. The last one of each world is its challenge.
+// The adventures of the worlds. The last one of each world is its challenge.
+import { WORLD_IDS, type WorldId } from '@zero1/core';
+import { GAMES } from './games/index.ts';
 import { ARABIC_ALPHABET, LATIN_ALPHABET, range, text, type ActivitySeed } from './seed.ts';
 
 const PAINTS = ['red', 'blue', 'yellow', 'green', 'orange', 'purple'].map((color) => `paint-${color}`);
 const SAFETY = ['shield', 'padlock', 'password', 'envelope', 'wifi', 'warning-sign', 'id-card', 'key'];
 
-type WorldSeeds = Record<string, Omit<ActivitySeed, 'world'>[]>;
+type WorldSeeds = Partial<Record<WorldId, Omit<ActivitySeed, 'world'>[]>>;
 
 const WORLDS: WorldSeeds = {
   'computer-island': [
@@ -386,4 +388,16 @@ const WORLDS: WorldSeeds = {
   ],
 };
 
-export const WORLD_ACTIVITIES: ActivitySeed[] = Object.entries(WORLDS).flatMap(([world, seeds]) => seeds.map((seed) => ({ ...seed, world })));
+/** The way through a world begins with games for the youngest. Of games for the same age, the one that starts easier comes first, and the challenge stands at the end. */
+const easiestFirst = (seeds: ActivitySeed[]) => {
+  const place = ({ ages: [from, to], level = 1, mastery = false }: ActivitySeed) => [Number(mastery), from, level, to];
+  return seeds.toSorted((a, b) => {
+    const [one, other] = [place(a), place(b)];
+    const differs = one.findIndex((value, i) => value !== other[i]);
+    return differs === -1 ? 0 : one[differs] - other[differs];
+  });
+};
+
+export const WORLD_ACTIVITIES: ActivitySeed[] = WORLD_IDS.flatMap((world) =>
+  easiestFirst([...(WORLDS[world] ?? []).map((seed) => ({ ...seed, world })), ...GAMES.filter((game) => game.world === world)]),
+);

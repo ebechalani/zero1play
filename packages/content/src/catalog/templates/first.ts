@@ -1,11 +1,8 @@
-// What a teacher can start from. The place in this list is the order: the easiest to use come first.
-// Names are short and work as the beginning of a title, because a new activity is called
-// "Memory cards: Farm animals". Children read titles, so the names carry all vowel marks in
-// Arabic. The descriptions are for teachers.
-import { text } from '../text.ts';
-import type { TemplateSeed } from './types.ts';
+// The templates of the first eight kinds of games.
+import { text } from '../../text.ts';
+import type { TemplateDraft } from '../types.ts';
 
-const templates: Omit<TemplateSeed, 'order'>[] = [
+const templates: TemplateDraft[] = [
   // Any pictures will do: choose a few and play.
   {
     id: 'memory-pictures', engineId: 'memory', group: 'matching', preset: { pairing: 'same' },
@@ -248,4 +245,4 @@ const templates: Omit<TemplateSeed, 'order'>[] = [
   },
 ];
 
-export default templates.map((template, order): TemplateSeed => ({ ...template, order }));
+export default templates;

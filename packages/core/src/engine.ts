@@ -45,9 +45,19 @@ export interface EngineLogic<Config = any, Round = any> {
    * for those of a theme. Returns null when the pictures are what is being learned.
    */
   retheme?(config: Config, objectIds: string[]): Config | null;
+  /** False for games that make no sense on paper, such as catching balloons. Without it, everything can be printed. */
+  printable?(config: Config): boolean;
+  /** What the light bulb does. Without it: `answer`. */
+  help?(config: Config): Help;
   /** Upgrades a configuration saved by an older version of the engine. */
   migrate?(config: unknown, fromVersion: string): unknown;
 }
+
+/**
+ * `answer`: two hints, and then the solution is shown. `tips`: one good idea after the other, as often as
+ * somebody asks, for a match that has no solution. `none`: there is nothing to help with, such as in a drawing.
+ */
+export type Help = 'answer' | 'tips' | 'none';
 
 export interface CreateInput {
   resources: Resource[];

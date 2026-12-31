@@ -6,6 +6,7 @@ import {
   type Activity,
   type Difficulty,
   type EngineRegistry,
+  type Help,
   type Lang,
   type Library,
   type Numerals,
@@ -73,6 +74,8 @@ export interface Game extends StoreApi<GameState> {
   /** The rounds of the current run. */
   rounds(): readonly unknown[];
   readonly difficulty: Difficulty;
+  /** How this game can help. */
+  readonly helps: Help;
   /** What the stage reports. Returns whether it counted, so the player only reacts to answers that did. */
   attempt(report: AttemptReport): 'first-try' | 'correct' | 'retry' | 'ignored';
   /** Everything in the round is right. From here on nothing can be lost any more, and no help is needed. */
@@ -83,7 +86,7 @@ export interface Game extends StoreApi<GameState> {
   next(): void;
   /** Jumps to a round. For teachers who present. */
   goTo(roundIndex: number): void;
-  /** Hints first, the answer in the end. Returns what the child gets. */
+  /** Hints first, the answer in the end, unless there is none. Returns what the child gets. */
   help(): 'hint' | 'answer' | null;
   showAnswer(): void;
   /** Several reasons can pause the game at once. It goes on when none is left. */
@@ -117,6 +120,7 @@ export function createGame(options: GameOptions): Game {
   let seed = saved?.seed ?? options.seed ?? newSeed();
   const plan = () => planActivity(activity, engines, library, { lang, numerals, difficulty, seed });
   const first = plan();
+  const helps = rules.hints ? (first.engine.help?.(first.config) ?? 'answer') : 'none';
   let rounds = first.rounds;
   let startedAt = saved?.startedAt ?? nowIso();
   /** Questions of this round that were answered already. */
@@ -164,6 +168,7 @@ export function createGame(options: GameOptions): Game {
   const game: Omit<Game, keyof StoreApi<GameState>> = {
     config: first.config,
     difficulty,
+    helps,
     rounds: () => rounds,
     attempt({ question, correct, resourceId }) {
       const state = get();
@@ -203,8 +208,8 @@ export function createGame(options: GameOptions): Game {
     },
     help() {
       const { phase, roundSolved, paused, hint, hints } = get();
-      if (phase !== 'playing' || roundSolved || paused || !rules.hints) return null;
-      if (hint >= HINTS_BEFORE_ANSWER) {
+      if (phase !== 'playing' || roundSolved || paused || helps === 'none') return null;
+      if (helps === 'answer' && hint >= HINTS_BEFORE_ANSWER) {
         game.showAnswer();
         return 'answer';
       }

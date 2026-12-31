@@ -46,6 +46,9 @@ export const S = defineStrings('admin.activities', {
   language: { en: 'Words and sounds', fr: 'Mots et sons', ar: 'كلمات وأصوات' },
   logic: { en: 'Sort and think', fr: 'Trier et réfléchir', ar: 'تصنيف وتفكير' },
   coding: { en: 'First steps in coding', fr: 'Premiers pas en programmation', ar: 'خطوات أولى في البرمجة' },
+  strategy: { en: 'Board games and skill', fr: 'Jeux de société et d’adresse', ar: 'ألعاب الطاولة والمهارة' },
+  science: { en: 'Science and the world', fr: 'Sciences et découverte du monde', ar: 'العلوم واكتشاف العالم' },
+  creative: { en: 'Drawing and music', fr: 'Dessin et musique', ar: 'الرسم والموسيقى' },
   digital: { en: 'Computers and safety', fr: 'Numérique et sécurité', ar: 'الحاسوب والأمان' },
 
   // Zero1 Magic
@@ -98,6 +101,9 @@ export const GROUPS: readonly { id: Template['group']; name: Phrase }[] = [
   { id: 'math', name: S.math },
   { id: 'language', name: S.language },
   { id: 'logic', name: S.logic },
+  { id: 'strategy', name: S.strategy },
+  { id: 'science', name: S.science },
+  { id: 'creative', name: S.creative },
   { id: 'coding', name: S.coding },
   { id: 'digital', name: S.digital },
 ];
