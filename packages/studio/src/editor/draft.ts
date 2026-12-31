@@ -6,6 +6,7 @@ import {
   PICTURE_KINDS,
   readConfig,
   sharedAges,
+  slotsIn,
   suggestTitle,
   type Activity,
   type ConfigIssue,
@@ -91,7 +92,7 @@ export function placeAt(list: readonly string[], ids: readonly string[], index: 
 
 /** Where a picture belongs: in the slot that is being filled when it fits there, otherwise in the first one with room. */
 export function slotFor({ engine, config }: Draft, resource: Resource, preferred?: string): SlotSpec<any> | null {
-  const fitting = engine.slots.filter((slot) => slot.kinds.includes(resource.kind));
+  const fitting = slotsIn(engine, config).filter((slot) => slot.kinds.includes(resource.kind));
   const wanted = fitting.find(({ id }) => id === preferred);
   // A place for a single picture simply takes the new one.
   if (wanted && (wanted.max === 1 || wanted.get(config).length < wanted.max)) return wanted;

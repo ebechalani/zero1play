@@ -146,7 +146,7 @@ function Game({ view, logic, config: raw, seed = Number(query.get('seed')) || 1,
   });
 
   const api = useMemo<StageApi>(() => {
-    const note = (line: string) => setLog((before) => [...before.slice(-199), line]);
+    const log = (line: string) => setLog((before) => [...before.slice(-199), line]);
     const react = (to: Expression, ms = 1500) => {
       clearTimeout(feeling.current);
       setExpression(to);
@@ -159,40 +159,45 @@ function Game({ view, logic, config: raw, seed = Number(query.get('seed')) || 1,
       return by;
     };
     return {
-      attempt({ question, correct, resourceId }) {
+      attempt({ question, correct, resourceId, quiet }) {
         const report = `attempt ${question}: ${correct ? 'correct' : 'retry'}${resourceId ? ` (${resourceId})` : ''}`;
         // Like the player, which does not believe answers while it is paused or shows the solution.
-        if (!counts.current) return note(`ignored: ${report}`);
-        note(report);
+        if (!counts.current) return log(`ignored: ${report}`);
+        log(report);
+        if (quiet) return;
         audio.sfx(correct ? 'correct' : 'retry');
         react(correct ? 'happy' : 'encouraging');
       },
-      markSolved: () => note('solved'),
+      markSolved: () => log('solved'),
       complete() {
-        if (!counts.current) return note('ignored: complete');
-        note('complete');
+        if (!counts.current) return log('ignored: complete');
+        log('complete');
         audio.sfx('round');
         react('celebrating', CELEBRATION);
         setSolved(true);
       },
       say(text) {
-        note(`say "${typeof text === 'string' ? text : pickText(text, lang)}"`);
+        log(`say "${typeof text === 'string' ? text : pickText(text, lang)}"`);
         return speak(typeof text === 'string' ? text : spoken(text));
       },
       sayResource(resource) {
-        note(`sayResource ${resource.id}`);
+        log(`sayResource ${resource.id}`);
         return speak(spoken(resource.name));
       },
       async playSound({ id, sounds }) {
-        note(`playSound ${id}: ${sounds.length > 0}`);
+        log(`playSound ${id}: ${sounds.length > 0}`);
         if (sounds.length === 0) return false;
         return audio.playUrl(await library.fileUrl(sounds[0]), { interrupt: false });
       },
       sfx: (name) => audio.sfx(name),
+      note(pitch, options) {
+        log(`note ${pitch} ${options?.instrument ?? 'keys'}`);
+        audio.note(pitch, options);
+      },
       sparkle: (target) => target && frame.current && !reducedMotion && sparkle(frame.current, target),
       mascot: react,
       announce(text) {
-        note(`announce "${text}"`);
+        log(`announce "${text}"`);
         setAnnouncement((before) => (before === text ? `${text}\u00a0` : text));
       },
     };
@@ -213,8 +218,9 @@ function Game({ view, logic, config: raw, seed = Number(query.get('seed')) || 1,
     }),
     [lang, dir, numerals, difficulty, reducedMotion, hint, reveal, library, bench, isPlaying],
   );
+  const helps = logic.help?.(config) ?? 'answer';
   const help = () => {
-    if (hint >= HINTS_BEFORE_ANSWER) return setReveal(true);
+    if (helps === 'answer' && hint >= HINTS_BEFORE_ANSWER) return setReveal(true);
     setHint(hint + 1);
     api.sfx('hint');
     api.mascot('hint', 2600);
@@ -222,7 +228,7 @@ function Game({ view, logic, config: raw, seed = Number(query.get('seed')) || 1,
 
   const { Stage, Worksheet } = view;
   const scene = query.get('scene') ?? background;
-  const instruction = logic.instructions ? t(logic.instructions(config)) : '';
+  const instruction = logic.instructions ? t(logic.instructions(config, difficulty)) : '';
   const isPaper = bench.page !== 'stage' && Worksheet !== undefined;
   return (
     <div className="z1-harness">
@@ -240,7 +246,7 @@ function Game({ view, logic, config: raw, seed = Number(query.get('seed')) || 1,
               <div className="z1-harness-top">
                 <span />
                 <RingProgress count={Math.max(1, rounds.length)} value={index + (solved || reveal ? 1 : 0)} className="z1-harness-rounds" />
-                <RoundButton icon="hint" label={t(H.hint)} color="yellow" sound={null} disabled={!isPlaying} onClick={help} />
+                {helps === 'none' ? <span /> : <RoundButton icon="hint" label={t(H.hint)} color="yellow" sound={null} disabled={!isPlaying} onClick={help} />}
               </div>
               <div className="z1-harness-guide">
                 <SpeechBubble tail={isTall ? 'start' : 'bottom'} wordy={instruction.replace(/\p{M}/gu, '').length > 36} speaking={talking} onListen={() => void api.say(instruction)}>
@@ -265,8 +271,8 @@ function Game({ view, logic, config: raw, seed = Number(query.get('seed')) || 1,
       )}
       {!query.has('bare') && (
         <footer className="z1-harness-bar" aria-label={t(H.controls)}>
-          <Tool icon="hint" label={t(H.hint)} badge={hint} onPress={help} />
-          <Tool icon="eye" label={t(H.reveal)} on={reveal} onPress={() => setReveal(!reveal)} />
+          {helps !== 'none' && <Tool icon="hint" label={t(H.hint)} badge={hint} onPress={help} />}
+          {helps === 'answer' && <Tool icon="eye" label={t(H.reveal)} on={reveal} onPress={() => setReveal(!reveal)} />}
           <Tool icon="next" label={t(H.next)} onPress={() => goTo(index + 1)} />
           <Tool icon="restart" label={t(H.restart)} onPress={() => goTo(0)} />
           <i />

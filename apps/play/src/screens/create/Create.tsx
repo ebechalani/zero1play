@@ -1,11 +1,12 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
 import { Icon } from '@zero1/art';
-import { newStory, nowIso, type Activity, type Template } from '@zero1/core';
+import { newStory, nowIso, type Activity } from '@zero1/core';
 import { Picture } from '@zero1/engine-sdk';
 import { useLocale, type Phrase } from '@zero1/i18n';
-import { ActivityCover, engineIcon, StoryCover } from '@zero1/player';
+import { ActivityCover, StoryCover } from '@zero1/player';
 import { useApp, useWorkshop } from '@zero1/runtime';
-import { sampleOf, useTemplates } from '@zero1/studio';
+import { KindsOfGames, sampleOf, useTemplates, type Look } from '@zero1/studio';
 import { Button } from '@zero1/ui';
 import { useGo, useGoBack } from '../../app/navigation.ts';
 import { paths } from '../../app/paths.ts';
@@ -15,7 +16,7 @@ import { ToolPage } from '../../parts/ToolPage.tsx';
 import { useNewLesson } from '../activities/NewLesson.tsx';
 import { useNewStory } from '../activities/NewStory.tsx';
 import { placeOf } from '../worlds/place.ts';
-import { GROUPS, S } from './strings.ts';
+import { S } from './strings.ts';
 import './create.css';
 
 /** Where something new begins: Zero1 Magic, the last game to go on with, stories, lessons, and every kind of game to choose from. */
@@ -25,8 +26,16 @@ export function Screen() {
   const goBack = useGoBack(paths.home);
   const templates = useTemplates();
   const last = useWorkshop((state) => state.activities[0]);
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [look, setLook] = useState<Look>(() => ({ words: params.get('words') ?? '', group: params.get('group') ?? '' }));
   useMusic(null);
-  const groups = GROUPS.map((group) => ({ ...group, templates: templates.filter((template) => template.group === group.id) })).filter((group) => group.templates.length > 0);
+  const begin = async (templateId: string, origin: Element) => {
+    // The way back from the studio leads to the same place.
+    const here = new URLSearchParams(Object.entries(look).filter(([, value]) => value));
+    await navigate(here.size > 0 ? `${paths.create}?${here}` : paths.create, { replace: true });
+    void go(paths.studioNew(templateId), { origin });
+  };
   return (
     <ToolPage
       title={t(S.title)}
@@ -53,42 +62,10 @@ export function Screen() {
           )}
           <Together />
         </div>
-        <h2 className="sr-only">{t(S.choose)}</h2>
-        {groups.map((group) => (
-          <section key={group.id}>
-            <h3>{t(group.name)}</h3>
-            <ul className="create-grid">
-              {group.templates.map((template) => (
-                <li key={template.id}>
-                  <TemplateCard template={template} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        <h2>{t(S.choose)}</h2>
+        <KindsOfGames templates={templates} look={look} onLook={setLook} onChoose={(template, origin) => void begin(template.id, origin)} />
       </div>
     </ToolPage>
-  );
-}
-
-/** A kind of game, shown with a few pictures it could have. */
-function TemplateCard({ template }: { template: Template }) {
-  const { engines } = useApp();
-  const library = useLibraryContent();
-  const { t } = useLocale();
-  const go = useGo();
-  const { revision } = library;
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- the revision stands for the content
-  const sample = useMemo(() => sampleOf(template, library, engines), [template, library, revision, engines]);
-  return (
-    <button type="button" className="create-card" onClick={(event) => void go(paths.studioNew(template.id), { origin: event })}>
-      {sample && <ActivityCover activity={sample} plain />}
-      <strong>
-        <Icon name={engineIcon(template.engineId)} />
-        {t(template.name)}
-      </strong>
-      <span>{t(template.description)}</span>
-    </button>
   );
 }
 

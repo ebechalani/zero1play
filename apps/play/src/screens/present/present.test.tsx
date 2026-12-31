@@ -67,6 +67,20 @@ it('leads teams through a game, and nobody has progress or stars from it', async
   expect(app.progress.getState().attempts).toEqual([]);
 }, 120_000);
 
+it('keeps the notes of the teacher off the board until they ask for them', async () => {
+  const week = lesson('week', ['farm', 'barn']);
+  week.steps[0].note = { en: 'Ask Karim first.' };
+  await open('/present/lesson/week', { computer: (await createWorld([await farm(undefined, { sequences: [week] })])).computer() });
+  await isRound(1);
+  fireEvent.click(await button('Activities of this lesson. There is a note for you.'));
+  const show = await button('Show my notes');
+  expect(screen.queryByText('Ask Karim first.')).toBeNull();
+  fireEvent.click(show);
+  await screen.findByText('Ask Karim first.', undefined, PATIENT);
+  fireEvent.click(await button('Hide my notes'));
+  await waitFor(() => expect(screen.queryByText('Ask Karim first.')).toBeNull(), PATIENT);
+}, 120_000);
+
 it('listens to a remote control and to keys, but not while somebody writes', async () => {
   const { app } = await open('/present/activity/farm');
   await isRound(1);

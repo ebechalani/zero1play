@@ -1,0 +1,565 @@
+@layer theme, base, components, utilities;
+
+/* Instruments are vinyl and wood like all the toys. They fill the box around them. */
+@layer components {
+  .mk-piano,
+  .mk-xylophone,
+  .mk-drum {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    --time: calc(1s / var(--z1-speed, 1));
+  }
+  .mk-key,
+  .mk-bar,
+  .mk-drum > button {
+    padding: 0;
+    border: 0;
+    background: none;
+    touch-action: none;
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-semibold);
+  }
+  .mk-sign {
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 0;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .mk-sign-ring {
+    fill: none;
+    stroke-width: 9;
+  }
+  .mk-sign-middle {
+    fill: var(--base, #fff);
+  }
+  .mk-picture {
+    overflow: visible;
+  }
+
+  /* A small sign on a key: look here, right, try again. */
+  .mk-badge {
+    position: absolute;
+    z-index: 3;
+    box-sizing: border-box;
+    width: var(--badge);
+    height: var(--badge);
+    padding: calc(var(--badge) * 0.18);
+    border-radius: 50%;
+    background: var(--state);
+    box-shadow: 0 0 0 max(2px, var(--badge) * 0.07) var(--color-white), 0 0.1875rem 0.5rem 0.125rem rgb(30 42 90 / 0.3);
+    color: var(--color-white);
+    pointer-events: none;
+    animation: mk-pop calc(var(--time) * 0.32) var(--ease-toy) backwards;
+  }
+  [data-state='hint'] {
+    --state: var(--color-yellow);
+  }
+  [data-state='hint'] > .mk-badge {
+    color: var(--color-ink);
+    animation: mk-call calc(var(--time) * 1.1) ease-in-out infinite;
+  }
+  [data-state='right'] {
+    --state: var(--color-leaf-deep);
+  }
+  [data-state='retry'] {
+    --state: var(--color-orange-deep);
+  }
+
+  /* ---------- Piano ---------- */
+
+  .mk-piano {
+    container-type: size;
+    /* The box around the keys, and one white key. */
+    --side: min(1rem, 2.4cqw);
+    --head: clamp(0.875rem, 11cqh, 2.75rem);
+    --w: calc((100cqw - 2 * var(--side)) / var(--keys));
+    --lip: clamp(0.25rem, 4cqh, 0.875rem);
+    border-radius: clamp(0.75rem, 3cqw, 1.75rem);
+    background: linear-gradient(160deg, var(--color-purple-light) -10%, var(--color-purple) 18% 60%, var(--color-purple-deep));
+    box-shadow:
+      inset 0 0.1875rem 0.0625rem rgb(255 255 255 / 0.45),
+      inset -0.25rem -0.375rem 0.625rem rgb(71 36 158 / 0.55),
+      0 0.5rem 0 var(--color-purple-shade),
+      0 1rem 1.5rem rgb(71 36 158 / 0.34);
+  }
+  /* The highlight on the lid. */
+  .mk-piano::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--head) * 0.24);
+    left: calc(var(--side) * 1.6);
+    width: min(16%, 7rem);
+    height: calc(var(--head) * 0.2);
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.7);
+  }
+  /* Red felt, from under which the keys come. */
+  .mk-felt {
+    position: absolute;
+    z-index: 4;
+    top: calc(var(--head) - 0.125rem);
+    right: calc(var(--side) - 0.125rem);
+    left: calc(var(--side) - 0.125rem);
+    height: max(0.3125rem, 2cqh);
+    border-radius: 99px;
+    background: linear-gradient(var(--color-coral), var(--color-coral-shade));
+    box-shadow: 0 0.25rem 0.375rem rgb(30 42 90 / 0.35);
+    pointer-events: none;
+  }
+  .mk-key {
+    --badge: clamp(1.125rem, var(--w) * 0.42, 3rem);
+    --round: calc(var(--w) * 0.2);
+    position: absolute;
+    top: var(--head);
+    left: calc(var(--side) + var(--at) * var(--w));
+    width: var(--w);
+    height: calc(100% - var(--head) - var(--side) * 0.9);
+  }
+  .mk-key:not([data-black]) {
+    padding-inline: max(1px, var(--w) * 0.02);
+  }
+  /* The front of the key, which one sees from above. */
+  .mk-key:not([data-black])::before {
+    content: '';
+    position: absolute;
+    inset: 20% max(1px, var(--w) * 0.02) 0;
+    border-radius: 0 0 var(--round) var(--round);
+    background: linear-gradient(to bottom, var(--deep) 86%, var(--shade));
+  }
+  .mk-key > .mk-cap {
+    position: absolute;
+    inset: 0 max(1px, var(--w) * 0.02) var(--lip);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: calc(var(--w) * 0.05);
+    padding-bottom: calc(var(--w) * 0.14);
+    border-radius: 0 0 var(--round) var(--round);
+    background: linear-gradient(to bottom, color-mix(in oklab, var(--deep) 40%, var(--base)), var(--base) 26% 62%, color-mix(in oklab, var(--light) 60%, var(--base)));
+    box-shadow:
+      inset 0.1875rem 0 0.125rem rgb(255 255 255 / 0.55),
+      inset -0.1875rem -0.125rem 0.375rem color-mix(in srgb, var(--deep) 60%, transparent);
+    color: var(--label);
+    line-height: 1.1;
+    transition: transform 110ms ease-out;
+  }
+  .mk-key[data-paint='white'] > .mk-cap {
+    background: linear-gradient(to bottom, var(--color-snow-shade), var(--color-white) 20% 70%, var(--color-snow));
+  }
+  .mk-key .mk-sign {
+    width: min(var(--w) * 0.56, 4.5rem);
+    height: min(var(--w) * 0.56, 4.5rem);
+    opacity: 0.92;
+  }
+  .mk-name {
+    font-size: max(0.8125rem, min(var(--w) * 0.36, 2.25rem));
+    pointer-events: none;
+  }
+  .mk-name:lang(ar) {
+    line-height: 1.5;
+  }
+  .mk-key[data-black] {
+    z-index: 2;
+    left: calc(var(--side) + var(--at) * var(--w) - var(--w) * 0.31);
+    width: calc(var(--w) * 0.62);
+    height: calc((100% - var(--head) - var(--side) * 0.9) * 0.6);
+  }
+  .mk-key[data-black]::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 calc(var(--lip) * -0.5);
+    border-radius: 0 0 calc(var(--w) * 0.16) calc(var(--w) * 0.16);
+    background: rgb(30 42 90 / 0.32);
+  }
+  /* A finger may land a little beside a narrow black key. */
+  .mk-key[data-black]::after {
+    content: '';
+    position: absolute;
+    inset: 0 calc(var(--w) * -0.11) calc(var(--w) * -0.08);
+  }
+  .mk-key[data-black] > .mk-cap {
+    inset: 0;
+    border-radius: 0 0 calc(var(--w) * 0.16) calc(var(--w) * 0.16);
+    background: linear-gradient(to right, #46558f, var(--color-ink) 30% 78%, #121a3d);
+    box-shadow:
+      inset 0 calc(var(--lip) * -1.3) 0 #2f3d78,
+      inset 0.125rem 0 0.125rem rgb(255 255 255 / 0.28);
+  }
+  .mk-key[data-down] > .mk-cap,
+  .mk-key[data-state='lit'] > .mk-cap {
+    transform: translateY(calc(var(--lip) * 0.75));
+    transition-duration: 30ms;
+  }
+  .mk-key[data-black]:is([data-down], [data-state='lit']) > .mk-cap {
+    transform: scaleY(0.965);
+    transform-origin: top;
+  }
+  /* A light goes on inside the key. */
+  .mk-key > .mk-cap::after,
+  .mk-bar > .mk-cap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms;
+  }
+  .mk-key > .mk-cap::after {
+    background: radial-gradient(ellipse at 50% 76%, rgb(255 255 255 / 0.95), color-mix(in srgb, var(--color-yellow-light) 80%, transparent) 45%, transparent 85%);
+  }
+  .mk-key[data-paint='white'] > .mk-cap::after {
+    background: linear-gradient(to bottom, rgb(251 191 36 / 0.1), var(--color-yellow));
+  }
+  .mk-key:is([data-down], [data-state='lit']) > .mk-cap::after,
+  .mk-bar:is([data-down], [data-state='lit']) > .mk-cap::after {
+    opacity: 0.85;
+    transition-duration: 20ms;
+  }
+  .mk-key > .mk-cap > * {
+    z-index: 1;
+  }
+  .mk-key[data-black] > .mk-cap::after {
+    background: linear-gradient(to bottom, transparent, var(--color-yellow) 70%);
+  }
+  .mk-key > .mk-badge {
+    top: 62%;
+    left: calc(50% - var(--badge) / 2);
+  }
+  /* Where it covers neither the sign nor a black key. */
+  .mk-key[data-black] > .mk-badge {
+    top: 34%;
+  }
+  [data-colors] > .mk-key > .mk-badge {
+    top: 9%;
+  }
+  .mk-key[data-state='hint'] > .mk-cap::after {
+    opacity: 0.7;
+  }
+  .mk-key[data-state='right'] > .mk-cap::after {
+    background: linear-gradient(to bottom, transparent, var(--color-leaf));
+    opacity: 0.8;
+  }
+  .mk-key[data-state='retry'] {
+    animation: mk-shake calc(var(--time) * 0.45) ease-in-out;
+  }
+  .mk-key:focus-visible {
+    z-index: 5;
+    outline: none;
+    box-shadow: none;
+  }
+  .mk-key:focus-visible > .mk-cap {
+    outline: 4px solid var(--color-ink);
+    outline-offset: -5px;
+    box-shadow: inset 0 0 0 9px var(--color-white);
+  }
+
+  /* ---------- Xylophone ---------- */
+
+  .mk-rails,
+  .mk-mallet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+  }
+  .mk-bar {
+    --badge: clamp(1.25rem, var(--bar) * 0.36, 3.25rem);
+    --lip: clamp(0.25rem, var(--bar) * 0.09, 0.75rem);
+    --gap: max(2px, var(--bar) * 0.045);
+    position: absolute;
+  }
+  .mk-bar::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--gap) + var(--lip)) var(--gap) 0;
+    border-radius: calc(var(--bar) * 0.3);
+    background: linear-gradient(to bottom, var(--deep) 70%, var(--shade));
+    box-shadow: 0 calc(var(--lip) * 0.9) calc(var(--lip) * 1.6) rgb(30 42 90 / 0.28);
+  }
+  .mk-bar > .mk-cap {
+    position: absolute;
+    inset: var(--gap) var(--gap) var(--lip);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--bar) * 0.06);
+    border-radius: calc(var(--bar) * 0.3);
+    background: linear-gradient(105deg, color-mix(in oklab, var(--light) 80%, var(--base)), var(--base) 36% 72%, color-mix(in oklab, var(--deep) 45%, var(--base)));
+    box-shadow:
+      inset 0 0.1875rem 0.0625rem rgb(255 255 255 / 0.55),
+      inset -0.125rem -0.25rem 0.5rem color-mix(in srgb, var(--deep) 50%, transparent);
+    color: var(--label);
+    transition: transform 120ms var(--ease-toy);
+  }
+  [data-lying] > .mk-bar > .mk-cap {
+    flex-direction: row;
+  }
+  /* Two screws hold the bar. */
+  .mk-bar > .mk-cap::before {
+    --screw: calc(var(--bar) * 0.15);
+    content: '';
+    position: absolute;
+    top: 9%;
+    left: calc(50% - var(--screw) / 2);
+    width: var(--screw);
+    height: 82%;
+    /* The light on both screws, and the screws themselves. */
+    --glint: radial-gradient(circle at 38% 32%, #fff 12%, transparent 34%);
+    --metal: radial-gradient(closest-side, var(--color-slate) 45%, var(--color-slate-shade) 92%, transparent);
+    background: var(--glint) top, var(--glint) bottom, var(--metal) top, var(--metal) bottom;
+    background-size: var(--screw) var(--screw);
+    background-repeat: no-repeat;
+  }
+  [data-lying] > .mk-bar > .mk-cap::before {
+    top: calc(50% - var(--screw) / 2);
+    left: 5%;
+    width: 90%;
+    height: var(--screw);
+    background-position: left, right, left, right;
+  }
+  .mk-bar > .mk-cap::after {
+    background: radial-gradient(ellipse at 50% 50%, #fff, color-mix(in srgb, var(--color-yellow-light) 85%, transparent) 50%, rgb(255 255 255 / 0.3) 100%);
+    box-shadow: 0 0 0 max(3px, var(--bar) * 0.05) #fff, 0 0 calc(var(--bar) * 0.4) calc(var(--bar) * 0.14) var(--color-yellow);
+  }
+  .mk-bar .mk-sign {
+    z-index: 1;
+    width: calc(var(--bar) * 0.46);
+    height: calc(var(--bar) * 0.46);
+    opacity: 0.92;
+  }
+  .mk-bar .mk-name {
+    z-index: 1;
+    font-size: max(1rem, var(--bar) * 0.24);
+  }
+  .mk-bar:is([data-down], [data-state='lit']) {
+    z-index: 2;
+    color: var(--color-ink);
+  }
+  .mk-bar:is([data-down], [data-state='lit']) > .mk-cap {
+    color: var(--color-ink);
+    transform: translateY(calc(var(--lip) * 0.7));
+    transition-duration: 30ms;
+  }
+  .mk-bar > .mk-badge {
+    top: 23%;
+    left: calc(50% - var(--badge) / 2);
+  }
+  [data-lying] > .mk-bar > .mk-badge {
+    top: calc(50% - var(--badge) / 2);
+    left: 25%;
+  }
+  .mk-bar[data-state='retry'] {
+    animation: mk-shake calc(var(--time) * 0.45) ease-in-out;
+  }
+  .mk-bar[data-state='hint'] {
+    z-index: 2;
+    animation: mk-look calc(var(--time) * 1.1) ease-in-out infinite;
+  }
+  .mk-bar:focus-visible {
+    z-index: 3;
+    outline: none;
+    box-shadow: none;
+  }
+  .mk-bar:focus-visible > .mk-cap {
+    outline: 4px solid var(--focus, var(--color-ink));
+    outline-offset: 2px;
+  }
+  .mk-mallet {
+    z-index: 4;
+    transform-origin: 50% calc(var(--head) / 2);
+    transition: transform 150ms ease-in;
+  }
+  .mk-mallet:not([data-hits]) {
+    transition: transform 520ms 260ms var(--ease-glide);
+  }
+  .mk-mallet::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--head) * 0.5);
+    bottom: 0;
+    left: calc(50% - var(--head) * 0.12);
+    width: calc(var(--head) * 0.24);
+    border-radius: 99px;
+    background: linear-gradient(to right, var(--color-wood), var(--color-wood-deep) 60%, var(--color-wood-shade));
+  }
+  .mk-mallet::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--head);
+    height: var(--head);
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #fff 0 9%, var(--color-coral-light) 16%, var(--color-coral) 48%, var(--color-coral-deep) 82%);
+    box-shadow: 0 0.25rem 0.5rem rgb(30 42 90 / 0.35);
+  }
+
+  /* ---------- Drum ---------- */
+
+  .mk-drum {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+  }
+  .mk-drum > button {
+    position: relative;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 1.2;
+    min-width: min(100%, 4rem);
+    border-radius: 30%;
+  }
+  .mk-drum svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .mk-drum svg [data-moves] {
+    transform-box: view-box;
+  }
+  .mk-drum[data-glows] > button::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -4%;
+    border-radius: 45%;
+    background: radial-gradient(closest-side, var(--color-yellow-light) 70%, transparent);
+    animation: mk-breathe calc(var(--time) * 1.2) ease-in-out infinite;
+  }
+
+  /* ---------- Staff ---------- */
+
+  .mk-staff {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    font-family: var(--font-display);
+    --time: calc(1s / var(--z1-speed, 1));
+  }
+  .mk-lines {
+    fill: none;
+    stroke: var(--color-slate-shade);
+    stroke-width: 1;
+    stroke-linecap: round;
+  }
+  .mk-clef {
+    fill: var(--color-ink);
+  }
+  .mk-note {
+    --body: var(--color-ink);
+    outline: none;
+  }
+  .mk-note.z1-paint {
+    --body: var(--base);
+  }
+  .mk-note[role='button'] {
+    cursor: pointer;
+  }
+  .mk-head,
+  .mk-flag,
+  .mk-dot {
+    fill: var(--body);
+  }
+  .mk-open,
+  .mk-stem,
+  .mk-sharp {
+    fill: none;
+    stroke: var(--body);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+  .mk-stem {
+    stroke-width: 1.9;
+  }
+  .mk-sharp {
+    stroke-width: 1.7;
+  }
+  /* A yellow note on white paper needs an edge. */
+  .mk-note.z1-paint .mk-head {
+    stroke: var(--deep);
+    stroke-width: 1;
+  }
+  .mk-note.z1-paint :is(.mk-stem, .mk-open, .mk-sharp) {
+    stroke: var(--deep);
+  }
+  .mk-shine {
+    fill: #fff;
+    opacity: 0.75;
+  }
+  .mk-check {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .mk-label {
+    fill: var(--color-ink);
+    font-size: 11.5px;
+    font-weight: var(--font-weight-semibold);
+  }
+  .mk-spot {
+    fill: transparent;
+  }
+  .mk-note[data-state='now'] > .mk-spot {
+    fill: var(--color-yellow-light);
+    animation: mk-breathe calc(var(--time) * 1.2) ease-in-out infinite;
+  }
+  .mk-note:focus-visible > .mk-spot {
+    stroke: var(--color-ink);
+    stroke-width: 2;
+  }
+  .mk-note[data-state='right'],
+  .mk-note[data-state='right'].z1-paint {
+    --body: var(--color-leaf-deep);
+    --deep: var(--color-leaf-shade);
+  }
+  .mk-note[data-state='right'] .mk-body {
+    animation: mk-hop calc(var(--time) * 0.5) ease-out;
+  }
+  .mk-note[data-state='sounds'] .mk-body {
+    animation: mk-hop calc(var(--time) * 0.36) ease-out;
+  }
+  .mk-note[data-state='sounds'] {
+    --body: var(--color-orange-deep);
+  }
+  .mk-note[data-state='retry'] .mk-body {
+    animation: mk-shake calc(var(--time) * 0.45) ease-in-out;
+  }
+  .mk-note[data-state='ghost'] {
+    opacity: 0.42;
+  }
+}
+
+@keyframes mk-pop {
+  from { transform: scale(0); }
+}
+@keyframes mk-call {
+  50% { transform: translateY(-18%) scale(1.1); }
+}
+@keyframes mk-look {
+  50% { transform: translateY(-3%) scale(1.03); }
+}
+@keyframes mk-breathe {
+  50% { opacity: 0.45; }
+}
+@keyframes mk-hop {
+  40% { transform: translateY(-9px) rotate(4deg); }
+  75% { transform: translateY(1px); }
+}
+@keyframes mk-shake {
+  20%, 60% { transform: translateX(-4%); }
+  40%, 80% { transform: translateX(4%); }
+}

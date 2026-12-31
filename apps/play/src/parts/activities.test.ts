@@ -42,6 +42,15 @@ describe('a world', () => {
     // Leaving in the middle does not count, and a gap stays the next stop.
     expect(states([played('a', 0, false), played('b', 2)])).toEqual(['next 0', 'done 2', 'later 0', 'later 0']);
   });
+
+  it('goes on with a game for the age of the child', () => {
+    const path = [inFarm('small', 0, { ageRange: [3, 5] }), inFarm('middle', 1, { ageRange: [5, 9] }), inFarm('big', 2, { ageRange: [8, 12] })];
+    const next = (age: number | null, attempts: Attempt[] = []) => pathOf(path, attempts, age).find(({ state }) => state === 'next')?.activity.id;
+    expect([null, 4, 7, 10].map((age) => next(age))).toEqual(['small', 'small', 'middle', 'big']);
+    // Everything for this age is done, so the way leads to what is still open.
+    expect(next(10, [played('big', 2)])).toBe('small');
+    expect(next(10, ['small', 'middle', 'big'].map((id) => played(id, 1)))).toBeUndefined();
+  });
 });
 
 describe('what comes after a game', () => {

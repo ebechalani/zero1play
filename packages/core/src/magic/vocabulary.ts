@@ -20,6 +20,7 @@ export const LEVELS = dictionary<'1' | '2' | '3'>({
   3: 'hard harder difficult challenging difficile difficiles صعب صعبة',
 });
 
+/** Only for games that are made from pictures. Nobody can ask for chess with fruits. */
 export const ENGINE_WORDS = dictionary<EngineId>({
   counting:
     'count counting number numbers how_many addition additions subtraction compter compte comptent comptage dénombrer dénombrement nombre nombres chiffre chiffres combien additionner soustraction soustractions soustraire calcul calculer عد أعداد رقم أرقام كم حساب جمع',
@@ -34,10 +35,20 @@ export const ENGINE_WORDS = dictionary<EngineId>({
   'robot-grid': 'robot robots code coding programming coder codage programmer programmation روبوت روبوتات برمجة',
   'drag-drop':
     'drag match matching shadow shadows associate glisser glisse glissent associer associent relier relient apparier ombre ombres سحب مطابقة طابق توصيل وصل ظل ظلال',
+  trace: 'trace tracing handwriting tracer tracé tracés tracent graphisme تتبع',
+  typing: 'typing keyboarding taper tapent dactylographie لوحة_المفاتيح',
+  pointer: 'click clicks clicking clic clics cliquer cliquent نقر',
+  treasure: 'treasure treasures trésor trésors كنز كنوز',
+  where: 'preposition prepositions préposition prépositions حروف_الجر',
+  sums: 'sum sums somme sommes مجموع مجاميع',
+  quiz: 'quiz quizzes مسابقة مسابقات',
+  discover: 'discover discovering explore exploring dictionary découvrir découvrent découverte explorer explorent imagier dictionnaire اكتشاف يكتشف يكتشفون استكشاف قاموس',
 });
 
 /** These name a game, but also something to see. They describe the pictures when nothing else does. */
-export const ALSO_TOPICS = wordSet('number numbers nombre nombres chiffre chiffres أعداد رقم أرقام robot robots روبوت روبوتات');
+export const ALSO_TOPICS = wordSet(
+  'number numbers nombre nombres chiffre chiffres أعداد رقم أرقام robot robots روبوت روبوتات crane cranes grue grues رافعة رافعات treasure treasures trésor trésors كنز كنوز',
+);
 
 export const THEME_WORDS = {
   farm: 'farm barn ferme مزرعة',

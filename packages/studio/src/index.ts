@@ -8,6 +8,11 @@ export { ResourceBrowser, type ResourceBrowserProps } from './library/ResourceBr
 export { ResourceDetails, CollectMenu } from './library/ResourceDetails.tsx';
 export { ResourcePicker, useResourcePicker, type PickRequest, type ResourcePickerProps } from './library/ResourcePicker.tsx';
 
+/* Choosing a kind of game. */
+export { KindsOfGames, type KindsOfGamesProps, type Look } from './kinds/KindsOfGames.tsx';
+export { GROUPS } from './kinds/strings.ts';
+export { useKindsIn } from './kinds/useKindsIn.ts';
+
 /* Choosing and ordering activities. */
 export { ActivityPicker, type ActivityGroup, type ActivityPickerProps } from './ActivityPicker.tsx';
 export { moved, SortableList, type SortableListProps } from './SortableList.tsx';

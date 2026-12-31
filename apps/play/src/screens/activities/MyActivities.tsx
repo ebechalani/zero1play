@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router';
 import { Mascot } from '@zero1/art';
 import { usedResourceIds, type Activity } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
-import { ENGINE_NAMES } from '@zero1/player';
 import { useApp, useWorkshop } from '@zero1/runtime';
 import { Button, EmptyState, SearchField, SelectField, Tabs, useToast } from '@zero1/ui';
 import { shelfFor, useOpenFiles } from '../../app/importing.ts';
@@ -14,6 +13,7 @@ import { useMusic } from '../../app/sound.ts';
 import { useLibraryContent } from '../../parts/activities.ts';
 import { ToolPage } from '../../parts/ToolPage.tsx';
 import { matches, NO_FILTER, searchText } from '@zero1/studio/activity-filter.ts';
+import { useKindsIn } from '@zero1/studio/kinds/useKindsIn.ts';
 import { ActivityItem } from './ActivityItem.tsx';
 import { LessonItem } from './LessonItem.tsx';
 import { useNewLesson } from './NewLesson.tsx';
@@ -157,6 +157,7 @@ function Games({ activities }: { activities: Activity[] }) {
     return order === 'date' ? found : found.sort((a, b) => t(a.title).localeCompare(t(b.title), lang));
   }, [all, wanted, order, t, lang]);
   const chosen = activities.filter((activity) => selected?.has(activity.id));
+  const kinds = useKindsIn(activities);
 
   const remove = async (doomed: Activity[]) => {
     try {
@@ -195,7 +196,7 @@ function Games({ activities }: { activities: Activity[] }) {
           label={t(S.kind)}
           value={filter.engineId}
           onChange={(engineId) => setFilter((old) => ({ ...old, engineId }))}
-          options={[{ value: '', label: t(S.allKinds) }, ...Object.entries(ENGINE_NAMES).map(([value, name]) => ({ value, label: t(name) }))]}
+          options={[{ value: '', label: t(S.allKinds) }, ...kinds]}
         />
         <SelectField
           hideLabel

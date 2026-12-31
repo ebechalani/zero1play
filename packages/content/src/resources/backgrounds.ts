@@ -112,5 +112,11 @@ export default group<typeof CORE_IDS['backgrounds']>(
       worlds: ['discovery-world', 'science-valley'],
       backdrop: { sky: '#FFCA91' },
     },
+    'bg-games': {
+      words: ['garden of games', 'jardin des jeux', 'حَدِيقَةُ الْأَلْعَاب'],
+      tags: ['garden', 'board games', 'chess', 'football', 'sport', 'park', 'lawn'],
+      worlds: ['game-garden'],
+      backdrop: { sky: '#79CDF5' },
+    },
   },
 );

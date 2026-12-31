@@ -8,11 +8,15 @@
 | `npx vitest run packages/core` | Runs the tests below one folder |
 | `npm run test:e2e` | Builds the app and the portal, and tries them in a real browser. With `E2E_LANE=1` in front, a second run has folders and addresses of its own |
 | `node tools/shot.mjs engines/memory/memory --name Easy --lang ar --size 1366x768 --out .artifacts/x.png` | Picture of one demo from the workbench |
+| `node tools/screens.mjs .artifacts/x.png "engines/memory/memory&name=Game&lang=ar&level=3@390x844" …` | Many screens on one picture: every level, language and size at a glance |
+| `npm run games` | Writes the list of all kinds of games, [GAMES.md](GAMES.md). Needed after every change of a template or of the settings of an engine, a test compares |
 | `node tools/sheet.mjs "<glob>" --out .artifacts/x.png` | Contact sheet of drawings |
 
 The workbench (`npx vite --config apps/workbench/vite.config.ts`, port 5199) shows
 every exported component of any `*.demo.tsx` file under `packages/*/src` and
 `apps/*/src`. Write a demo for each visual component: it is how you check your work.
+It sends a demo as a few files, put together anew after every change, so that pictures are quick. With
+`&modules` in the address every module comes by itself, which is easier to read in the browser's tools.
 
 ## Rules
 

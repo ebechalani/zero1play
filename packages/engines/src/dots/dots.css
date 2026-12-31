@@ -1,0 +1,331 @@
+@layer theme, base, components, utilities;
+
+/* At night the dots shine like stars on a big slate. When the last one is joined, the lights go
+   on, and the picture is at home. The board is never mirrored, so it uses `left` on purpose. */
+@layer components {
+  .dt-stage {
+    position: relative;
+    height: 100%;
+    padding: clamp(0.4rem, 1.4cqmin, 0.85rem);
+    padding-bottom: clamp(0.7rem, 2cqmin, 1.2rem);
+  }
+  /* The frame: a soft vinyl rim around the slate. */
+  .dt-stage::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 clamp(0.3rem, 0.6cqmin, 0.4rem);
+    border-radius: clamp(1.5rem, 5cqmin, 2.75rem);
+    background: linear-gradient(150deg, #ffffff, var(--color-slate-light) 34%, #c3cff0 78%, #aebde6);
+    box-shadow:
+      inset 0 0.125rem 0.125rem rgb(255 255 255 / 0.9),
+      0 clamp(0.3rem, 0.6cqmin, 0.4rem) 0 var(--color-slate-deep),
+      0 0.875rem 1.5rem rgb(30 42 90 / 0.24);
+  }
+  .dt-board {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: clamp(1.1rem, 4cqmin, 2.1rem);
+    background: radial-gradient(120% 110% at 34% 18%, #4a5fc4, #2f3e96 44%, #232d72 82%, #1d2560);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: pointer;
+  }
+  .dt-board::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0.25rem 0.5rem rgb(14 20 60 / 0.5), inset 0 -0.125rem 0.25rem rgb(255 255 255 / 0.12);
+    pointer-events: none;
+  }
+  .dt-board > *,
+  .dt-figure > * {
+    position: absolute;
+  }
+  .dt-far {
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 12% 22%, rgb(255 255 255 / 0.5) 0 0.09rem, transparent 0.12rem), radial-gradient(circle at 31% 9%, rgb(255 255 255 / 0.32) 0 0.06rem, transparent 0.1rem),
+      radial-gradient(circle at 84% 14%, rgb(255 255 255 / 0.45) 0 0.08rem, transparent 0.11rem), radial-gradient(circle at 93% 57%, rgb(255 255 255 / 0.35) 0 0.07rem, transparent 0.1rem),
+      radial-gradient(circle at 7% 68%, rgb(255 255 255 / 0.35) 0 0.07rem, transparent 0.1rem), radial-gradient(circle at 22% 92%, rgb(255 255 255 / 0.42) 0 0.08rem, transparent 0.11rem),
+      radial-gradient(circle at 71% 94%, rgb(255 255 255 / 0.3) 0 0.06rem, transparent 0.1rem), radial-gradient(circle at 62% 5%, rgb(255 255 255 / 0.36) 0 0.07rem, transparent 0.1rem);
+  }
+
+  /* ---------- The day, and the picture in it ---------- */
+
+  .dt-scene,
+  .dt-figure,
+  .dt-front {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .dt-scene,
+  .dt-front,
+  .dt-picture {
+    opacity: 0;
+    transition: opacity calc(620ms / var(--speed)) ease-out;
+  }
+  .dt-figure {
+    transform-origin: 50% 0;
+    transition: transform calc(620ms / var(--speed)) var(--ease-glide);
+  }
+  .dt-lines,
+  .dt-bead {
+    transition: opacity calc(380ms / var(--speed)) ease-out;
+  }
+  .dt-lines {
+    left: 0;
+    top: 0;
+    overflow: visible;
+  }
+  .dt-board[data-shown] {
+    cursor: default;
+  }
+  .dt-board[data-shown] :is(.dt-scene, .dt-front, .dt-picture) {
+    opacity: 1;
+  }
+  .dt-board[data-shown] .dt-figure {
+    transform: scale(var(--shown));
+  }
+  .dt-board[data-shown] .dt-lines {
+    opacity: 0;
+    transition-delay: calc(260ms / var(--speed));
+  }
+  .dt-board[data-shown] .dt-bead {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .dt-hop {
+    inset: 0;
+    transform-origin: 50% var(--foot);
+  }
+  .dt-board[data-shown]:not([data-calm]) .dt-hop {
+    animation: dt-hop calc(900ms / var(--speed)) calc(340ms / var(--speed)) both;
+  }
+  .dt-name {
+    left: 50%;
+    bottom: 0.75rem;
+    max-width: 92%;
+    transform: translateX(-50%);
+    animation: dt-name calc(420ms / var(--speed)) calc(420ms / var(--speed)) var(--ease-toy) backwards;
+  }
+  [data-calm] .dt-name {
+    animation: none;
+  }
+
+  /* ---------- The line ---------- */
+
+  .dt-cord path,
+  .dt-trail,
+  .dt-rubber {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .dt-cord path {
+    stroke: var(--color-yellow-deep);
+    stroke-dasharray: 1 1;
+  }
+  .dt-cord [data-part='base'] {
+    stroke: var(--color-yellow);
+  }
+  .dt-cord [data-part='light'] {
+    stroke: #fff3c4;
+  }
+  .dt-board:not([data-calm]) .dt-cord path {
+    animation: dt-grow calc(260ms / var(--speed)) ease-out backwards;
+  }
+  .dt-trail {
+    stroke: #fff3c4;
+    stroke-dasharray: 0 1;
+    opacity: 0.85;
+  }
+  .dt-rubber {
+    stroke: var(--color-yellow-light);
+    opacity: 0.7;
+    visibility: hidden;
+  }
+
+  /* ---------- The dots ---------- */
+
+  .dt-bead {
+    width: var(--size);
+    height: var(--size);
+    margin: calc(var(--size) / -2);
+    border-radius: 50%;
+    background: none;
+    outline: none;
+  }
+  .dt-bead[data-glowing] {
+    z-index: 1;
+  }
+  .dt-pearl {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: radial-gradient(circle at 34% 26%, #ffffff 0 12%, #f3f6ff 46%, #d3dcf7 84%, #b3c1ec);
+    box-shadow: inset 0 -0.09em 0.12em rgb(120 138 205 / 0.55), 0 0.1em 0.16em rgb(12 17 50 / 0.45);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: var(--letters);
+    font-weight: 650;
+    line-height: 1;
+    transition: transform calc(240ms / var(--speed)) var(--ease-toy);
+  }
+  .dt-pearl:lang(ar) {
+    font-weight: 700;
+  }
+  .dt-pearl > b {
+    font-weight: inherit;
+    transition: opacity calc(160ms / var(--speed));
+  }
+  .dt-pearl > b[data-deep] {
+    transform: translateY(-0.13em);
+  }
+  .dt-bead[data-place='last'] .dt-pearl,
+  .dt-bead[data-place='joined'] .dt-pearl,
+  .dt-bead[data-glowing] .dt-pearl {
+    background: radial-gradient(circle at 34% 26%, #fff8dc 0 12%, #ffe08a 40%, var(--color-yellow) 78%, var(--color-yellow-deep));
+    box-shadow: inset 0 -0.09em 0.12em rgb(201 98 15 / 0.5), 0 0.1em 0.16em rgb(12 17 50 / 0.45);
+  }
+  .dt-bead[data-place='joined'] .dt-pearl {
+    transform: scale(0.44);
+  }
+  .dt-bead[data-place='joined'] b {
+    opacity: 0;
+  }
+  /* Without numbers the dots are far away stars, until it is their turn. */
+  .dt-bead[data-plain][data-place='open']:not([data-glowing]) .dt-pearl {
+    transform: scale(0.5);
+  }
+  .dt-bead[data-plain][data-place='last'] .dt-pearl {
+    transform: scale(0.62);
+  }
+  .dt-bead[data-state='retry'] .dt-pearl {
+    background: radial-gradient(circle at 34% 26%, #ffffff 0 10%, #ffe3df 44%, var(--color-coral-light) 88%);
+  }
+  .dt-board:not([data-calm]) .dt-bead[data-state='retry'] {
+    animation: dt-no calc(460ms / var(--speed)) ease-in-out;
+  }
+  .dt-bead:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: -0.35rem;
+    border-radius: 50%;
+    border: 0.25rem solid #ffffff;
+    box-shadow: 0 0 0 0.125rem var(--color-ink);
+  }
+  .dt-halo {
+    position: absolute;
+    inset: -42%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(255 224 138 / 0.95) 38%, rgb(251 191 36 / 0.5) 55%, transparent 71%);
+  }
+  .dt-board:not([data-calm]) .dt-halo {
+    animation: dt-shine calc(1100ms / var(--speed)) ease-in-out infinite alternate;
+  }
+  .dt-area {
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(127 236 255 / 0.62), rgb(110 205 255 / 0.42) 60%, transparent 71%);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .dt-board:not([data-calm]) .dt-area {
+    animation: dt-area calc(1400ms / var(--speed)) ease-in-out infinite alternate;
+  }
+  .dt-puff {
+    left: 0;
+    top: 0;
+    width: 3rem;
+    height: 3rem;
+    margin: -1.5rem;
+    border-radius: 50%;
+    border: 0.3rem solid var(--color-yellow-light);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* How to count: always five more. */
+  .dt-sign {
+    display: grid;
+    place-items: center;
+    width: 4.75rem;
+    height: 3rem;
+    border-radius: 999px;
+    background: linear-gradient(150deg, var(--color-turquoise-light), var(--color-turquoise) 55%, var(--color-turquoise-deep));
+    box-shadow: inset 0 0.125rem 0.125rem rgb(255 255 255 / 0.6), 0 0.25rem 0 var(--color-turquoise-shade);
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1;
+    text-shadow: 0 0.09rem 0 var(--color-turquoise-shade);
+    transition: opacity 200ms;
+    pointer-events: none;
+  }
+  .dt-board[data-shown] .dt-sign {
+    opacity: 0;
+  }
+}
+
+@keyframes dt-grow {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes dt-shine {
+  from {
+    opacity: 0.55;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+@keyframes dt-area {
+  from {
+    opacity: 0.55;
+  }
+}
+@keyframes dt-no {
+  20%,
+  60% {
+    transform: translateX(-14%);
+  }
+  40%,
+  80% {
+    transform: translateX(14%);
+  }
+}
+@keyframes dt-hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  18% {
+    transform: scale(1.05, 0.93);
+  }
+  46% {
+    transform: translateY(-7%) scale(0.98, 1.04);
+  }
+  72% {
+    transform: scale(1.03, 0.96);
+  }
+  86% {
+    transform: translateY(-1.4%);
+  }
+}
+@keyframes dt-name {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.6);
+  }
+}

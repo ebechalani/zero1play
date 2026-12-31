@@ -1,0 +1,349 @@
+@layer theme, base, components, utilities;
+
+/* The table of all board games for two. Boards are never mirrored; the seats around them follow
+   the language. The light comes from the upper left, so highlights use `left` on purpose. */
+@layer components {
+  .mt-table {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    place-content: center;
+    gap: var(--gap);
+    font-family: var(--font-display);
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .mt-table[data-mode='sides'] {
+    grid-template: minmax(0, 1fr) / var(--seat) var(--board-w) var(--seat);
+    height: 100%;
+  }
+  .mt-table[data-mode='stacked'] {
+    grid-template: var(--seat) var(--board-h) var(--seat) / minmax(0, 1fr);
+  }
+  .mt-table[data-mode='stacked'] > .mt-side-friend {
+    order: -1;
+  }
+  .mt-table[data-mode='stacked'] > .mt-side-child {
+    order: 1;
+  }
+  .mt-board {
+    position: relative;
+    width: var(--board-w);
+    height: var(--board-h);
+  }
+
+  /* ---------- Both sides of the table ---------- */
+
+  .mt-side {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--gap) * 1.2);
+    min-width: 0;
+  }
+  .mt-table[data-mode='sides'] .mt-side {
+    flex-direction: column;
+    width: 100%;
+    max-height: 100%;
+  }
+  .mt-table[data-mode='stacked'] .mt-side {
+    justify-content: space-between;
+    width: min(100%, max(var(--board-w), 26rem));
+    height: 100%;
+  }
+  .mt-seat {
+    --glow: transparent;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--seat) * 0.05);
+    min-width: 0;
+    border-radius: calc(var(--seat) * 0.24);
+    background: linear-gradient(150deg, var(--color-white), var(--color-snow) 60%, var(--color-snow-deep));
+    box-shadow:
+      inset 0 0.125rem 0.0625rem var(--color-white),
+      0 0.3125rem 0 var(--color-snow-shade),
+      0 0.75rem 1.125rem -0.25rem rgb(30 42 90 / 0.28);
+    color: var(--color-ink);
+    transform: scale(0.94);
+    transition: transform calc(320ms / var(--z1-speed, 1)) var(--ease-toy);
+  }
+  /* A ring of light around whoever moves now. */
+  .mt-seat::after {
+    content: '';
+    position: absolute;
+    inset: -0.375rem;
+    border: 0.375rem solid var(--color-yellow);
+    border-radius: calc(var(--seat) * 0.24 + 0.375rem);
+    box-shadow: 0 0 1.125rem 0.125rem rgb(251 191 36 / 0.75), inset 0 0 0.75rem rgb(251 191 36 / 0.4);
+    opacity: 0;
+    transition: opacity 200ms;
+    pointer-events: none;
+  }
+  .mt-seat[data-turn],
+  .mt-seat[data-won],
+  .mt-table[data-ended] .mt-seat {
+    transform: none;
+  }
+  .mt-seat[data-turn]::after,
+  .mt-seat[data-won]::after {
+    opacity: 1;
+  }
+  .mt-table[data-mode='sides'] .mt-seat {
+    flex-direction: column;
+    width: 100%;
+    padding: calc(var(--seat) * 0.06) calc(var(--seat) * 0.05) calc(var(--seat) * 0.07);
+  }
+  .mt-table[data-mode='stacked'] .mt-seat {
+    height: 92%;
+    padding-inline: calc(var(--seat) * 0.12) calc(var(--seat) * 0.24);
+    border-radius: calc(var(--seat) * 0.46);
+  }
+  .mt-table[data-mode='stacked'] .mt-seat::after {
+    border-radius: calc(var(--seat) * 0.46 + 0.375rem);
+  }
+
+  .mt-figure {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .mt-table[data-mode='sides'] .mt-figure {
+    width: calc(var(--seat) * 0.74);
+    height: calc(var(--seat) * 0.74);
+  }
+  .mt-table[data-mode='stacked'] .mt-figure {
+    width: calc(var(--seat) * 0.8);
+    height: calc(var(--seat) * 0.8);
+  }
+  .mt-figure[data-hop] {
+    animation: mt-nudge calc(420ms / var(--z1-speed, 1)) ease-out;
+  }
+  .mt-friend {
+    width: 80%;
+  }
+  .mt-table[data-mode='stacked'] .mt-friend {
+    position: absolute;
+    bottom: -2%;
+    width: 96%;
+  }
+  .mt-sign {
+    width: 80%;
+    height: 80%;
+  }
+  .mt-seat[data-turn] .mt-sign {
+    animation: mt-breathe calc(1.8s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .mt-seat[data-won] .mt-figure {
+    animation: mt-hop calc(720ms / var(--z1-speed, 1)) ease-in-out 3;
+  }
+  .mt-who {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25em;
+    min-width: 0;
+    max-width: 100%;
+    font-size: clamp(1.125rem, calc(var(--seat) * 0.15), 1.75rem);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.2;
+  }
+  .mt-who:lang(ar) {
+    line-height: 1.5;
+  }
+  .mt-badge {
+    flex: none;
+    width: 1.35em;
+    height: 1.35em;
+  }
+  .mt-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Three Zeros go up: somebody is thinking. */
+  .mt-thought {
+    position: absolute;
+    top: -6%;
+    right: -14%;
+    display: flex;
+    gap: 0.1875rem;
+    padding: 0.4375rem 0.5625rem;
+    border-radius: 999px;
+    background: var(--color-white);
+    box-shadow: 0 0.1875rem 0.5rem rgb(30 42 90 / 0.28);
+  }
+  .mt-thought > i {
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    background: var(--color-blue);
+    animation: mt-dot calc(900ms / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .mt-thought > :nth-child(2) {
+    animation-delay: calc(150ms / var(--z1-speed, 1));
+  }
+  .mt-thought > :nth-child(3) {
+    animation-delay: calc(300ms / var(--z1-speed, 1));
+  }
+
+  /* ---------- Tools ---------- */
+
+  .mt-tools,
+  .mt-choice {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+  }
+  .mt-tools > .mt-tool,
+  .mt-choice > .mt-tool {
+    --cap: clamp(2.75rem, calc(var(--seat) * 0.34), 3.75rem);
+    --lip: 0.375rem;
+  }
+  .mt-switch {
+    --h: clamp(3rem, calc(var(--seat) * 0.36), 4rem);
+    position: relative;
+    display: flex;
+    flex: none;
+    width: calc(var(--h) * 1.9);
+    height: var(--h);
+    padding: 0.25rem;
+    border: 0;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-slate) 70%, var(--color-white));
+    box-shadow: inset 0 0.1875rem 0.375rem rgb(30 42 90 / 0.35), 0 0.0625rem 0 var(--color-white);
+    color: var(--color-ink-2);
+    font-size: calc(var(--h) * 0.56);
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+  .mt-switch:focus-visible {
+    outline: 0.25rem solid var(--color-ink);
+    outline-offset: 0.1875rem;
+    box-shadow: 0 0 0 0.1875rem var(--color-white);
+  }
+  .mt-switch > span {
+    position: relative;
+    display: grid;
+    flex: 1;
+    place-items: center;
+    opacity: 0.6;
+  }
+  .mt-switch[data-partner='friend'] > :nth-child(2),
+  .mt-switch[data-partner='beside'] > :nth-child(3) {
+    opacity: 1;
+  }
+  .mt-switch .z1m,
+  .mt-switch .z1-character {
+    width: auto;
+    height: calc(var(--h) * 0.78);
+  }
+  .mt-knob {
+    position: absolute;
+    top: 0.25rem;
+    bottom: 0.25rem;
+    inset-inline-start: 0.25rem;
+    width: calc(50% - 0.25rem);
+    border-radius: 999px;
+    background: linear-gradient(160deg, var(--color-white), var(--color-yellow-light));
+    box-shadow: 0 0.1875rem 0 var(--color-yellow-deep), 0 0.3125rem 0.5rem rgb(30 42 90 / 0.3);
+    transition: transform calc(300ms / var(--z1-speed, 1)) var(--ease-toy);
+  }
+  .mt-switch[data-partner='beside'] .mt-knob {
+    transform: translateX(calc(100% * var(--dir, 1)));
+  }
+
+  /* ---------- The end of a match ---------- */
+
+  .mt-says {
+    margin: 0;
+    padding: 0.5em 0.8em;
+    border-radius: 1.25em;
+    background: var(--color-white);
+    box-shadow: 0 0.25rem 0 var(--color-snow-shade), 0 0.625rem 1.125rem -0.125rem rgb(30 42 90 / 0.3);
+    color: var(--color-ink);
+    font-size: clamp(1.125rem, calc(var(--seat) * 0.12), 1.625rem);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
+    animation: mt-pop calc(380ms / var(--z1-speed, 1)) var(--ease-toy) backwards;
+  }
+  .mt-says:lang(ar) {
+    line-height: 1.55;
+  }
+  .mt-table[data-mode='sides'] .mt-says {
+    width: 100%;
+  }
+  /* On a phone that lies down, the face makes room for what it says, and the hint keeps its corner. */
+  @media (max-height: 30rem) {
+    .mt-table[data-mode='sides'][data-ended] .mt-side-friend .mt-figure {
+      width: calc(var(--seat) * 0.54);
+      height: calc(var(--seat) * 0.54);
+    }
+    .mt-table[data-mode='sides'][data-ended] .mt-side-friend {
+      justify-content: flex-end;
+    }
+  }
+  .mt-choice {
+    animation: mt-appear calc(300ms / var(--z1-speed, 1)) ease-out backwards;
+  }
+  .mt-table[data-mode='sides'] .mt-choice {
+    flex-direction: column;
+  }
+  .mt-another {
+    min-width: 0;
+  }
+  /* The big button is no wider than the plate above it, or it would lie below the board. */
+  .mt-table[data-mode='sides'] :is(.mt-choice, .mt-another) {
+    width: 100%;
+  }
+  .mt-table[data-mode='sides'] .mt-another {
+    font-size: calc(var(--seat) * 0.145);
+  }
+  .mt-table[data-mode='sides'] .mt-another .z1-toy-cap {
+    padding-inline: calc(var(--seat) * 0.04);
+  }
+  .mt-table[data-mode='sides'] .mt-another .z1-toy-content {
+    flex-direction: column;
+    gap: 0;
+    line-height: 1.1;
+  }
+  /* One above the other there is only one row for all of it. The board says who the child is. */
+  .mt-table[data-mode='stacked'] .mt-side:has(.mt-choice) > .mt-seat {
+    display: none;
+  }
+  .mt-table[data-mode='stacked'] .mt-choice {
+    width: 100%;
+  }
+  .mt-table[data-mode='stacked'][data-ended] .mt-side-friend .mt-name {
+    display: none;
+  }
+
+  /* ---------- Motion ---------- */
+
+  @keyframes mt-breathe {
+    50% { transform: scale(1.1); }
+  }
+  @keyframes mt-nudge {
+    30% { transform: translateY(-14%) rotate(-5deg); }
+    65% { transform: rotate(4deg); }
+  }
+  @keyframes mt-dot {
+    0%, 60%, 100% { transform: none; }
+    30% { transform: translateY(-0.25rem); }
+  }
+  @keyframes mt-pop {
+    from { opacity: 0; transform: scale(0.8); }
+  }
+  @keyframes mt-appear {
+    from { opacity: 0; }
+  }
+}

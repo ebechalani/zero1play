@@ -23,8 +23,8 @@ export interface EngineLogic<Config = any, Round = any> {
 
   /** A playable configuration made from the chosen resources. `preset` comes from the template. */
   createConfig(input: CreateInput): Config;
-  /** Default spoken instruction for children, in all three languages. */
-  instructions(config: Config): LocalizedText;
+  /** Default spoken instruction for children, in all three languages. It may change with the level, when the task does. */
+  instructions(config: Config, difficulty: Difficulty): LocalizedText;
   /** Every resource the configuration mentions. Drives snapshots, downloads and exports. */
   resourceIds(config: Config): string[];
 
@@ -45,9 +45,19 @@ export interface EngineLogic<Config = any, Round = any> {
    * for those of a theme. Returns null when the pictures are what is being learned.
    */
   retheme?(config: Config, objectIds: string[]): Config | null;
+  /** False for games that make no sense on paper, such as catching balloons. Without it, everything can be printed. */
+  printable?(config: Config): boolean;
+  /** What the light bulb does. Without it: `answer`. */
+  help?(config: Config): Help;
   /** Upgrades a configuration saved by an older version of the engine. */
   migrate?(config: unknown, fromVersion: string): unknown;
 }
+
+/**
+ * `answer`: two hints, and then the solution is shown. `tips`: one good idea after the other, as often as
+ * somebody asks, for a match that has no solution. `none`: there is nothing to help with, such as in a drawing.
+ */
+export type Help = 'answer' | 'tips' | 'none';
 
 export interface CreateInput {
   resources: Resource[];
@@ -73,9 +83,19 @@ export interface SlotSpec<Config> {
   kinds: ResourceKind[];
   min: number;
   max: number;
+  /** For games whose settings decide about pictures: how many they need now, or `null` when they use none at all. */
+  needs?(config: Config): number | null;
   get(config: Config): string[];
   /** `resource` finds a picture, for engines that want to know where a new one belongs. */
   set(config: Config, ids: string[], resource: (id: string) => Resource | undefined): Config;
+}
+
+/** The places for pictures that a game really has with its settings, each with the number of pictures it needs. */
+export function slotsIn<Config>({ slots }: { slots: readonly SlotSpec<Config>[] }, config: Config): SlotSpec<Config>[] {
+  return slots.flatMap((slot) => {
+    const min = slot.needs ? slot.needs(config) : slot.min;
+    return min === null ? [] : [{ ...slot, min }];
+  });
 }
 
 /** `level` settings are stored per difficulty; the others are shared by all levels. */
@@ -107,6 +127,17 @@ export type SettingSpec<Config> = {
       /** Several choices at once, for example which pattern types to use. */
       type: 'multi';
       options: { value: string; label: LocalizedText }[];
+      get(config: Config, level: Difficulty): string[];
+      set(config: Config, value: string[], level: Difficulty): Config;
+    }
+  | {
+      /** Short texts that somebody writes, one in each line, such as questions with their answers. */
+      type: 'lines';
+      /** Stands in the empty field and shows how a line looks. */
+      example?: LocalizedText;
+      /** The most lines, and the most letters in each of them. */
+      lines: number;
+      letters: number;
       get(config: Config, level: Difficulty): string[];
       set(config: Config, value: string[], level: Difficulty): Config;
     }

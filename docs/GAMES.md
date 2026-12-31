@@ -1,0 +1,168 @@
+# All kinds of games
+
+<!-- Made by `npm run games` from the catalogue and the engines. Do not write here: a test compares. -->
+
+**86 kinds of games on 22 engines**, as teachers see them under "Choose a game to begin".
+Each has three levels, three languages, and works with a finger, a mouse or keys. What all of them have in
+common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
+
+## Match and remember
+
+| Kind of game | What children do | Engine |
+| --- | --- | --- |
+| **Memory cards** | The classic memory game: children turn over two cards and look for the same picture. | `memory` |
+| **Match the shadows** | Children drag each picture onto its shadow and practise moving things with the mouse or a finger. | `drag-drop` |
+| **Memory with shadows** | A memory game in which children look for the shadow of each picture. | `memory` |
+| **Memory with words** | A memory game for young readers, who look for the word of each picture. | `memory` |
+| **What goes together** | Children bring together things that belong together, such as a key and a padlock. | `drag-drop` |
+
+## Numbers
+
+| Kind of game | What children do | Engine |
+| --- | --- | --- |
+| **Count and choose** | Children count the things they see and choose the right number. | `counting` |
+| **Collect the right number** | Children see a number and collect exactly that many things. | `counting` |
+| **First additions** | Children put two groups together and find out how many there are altogether. | `counting` |
+| **First subtractions** | Some things go away, and children find out how many are left. | `counting` |
+| **Count the dice** | Dice come down on parachutes, and children type how many dots they see: up to 6 at first, then two dice or a domino up to 12. | `typing` |
+| **Write the numbers** | The numbers from 0 to 9, stroke by stroke. Children who read Arabic numerals write ٠ to ٩. | `trace` |
+| **Dot to dot with numbers** | Children join 1, 2, 3 … in the right order, and a picture appears. At the third level, counting begins somewhere else, for example at 23. | `dots` |
+| **Dot to dot in steps** | The numbers go up by 2, by 5, by 10 or by any other number up to 10, or count backwards. You choose the times table that is practised. | `dots` |
+| **Numbers in order** | Children load number tiles onto a train, from small to large and later from large to small. Negative and decimal numbers are possible. | `order` |
+| **Sums that lift a rocket** | Ten sums, and every right answer lifts the rocket: past the clouds and the moon, to another planet. Plus, minus, times, divided or mixed. | `sums` |
+| **Times tables** | Children practise the times tables you choose, and a rocket flies higher with every answer. | `sums` |
+| **Friends of ten** | Children fill a box up to ten, find two numbers that make ten, and stop at ten to solve larger sums. | `sums` |
+| **The magic hat** | Things go into a hat and some come out again. Children keep track, and in the end everybody counts together. | `sums` |
+| **Numbers and things** | A number and as many things make a pair: 5 and five apples. | `memory` |
+| **Sum pairs** | A sum and its result make a pair. Plus, minus, times or divided by, with small or big numbers. | `memory` |
+
+## Words and sounds
+
+| Kind of game | What children do | Engine |
+| --- | --- | --- |
+| **Listen and choose** | Children hear a word and touch the picture that goes with it. | `listen-select` |
+| **Find the word** | Children look at a picture and choose its written word. | `match-words` |
+| **Find the picture** | Children read a word and choose its picture. | `match-words` |
+| **Match the words** | Children read the words and drag each picture to the right one. | `drag-drop` |
+| **Join pictures and words** | Children tie a rope from every picture to its word. | `match-words` |
+| **Guess the sound** | Children hear a sound, such as an animal or an engine, and find out where it comes from. | `listen-select` |
+| **Write the letters** | Small letters in English and French, and all 28 letters in Arabic, stroke by stroke and in the right direction. At level 3 children write from memory. | `trace` |
+| **Write the capital letters** | The 26 capital letters, for children who read English or French. They are easier to write than small letters. | `trace` |
+| **Dot to dot with letters** | Children join the letters in the order of the alphabet of their own language. | `dots` |
+| **Where is it?** | Something hides in, on, under or behind a piece of furniture, and children choose the words that say where it is. | `where` |
+| **Put it there** | Children listen to where something belongs and drag it there: under the table, behind the tree, on the robot’s left. | `where` |
+| **Letters in order** | Children put letters in the order of the alphabet, and later whole words by their first letters. | `order` |
+| **Make a sentence** | Children put mixed words in the right order until they make a sentence. You can write your own sentences. | `order` |
+| **Picture dictionary** | A book with a big picture and a word on every page, also in two languages. Afterwards children find pictures and words again. | `discover` |
+| **Quiz** | Write your own questions, one in each line, with two to six answers. The game reads them aloud and mixes the answers. | `quiz` |
+| **Word detectives** | Children find nouns and verbs in a sentence, and later adjectives, pronouns, articles and adverbs. Arabic has its own word classes. | `quiz` |
+| **Did you see it?** | Words appear for a moment, one after the other. Then children say which ones they have read. You choose the pictures whose names appear, the pace and the direction. | `quiz` |
+| **Big and small letters** | Find each capital and its small letter. In Arabic, a letter and the form it takes inside a word. | `memory` |
+
+## Sort and think
+
+| Kind of game | What children do | Engine |
+| --- | --- | --- |
+| **Continue the pattern** | Children discover the rule of a pattern and add what comes next. | `pattern` |
+| **Find what is missing** | Children discover the rule of a pattern and fill the gaps in it. | `pattern` |
+| **Sort into baskets** | Children put each picture into the right basket, for example by colour or by where an animal lives. | `sorting` |
+| **Two groups** | Children decide for each picture which of two groups it belongs to. | `sorting` |
+| **Follow the path** | Children lead somebody home along straight lines, waves, zigzags and loops. The first step towards writing. | `trace` |
+| **Draw the shapes** | Circle, square, triangle, star, house and more. The finished shape is filled with colour and smiles. | `trace` |
+| **Follow the glowing dots** | One dot glows after the other. Children touch them until a picture appears. They need neither numbers nor letters. | `dots` |
+| **Left or right?** | Children tell left hands from right hands: seen from the back or the palm, turned around, or raised by a robot that looks at them. | `where` |
+| **Tell the story** | Children put the pictures of a small story in the order of time. Then the story plays as a film. | `order` |
+| **Warm or cold?** | A treasure lies under one of many stones. Every stone that is turned over tells how far away it is, by a colour, footprints or a number. Children who think need few stones. | `treasure` |
+| **Read the map** | Children find a square on a treasure map: where two signs meet, by a letter and a number such as C4, or by the four directions of the compass. | `treasure` |
+
+## Board games and skill
+
+| Kind of game | What children do | Engine |
+| --- | --- | --- |
+| **Three in a row** | Noughts and crosses, against a friend on the screen or between two children. Who fills a row of three first? | `line-up` |
+| **Four in a row** | Pieces fall into columns, and four in a row win: across, upwards or on a slope. Against a friend on the screen or between two children. | `line-up` |
+| **Memory for two** | Two children take turns, or a child plays against the friend on the screen. A pair gives another turn, and whoever finds more pairs wins. | `memory` |
+
+## Science and the world
+
+| Kind of game | What children do | Engine |
+| --- | --- | --- |
+| **Long ago** | Children put true stories on a line of time: Louis Braille, how people travelled, how they sent messages, and the way to the stars. | `order` |
+| **Light the lamp** | Children complete electric circuits: a missing wire, a switch, lamps in series and in parallel. Every arrangement that works counts. | `circuit` |
+| **Build a circuit** | An empty board and plenty of parts: children build circuits of their own and see at once where the current flows. | `circuit` |
+| **Land softly** | Children brake a falling spaceship with its engine and land it on the Moon, on Mars and on the Earth. | `pilot` |
+| **Past the planets** | Children steer a spaceship past planets that pull it, all the way to the space station. | `pilot` |
+| **Dive with the submarine** | Children let water into the tanks to sink and press it out with air to rise. Later they work the propeller and the rudder as well. | `pilot` |
+| **Look and listen** | Every picture comes close when it is touched, says its name and tells something surprising. Then come questions about what was seen. | `discover` |
+| **The solar system** | Children fly to the Sun and its planets, compare them with the Earth, answer questions and put the planets in order. | `discover` |
+| **Questions about the world** | Ready-made questions about animals, nature, the body, the Earth and everyday life. After each answer, children learn one surprising thing more. You choose the topics. | `quiz` |
+
+## Drawing and music
+
+| Kind of game | What children do | Engine |
+| --- | --- | --- |
+| **Play it back** | A friend plays a few notes on a xylophone, and children play them back. The tune grows by one note when all goes well. | `music` |
+| **Free piano** | A piano to play as you like. On the hardest level it has two octaves, six instruments and a recorder that writes the notes. | `music` |
+| **Name the note** | Notes stand on the staff, and children find their names. From five notes up to the treble and the bass clef. | `music` |
+| **Read and play** | Children read a song line by line and play it on the piano. At the end they hear all of it. You choose the songs. | `music` |
+| **Drum the rhythm** | A friend beats a rhythm on a drum, and children beat it back. Being faster or slower does not matter. | `music` |
+| **Music of the world** | Sixteen instruments live on a map of the world. Each one plays a short tune, and later children recognise them by their sound. | `discover` |
+| **Rare colours** | Turquoise, ochre, indigo: children paint a fence with colours that have beautiful names, learn where the names come from, and find them again. | `discover` |
+| **Sound pairs** | Every card makes a sound: animals and things, instruments, then little tunes. Which two sound the same? | `memory` |
+
+## First steps in coding
+
+| Kind of game | What children do | Engine |
+| --- | --- | --- |
+| **The robot’s first steps** | Children use arrows to lead a robot to its goal over an almost empty field. | `robot-grid` |
+| **Robot maze** | Children write a program that leads a robot through a maze. | `robot-grid` |
+| **Robot loops** | Children discover that one repeat block can do the work of many commands. | `robot-grid` |
+| **Repair the robot’s program** | A program has one mistake, and children find it and fix it. | `robot-grid` |
+| **Follow the steps** | Cards tell the way to the treasure, such as 2 to the right and 3 up. First they show arrows, later words, and children follow them in their head. | `treasure` |
+
+## Computers and safety
+
+| Kind of game | What children do | Engine |
+| --- | --- | --- |
+| **Press any key** | Every key makes a huge letter appear, with its sound and a picture that begins with it. Digits show that many things. Nothing can go wrong. | `typing` |
+| **Catch the letters** | Letters float down on parachutes, balloons and leaves, and their key lets them pop. Those that land wait on the grass, so nobody loses. | `typing` |
+| **Type the words** | Children type the name of a picture letter by letter. First the letters stand in their places, later the word hides after a moment. | `typing` |
+| **Write freely** | A white page and a keyboard. Children write what they like, make the letters bigger or smaller and can hear their text. Nothing is saved. | `typing` |
+| **Touch the friends** | For the youngest: animals or things wander slowly over the screen. Whoever is touched jumps, and its name is said. | `pointer` |
+| **Wipe it clean** | A picture hides under leaves, snow or foam. Children move the mouse or a finger over it and wipe it free, without any click. | `pointer` |
+| **One click each** | Each piece that covers the picture goes away with one click. The higher the level, the smaller the pieces. | `pointer` |
+| **Two quick clicks** | Children practise the double click: two quick knocks open a little door. There is plenty of time between the two. | `pointer` |
+| **Left or right button** | Things for the left basket want a left click, things for the right basket a right click. On a touch screen children press a big drawn mouse. | `pointer` |
+| **Look closer** | Tiny things hide in a wide landscape. Children zoom in with the wheel, two fingers or big buttons, and move the view. | `pointer` |
+| **Both hands** | Two hands act at the same moment: two Shift keys, two arrow keys or two thumbs throw the ball to a friend. This prepares for typing with both hands. | `pointer` |
+| **Doors for yes and no** | Children explore the logic gates AND, OR and NOT, later XOR and NAND: which switches open the door to the lamp? | `circuit` |
+
+## What every engine takes
+
+Pictures come from the library. ● means that every level has a value of its own. Everything here has a good
+default, so a game is ready as soon as it has been chosen.
+
+| Engine | Pictures | What a teacher can change |
+| --- | --- | --- |
+| `drag-drop` | Pictures: 2 to 60 | Children match, Pictures in each round ●, Rounds ●, Pictures that fit nowhere ● |
+| `memory` | Pictures: 2 to 60 | What makes a pair, Who plays, Which sums, Number of pairs ●, Numbers up to ●, What can be heard ●, What the friend on the screen remembers ●, Rounds ●, Show all cards at the start |
+| `counting` | Things to count: 1 to 40 | What children do, Smallest number ●, Largest number ●, Rounds ●, Numbers to choose from ●, Arrangement |
+| `match-words` | Pictures: 2 to 60 | How to play, Choices in each round ●, Pairs in each round ●, Rounds ● |
+| `sorting` | Pictures to sort: 2 to 60 | Pictures in each round ●, Rounds ● |
+| `pattern` | Pictures: 2 to 40 | What children do, Kinds of patterns ●, Empty places ●, Rounds ●, Pictures to choose from ● |
+| `listen-select` | Pictures: 2 to 60 | The child hears, Pictures to choose from ●, Rounds ●, Also show the word |
+| `robot-grid` | Who walks: none or up to 1; The goal: none or up to 1; Obstacles: none or up to 6; Things to pick up: none or up to 1 | What children do, Commands ●, Repeat block ●, Rounds ●, Width of the map ●, Height of the map ●, Number of obstacles ●, Number of things to pick up ● |
+| `line-up` | none | Game, How the friend plays ●, Matches ●, Columns ● |
+| `typing` | Pictures: none or up to 120 | What children do, Different letters ●, Shapes of the letters ●, They come down ●, At the same time ●, Largest number ●, Help with the word ●, Letters of the longest word ●, The right key glows ●, Accents and hamza count, How many come down in a round ●, Rounds ●, Order of the keys |
+| `music` | none | What children do, Most notes in a round ●, Help for the eyes ●, Clef ●, Songs, Rounds ● |
+| `pointer` | Pictures: 1 to 60 | What children practise, The picture hides under, Pieces that cover the picture ●, How many in each round ●, Time between the two hands, in milliseconds ●, Rounds ● |
+| `trace` | Pictures: none or up to 80 | What children trace, English and French letters, Which letters in English and French, Also é, è, à and ç in French, Which letters in Arabic, Arabic letters also as inside a word ●, Which numbers, Which shapes, Which paths, Rounds ● |
+| `dots` | none | On the dots, Count ●, Fewest dots ●, Most dots ●, Pictures per game ●, Start in the middle ●, Kind of letters ●, Only these pictures |
+| `where` | Things and animals: none or up to 40 | What children do, Words to practise ●, Two conditions at once ●, Answers to choose from ●, Things in one round ●, How far hands are turned (degrees) ●, Also show palms ●, Also show a robot, a child and a bear ●, Small pictures beside the words ●, Rounds ● |
+| `order` | none | Numbers, Largest number ●, Direction ●, What is put in order ●, Small letters, Stories, Stories from real life, Years ●, Cards ● |
+| `treasure` | Treasures: none or up to 60 | How to search, What the stones tell ●, Stones in a row ●, Rows of stones ●, How the map tells a place ●, What the cards show ●, Longest way, in parts ●, Treasures on a map ●, Columns of the map ●, Rows of the map ●, Rounds ● |
+| `circuit` | none | What children do, Tasks ●, Task ●, Gates ●, Parts to build with ●, Rounds ● |
+| `pilot` | none | What children steer, Rounds ●, Where the ship lands ●, Steer sideways too ●, Size of the landing place ●, Hills around it ●, The landing place moves ●, Planets on the way ●, What children work ●, Shells to collect ●, A cave on the way ● |
+| `discover` | Pictures: none or up to 60 | What there is to discover, Second language, Things to visit ●, Answers to choose from ●, Answers are ● |
+| `quiz` | Words from pictures: none or up to 120 | What the game asks, Topics, Word classes, Read questions and answers aloud, Where the words appear, Answers to choose from ●, Words in a list ●, Pace of the words ●, Questions after each list ●, Rounds ● |
+| `sums` | Things for the hat: none or up to 40 | Game, Kinds of sums, Largest number ●, Times tables ●, How children answer ●, Against my own best, Sums in one flight ●, Flights ●, What children do ●, What happens at the hat ●, Two kinds of things ●, Most things in the hat ●, Rounds ● |

@@ -1,0 +1,213 @@
+@layer theme, base, components, utilities;
+
+/* The parts on the board, what they do when there is current, and the current itself. */
+@layer components {
+  /* ---------- Parts ---------- */
+
+  .ci-part,
+  .ci-held {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .ci-place .z1-drag-home,
+  .ci-place .z1-drag-body {
+    width: 100%;
+    height: 100%;
+  }
+  .ci-place .z1-drag-home::before {
+    content: none;
+  }
+  .ci-part > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .ci-fixed:has([data-lit]),
+  .ci-place:has([data-lit]) {
+    z-index: 1;
+  }
+  .ci-halo {
+    position: absolute;
+    inset: -85%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 243 184 / 0.95), rgb(255 216 90 / 0.5) 34%, rgb(255 185 46 / 0.16) 66%, transparent);
+    transition:
+      opacity calc(260ms / var(--z1-speed, 1)),
+      transform calc(260ms / var(--z1-speed, 1));
+    pointer-events: none;
+  }
+  .ci-halo[data-cherry] {
+    background: radial-gradient(closest-side, rgb(255 211 220 / 0.95), rgb(255 107 138 / 0.5) 34%, rgb(255 61 104 / 0.16) 66%, transparent);
+  }
+  .ci-lever {
+    transform: rotate(-34deg);
+    transform-origin: 27px 49px;
+    transition: transform calc(180ms / var(--z1-speed, 1)) var(--ease-toy);
+  }
+  .ci-lever[data-closed] {
+    transform: none;
+  }
+  .ci-cap {
+    transition: transform calc(120ms / var(--z1-speed, 1));
+  }
+  .ci-cap[data-closed] {
+    transform: translate(3px, 6px) scale(0.94);
+  }
+  .ci-spin {
+    transform-origin: 50px 50px;
+  }
+  .ci-spin[data-runs] {
+    animation: ci-spin calc(var(--pace) / var(--z1-speed, 1)) linear infinite;
+  }
+  .ci-waves {
+    animation: ci-waves calc(0.5s / var(--z1-speed, 1)) ease-in-out infinite;
+    transform-origin: 50px 50px;
+  }
+
+  /* The current: two dots on every half of a stud. They move on by one place, and it looks like a stream. */
+  .ci-flow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 50%;
+    height: 0;
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+  .ci-flow > b {
+    --dot: 34%;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    aspect-ratio: 2;
+    animation: ci-flow calc(var(--pace) / var(--z1-speed, 1)) linear infinite;
+    animation-direction: var(--way);
+  }
+  .ci-flow > b::before,
+  .ci-flow > b::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: var(--dot);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 26%, #ffe679 40%, rgb(255 230 121 / 0.45) 52%, transparent 70%);
+    transform: translate(-50%, -50%);
+  }
+  .ci-flow > b::before {
+    left: 0;
+  }
+  .ci-flow > b::after {
+    left: 50%;
+  }
+
+  /* Too much current: the way it took glows, and the battery sweats. */
+  .ci-part[data-hot] > svg:first-of-type {
+    animation: ci-hot calc(0.7s / var(--z1-speed, 1)) ease-in-out infinite alternate;
+  }
+  .ci-sweat > i {
+    position: absolute;
+    top: 2%;
+    left: 20%;
+    width: 13%;
+    aspect-ratio: 0.8;
+    border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+    background: radial-gradient(circle at 35% 40%, #fff, #7fd4ff 60%, #3d9be0);
+    animation: ci-sweat calc(1s / var(--z1-speed, 1)) ease-out infinite;
+  }
+  .ci-sweat > i:nth-child(2) {
+    left: 46%;
+    top: -8%;
+    animation-delay: calc(-0.35s / var(--z1-speed, 1));
+  }
+  .ci-sweat > i:nth-child(3) {
+    left: 70%;
+    animation-delay: calc(-0.7s / var(--z1-speed, 1));
+  }
+
+  /* The part that the buttons mean, one that the hint means, and one that was taken out. */
+  .ci-held[data-chosen]::before,
+  .ci-held[data-wanted]::before,
+  .ci-fixed[data-wanted]::before {
+    content: '';
+    position: absolute;
+    inset: 3%;
+    border: calc(var(--c) * 0.045) solid rgb(255 255 255 / 0.75);
+    border-radius: 34%;
+  }
+  .ci-held[data-wanted]::before,
+  .ci-fixed[data-wanted]::before {
+    border-color: var(--color-yellow);
+    background: rgb(251 191 36 / 0.22);
+    animation: ci-invite calc(1.2s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .ci-fixed[data-turns] > .ci-part {
+    animation: ci-wiggle calc(2.6s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .ci-fixed[data-out] > .ci-part,
+  .ci-held[data-out] > .ci-part {
+    opacity: 0.3;
+    transform: translateY(-14%) rotate(-10deg);
+    transition:
+      transform calc(240ms / var(--z1-speed, 1)),
+      opacity calc(240ms / var(--z1-speed, 1));
+  }
+}
+
+@keyframes ci-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ci-waves {
+  50% {
+    transform: scale(1.08);
+    opacity: 0.5;
+  }
+}
+
+@keyframes ci-flow {
+  to {
+    transform: translateX(50%);
+  }
+}
+
+@keyframes ci-hot {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@keyframes ci-sweat {
+  from {
+    transform: translateY(0) scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-160%) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes ci-wiggle {
+  0%,
+  72%,
+  100% {
+    transform: rotate(0);
+  }
+  79% {
+    transform: rotate(-7deg);
+  }
+  86% {
+    transform: rotate(6deg);
+  }
+  93% {
+    transform: rotate(-3deg);
+  }
+}

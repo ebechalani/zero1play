@@ -49,9 +49,10 @@ check('Pictures: a mouse finds all pairs, and the next look ends by itself', dem
   });
   equal('a table without cards can be touched', isTouched, false);
   await start(table);
+  // Counted before the end of the round, because on a busy computer the next look may be over at once.
+  const looks = await timesOf(table, 'The cards are closed now');
   await solve(table, click);
   const before = await attempts(table);
-  const looks = await timesOf(table, 'The cards are closed now');
   await untilLogged(table, 'The cards are closed now', looks + 1);
   await untilOpen(table, 0);
   equal('reports', await attempts(table), before);
@@ -225,5 +226,151 @@ check('another screen in the middle of the game', demo('Words', '&level=2'), asy
   await cardAt(table, `${first}:b`).click();
   await untilLogged(table, `attempt ${first}: correct`);
 });
+
+/* ---------- Sounds, letters, numbers and sums ---------- */
+
+check('Sounds: a wave while it sounds, a sign afterwards, and a touch lets it sound again', demo('Sounds', '&level=1', 0.25), async (table) => {
+  const [first] = await idsOf(table);
+  const heard = () => timesOf(table, `playSound ${first}`);
+  const card = cardAt(table, `${first}:a`);
+  await table.page.evaluate((key) => document.querySelector(`[data-card="${key}"]`).click(), `${first}:a`);
+  await untilLogged(table, `playSound ${first}`);
+  await until(table, () => document.querySelectorAll('.mem-sound[data-sounding]').length === 1);
+  await until(table, () => document.querySelectorAll('.mem-sound[data-sounding]').length === 0);
+  equal('open', await openOnes(table), [`${first}:a`]);
+  const before = await heard();
+  await card.click();
+  equal('heard', await heard(), before + 1);
+  await cardAt(table, `${first}:b`).click();
+  await untilLogged(table, `attempt ${first}: correct`);
+});
+
+check('Sounds: nothing moves by itself in calm mode', demo('Sounds', '&level=1&reduced=1', 0.25), async (table) => {
+  const [first] = await keysOf(table);
+  await cardAt(table, first).click();
+  await until(table, () => document.querySelectorAll('.mem-sound[data-sounding]').length === 1);
+  const moving = () => document.getAnimations().filter(({ effect, playState }) => playState === 'running' && effect.target.closest('.mem-table') && effect.getTiming().duration > 1).map(({ animationName }) => animationName);
+  equal('movements', await table.page.evaluate(moving), []);
+});
+
+check('Sounds: instruments play their notes', demo('Sounds', '&level=2'), async (table) => {
+  await solve(table, async (card) => table.page.evaluate((card) => card.click(), await card.elementHandle()));
+  truthy('no note was heard', (await timesOf(table, 'note ')) >= 12);
+});
+
+for (const [name, lang] of [['Letters', 'ar'], ['Letters', 'en'], ['Quantity', 'fr'], ['Plus', 'ar'], ['Mixed', 'en']])
+  check(`${name} in ${lang}: all pairs`, demo(name, `&lang=${lang}&level=2`), async (table) => {
+    await start(table);
+    await solve(table, click);
+  });
+
+/* ---------- Two at one table ---------- */
+
+/** Which side has the turn, and how many pairs each of them has: first the ring, then the bar. */
+const turnOf = ({ page }) => page.evaluate(() => document.querySelector('.mt-seat[data-turn]')?.dataset.side ?? null);
+const scores = ({ page }) => page.evaluate(() => ['0', '1'].map((side) => Number(document.querySelector(`.mt-seat[data-side="${side}"] .mem-score`).textContent)));
+const untilTurn = (table, side) => until(table, (side) => document.querySelector('.mt-seat[data-turn]')?.dataset.side === side, side);
+
+check('two children: a pair gives another turn, two different cards do not', demo('WithFriend', '&level=2&tap=1'), async (table) => {
+  const [first, second, third, fourth, ...others] = await idsOf(table);
+  const pair = async (id) => {
+    await cardAt(table, `${id}:a`).click();
+    await cardAt(table, `${id}:b`).click();
+    await untilLogged(table, 'A pair!', others.length + 4 - (await closedPairs()));
+  };
+  const closedPairs = async () => new Set((await keysOf(table, '.mem-card:not([data-open])')).map((key) => key.split(':')[0])).size;
+  equal('who begins', await turnOf(table), '0');
+  await pair(first);
+  equal('scores', await scores(table), [1, 0]);
+  equal('who goes on', await turnOf(table), '0');
+  await cardAt(table, `${second}:a`).click();
+  await cardAt(table, `${third}:a`).click();
+  await untilTurn(table, '1');
+  // Whoever touches an open card sends both back.
+  await cardAt(table, `${second}:a`).click();
+  await untilOpen(table, 2);
+  await pair(fourth);
+  equal('scores', await scores(table), [1, 1]);
+  equal('who goes on', await turnOf(table), '1');
+  for (const id of [second, third, ...others]) await pair(id);
+  await untilLogged(table, 'complete');
+  equal('scores', await scores(table), [1, others.length + 3]);
+  equal('reports', await attempts(table), ['attempt played: correct', 'attempt not-lost: correct', 'attempt won: correct']);
+  equal('complete', await timesOf(table, 'complete'), 1);
+});
+
+check('against the friend: it takes its turn, and nobody can play for it', demo('AgainstZero', '&level=2', 1), async (table) => {
+  const [first, second, third] = await idsOf(table);
+  await cardAt(table, `${first}:a`).click();
+  await cardAt(table, `${second}:a`).click();
+  await untilTurn(table, '1');
+  await untilOpen(table, 0);
+  await table.page.evaluate((key) => document.querySelector(`[data-card="${key}"]`).click(), `${third}:a`);
+  equal('open', await openOnes(table), []);
+  equal('it hops', await table.page.locator('.mt-seat[data-side="1"] .mt-figure[data-hop]').count(), 1);
+  await untilOpen(table, 1);
+  await untilOpen(table, 2);
+  // A pause stops it, too.
+  await untilTurn(table, '0');
+  await tool(table, 'Hint').click();
+  await until(table, () => document.querySelectorAll('.mem-card[data-quiet]').length > 0);
+  await tool(table, 'Hint').click();
+  await until(table, () => document.querySelectorAll('.mem-card[data-state="hint"]').length === 2);
+  await tool(table, 'Pause').click();
+  await table.page.waitForTimeout(300);
+  equal('the turn', await turnOf(table), '0');
+});
+
+check('a lost match: once again, or go on', demo('FewForTwo', '&level=3', 8), async (table) => {
+  /** The child never looks for pairs. */
+  const lose = async () => {
+    for (;;) {
+      const state = await table.page.waitForFunction(() => {
+        if (document.querySelector('.mt-another')) return 'lost';
+        if (document.querySelector('.mt-says')) return 'over';
+        return document.querySelector('.mt-side-child .mt-seat[data-turn]') && document.querySelectorAll('.mem-card:not([data-open])').length > 0 && document.querySelectorAll('.mem-core').length && 'turn';
+      });
+      const now = await state.jsonValue();
+      if (now !== 'turn') return now;
+      await table.page.evaluate(() => {
+        const closed = [...document.querySelectorAll('.mem-card:not([data-open])')];
+        const [a] = closed;
+        a.click();
+        closed.find((card) => card.dataset.card.split(':')[0] !== a.dataset.card.split(':')[0])?.click();
+      });
+      await table.page.waitForTimeout(150);
+    }
+  };
+  equal('the end', await lose(), 'lost');
+  equal('complete', await timesOf(table, 'complete'), 0);
+  const before = await keysOf(table);
+  await table.page.locator('.mt-another').click();
+  await untilOpen(table, 0);
+  equal('scores', await scores(table), [0, 0]);
+  equal('the same cards', (await keysOf(table)).sort(), before.sort());
+  equal('the focus', await table.page.evaluate(() => document.activeElement.classList.contains('mem-card')), true);
+  if ((await lose()) === 'lost') await tool(table, 'Go on').click();
+  await untilLogged(table, 'complete');
+  equal('complete', await timesOf(table, 'complete'), 1);
+});
+
+check('a phone, fingers, Arabic, and another partner', demo('AgainstZero', '&level=3&lang=ar', 2), async (table) => {
+  const room = await table.page.evaluate(() => {
+    const cards = [...document.querySelectorAll('.mem-card')].map((card) => card.getBoundingClientRect());
+    return { small: Math.min(...cards.map(({ width, height }) => Math.min(width, height))), out: cards.filter(({ left, right, bottom }) => left < 0 || right > innerWidth || bottom > innerHeight).length };
+  });
+  truthy(`cards are too small: ${room.small}`, room.small >= 48);
+  equal('cards beyond the screen', room.out, 0);
+  await table.tap(table.page.locator('.mt-switch'));
+  const [first, second] = await idsOf(table);
+  await table.tap(cardAt(table, `${first}:a`));
+  await table.tap(cardAt(table, `${second}:a`));
+  await untilTurn(table, '1');
+  await untilOpen(table, 0);
+  // Now it is a child who plays the other side.
+  await table.tap(cardAt(table, `${first}:a`));
+  await table.tap(cardAt(table, `${first}:b`));
+  await until(table, () => document.querySelector('.mt-seat[data-side="1"] .mem-score').textContent.trim() !== '0');
+}, { hasTouch: true, viewport: { width: 390, height: 844 } });
 
 await runChecks();

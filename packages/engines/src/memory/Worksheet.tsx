@@ -1,5 +1,6 @@
 import { CutCards, FitText, PictureBox, WorksheetPage, type WorksheetProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
+import { BigText, SumText, Things } from './Face.tsx';
 import type { MemoryCard, MemoryConfig, MemoryRound } from './logic.ts';
 import './memory.css';
 import { PAPER } from './strings.ts';
@@ -17,7 +18,7 @@ export function Worksheet({ config, rounds, env, answers }: WorksheetProps<Memor
     const first = before;
     before += pairs.length;
     return (
-      <WorksheetPage key={page} instruction={t(answers ? PAPER.answers : PAPER[config.pairing])} page={page + 1} pages={pages.length}>
+      <WorksheetPage key={page} instruction={t(answers || config.pairing === 'sounds' ? PAPER.answers : PAPER[config.pairing])} page={page + 1} pages={pages.length}>
         <CutCards max={78}>
           {cards.map((card) => {
             const resource = env.resource(card.resourceId);
@@ -25,6 +26,12 @@ export function Worksheet({ config, rounds, env, answers }: WorksheetProps<Memor
               <span key={card.key} className="mem-print" data-numbered={answers || undefined}>
                 {card.face === 'word' ? (
                   <FitText>{t(resource?.name)}</FitText>
+                ) : card.face === 'letter' || card.face === 'form' || card.face === 'number' ? (
+                  <BigText card={card} />
+                ) : card.face === 'sum' ? (
+                  <SumText sum={card.sum!} />
+                ) : card.face === 'things' ? (
+                  <Things count={card.value!} picture={env.resource(card.pictureId ?? '')} aspect={1} />
                 ) : (
                   <PictureBox resource={resource} silhouette={card.face === 'shadow'} showName={config.pairing === 'same'} plain />
                 )}

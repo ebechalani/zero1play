@@ -1,0 +1,952 @@
+@layer theme, base, components, utilities;
+
+/* A beach of six-sided stones, and a map on rolled paper. Neither is ever mirrored, so everything on
+   them uses `left` and `top` on purpose. All sizes follow from `--u`: one stone, or one square. */
+@layer components {
+  .trs-stage {
+    --time: calc(1s / var(--z1-speed, 1));
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-display);
+    user-select: none;
+  }
+  .trs-stage[data-wide] {
+    flex-direction: row;
+  }
+  .trs-panel {
+    position: relative;
+    flex: none;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: var(--panel);
+    max-width: 44rem;
+  }
+  .trs-panel[data-upright] {
+    flex-direction: column;
+    justify-content: center;
+    width: var(--panel);
+    height: 100%;
+  }
+  .trs-loot {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .trs-loot[data-shadow] {
+    filter: brightness(0) opacity(0.3);
+  }
+
+  /* ---------- The beach ---------- */
+
+  .trs-beach {
+    position: relative;
+    flex: none;
+  }
+  .trs-shapes {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  /* Sand in shallow water: foam, wet sand, dry sand. */
+  .trs-sand {
+    position: absolute;
+    inset: 0;
+    border-radius: calc(var(--u) * 0.62);
+    background: radial-gradient(120% 120% at 30% 18%, #fff3d2, #fbdda3 58%, #f0c37f);
+    box-shadow:
+      inset 0 0 0 calc(var(--u) * 0.07) rgb(222 171 104 / 0.55),
+      inset 0 calc(var(--u) * 0.1) calc(var(--u) * 0.1) rgb(255 255 255 / 0.7),
+      0 0 0 max(3px, calc(var(--u) * 0.05)) #fff,
+      0 calc(var(--u) * 0.1) 0 max(3px, calc(var(--u) * 0.05)) #c98a4b,
+      0 calc(var(--u) * 0.3) calc(var(--u) * 0.4) rgb(30 42 90 / 0.28);
+  }
+
+  .trs-stone {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-ink);
+    font: inherit;
+    font-weight: var(--font-weight-semibold);
+    pointer-events: none;
+    outline: none;
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+  }
+  .trs-stone svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .trs-hit {
+    position: absolute;
+    inset: 0;
+  }
+  .trs-hit path {
+    fill: transparent;
+    pointer-events: all;
+    cursor: pointer;
+  }
+  .trs-above,
+  .trs-below {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+  .trs-above {
+    transition: transform calc(var(--time) * 0.14) ease-in, opacity 0s calc(var(--time) * 0.14);
+  }
+  .trs-mark {
+    fill: none;
+    stroke: #8b7ab4;
+    stroke-width: 6;
+    stroke-linecap: round;
+    opacity: 0.45;
+  }
+  .trs-stone:active:not([data-steps]) .trs-above {
+    transform: scale(0.94);
+  }
+  @media (hover: hover) {
+    .trs-stone:hover:not([data-steps], :active) .trs-above {
+      transform: translateY(calc(var(--u) * -0.05));
+    }
+  }
+  /* Turned over: the upper side gets narrow, then the lower side gets wide. */
+  .trs-stone[data-steps] .trs-above {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  .trs-below {
+    animation: trs-open calc(var(--time) * 0.24) calc(var(--time) * 0.13) var(--ease-toy) backwards;
+  }
+  .trs-below > svg {
+    grid-area: 1 / 1;
+  }
+  .trs-below > b {
+    grid-area: 1 / 1;
+    font-size: calc(var(--u) * 0.46);
+    line-height: 1;
+    animation: trs-pop calc(var(--time) * 0.3) var(--ease-toy);
+  }
+  .trs-below > .trs-prints {
+    position: absolute;
+    inset: 14%;
+    width: 72%;
+    height: 72%;
+    fill: var(--color-ink);
+  }
+  .trs-stone[data-faded] .trs-above {
+    transform: scale(0.72);
+    opacity: 0.4;
+    transition: transform calc(var(--time) * 0.4) ease-out, opacity calc(var(--time) * 0.4);
+  }
+
+  /* The treasure is larger than its stone, and shines. */
+  .trs-stone[data-steps='0'] {
+    z-index: 2;
+  }
+  .trs-prize {
+    position: absolute;
+    inset: -22%;
+    display: grid;
+    place-items: center;
+    animation: trs-rise calc(var(--time) * 0.6) calc(var(--time) * 0.2) var(--ease-toy) backwards;
+  }
+  .trs-prize::before {
+    content: '';
+    position: absolute;
+    inset: -14%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 246 205 / 0.95) 45%, rgb(255 224 138 / 0.55) 68%, transparent);
+  }
+  .trs-prize .trs-loot {
+    position: relative;
+    width: 84%;
+    height: 84%;
+  }
+
+  /* Look at this one. A ring outside of the stone, so that nobody has to tell colours apart. */
+  .trs-stone > .trs-glimmer {
+    position: absolute;
+    inset: 16%;
+    width: 68%;
+    height: 68%;
+    fill: var(--color-yellow);
+    stroke: #fff;
+    stroke-width: 9;
+    paint-order: stroke;
+    stroke-linejoin: round;
+    animation: trs-glimmer calc(var(--time) * 1.3) ease-in-out infinite;
+  }
+  .trs-call {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 15;
+  }
+  .trs-call > :last-child {
+    stroke: var(--color-yellow);
+    stroke-width: 8;
+  }
+  .trs-stone:is([data-call='best'], [data-call='invite']) {
+    z-index: 1;
+    animation: trs-hop calc(var(--time) * 1.6) ease-in-out infinite;
+  }
+  .trs-stone:focus-visible .trs-hit path {
+    fill: none;
+    stroke: var(--focus, var(--color-ink));
+    stroke-width: 7;
+  }
+  .trs-stone:focus-visible {
+    z-index: 3;
+  }
+  .trs-stone:focus-visible .trs-hit {
+    z-index: 1;
+  }
+
+  .trs-words {
+    position: absolute;
+    z-index: 4;
+    left: 50%;
+    top: 4%;
+    width: max-content;
+    max-width: 94%;
+    border-radius: 1.6rem;
+    font-size: clamp(1.125rem, calc(var(--u) * 0.34), 2rem);
+    transform: translateX(-50%);
+    animation: trs-appear calc(var(--time) * 0.4) calc(var(--time) * 0.7) var(--ease-toy) backwards;
+  }
+  .trs-words-low {
+    top: auto;
+    bottom: 5%;
+  }
+
+  /* ---------- The thermometer: a One on a Zero ---------- */
+
+  .trs-warm-panel {
+    gap: calc(var(--panel) * 0.08);
+    padding: calc(var(--panel) * 0.08);
+    border-radius: calc(var(--panel) * 0.5);
+    background: rgb(255 255 255 / 0.86);
+    box-shadow: inset 0 0.125rem 0.125rem #fff, 0 0.25rem 0 rgb(188 202 240 / 0.95), 0 0.625rem 1.25rem rgb(30 42 90 / 0.18);
+    direction: ltr;
+    flex-direction: row-reverse;
+  }
+  .trs-warm-panel[data-upright] {
+    flex-direction: column;
+    max-height: min(100%, calc(var(--panel) * 4.6));
+    border-radius: calc(var(--panel) * 0.42);
+  }
+  .trs-wanted {
+    flex: none;
+    display: flex;
+    gap: calc(var(--panel) * 0.04);
+  }
+  .trs-wanted > span {
+    display: grid;
+    width: calc(var(--panel) * 0.84);
+    height: calc(var(--panel) * 0.84);
+    box-sizing: border-box;
+    padding: calc(var(--panel) * 0.14);
+    border: calc(var(--panel) * 0.055) solid var(--color-yellow);
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #fff, var(--color-yellow-soft));
+    box-shadow: inset 0 0.125rem 0.25rem rgb(201 98 15 / 0.35), 0 0.1875rem 0 var(--color-yellow-deep);
+    transition: transform calc(var(--time) * 0.3) var(--ease-toy);
+  }
+  .trs-warm-panel[data-upright] .trs-wanted > span:not(:only-child) {
+    width: calc(var(--panel) * 0.6);
+    height: calc(var(--panel) * 0.6);
+    padding: calc(var(--panel) * 0.09);
+  }
+  .trs-warm-panel[data-upright] .trs-wanted > span:not(:only-child):last-child {
+    margin: calc(var(--panel) * 0.18) 0 0 calc(var(--panel) * -0.26);
+  }
+  .trs-wanted > span[data-found] {
+    border-color: var(--color-leaf);
+    box-shadow: 0 0.1875rem 0 var(--color-leaf-deep);
+  }
+  .trs-thermo {
+    --tube: calc(var(--panel) * 0.36);
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: 0;
+  }
+  .trs-thermo[data-upright] {
+    flex-direction: column-reverse;
+    width: 100%;
+  }
+  .trs-bulb {
+    z-index: 1;
+    flex: none;
+    width: calc(var(--panel) * 0.62);
+    height: calc(var(--panel) * 0.62);
+    border: calc(var(--panel) * 0.05) solid #fff;
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse 26% 17% at 33% 26%, rgb(255 255 255 / 0.9) 96%, transparent),
+      radial-gradient(circle at 38% 30%, color-mix(in oklab, var(--part) 55%, white), var(--part) 46%, color-mix(in oklab, var(--part) 76%, #1e2a5a));
+    box-shadow: 0 0.1875rem 0.5rem rgb(30 42 90 / 0.3);
+  }
+  .trs-tube {
+    flex: 1;
+    align-self: center;
+    display: flex;
+    gap: max(1px, calc(var(--panel) * 0.012));
+    height: var(--tube);
+    margin-left: calc(var(--panel) * -0.12);
+    padding: calc(var(--panel) * 0.05);
+    box-sizing: border-box;
+    border-radius: 0 999px 999px 0;
+    background: #fff;
+    box-shadow: inset 0 0.1875rem 0.375rem rgb(30 42 90 / 0.28), 0 0.0625rem 0 #fff;
+    overflow: hidden;
+  }
+  .trs-thermo[data-upright] .trs-tube {
+    flex-direction: column-reverse;
+    width: var(--tube);
+    margin: 0 0 calc(var(--panel) * -0.12);
+    border-radius: 999px 999px 0 0;
+  }
+  .trs-tube > i {
+    flex: 1;
+    border-radius: 0.2rem;
+    background: color-mix(in oklab, var(--part) 24%, white);
+    transition: background calc(var(--time) * 0.25);
+  }
+  .trs-tube > i:last-child {
+    border-radius: 0.2rem 999px 999px 0.2rem;
+  }
+  .trs-thermo[data-upright] .trs-tube > i:last-child {
+    border-radius: 999px 999px 0.2rem 0.2rem;
+  }
+  .trs-tube > i[data-on] {
+    background: linear-gradient(100deg, color-mix(in oklab, var(--part) 60%, white), var(--part) 45%);
+  }
+  .trs-tube > i[data-now] {
+    animation: trs-now calc(var(--time) * 0.5) var(--ease-toy);
+  }
+  .trs-count {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25em;
+    min-width: calc(var(--panel) * 0.8);
+    color: var(--color-ink);
+    font-size: clamp(1.25rem, calc(var(--panel) * 0.26), 2.25rem);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.1;
+  }
+  .trs-count > svg {
+    width: 1em;
+    height: 1em;
+    fill: #a998cb;
+  }
+
+  /* ---------- The map ---------- */
+
+  .trs-map {
+    --roll: 18px;
+    position: relative;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .trs-map[data-wide] {
+    flex-direction: row;
+  }
+  .trs-paper {
+    position: relative;
+    background: radial-gradient(130% 130% at 28% 18%, #bdeef2, #7fd6e2 62%, #5cbfd3);
+    border: solid #f8e4b8;
+    border-width: 0 calc(var(--u) * 0.08);
+    box-sizing: border-box;
+    box-shadow:
+      inset 0 0 calc(var(--u) * 0.2) rgb(14 100 130 / 0.35),
+      0 calc(var(--u) * 0.2) calc(var(--u) * 0.34) rgb(30 42 90 / 0.3);
+  }
+  .trs-map[data-wide] > .trs-paper {
+    border-width: calc(var(--u) * 0.08) 0;
+  }
+  /* The rolled ends of the paper, on a wooden One with a Zero at each tip. */
+  .trs-roll {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    align-self: stretch;
+    height: var(--roll);
+    margin: 0 -0.25rem;
+    border-radius: 999px;
+    background: linear-gradient(to bottom, #fffaf0, #fbe6bb 38%, #e4b978 78%, #c98a4b);
+    box-shadow: 0 0.25rem 0.5rem rgb(30 42 90 / 0.28);
+  }
+  .trs-map[data-wide] > .trs-roll {
+    width: var(--roll);
+    height: auto;
+    margin: -0.25rem 0;
+    background: linear-gradient(to right, #fffaf0, #fbe6bb 38%, #e4b978 78%, #c98a4b);
+  }
+
+  .trs-field {
+    position: absolute;
+  }
+  .trs-island {
+    position: absolute;
+    inset: calc(var(--u) * -0.26);
+    overflow: visible;
+  }
+  .trs-square,
+  .trs-edge,
+  .trs-friend,
+  .trs-band,
+  .trs-answer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--u);
+    height: var(--u);
+    transform: translate(calc(var(--x) * var(--u)), calc(var(--y) * var(--u)));
+  }
+  .trs-square {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    outline: none;
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+  .trs-square::before {
+    content: '';
+    position: absolute;
+    inset: 4%;
+    border-radius: 24%;
+    background: rgb(255 255 255 / 0.62);
+    box-shadow: inset 0 0.0625rem 0.125rem #fff, 0 calc(var(--u) * 0.025) 0 rgb(201 138 75 / 0.42);
+    transition: transform calc(var(--time) * 0.15);
+  }
+  .trs-square[data-dark]::before {
+    background: rgb(255 255 255 / 0.34);
+  }
+  .trs-square:active::before {
+    transform: scale(0.92);
+  }
+  @media (hover: hover) {
+    .trs-square:hover::before {
+      background: rgb(255 255 255 / 0.85);
+    }
+  }
+  .trs-square > * {
+    pointer-events: none;
+  }
+  .trs-landmark {
+    position: absolute;
+    inset: -6% 4% 8%;
+    width: 92%;
+    height: 98%;
+    object-fit: contain;
+  }
+  .trs-square[data-call='look']::before,
+  .trs-square[data-call='glimmer']::before {
+    background: rgb(255 246 205 / 0.9);
+    box-shadow: 0 0 0 max(2px, calc(var(--u) * 0.03)) #fff, 0 0 0 max(5px, calc(var(--u) * 0.09)) var(--color-yellow), 0 0 calc(var(--u) * 0.4) var(--color-yellow);
+    animation: trs-look calc(var(--time) * 1.4) ease-in-out infinite;
+  }
+  .trs-square[data-call='look'],
+  .trs-square[data-call='glimmer'] {
+    z-index: 1;
+  }
+  .trs-square[data-call='retry'] {
+    animation: trs-shake calc(var(--time) * 0.45) ease-in-out;
+  }
+  .trs-square[data-call='retry']::before {
+    background: rgb(255 239 223 / 0.95);
+    box-shadow: none;
+    outline: max(3px, calc(var(--u) * 0.05)) dashed var(--color-orange-deep);
+    outline-offset: -2px;
+  }
+  .trs-square:focus-visible {
+    z-index: 3;
+  }
+  .trs-square:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 26%;
+    box-shadow: 0 0 0 3px var(--focus-inside, #fff), 0 0 0 7px var(--focus, var(--color-ink));
+  }
+  .trs-steps {
+    position: absolute;
+    inset: 12%;
+    width: 76%;
+    height: 76%;
+    fill: #8e5a34;
+    animation: trs-pop calc(var(--time) * 0.25) var(--ease-toy);
+  }
+  .trs-dot {
+    position: absolute;
+    inset: 32%;
+    border: calc(var(--u) * 0.06) solid #fff;
+    border-radius: 50%;
+    background: var(--color-blue);
+    box-shadow: 0 calc(var(--u) * 0.03) calc(var(--u) * 0.1) rgb(30 42 90 / 0.4);
+  }
+  .trs-dug {
+    position: absolute;
+    inset: 0;
+  }
+  .trs-dug > img:first-child {
+    position: absolute;
+    inset: 24%;
+    width: 52%;
+    height: 52%;
+    opacity: 0.9;
+  }
+  .trs-dug > .trs-loot {
+    position: absolute;
+    inset: -4%;
+    width: 108%;
+    height: 108%;
+    opacity: 0;
+  }
+  .trs-dug[data-new] > .trs-loot {
+    opacity: 1;
+    animation: trs-rise calc(var(--time) * 0.55) var(--ease-toy);
+  }
+  .trs-square[data-dug] {
+    z-index: 5;
+  }
+
+  .trs-band {
+    z-index: 0;
+    border-radius: calc(var(--u) * 0.3);
+    background: rgb(251 191 36 / 0.32);
+    box-shadow: inset 0 0 0 max(3px, calc(var(--u) * 0.05)) var(--color-yellow), inset 0 0 0 max(5px, calc(var(--u) * 0.08)) #fff;
+    pointer-events: none;
+    animation: trs-fade calc(var(--time) * 0.3);
+  }
+  .trs-friend {
+    z-index: 4;
+    pointer-events: none;
+    transition: transform calc(var(--time) * 0.23) ease-in-out;
+  }
+  .trs-friend > * {
+    position: absolute;
+    left: 6%;
+    bottom: 10%;
+    width: 88%;
+    height: 118%;
+    transition: translate calc(var(--time) * 0.3) var(--ease-toy);
+  }
+  /* Beside the treasure that was found, so that both can be seen. */
+  .trs-friend[data-aside] > * {
+    translate: -46% 0;
+  }
+  .trs-map:has(.trs-friend[data-aside]) .trs-dug[data-new] > .trs-loot {
+    left: 24%;
+    width: 92%;
+  }
+
+  /* Signs at the edges, and on the card that tells the way. */
+  .trs-sign {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 26%, #fff, #fff8e8 55%, #f8e4b8);
+    box-shadow: 0 0.125rem 0 #c98a4b, 0 0.25rem 0.375rem rgb(30 42 90 / 0.25);
+    color: var(--color-ink);
+    font-weight: var(--font-weight-semibold);
+  }
+  .trs-sign > img {
+    width: 74%;
+    height: 74%;
+  }
+  .trs-edge {
+    display: grid;
+    align-items: center;
+    justify-items: end;
+    pointer-events: none;
+  }
+  .trs-edge[data-below] {
+    align-items: start;
+    justify-items: center;
+  }
+  .trs-edge > .trs-sign {
+    width: 56%;
+    margin: 0 calc(var(--u) * 0.1) 0 0;
+    font-size: calc(var(--u) * 0.36);
+    line-height: 1;
+    transition: transform calc(var(--time) * 0.25) var(--ease-toy);
+  }
+  .trs-edge[data-below] > .trs-sign {
+    margin: calc(var(--u) * 0.1) 0 0;
+  }
+  .trs-edge[data-lit] > .trs-sign {
+    background: var(--color-yellow-light);
+    box-shadow: 0 0 0 max(2px, calc(var(--u) * 0.04)) #fff, 0 0 0 max(4px, calc(var(--u) * 0.075)) var(--color-yellow-deep);
+    transform: scale(1.1);
+  }
+  .trs-answer {
+    z-index: 6;
+    left: calc(var(--u) * 0.5);
+    top: calc(var(--u) * -0.12);
+    width: max-content;
+    height: auto;
+    max-width: none;
+    font-size: clamp(1.125rem, calc(var(--u) * 0.26), 1.625rem);
+    pointer-events: none;
+    translate: -50% -100%;
+    animation: trs-fade calc(var(--time) * 0.2);
+  }
+  .trs-answer-low {
+    top: calc(var(--u) * 1.1);
+    translate: -50% 0;
+  }
+
+  /* ---------- Where to go ---------- */
+
+  /* `--s` is the size of the things on the panel. */
+  .trs-map-panel {
+    display: grid;
+    justify-content: center;
+    align-content: center;
+    place-items: center;
+    gap: calc(var(--s) * 0.06);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, auto);
+  }
+  .trs-map-panel[data-upright] {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: minmax(0, 100%);
+    gap: calc(var(--s) * 0.12);
+  }
+  /* Ways need the whole width for their cards. */
+  .trs-map-panel:is([data-guide='arrows'], [data-guide='words']) {
+    grid-auto-flow: row;
+  }
+  .trs-map-panel[data-guide='compass'] {
+    grid-template: 'rose order' 'rose chest' / auto minmax(0, auto);
+  }
+  .trs-map-panel[data-guide='compass'][data-upright] {
+    grid-template: 'rose chest' 'order order' / auto auto;
+  }
+  .trs-map-panel[data-guide='compass'] > .trs-rose { grid-area: rose; }
+  .trs-map-panel[data-guide='compass'] > .trs-order { grid-area: order; }
+  .trs-map-panel[data-guide='compass'] > .trs-chest { grid-area: chest; }
+  .trs-order {
+    position: relative;
+    display: grid;
+    place-items: center;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: calc(var(--s) * 0.08);
+    border: 0;
+    border-radius: calc(var(--s) * 0.3);
+    background: linear-gradient(to bottom, #fffdf6, #fff3dc);
+    box-shadow: inset 0 0.125rem 0.0625rem #fff, 0 0.3125rem 0 #c98a4b, 0 0.625rem 1rem rgb(30 42 90 / 0.24);
+    color: var(--color-ink);
+    font: inherit;
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    touch-action: manipulation;
+    animation: trs-appear calc(var(--time) * 0.35) var(--ease-toy);
+  }
+  .trs-order:active {
+    transform: translateY(0.1875rem);
+  }
+  .trs-order > * {
+    pointer-events: none;
+  }
+  .trs-meet {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, calc(var(--s) * 0.4));
+    grid-auto-rows: calc(var(--s) * 0.4);
+    gap: calc(var(--s) * 0.04) calc(var(--s) * 0.16);
+    place-items: center;
+  }
+  .trs-map-panel[data-upright] .trs-meet {
+    grid-template-columns: repeat(2, calc(var(--s) * 0.62));
+    grid-auto-rows: calc(var(--s) * 0.62);
+    gap: calc(var(--s) * 0.14);
+  }
+  .trs-meet > .trs-sign {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+  }
+  .trs-meet > .trs-sign:last-child {
+    grid-column: 2;
+  }
+  .trs-meet > .trs-spot {
+    position: relative;
+    width: 78%;
+    height: 78%;
+  }
+  /* Two dotted ways that lead to the cross. */
+  .trs-meet > i {
+    position: absolute;
+    inset: calc(25% - var(--s) * 0.03) 25% auto 25%;
+    height: 0;
+    border-top: calc(var(--s) * 0.05) dotted var(--color-wood-deep);
+  }
+  .trs-meet > i[data-column] {
+    inset: 25% calc(25% - var(--s) * 0.03) 25% auto;
+    width: 0;
+    height: auto;
+    border: 0;
+    border-right: calc(var(--s) * 0.05) dotted var(--color-wood-deep);
+  }
+  .trs-code {
+    display: flex;
+    gap: 0.06em;
+    padding: 0 0.12em;
+    font-size: calc(var(--s) * 0.7);
+    line-height: 1.12;
+  }
+  .trs-code > b {
+    font-weight: var(--font-weight-semibold);
+  }
+  .trs-code > b:first-child {
+    color: var(--color-coral-deep);
+  }
+  .trs-code > b:last-child {
+    color: var(--color-blue);
+  }
+
+  .trs-legs {
+    display: flex;
+    gap: calc(var(--s) * 0.05);
+    max-width: 100%;
+  }
+  .trs-map-panel[data-upright] .trs-legs {
+    flex-direction: column;
+    gap: calc(var(--s) * 0.07);
+  }
+  .trs-card {
+    position: relative;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--card);
+    height: calc(var(--s) * 0.5);
+    padding: 0.125rem min(0.375rem, 6%);
+    border-radius: calc(var(--s) * 0.15);
+    background: #fff;
+    box-shadow: inset 0 0 0 0.125rem #f6d9ae, 0 0.1875rem 0 #e8c088;
+    font-size: calc(var(--s) * 0.24);
+    line-height: 1;
+    transition: opacity calc(var(--time) * 0.2);
+  }
+  .trs-map-panel[data-upright] .trs-card {
+    flex-direction: row;
+    gap: 0.35em;
+    height: calc(var(--s) * 0.44);
+    padding: 0.125rem calc(var(--s) * 0.08);
+    font-size: calc(var(--s) * 0.27);
+  }
+  .trs-number > svg {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    color: var(--color-blue);
+  }
+  .trs-number {
+    display: flex;
+    align-items: center;
+    gap: 0.2em;
+  }
+  .trs-number > b {
+    font-weight: var(--font-weight-semibold);
+  }
+  .trs-card > .z1-fit-text {
+    width: 100%;
+    height: 1.4em;
+    font-size: clamp(1.125rem, calc(var(--s) * 0.15), 1.625rem);
+    line-height: 1.05;
+  }
+  .trs-map-panel[data-upright] .trs-card > .z1-fit-text {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    height: 100%;
+    justify-items: start;
+    text-align: start;
+  }
+  .trs-card-start > img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+  }
+  .trs-card[data-now] {
+    box-shadow: inset 0 0 0 0.1875rem var(--color-yellow-deep), 0 0.1875rem 0 var(--color-yellow-shade);
+    background: var(--color-yellow-soft);
+  }
+  .trs-card[data-done] {
+    opacity: 0.45;
+  }
+  .trs-arrows {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.06em;
+    direction: ltr;
+    color: var(--color-blue);
+    /* In one row, however many they are. */
+    font-size: min(calc(var(--s) * 0.23), calc(var(--card) * 0.84 / var(--n)));
+  }
+  .trs-arrows > svg {
+    flex: none;
+    width: 1em;
+    height: 1em;
+  }
+
+  .trs-rose {
+    position: relative;
+    flex: none;
+    --rose: calc(var(--s) * 0.92);
+    width: var(--rose);
+    height: var(--rose);
+    font-weight: var(--font-weight-semibold);
+  }
+  .trs-map-panel:not([data-upright]) > .trs-rose {
+    --rose: calc(var(--s) * 0.8);
+  }
+  .trs-rose > svg {
+    width: 100%;
+    height: 100%;
+  }
+  .trs-rose > b {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    color: var(--color-ink);
+    font-size: calc(var(--rose) * 0.18);
+    line-height: 1;
+    /* Inside of the disc, so that they can be read on every background. */
+    --far: calc(var(--rose) * 0.355);
+    transform: translate(-50%, -50%) translate(calc(var(--dx, 0) * var(--far)), calc(var(--dy, 0) * var(--far)));
+  }
+  .trs-rose > b[data-to='north'] {
+    --dy: -1;
+    color: var(--color-coral-deep);
+  }
+  .trs-rose > b[data-to='south'] {
+    --dy: 1;
+  }
+  .trs-rose > b[data-to='east'] {
+    --dx: 1;
+  }
+  .trs-rose > b[data-to='west'] {
+    --dx: -1;
+  }
+
+  /* What there is to find, and what was found. */
+  .trs-chest {
+    flex: none;
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.8);
+    box-shadow: 0 0.1875rem 0 rgb(188 202 240 / 0.9);
+  }
+  /* Beside the signs, or beside the compass, one below the other. */
+  .trs-map-panel:not([data-upright]):is([data-guide='symbols'], [data-guide='letters']) .trs-chest,
+  .trs-map-panel[data-upright][data-guide='compass'] .trs-chest {
+    flex-direction: column;
+  }
+  .trs-chest > span {
+    display: grid;
+    box-sizing: border-box;
+    width: calc(var(--s) * 0.32);
+    height: calc(var(--s) * 0.32);
+    padding: 0.25rem;
+    border: 0.1875rem solid var(--color-snow-shade);
+    border-radius: 50%;
+    background: var(--color-mist);
+  }
+  .trs-chest > span[data-now] {
+    border-color: var(--color-yellow);
+  }
+  .trs-chest > span[data-found] {
+    border-color: var(--color-leaf);
+    background: var(--color-leaf-soft);
+  }
+  .trs-map-panel:not([data-upright]):is([data-guide='compass'], [data-guide='arrows'], [data-guide='words']) .trs-chest > span {
+    width: calc(var(--s) * 0.24);
+    height: calc(var(--s) * 0.24);
+    padding: 0.125rem;
+    border-width: 0.125rem;
+  }
+  .trs-map-panel[data-guide='compass'][data-upright] .trs-chest > span {
+    width: calc(var(--s) * 0.26);
+    height: calc(var(--s) * 0.26);
+  }
+  .trs-chest .z1-picture[data-silhouette] {
+    opacity: 0.35;
+  }
+}
+
+@keyframes trs-open {
+  from { transform: scaleX(0); }
+}
+@keyframes trs-pop {
+  from { transform: scale(0.4); }
+}
+@keyframes trs-rise {
+  from { transform: translateY(30%) scale(0.2); opacity: 0; }
+}
+@keyframes trs-appear {
+  from { opacity: 0; scale: 0.8; }
+}
+@keyframes trs-fade {
+  from { opacity: 0; }
+}
+@keyframes trs-now {
+  from { transform: scale(0.5); }
+}
+@keyframes trs-glimmer {
+  0%, 100% { transform: scale(0.55) rotate(-8deg); opacity: 0.8; }
+  50% { transform: scale(1) rotate(8deg); opacity: 1; }
+}
+@keyframes trs-look {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.93); }
+}
+@keyframes trs-hop {
+  0%, 60%, 100% { transform: none; }
+  75% { transform: translateY(-9%) rotate(-3deg); }
+  88% { transform: translateY(-3%) rotate(2deg); }
+}
+@keyframes trs-shake {
+  20%, 60% { rotate: -5deg; }
+  40%, 80% { rotate: 5deg; }
+}

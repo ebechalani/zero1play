@@ -1,5 +1,9 @@
 // How the cards lie on the table. All numbers are pixels.
 import type { Grid, Size } from '@zero1/engine-sdk';
+import { arrangeTable } from '../kit/match/layout.ts';
+
+/** Room for rings and signs around the cards. */
+export const EDGE = 12;
 
 /** Width of a card divided by its height. Within these limits cards fill the room they get. */
 const SLIMMEST = 0.8;
@@ -40,6 +44,18 @@ export function arrange({ count, room, scale, wordWidth }: BoardWishes): Grid {
       best = { cols, rows, width, height, gap };
       bestScore = score;
     }
+  }
+  return best;
+}
+
+/** The shape of a board between two players on which the cards are biggest: its width divided by its height. */
+export function tableAspect(stage: Size, count: number): number {
+  let [best, biggest] = [1, 0];
+  for (let aspect = 0.5; aspect <= 2.6; aspect += 0.1) {
+    const { board } = arrangeTable(stage, aspect);
+    const { width, height } = arrange({ count, room: { width: board.width - 2 * EDGE, height: board.height - 2 * EDGE }, scale: 1, wordWidth: 0 });
+    const size = Math.min(width, height) + Math.max(width, height) * 0.01;
+    if (size > biggest) [best, biggest] = [aspect, size];
   }
   return best;
 }

@@ -50,7 +50,7 @@ it('memory: a word on the table never fits two pictures', () => {
 });
 
 describe('memory: words for children', () => {
-  const texts = [...MEMORY_PAIRINGS.map((pairing) => memory.instructions(make([], pairing))), ...Object.values(PAPER), ...Object.values(S)];
+  const texts = [...MEMORY_PAIRINGS.map((pairing) => memory.instructions(make([], pairing), 1)), ...Object.values(PAPER), ...Object.values(S)];
   it('carry all vowel marks', () => {
     expect(texts.flatMap(({ ar }) => unvowelledWords(ar!))).toEqual([]);
   });

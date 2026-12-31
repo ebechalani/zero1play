@@ -1,0 +1,267 @@
+@layer theme, base, components, utilities;
+
+/* A dark blue board like an evening room, so that every lamp is an event. Circuits are never
+   mirrored, so everything on the board uses `left` and `top` on purpose. */
+@layer components {
+  .ci-stage {
+    height: 100%;
+  }
+  .ci-table {
+    position: absolute;
+    inset: 0;
+  }
+  .ci-paints {
+    position: absolute;
+  }
+
+  /* ---------- The board ---------- */
+
+  .ci-board {
+    position: absolute;
+    border-radius: calc(var(--c) * 0.42);
+    background: radial-gradient(120% 120% at 24% 12%, #474f9e, #2d3379 52%, #232862);
+    box-shadow:
+      inset 0 calc(var(--c) * 0.03) 0 rgb(255 255 255 / 0.22),
+      inset 0 0 0 calc(var(--c) * 0.055) #5560b4,
+      0 calc(var(--c) * 0.09) 0 #1a1e4e,
+      0 calc(var(--c) * 0.24) calc(var(--c) * 0.3) rgb(30 42 90 / 0.35);
+  }
+  .ci-stud,
+  .ci-place,
+  .ci-fixed {
+    position: absolute;
+  }
+  .ci-stud::before {
+    content: '';
+    position: absolute;
+    inset: 36%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #7d88d8, #4d57a9 55%, #3a4390);
+    box-shadow: 0 calc(var(--c) * 0.03) 0 #1c2158;
+  }
+  .ci-fixed {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+  }
+  .ci-press {
+    border-radius: 34%;
+    cursor: pointer;
+    touch-action: manipulation;
+    z-index: 2;
+  }
+  .ci-press:focus-visible,
+  .ci-place .z1-drag-body:focus-visible {
+    outline: 4px solid var(--color-white);
+    outline-offset: -2px;
+    box-shadow: 0 0 0 5px var(--color-blue);
+  }
+
+  /* ---------- Places ---------- */
+
+  .ci-place {
+    border-radius: 34%;
+  }
+  .ci-ring {
+    position: absolute;
+    inset: 9%;
+    border: calc(var(--c) * 0.045) dashed rgb(255 255 255 / 0.6);
+    border-radius: 34%;
+    opacity: 0;
+    transition: opacity 160ms;
+  }
+  .ci-place[data-view='ready'] > .ci-ring {
+    opacity: 0.55;
+  }
+  .ci-place[data-glow] > .ci-ring {
+    border-color: var(--color-yellow);
+    background: rgb(251 191 36 / 0.16);
+    opacity: 1;
+    animation: ci-invite calc(1.5s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .ci-place[data-view='over'] > .ci-ring {
+    border-style: solid;
+    border-color: var(--color-yellow-light);
+    background: rgb(251 191 36 / 0.3);
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  .ci-ghost {
+    position: absolute;
+    inset: 0;
+    opacity: 0.5;
+  }
+
+  /* ---------- The shelf ---------- */
+
+  .ci-shelf,
+  .ci-tools,
+  .ci-goal {
+    position: absolute;
+  }
+  .ci-shelf {
+    display: grid;
+    place-content: center;
+  }
+  .ci-tray {
+    position: absolute;
+    inset: 0;
+  }
+  .ci-tiles {
+    position: relative;
+    display: grid;
+    justify-content: center;
+  }
+  .ci-tile {
+    position: relative;
+    display: block;
+    width: var(--piece-w);
+    height: var(--piece-w);
+    padding: 8%;
+    border-radius: 26%;
+    background: radial-gradient(120% 120% at 28% 18%, #4f58a8, #343b86 60%, #2a3073);
+    box-shadow:
+      inset 0 0.125rem 0 rgb(255 255 255 / 0.25),
+      0 0.25rem 0 #1f2459,
+      0 0.625rem 1rem -0.25rem rgb(30 42 90 / 0.4);
+  }
+  /* In the air the part is alone, so that nothing hides the stud below it. */
+  .z1-drag-body[data-view='carried'] .ci-tile {
+    background: none;
+    box-shadow: none;
+  }
+  .ci-tile[data-look='aside'] {
+    opacity: 0.35;
+  }
+  .ci-tile[data-look='hint']::after,
+  .z1-drag-body[data-view='held'] .ci-tile::after {
+    content: '';
+    position: absolute;
+    inset: -0.3125rem;
+    border: 0.3125rem solid var(--color-yellow);
+    border-radius: 29%;
+  }
+  .ci-tile[data-look='hint']::after {
+    animation: ci-invite calc(1.2s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .ci-tools {
+    display: grid;
+    place-items: center;
+  }
+
+  /* ---------- The goal ---------- */
+
+  .ci-goal {
+    display: grid;
+    grid-template-rows: var(--text) 1fr;
+    padding: calc(var(--pad) * 0.5) var(--pad) calc(var(--pad) * 1.1);
+    border: 0;
+    border-radius: calc(var(--i) * 0.55);
+    background: linear-gradient(170deg, var(--color-white), #e6edff);
+    box-shadow:
+      0 0.3125rem 0 #b9c7ee,
+      0 0.875rem 1.5rem -0.25rem rgb(30 42 90 / 0.3);
+    color: var(--color-ink);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .ci-goal-text {
+    font: 600 clamp(1.125rem, calc(var(--i) * 0.42), 1.75rem) / 1.15 var(--font-display);
+    text-align: center;
+  }
+  /* Room for the vowel marks. */
+  .ci-goal-text:lang(ar) {
+    line-height: 1.32;
+  }
+  .ci-cases {
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+  }
+  .ci-cases[data-stacked] {
+    flex-direction: column;
+  }
+  .ci-case {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: var(--line);
+    padding-inline: calc(var(--i) * 0.12);
+    border-radius: calc(var(--line) / 2);
+  }
+  .ci-case::before {
+    content: '';
+    position: absolute;
+    inset: 3% 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, #3f4793, #2b3177);
+  }
+  .ci-case[data-current]::before {
+    box-shadow: 0 0 0 0.25rem var(--color-yellow);
+  }
+  .ci-case > * {
+    position: relative;
+  }
+  .ci-thing {
+    position: relative;
+    width: var(--i);
+    height: var(--i);
+  }
+  .ci-thing > svg {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform: scale(0.88);
+    overflow: visible;
+  }
+  .ci-thing[data-out] > svg {
+    opacity: 0.35;
+    transform: translateY(-18%) rotate(-14deg) scale(0.8);
+  }
+  .ci-thing[data-out]::before {
+    content: '';
+    position: absolute;
+    inset: 24% 20% 16%;
+    border: 0.1875rem dashed rgb(255 255 255 / 0.7);
+    border-radius: 50%;
+  }
+  .ci-then {
+    width: calc(var(--i) * 0.5);
+    height: calc(var(--i) * 0.5);
+    margin-inline: calc(var(--i) * 0.15);
+    color: var(--color-yellow);
+  }
+  .ci-tick {
+    display: grid;
+    place-items: center;
+    width: calc(var(--i) * 0.56);
+    height: calc(var(--i) * 0.56);
+    margin-inline: calc(var(--i) * 0.12);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.18);
+    color: var(--color-white);
+  }
+  .ci-case[data-done] .ci-tick {
+    background: linear-gradient(160deg, #7bd66b, var(--color-leaf-deep));
+  }
+  .ci-tick svg {
+    width: 68%;
+    height: 68%;
+  }
+
+  .ci-stage[data-calm] :is(.ci-ring, .ci-spin, .ci-waves, .ci-part, .ci-part > svg, .ci-flow > b, .ci-sweat > i, .ci-tile::after, .ci-held::before, .ci-fixed::before) {
+    animation: none;
+  }
+  .ci-stage[data-calm] :is(.ci-lever, .ci-cap, .ci-halo) {
+    transition: none;
+  }
+}
+
+@keyframes ci-invite {
+  50% {
+    transform: scale(1.09);
+  }
+}

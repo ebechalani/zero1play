@@ -16,7 +16,7 @@ class ArtFiles extends Map<string, FileRef> {
 }
 
 export function contentLibrary(): DemoLibrary {
-  const items = starterItems({ files: new ArtFiles(), engines: ENGINES, now: NOW });
+  const items = starterItems({ files: new ArtFiles(), engines: ENGINES, now: NOW, onProblem: (error) => console.warn('Left out:', error) });
   const catalog = zCatalog.parse(CATALOG);
   const of = <T,>(kind: string) => items.filter((item) => item.kind === kind).map((item) => item.data as T);
   return createDemoLibrary(of<Resource>('resource'), { catalog, activities: of<Activity>('activity'), missions: of<Mission>('mission') });

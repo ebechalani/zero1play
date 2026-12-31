@@ -42,7 +42,7 @@ export function WordsPanel() {
         multiline
         rows={2}
         value={activity.instructions}
-        placeholder={engine.instructions(config)}
+        placeholder={engine.instructions(config, activity.difficulty)}
         onChange={(instructions: LocalizedText) => change((now) => ({ ...now, instructions }), `instructions:${lang}`)}
         lang={lang}
         onLang={setLang}

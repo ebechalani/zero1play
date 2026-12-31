@@ -256,7 +256,7 @@ const MAX_PEAK = 0.75;
 export const wantedLoudness = (name: SfxName) => REFERENCE_LUFS + RECIPES[name].level;
 
 /** One of the sounds that an effect is made of. */
-interface Stroke {
+export interface Stroke {
   at: number;
   /** It takes no longer than this. */
   seconds: number;
@@ -297,14 +297,17 @@ function strokesOf(name: SfxName, version: number, shift: number, rate: number):
   return strokes;
 }
 
+/** Computes one effect. `shift` moves it by semitones along the scale. */
+export const drawEffect = (name: SfxName, version = 0, shift = 0, rate = SAMPLE_RATE) =>
+  render(strokesOf(name, version, shift, rate), RECIPES[name].room, wantedLoudness(name), rate);
+
 /**
- * Computes one effect. `shift` moves it by semitones along the scale. The result
- * is as loud as its recipe says, whatever it is made of, and starts and ends in
- * silence. The generator pauses after every small piece of work.
+ * Mixes some sounds in a room. The result is as loud as it is meant to be, whatever it
+ * is made of, and starts and ends in silence. The generator pauses after every small
+ * piece of work.
  */
-export function* drawEffect(name: SfxName, version = 0, shift = 0, rate = SAMPLE_RATE): Generator<void, Stereo> {
-  const { room } = RECIPES[name];
-  const strokes = strokesOf(name, version, shift, rate).map((stroke) => ({ ...stroke, start: Math.round(stroke.at * rate), size: Math.round(stroke.seconds * rate) }));
+export function* render(sounds: readonly Stroke[], room: number, loudness: number, rate: number): Generator<void, Stereo> {
+  const strokes = sounds.map((stroke) => ({ ...stroke, start: Math.round(stroke.at * rate), size: Math.round(stroke.seconds * rate) }));
   // The room answers a hundredth of a second later and rings on for a moment.
   const delay = 2 * Math.round(rate / 200);
   const withRoom = (end: number) => 2 * Math.round((end + room * 1.5 * rate) / 2) + delay;
@@ -335,7 +338,7 @@ export function* drawEffect(name: SfxName, version = 0, shift = 0, rate = SAMPLE
     addRoom(distant, sound, from, Math.min(total - delay, from + 6000), delay);
     yield;
   }
-  return yield* master(sound, total, wantedLoudness(name), rate);
+  return yield* master(sound, total, loudness, rate);
 }
 
 /** Cuts the silence after the sound, brings it to its loudness and lets it end softly. */

@@ -1,5 +1,5 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { checkActivity, hasText, withSnapshots, type Activity, type ConfigIssue, type Difficulty, type Lang, type Resource, type ResourceKind, type SlotSpec, type Status } from '@zero1/core';
+import { checkActivity, hasText, slotsIn, withSnapshots, type Activity, type ConfigIssue, type Difficulty, type Lang, type Resource, type ResourceKind, type SlotSpec, type Status } from '@zero1/core';
 import { LibraryProvider, Picture, useLibrary, type ContentEditorProps } from '@zero1/engine-sdk';
 import { loadEngineView } from '@zero1/engines/views.ts';
 import { useAudio } from '@zero1/audio';
@@ -113,8 +113,9 @@ function Desk({ draft, library, work, ownLang, onBack, onAnother, actions, panel
   const { activity, engine, config } = draft;
   const [lang, setLang] = useState<Lang>(() => langFor(activity, ownLang));
   const [level, setLevel] = useState<Difficulty>(activity.difficulty);
-  const [wantedSlot, setSlotId] = useState(engine.slots[0]?.id ?? '');
-  const slotId = slotOf(engine, wantedSlot) ? wantedSlot : (engine.slots[0]?.id ?? '');
+  const slots = slotsIn(engine, config);
+  const [wantedSlot, setSlotId] = useState('');
+  const slotId = (slots.find(({ id }) => id === wantedSlot) ?? slots[0])?.id ?? '';
   const [gaps, setGaps] = useState<Gap[] | null>(null);
   const [trying, setTrying] = useState(false);
   const { pick, picker } = useResourcePicker();
@@ -150,7 +151,7 @@ function Desk({ draft, library, work, ownLang, onBack, onAnother, actions, panel
     const slot = at?.slot ?? slotFor(draft, resource, slotId);
     if (!slot) {
       if (resource.kind === 'character') return change((now) => ({ ...now, scene: { ...now.scene, characterId: resource.id } }));
-      const known = engine.slots.some(({ kinds }) => kinds.includes(resource.kind));
+      const known = slots.some(({ kinds }) => kinds.includes(resource.kind));
       return toast.info(t(known ? S.slotFull : S.doesNotFit));
     }
     const ids = slot.get(config);
@@ -163,7 +164,7 @@ function Desk({ draft, library, work, ownLang, onBack, onAnother, actions, panel
       if (resource.kind === 'background') use(resource);
       else if (resource.kind === 'character') change((now) => ({ ...now, scene: { ...now.scene, characterId: resource.id } }));
       // Dropped into the game itself instead of the tray.
-      else if (!from && !engine.slots.some((slot) => slot.get(config).includes(resource.id))) use(resource);
+      else if (!from && !slots.some((slot) => slot.get(config).includes(resource.id))) use(resource);
       return;
     }
     const source = from && slotOf(engine, from.slotId);
@@ -192,11 +193,13 @@ function Desk({ draft, library, work, ownLang, onBack, onAnother, actions, panel
   const state: EditorState = { activity, issues, ready, flush, setStatus };
   const overStage = drag.flight?.over === 'stage' && !drag.flight.from;
   const target = !overStage ? null : ['background', 'character'].includes(drag.flight!.resource.kind) ? 'scene' : 'game';
-  const table = (
+  const View = useContentEditor(engine.id);
+  // Sums and planets come without pictures, and then nothing lies on the table.
+  const table = (slots.length > 0 || View) && (
     <>
       <h2 className="sr-only">{t(S.content)}</h2>
-      <Tray drag={drag} wide={room === 'wide'} />
-      <Content />
+      {slots.length > 0 && <Tray drag={drag} wide={room === 'wide'} />}
+      {View && <Content View={View} />}
     </>
   );
   return (
@@ -223,7 +226,7 @@ function Desk({ draft, library, work, ownLang, onBack, onAnother, actions, panel
         {room === 'wide' && <Shelf drag={drag} onUse={use} onAnother={onAnother} />}
         <div className="ed-middle">
           <Preview target={target} small={room === 'narrow'} />
-          {room !== 'narrow' && <div className="ed-table">{table}</div>}
+          {room !== 'narrow' && table && <div className="ed-table" data-written={slots.length === 0 || undefined}>{table}</div>}
         </div>
         <Panels extra={panels} table={room === 'narrow' ? table : null} onAnother={room === 'wide' ? undefined : onAnother} withGames={room !== 'wide'} />
       </div>
@@ -240,7 +243,9 @@ function Shelf({ drag, onUse, onAnother }: { drag: PictureDrag; onUse(resource: 
   const { engine, config, activity, slotId } = useEditor();
   const { t } = useLocale();
   const [tab, setTab] = useState<'pictures' | 'games'>('pictures');
-  const kinds = useMemo<ResourceKind[]>(() => [...new Set([...engine.slots.flatMap((slot) => slot.kinds), 'background' as const, 'character' as const])], [engine]);
+  // A new list only when it says something else: the search begins again with each one.
+  const wanted = [...new Set([...slotsIn(engine, config).flatMap((slot) => slot.kinds), 'background', 'character'])].join();
+  const kinds = useMemo(() => wanted.split(',') as ResourceKind[], [wanted]);
   const state = useLibrarySearch(kinds);
   const [touched, setTouched] = useState<string | null>(null);
   const slot = slotOf(engine, slotId);
@@ -308,21 +313,23 @@ function Touched({ id }: { id: string | null }) {
 }
 
 /** What an engine wants to know beyond a list of pictures: baskets, pairs, the map of a robot. */
-function Content() {
-  const { engine, config, setConfig, library, lang, level, pick } = useEditor();
-  const { lang: ownLang, t } = useLocale();
+function useContentEditor(engineId: string): ComponentType<ContentEditorProps> | null {
   const [editor, setEditor] = useState<{ engineId: string; View: ComponentType<ContentEditorProps> } | null>(null);
   useEffect(() => {
     let gone = false;
-    loadEngineView(engine.id)
-      .then(({ ContentEditor }) => !gone && setEditor(ContentEditor ? { engineId: engine.id, View: ContentEditor } : null))
+    loadEngineView(engineId)
+      .then(({ ContentEditor }) => !gone && setEditor(ContentEditor ? { engineId, View: ContentEditor } : null))
       .catch((error: unknown) => console.error('The content of this game cannot be edited here.', error));
     return () => {
       gone = true;
     };
-  }, [engine.id]);
-  if (!editor || editor.engineId !== engine.id) return null;
-  const { View } = editor;
+  }, [engineId]);
+  return editor?.engineId === engineId ? editor.View : null;
+}
+
+function Content({ View }: { View: ComponentType<ContentEditorProps> }) {
+  const { config, setConfig, library, lang, level, pick } = useEditor();
+  const { lang: ownLang, t } = useLocale();
   return (
     <section className="ed-content" aria-label={t(S.content)}>
       <View config={config} onChange={(next, kind) => setConfig(next, kind && `content:${kind}`)} library={library} lang={ownLang} contentLang={lang} difficulty={level} pick={pick} />
@@ -331,11 +338,13 @@ function Content() {
 }
 
 function Panels({ extra, table, withGames, onAnother }: { extra: readonly EditorPanel[]; table: ReactNode; withGames: boolean; onAnother?(activity: Activity): void }) {
-  const { activity, change } = useEditor();
+  const { activity, engine, config, change } = useEditor();
   const { t } = useLocale();
-  const [tab, setTab] = useState(table ? 'pictures' : 'game');
+  // Nobody has chosen yet: the first one, also when the pictures come a moment later.
+  const [tab, setTab] = useState('');
   const own = [
-    ...(table ? [{ id: 'pictures', label: t(S.pictures), icon: 'image' as const }] : []),
+    // Questions of a teacher are no pictures.
+    ...(table ? [slotsIn(engine, config).length > 0 ? { id: 'pictures', label: t(S.pictures), icon: 'image' as const } : { id: 'pictures', label: t(S.contentTab), icon: 'edit' as const }] : []),
     { id: 'game', label: t(S.game), icon: 'sliders' as const },
     { id: 'words', label: t(S.words), icon: 'text-size' as const },
     { id: 'scene', label: t(S.scene), icon: 'background' as const },

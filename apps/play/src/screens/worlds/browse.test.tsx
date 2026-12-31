@@ -134,5 +134,9 @@ it('offers the lessons of the library, and a teacher presents an own version wit
 
   fireEvent.click(await button('Present on the board'));
   fireEvent.click(await button('Activities of this lesson. There is a note for you.'));
+  // Everybody in the room sees the board, so the note waits until the teacher asks for it.
+  const show = await button('Show my notes');
+  expect(screen.queryByText('Who has seen a cow?')).toBeNull();
+  fireEvent.click(show);
   await screen.findByText('Who has seen a cow?', {}, PATIENT);
 }, 120_000);

@@ -1,3 +1,4 @@
+import { isPrintable } from '@zero1/core';
 import { ActivityCover } from '@zero1/player';
 import { useApp } from '@zero1/runtime';
 import type { EditorState } from '@zero1/studio';
@@ -26,7 +27,7 @@ export function GameFinished({ open, state, onClose }: { open: boolean; state: E
       ways={[
         { icon: 'play', label: S.play, onSelect: (origin) => void leave(paths.play(activity.id, here), origin) },
         { icon: 'present', label: S.present, onSelect: (origin) => void leave(paths.present(activity.id, here), origin) },
-        { icon: 'print', label: S.print, onSelect: (origin) => void leave(paths.worksheet(activity.id, here), origin) },
+        ...(isPrintable(activity, app.engines) ? [{ icon: 'print' as const, label: S.print, onSelect: (origin: Element) => void leave(paths.worksheet(activity.id, here), origin) }] : []),
         { icon: 'export', label: S.export, onSelect: () => void flush().then((saved) => saved && saving.activities([app.workshop.activity(activity.id) ?? activity])) },
         { icon: 'magic', label: S.more, onSelect: (origin) => void leave(`${paths.magic}?with=${encodeURIComponent(activity.id)}&from=${encodeURIComponent(here)}`, origin) },
       ]}

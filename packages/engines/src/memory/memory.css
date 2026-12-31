@@ -241,6 +241,170 @@
     line-height: 1;
   }
 
+  /* ---------- Letters, numbers, things and sounds ---------- */
+
+  .mem-big,
+  .mem-sum {
+    width: 100%;
+    height: 100%;
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+  }
+  .mem-big {
+    font-size: calc(var(--s) * 0.56);
+  }
+  .mem-big:lang(ar) {
+    padding-bottom: calc(var(--s) * 0.08);
+    font-size: calc(var(--s) * 0.5);
+    line-height: 1.3;
+  }
+  .mem-sum {
+    padding-inline: calc(var(--s) * 0.03);
+    font-size: calc(var(--s) * 0.32);
+    white-space: nowrap;
+  }
+  .mem-sum i {
+    padding-inline: 0.14em;
+    color: var(--color-purple-deep);
+    font-style: normal;
+  }
+  .mem-things {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    container-type: size;
+  }
+  .mem-things > span {
+    position: absolute;
+    width: calc(var(--thing) * 100cqmin);
+    height: calc(var(--thing) * 100cqmin);
+    translate: -50% -50%;
+  }
+  .mem-things > span > * {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .mem-sound {
+    position: relative;
+    flex: 1;
+    display: grid;
+    min-height: 0;
+  }
+  .mem-sound > span {
+    grid-area: 1 / 1;
+    min-height: 0;
+    transition: opacity calc(0.22s / var(--z1-speed)), scale calc(0.32s / var(--z1-speed)) var(--ease-toy);
+  }
+  .mem-wave {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7%;
+    padding-inline: 14%;
+    scale: 0.7;
+    opacity: 0;
+  }
+  .mem-wave > i {
+    flex: 1;
+    height: var(--high);
+    border-radius: 99px;
+    background: linear-gradient(100deg, var(--color-blue-light), var(--color-blue) 55%, var(--color-blue-deep));
+  }
+  .mem-wave > i:nth-child(1) { --high: 30%; --turn: 1; }
+  .mem-wave > i:nth-child(2) { --high: 56%; --turn: 4; }
+  .mem-wave > i:nth-child(3) { --high: 78%; --turn: 2; }
+  .mem-wave > i:nth-child(4) { --high: 50%; --turn: 5; }
+  .mem-wave > i:nth-child(5) { --high: 26%; --turn: 3; }
+  .mem-what {
+    display: grid;
+    place-items: center;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .mem-what > * {
+    width: 100%;
+    height: 100%;
+  }
+  .mem-what > .mk-picture {
+    width: 88%;
+    height: 88%;
+  }
+  .mem-sound[data-sounding] > .mem-wave {
+    scale: 1;
+    opacity: 1;
+  }
+  .mem-sound[data-sounding] > .mem-wave > i {
+    animation: mem-wave calc(0.56s / var(--z1-speed)) calc(var(--turn) * -0.13s / var(--z1-speed)) ease-in-out infinite alternate;
+  }
+  .mem-sound[data-sounding] > .mem-what {
+    scale: 0.7;
+    opacity: 0;
+  }
+  .mem-steps path {
+    stroke: #d5def5;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  .mem-steps circle:first-child { fill: var(--color-ink); opacity: 0.35; }
+  .mem-steps g { --ball: #f97316; }
+  .mem-steps g[data-step='0'] { --ball: #2563eb; }
+  .mem-steps g[data-step='4'] { --ball: #ec4899; }
+  .mem-steps circle + circle { fill: var(--ball); }
+  .mem-steps ellipse { fill: #fff; opacity: 0.75; }
+  .mem-loud > svg {
+    width: 62%;
+    height: 62%;
+    color: var(--color-white);
+  }
+
+  /* Nobody has touched anything yet: a ripple runs over the cards. */
+  .mem-table[data-invite] .mem-card {
+    animation: mem-invite calc(3.4s / var(--z1-speed)) calc(1.2s / var(--z1-speed) + var(--wait)) ease-in-out infinite;
+  }
+
+  /* ---------- Two at one table ---------- */
+
+  .mem-duel,
+  .mem-field {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .mem-duel [data-mode='stacked'][data-ended] .mt-side-friend > .mt-seat {
+    flex: none;
+  }
+  .mem-duel .mem-pair {
+    overflow: hidden;
+    padding: calc(var(--size) * 0.12);
+  }
+  .mem-score {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28em;
+    color: var(--color-ink);
+    font-size: calc(var(--seat) * 0.24);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.1;
+    animation: mem-more calc(0.5s / var(--z1-speed)) var(--ease-toy);
+  }
+  .mem-duel [data-mode='stacked'] .mem-score {
+    padding-inline-start: 0.3em;
+    font-size: calc(var(--seat) * 0.44);
+  }
+  /* Two cards, one behind the other. */
+  .mem-score > i {
+    width: 0.62em;
+    height: 0.8em;
+    margin-inline-end: 0.12em;
+    border-radius: 0.17em;
+    background: var(--color-white);
+    box-shadow: 0 0 0 0.09em var(--color-purple), 0.2em -0.1em 0 0.09em var(--color-purple-light);
+  }
+
   /* ---------- Glass ---------- */
 
   .mem-glass {
@@ -278,6 +442,16 @@
     font-size: 9mm;
     font-weight: var(--font-weight-semibold);
   }
+  .mem-print > .mem-big {
+    font-size: 22mm;
+  }
+  .mem-print > .mem-sum {
+    font-size: 13mm;
+  }
+  .mem-print > .mem-things {
+    margin: 3mm;
+    width: auto;
+  }
   /* In the solution everything makes room for the number in the corner. */
   .mem-print[data-numbered] > :first-child {
     scale: 0.86;
@@ -310,6 +484,28 @@
   from {
     opacity: 0;
     scale: 0.5;
+  }
+}
+@keyframes mem-wave {
+  from {
+    transform: scaleY(0.45);
+  }
+  to {
+    transform: scaleY(1.15);
+  }
+}
+@keyframes mem-invite {
+  8% {
+    translate: 0 -7%;
+  }
+  16%,
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes mem-more {
+  from {
+    scale: 1.7;
   }
 }
 @keyframes mem-cheer {

@@ -332,6 +332,30 @@ export const ARRANGEMENTS = {
     rhythm: [{ timbre: 'handdrum', pitch: 41, level: 0.3, pan: 0, room: 0.35, patterns: ['X.......', 'X.....x.', 'X...x...'] }],
   },
 
+  /** A match on the lawn: plucked strings that skip along, and a whistled tune. */
+  'game-garden': {
+    key: { tonic: C, mode: 'ionian' },
+    tempo: 112,
+    slots: 8,
+    beat: 2,
+    swing: 0.2,
+    level: 0.5,
+    space: 0.8,
+    questions: ['I V/3 vi V', 'I IV I/3 V', 'I vi ii7 V', 'IV I/3 ii7 V', 'I IV vi V'],
+    answers: ['IV V7 I I', 'ii7 V7 I I9', 'IV I/3 V7 I', 'vi IV V7 I', 'ii7 V7 vi I'],
+    bass: { timbre: 'pizzicato', level: 0.7, low: 36, high: 50, patterns: ['r.f.r.f.', 'r.f.r.a.', 'r...f.r.', 'r.r.f.a.'] },
+    chords: { timbre: 'guitar', level: 0.45, low: 57, high: 74, pan: -0.3, room: 0.15, patterns: ['..c...c.', '.0c..1c.', '..c..c.2', '0.c.1.c.'] },
+    melody: { timbre: 'flute', level: 0.6, low: 69, high: 86, pan: 0.15, room: 0.25 },
+    second: { timbre: 'xylophone', level: 0.65, low: 69, high: 86, pan: 0.25, room: 0.2 },
+    motifs: ['5.5.7-5-', '7-6.5---', '5.6.7-8-', '8-.7.5--', '..5.6.7-', '5-7.5-4-'],
+    endings: ['5---....', '7.6.5---', '5.5.5---'],
+    sparkle: { timbre: 'glock', level: 0.25, low: 84, high: 96, pan: 0.5, room: 0.3 },
+    rhythm: [
+      { timbre: 'woodblock', pitch: 74, level: 0.18, pan: -0.45, room: 0.15, patterns: ['X...x...', 'X..x..x.', 'X...x.x.'] },
+      { timbre: 'shaker', pitch: 74, level: 0.13, pan: 0.4, room: 0.1, patterns: ['..x...x.', '.xX..xX.', '..x..xX.'] },
+    ],
+  },
+
   /** Story time on the carpet: a soft guitar and a music box. */
   'my-classroom': {
     key: { tonic: F, mode: 'ionian' },

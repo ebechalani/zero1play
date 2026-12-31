@@ -79,6 +79,7 @@ Objects look like matte vinyl toys. You could pick them up.
 | Life City | sky blue | coral | sunshine yellow |
 | Robotics Factory | slate metal | orange | turquoise |
 | Digital Heroes | electric blue and purple | snow | sunshine yellow |
+| Game Garden | sunny leaf green | wood | coral and sunshine yellow |
 | My Classroom | coral | wood | leaf green |
 
 ## 4. Mascots

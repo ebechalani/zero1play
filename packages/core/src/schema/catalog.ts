@@ -15,6 +15,7 @@ export const WORLD_IDS = [
   'life-city',
   'robotics-factory',
   'digital-heroes',
+  'game-garden',
   'my-classroom',
 ] as const;
 export type WorldId = (typeof WORLD_IDS)[number];
@@ -84,13 +85,16 @@ export const zTheme = z.object({
 });
 export type Theme = z.infer<typeof zTheme>;
 
+/** The shelves of the gallery where teachers choose a kind of game. */
+export const TEMPLATE_GROUPS = ['matching', 'math', 'language', 'logic', 'strategy', 'science', 'creative', 'coding', 'digital'] as const;
+
 /** What the teacher picks in step one: an engine plus a head start. */
 export const zTemplate = z.object({
   id: zId,
   engineId: z.string().min(1).max(48),
   name: zLocalizedText,
   description: zLocalizedText,
-  group: z.enum(['digital', 'matching', 'math', 'language', 'logic', 'coding']),
+  group: z.enum(TEMPLATE_GROUPS),
   /** Merged over the engine's default configuration. */
   preset: z.record(z.string(), z.unknown()).default({}),
   enabled: z.boolean().default(true),

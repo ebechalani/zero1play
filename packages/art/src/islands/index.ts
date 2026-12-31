@@ -1,5 +1,5 @@
 /**
- * The twelve islands of the world map. Each island is a still picture plus one
+ * The islands of the world map, one for every built-in world. Each island is a still picture plus one
  * to three small moving parts, so the app can animate them with cheap CSS.
  * This file has no React in it: scripts can import it too. See Island.tsx.
  */
@@ -10,6 +10,7 @@ import { creativeStudio } from './creative-studio.ts';
 import type { IslandDrawing, Motion } from './details.ts';
 import { digitalHeroes } from './digital-heroes.ts';
 import { discoveryWorld } from './discovery-world.ts';
+import { gameGarden } from './game-garden.ts';
 import { letterForest } from './letter-forest.ts';
 import { lifeCity } from './life-city.ts';
 import { logicLab } from './logic-lab.ts';
@@ -33,6 +34,7 @@ const DRAWINGS = {
   'life-city': lifeCity,
   'robotics-factory': roboticsFactory,
   'digital-heroes': digitalHeroes,
+  'game-garden': gameGarden,
   'my-classroom': myClassroom,
 } satisfies Record<string, IslandDrawing>;
 

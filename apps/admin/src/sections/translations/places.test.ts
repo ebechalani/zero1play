@@ -11,7 +11,7 @@ describe('where a text stands', () => {
   });
 
   it('puts everything about a game together, its name first', () => {
-    expect(['memory.turn', 'memory.paper.help', 'engine.memory'].map(placeOf)).toEqual(['memory', 'memory', 'memory']);
+    expect(['memory.turn', 'memory.paper.help', 'memory-sums.plus', 'engine.memory'].map(placeOf)).toEqual(['memory', 'memory', 'memory', 'memory']);
     expect(locate('engine.memory').rank).toBeLessThan(locate('memory.turn').rank);
   });
 

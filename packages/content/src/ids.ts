@@ -41,7 +41,7 @@ export const CORE_IDS = {
   ],
   backgrounds: [
     'bg-beach', 'bg-kingdom', 'bg-forest', 'bg-lab', 'bg-space', 'bg-valley', 'bg-studio', 'bg-desert', 'bg-city', 'bg-factory', 'bg-cyber', 'bg-classroom',
-    'bg-jungle', 'bg-underwater', 'bg-farm', 'bg-winter', 'bg-easter', 'bg-dinosaur',
+    'bg-jungle', 'bg-underwater', 'bg-farm', 'bg-winter', 'bg-easter', 'bg-dinosaur', 'bg-games',
   ],
   characters: ['zero', 'one'],
 } as const;

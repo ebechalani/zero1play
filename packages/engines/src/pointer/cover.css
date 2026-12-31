@@ -1,0 +1,162 @@
+@layer theme, base, components, utilities;
+
+/* A picture on a board, and a blanket of patches over it. The patches reach a little over the edge. */
+@layer components {
+  .ptr-covered {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .ptr-board {
+    --light: #eaf8ff;
+    --wall: #a9ddfb;
+    --floor: #7cc4ee;
+    position: relative;
+    border-radius: clamp(1.25rem, 4cqmin, 2.5rem);
+    background:
+      radial-gradient(130% 26% at 50% 100%, var(--floor) 98%, transparent),
+      radial-gradient(75% 75% at 46% 40%, var(--light), var(--wall));
+    box-shadow:
+      0 0 0 0.625rem var(--color-white),
+      0 1rem 0 0.625rem var(--color-snow-shade),
+      0 1.75rem 2rem 0 rgb(30 42 90 / 0.28);
+  }
+  .ptr-board[data-tone='1'] { --light: #fff9e6; --wall: #ffe29a; --floor: #f6c767; }
+  .ptr-board[data-tone='2'] { --light: #fff1f6; --wall: #ffcfe2; --floor: #f7a9c9; }
+  .ptr-board[data-tone='3'] { --light: #f0fbe6; --wall: #c5ebab; --floor: #97d683; }
+  .ptr-board[data-mode='wipe'] { touch-action: none; cursor: none; }
+
+  .ptr-hidden {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--face);
+    height: var(--face);
+    margin: calc(var(--face) * -0.5) 0 0 calc(var(--face) * -0.5);
+  }
+  .ptr-hidden .z1-picture { position: relative; width: 100%; height: 100%; }
+  .ptr-hidden > i {
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    bottom: 0;
+    height: 11%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(30 42 90 / 0.28), transparent);
+  }
+  .ptr-board[data-open] .ptr-hidden .z1-picture { animation: ptr-hello calc(900ms / var(--speed)) var(--ease-glide) calc(150ms / var(--speed)); }
+  @keyframes ptr-hello {
+    0%, 100% { transform: none; }
+    22% { transform: scale(1.08, 0.9); }
+    50% { transform: translateY(-9%) scale(0.97, 1.06); }
+    76% { transform: scale(1.04, 0.96); }
+  }
+  .ptr-board > .z1-caption {
+    position: absolute;
+    left: 50%;
+    bottom: 2.5%;
+    translate: -50% 0;
+    font-size: clamp(1.375rem, 7cqmin, 3.25rem);
+    white-space: nowrap;
+    animation: ptr-appear calc(350ms / var(--speed)) var(--ease-toy) calc(350ms / var(--speed)) backwards;
+  }
+
+  /* ---------- Patches ---------- */
+
+  .ptr-patch { position: absolute; }
+  .ptr-patch > button {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 26%;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .ptr-board[data-mode='wipe'] .ptr-patch > button { cursor: none; touch-action: none; }
+  .ptr-patch > button:disabled { pointer-events: none; }
+  .ptr-patch > button:focus-visible {
+    z-index: 3;
+    outline: 0.3125rem solid var(--color-ink);
+    outline-offset: -0.25rem;
+    box-shadow: inset 0 0 0 0.375rem var(--color-white);
+  }
+  .ptr-patch:has(button:focus-visible) { z-index: 2; }
+  .ptr-layer {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--cell) * 1.72);
+    height: calc(var(--cell) * 1.72);
+    /* Those at the edge lie a little further in. */
+    margin: calc(var(--cell) * (var(--in-y) - 0.86)) 0 0 calc(var(--cell) * (var(--in-x) - 0.86));
+    transform: rotate(var(--turn)) scale(var(--grown));
+    transition: transform calc(200ms / var(--speed)) var(--ease-toy);
+    pointer-events: none;
+  }
+  .ptr-layer img { width: 100%; height: 100%; }
+  /* A second layer lies on top, a little askew. */
+  .ptr-layer[data-top] { transform: translate(4%, -7%) rotate(calc(var(--turn) + 40deg)) scale(calc(var(--grown) * 1.06)); }
+  .ptr-patch:hover .ptr-layer:not([data-gone]) { transform: translateY(-3%) rotate(calc(var(--turn) + 4deg)) scale(calc(var(--grown) * 1.03)); }
+  .ptr-patch[data-lifted] { z-index: 2; }
+  .ptr-patch[data-lifted] .ptr-layer:not([data-gone]) { transform: translateY(-13%) rotate(calc(var(--turn) + 9deg)) scale(calc(var(--grown) * 1.1)); }
+
+  .ptr-layer[data-gone] { z-index: 3; visibility: hidden; animation: ptr-blow calc(850ms / var(--speed)) ease-in calc(var(--late) / var(--speed)) both; }
+  @keyframes ptr-blow {
+    from { visibility: visible; opacity: 1; transform: rotate(var(--turn)) scale(var(--grown)); }
+    55% { opacity: 1; }
+    to { visibility: hidden; opacity: 0; transform: translate(calc(var(--dx) * 130%), calc(var(--dy) * 110% - 30%)) rotate(calc(var(--turn) + 200deg)) scale(0.7); }
+  }
+  /* Snow slides down and melts. Bubbles burst. */
+  .ptr-board[data-blanket='snow'] .ptr-layer[data-gone] { animation-name: ptr-melt; animation-duration: calc(620ms / var(--speed)); }
+  @keyframes ptr-melt {
+    from { visibility: visible; opacity: 1; transform: rotate(var(--turn)) scale(var(--grown)); }
+    30% { transform: translateY(-6%) rotate(var(--turn)) scale(1.1, 0.95); }
+    to { visibility: hidden; opacity: 0; transform: translate(calc(var(--dx) * 40%), 46%) rotate(var(--turn)) scale(0.62, 0.36); }
+  }
+  .ptr-board[data-blanket='bubbles'] .ptr-layer[data-gone] { animation-name: ptr-burst; animation-duration: calc(380ms / var(--speed)); animation-timing-function: ease-out; }
+  @keyframes ptr-burst {
+    from { visibility: visible; opacity: 1; transform: rotate(var(--turn)) scale(var(--grown)); }
+    40% { opacity: 0.9; }
+    to { visibility: hidden; opacity: 0; transform: rotate(calc(var(--turn) + 12deg)) scale(1.45); }
+  }
+
+  /* ---------- Little doors ---------- */
+
+  .ptr-board[data-blanket='doors'] { perspective: 60rem; }
+  .ptr-board[data-blanket='doors'] .ptr-layer { inset: 0; width: 100%; height: 100%; margin: 0; }
+  .ptr-board[data-blanket='doors'] .ptr-patch img { position: absolute; inset: -0.5px; width: calc(100% + 1px); height: calc(100% + 1px); max-width: none; object-fit: fill; }
+  .ptr-board[data-blanket='doors'] .ptr-layer, .ptr-board[data-blanket='doors'] .ptr-patch:hover .ptr-layer:not([data-gone]) { transform: none; transform-origin: 19% 50%; }
+  .ptr-board[data-blanket='doors'] .ptr-patch[data-lifted] .ptr-layer:not([data-gone]) { transform: perspective(28rem) rotateY(-32deg); }
+  .ptr-board[data-blanket='doors'] .ptr-layer[data-top] { display: none; }
+  .ptr-board[data-blanket='doors'] .ptr-layer[data-gone] { z-index: 1; animation-name: ptr-swing; animation-duration: calc(520ms / var(--speed)); animation-timing-function: ease-out; }
+  @keyframes ptr-swing {
+    from { visibility: visible; opacity: 1; transform: perspective(28rem) rotateY(-32deg); }
+    70% { opacity: 1; }
+    to { visibility: hidden; opacity: 0; transform: perspective(28rem) rotateY(-112deg); }
+  }
+  .ptr-wall { transition: opacity calc(600ms / var(--speed)) ease calc(250ms / var(--speed)); }
+  .ptr-board[data-open] .ptr-wall { opacity: 0; }
+
+  /* The hand or the sponge that wipes. */
+  .ptr-tool {
+    position: absolute;
+    z-index: 4;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    transition: opacity 150ms;
+    pointer-events: none;
+  }
+  .ptr-tool[data-shown] { opacity: 1; }
+  .ptr-tool img { width: clamp(4rem, 24cqmin, 9rem); max-width: none; transform: translate(-50%, -50%) rotate(-8deg); }
+  .ptr-board[data-open] .ptr-tool { opacity: 0; }
+
+  :root[data-motion='reduced'] :is(.ptr-layer[data-gone], .ptr-board[data-open] .ptr-hidden .z1-picture, .ptr-board > .z1-caption) { animation: none; }
+  :root[data-motion='reduced'] .ptr-layer { transition: none; }
+}

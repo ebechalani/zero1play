@@ -1,0 +1,404 @@
+@layer theme, base, components, utilities;
+
+/* A board of soft vinyl with a groove in it, and paint that follows the finger. Signs and
+   ways are never mirrored, so everything here uses `left` and `top` on purpose. */
+@layer components {
+  .tr-stage {
+    height: 100%;
+    padding: 0.25rem 0.375rem 1rem;
+  }
+  .tr-room {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+  }
+  .tr-touch {
+    display: grid;
+    place-items: center;
+    border-radius: 2rem;
+    outline: none;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .tr-touch:focus-visible .tr-board {
+    outline: 0.3125rem solid var(--color-yellow);
+    outline-offset: 0.1875rem;
+  }
+
+  /* ---------- The board ---------- */
+
+  .tr-board {
+    --sheet: #fffdf7;
+    --edge: #d5c9f2;
+    --under: #8d7cc4;
+    --hollow: color-mix(in oklab, var(--light) 34%, #fff);
+    --hollow-deep: color-mix(in oklab, var(--light) 74%, var(--base));
+    --rim: #fff;
+    --arrow: color-mix(in oklab, var(--base) 62%, #fff);
+    --line: #8fb0f5;
+    --line-soft: #bfd0f7;
+    position: relative;
+    border-radius: 2rem;
+    background: linear-gradient(160deg, #fff, var(--edge) 88%);
+    box-shadow:
+      0 0.5rem 0 var(--under),
+      0 0.9375rem 1.125rem -0.375rem rgb(30 42 90 / 0.3);
+  }
+  .tr-sheet {
+    position: absolute;
+    inset: 0.4375rem;
+    overflow: hidden;
+    border-radius: 1.625rem;
+    background: radial-gradient(120% 110% at 22% 8%, #fff, var(--sheet) 55%, color-mix(in oklab, var(--sheet) 82%, var(--edge)));
+    box-shadow: inset 0 0.1875rem 0.375rem color-mix(in oklab, var(--under) 32%, transparent);
+  }
+  /* The drawing is as big as the board, and its corners are cut by the sheet. */
+  .tr-drawing {
+    position: absolute;
+    inset: -0.4375rem;
+    width: calc(100% + 0.875rem);
+    height: calc(100% + 0.875rem);
+  }
+  .tr-board[data-mat='meadow'] {
+    --sheet: #b9e99a;
+    --edge: #8fd67c;
+    --under: #2f8f49;
+    --hollow: #fff3d6;
+    --hollow-deep: #e2bf88;
+    --rim: #d6f5bd;
+    --middle: #e9cc98;
+    --arrow: #dba85e;
+  }
+  .tr-board[data-mat='water'] {
+    --sheet: #7fd9ec;
+    --edge: #5cc3e4;
+    --under: #1f7fae;
+    --hollow: #d9f7ff;
+    --hollow-deep: #48aed3;
+    --rim: #a9ebf7;
+    --middle: #9fdcf0;
+    --arrow: #48aed3;
+  }
+  .tr-board[data-mat='space'] {
+    --sheet: #4a3f9e;
+    --edge: #7a6bd0;
+    --under: #2c2470;
+    --hollow: #b7a8f5;
+    --hollow-deep: #2f2678;
+    --rim: #6a5cc2;
+    --middle: #d9cffc;
+    --arrow: #7a68d8;
+  }
+
+  /* ---------- Lines ---------- */
+
+  .tr-lines {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tr-start text {
+    fill: #fff;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-anchor: middle;
+  }
+
+  /* ---------- What moves ---------- */
+
+  .tr-ball,
+  .tr-hand {
+    transform: translate(calc(var(--x, 0) * 1px), calc(var(--y, 0) * 1px));
+  }
+  .tr-ball-body,
+  .tr-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .tr-ring {
+    opacity: 0.55;
+    animation: tr-call calc(1.5s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .tr-ball[data-busy] .tr-ring {
+    display: none;
+  }
+  .tr-ball[data-footing='beside'] .tr-ball-body,
+  .tr-ball[data-footing='off'] .tr-ball-body {
+    animation: tr-shiver calc(0.24s / var(--z1-speed, 1)) linear infinite;
+  }
+  @keyframes tr-call {
+    0%, 100% { opacity: 0.25; transform: scale(0.88); }
+    50% { opacity: 0.8; transform: scale(1.08); }
+  }
+  @keyframes tr-shiver {
+    0%, 100% { transform: rotate(-9deg); }
+    50% { transform: rotate(9deg); }
+  }
+
+  /* The finished sign hops, and then stands still. */
+  .tr-sign {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+  .tr-sign[data-done] {
+    animation: tr-hop calc(0.9s / var(--z1-speed, 1)) cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  @keyframes tr-hop {
+    0%, 100% { transform: none; }
+    14% { transform: scale(1.07, 0.9); }
+    38% { transform: translateY(-9%) scale(0.95, 1.08) rotate(-2deg); }
+    62% { transform: scale(1.06, 0.93); }
+    80% { transform: translateY(-2.5%) scale(0.99, 1.02); }
+  }
+  .tr-sheet > .tr-drawing {
+    transition: transform calc(0.5s / var(--z1-speed, 1)) cubic-bezier(0.3, 1.3, 0.5, 1);
+  }
+  .tr-board[data-aside] .tr-drawing {
+    transform: translateY(-13%) scale(0.76);
+  }
+  .tr-board[data-aside][data-wide] .tr-drawing {
+    transform: translateX(-17%) scale(0.86);
+  }
+
+  /* ---------- On the way ---------- */
+
+  .tr-over {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .tr-figure {
+    --box: calc(var(--size) * var(--unit) * 1px);
+    position: absolute;
+    left: calc(var(--box) / -2);
+    top: calc(var(--box) / -2);
+    width: var(--box);
+    height: var(--box);
+    transform: translate(calc(var(--x) * var(--unit) * 1px), calc(var(--y) * var(--unit) * 1px));
+  }
+  .tr-figure::before {
+    content: '';
+    position: absolute;
+    inset: 82% 14% -2%;
+    border-radius: 50%;
+    background: rgb(30 42 90 / 0.2);
+  }
+  .tr-figure-body {
+    position: absolute;
+    inset: 0;
+    transform: rotate(calc(var(--sway, 0) * 7deg)) scaleX(calc(var(--face, 1) * var(--drawn, 1)));
+    transform-origin: 50% 88%;
+  }
+  /* Rockets are drawn upright, and fly with their nose ahead. In space nothing has a shadow. */
+  .tr-board[data-mat='space'] .tr-figure[style*='--turn'] .tr-figure-body {
+    transform: rotate(calc(var(--turn) * 1deg + 90deg));
+    transform-origin: center;
+  }
+  .tr-board[data-mat='space'] .tr-figure::before {
+    display: none;
+  }
+  /* The hand passes above whoever walks, and is cut by the edge of the mat. */
+  .tr-above {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .tr-halo {
+    position: absolute;
+    inset: -5%;
+    border: calc(var(--box) * 0.07) solid var(--color-yellow);
+    border-radius: 50%;
+    opacity: 0.55;
+    animation: tr-call calc(1.5s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .tr-figure[data-busy] .tr-halo {
+    display: none;
+  }
+  .tr-picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .tr-figure[data-footing='beside'] .tr-picture,
+  .tr-figure[data-footing='off'] .tr-picture {
+    animation: tr-shiver calc(0.24s / var(--z1-speed, 1)) linear infinite;
+  }
+  .tr-figure[data-happy] .tr-picture {
+    animation: tr-hop calc(0.8s / var(--z1-speed, 1)) cubic-bezier(0.3, 0.7, 0.3, 1) 2;
+  }
+
+  /* ---------- Beside the finished sign ---------- */
+
+  .tr-reward {
+    position: absolute;
+    right: 4%;
+    bottom: 5%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    /* On a phone that lies on its side the picture is not smaller than its name. */
+    height: max(38%, min(56%, 8.5rem));
+    max-width: 46%;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .tr-reward[data-shown] {
+    opacity: 1;
+    animation: tr-pop calc(0.55s / var(--z1-speed, 1)) cubic-bezier(0.3, 1.5, 0.5, 1) 0.25s backwards;
+  }
+  .tr-reward-picture {
+    flex: 1 1 0;
+    min-height: 0;
+    aspect-ratio: 1;
+  }
+  @keyframes tr-pop {
+    from { opacity: 0; transform: scale(0.2) rotate(-14deg); }
+  }
+  .tr-balls {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), 1fr);
+    gap: 0.5rem;
+    margin: auto;
+  }
+  .tr-balls span {
+    width: clamp(1.75rem, 6vmin, 4rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 26%, #fff 0 9%, transparent 11%), radial-gradient(circle at 36% 30%, #fff0b8, #fbbf24 48%, #f08c1a);
+    box-shadow: 0 0.1875rem 0 #c9620f;
+    animation: tr-pop calc(0.4s / var(--z1-speed, 1)) cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.3s + var(--i) * 0.09s) backwards;
+  }
+
+  /* ---------- Writing from memory ---------- */
+
+  .tr-writing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+  }
+  .tr-writing[data-wide] {
+    flex-direction: row;
+    justify-content: center;
+  }
+  .tr-strip {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    max-width: 100%;
+  }
+  .tr-writing[data-wide] .tr-strip {
+    flex-direction: column;
+    height: 100%;
+  }
+  .tr-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.625rem;
+  }
+  .tr-model {
+    flex: none;
+    border-radius: 1.5rem;
+    background: radial-gradient(120% 110% at 22% 8%, #fff, #fff6dd 60%, #ffe9b0);
+    box-shadow:
+      inset 0 0.1875rem 0 #fff,
+      0 0.375rem 0 #e0a640,
+      0 0.75rem 0.875rem -0.25rem rgb(30 42 90 / 0.28);
+    --line: #8fb0f5;
+    --line-soft: #bfd0f7;
+  }
+  .tr-model svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .tr-ready {
+    position: relative;
+    display: grid;
+  }
+  .tr-ready[data-asks]::before {
+    content: '';
+    position: absolute;
+    inset: -0.375rem;
+    border-radius: 50%;
+    background: var(--color-yellow);
+    animation: tr-call calc(1.1s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .tr-beginning {
+    pointer-events: none;
+  }
+
+  /* What repeats by itself would stop in the middle of a movement. */
+  .tr-stage[data-calm] :is(.tr-ring, .tr-halo, .tr-ball-body, .tr-picture),
+  .tr-stage[data-calm] .tr-ready::before {
+    animation: none;
+  }
+
+  /* ---------- Paper ---------- */
+
+  .tr-print {
+    display: block;
+    flex: none;
+    overflow: visible;
+  }
+  .tr-print[data-framed] {
+    border: 0.4mm dashed #8a97c8;
+    border-radius: 4mm;
+  }
+  .tr-print-number {
+    fill: #1e2a5a;
+    stroke: #fff;
+    stroke-width: 0.35em;
+    paint-order: stroke;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-anchor: middle;
+  }
+  .tr-print-rows {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 4mm;
+  }
+  .tr-print-shapes {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+  }
+  .tr-print-shapes > div {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .tr-print-way {
+    position: relative;
+    margin: auto;
+  }
+  .tr-print-way > svg {
+    width: 100%;
+    height: 100%;
+  }
+  .tr-print-way > span {
+    position: absolute;
+    display: grid;
+    width: 28mm;
+    height: 28mm;
+  }
+}

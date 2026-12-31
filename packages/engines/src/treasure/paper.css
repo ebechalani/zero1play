@@ -1,0 +1,161 @@
+@layer theme, base, components, utilities;
+
+/* Maps on paper. Millimetres, thin lines and little ink. The map is never mirrored. */
+@layer components {
+  .trs-exercise {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7mm;
+    min-width: 0;
+  }
+  .trs-paper-map {
+    position: relative;
+    flex: none;
+    margin: 0 0 var(--sign) var(--sign);
+    border-radius: 0.6mm;
+    outline: 0.7mm solid var(--color-ink);
+  }
+  .trs-paper-map > :is(i, span) {
+    position: absolute;
+    left: calc(var(--x) * var(--u));
+    top: calc(var(--y) * var(--u));
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: var(--u);
+    height: var(--u);
+  }
+  .trs-paper-map > i {
+    border: 0.15mm solid #8593c4;
+  }
+  .trs-paper-map > span > :is(img, .z1-picture) {
+    width: 80%;
+    height: 80%;
+    object-fit: contain;
+  }
+  .trs-paper-map > .trs-paper-cross > img {
+    width: 58%;
+    height: 58%;
+  }
+  .trs-paper-start::before {
+    content: '';
+    width: 46%;
+    height: 46%;
+    border: 0.9mm solid var(--color-ink);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--color-ink) 42%, transparent 48%);
+  }
+  .trs-paper-map > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--color-blue);
+    stroke-width: 0.09;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .trs-paper-map > .trs-paper-edge {
+    left: calc(var(--sign) * -1);
+    width: var(--sign);
+    font-size: 6mm;
+  }
+  .trs-paper-map > .trs-paper-edge[data-below] {
+    left: calc(var(--x) * var(--u));
+    top: 100%;
+    width: var(--u);
+    height: var(--sign);
+  }
+  .trs-paper-map > .trs-paper-edge > img {
+    width: 8.5mm;
+    height: 8.5mm;
+  }
+
+  .trs-tasks {
+    flex: 1;
+    display: grid;
+    gap: 6mm;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 4.6mm;
+    line-height: 1.45;
+  }
+  /* Three long ways in words have to fit beside a map. */
+  .trs-tasks:is([data-guide='compass'], [data-guide='words']) {
+    gap: 4mm;
+    font-size: 4.2mm;
+    line-height: 1.35;
+  }
+  .trs-tasks > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2.5mm;
+  }
+  .trs-tasks .trs-rose {
+    --s: 22mm;
+  }
+  .trs-paper-sign {
+    display: grid;
+    place-items: center;
+    width: 15mm;
+    height: 15mm;
+    border: 0.35mm solid #8593c4;
+    border-radius: 50%;
+  }
+  .trs-paper-sign > img {
+    width: 11mm;
+    height: 11mm;
+  }
+  .trs-paper-number {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 8mm;
+    height: 8mm;
+    border-radius: 2.4mm;
+    background: var(--color-ink);
+    color: #fff;
+    font-size: 5mm;
+    line-height: 1;
+  }
+  .trs-tasks > li > .trs-paper-number + span:not(.trs-paper-card) {
+    flex: 1;
+    min-width: 0;
+  }
+  .trs-paper-code {
+    padding: 0.5mm 5mm;
+    border: 0.5mm solid var(--color-ink);
+    border-radius: 4mm;
+    font-size: 9mm;
+    line-height: 1.35;
+  }
+  .trs-paper-answer {
+    font-size: 7mm;
+  }
+  .trs-paper-thing {
+    display: grid;
+    width: 14mm;
+    height: 14mm;
+  }
+  .trs-paper-thing > * {
+    width: 100%;
+    height: 100%;
+  }
+  .trs-paper-card {
+    display: flex;
+    align-items: center;
+    gap: 1mm;
+    padding: 1mm 2.5mm;
+    border: 0.35mm solid #8593c4;
+    border-radius: 3mm;
+    font-size: 7mm;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.2;
+  }
+}

@@ -2,9 +2,9 @@ import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState, type CSSP
 import { flushSync } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router';
 import { Icon, Mascot, type IconName } from '@zero1/art';
-import { bestStars, CORE_PACK_ID, duplicateStory, LANG_INFO, storyLangs, storyResourceIds, usedResourceIds, type Activity, type Lang, type Mission } from '@zero1/core';
+import { bestStars, CORE_PACK_ID, duplicateStory, isPrintable, LANG_INFO, storyLangs, storyResourceIds, usedResourceIds, type Activity, type Lang, type Mission } from '@zero1/core';
 import { useLocale, YEARS, YEARS_FROM } from '@zero1/i18n';
-import { ActivityCover, ENGINE_NAMES, LessonCover, StoryCover } from '@zero1/player';
+import { ActivityCover, LessonCover, StoryCover } from '@zero1/player';
 import { useApp, useContent, usePlayLang, useProgress } from '@zero1/runtime';
 import { Badge, Button, cx, EmptyState, IconButton, Menu, RoundButton, SearchField, SelectField, Stars, useToast } from '@zero1/ui';
 import { useGo, useGoBack } from '../../app/navigation.ts';
@@ -13,6 +13,7 @@ import { copyOfLesson, useLibraryContent, useReadyLessons, type ReadyLesson } fr
 import { usePlayer } from '../../parts/players.ts';
 import { PlayerBadge, ScreenHead } from '../../parts/ScreenHead.tsx';
 import { inBrowsingOrder, LESSON_KIND, matches, NO_FILTER, searchText, STORY_KIND } from '@zero1/studio/activity-filter.ts';
+import { useKindsIn } from '@zero1/studio/kinds/useKindsIn.ts';
 import { arrange } from '../packs/shelf.ts';
 import { EVERYTHING, placeFrom, placeOf, type Place } from './place.ts';
 import { GAMES, K, LESSONS, S, STORIES } from './strings.ts';
@@ -65,6 +66,7 @@ export function Screen() {
     [app, library, ready],
   );
   const worlds = library.catalog.worlds.filter((world) => world.enabled && all.some(({ activity }) => activity.worldId === world.id)).sort((a, b) => a.order - b.order);
+  const kinds = useKindsIn(useMemo(() => all.map(({ activity }) => activity), [all]));
   const { installed } = useContent();
   const packs = useMemo(
     () => arrange({ installed, offer: null, job: null }, lang).ready.flatMap(({ installed: pack }) => (pack && pack.id !== CORE_PACK_ID && pack.manifest.activities.length > 0 ? pack : [])),
@@ -130,7 +132,7 @@ export function Screen() {
                 { value: '', label: t(S.allKinds) },
                 ...(allStories.length > 0 ? [{ value: STORY_KIND, label: t(S.stories) }] : []),
                 ...(allLessons.length > 0 ? [{ value: LESSON_KIND, label: t(S.lessons) }] : []),
-                ...Object.entries(ENGINE_NAMES).map(([value, name]) => ({ value, label: t(name) })),
+                ...kinds,
               ]}
             />
             <SelectField
@@ -256,7 +258,7 @@ function GameCard({ activity, stars, here, tools }: { activity: Activity; stars:
       reached={stars !== undefined && <Stars value={stars} size="sm" />}
       entries={[
         { label: t(S.present), icon: 'present', to: paths.present(activity.id, here) },
-        { label: t(S.print), icon: 'print', to: paths.worksheet(activity.id, here) },
+        ...(isPrintable(activity, app.engines) ? [{ label: t(S.print), icon: 'print' as const, to: paths.worksheet(activity.id, here) }] : []),
       ]}
       onCopy={async () => paths.studio((await app.workshop.duplicate(activity)).id)}
     />

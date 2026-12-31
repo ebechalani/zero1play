@@ -3,11 +3,44 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react';
 import { LocaleProvider } from '@zero1/i18n';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FileDrop, NumberField, SearchField, TextField, type NumberFieldProps } from '../index.ts';
+import { FileDrop, LinesField, NumberField, SearchField, TextField, type NumberFieldProps } from '../index.ts';
 import { fileProblem } from './FileDrop.tsx';
 import { parseNumber } from './NumberField.tsx';
 
 afterEach(cleanup);
+
+describe('LinesField', () => {
+  function Questions({ start = ['One'] }: { start?: string[] }) {
+    const [value, setValue] = useState(start);
+    return (
+      <>
+        <LinesField label="Questions" value={value} onChange={setValue} lines={3} letters={8} />
+        <button onClick={() => setValue(['Before'])}>Undo</button>
+        <output>{JSON.stringify(value)}</output>
+      </>
+    );
+  }
+  const field = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Questions' });
+  const type = (value: string) => fireEvent.change(field(), { target: { value } });
+  const lines = () => JSON.parse(screen.getByRole('status').textContent!);
+
+  it('hands on the lines that count, and leaves what is being typed as it is', () => {
+    render(<Questions />);
+    expect(field().value).toBe('One');
+    type('One\n\n  Two ');
+    expect(field().value).toBe('One\n\n  Two ');
+    expect(lines()).toEqual(['One', 'Two']);
+    type('One\nTwo\nThree is long\nFour');
+    expect(lines()).toEqual(['One', 'Two', 'Three is']);
+  });
+
+  it('shows what something else has changed', () => {
+    render(<Questions />);
+    type('One\nTwo');
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(field().value).toBe('Before');
+  });
+});
 
 describe('NumberField', () => {
   function Rounds({ onChange, ...rest }: Partial<NumberFieldProps>) {

@@ -1,6 +1,6 @@
 // The whole starter collection, played through the engines the way children will meet it.
 import { describe, expect, it } from 'vitest';
-import { checkActivity, composePacks, LANGS, planActivity, type Activity, type AdminItem, type Difficulty, type EngineRegistry, type FileRef, type Resource } from '@zero1/core';
+import { checkActivity, composePacks, createActivity, LANGS, planActivity, slotToFill, type Activity, type AdminItem, type Difficulty, type EngineRegistry, type FileRef, type Resource } from '@zero1/core';
 import { unvowelledWords } from '@zero1/i18n/vowels.ts';
 import { CATALOG, starterItems } from '@zero1/content';
 import { CORE_RESOURCES, PACK_RESOURCES } from '@zero1/content/resources/index.ts';
@@ -24,7 +24,7 @@ const resources = new Map(of<Resource>('resource').map((resource) => [resource.i
 const library = { resource: (id: string) => resources.get(id), catalog: CATALOG };
 
 describe('every game of the starter collection', () => {
-  it.each(activities.map((activity) => [activity.id, activity] as const))('%s has nothing to complain about, at any level, in any of its languages', (_, activity) => {
+  it.each(activities.map((activity) => [activity.engine.id, activity.id, activity] as const))('%s: %s has nothing to complain about, at any level, in any of its languages', (_, __, activity) => {
     expect(checkActivity(activity, library, ENGINES).map(({ message }) => message.en)).toEqual([]);
     for (const lang of activity.languages) {
       for (const difficulty of [1, 2, 3] as Difficulty[]) {
@@ -38,6 +38,17 @@ describe('every game of the starter collection', () => {
     const used = new Set(activities.map((activity) => activity.templateId));
     expect(CATALOG.templates.filter((template) => template.enabled && !used.has(template.id)).map(({ id }) => id)).toEqual([]);
   });
+});
+
+it('asks a teacher for pictures only where a new game cannot begin without them', () => {
+  const stuck = CATALOG.templates.filter((template) => {
+    const about = { engine: engines[template.engineId], template, catalog: CATALOG };
+    if (slotToFill(about)) return false;
+    const activity = createActivity({ ...about, resources: [], lang: 'en', now, id: 'act_new' });
+    return checkActivity(activity, library, engines).some(({ level }) => level === 'error');
+  });
+  // Nobody but the teacher can write these questions.
+  expect(stuck.map(({ id }) => id)).toEqual(['my-own-questions']);
 });
 
 it('makes complete packs without a single problem', () => {
@@ -58,7 +69,9 @@ describe('the words of games, lessons, stories and packs', () => {
   const texts = items
     .filter(({ kind }) => ['activity', 'sequence', 'mission', 'pack', 'resource'].includes(kind))
     .flatMap(({ id, data }) => [...textsIn(data, id)]);
-  const spoken = activities.map((activity) => [`${activity.id}.engine`, engines[activity.engine.id].instructions(activity.config)] as const);
+  const spoken = activities.flatMap((activity) =>
+    ([1, 2, 3] as const).map((level) => [`${activity.id}.engine.${level}`, engines[activity.engine.id].instructions(activity.config, level)] as const),
+  );
 
   it('exist in all three languages', () => {
     expect([...texts, ...spoken].flatMap(([path, text]) => LANGS.filter((lang) => !text[lang]?.trim()).map((lang) => `${path}: ${lang}`))).toEqual([]);

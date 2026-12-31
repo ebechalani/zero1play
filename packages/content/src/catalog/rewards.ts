@@ -2,8 +2,8 @@
 // the last goals take weeks. They honour effort, improvement, perseverance, curiosity and mastery,
 // never speed, luck, or being better than somebody else.
 //
-// The worlds alone are enough to reach every goal: in each language they hold 73 games, with
-// up to three stars each, and 45 hidden discoveries. Packs only make it quicker.
+// The worlds alone are enough to reach every goal, in each language. Packs only make it quicker.
+// The portal warns about a goal that nobody can reach, and its tests ask it about these here.
 //
 // A description says what the child did, and then something about the thing itself. It is made to
 // be read aloud, so numbers are words. The Arabic says "we", which fits girls and boys alike.
@@ -342,6 +342,24 @@ const WORLDS: Entry[] = [
     ),
   },
   {
+    id: 'badge-games', type: 'badge', rule: { kind: 'activities', count: 3, worldId: 'game-garden' },
+    name: text('Your turn!', 'À toi de jouer !', 'حَانَ دَوْرُنَا!'),
+    description: text(
+      'You finished three games in Game Garden. Whoever wins, the best part is playing together.',
+      'Tu as terminé trois jeux au jardin des jeux. Qu’on gagne ou qu’on perde, le mieux, c’est de jouer ensemble.',
+      'أَنْهَيْنَا ثَلَاثَ أَلْعَابٍ فِي حَدِيقَةِ الْأَلْعَاب. الْأَجْمَلُ مِنَ الْفَوْزِ أَنْ نَلْعَبَ مَعًا.',
+    ),
+  },
+  {
+    id: 'table-games', type: 'furniture', rule: { kind: 'mastery', worldId: 'game-garden' },
+    name: text('Table for two players', 'Table pour deux joueurs', 'طَاوِلَةُ الْأَلْعَاب'),
+    description: text(
+      'You mastered the big challenge of Game Garden. A chess board has sixty-four squares, half of them light and half of them dark.',
+      'Tu as réussi le grand défi du jardin des jeux. Un échiquier a soixante-quatre cases : une moitié claire, une moitié foncée.',
+      'نَجَحْنَا فِي التَّحَدِّي الْكَبِيرِ فِي حَدِيقَةِ الْأَلْعَاب. فِي رُقْعَةِ الشِّطْرَنْجِ أَرْبَعَةٌ وَسِتُّونَ مُرَبَّعًا، نِصْفُهَا فَاتِحٌ وَنِصْفُهَا غَامِق.',
+    ),
+  },
+  {
     id: 'deco-rocket', type: 'decoration', rule: { kind: 'mission', missionId: 'repair-the-spaceship' },
     name: text('Zero’s little rocket', 'La petite fusée de Zéro', 'صَارُوخُ زِيرُو الصَّغِير'),
     description: text(
@@ -534,12 +552,12 @@ const LONG_WAY: Entry[] = [
     ),
   },
   {
-    id: 'trophy-worlds', type: 'trophy', rule: { kind: 'mastery', count: 11 },
+    id: 'trophy-worlds', type: 'trophy', rule: { kind: 'mastery', count: 12 },
     name: text('Cup of all the worlds', 'Coupe de tous les mondes', 'كَأْسُ كُلِّ الْعَوَالِم'),
     description: text(
-      'You mastered eleven big challenges. There is no other cup like this one.',
-      'Tu as réussi onze grands défis. Il n’existe aucune autre coupe comme celle-ci.',
-      'نَجَحْنَا فِي أَحَدَ عَشَرَ تَحَدِّيًا كَبِيرًا. لَيْسَ لِهٰذِهِ الْكَأْسِ مَثِيل.',
+      'You mastered twelve big challenges. There is no other cup like this one.',
+      'Tu as réussi douze grands défis. Il n’existe aucune autre coupe comme celle-ci.',
+      'نَجَحْنَا فِي اثْنَيْ عَشَرَ تَحَدِّيًا كَبِيرًا. لَيْسَ لِهٰذِهِ الْكَأْسِ مَثِيل.',
     ),
   },
   {

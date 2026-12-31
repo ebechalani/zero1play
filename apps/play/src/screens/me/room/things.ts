@@ -48,6 +48,7 @@ const THINGS: Record<string, Thing> = {
   rug: { kind: 'rug', width: 560, box: [18, 238, 494, 486], act: 'squash' },
   bed: { kind: 'floor', width: 470, box: [24, 158, 490, 484], foot: [24, 484], tops: [{ left: 130, right: 405, y: 326 }], seat: [285, 330], act: 'squash' },
   desk: { kind: 'floor', width: 400, box: [24, 60, 488, 484], foot: [48, 452], tops: [{ left: 215, right: 365, y: 250 }], act: 'glow', light: [185, 150, 150] },
+  'table-games': { kind: 'floor', width: 340, box: [24, 80, 488, 484], foot: [40, 472], act: 'wobble', puff: 'stars' },
   bookshelf: { kind: 'floor', width: 420, box: [80, 20, 432, 484], foot: [81, 430], tops: [{ left: 200, right: 312, y: 26 }], act: 'wobble' },
   sofa: { kind: 'floor', width: 450, box: [20, 184, 492, 484], foot: [25, 486], tops: [{ left: 105, right: 407, y: 354 }], seat: [256, 356], act: 'squash' },
   beanbag: { kind: 'floor', width: 260, box: [34, 62, 478, 484], foot: [46, 465], tops: [{ left: 150, right: 362, y: 338 }], seat: [256, 344], act: 'squash' },

@@ -73,8 +73,10 @@ export function GameStage({ game, activity, library, audio, companion, effects, 
       attempt(report) {
         const outcome = game.attempt(report);
         if (outcome === 'ignored') return;
-        audio.sfx(outcome === 'retry' ? 'retry' : 'correct');
-        companion.react(outcome === 'retry' ? 'encouraging' : 'happy', 1300);
+        if (!report.quiet) {
+          audio.sfx(outcome === 'retry' ? 'retry' : 'correct');
+          companion.react(outcome === 'retry' ? 'encouraging' : 'happy', 1300);
+        }
         answer.current?.(outcome);
       },
       markSolved: () => game.markSolved(),
@@ -83,6 +85,7 @@ export function GameStage({ game, activity, library, audio, companion, effects, 
       sayResource: (resource: Resource) => companion.say(spoken(resource.name), resource.audio[lang]),
       playSound: ({ sounds }) => (sounds.length > 0 ? companion.play(sounds[0]) : Promise.resolve(false)),
       sfx: (name) => audio.sfx(name),
+      note: (pitch, options) => audio.note(pitch, options),
       sparkle: (target) => effects.sparkle(target),
       mascot: (expression, ms) => companion.react(expression, ms),
       // The same words twice in a row would not be read out again without a difference.

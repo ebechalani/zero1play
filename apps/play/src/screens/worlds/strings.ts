@@ -3,6 +3,7 @@ import { definePlural, defineStrings } from '@zero1/i18n';
 export const K = defineStrings('app.worlds', {
   where: { en: 'Where shall we go?', fr: 'Où allons-nous ?', ar: 'إِلَى أَيْنَ نَذْهَب؟' },
   allGames: { en: 'All the games', fr: 'Tous les jeux', ar: 'كُلُّ الْأَلْعَاب' },
+  allHere: { en: 'All the games of this island', fr: 'Tous les jeux de cette île', ar: 'كُلُّ أَلْعَابِ هٰذِهِ الْجَزِيرَة' },
   asleep: { en: 'This island is still asleep. Come back soon!', fr: 'Cette île dort encore. Reviens bientôt !', ar: 'هٰذِهِ الْجَزِيرَةُ مَا زَالَتْ نَائِمَة. نَلْتَقِي قَرِيبًا!' },
   helpWanted: { en: 'A story: {title}', fr: 'Une histoire : {title}', ar: 'قِصَّة: {title}' },
   progress: { en: '{name}, {done} of {count} games done', fr: '{name}, jeux terminés : {done} sur {count}', ar: '{name}، أَنْهَيْنَا {done} مِنْ {count}' },
