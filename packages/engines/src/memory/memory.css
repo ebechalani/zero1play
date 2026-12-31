@@ -379,6 +379,14 @@
   .mem-duel .mt-tools > :first-child {
     display: none;
   }
+  /* The big button is no wider than the plate above it, or it would lie below the cards. */
+  .mem-duel [data-mode='sides'] :is(.mt-choice, .mt-another) {
+    width: 100%;
+  }
+  .mem-duel [data-mode='sides'] .mt-another {
+    padding-inline: calc(var(--seat) * 0.06);
+    font-size: calc(var(--seat) * 0.145);
+  }
   .mem-duel .mem-pair {
     overflow: hidden;
     padding: calc(var(--size) * 0.12);

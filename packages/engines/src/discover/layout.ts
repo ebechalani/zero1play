@@ -61,7 +61,7 @@ export function sky({ width, height }: Size, hasAll: boolean): Sky {
   const total = row.reduce((sum, id) => sum + 0.55 + SHARES[id]!, 0);
   let at = start;
   const planets = row.map((id) => {
-    const share = ((0.55 + SHARES[id]!) / total) * (long - start - 4);
+    const share = ((0.55 + SHARES[id]!) / total) * (long - start - 16);
     const along = at + share / 2;
     at += share;
     const size = Math.max(biggest * SHARES[id]!, LEAST);
