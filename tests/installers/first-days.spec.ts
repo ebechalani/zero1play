@@ -71,7 +71,8 @@ async function openOnAndroid(): Promise<OpenApp> {
 const errors: string[] = [];
 async function photograph(page: Page, name: string) {
   const since = performance.now();
-  await picturesReady(page, { timeout: 60_000 });
+  // The imitated tablet has no graphics chip, and right after it was switched on it has a lot to do.
+  await picturesReady(page, { timeout: 180_000 });
   // What a slow computer keeps a child waiting for.
   console.log(`${name}: every drawing was there after ${((performance.now() - since) / 1000).toFixed(1)} s`);
   expect(await page.locator('img[data-drawing]').count(), 'drawings that never came').toBe(0);

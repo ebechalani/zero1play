@@ -37,6 +37,8 @@ export interface ComputerOptions {
 export const BROWSER = (process.env.E2E_BROWSER ?? 'chrome') as 'chrome' | 'webkit' | 'firefox';
 /** How a browser complains about an internet that is not there. */
 const NO_INTERNET = BROWSER === 'chrome' ? /net::ERR_|Failed to fetch/ : /Failed to load resource: (?!the server responded)|Load failed|NetworkError|due to access control checks/;
+/** What Firefox says when a picture was not needed any more before it had come. */
+const CUT_OFF = /Failed to load ‘(\S+)’\. A ServiceWorker intercepted the request/;
 const launch = (folder: string, options: Parameters<typeof chromium.launchPersistentContext>[1] & object, installed: string | false) => {
   if (BROWSER === 'webkit') return webkit.launchPersistentContext(folder, options);
   if (BROWSER === 'firefox') {
@@ -85,8 +87,12 @@ export async function newComputer(name: string, options: ComputerOptions = {}): 
     context.setDefaultTimeout(60_000);
     const page = context.pages()[0] ?? (await context.newPage());
     page.on('pageerror', (error) => computer.errors.push(String(error)));
-    page.on('console', (message) => {
-      if (message.type() === 'error' && !NO_INTERNET.test(message.text())) computer.errors.push(message.text());
+    page.on('console', async (message) => {
+      if (message.type() !== 'error' || NO_INTERNET.test(message.text())) return;
+      const file = CUT_OFF.exec(message.text())?.[1];
+      // The file itself has to be there, unless the window was closed.
+      const isThere = file && (await page.evaluate((address) => fetch(address).then(({ ok }) => ok, () => false), file).catch(() => true));
+      if (!isThere) computer.errors.push(message.text());
     });
     if (!installed || !page.url().startsWith(site)) await page.goto(address);
     computer.page = page;
