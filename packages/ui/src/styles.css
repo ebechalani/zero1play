@@ -6,12 +6,13 @@
 @import '@fontsource/opendyslexic/latin-700.css';
 
 /* Component styles live in the components layer, so a utility class can always adjust them.
-   Later files build on earlier ones. */
-@import './actions/actions.css' layer(components);
-@import './forms/forms.css' layer(components);
-@import './overlays/overlays.css' layer(components);
-@import './data/data.css' layer(components);
-@import './kids/kids.css' layer(components);
+   Later files build on earlier ones. They stand in a layer inside of it: a screen that changes one
+   of these parts wins, in whatever order the finished app loads its style sheets. */
+@import './actions/actions.css' layer(components.kit);
+@import './forms/forms.css' layer(components.kit);
+@import './overlays/overlays.css' layer(components.kit);
+@import './data/data.css' layer(components.kit);
+@import './kids/kids.css' layer(components.kit);
 
 /* Tailwind looks for class names in every package and app. */
 @source '../../../packages/*/src/**/*.{ts,tsx}';

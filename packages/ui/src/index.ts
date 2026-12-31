@@ -42,6 +42,7 @@ export * from './data/Skeleton.tsx';
 export * from './data/DataTable.tsx';
 
 export * from './lib/SoundFeedback.tsx';
+export { loadScreen, type NotLoadedProps } from './lib/lazy-screen.tsx';
 export type { Align, Side } from './lib/Floating.tsx';
 export { cx } from './lib/cx.ts';
 export { formatBytes } from './lib/format.ts';

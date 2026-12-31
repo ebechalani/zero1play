@@ -27,6 +27,7 @@ export function Holder({ player, companion, trophies }: HolderProps) {
   const stars = useProgress((state) => starCount(state.attempts));
   const games = useProgress((state) => new Set(state.attempts.filter((play) => play.completed).map((play) => play.activityId)).size);
   const digits = stars.toString(2);
+  const letters = Math.max(...player.name.split(/\s+/).map((word) => [...word].length));
   const number = useRef<HTMLSpanElement>(null);
 
   const count = (event: MouseEvent<HTMLButtonElement>, words: string) => {
@@ -49,7 +50,11 @@ export function Holder({ player, companion, trophies }: HolderProps) {
           <Icon name="edit" />
         </span>
       </button>
-      {player.name && <h2 className="passport-name">{player.name}</h2>}
+      {player.name && (
+        <h2 className="passport-name" style={{ '--letters': letters } as CSSProperties}>
+          {player.name}
+        </h2>
+      )}
       <ul className="passport-facts">
         {facts.map(({ icon, value, words }) => (
           <li key={icon}>

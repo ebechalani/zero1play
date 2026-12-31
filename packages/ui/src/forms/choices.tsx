@@ -68,15 +68,17 @@ export function RadioCards<Value extends string>({ value, onChange, options, dis
 
 export interface SegmentedProps<Value extends string> extends ChoiceFieldProps<Value, Choice<Value> & { hideLabel?: boolean }> {
   size?: 'sm' | 'md';
+  /** The words are long: on a phone they stand below each other. */
+  long?: boolean;
 }
 
 /** One choice out of two to five short ones, all in view. */
-export function Segmented<Value extends string>({ value, onChange, options, disabled, size = 'md', className, ...texts }: SegmentedProps<Value>) {
+export function Segmented<Value extends string>({ value, onChange, options, disabled, size = 'md', long, className, ...texts }: SegmentedProps<Value>) {
   const name = useId();
   const at = options.findIndex((option) => option.value === value);
   return (
     <Field group className={className} {...texts}>
-      <div className="z1-segmented" data-size={size} style={{ '--count': options.length, '--at': at } as CSSProperties}>
+      <div className="z1-segmented" data-size={size} data-long={long || undefined} style={{ '--count': options.length, '--at': at } as CSSProperties}>
         {at !== -1 && <span className="z1-segmented-thumb" />}
         {options.map((option) => (
           <label key={option.value}>

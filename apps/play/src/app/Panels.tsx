@@ -101,6 +101,7 @@ function Language() {
         ))}
       </div>
       <Segmented
+        long
         label={t(P.playIn)}
         value={playLang ?? 'same'}
         onChange={(value) => update({ playLang: value === 'same' ? null : value })}

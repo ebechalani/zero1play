@@ -21,3 +21,8 @@
 .panel-languages button[aria-pressed='true'] { background: var(--color-blue); color: #fff; }
 .panel-languages button[aria-pressed='true'] span { color: #fff; }
 @container page (width <= 30rem) { .panel-languages button { min-height: 4.75rem; } .panel-languages button span { font-size: 1.4rem; } }
+/* A small phone, or large letters on any phone: one language per line. */
+@container (width < 20rem) {
+  .panel-languages { grid-template-columns: minmax(0, 1fr); }
+  .panel-languages button { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 0.6rem; min-height: 4rem; border-radius: 2rem; }
+}

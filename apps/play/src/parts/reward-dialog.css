@@ -1,7 +1,16 @@
 .reward { display: grid; justify-items: center; gap: 0.5rem; text-align: center; font-size: 1.25rem; }
-.reward-picture { position: relative; display: grid; place-items: center; width: min(16rem, 34vh); aspect-ratio: 1; animation: reward-land 700ms var(--ease-toy) both; }
+/* The words and the button have their size, and the present takes what is left. */
+.reward-picture { position: relative; display: grid; place-items: center; width: clamp(5rem, 100dvh - var(--words, 21rem), min(16rem, 34dvh)); aspect-ratio: 1; animation: reward-land 700ms var(--ease-toy) both; }
 .reward-picture::before { content: ''; position: absolute; inset: -6%; border-radius: 50%; background: radial-gradient(circle, var(--color-yellow-light), transparent 68%); animation: reward-glow 3s ease-in-out infinite; }
 .reward-picture > * { position: relative; width: 100%; }
-.reward-name { font-family: var(--font-display); font-size: 1.75rem; font-weight: var(--font-weight-semibold); }
+.reward-name { font-family: var(--font-display); font-size: 1.75rem; font-weight: var(--font-weight-semibold); line-height: 1.35; }
+@container page (width < 40rem) { .reward-picture { --words: 26rem; } }
+/* A phone on its side: the picture stands beside the words. */
+@media (height < 30rem) and (orientation: landscape) {
+  .reward { grid-template-columns: auto minmax(0, 1fr); column-gap: 1.25rem; font-size: min(1.25rem, 6dvh); }
+  .reward-picture { grid-row: 1 / span 2; width: 34dvh; }
+  .reward-name { align-self: end; font-size: min(1.75rem, 8dvh); }
+  .reward-name + p { align-self: start; }
+}
 @keyframes reward-land { from { transform: scale(0.2) rotate(-20deg); opacity: 0; } }
 @keyframes reward-glow { 50% { transform: scale(1.14); opacity: 0.7; } }

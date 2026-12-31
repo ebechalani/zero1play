@@ -23,9 +23,9 @@ interface WorldDialogProps {
 export function WorldDialog({ visa, open, onClose, guide }: WorldDialogProps) {
   const { t, n, lang, spoken } = useLocale();
   const go = useGo();
-  const { world, done, count, firstVisit, certificate } = visa;
+  const { world, done, count, visited, firstVisit, certificate } = visa;
   const counts = { done: n(done), count: n(count) };
-  const lines = [firstVisit === null ? K.visitFirst : K.done, ...(certificate && !certificate.earnedAt && firstVisit !== null ? [certificate.way === 'challenge' ? K.byChallenge : K.byGames] : [])];
+  const lines = [visited ? K.done : K.visitFirst, ...(certificate && !certificate.earnedAt && firstVisit !== null ? [certificate.way === 'challenge' ? K.byChallenge : K.byGames] : [])];
   const tell = () => void guide.say([spoken(world.name), ...lines.map((line) => spoken(line, counts))].join('. '));
   const start = useEffectEvent(tell);
   useEffect(() => {

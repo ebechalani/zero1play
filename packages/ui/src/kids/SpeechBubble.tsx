@@ -17,6 +17,8 @@ export interface SpeechBubbleProps {
   live?: boolean;
   /** Many words flow around the button, and scroll when there is no room for all of them. */
   wordy?: boolean;
+  /** What belongs to many words and stays in sight below them, for example a button. */
+  foot?: ReactNode;
   className?: string;
 }
 
@@ -24,7 +26,7 @@ export interface SpeechBubbleProps {
 const joined = (words: ReactNode) => (typeof words === 'string' ? words.replace(/(?<=\p{L})-(?=\p{L})/gu, '-\u2060') : words);
 
 /** What a character says. Grows with its text. */
-export function SpeechBubble({ children, tail = 'start', onListen, speaking = false, size = 'md', live = false, wordy = false, className }: SpeechBubbleProps) {
+export function SpeechBubble({ children, tail = 'start', onListen, speaking = false, size = 'md', live = false, wordy = false, foot, className }: SpeechBubbleProps) {
   const { t, dir } = useLocale();
   const text = (
     <div className="z1-bubble-text" aria-live={live ? 'polite' : undefined}>
@@ -40,10 +42,13 @@ export function SpeechBubble({ children, tail = 'start', onListen, speaking = fa
   return (
     <div className={cx('z1-bubble', className)} data-tail={tail} data-size={size} data-wordy={wordy || undefined}>
       {wordy ? (
-        <div className="z1-bubble-flow">
-          {listen}
-          {text}
-        </div>
+        <>
+          <div className="z1-bubble-flow">
+            {listen}
+            {text}
+          </div>
+          {foot && <div className="z1-bubble-foot">{foot}</div>}
+        </>
       ) : (
         <>
           {text}
