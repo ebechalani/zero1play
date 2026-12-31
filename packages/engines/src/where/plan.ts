@@ -148,7 +148,7 @@ export function handsFor(rng: Rng, { turn, palms, people }: HandWishes, rounds: 
     sides.push(must ?? (lefts * 2 > i ? 'right' : lefts * 2 < i ? 'left' : rng.pick(['left', 'right'] as const)));
   }
   let person = rng.int(0, 2);
-    return sides.map((side, i): HandTask => {
+  return sides.map((side, i): HandTask => {
     const progress = rounds === 1 ? 1 : i / (rounds - 1);
     // Every other round, after a first one that everybody can do.
     const isPerson = people && i % 2 === 1;

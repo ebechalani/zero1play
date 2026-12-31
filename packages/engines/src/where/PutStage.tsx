@@ -56,6 +56,15 @@ export function PutStage({ round: { world, errands, pictures }, env, api }: { ro
     return true;
   };
 
+  // Whoever plays with keys goes on with the next thing, which was not there yet when this one was put down.
+  useEffect(() => {
+    if (count === 0) return;
+    const timer = setTimeout(() => {
+      if (document.activeElement?.matches('.wh-put')) stage.current?.querySelector<HTMLElement>('.wh-piece [tabindex]')?.focus({ preventScroll: true });
+    });
+    return () => clearTimeout(timer);
+  }, [count]);
+
   const tellAnswer = useEffectEvent(() => {
     const next = errands[count];
     if (next) api.announce(t(S.shown, { text: wordsFor(world, next.place, t) }));
@@ -82,7 +91,13 @@ export function PutStage({ round: { world, errands, pictures }, env, api }: { ro
         <DragArea env={env} api={api} onDrop={put} className="wh-put">
           <div className="wh-put-parts" style={{ gap: plan.gap }}>
             <Ask text={thing && current ? wishFor(thing, world, current.place, lang, t) : t(S.done)} isHeard={question.isHeard} style={{ height: plan.ask }} onPress={question.ask}>
-              {current && (pictures || hint > 0) ? <Mini world={world} place={current.place} width={Math.round(plan.ask * 1.35)} height={Math.round(plan.ask * 0.84)} /> : <Picture resource={thing} still alt="" className="wh-ask-thing" />}
+              {!current && (
+                <span className="wh-ask-done">
+                  <Icon name="check" />
+                </span>
+              )}
+              {current && (pictures || hint > 0) && <Mini world={world} place={current.place} width={Math.round(plan.ask * 1.35)} height={Math.round(plan.ask * 0.84)} />}
+              {current && !pictures && hint === 0 && <Picture resource={thing} still alt="" className="wh-ask-thing" />}
             </Ask>
             <div className="wh-put-table" data-wide={plan.isWide || undefined} style={{ gap: plan.gap }}>
               <div className="wh-frame" style={{ width: plan.scene.width + 2 * plan.frame, height: plan.scene.height + 2 * plan.frame, padding: plan.frame }}>

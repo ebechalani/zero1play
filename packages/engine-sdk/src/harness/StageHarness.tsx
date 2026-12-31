@@ -159,11 +159,12 @@ function Game({ view, logic, config: raw, seed = Number(query.get('seed')) || 1,
       return by;
     };
     return {
-      attempt({ question, correct, resourceId }) {
+      attempt({ question, correct, resourceId, quiet }) {
         const report = `attempt ${question}: ${correct ? 'correct' : 'retry'}${resourceId ? ` (${resourceId})` : ''}`;
         // Like the player, which does not believe answers while it is paused or shows the solution.
         if (!counts.current) return log(`ignored: ${report}`);
         log(report);
+        if (quiet) return;
         audio.sfx(correct ? 'correct' : 'retry');
         react(correct ? 'happy' : 'encouraging');
       },
@@ -227,7 +228,7 @@ function Game({ view, logic, config: raw, seed = Number(query.get('seed')) || 1,
 
   const { Stage, Worksheet } = view;
   const scene = query.get('scene') ?? background;
-  const instruction = logic.instructions ? t(logic.instructions(config)) : '';
+  const instruction = logic.instructions ? t(logic.instructions(config, difficulty)) : '';
   const isPaper = bench.page !== 'stage' && Worksheet !== undefined;
   return (
     <div className="z1-harness">

@@ -40,9 +40,9 @@ function Task({ round, dealt }: { round: OrderRound; dealt: Deal }) {
   if (round.mode === 'story') return <PicturesToNumber round={round} dealt={dealt} />;
   const { cards, tray } = dealt;
   const isSentence = round.mode === 'sentence';
-  // A card that lies in its place from the start is printed there as well.
   const isWords = round.mode === 'words';
   const box = isWords ? 36 : Math.min(20, (WIDTH - 20) / cards.length - 2);
+  // A card that lies in its place from the start is printed there as well.
   return (
     <div className="order-paper-task">
       <ul className="order-paper-cards">
@@ -70,6 +70,7 @@ function Task({ round, dealt }: { round: OrderRound; dealt: Deal }) {
     </div>
   );
 }
+
 /** A small and a big circle at the ends of a train say in which direction the numbers go. */
 const Way = ({ isBig }: { isBig: boolean }) => <i className="order-paper-way" style={{ width: isBig ? '8mm' : '3.5mm', height: isBig ? '8mm' : '3.5mm' }} aria-hidden />;
 const sized = (width: number) => ({ '--piece-w': `${width}mm`, '--piece-h': '15mm', width: `${width}mm`, height: '15mm' });

@@ -8,6 +8,8 @@ const games: ActivitySeed[] = [
     id: 'where-is-the-cat', world: 'life-city', template: 'where-is-it', ages: [3, 6], skills: ['where-things-are'],
     title: text('Where is the cat?', 'Où est le chat ?', 'أَيْنَ الْقِطَّة؟'),
     resources: ['cat', 'dog', 'rabbit', 'hen', 'chick', 'duck'],
+    // The cat of the title comes first.
+    rules: { shuffle: false },
   },
   {
     id: 'tidy-up', world: 'life-city', template: 'put-it-there', ages: [3, 7], skills: ['where-things-are'],

@@ -53,6 +53,7 @@ export function useCards({ config, round: { cards: dealt, peek }, env, api, begi
         if (!words.isSilent(card)) say(card);
       },
       again: (card) => {
+        if (sounding === card.key) return;
         api.announce(described(card));
         if (!words.isSilent(card) || play.table.found.includes(card.resourceId)) say(card);
       },

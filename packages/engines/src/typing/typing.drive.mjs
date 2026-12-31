@@ -23,7 +23,7 @@ async function playLetters(table, count, press) {
   for (let i = 0; i < count; i++) {
     await aThing(table, 0);
     const [first] = await things(table);
-    await press(first.letter, i);
+    await press(first.letter.replace('\u0640', ''), i);
     await until(table, 1, `attempt letter-${first.index}: correct`);
     await table.page.waitForFunction((index) => ![...document.querySelectorAll('.ty-falling')].some((thing) => Number(thing.dataset.index) === index && !thing.querySelector('[data-gone]')), first.index);
   }
@@ -56,6 +56,43 @@ check('letters with fingers, in Arabic', demo('Letters', '&lang=ar&level=2'), as
   await playLetters(table, 7, (sign) => table.tap(key(table, sign)));
   await until(table, 1, 'complete');
 }, PHONE);
+
+check('letters find a new place when the phone is turned, and stand still while the game is paused', demo('Letters', '&level=3&speed=2'), async (table) => {
+  const { page } = table;
+  await aThing(table, 1);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForTimeout(400);
+  const isInside = await page.evaluate(() => {
+    const field = document.querySelector('.ty-meadow').getBoundingClientRect();
+    return [...document.querySelectorAll('.ty-thing')].every((thing) => {
+      const { left, right } = thing.getBoundingClientRect();
+      return left > field.left - 4 && right < field.right + 4;
+    });
+  });
+  truthy('a letter is outside of the sky', isInside);
+  await page.locator('.z1-harness-bar').getByRole('button', { name: 'Pause' }).first().click();
+  const places = () => page.evaluate(() => [...document.querySelectorAll('.ty-falling')].map((thing) => thing.style.transform).join());
+  await page.waitForTimeout(150);
+  const before = await places();
+  await page.waitForTimeout(500);
+  equal('places in the pause', await places(), before);
+  await page.locator('.z1-harness-bar').getByRole('button', { name: 'Pause' }).first().click();
+  await playLetters(table, 9, (sign) => page.keyboard.press(sign.toLowerCase()));
+  await until(table, 1, 'complete');
+}, PHONE);
+
+check('the keyboard on the screen can be used with Tab, the arrows and Enter', demo('Words', '&level=1'), async (table) => {
+  const { page } = table;
+  const word = (await page.locator('.ty-slot').allTextContents()).join('');
+  const focused = () => page.evaluate(() => document.activeElement?.dataset?.key);
+  for (let i = 0; i < 12 && !(await focused()); i++) await page.keyboard.press('Tab');
+  // The key that glows is the first stop.
+  equal('first stop', await focused(), word[0]);
+  await page.keyboard.press('Enter');
+  equal('letters that stand', await page.locator('.ty-slot[data-there]').count(), 1);
+  await page.keyboard.press('ArrowRight');
+  truthy('the arrow did not walk to another key', (await focused()) !== word[0]);
+});
 
 check('letters in calm mode stand in a row', demo('Letters', '&level=2'), async (table) => {
   const { page } = table;
@@ -126,13 +163,16 @@ check('words: the word hides, and a hint shows it again', demo('Words', '&level=
 check('free play: every key does something, and the button ends it', demo('Free'), async (table) => {
   const { page } = table;
   equal('done before anything was pressed', await page.locator('.ty-done').count(), 0);
+  // The big key that beckons is a key as well.
+  await page.locator('.ty-huge[data-inviting]').click();
+  equal('sign', await page.locator('.ty-sign').textContent(), 'B');
   await page.keyboard.press('c');
   await page.locator('.ty-huge .z1-picture, .ty-things img').first().waitFor();
   equal('sign', (await page.locator('.ty-sign').textContent()), 'C');
   await page.keyboard.press('4');
   equal('things', await page.locator('.ty-things > span').count(), 4);
   for (const other of ['Space', 'Enter', '?', 'Backspace']) await page.keyboard.press(other);
-  equal('shelf', await page.locator('.ty-shelf > b').count(), 6);
+  equal('shelf', await page.locator('.ty-shelf > b').count(), 7);
   await page.locator('.ty-done').click();
   await until(table, 1, 'complete');
   equal('reports', await reports(table), ['attempt made: correct', 'complete']);
@@ -151,6 +191,8 @@ check('a white page: writing, deleting, a new line, and nothing is told to anybo
   await key(table, 'case').click();
   await key(table, 'b').click();
   equal('text', await page1(), 'Hi Maya!\nI am 7B');
+  await page.getByRole('button', { name: 'Another colour' }).click();
+  equal('ink', await page.locator('.ty-write').evaluate((page) => page.style.getPropertyValue('--ink')), '#d92f4b');
   // A very long text gets smaller instead of leaving the paper.
   const size = () => page.locator('.ty-paper').evaluate((paper) => parseFloat(paper.style.fontSize));
   const before = await size();
@@ -162,33 +204,34 @@ check('a white page: writing, deleting, a new line, and nothing is told to anybo
   truthy('the text is in a report', !(await table.log()).some((line) => /maya/i.test(line)));
 });
 
-check('everything fits, on every screen', demo('Write'), async (table) => {
-  const { page } = table;
-  const problems = [];
-  for (const name of ['Letters', 'Dice', 'Words', 'Free', 'Write']) for (const lang of ['en', 'fr', 'ar']) {
-    await page.goto(`http://localhost:5199/?${demo(name, `&level=3&lang=${lang}`)}`);
-    await page.locator('.z1-key').first().waitFor();
-    if (name === 'Free' || name === 'Write') await page.keyboard.press('8');
-    for (const [width, height] of [[360, 640], [390, 844], [844, 390], [1024, 768], [1366, 768], [1920, 1080]]) {
-      await page.setViewportSize({ width, height });
-      await page.waitForTimeout(250);
-      const out = await page.evaluate(() => {
-        const stage = document.querySelector('.z1-pad-stage').getBoundingClientRect();
-        const pad = document.querySelector('.z1-pad').getBoundingClientRect();
-        const names = '.z1-pad, .z1-key, .ty-picture, .ty-slot, .ty-tools button, .ty-sheet, .ty-shelf, .ty-done, .ty-sign';
-        return [...document.querySelectorAll(names)]
-          .filter((element) => {
-            const box = element.getBoundingClientRect();
-            const isOutside = box.left < stage.left - 2 || box.right > stage.right + 2 || box.top < stage.top - 2 || box.bottom > stage.bottom + 10;
-            const isCovered = !element.closest('.z1-pad') && box.left < pad.right - 1 && box.right > pad.left + 1 && box.top < pad.bottom - 1 && box.bottom > pad.top + 1;
-            return isOutside || isCovered;
-          })
-          .map((element) => element.className);
-      });
-      if (out.length > 0) problems.push(`${name} ${lang} ${width}x${height}: ${[...new Set(out)].join(', ')}`);
+for (const name of ['Letters', 'Dice', 'Words', 'Free', 'Write']) {
+  check(`${name}: everything fits, on every screen`, demo(name, '&level=3'), async ({ page }) => {
+    const problems = [];
+    for (const lang of ['en', 'fr', 'ar']) {
+      await page.goto(`http://localhost:5199/?${demo(name, `&level=3&lang=${lang}`)}`);
+      await page.locator('.z1-key').first().waitFor();
+      if (name === 'Free' || name === 'Write') await page.keyboard.press('8');
+      for (const [width, height] of [[360, 640], [390, 844], [844, 390], [1024, 768], [1366, 768], [1920, 1080]]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(200);
+        const out = await page.evaluate(() => {
+          const stage = document.querySelector('.z1-pad-stage').getBoundingClientRect();
+          const pad = document.querySelector('.z1-pad').getBoundingClientRect();
+          const names = '.z1-pad, .z1-key, .ty-picture, .ty-model, .ty-slot, .ty-tools button, .ty-sheet, .ty-shelf, .ty-done, .ty-sign, .ty-things > span';
+          return [...document.querySelectorAll(names)]
+            .filter((element) => {
+              const box = element.getBoundingClientRect();
+              const isOutside = box.left < stage.left - 2 || box.right > stage.right + 2 || box.top < stage.top - 2 || box.bottom > stage.bottom + 2;
+              const isCovered = !element.closest('.z1-pad') && box.left < pad.right - 1 && box.right > pad.left + 1 && box.top < pad.bottom - 1 && box.bottom > pad.top + 1;
+              return isOutside || isCovered;
+            })
+            .map((element) => element.className || element.tagName);
+        });
+        if (out.length > 0) problems.push(`${lang} ${width}x${height}: ${[...new Set(out)].join(', ')}`);
+      }
     }
-  }
-  equal('things that do not fit', problems, []);
-});
+    equal('things that do not fit', problems, []);
+  });
+}
 
 await runChecks();

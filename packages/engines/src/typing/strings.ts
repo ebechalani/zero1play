@@ -7,7 +7,7 @@ export const S = defineStrings('typing', {
   pair: { en: 'Two dice', fr: 'Deux dés', ar: 'حَجَرَا نَرْد' },
   domino: { en: 'A domino', fr: 'Un domino', ar: 'حَجَرُ دُومِينُو' },
   last: { en: 'Your last keys', fr: 'Tes dernières touches', ar: 'آخِرُ الْمَفَاتِيح' },
-  progress: { en: '{done} of {count} letters', fr: '{done} lettres sur {count}', ar: '{done} مِنْ {count} حُرُوف' },
+  progress: { en: '{done} of {count} letters', fr: '{done} lettres sur {count}', ar: 'الْحُرُوف: {done} مِنْ {count}' },
   paper: { en: 'Your page', fr: 'Ta page', ar: 'صَفْحَتُنَا' },
   bigger: { en: 'Bigger letters', fr: 'Agrandir les lettres', ar: 'تَكْبِيرُ الْحُرُوف' },
   smaller: { en: 'Smaller letters', fr: 'Réduire les lettres', ar: 'تَصْغِيرُ الْحُرُوف' },

@@ -58,7 +58,9 @@ describe('the words of games, lessons, stories and packs', () => {
   const texts = items
     .filter(({ kind }) => ['activity', 'sequence', 'mission', 'pack', 'resource'].includes(kind))
     .flatMap(({ id, data }) => [...textsIn(data, id)]);
-  const spoken = activities.map((activity) => [`${activity.id}.engine`, engines[activity.engine.id].instructions(activity.config)] as const);
+  const spoken = activities.flatMap((activity) =>
+    ([1, 2, 3] as const).map((level) => [`${activity.id}.engine.${level}`, engines[activity.engine.id].instructions(activity.config, level)] as const),
+  );
 
   it('exist in all three languages', () => {
     expect([...texts, ...spoken].flatMap(([path, text]) => LANGS.filter((lang) => !text[lang]?.trim()).map((lang) => `${path}: ${lang}`))).toEqual([]);

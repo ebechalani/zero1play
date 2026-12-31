@@ -159,7 +159,7 @@
     border: 0;
     border-radius: calc(var(--c) * 0.3);
     background: none;
-    touch-action: manipulation;
+    touch-action: none;
   }
   .lu-column[data-open] {
     cursor: pointer;

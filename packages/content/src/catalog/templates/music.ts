@@ -33,9 +33,9 @@ const templates: TemplateDraft[] = [
     id: 'read-and-play', engineId: 'music', group: 'creative', preset: { mode: 'read' },
     name: text('Read and play', 'Lis et joue', 'لِنَقْرَأْ وَنَعْزِفْ'),
     description: text(
-      'A short tune stands on the staff, and children play it on the piano. Among them are songs that everybody knows.',
-      'Un petit air est écrit sur la portée, et les enfants le jouent au piano. On y trouve des chansons connues de tous.',
-      'لحن قصير مكتوب على المدرج، ويعزفه الأطفال على البيانو. من بين الألحان أغان يعرفها الجميع.',
+      'Children read a song line by line and play it on the piano. At the end they hear all of it. You choose the songs.',
+      'Les enfants lisent une chanson ligne par ligne et la jouent au piano. À la fin, ils l’entendent en entier. Vous choisissez les chansons.',
+      'يقرأ الأطفال أغنية سطرًا بعد سطر ويعزفونها على البيانو، ثم يسمعونها كاملة في النهاية. يمكنك اختيار الأغاني.',
     ),
   },
   {

@@ -5,7 +5,7 @@ import { CharacterView } from '@zero1/engine-sdk';
 
 const BODY = 'M80 6c30 22 44 58 44 98 0 34-8 62-18 82H54c-10-20-18-48-18-82C36 64 50 28 80 6Z';
 
-const Hull = () => (
+export const Hull = () => (
   <svg viewBox="0 0 160 220" aria-hidden className="sm-hull">
     <defs>
       <linearGradient id="sm-hull-white" x1="0" y1="0" x2="1" y2="0.2">

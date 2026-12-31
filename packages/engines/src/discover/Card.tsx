@@ -109,7 +109,7 @@ function Compare({ id }: { id: SkyId }) {
     const box = size / ballOf(which);
     return (
       <svg x={x - box / 2} y={VIEW.height / 2 + 2 - box / 2} width={box} height={box} viewBox="0 0 100 100">
-        <Planet id={which} />
+        <Planet id={which} isBare />
       </svg>
     );
   };

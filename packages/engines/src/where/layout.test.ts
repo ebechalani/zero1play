@@ -1,5 +1,6 @@
 // The pictures have to say the same as the words. A child who looks closely must always be right.
 import { describe, expect, it } from 'vitest';
+import { neighbour } from '@zero1/engine-sdk/drag/geometry.ts';
 import { layoutOf, solidOf, spotAt, type Rect } from './layout.ts';
 import { miniOf } from './Mini.tsx';
 import { isTrueAt, MARK_IDS, PAIRS, PEOPLE, placeOf, placesOf, type World } from './places.ts';
@@ -70,6 +71,22 @@ describe('where: the pictures agree with the words', () => {
     for (const world of WORLDS) {
       const { spots } = layoutOf(world);
       for (const a of spots) for (const b of spots) if (a.place < b.place) expect(overlap(a.hit, b.hit) / Math.min(area(a.hit), area(b.hit)), `${name(world)}: ${a.place} and ${b.place}`).toBeLessThan(0.45);
+    }
+  });
+
+  it('lets the arrow keys walk to every place', () => {
+    for (const world of WORLDS) {
+      const all = layoutOf(world).spots.map(({ place, hit }) => ({ id: place, box: hit }));
+      const reached = new Set([all[0].id]);
+      // A set grows while one walks through it.
+      for (const id of reached) {
+        const from = all.find((spot) => spot.id === id)!.box;
+        for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'] as const) {
+          const next = neighbour(from, all.filter((spot) => spot.id !== id), key);
+          if (next) reached.add(next);
+        }
+      }
+      expect(reached.size, name(world)).toBe(all.length);
     }
   });
 

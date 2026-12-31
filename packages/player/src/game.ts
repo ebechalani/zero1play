@@ -1,4 +1,4 @@
-import { ActivityUnplayable, hasText, type Activity, type Lang, type LocalizedText } from '@zero1/core';
+import { ActivityUnplayable, hasText, type Activity, type Difficulty, type Lang, type LocalizedText } from '@zero1/core';
 import { ENGINES } from '@zero1/engines/logic.ts';
 import { createGame, type Game, type GameOptions } from './session.ts';
 import { K } from './texts.ts';
@@ -17,7 +17,7 @@ export function openGame(options: Omit<GameOptions, 'engines'>): OpenedGame {
 }
 
 /** What the child is asked to do: the author's words, otherwise those of the engine. */
-export function instructionOf(activity: Activity, config: unknown, lang: Lang): LocalizedText {
+export function instructionOf(activity: Activity, config: unknown, lang: Lang, difficulty: Difficulty): LocalizedText {
   if (hasText(activity.instructions, lang)) return activity.instructions;
-  return ENGINES[activity.engine.id as keyof typeof ENGINES].instructions(config);
+  return ENGINES[activity.engine.id as keyof typeof ENGINES].instructions(config, difficulty);
 }

@@ -51,6 +51,8 @@ export interface AttemptReport {
   correct: boolean;
   /** The resource being learned, so the app can offer revision. */
   resourceId?: string;
+  /** Only counts: no sound, and no remark of the friend. For games that report several questions at once, or say themselves how it went. */
+  quiet?: boolean;
 }
 
 /** What a stage can do. The player supplies it. */

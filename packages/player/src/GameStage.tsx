@@ -73,8 +73,10 @@ export function GameStage({ game, activity, library, audio, companion, effects, 
       attempt(report) {
         const outcome = game.attempt(report);
         if (outcome === 'ignored') return;
-        audio.sfx(outcome === 'retry' ? 'retry' : 'correct');
-        companion.react(outcome === 'retry' ? 'encouraging' : 'happy', 1300);
+        if (!report.quiet) {
+          audio.sfx(outcome === 'retry' ? 'retry' : 'correct');
+          companion.react(outcome === 'retry' ? 'encouraging' : 'happy', 1300);
+        }
         answer.current?.(outcome);
       },
       markSolved: () => game.markSolved(),

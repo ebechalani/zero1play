@@ -25,10 +25,10 @@ export interface WordPlan {
 /** A picture, the word to copy when there is one, and the boxes for its letters. Nothing covers anything. */
 export function wordPlan({ width, height }: Size, signs: number, hasModel: boolean, scale = 1): WordPlan {
   const slotIn = (room: number, most: number) => clamp(Math.min(room / (signs * 1.12 + 0.2), most), 20, 84 * Math.max(1, scale));
-  if (width > height * 1.7) {
-    const picture = Math.max(40, Math.min(height - 14, width * 0.4, 380));
-    return { layout: 'wide', picture, slot: slotIn(width - picture - 52, height * 0.42) };
-  }
+  const tall = Math.max(40, Math.min(height - 14, width * 0.4, 380));
+  const beside = width - tall - 52;
+  // A long word gets the whole width, or its boxes would be tiny.
+  if (width > height * 1.7 && beside >= signs * 36) return { layout: 'wide', picture: tall, slot: slotIn(beside, height * 0.42) };
   const slot = slotIn(width - 20, height * 0.26);
   const left = height - slot * 1.4 - 26;
   const stacked = left - (hasModel ? 52 : 0);

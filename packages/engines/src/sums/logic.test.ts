@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { inHat, type HatRound } from './hat.ts';
 import { helpFor } from './help.ts';
 import { sums, type RocketRound, type SumsConfig, type SumsRound } from './logic.ts';
+import { paperHat, paperSums, paperTen } from './paper.ts';
 import { choicesFor, keyOf, makeSums, SIGNS, type Sign, type Sum } from './sums.ts';
 import { isTen, tensIn, type FriendsRound, type PairsRound, type SplitRound } from './ten.ts';
 
@@ -195,4 +196,27 @@ describe('the magic hat', () => {
 
 it('a teacher decides how many rounds there are', () => {
   for (const mode of ['rocket', 'ten', 'hat']) for (const level of LEVELS) for (const rounds of [1, 12, 20]) expect(plan({ mode }, level, 9, { rounds })).toHaveLength(rounds);
+});
+
+describe('sheets of paper', () => {
+  it('have at least twenty sums in every game, all right, and the same ones for the solutions', () => {
+    for (const level of LEVELS) {
+      for (const seed of SEEDS.slice(0, 20)) {
+        for (const sign of SIGNS) {
+          const config = sums.schema.parse({ signs: [sign] });
+          const [round] = plan<RocketRound>(config, level, seed);
+          const sheet = paperSums(config, config.levels[level], round);
+          expect(sheet).toHaveLength(30);
+          for (const sum of sheet) expect(sum.answer).toBe(result(sum));
+          expect(paperSums(config, config.levels[level], round)).toEqual(sheet);
+        }
+        const tens = paperTen(plan({ mode: 'ten' }, level, seed));
+        expect(new Set(tens.map((round) => JSON.stringify(round))).size).toBe(20);
+        const { levels } = sums.schema.parse({ mode: 'hat' });
+        const stories = paperHat(levels[level], plan({ mode: 'hat', items: ['ball', 'star'] }, level, seed));
+        expect(stories).toHaveLength(20);
+        for (const { steps, asks } of stories) for (const { of, answer } of asks) expect(answer).toBe(inHat(steps, of));
+      }
+    }
+  });
 });

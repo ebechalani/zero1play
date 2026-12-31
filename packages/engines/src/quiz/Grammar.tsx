@@ -10,7 +10,7 @@ import { Board, BoardButton } from './Board.tsx';
 import { lineHeightOf, useMeasure } from './letters.ts';
 import type { QuizConfig } from './logic.ts';
 import type { GrammarRound } from './plan.ts';
-import { fontFor, planSentence, signOf, textRoom } from './room.ts';
+import { fontFor, gapOf, planSentence, signOf, textRoom } from './room.ts';
 import { ClassSign, TONES } from './Sign.tsx';
 import { CLASS_WORDS, S } from './strings.ts';
 import { tell, useEntrance, useKeyFocus, useReader } from './talk.ts';
@@ -122,7 +122,7 @@ export function GrammarStage({ config, round, env, api }: StageProps<QuizConfig,
   const isMore = !isHelped && !isShown && targets.length > 1;
   return (
     <div className="quiz-stage" {...keys} onKeyDown={walkWithArrows} style={{ '--z1-speed': env.speed } as CSSProperties}>
-      <div className="quiz-table" data-beside={plan.isBeside || undefined}>
+      <div className="quiz-table" data-beside={plan.isBeside || undefined} style={{ gap: gapOf({ width, height }) }}>
         <div data-pop>
           <Board size={board} isGlad={isShown}>
             <ClassSign kind={ask} size={signOf(board)} />

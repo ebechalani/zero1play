@@ -15,7 +15,6 @@ export const S = defineStrings('sums', {
   bestTime: { en: 'Best flight', fr: 'Meilleur vol', ar: 'أَفْضَلُ رِحْلَة' },
   seconds: { en: '{n} s', fr: '{n} s', ar: '{n} ث' },
 
-  dot: { en: 'Dot {n}', fr: 'Point {n}', ar: 'النُّقْطَة {n}' },
   frame: { en: 'Ten places, {n} are full', fr: 'Dix places, dont {n} pleines', ar: 'عَشَرَةُ أَمَاكِن، الْمُمْتَلِئَةُ {n}' },
   chosen: { en: '{n}, chosen', fr: '{n}, choisi', ar: '{n}، مُخْتَار' },
   row: { en: 'Which two make ten?', fr: 'Lesquels font dix ensemble ?', ar: 'أَيُّ عَدَدَيْنِ مَجْمُوعُهُمَا عَشَرَة؟' },
@@ -29,7 +28,8 @@ export const S = defineStrings('sums', {
   goIn: { en: 'In: {n}', fr: 'Entrées : {n}', ar: 'دَخَلَ: {n}' },
   goOut: { en: 'Out: {n}', fr: 'Sorties : {n}', ar: 'خَرَجَ: {n}' },
   inside: { en: 'How many are in the hat now?', fr: 'Combien y en a-t-il dans le chapeau, maintenant ?', ar: 'كَمْ يُوجَدُ فِي الْقُبَّعَةِ الْآن؟' },
-  star: { en: 'Star', fr: 'Étoile', ar: 'نَجْمَة' },
+  yellowStar: { en: 'Yellow star', fr: 'Étoile jaune', ar: 'نَجْمَةٌ صَفْرَاء' },
+  blueStar: { en: 'Blue star', fr: 'Étoile bleue', ar: 'نَجْمَةٌ زَرْقَاء' },
   numbers: { en: 'Numbers', fr: 'Nombres', ar: 'الْأَعْدَاد' },
 });
 

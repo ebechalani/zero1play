@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useEffectEvent, useState, type CSSProperties } from 'react';
 import { Picture, useEnding, usePress, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { RoundButton } from '@zero1/ui';
@@ -94,18 +94,17 @@ export function Hat({ round, env, api }: StageProps<SumsConfig, HatRound>) {
     const id = kinds[kind] ?? null;
     return id === null ? <Star isBlue={kind === 1} /> : <Picture resource={env.resource(id)} still alt="" />;
   };
-  const nameOf = (kind: 0 | 1) => t(env.resource(kinds[kind] ?? '')?.name) || t(S.star);
+  const nameOf = (kind: 0 | 1) => t(env.resource(kinds[kind] ?? '')?.name) || t(kind === 0 ? S.yellowStar : S.blueStar);
   const story = steps.map(({ kind, count }) => `${t(count > 0 ? S.goIn : S.goOut, { n: n(Math.abs(count)) })} (${nameOf(kind)})`).join(', ');
   useEffect(() => {
     if (isOver && !isShown) api.announce(story);
   }, [isOver, asked]);
 
-  const stage = useRef<HTMLDivElement>(null);
   const showsStory = !isShown && (env.hint > 0 || env.reducedMotion);
   const askedKinds = ask.of === 'all' ? kinds.map((_, kind) => kind as 0 | 1) : [ask.of];
   let withNumber = 0;
   return (
-    <div className="sm-hat" ref={stage} data-still={env.reducedMotion || undefined} data-shown={isShown || undefined}>
+    <div className="sm-hat" data-still={env.reducedMotion || undefined} data-shown={isShown || undefined}>
       <div className="sm-hat-scene" dir="ltr">
         <div className="sm-hat-place">
           <button type="button" className="sm-hat-toy" aria-label={`${t(S.hat)}. ${isOver ? story : ''}`} {...poke}>
@@ -154,7 +153,7 @@ export function Hat({ round, env, api }: StageProps<SumsConfig, HatRound>) {
         <div className="sm-ask" data-waits={!isOver || undefined}>
           {isOver && (
             <>
-              <SumPlate id={asked} ems={3.4 + askedKinds.length * 1.4} label={t(S.hat)} onHear={() => void api.say(spoken(S.inside))}>
+              <SumPlate id={asked} ems={3.4 + askedKinds.length * 1.4} label={`${t(S.inside)} (${askedKinds.map(nameOf).join(' + ')})`} onHear={() => void api.say(spoken(S.inside))}>
                 {askedKinds.map((kind) => <span key={kind} className="sm-asked">{thingOf(kind)}</span>)}
                 <i>=</i>
                 <Slot />

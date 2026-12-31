@@ -123,7 +123,7 @@ function Pages({ activity, planned: { config, rounds }, level, answers }: { acti
   const library = useLibraryContent();
   const env = { lang, dir, numerals, difficulty: level, catalog: library.catalog, resource: (id: string) => library.resource(id) ?? activity.snapshots.find((resource) => resource.id === id) };
   return Exercises && (
-    <WorksheetProvider title={t(activity.title)} instruction={t(instructionOf(activity, config, lang))} answers={answers}>
+    <WorksheetProvider title={t(activity.title)} instruction={t(instructionOf(activity, config, lang, level))} answers={answers}>
       <Exercises config={config} rounds={rounds} env={env} answers={answers} />
     </WorksheetProvider>
   );

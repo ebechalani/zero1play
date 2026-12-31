@@ -39,7 +39,7 @@ export function Beside({ mat, frame: { view }, track, width, seed }: { mat: Excl
   const [start, end] = [track.points[0], track.points.at(-1)!];
   const placed: Point[] = [];
   for (let i = 0; i < 90 && placed.length < 11; i++) {
-    const spot = { x: view.left + 9 + rng.next() * (view.width - 18), y: view.top + 10 + rng.next() * (view.height - 20) };
+    const spot = { x: view.left + 13 + rng.next() * (view.width - 26), y: view.top + 10 + rng.next() * (view.height - 20) };
     const isFree = track.points.every((point) => distance(point, spot) > width / 2 + 10) && distance(start, spot) > 28 && distance(end, spot) > 28 && placed.every((other) => distance(other, spot) > 24);
     if (isFree) placed.push(spot);
   }

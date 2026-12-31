@@ -127,6 +127,21 @@
     height: 82%;
     aspect-ratio: 1;
   }
+  /* Everything has found its place. */
+  .wh-ask-done {
+    flex: none;
+    display: grid;
+    place-items: center;
+    height: 78%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 26%, var(--color-leaf), var(--color-leaf-deep) 70%);
+    color: var(--color-white);
+  }
+  .wh-ask-done svg {
+    width: 62%;
+    height: 62%;
+  }
   .wh-ask-text {
     flex: 1;
     min-width: 0;
@@ -516,14 +531,14 @@
   }
   .wh-paper-hands {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 5mm;
     margin: 0;
     padding: 0;
     list-style: none;
   }
   .wh-paper-hands[data-few] {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .wh-paper-hands > li {
     position: relative;
@@ -542,7 +557,7 @@
   }
   .wh-paper-hands img {
     width: auto;
-    height: 58mm;
+    height: 54mm;
     max-width: none;
   }
 

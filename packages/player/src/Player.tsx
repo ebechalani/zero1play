@@ -129,7 +129,7 @@ function createAlarm(isAwake: boolean) {
 }
 
 function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof createAlarm> }) {
-  const { activity, library, companion: friend, settings, muted, onMuted, onProgress, onPlayed, onFinish, onExit, outro, game, levels, relaxed = false, controls, quiet = false, alarm, onAnswer } = props;
+  const { activity, library, difficulty, companion: friend, settings, muted, onMuted, onProgress, onPlayed, onFinish, onExit, outro, game, levels, relaxed = false, controls, quiet = false, alarm, onAnswer } = props;
   const { lang, dir, t, spoken } = useLocale();
   const shared = useAudio();
   const [audio] = useState(() => (quiet ? sleepy(shared, alarm.isAwake) : shared));
@@ -143,7 +143,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   const state = useStore(game);
   const { phase, roundIndex, run, hint, paused, roundSolved } = state;
   const scene = useMemo(() => sceneFor(activity, library, friend), [activity, library, friend]);
-  const instruction = useMemo(() => instructionOf(activity, game.config, lang), [activity, game, lang]);
+  const instruction = useMemo(() => instructionOf(activity, game.config, lang, difficulty), [activity, game, lang, difficulty]);
   // The layout belongs to the game. It does not change with every remark of the friend.
   const { length } = t(instruction).replace(/\p{M}/gu, '');
   const words = length > MANY_WORDS ? 'many' : length > FEW_WORDS ? 'some' : 'few';

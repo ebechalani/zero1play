@@ -39,6 +39,21 @@ check('fingers let pieces fall, and a full column shakes its head', demo('Four',
   equal('the reports', await reports(table), WON);
 }, { hasTouch: true, viewport: { width: 390, height: 844 } });
 
+check('the hanging piece is pulled to a column, with a mouse and with a finger', demo('Four', '&lang=ar'), async (table) => {
+  const { page } = table;
+  await beside(table);
+  const at = async (column) => table.at(place(table, column));
+  const filled = () => page.evaluate(() => [...document.querySelectorAll('.lu-piece')].map((piece) => Number(piece.style.getPropertyValue('--x'))).sort());
+  const [from, to] = [await at(2), await at(5)];
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 6 });
+  await page.mouse.up();
+  equal('the columns with a piece', await filled(), [5]);
+  await table.swipe(to, await at(0));
+  equal('the columns with a piece', await filled(), [0, 5]);
+}, { hasTouch: true });
+
 check('with keys only: Tab goes to the board, arrows walk, Enter plays', demo('Four', '&lang=ar'), async (table) => {
   const { page } = table;
   await page.locator('.lu-column[tabindex="0"]').focus();

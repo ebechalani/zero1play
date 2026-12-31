@@ -16,8 +16,9 @@ const HIGHEST = MIDDLE_C + 24;
 const NARROW = 720;
 /** Keys of a real piano are long, but not longer than this, seen from the width of eight of them. */
 const LONGEST = 0.95;
-/** Room for the button that finishes, above the singers. */
-const BUTTON = 50;
+/** Height of the singers on two steps, seen from the width of all, and room for the button that finishes above them. */
+const STEPS = 0.33;
+const BUTTON = 76;
 
 type FreeProps = StageProps<MusicConfig, RoundOf<'free'>>;
 
@@ -47,11 +48,12 @@ function SingingPiano({ env, api, button }: FreeProps & { button: ReactNode }) {
     api.note(pitch, { seconds: SECONDS });
     sing(pitch);
   };
-  // On a phone that stands upright there is much room above the piano.
-  const above = height - Math.min(height * 0.72, width * LONGEST);
+  // On a screen that stands upright the singers stand on two steps, with the button above the last one.
+  const steps = Math.min(height * 0.5, width * STEPS + BUTTON);
+  const above = Math.max(height > width ? steps : 0, height - Math.min(height * 0.72, width * LONGEST));
   return (
     <div ref={stage} dir="ltr" className="mu-stage mu-free" data-low={width > height * 1.9 || undefined} style={{ '--above': `${above}px` } as CSSProperties}>
-      <Choir pitches={whiteKeys(MIDDLE_C, TOP)} inTwoRows={above > width * 0.3 + BUTTON} singing={singing} onPlay={(pitch) => env.paused || play(pitch)} />
+      <Choir pitches={whiteKeys(MIDDLE_C, TOP)} inTwoRows={above >= width * STEPS + BUTTON} singing={singing} onPlay={(pitch) => env.paused || play(pitch)} />
       {button}
       <div className="mu-instrument">
         <Piano from={MIDDLE_C} to={TOP} colors black={env.difficulty > 1} names={env.difficulty > 1} onPlay={play} disabled={env.paused} label={t(S.piano)} />

@@ -36,14 +36,14 @@ export function closeUp(layout: Layout, place: PlaceId, width: number, height: n
 }
 
 export function Mini({ world: big, place: answer, width, height }: { world: World; place: PlaceId; width: number; height: number }) {
-  const { world, place, layout, frame, spot } = useMemo(() => {
+  const { world, layout, frame, spot } = useMemo(() => {
     const small = miniOf(big, answer);
     const layout = layoutOf(small.world);
     const frame = closeUp(layout, small.place, width, height);
     return { ...small, layout, frame, spot: spotAt(layout, small.place) };
   }, [big, answer, width, height]);
   return (
-    <span className="wh-mini" data-place={place} style={{ width, height }} aria-hidden>
+    <span className="wh-mini" style={{ width, height }} aria-hidden>
       <SceneView world={world} layout={layout} frame={frame} plain>
         <Drawing svg={BALL} className="wh-mini-ball" style={boxStyle(frame, spot.box, spot.layer)} />
       </SceneView>

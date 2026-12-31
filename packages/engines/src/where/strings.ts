@@ -52,18 +52,18 @@ export const PLACES = defineStrings('where.places', {
   'tree-beside': { en: 'beside the tree', fr: 'à côté de l’arbre', ar: 'بِجَانِبِ الشَّجَرَة' },
 
   // "À la gauche du robot" is the robot's own left. "À gauche du robot" could also be ours.
-  'robot-left': { en: 'on the robot’s left', fr: 'à la gauche du robot', ar: 'عَنْ يَسَارِ الرُّوبُوت' },
-  'robot-right': { en: 'on the robot’s right', fr: 'à la droite du robot', ar: 'عَنْ يَمِينِ الرُّوبُوت' },
+  'robot-left': { en: 'on the robot’s left', fr: 'à\u00A0la\u00A0gauche du robot', ar: 'عَنْ يَسَارِ الرُّوبُوت' },
+  'robot-right': { en: 'on the robot’s right', fr: 'à\u00A0la\u00A0droite du robot', ar: 'عَنْ يَمِينِ الرُّوبُوت' },
   'robot-behind': { en: 'behind the robot', fr: 'derrière le robot', ar: 'خَلْفَ الرُّوبُوت' },
   'robot-front': { en: 'in front of the robot', fr: 'devant le robot', ar: 'أَمَامَ الرُّوبُوت' },
 
-  'child-left': { en: 'on the child’s left', fr: 'à la gauche de l’enfant', ar: 'عَنْ يَسَارِ الطِّفْل' },
-  'child-right': { en: 'on the child’s right', fr: 'à la droite de l’enfant', ar: 'عَنْ يَمِينِ الطِّفْل' },
+  'child-left': { en: 'on the child’s left', fr: 'à\u00A0la\u00A0gauche de l’enfant', ar: 'عَنْ يَسَارِ الطِّفْل' },
+  'child-right': { en: 'on the child’s right', fr: 'à\u00A0la\u00A0droite de l’enfant', ar: 'عَنْ يَمِينِ الطِّفْل' },
   'child-behind': { en: 'behind the child', fr: 'derrière l’enfant', ar: 'خَلْفَ الطِّفْل' },
   'child-front': { en: 'in front of the child', fr: 'devant l’enfant', ar: 'أَمَامَ الطِّفْل' },
 
-  'bear-left': { en: 'on the bear’s left', fr: 'à la gauche de l’ours', ar: 'عَنْ يَسَارِ الدُّبّ' },
-  'bear-right': { en: 'on the bear’s right', fr: 'à la droite de l’ours', ar: 'عَنْ يَمِينِ الدُّبّ' },
+  'bear-left': { en: 'on the bear’s left', fr: 'à\u00A0la\u00A0gauche de l’ours', ar: 'عَنْ يَسَارِ الدُّبّ' },
+  'bear-right': { en: 'on the bear’s right', fr: 'à\u00A0la\u00A0droite de l’ours', ar: 'عَنْ يَمِينِ الدُّبّ' },
   'bear-behind': { en: 'behind the bear', fr: 'derrière l’ours', ar: 'خَلْفَ الدُّبّ' },
   'bear-front': { en: 'in front of the bear', fr: 'devant l’ours', ar: 'أَمَامَ الدُّبّ' },
 });

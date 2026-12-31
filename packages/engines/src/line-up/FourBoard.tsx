@@ -1,4 +1,4 @@
-import { useId, useState, type CSSProperties } from 'react';
+import { useId, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { usePress } from '@zero1/engine-sdk';
 import { useT } from '@zero1/i18n';
 import { Piece } from '../kit/match/Piece.tsx';
@@ -26,11 +26,36 @@ export function FourBoard({ match, rules, shape: { cols, rows }, size, placeName
   const places = usePlaces(gridPlaces(cols, 1), Math.floor(cols / 2));
   const [aim, setAim] = useState(places.at);
   const winning = match.outcome !== null ? rules.winning(state) : [];
-  const press = usePress<HTMLButtonElement>((button) => {
-    const column = Number(button.dataset.place);
+  const stand = useRef<HTMLDivElement>(null);
+  const drop = (column: number) => {
     setAim(column);
-    if (!match.play(column) && !moves.includes(column) && moves.length > 0) refuse(button.parentElement!, api);
-  });
+    if (!match.play(column) && !moves.includes(column) && moves.length > 0) refuse(stand.current!, api);
+  };
+  const press = usePress<HTMLButtonElement>((button) => drop(Number(button.dataset.place)));
+
+  /** The hanging piece can also be pulled to another column: whoever lets go lets it fall. */
+  const held = useRef<{ id: number; from: number } | null>(null);
+  const columnAt = ({ clientX }: PointerEvent) => {
+    const { left, width } = stand.current!.getBoundingClientRect();
+    return Math.floor(((clientX - left) / width) * (cols + 2 * POST) - POST);
+  };
+  const isOn = (column: number) => column >= 0 && column < cols;
+  const pull = {
+    onPointerDown: (event: PointerEvent) => void (held.current = { id: event.pointerId, from: columnAt(event) }),
+    onPointerMove(event: PointerEvent) {
+      if (held.current?.id !== event.pointerId) return;
+      if (event.buttons === 0) held.current = null;
+      else if (isOn(columnAt(event))) setAim(columnAt(event));
+    },
+    onPointerUp(event: PointerEvent) {
+      const [hold, column] = [held.current, columnAt(event)];
+      if (hold?.id !== event.pointerId) return;
+      held.current = null;
+      // Whoever has not moved has pressed the button of this column.
+      if (column !== hold.from && isOn(column)) drop(column);
+    },
+    onPointerCancel: () => void (held.current = null),
+  };
   const content = (column: number) => {
     const pieces = Array.from({ length: rows }, (_, i) => state.cells[(rows - 1 - i) * cols + column]!).filter((cell) => cell !== EMPTY);
     return pieces.length > 0 ? pieces.map((side) => names[Number(side)]).join(', ') : t(S.empty);
@@ -38,17 +63,17 @@ export function FourBoard({ match, rules, shape: { cols, rows }, size, placeName
   const canPlay = moves.length > 0 && turn !== null;
   const over = tip ?? aim;
   return (
-    <div className="lu-stand" role="group" aria-label={t(S.board)} style={{ '--c': `${size.width / (cols + 2 * POST)}px`, '--post': POST, '--sky': SKY, '--rim': RIM, '--rows': rows, '--cols': cols } as CSSProperties}>
+    <div ref={stand} className="lu-stand" {...pull} role="group" aria-label={t(S.board)} style={{ '--c': `${size.width / (cols + 2 * POST)}px`, '--post': POST, '--sky': SKY, '--rim': RIM, '--rows': rows, '--cols': cols } as CSSProperties}>
       <div className="lu-back" />
       {tip !== null && <div className="lu-beam" style={{ '--x': tip } as CSSProperties} />}
       <div className="lu-pieces">
-        {[...state.cells].map((held, cell) => {
-          if (held === EMPTY) return null;
+        {[...state.cells].map((side, cell) => {
+          if (side === EMPTY) return null;
           const [x, y, order] = [cell % cols, Math.floor(cell / cols), winning.indexOf(cell)];
           return (
             <span key={cell} className="lu-piece" data-front={order >= 0 || undefined} style={{ '--x': x, '--y': y } as CSSProperties}>
               <span className="lu-fall" style={{ '--fall': y + 1, '--time': `${fallTime(y)}ms` } as CSSProperties} onAnimationEnd={({ animationName }) => animationName === 'lu-fall' && api.sfx('drop')}>
-                <Piece side={Number(held) as Side} look={order >= 0 ? 'winning' : 'idle'} order={order} />
+                <Piece side={Number(side) as Side} look={order >= 0 ? 'winning' : 'idle'} order={order} />
               </span>
             </span>
           );
