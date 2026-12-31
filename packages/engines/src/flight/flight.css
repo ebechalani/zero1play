@@ -1,0 +1,420 @@
+/* The sky is a window of its own, so the game looks the same in front of every scene. */
+.fl-stage {
+  position: absolute;
+  inset: 0;
+}
+.fl-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: clamp(1.25rem, 3.4vmin, 2.5rem);
+  background: linear-gradient(to bottom, #4fb2f7, #8fd3ff 46%, #d9f3ff 80%, #fff3d6);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.fl-sky::after {
+  content: '';
+  position: absolute;
+  z-index: 9;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 clamp(0.25rem, 0.8vmin, 0.5rem) rgb(255 255 255 / 0.85),
+    inset 0 0.5rem 1rem rgb(27 70 184 / 0.22);
+  pointer-events: none;
+}
+.fl-sky[data-night] {
+  background: linear-gradient(to bottom, #1c2568, #37409a 50%, #6a63bf 82%, #a488d8);
+}
+
+/* ---------- Behind the game ---------- */
+
+.fl-backdrop,
+.fl-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.fl-sun {
+  position: absolute;
+  left: 4%;
+  width: min(16vmin, 20%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff6cf, #ffd75e 38%, #fbb524 78%, #f59a1f);
+  box-shadow: 0 0 0 1.8vmin rgb(255 236 160 / 0.32), 0 0 0 4.2vmin rgb(255 236 160 / 0.18);
+}
+[data-night] .fl-sun {
+  background: radial-gradient(circle at 34% 30%, #ffffff, #f4f1ff 45%, #cfc8f4 85%);
+  box-shadow: 0 0 0 1.8vmin rgb(255 255 255 / 0.1), 0 0 0 4.2vmin rgb(255 255 255 / 0.06);
+}
+.fl-stars {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  fill: #fff6cf;
+}
+.fl-sky:not([data-night]) .fl-stars {
+  display: none;
+}
+.fl-layer {
+  right: auto;
+  display: flex;
+  animation: fl-drift 60s linear infinite;
+  will-change: transform;
+}
+.fl-layer > svg {
+  flex: none;
+  height: 100%;
+  overflow: visible;
+}
+.fl-layer {
+  fill: #ffffff;
+}
+.fl-layer[data-layer='far'] {
+  opacity: 0.32;
+}
+.fl-layer[data-layer='middle'] {
+  opacity: 0.4;
+}
+.fl-layer[data-layer='near'] {
+  opacity: 0.92;
+}
+.fl-hill-far {
+  fill: #9bdcae;
+}
+.fl-hill {
+  fill: #6fcb74;
+}
+.fl-trunk {
+  fill: #a8693f;
+}
+.fl-leaves {
+  fill: #38a566;
+}
+[data-night] .fl-layer {
+  fill: #c4bcf5;
+}
+[data-night] :is(.fl-layer[data-layer='far'], .fl-layer[data-layer='middle']) {
+  opacity: 0.2;
+}
+[data-night] .fl-hill-far {
+  fill: #4d5cae;
+}
+[data-night] .fl-hill {
+  fill: #35519a;
+}
+[data-night] .fl-leaves {
+  fill: #23407f;
+}
+[data-still] .fl-layer {
+  animation: none;
+}
+[data-paused] .fl-layer {
+  animation-play-state: paused;
+}
+
+/* ---------- Clouds ---------- */
+
+.fl-cloud,
+.fl-gone {
+  position: absolute;
+}
+.fl-cloud {
+  z-index: 2;
+  top: 0;
+  left: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  will-change: transform;
+}
+.fl-cloud:focus-visible {
+  outline-offset: 0.125rem;
+}
+.fl-cloud-body {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.fl-cloud-drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.fl-cloud b {
+  position: absolute;
+  inset: 24% 0 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--cloud) * 0.6 / max(1, 0.62 + var(--digits) * 0.24));
+  font-weight: 700;
+  line-height: 1;
+}
+/* Many Arabic letters hang below their line. */
+.fl-cloud:lang(ar) b {
+  inset: 10% 0 0;
+  font-size: calc(var(--cloud) * 0.52 / max(1, 0.62 + var(--digits) * 0.24));
+}
+/* It glows: a light behind it, and it breathes a little. */
+.fl-cloud[data-guide]::before {
+  content: '';
+  position: absolute;
+  inset: -34% -24%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 214 64 / 1) 48%, rgb(255 225 120 / 0.55) 70%, rgb(255 236 160 / 0));
+  animation: fl-glow calc(var(--time) * 1.4) ease-in-out infinite alternate;
+}
+.fl-cloud[data-guide] .fl-cloud-body {
+  animation: fl-breathe calc(var(--time) * 1.4) ease-in-out infinite alternate;
+}
+[data-still] .fl-cloud[data-guide]::before,
+[data-still] .fl-cloud[data-guide] .fl-cloud-body {
+  animation: none;
+}
+/* A wrong one puffs up, wobbles and lets the plane through. */
+.fl-cloud[data-puffed] .fl-cloud-body {
+  opacity: 0.5;
+  animation: fl-wobble calc(var(--time) * 0.75) ease-out;
+}
+[data-still] .fl-cloud[data-puffed] .fl-cloud-body {
+  animation: none;
+}
+.fl-gone {
+  z-index: 1;
+  pointer-events: none;
+}
+.fl-gone:not([data-burst]) {
+  animation: fl-leave calc(var(--time) * 0.5) ease-out forwards;
+}
+.fl-gone > i {
+  --turn: calc(var(--i) * 51.4deg);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34%;
+  aspect-ratio: 1;
+  margin: -17%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #ffffff 40%, #ffeeb0);
+  animation: fl-burst calc(var(--time) * 0.6) ease-out forwards;
+}
+.fl-splash {
+  position: absolute;
+  z-index: 1;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: -1.75rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.75);
+  pointer-events: none;
+  animation: fl-splash calc(var(--time) * 0.45) ease-out forwards;
+}
+
+/* ---------- The plane and the balloon ---------- */
+
+.fl-craft {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.fl-craft-body {
+  position: absolute;
+  inset: 0;
+  animation: fl-hover calc(var(--time) * 1.6) ease-in-out infinite alternate;
+}
+.fl-drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.fl-craft .fl-friend {
+  position: absolute;
+  width: 35%;
+  bottom: 38%;
+  left: 30.5%;
+}
+.fl-craft[data-craft='balloon'] .fl-friend {
+  width: 42%;
+  bottom: 9%;
+  left: 29%;
+}
+.fl-propeller {
+  transform-origin: 268px 117px;
+  animation: fl-spin calc(var(--time) * 0.16) linear infinite alternate;
+}
+.fl-disc {
+  opacity: 0.38;
+}
+[data-still] :is(.fl-craft-body, .fl-propeller) {
+  animation: none;
+}
+[data-still] .fl-disc {
+  opacity: 0;
+}
+/* At the end the plane loops the loop, and the balloon hops. */
+.fl-craft-body[data-finale] {
+  transform-origin: 50% 190%;
+  animation: fl-loop calc(var(--time) * 1.3) cubic-bezier(0.45, 0.1, 0.4, 1);
+}
+.fl-craft-body[data-finale][data-low] {
+  transform-origin: 50% -90%;
+  animation-name: fl-loop-up;
+}
+[data-craft='balloon'] .fl-craft-body[data-finale] {
+  transform-origin: 50% 90%;
+  animation-name: fl-hop;
+}
+
+/* ---------- The string of flags ---------- */
+
+.fl-string,
+.fl-rope {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.fl-string {
+  z-index: 3;
+}
+.fl-rule,
+.fl-flag {
+  position: absolute;
+  display: grid;
+  place-items: center;
+}
+.fl-rule {
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 26%, #cdb8ff, #8b5cf6 48%, #6938d9);
+  box-shadow: 0 0.25rem 0 #47249e, 0 0.5rem 0.75rem rgb(71 36 158 / 0.3);
+  color: #ffffff;
+  font-size: calc(var(--flag) * 0.72 / max(1.2, 0.35 + var(--digits) * 0.42));
+}
+.fl-flag {
+  --light: #ffffff;
+  --base: #ffffff;
+  --deep: #c9d8f5;
+  border-radius: 14% 14% 46% 46%;
+  transform-origin: 50% 0;
+  line-height: 1;
+}
+.fl-flag::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(255 255 255 / 0.5);
+}
+.fl-flag[data-state='full'] {
+  background: linear-gradient(115deg, var(--light), var(--base) 45%, var(--deep));
+  box-shadow: 0 0.1875rem 0 var(--deep), 0 0.375rem 0.625rem rgb(30 42 90 / 0.18);
+  animation: fl-wave calc(var(--time) * 1.8) ease-in-out infinite alternate;
+}
+.fl-flag[data-state='full']::before {
+  inset: 11%;
+  background: rgb(255 255 255 / 0.93);
+}
+.fl-flag[data-state='next']::before {
+  background: #fff7d6;
+  box-shadow: 0 0 0 0.25rem #ffd040, 0 0 0 0.5rem rgb(255 208 64 / 0.4);
+}
+[data-still] .fl-flag[data-state] {
+  animation: none;
+}
+.fl-flag[data-colour='coral'] { --light: #ffb3a9; --base: #ff6b6b; --deep: #d93d58; }
+.fl-flag[data-colour='yellow'] { --light: #ffe08a; --base: #fbbf24; --deep: #e58214; }
+.fl-flag[data-colour='turquoise'] { --light: #7de8da; --base: #14b8a6; --deep: #0e8f86; }
+.fl-flag[data-colour='purple'] { --light: #cdb8ff; --base: #8b5cf6; --deep: #6938d9; }
+.fl-flag[data-colour='leaf'] { --light: #b7e77b; --base: #5cc45a; --deep: #2e9e5b; }
+.fl-flag[data-colour='orange'] { --light: #ffd0a1; --base: #ff9640; --deep: #e66a1f; }
+.fl-flag b {
+  position: relative;
+  font-size: calc(var(--flag) * 0.64 / max(1, 0.4 + var(--digits) * 0.4));
+  font-weight: 700;
+}
+.fl-asked {
+  color: #b0761a;
+}
+.fl-asked[data-shown] {
+  color: var(--color-ink);
+  opacity: 0.55;
+}
+.fl-flag b[data-new] {
+  z-index: 5;
+  animation: fl-fly calc(var(--time) * 0.75) cubic-bezier(0.5, 0, 0.3, 1) backwards;
+}
+
+/* ---------- Movements ---------- */
+
+@keyframes fl-drift {
+  to { transform: translateX(var(--tile)); }
+}
+@keyframes fl-glow {
+  from { opacity: 0.6; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1.06); }
+}
+@keyframes fl-breathe {
+  to { transform: scale(1.05); }
+}
+@keyframes fl-wobble {
+  0% { transform: none; }
+  18% { transform: scale(1.22, 1.12) rotate(-5deg); }
+  40% { transform: scale(0.96, 1.05) rotate(5deg); }
+  64% { transform: scale(1.05, 0.98) rotate(-3deg); }
+  100% { transform: none; }
+}
+@keyframes fl-leave {
+  to { opacity: 0; transform: translate(-12%, -20%) scale(0.86); }
+}
+@keyframes fl-burst {
+  from { opacity: 1; transform: rotate(var(--turn)) translateY(0) scale(1.25); }
+  to { opacity: 0; transform: rotate(var(--turn)) translateY(-190%) scale(0.3); }
+}
+@keyframes fl-splash {
+  from { opacity: 0.9; transform: scale(0.3); }
+  to { opacity: 0; transform: scale(1.5); }
+}
+@keyframes fl-hover {
+  from { transform: translateY(-2.5%) rotate(-0.8deg); }
+  to { transform: translateY(2.5%) rotate(0.8deg); }
+}
+@keyframes fl-spin {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(-1); }
+}
+@keyframes fl-wave {
+  from { transform: rotate(calc(var(--turn) * -3deg)); }
+  to { transform: rotate(calc(var(--turn) * 3deg)); }
+}
+@keyframes fl-loop {
+  to { transform: rotate(360deg); }
+}
+@keyframes fl-loop-up {
+  to { transform: rotate(-360deg); }
+}
+@keyframes fl-hop {
+  25% { transform: scale(1.08, 0.92); }
+  50% { transform: translateY(-16%) scale(0.95, 1.06); }
+  75% { transform: scale(1.05, 0.95); }
+}
+@keyframes fl-fly {
+  from { transform: translate(var(--from-x), var(--from-y)) scale(2.2); }
+  60% { transform: translate(calc(var(--from-x) * 0.2), calc(var(--from-y) * 0.12)) scale(1.9); }
+  to { transform: none; }
+}

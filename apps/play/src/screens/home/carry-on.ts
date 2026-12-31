@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { Activity, Attempt, SavedSession } from '@zero1/core';
-import { useApp, usePlayLang, useProgress } from '@zero1/runtime';
+import { useActiveProfile, useApp, usePlayLang, useProgress } from '@zero1/runtime';
 import { useShallow } from 'zustand/shallow';
 import { paths } from '../../app/paths.ts';
 import { pathOf, useLibraryContent, useWorlds, worldActivities } from '../../parts/activities.ts';
@@ -51,6 +51,7 @@ export function useCarryOn(): CarryOn | null {
   const lang = usePlayLang();
   const worlds = useWorlds();
   const { sessions, attempts } = useProgress(useShallow(({ sessions, attempts }) => ({ sessions, attempts })));
+  const age = useActiveProfile()?.age ?? null;
   return useMemo(
     () =>
       chooseCarryOn({
@@ -58,8 +59,8 @@ export function useCarryOn(): CarryOn | null {
         attempts,
         worlds: worlds.map(({ world }) => world.id),
         activity: (id) => app.workshop.activity(id) ?? library.activity(id),
-        nextIn: (worldId) => pathOf(worldActivities(app, worldId, lang), attempts).find((stop) => stop.state === 'next')?.activity,
+        nextIn: (worldId) => pathOf(worldActivities(app, worldId, lang), attempts, age).find((stop) => stop.state === 'next')?.activity,
       }),
-    [app, library, lang, worlds, sessions, attempts],
+    [app, library, lang, worlds, sessions, attempts, age],
   );
 }

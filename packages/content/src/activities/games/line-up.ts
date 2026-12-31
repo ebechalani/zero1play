@@ -3,8 +3,13 @@ import type { ActivitySeed } from '../seed.ts';
 
 const games: ActivitySeed[] = [
   {
-    id: 'play-line-up', world: 'game-garden', template: 'line-up', ages: [4, 12], skills: ['think-ahead'],
-    title: text('Line them up', 'Aligne les pions', 'لِنَصُفَّ الْقِطَع'),
+    id: 'three-in-a-row', world: 'game-garden', template: 'three-in-a-row', ages: [4, 9], skills: ['think-ahead'],
+    title: text('Three in a row', 'Trois en ligne', 'ثَلَاثَةٌ فِي صَفّ'),
+    resources: [],
+  },
+  {
+    id: 'four-in-a-row', world: 'game-garden', template: 'four-in-a-row', ages: [6, 12], skills: ['think-ahead', 'planning'],
+    title: text('Four in a row', 'Quatre en ligne', 'أَرْبَعَةٌ فِي صَفّ'),
     resources: [],
   },
 ];

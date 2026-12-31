@@ -1,17 +1,12 @@
-import { Icon } from '@zero1/art';
 import type { StageProps } from '@zero1/engine-sdk';
-import { ToyButton } from '@zero1/ui';
+import { HandsStage } from './HandsStage.tsx';
 import type { WhereConfig, WhereRound } from './logic.ts';
+import { NameStage } from './NameStage.tsx';
+import { PutStage } from './PutStage.tsx';
+import './where.css';
 
 export function Stage({ round, env, api }: StageProps<WhereConfig, WhereRound>) {
-  const finish = () => {
-    if (env.paused) return;
-    api.attempt({ question: `${round.number}`, correct: true });
-    api.complete();
-  };
-  return (
-    <ToyButton size="lg" color="leaf" onClick={finish}>
-      <Icon name="check" />
-    </ToyButton>
-  );
+  if (round.mode === 'name') return <NameStage round={round} env={env} api={api} />;
+  if (round.mode === 'put') return <PutStage round={round} env={env} api={api} />;
+  return <HandsStage round={round} env={env} api={api} />;
 }

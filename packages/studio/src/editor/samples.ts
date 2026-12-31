@@ -28,9 +28,12 @@ const SAMPLES: Record<string, string[]> = {
 };
 
 /** An activity that only exists to be looked at, as the cover of a template. */
-export function sampleOf(template: Template, library: Pick<Library, 'resource' | 'resources' | 'catalog'>, engines: EngineRegistry): Activity | null {
+export function sampleOf(template: Template, library: Pick<Library, 'resource' | 'resources' | 'catalog' | 'activities'>, engines: EngineRegistry): Activity | null {
   const engine = engines[template.engineId];
   if (!engine) return null;
+  // Whoever made our own game of this kind has chosen the pictures that fit best.
+  const ours = SAMPLES[template.id] ? undefined : library.activities().find(({ templateId, status }) => templateId === template.id && status === 'published');
+  if (ours) return ours;
   const wanted = (SAMPLES[template.id] ?? []).flatMap((id) => library.resource(id) ?? []);
   const resources = wanted.length > 0 ? wanted : library.resources().slice(0, 6);
   return createActivity({ engine, template, resources, catalog: library.catalog, lang: 'en', now: nowIso(), id: `sample-${template.id}` });

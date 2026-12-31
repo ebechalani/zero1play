@@ -1,0 +1,93 @@
+// What a finger, a tap or a swipe means for somebody who can only walk in corridors. Pure functions.
+import { exits, headingTo, placeAt, stepFrom, type Heading, type Maze, type Point } from './maze.ts';
+
+/** Around a corner or two the friend finds the way alone. Farther away the child has to show it. */
+const REACH = 3;
+/** So much nearer a step has to bring the friend, in places. Otherwise it would walk to and fro. */
+const GAIN = 0.3;
+
+const away = (maze: Maze, place: number, { x, y }: Point) => {
+  const at = placeAt(maze, place);
+  return Math.hypot(at.x + 0.5 - x, at.y + 0.5 - y);
+};
+
+/** The way to a place that is only a few steps away, or null. */
+function shortWay(maze: Maze, from: number, to: number, isGateOpen: boolean, reach = REACH): number[] | null {
+  let ends = [[from]];
+  for (let steps = 0; steps <= reach; steps++) {
+    const found = ends.find((way) => way.at(-1) === to);
+    if (found) return found.slice(1);
+    ends = ends.flatMap((way) =>
+      exits(maze, way.at(-1)!).flatMap((heading) => {
+        const next = stepFrom(maze, way.at(-1)!, heading, isGateOpen);
+        return next === null || way.includes(next) ? [] : [[...way, next]];
+      }),
+    );
+  }
+  return null;
+}
+
+/** Everything that can be seen from here, down the straight corridors. The gate stops the walk, not the eye. */
+export function inSight(maze: Maze, from: number, isGateOpen: boolean): number[] {
+  return exits(maze, from).flatMap((heading) => straight(maze, from, heading, isGateOpen));
+}
+function straight(maze: Maze, from: number, heading: number, isGateOpen: boolean): number[] {
+  const way: number[] = [];
+  for (let next = stepFrom(maze, from, heading, isGateOpen); next !== null; next = stepFrom(maze, next, heading, isGateOpen)) way.push(next);
+  return way;
+}
+
+/** The next steps of a friend who is pulled by a finger, where 0.5, 0.5 is the middle of the first place: around the next corners, and otherwise as near as one step can bring it. */
+export function follow(maze: Maze, from: number, finger: Point, isGateOpen: boolean): number[] {
+  const clamp = (value: number, count: number) => Math.min(count - 1, Math.max(0, Math.floor(value)));
+  const under = clamp(finger.y, maze.rows) * maze.cols + clamp(finger.x, maze.cols);
+  const way = shortWay(maze, from, under, isGateOpen);
+  if (way) return way;
+  let best = { to: -1, far: away(maze, from, finger) - GAIN };
+  for (const heading of exits(maze, from)) {
+    const to = stepFrom(maze, from, heading, isGateOpen);
+    if (to !== null && away(maze, to, finger) < best.far) best = { to, far: away(maze, to, finger) };
+  }
+  return best.to < 0 ? [] : [best.to];
+}
+
+/** The walk after a tap: straight to a place in sight or around the corner, and to any other one as far as it comes nearer. */
+export function walkTo(maze: Maze, from: number, to: number, isGateOpen: boolean): number[] {
+  const { x, y } = placeAt(maze, to);
+  const at = placeAt(maze, from);
+  if (x === at.x || y === at.y) {
+    const way = to === from ? [] : straight(maze, from, Math.abs(to - from) < maze.cols && y === at.y ? (to > from ? 1 : 3) : to > from ? 2 : 0, isGateOpen);
+    if (way.includes(to)) return way.slice(0, way.indexOf(to) + 1);
+  }
+  const way: number[] = [];
+  for (let here = from; here !== to && way.length < maze.ways.length; here = way.at(-1)!) {
+    const steps = follow(maze, here, { x: x + 0.5, y: y + 0.5 }, isGateOpen);
+    if (steps.length === 0) break;
+    way.push(...steps);
+  }
+  return way;
+}
+
+/** One swipe: along the corridor and around its corners, until there is something to decide or to find. */
+export function runAlong(maze: Maze, from: number, heading: number, isGateOpen: boolean): number[] {
+  const way: number[] = [];
+  let before = from;
+  for (let here = stepFrom(maze, from, heading, isGateOpen); here !== null && !way.includes(here); ) {
+    way.push(here);
+    const back = headingTo(maze, here, before);
+    const on = exits(maze, here).filter((exit) => exit !== back);
+    if (on.length !== 1 || maze.items.includes(here) || here === maze.goal) break;
+    before = here;
+    here = stepFrom(maze, here, on[0], isGateOpen);
+  }
+  return way;
+}
+
+/** The heading of a movement on the screen, or null while it is too short to tell. */
+export function headingOf(dx: number, dy: number, least: number): Heading | null {
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < least) return null;
+  return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy > 0 ? 2 : 0;
+}
+
+/** True where nothing goes on: the only way is the one back. */
+export const isDeadEnd = (maze: Maze, place: number) => exits(maze, place).length === 1 && place !== maze.goal;

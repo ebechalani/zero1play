@@ -35,7 +35,7 @@ export interface TrailPage {
   /** Middle of the arrow that leads back, and of the one that leads on. */
   back: Point | null;
   on: Point | null;
-  /** Whether there is room for a row with a dot for every part. */
+  /** Whether there is room for a row with a dot for every part. Without it, the arrows are enough. */
   hasDots: boolean;
   /** Buttons that nothing may hide behind. */
   buttons: Obstacle[];
@@ -67,11 +67,11 @@ export function partsOf(count: number, room: TrailRoom): { perPage: number; page
     const along = (height - foot) / scale;
     return clamp(Math.floor(along / 150), clamp(Math.floor(along / 95), 2, 3), 7);
   };
+  const partsWith = (foot: number) => ({ perPage: fit(foot), pages: Math.ceil(count / fit(foot)), foot });
   if (count <= fit(0)) return { perPage: fit(0), pages: 1, foot: 0 };
-  // A low window has room for the arrows only.
-  const foot = height < 340 * scale ? 0 : DOTS * scale;
-  const perPage = fit(foot);
-  return { perPage, pages: Math.ceil(count / perPage), foot };
+  const withDots = partsWith(DOTS * scale);
+  // A low window has room for the arrows only, and so has a narrow one when the path is very long.
+  return height < 340 * scale || withDots.pages * DOT * scale > width ? partsWith(0) : withDots;
 }
 
 /** A winding trail through a box: from start to end when it is wide, from top to bottom when it is tall. */

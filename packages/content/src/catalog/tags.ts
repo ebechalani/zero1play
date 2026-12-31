@@ -73,7 +73,8 @@ const WORDS: Record<string, readonly [fr: string, ar: string]> = {
   'school bag': ['sac d’école', 'حقيبة مدرسية'], schoolbag: ['cartable', 'حقيبة مدرسية'], bag: ['sac', 'حقيبة'], cutting: ['découpage', 'قص'], craft: ['bricolage', 'أشغال يدوية'], paper: ['papier', 'ورق'],
   length: ['longueur', 'طول'], 'wax crayons': ['crayons de cire', 'أقلام شمع'], colouring: ['coloriage', 'تلوين'], 'desk bell': ['sonnette', 'جرس المكتب'], ring: ['sonner', 'رنين'],
   reception: ['accueil', 'مكتب الاستقبال'], blackboard: ['tableau noir', 'لوح'], toy: ['jouet', 'لعبة'], play: ['jouer', 'لعب'], 'beach ball': ['ballon de plage', 'كرة الشاطئ'],
-  'soft toy': ['peluche', 'دمية محشوة'], cuddly: ['doudou', 'ناعم'], sport: ['sport', 'رياضة'], instrument: ['instrument', 'آلة موسيقية'], percussion: ['percussion', 'آلات إيقاعية'], rhythm: ['rythme', 'إيقاع'],
+  'soft toy': ['peluche', 'دمية محشوة'], cuddly: ['doudou', 'ناعم'], sport: ['sport', 'رياضة'], football: ['football', 'كرة القدم'],
+  'board games': ['jeux de société', 'ألعاب الطاولة'], chess: ['échecs', 'شطرنج'], lawn: ['pelouse', 'عشب'], instrument: ['instrument', 'آلة موسيقية'], percussion: ['percussion', 'آلات إيقاعية'], rhythm: ['rythme', 'إيقاع'],
   strings: ['cordes', 'أوتار'], brass: ['cuivres', 'آلات نحاسية'], 'wind instrument': ['instrument à vent', 'آلة نفخ'], sound: ['son', 'صوت'], song: ['chanson', 'أغنية'], lute: ['luth', 'عود'],
 
   // Home and clothes

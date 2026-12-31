@@ -1,17 +1,9 @@
-import { Icon } from '@zero1/art';
 import type { StageProps } from '@zero1/engine-sdk';
-import { ToyButton } from '@zero1/ui';
+import { Free } from './Free.tsx';
+import './grid-paint.css';
 import type { GridPaintConfig, GridPaintRound } from './logic.ts';
+import { Rebuild } from './Rebuild.tsx';
 
-export function Stage({ round, env, api }: StageProps<GridPaintConfig, GridPaintRound>) {
-  const finish = () => {
-    if (env.paused) return;
-    api.attempt({ question: `${round.number}`, correct: true });
-    api.complete();
-  };
-  return (
-    <ToyButton size="lg" color="leaf" onClick={finish}>
-      <Icon name="check" />
-    </ToyButton>
-  );
+export function Stage(props: StageProps<GridPaintConfig, GridPaintRound>) {
+  return props.round.mode === 'free' ? <Free {...props} /> : <Rebuild {...props} />;
 }

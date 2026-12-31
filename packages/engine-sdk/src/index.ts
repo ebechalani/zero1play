@@ -44,3 +44,6 @@ export { useWorksheet, WorksheetProvider, type WorksheetFacts } from './workshee
 export { ExercisePages, WorksheetPage, type ExercisePagesProps, type WorksheetPageProps } from './worksheet/WorksheetPage.tsx';
 export { AnswerBox, CutCards, CutLine, JoinColumns, PictureBox, TickCircle, WritingLine } from './worksheet/parts.tsx';
 export type { AnswerBoxProps, CutCardsProps, JoinColumnsProps, PictureBoxProps, WritingLineProps } from './worksheet/parts.tsx';
+
+/* Writing: a keyboard and digits to touch, and the real keyboard. */
+export * from './pads/index.ts';

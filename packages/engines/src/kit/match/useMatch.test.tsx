@@ -1,0 +1,174 @@
+// @vitest-environment happy-dom
+import { act, cleanup, renderHook } from '@testing-library/react';
+import { StrictMode } from 'react';
+import type { StageApi, StageEnv } from '@zero1/engine-sdk';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { lineRules, startOf } from '../../line-up/board.ts';
+import type { Side } from './rules.ts';
+import type { Strength } from './search.ts';
+import { useMatch, type MatchOptions } from './useMatch.ts';
+
+const shape = { cols: 3, rows: 3, need: 3, falls: false };
+const rules = lineRules(shape);
+const strong: Strength = { positions: 6000, depth: 9, overlooks: 0, variety: 0 };
+/** A friend that always takes the first free place from the upper left. */
+const simple = {
+  rules: { ...rules, judge: ({ last }: ReturnType<typeof startOf>, side: Side) => (side === 1 ? -1 : 1) * last! },
+  strength: { positions: 100, depth: 1, overlooks: 0, variety: 0 },
+};
+
+beforeEach(() => void vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] }));
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+function table(options: Partial<MatchOptions<ReturnType<typeof startOf>, number>> & { begins?: Side } = {}) {
+  const api = {
+    attempt: vi.fn(), markSolved: vi.fn(), complete: vi.fn(), announce: vi.fn(), sfx: vi.fn(),
+    say: vi.fn(() => Promise.resolve('none')),
+  };
+  const start = startOf(shape, options.begins ?? 0);
+  const env = { friend: 'one', hint: 0, paused: false, reveal: false, speed: 1, resource: () => undefined } as unknown as StageEnv;
+  const { result, rerender } = renderHook(
+    (change: Partial<StageEnv>) => useMatch({ rules, start, seed: 5, strength: strong, describe: String, ...options, env: { ...env, ...change }, api: api as unknown as StageApi }),
+    { wrapper: StrictMode, initialProps: {} },
+  );
+  return {
+    api,
+    match: () => result.current,
+    now: (change: Partial<StageEnv>) => act(() => rerender(change)),
+    play: (move: number) => act(() => result.current.play(move)),
+    wait: (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms)),
+    do: (what: () => void) => act(what),
+  };
+}
+const answers = ({ api }: ReturnType<typeof table>) => api.attempt.mock.calls.map(([{ question, correct }]) => `${question} ${correct}`);
+
+it('lets the friend answer once, after a natural pause', async () => {
+  const { match, play, wait, api } = table();
+  play(4);
+  expect(match()).toMatchObject({ count: 1, isThinking: true, moves: [], last: 4 });
+  await wait(450);
+  expect(match().count).toBe(1);
+  await wait(500);
+  expect(match()).toMatchObject({ count: 2, isThinking: false });
+  await wait(5000);
+  expect(match().count).toBe(2);
+  expect(api.announce.mock.calls[0]![0]).toBe('Me: 4');
+  expect(api.announce.mock.calls[1]![0]).toMatch(/^One: \d$/);
+});
+
+it('begins with the friend when it is its turn, and stands still while the game is paused', async () => {
+  const { match, wait, now, play } = table({ begins: 1 });
+  now({ paused: true });
+  await wait(3000);
+  expect(match().count).toBe(0);
+  now({});
+  await wait(1000);
+  expect(match().count).toBe(1);
+  now({ paused: true });
+  play(match().state.cells.indexOf('.'));
+  expect(match()).toMatchObject({ count: 1, moves: [], canUndo: false });
+});
+
+it('refuses what does not fit: a full place, a second tap, a tap while the friend thinks', async () => {
+  const { match, play, do: act_, wait } = table();
+  const before = match();
+  act_(() => {
+    expect(before.play(4)).toBe(true);
+    expect(before.play(0)).toBe(false);
+  });
+  expect(match().count).toBe(1);
+  play(0);
+  expect(match()).toMatchObject({ count: 1, nudge: 1 });
+  await wait(1000);
+  play(4);
+  expect(match().count).toBe(2);
+});
+
+it('shows a tip until somebody moves, as often as somebody asks', async () => {
+  const { match, play, wait, now } = table();
+  play(4);
+  await wait(1000);
+  now({ hint: 1 });
+  await wait(500);
+  const { tip } = match();
+  expect(match().moves).toContain(tip);
+  await wait(5000);
+  expect(match().tip).toBe(tip);
+  play(tip!);
+  expect(match().tip).toBeNull();
+  await wait(1000);
+  // The hint of before is not given again, a new one is.
+  expect(match().tip).toBeNull();
+  now({ hint: 2 });
+  await wait(500);
+  expect(match().tip).not.toBeNull();
+});
+
+it('takes back a move with its answer, and starts again', async () => {
+  const { match, play, wait, do: act_ } = table();
+  play(4);
+  await wait(1000);
+  act_(() => match().undo());
+  expect(match()).toMatchObject({ count: 0, canUndo: false });
+  play(4);
+  act_(() => match().undo());
+  await wait(3000);
+  expect(match().count).toBe(0);
+  play(0);
+  act_(() => match().again());
+  await wait(3000);
+  expect(match().count).toBe(0);
+});
+
+it('completes a won match once, after everybody has seen it', async () => {
+  const hall = table(simple);
+  // The friend fills 0 and 1, the child 6, 7 and 8.
+  for (const move of [6, 7]) {
+    hall.play(move);
+    await hall.wait(1000);
+  }
+  hall.play(8);
+  expect(hall.match()).toMatchObject({ outcome: 0, turn: null, ending: null });
+  await hall.wait(1000);
+  expect(answers(hall)).toEqual(['played true', 'not-lost true', 'won true']);
+  expect(hall.match().ending).toMatchObject({ result: 'won', isChoice: false });
+  expect(hall.api.complete).not.toHaveBeenCalled();
+  await hall.wait(6000);
+  expect(hall.api.complete).toHaveBeenCalledTimes(1);
+});
+
+it('offers the same match again when the friend has won, and reports a mistake only once', async () => {
+  const hall = table(simple);
+  const lose = async () => {
+    for (const move of [3, 4, 8]) {
+      hall.play(move);
+      await hall.wait(1000);
+    }
+    await hall.wait(8000);
+  };
+  await lose();
+  expect(hall.match()).toMatchObject({ outcome: 1, ending: { result: 'lost', isChoice: true } });
+  expect(hall.api.complete).not.toHaveBeenCalled();
+  hall.do(() => hall.match().again());
+  expect(hall.match()).toMatchObject({ count: 0, outcome: null, ending: null });
+  await lose();
+  expect(answers(hall)).toEqual(['played true', 'not-lost false', 'won false', 'played true']);
+  hall.do(() => hall.match().goOn());
+  await hall.wait(10);
+  expect(hall.api.complete).toHaveBeenCalledTimes(1);
+});
+
+it('lets two children play, for this activity from now on', async () => {
+  const hall = table();
+  hall.play(4);
+  hall.do(() => hall.match().setPartner('beside'));
+  expect(hall.match()).toMatchObject({ count: 0, partner: 'beside', names: ['Zero', 'One'] });
+  for (const move of [0, 3, 1, 4, 2]) hall.play(move);
+  expect(hall.match()).toMatchObject({ count: 5, outcome: 0, isThinking: false });
+  await hall.wait(8000);
+  expect(answers(hall)).toEqual(['played true', 'not-lost true', 'won true']);
+  expect(hall.api.complete).toHaveBeenCalledTimes(1);
+});

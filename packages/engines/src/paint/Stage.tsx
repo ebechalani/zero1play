@@ -1,17 +1,11 @@
-import { Icon } from '@zero1/art';
 import type { StageProps } from '@zero1/engine-sdk';
-import { ToyButton } from '@zero1/ui';
+import { Coloring } from './Coloring.tsx';
 import type { PaintConfig, PaintRound } from './logic.ts';
+import { Painting } from './Painting.tsx';
+import { Wheels } from './Wheels.tsx';
 
-export function Stage({ round, env, api }: StageProps<PaintConfig, PaintRound>) {
-  const finish = () => {
-    if (env.paused) return;
-    api.attempt({ question: `${round.number}`, correct: true });
-    api.complete();
-  };
-  return (
-    <ToyButton size="lg" color="leaf" onClick={finish}>
-      <Icon name="check" />
-    </ToyButton>
-  );
+export function Stage({ round, ...rest }: StageProps<PaintConfig, PaintRound>) {
+  if (round.mode === 'color-in') return <Coloring round={round} {...rest} />;
+  if (round.mode === 'wheels') return <Wheels round={round} {...rest} />;
+  return <Painting round={round} {...rest} />;
 }

@@ -1,5 +1,6 @@
 // The adventures of the worlds. The last one of each world is its challenge.
 import { WORLD_IDS, type WorldId } from '@zero1/core';
+import templates from '../catalog/templates.ts';
 import { GAMES } from './games/index.ts';
 import { ARABIC_ALPHABET, LATIN_ALPHABET, range, text, type ActivitySeed } from './seed.ts';
 
@@ -398,6 +399,26 @@ const easiestFirst = (seeds: ActivitySeed[]) => {
   });
 };
 
+const engines = new Map(templates.map(({ id, engineId }) => [id, engineId]));
+/** Two games of one kind feel alike, whatever is in their pictures. */
+export const kindOf = ({ template }: ActivitySeed) => engines.get(template);
+
+/** Among the games for one age no kind comes twice in a row, as long as there is another one. So the way stays full of surprises. */
+const wellMixed = (seeds: ActivitySeed[]) => {
+  const way: ActivitySeed[] = [];
+  const rest = [...seeds];
+  while (rest.length > 0) {
+    const before = way.length > 0 ? kindOf(way.at(-1)!) : undefined;
+    const group = rest.filter(({ ages: [from], mastery = false }) => from === rest[0].ages[0] && mastery === (rest[0].mastery ?? false));
+    // What makes up more than half of the group cannot wait, or it would be left over at the end.
+    const urgent = group.find((seed) => kindOf(seed) !== before && group.filter((other) => kindOf(other) === kindOf(seed)).length * 2 > group.length);
+    const next = urgent ?? group.find((seed) => kindOf(seed) !== before) ?? group[0];
+    way.push(next);
+    rest.splice(rest.indexOf(next), 1);
+  }
+  return way;
+};
+
 export const WORLD_ACTIVITIES: ActivitySeed[] = WORLD_IDS.flatMap((world) =>
-  easiestFirst([...(WORLDS[world] ?? []).map((seed) => ({ ...seed, world })), ...GAMES.filter((game) => game.world === world)]),
+  wellMixed(easiestFirst([...(WORLDS[world] ?? []).map((seed) => ({ ...seed, world })), ...GAMES.filter((game) => game.world === world)])),
 );

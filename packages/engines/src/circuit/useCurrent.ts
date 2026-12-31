@@ -1,0 +1,47 @@
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import type { StageApi, StageEnv } from '@zero1/engine-sdk';
+import { isConsumer, type Placed } from './parts.ts';
+import { simulate, type Result, type Settings } from './solver.ts';
+
+/** What flows on the board, and a sound for everything that begins to work. */
+export function useCurrent(parts: readonly Placed[], { closed, out }: Settings, api: Pick<StageApi, 'note' | 'sfx'>): Result {
+  const result = useMemo(() => simulate(parts, { closed, out }), [parts, closed, out]);
+  const before = useRef<ReadonlySet<string>>(new Set());
+  const listen = useEffectEvent(() => {
+    const working = parts.filter(({ id, kind }) => isConsumer(kind) && result.readings.get(id)!.power > 0);
+    const fresh = working.filter(({ id }) => !before.current.has(id));
+    before.current = new Set(working.map(({ id }) => id));
+    fresh.forEach(({ kind, mark = 0 }) => {
+      if (kind === 'motor') api.sfx('whoosh');
+      else if (kind === 'buzzer') api.note(58, { instrument: 'trumpet', seconds: 0.7, volume: 0.45 });
+      else api.note(76 + [0, 3, 7][mark], { instrument: 'harp', seconds: 0.5, volume: 0.6 });
+    });
+  });
+  useEffect(() => listen(), [result]);
+  const isShort = result.shorted.length > 0;
+  const bang = useEffectEvent(() => api.sfx('bump'));
+  useEffect(() => {
+    if (isShort) bang();
+  }, [isShort]);
+  return result;
+}
+
+/** A push button springs back after this time. */
+const PRESS = 1400;
+
+/** Switches stay as they were left, and push buttons spring back. */
+export function useSwitches({ speed }: Pick<StageEnv, 'speed'>) {
+  const [closed, setClosed] = useState<readonly string[]>([]);
+  const [pressed, setPressed] = useState<{ id: string; at: number } | null>(null);
+  useEffect(() => {
+    if (!pressed) return;
+    const timer = setTimeout(() => setPressed(null), PRESS / speed);
+    return () => clearTimeout(timer);
+  }, [pressed, speed]);
+  const all = useMemo(() => (pressed ? [...closed, pressed.id] : closed), [closed, pressed]);
+  const press = ({ id, kind }: Placed) => {
+    if (kind === 'push') setPressed({ id, at: (pressed?.at ?? 0) + 1 });
+    else setClosed(closed.includes(id) ? closed.filter((other) => other !== id) : [...closed, id]);
+  };
+  return { closed: all, press };
+}

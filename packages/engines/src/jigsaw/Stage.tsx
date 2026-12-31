@@ -1,17 +1,7 @@
-import { Icon } from '@zero1/art';
 import type { StageProps } from '@zero1/engine-sdk';
-import { ToyButton } from '@zero1/ui';
 import type { JigsawConfig, JigsawRound } from './logic.ts';
+import { Pieces } from './Pieces.tsx';
+import { Slide } from './Slide.tsx';
 
-export function Stage({ round, env, api }: StageProps<JigsawConfig, JigsawRound>) {
-  const finish = () => {
-    if (env.paused) return;
-    api.attempt({ question: `${round.number}`, correct: true });
-    api.complete();
-  };
-  return (
-    <ToyButton size="lg" color="leaf" onClick={finish}>
-      <Icon name="check" />
-    </ToyButton>
-  );
-}
+export const Stage = ({ config, round, roundIndex, env, api }: StageProps<JigsawConfig, JigsawRound>) =>
+  round.mode === 'pieces' ? <Pieces config={config} round={round} isFirst={roundIndex === 0} env={env} api={api} /> : <Slide config={config} round={round} env={env} api={api} />;

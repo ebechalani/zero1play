@@ -1,0 +1,214 @@
+@layer theme, base, components, utilities;
+
+/* A case of vinyl with keys like sweets. All inner sizes follow from the size of a key. */
+@layer components {
+  .z1-pad-room {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+  /* Beside or below a game it is only as large as its keys. */
+  .z1-pad-room[data-given] {
+    flex: none;
+    width: auto;
+    height: auto;
+  }
+
+  .z1-pad {
+    --s: min(var(--key-w), var(--key-h));
+    --gap: clamp(3px, var(--s) * 0.09, 10px);
+    --lip: clamp(3px, var(--s) * 0.08, 8px);
+    position: relative;
+    display: grid;
+    align-content: center;
+    /* The upper edge catches the light, the lower one is the thickness of the case. */
+    border-radius: calc(var(--s) * 0.42);
+    background: linear-gradient(to bottom, color-mix(in oklab, var(--light) 60%, var(--base)), color-mix(in oklab, var(--light) 26%, var(--base)) 18% 78%, var(--base));
+    box-shadow:
+      inset 0 0.125rem 0.0625rem rgb(255 255 255 / 0.5),
+      0 var(--lip) 0 var(--deep),
+      0 calc(var(--lip) * 1.8) calc(var(--lip) * 2.4) color-mix(in srgb, var(--shade) 34%, transparent);
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .z1-pad-row {
+    display: flex;
+    justify-content: center;
+    height: var(--key-h);
+  }
+
+  /* The button is the whole place, the cap leaves a gap to its neighbours. */
+  .z1-key {
+    position: relative;
+    flex: none;
+    width: calc(var(--key-w) * var(--wide, 1));
+    height: var(--key-h);
+    padding: calc(var(--gap) / 2);
+    padding-bottom: calc(var(--gap) / 2 + var(--lip) * 0.6);
+    border: 0;
+    background: none;
+    touch-action: manipulation;
+  }
+  .z1-key-cap {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: calc(var(--s) * 0.3);
+    background: linear-gradient(to bottom, color-mix(in oklab, var(--light) 60%, var(--base)), var(--base) 55%, color-mix(in oklab, var(--deep) 22%, var(--base)));
+    box-shadow:
+      0 calc(var(--lip) * 0.75) 0 var(--deep),
+      inset 0 0.125rem 0.0625rem rgb(255 255 255 / 0.6);
+    color: var(--label);
+    font-family: var(--font-display);
+    font-size: min(var(--key-w) * 0.66, var(--key-h) * 0.6);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+    transition: transform 160ms var(--ease-toy);
+  }
+  .z1-key-cap[data-paint='white'] {
+    --light: #ffffff;
+    --base: #f6f8ff;
+    --deep: #b9c7ee;
+  }
+  .z1-key-cap::before {
+    content: '';
+    position: absolute;
+    top: 8%;
+    left: calc(var(--s) * 0.12);
+    width: calc(var(--s) * 0.18);
+    height: calc(var(--s) * 0.07);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.8);
+    transform: rotate(-24deg);
+  }
+  /* The ring of a key that glows or shakes its head. */
+  .z1-key-cap::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--gap) * -0.55) calc(var(--gap) * -0.55) calc(var(--gap) * -0.55 - var(--lip) * 0.75);
+    border: calc(var(--gap) * 0.7) solid var(--color-white);
+    border-radius: calc(var(--s) * 0.36);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .z1-key-cap > svg {
+    width: min(var(--key-w) * 0.62, var(--key-h) * 0.52);
+    height: min(var(--key-w) * 0.62, var(--key-h) * 0.52);
+  }
+  .z1-key-cap:lang(ar) {
+    font-size: min(var(--key-w) * 0.66, var(--key-h) * 0.52);
+    line-height: 1.2;
+    padding-bottom: 0.2em;
+  }
+
+  .z1-key:active:not([aria-disabled]) > .z1-key-cap {
+    transform: translateY(calc(var(--lip) * 0.6));
+    transition-duration: 40ms;
+  }
+  @media (hover: hover) {
+    .z1-key:hover:not([aria-disabled]):not(:active) > .z1-key-cap {
+      transform: translateY(calc(var(--lip) * -0.35));
+    }
+  }
+  .z1-key:focus-visible {
+    z-index: 2;
+    outline: none;
+    box-shadow: none;
+  }
+  .z1-key:focus-visible > .z1-key-cap {
+    outline: calc(var(--gap) * 0.5 + 1px) solid var(--color-ink);
+    outline-offset: 1px;
+  }
+  .z1-key[aria-disabled] {
+    cursor: default;
+  }
+  .z1-key[aria-disabled] > .z1-key-cap {
+    opacity: 0.42;
+  }
+
+  .z1-key[data-glow] {
+    z-index: 1;
+  }
+  .z1-key[data-glow] > .z1-key-cap {
+    animation: z1-key-look calc(1.3s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .z1-key[data-glow] > .z1-key-cap::after {
+    opacity: 1;
+  }
+  .z1-key[data-refused] > .z1-key-cap {
+    animation: z1-key-shake calc(0.45s / var(--z1-speed, 1)) ease-in-out;
+  }
+  .z1-key[data-refused] > .z1-key-cap::after {
+    border-color: var(--color-orange);
+    border-style: dashed;
+    opacity: 1;
+  }
+
+  .z1-key[aria-pressed='true'] > .z1-key-cap {
+    transform: translateY(calc(var(--lip) * 0.45));
+  }
+  .z1-key-case {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    font-size: 0.86em;
+  }
+  .z1-key-case > span {
+    opacity: 0.45;
+    font-size: 0.8em;
+  }
+  .z1-key-case[data-upper] > :first-child,
+  .z1-key-case:not([data-upper]) > :last-child {
+    opacity: 1;
+    font-size: 1em;
+  }
+
+  /* ---------- A game with a pad ---------- */
+
+  .z1-pad-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* Room for the lower edge of the case. */
+    padding-bottom: 0.5rem;
+    gap: clamp(0.25rem, 1.5cqh, 0.75rem);
+  }
+  .z1-pad-stage[data-side='beside'] {
+    flex-direction: row;
+    gap: clamp(0.5rem, 2cqw, 1.5rem);
+  }
+  .z1-pad-game {
+    position: relative;
+    flex: 1;
+    align-self: stretch;
+    min-width: 0;
+    min-height: 0;
+  }
+  .z1-pad-stage > .z1-pad-unfold {
+    position: absolute;
+    z-index: 5;
+    right: 0;
+    bottom: 0;
+  }
+  .z1-pad-stage:dir(rtl) > .z1-pad-unfold {
+    right: auto;
+    left: 0;
+  }
+}
+
+@keyframes z1-key-look {
+  50% { transform: scale(1.13); }
+}
+@keyframes z1-key-shake {
+  20% { transform: translateX(-9%) rotate(-4deg); }
+  45% { transform: translateX(9%) rotate(4deg); }
+  70% { transform: translateX(-6%) rotate(-2deg); }
+}

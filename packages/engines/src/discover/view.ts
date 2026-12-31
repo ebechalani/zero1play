@@ -1,0 +1,5 @@
+import type { EngineView } from '@zero1/engine-sdk';
+import type { DiscoverConfig, DiscoverRound } from './logic.ts';
+import { Stage } from './Stage.tsx';
+
+export const view: EngineView<DiscoverConfig, DiscoverRound> = { engineId: 'discover', Stage };

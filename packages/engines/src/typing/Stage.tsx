@@ -1,17 +1,19 @@
-import { Icon } from '@zero1/art';
 import type { StageProps } from '@zero1/engine-sdk';
-import { ToyButton } from '@zero1/ui';
+import { DiceGame } from './Dice.tsx';
+import { Free } from './Free.tsx';
+import { Letters } from './Letters.tsx';
 import type { TypingConfig, TypingRound } from './logic.ts';
+import './pages.css';
+import './typing.css';
+import { Words } from './Words.tsx';
+import { Write } from './Write.tsx';
 
-export function Stage({ round, env, api }: StageProps<TypingConfig, TypingRound>) {
-  const finish = () => {
-    if (env.paused) return;
-    api.attempt({ question: `${round.number}`, correct: true });
-    api.complete();
-  };
-  return (
-    <ToyButton size="lg" color="leaf" onClick={finish}>
-      <Icon name="check" />
-    </ToyButton>
-  );
+export function Stage({ round, ...props }: StageProps<TypingConfig, TypingRound>) {
+  switch (round.mode) {
+    case 'free': return <Free {...props} round={round} />;
+    case 'letters': return <Letters {...props} round={round} />;
+    case 'words': return <Words {...props} round={round} />;
+    case 'dice': return <DiceGame {...props} round={round} />;
+    case 'write': return <Write {...props} round={round} />;
+  }
 }

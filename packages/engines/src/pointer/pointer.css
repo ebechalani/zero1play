@@ -1,0 +1,190 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* ---------- The hand that shows how it goes ---------- */
+
+  .ptr-invite {
+    --beat: calc(1.7s / var(--speed, 1));
+    position: absolute;
+    z-index: 5;
+    width: var(--hand);
+    /* The tip of the finger lies on the given place. */
+    margin: calc(var(--hand) * -0.06) 0 0 calc(var(--hand) * -0.41);
+    pointer-events: none;
+  }
+  .ptr-invite img {
+    width: 100%;
+    transform-origin: 50% 100%;
+    animation: ptr-tap var(--beat) ease-in-out infinite;
+  }
+  .ptr-invite > i {
+    position: absolute;
+    left: 41%;
+    top: 6%;
+    width: 70%;
+    aspect-ratio: 1;
+    margin: -35% 0 0 -35%;
+    border: calc(var(--hand) * 0.07) solid var(--color-yellow);
+    border-radius: 50%;
+    opacity: 0;
+    animation: ptr-ring var(--beat) ease-out infinite;
+  }
+  .ptr-invite[data-gesture='double'] img { animation-name: ptr-double; }
+  .ptr-invite[data-gesture='double'] > i { animation-name: ptr-ring-twice; }
+  .ptr-invite[data-gesture='wipe'] {
+    --beat: calc(2.6s / var(--speed, 1));
+    margin: calc(var(--hand) * -0.55) 0 0 calc(var(--hand) * -0.5);
+  }
+  .ptr-invite[data-gesture='wipe'] img { animation-name: ptr-wipe; }
+  .ptr-invite[data-gesture='wipe'] > i { display: none; }
+
+  @keyframes ptr-tap {
+    0%, 30%, 100% { transform: translate(12%, 20%) rotate(9deg); }
+    45%, 58% { transform: none; }
+  }
+  @keyframes ptr-ring {
+    0%, 45% { opacity: 0; transform: scale(0.2); }
+    50% { opacity: 1; }
+    85%, 100% { opacity: 0; transform: scale(1.1); }
+  }
+  @keyframes ptr-double {
+    0%, 26%, 44%, 72%, 100% { transform: translate(8%, 15%) rotate(8deg); }
+    34%, 38%, 54%, 58% { transform: none; }
+  }
+  @keyframes ptr-ring-twice {
+    0%, 33% { opacity: 0; transform: scale(0.2); }
+    36% { opacity: 1; }
+    52% { opacity: 0; transform: scale(0.8); }
+    53% { opacity: 0; transform: scale(0.2); }
+    56% { opacity: 1; }
+    85%, 100% { opacity: 0; transform: scale(1.2); }
+  }
+  @keyframes ptr-wipe {
+    0%, 100% { transform: translate(-85%, -12%) rotate(-12deg); }
+    25% { transform: translate(85%, -28%) rotate(12deg); }
+    50% { transform: translate(-85%, 22%) rotate(-12deg); }
+    75% { transform: translate(85%, 40%) rotate(12deg); }
+  }
+
+  /* ---------- Friends to touch ---------- */
+
+  .ptr-touch {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    height: 100%;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .ptr-field {
+    position: relative;
+    touch-action: none;
+  }
+  /* The whole field listens, also between the friends. */
+  .ptr-ripple {
+    position: absolute;
+    left: calc(var(--friend) * -0.5);
+    top: calc(var(--friend) * -0.5);
+    width: var(--friend);
+    height: var(--friend);
+    border: calc(var(--friend) * 0.06) solid var(--color-white);
+    border-radius: 50%;
+    opacity: 0;
+  }
+  .ptr-friend {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--friend);
+    height: var(--friend);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    touch-action: none;
+    animation: ptr-appear calc(450ms / var(--speed)) var(--ease-glide) backwards;
+  }
+  .ptr-friend:focus-visible {
+    outline: 0.3125rem solid var(--focus, var(--color-ink));
+    box-shadow: 0 0 0 0.25rem var(--focus-inside, var(--color-white));
+  }
+  .ptr-lean, .ptr-face, .ptr-face > * { display: block; width: 100%; height: 100%; }
+  .ptr-lean { position: relative; z-index: 1; transform-origin: 50% 90%; }
+  .ptr-friend[data-turns] .ptr-face { transform: scaleX(var(--facing, 1)); }
+  .ptr-friend .ptr-face .z1-picture { transition: scale 200ms var(--ease-toy); }
+  .ptr-friend:hover .ptr-face .z1-picture { scale: 1.06; }
+  /* The shadow at the feet stays on the ground while they hop. */
+  .ptr-friend > i {
+    position: absolute;
+    left: 16%;
+    right: 16%;
+    bottom: 1%;
+    height: 12%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(30 42 90 / 0.3), transparent);
+  }
+  .ptr-friend[data-caught] { z-index: 2; }
+  .ptr-friend[data-caught] .ptr-face { animation: ptr-joy calc(1s / var(--speed)) ease-in-out; }
+  .ptr-friend .z1-caption {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    top: 96%;
+    translate: -50% 0;
+    font-size: clamp(1.125rem, var(--friend) * 0.15, 2rem);
+    white-space: nowrap;
+    animation: ptr-appear calc(300ms / var(--speed)) var(--ease-toy) backwards;
+  }
+  @keyframes ptr-appear {
+    from { opacity: 0; scale: 0.6; }
+  }
+  @keyframes ptr-joy {
+    0%, 100% { transform: scaleX(var(--facing, 1)); }
+    12% { transform: scale(calc(var(--facing, 1) * 1.12), 0.84); }
+    40% { transform: translateY(-34%) rotate(180deg) scaleX(var(--facing, 1)); }
+    68% { transform: rotate(360deg) scale(calc(var(--facing, 1) * 1.1), 0.88); }
+    82% { transform: translateY(-9%) rotate(360deg) scaleX(var(--facing, 1)); }
+  }
+
+  /* The shelf where they come home: a One with a round place for everybody. */
+  .ptr-shelf {
+    --place: min(7rem, calc((100cqw - 2rem) / var(--places)), 19cqh);
+    display: flex;
+    justify-content: center;
+    justify-self: center;
+    gap: calc(var(--place) * 0.1);
+    margin: 0 0 0.5rem;
+    padding: calc(var(--place) * 0.1) calc(var(--place) * 0.22);
+    border-radius: 999px;
+    background: linear-gradient(to bottom, var(--color-wood-light), var(--color-wood) 75%);
+    box-shadow:
+      inset 0 0.125rem 0.0625rem rgb(255 255 255 / 0.8),
+      0 0.375rem 0 var(--color-wood-deep),
+      0 0.75rem 1.25rem rgb(30 42 90 / 0.25);
+    list-style: none;
+  }
+  .ptr-shelf li {
+    width: calc(var(--place) * 0.82);
+    height: calc(var(--place) * 0.82);
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 30%, #d99b5c, #e9b374 70%);
+    box-shadow: inset 0 0.25rem 0.375rem rgb(142 90 52 / 0.55), 0 0.125rem 0 rgb(255 255 255 / 0.65);
+  }
+  .ptr-shelf button {
+    position: relative;
+    z-index: 4;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .ptr-shelf .z1-picture { width: 100%; height: 100%; }
+
+  .ptr-stage { container-type: size; width: 100%; height: 100%; }
+
+  :root[data-motion='reduced'] :is(.ptr-invite img, .ptr-invite > i, .ptr-friend, .ptr-face, .ptr-friend .z1-caption) { animation: none; }
+  :root[data-motion='reduced'] .ptr-invite > i { opacity: 1; transform: scale(0.7); }
+}

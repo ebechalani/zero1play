@@ -10,7 +10,7 @@ function Sea({ children, style }: { children: ReactNode; style?: CSSProperties }
   return <div style={{ background: SEA, minHeight: '100vh', padding: 24, ...style }}>{children}</div>;
 }
 
-/** All twelve, as cards on the sea. */
+/** All of them, as cards on the sea. */
 export function Islands() {
   return (
     <Sea style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 340px)', gap: 16, alignContent: 'start' }}>
@@ -62,12 +62,13 @@ export function Props() {
 const PLACES: [IslandId, number, number, number][] = [
   ['science-valley', 250, 14, 410],
   ['discovery-world', 850, 26, 410],
-  ['code-planet', 1392, 18, 400],
-  ['logic-lab', 1950, 60, 410],
-  ['letter-forest', 24, 424, 420],
-  ['number-kingdom', 620, 446, 410],
-  ['computer-island', 1188, 420, 450],
-  ['digital-heroes', 1870, 470, 420],
+  ['code-planet', 1364, 18, 400],
+  ['logic-lab', 1976, 60, 410],
+  ['letter-forest', 10, 430, 400],
+  ['number-kingdom', 490, 446, 390],
+  ['computer-island', 960, 420, 430],
+  ['game-garden', 1480, 450, 400],
+  ['digital-heroes', 1970, 470, 410],
   ['creative-studio', 270, 878, 410],
   ['life-city', 850, 880, 420],
   ['robotics-factory', 1424, 884, 410],
@@ -76,33 +77,32 @@ const PLACES: [IslandId, number, number, number][] = [
 
 /** A bridge from one shore to the other: x and y of both ends of the path. */
 const BRIDGES: [number, number, number, number][] = [
-  [396, 690, 660, 712],
-  [990, 712, 1222, 716],
+  [364, 683, 528, 699],
+  [842, 699, 993, 703],
+  [1837, 703, 1996, 712],
   [640, 1146, 888, 1150],
   [1230, 1150, 1464, 1150],
   [1794, 1152, 2010, 1166],
 ];
 
 const BETWEEN: [name: MapPropName, left: number, top: number, width: number][] = [
-  ['sailboat', 694, 176, 122],
-  ['boat', 1690, 640, 126],
+  ['sailboat', 720, 206, 116],
+  ['boat', 1866, 790, 100],
   ['whale', 1250, 852, 150],
-  ['buoy', 1716, 470, 52],
-  ['fish-jump', 508, 800, 84],
+  ['buoy', 900, 470, 50],
+  ['fish-jump', 430, 800, 84],
   ['treasure', 60, 900, 118],
   ['airship', 1196, 8, 168],
   ['balloon', 70, 70, 112],
   ['seagull', 690, 50, 84],
-  ['seagull', 1820, 330, 76],
+  ['seagull', 1398, 446, 76],
   ['compass', 60, 1120, 132],
   ['sun', 2240, 6, 150],
-  ['cloud-a', 668, 330, 140],
-  ['cloud-b', 1700, 800, 120],
+  ['cloud-b', 1740, 868, 120],
   ['cloud-c', 30, 330, 150],
-  ['cloud-c', 1820, 40, 130],
-  ['wave', 1270, 300, 56],
-  ['wave', 1660, 560, 48],
-  ['wave', 540, 566, 50],
+  ['cloud-c', 1806, 420, 130],
+  ['wave', 1290, 318, 56],
+  ['wave', 424, 560, 50],
   ['wave', 1330, 1230, 54],
   ['wave', 1880, 1220, 50],
   ['wave', 700, 1230, 54],

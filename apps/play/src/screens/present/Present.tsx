@@ -310,7 +310,7 @@ function Controls({ game, steps, index, onActivity, onLeave, onGroup, onRestart,
                   ))}
                 </ol>
                 {steps.some(({ note }) => t(note)) && (
-                  <Button size="sm" variant="ghost" icon={notesShown ? 'eye-off' : 'eye'} className="present-notes" onClick={() => setNotesShown(!notesShown)}>
+                  <Button size="sm" variant="quiet" icon={notesShown ? 'eye-off' : 'eye'} className="present-notes" onClick={() => setNotesShown(!notesShown)}>
                     {t(notesShown ? S.hideNotes : S.showNotes)}
                   </Button>
                 )}

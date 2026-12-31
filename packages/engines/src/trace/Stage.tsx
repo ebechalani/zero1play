@@ -1,17 +1,62 @@
-import { Icon } from '@zero1/art';
-import type { StageProps } from '@zero1/engine-sdk';
-import { ToyButton } from '@zero1/ui';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { heard, useEnding, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { useLocale } from '@zero1/i18n';
+import { Guided } from './Guided.tsx';
 import type { TraceConfig, TraceRound } from './logic.ts';
+import { nameOf } from './name.ts';
+import { Paper } from './Paper.tsx';
+import { Reward } from './Reward.tsx';
+import './trace.css';
 
-export function Stage({ round, env, api }: StageProps<TraceConfig, TraceRound>) {
-  const finish = () => {
-    if (env.paused) return;
-    api.attempt({ question: `${round.number}`, correct: true });
-    api.complete();
+/** Milliseconds until the name of the sign is said, when a round begins. */
+const HELLO = 450;
+
+export function Stage({ config, round, env, api }: StageProps<TraceConfig, TraceRound>) {
+  const { spoken } = useLocale();
+  const ref = useRef<HTMLDivElement>(null);
+  const size = useStageSize(ref);
+  const { alphabet, sign, form, pictureIds } = round;
+  const name = { alphabet, sign, form };
+  const isWay = alphabet === 'lines';
+  const [first, second] = pictureIds.map(env.resource);
+  /** A child that has tried in vain is led by the hand. */
+  const [isLed, setLed] = useState(false);
+  const [isDone, setDone] = useState(false);
+  const [isHeard, setHeard] = useState(false);
+
+  const say = () => (isWay ? null : api.say(spoken(nameOf(name))));
+  const greet = useEffectEvent(() => void say());
+  useEffect(() => {
+    if (env.paused || env.reveal || isWay) return;
+    const timer = setTimeout(greet, HELLO);
+    return () => clearTimeout(timer);
+  }, [env.paused, env.reveal, isWay]);
+
+  const finish = async () => {
+    setDone(true);
+    if (env.reveal) return;
+    api.sparkle(ref.current?.querySelector('.tr-sign') ?? null);
+    api.mascot('happy', 1800);
+    const tell = async () => {
+      await say();
+      if (first && !isWay) await api.sayResource(first);
+    };
+    await heard(tell(), env.speed);
+    setHeard(true);
   };
+  useEnding(isDone, isHeard, env, api);
+
+  const reward = !isWay && isDone && !env.reveal && (first || ((alphabet === 'digits' || alphabet === 'arabic-digits') && sign !== '0'));
+  const isFree = env.difficulty === 3 && !isWay && !isLed && !env.reveal;
+  const shared = { name, stage: size, env, api, isAside: Boolean(reward), onDone: finish };
   return (
-    <ToyButton size="lg" color="leaf" onClick={finish}>
-      <Icon name="check" />
-    </ToyButton>
+    <div className="tr-stage" dir="ltr" data-calm={env.reducedMotion || undefined}>
+      <div ref={ref} className="tr-room">
+        {size.width > 0 && (isFree
+          ? <Paper {...shared} onGiveUp={() => setLed(true)} />
+          : <Guided {...shared} level={env.difficulty} traveller={isWay ? first : undefined} goal={isWay ? second : undefined} lookLeft={config.lookLeft} />)}
+        {reward && <Reward picture={first} count={first ? undefined : Number(sign)} />}
+      </div>
+    </div>
   );
 }

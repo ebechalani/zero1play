@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Icon } from '@zero1/art';
-import { newId, nowIso, type Activity, type Template } from '@zero1/core';
+import { newId, nowIso, usedResourceIds, type Activity, type Template } from '@zero1/core';
 import { useLibrary } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { ActivityCover, engineIcon } from '@zero1/player';
 import { Button, Dialog } from '@zero1/ui';
 import { useStudio } from '../host.tsx';
 import { useEditor } from './context.ts';
-import { inAnotherGame } from './draft.ts';
+import { inAnotherGame, picturesOf } from './draft.ts';
 import { S } from './strings.ts';
 
 /** The templates that can be used, in their order. */
@@ -32,7 +32,14 @@ export function Games({ onAnother }: { onAnother?(activity: Activity): void }) {
   const [open, setOpen] = useState(false);
   const covers = useMemo(() => {
     const context = { engines, library, lang, id: activity.id, now: nowIso() };
-    return templates.map((template) => ({ template, activity: template.id === activity.templateId ? activity : inAnotherGame(editor, template, context)! }));
+    const pictures = new Set(picturesOf(editor, library).map(({ id }) => id));
+    return templates.flatMap((template) => {
+      if (template.id === activity.templateId) return { template, activity };
+      if (engines[template.engineId].slots.length === 0) return [];
+      const other = inAnotherGame(editor, template, context)!;
+      // A game that takes none of these pictures, such as chess, would be a game without anything of the teacher.
+      return pictures.size === 0 || usedResourceIds(other, engines).some((id) => pictures.has(id)) ? { template, activity: other } : [];
+    });
     // Only the pictures and the scene decide how the covers look.
   }, [templates, activity.config, activity.scene, activity.templateId, library, engines]);
 

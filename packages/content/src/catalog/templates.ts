@@ -18,6 +18,46 @@ import paint from './templates/paint.ts';
 import gridPaint from './templates/grid-paint.ts';
 import crane from './templates/crane.ts';
 import where from './templates/where.ts';
+import football from './templates/football.ts';
+import balance from './templates/balance.ts';
+import codes from './templates/codes.ts';
+import order from './templates/order.ts';
+import flight from './templates/flight.ts';
+import treasure from './templates/treasure.ts';
+import circuit from './templates/circuit.ts';
+import pilot from './templates/pilot.ts';
+import mix from './templates/mix.ts';
+import lab from './templates/lab.ts';
+import clock from './templates/clock.ts';
+import shop from './templates/shop.ts';
+import fractions from './templates/fractions.ts';
+import sudoku from './templates/sudoku.ts';
+import traffic from './templates/traffic.ts';
+import tower from './templates/tower.ts';
+import scales from './templates/scales.ts';
+import share from './templates/share.ts';
+import compare from './templates/compare.ts';
+import numberLine from './templates/number-line.ts';
+import lights from './templates/lights.ts';
+import mapColors from './templates/map-colors.ts';
+import train from './templates/train.ts';
+import oddOneOut from './templates/odd-one-out.ts';
+import map from './templates/map.ts';
+import discover from './templates/discover.ts';
+import calendar from './templates/calendar.ts';
+import family from './templates/family.ts';
+import secretCode from './templates/secret-code.ts';
+import quiz from './templates/quiz.ts';
+import numberHunt from './templates/number-hunt.ts';
+import reach from './templates/reach.ts';
+import chess from './templates/chess.ts';
+import draughts from './templates/draughts.ts';
+import mill from './templates/mill.ts';
+import mancala from './templates/mancala.ts';
+import lastMarble from './templates/last-marble.ts';
+import letters from './templates/letters.ts';
+import sums from './templates/sums.ts';
+import columns from './templates/columns.ts';
 
 const templates: TemplateDraft[] = [
   ...first,
@@ -35,6 +75,46 @@ const templates: TemplateDraft[] = [
   ...gridPaint,
   ...crane,
   ...where,
+  ...football,
+  ...balance,
+  ...codes,
+  ...order,
+  ...flight,
+  ...treasure,
+  ...circuit,
+  ...pilot,
+  ...mix,
+  ...lab,
+  ...clock,
+  ...shop,
+  ...fractions,
+  ...sudoku,
+  ...traffic,
+  ...tower,
+  ...scales,
+  ...share,
+  ...compare,
+  ...numberLine,
+  ...lights,
+  ...mapColors,
+  ...train,
+  ...oddOneOut,
+  ...map,
+  ...discover,
+  ...calendar,
+  ...family,
+  ...secretCode,
+  ...quiz,
+  ...numberHunt,
+  ...reach,
+  ...chess,
+  ...draughts,
+  ...mill,
+  ...mancala,
+  ...lastMarble,
+  ...letters,
+  ...sums,
+  ...columns,
 ];
 
 export default templates.map((template, order): TemplateSeed => ({ ...template, order }));
