@@ -103,7 +103,7 @@ thousand items.
    npm run build:play
    ```
 
-3. Upload the folder `apps/play/dist`. Netlify and Cloudflare Pages read the rules for caching
+3. Upload the folder `apps/play/dist`, or let GitHub do steps 2 and 3 for you (see below). Netlify and Cloudflare Pages read the rules for caching
    in `_headers` by themselves. For nginx, in a file of its own such as
    `/etc/nginx/conf.d/zero1.conf`:
 
@@ -127,6 +127,11 @@ thousand items.
 
 The address needs HTTPS. Without it browsers do not install the app and do not start it
 offline. The app also works in a folder of an existing website.
+
+**Without a server of your own, on GitHub Pages:** in the repository on GitHub, choose **Settings > Pages >
+Source: GitHub Actions** once. Then start **Actions > Website > Run workflow**. After a few minutes the app
+stands at `https://OWNER.github.io/REPOSITORY/`, where everybody can open it. Start the workflow again for
+a new version.
 
 **A new version of the program:** build and upload again. Open apps offer to restart. New
 pictures and games need none of this: they are published from the portal.
@@ -208,7 +213,9 @@ system it runs on, `npm run package -- check` says what is missing. The results 
 
 The `.exe` installs for one person and needs no administrator. The `.msi` suits schools that
 install programs on many computers at once: it puts the app into `Program Files` for everybody.
-On GitHub, one `.dmg` holds the app for both kinds of Mac.
+On GitHub, one `.dmg` holds the app for both kinds of Mac. It needs macOS 14 or newer: the app uses the
+web engine of the system, and older ones lack parts that the app needs. Newer versions of Safari do not
+change that.
 
 ### Signing
 
@@ -249,6 +256,11 @@ the only way without the App Store, and for every tablet the one that brings new
 - **Android, for Google Play or for many families:** make a key of your own and keep it as safe as the
   other keys. Set `ZERO1_KEYSTORE`, `ZERO1_KEYSTORE_PASSWORD`, `ZERO1_KEY_ALIAS` and
   `ZERO1_KEY_PASSWORD`, then run `npm run package -- android release`.
+- **Android from 2027 on:** tablets begin to refuse apps whose maker is not registered with Google, also
+  apps from outside the Play Store. This starts in January and reaches all countries over several months.
+  A free account is enough for up to 50 tablets, the full one costs 25 dollars once. See
+  [Android developer verification](https://developer.android.com/developer-verification). The website is
+  not touched by this.
 - **iPad:** `npm run package -- ios` on a Mac with Xcode prepares the project. Xcode signs it
   and sends it to the App Store. Nobody has tried that yet.
 - **Both stores** ask why the app uses the microphone: a grown-up can record their voice for a

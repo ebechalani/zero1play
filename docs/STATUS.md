@@ -63,8 +63,8 @@ a phone, in English, French and Arabic.
 - **A real Supabase project and web host.** Rules and publishing are tested with stand-ins.
   [DEPLOYMENT.md](DEPLOYMENT.md) describes the way.
 - **Safari and Firefox, a real tablet, a real printer, a person with a screen reader.**
-- **The installers on the devices of real people.** So far only the computers of GitHub have installed
-  them. The part of the Android app that reads aloud was tested with a stand-in, not on a tablet.
+- **The installers on the devices of real people, and on macOS 14.** So far only the computers of GitHub
+  have installed them. The part of the Android app that reads aloud was tested with a stand-in, not on a tablet.
 - **The app for iPad** from the App Store. It needs a Mac with Xcode and an account at Apple.
 - **Children.** Watching three or four of them play will show more than all tests.
 

@@ -15,8 +15,8 @@ interface Download {
 
 const DOWNLOADS: Download[] = [
   { built: '-setup.exe', name: 'Zero1-Play-Windows.exe', who: 'Windows 10 or 11' },
-  { built: '.dmg', name: 'Zero1-Play-Mac.dmg', who: 'Mac' },
-  { built: '-debug.apk', name: 'Zero1-Play-Android-trial.apk', who: 'Android tablet or phone (trial version)' },
+  { built: '.dmg', name: 'Zero1-Play-Mac.dmg', who: 'Mac with macOS 14 or newer' },
+  { built: '-debug.apk', name: 'Zero1-Play-Android-trial.apk', who: 'Tablet or phone with Android 8 or newer (trial version)' },
   { built: '.deb', name: 'Zero1-Play-Linux.deb', who: 'Linux: Ubuntu, Debian, Mint' },
   { built: '.AppImage', name: 'Zero1-Play-Linux.AppImage', who: 'Any other Linux' },
   { built: '.msi', name: 'Zero1-Play-Windows-for-schools.msi', who: 'Many Windows computers of a school at once' },
