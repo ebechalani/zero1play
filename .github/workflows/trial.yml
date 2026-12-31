@@ -34,6 +34,13 @@ jobs:
     if: inputs.system == 'android'
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 36, more: '-feature -Vulkan' }
+          - { api: 35, more: '-feature -Vulkan' }
+          - { api: 35, more: '' }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
@@ -57,7 +64,7 @@ jobs:
           (yes || true) | "$android/sdkmanager" --install emulator platform-tools "$SYSTEM_IMAGE" > /dev/null
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$android/avdmanager" create avd --name tablet --device pixel_tablet --package "$SYSTEM_IMAGE"
-          nohup "$ANDROID_HOME/emulator/emulator" -avd tablet -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > tablet.log 2>&1 &
+          nohup "$ANDROID_HOME/emulator/emulator" -avd tablet -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -skin 1280x800 -dpi-device 160 -memory 3072 ${{ matrix.more }} > tablet.log 2>&1 &
           tablet=$!
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           for second in $(seq 600); do
@@ -68,7 +75,7 @@ jobs:
           tail -50 tablet.log
           exit 1
         env:
-          SYSTEM_IMAGE: system-images;android-36;google_apis;x86_64
+          SYSTEM_IMAGE: system-images;android-${{ matrix.api }};google_apis;x86_64
           # Said to both programs, because by themselves they look in different folders.
           ANDROID_AVD_HOME: ${{ runner.temp }}/tablets
       - name: Install the app and play
@@ -80,7 +87,11 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: pictures-android
+          name: pictures-android-${{ strategy.job-index }}
           path: pictures
       - if: always()
-        run: tail -20 tablet.log; adb exec-out screencap -p > /tmp/screen.png; bash tools/trial/show.sh
+        run: |
+          tail -20 tablet.log; free -m; ps aux | grep -c '[q]emu-system'; sudo dmesg | tail -5
+          timeout 20 adb logcat -d -b crash | tail -40
+          timeout 20 adb shell dumpsys webviewupdate | head -12
+          bash tools/trial/show.sh
