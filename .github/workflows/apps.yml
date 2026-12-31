@@ -191,7 +191,13 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           android="$ANDROID_HOME/cmdline-tools/latest/bin"
           adb="$ANDROID_HOME/platform-tools/adb"
-          (yes || true) | "$android/sdkmanager" --install emulator platform-tools "$SYSTEM_IMAGE" > /dev/null
+          # Now and then one of these large downloads arrives damaged. Then it is fetched again.
+          for attempt in 1 2 3; do
+            (yes || true) | "$android/sdkmanager" --install emulator platform-tools "$SYSTEM_IMAGE" > /dev/null && break
+            [ $attempt -lt 3 ] || exit 1
+            rm -rf "$ANDROID_HOME/.temp"
+            sleep 10
+          done
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$android/avdmanager" create avd --name tablet --device pixel_tablet --package "$SYSTEM_IMAGE"
           # The other ways of drawing without a graphics card end the emulator as soon as the app shows its first picture.
