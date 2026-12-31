@@ -4,7 +4,7 @@ import { view } from './view.ts';
 
 const items = ['apple', 'banana', 'bread', 'ice-cream', 'ball', 'teddy-bear', 'kite', 'backpack', 'shoe', 'hat'];
 const everywhere = (settings: object) => ({ 1: settings, 2: settings, 3: settings });
-const demo = (config: object) => () => <StageHarness view={view} logic={shop} config={{ items, ...config }} background="bg-city" />;
+const demo = (config: object) => () => <StageHarness view={view} logic={shop} resources={items} config={{ items, ...config }} background="bg-city" />;
 
 export const Game = demo({});
 export const Change = demo({ mode: 'change' });

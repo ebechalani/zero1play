@@ -112,7 +112,8 @@ export function planCounter({ width, height, scale, widths, hasBell, isRtl }: Pl
   const gap = Math.round(clamp(small * 0.025, 8, 18));
   const rim = Math.round(clamp(small * 0.028, 9, 22));
   const barHigh = Math.round(clamp(height * 0.115, hasBell ? 64 : 44, 84));
-  const max = clamp(small * 0.22, 64, 176) * Math.min(1.25, scale);
+  // A till with three drawers has room for large ones.
+  const max = clamp(small * (widths.length < 5 ? 0.28 : 0.22), 64, 200) * Math.min(1.25, scale);
   /** Measured from the side where reading begins. */
   const box = (from: number, y: number, wide: number, high: number): Box => ({
     x: Math.round(isRtl ? width - from - wide : from), y: Math.round(y), width: Math.round(wide), height: Math.round(high),

@@ -142,7 +142,7 @@
   /* ---------- Goods and their prices ---------- */
 
   .shop-good {
-    --own: min(100cqw, 100cqh);
+    container-type: inline-size;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -163,7 +163,6 @@
     flex: none;
     align-items: center;
     gap: 0.3em;
-    max-width: 100%;
     margin-top: -0.28em;
     padding: 0.08em 0.55em 0.12em 0.38em;
     border-radius: 0.7em;
@@ -172,7 +171,7 @@
       inset 0 0.06em 0.03em rgb(255 255 255 / 0.8),
       0 0.1em 0 var(--color-yellow-deep),
       0 0.18em 0.22em rgb(30 42 90 / 0.3);
-    font-size: var(--tag, 1.5rem);
+    font-size: min(var(--tag, 1.5rem), calc(168cqw / var(--digits)));
     line-height: 1.12;
     white-space: nowrap;
   }
@@ -286,9 +285,10 @@
     height: min(98%, var(--stall-w) * 0.7);
   }
   .shop-paid {
-    flex: 0 1 46%;
-    height: 62%;
+    flex: 0 1 50%;
+    height: 70%;
   }
+  .shop-stage[data-task='change'] .shop-friend { height: min(88%, 15rem, calc(var(--stall-w) * 0.34)); }
   .shop-board {
     position: absolute;
     right: 0;
