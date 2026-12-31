@@ -233,6 +233,13 @@
     overflow: visible;
     pointer-events: none;
   }
+  .tg-turntable {
+    position: absolute;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
   .tg-ring > g {
     transform-origin: 0 0;
   }

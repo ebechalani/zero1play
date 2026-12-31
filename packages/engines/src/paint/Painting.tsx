@@ -43,7 +43,7 @@ export function Painting({ round, env, api }: StageProps<PaintConfig, CanvasRoun
   const box = useStamps(round.stampIds, colors.length, env);
   const [stampId, setStamp] = useState(box.stamps[0].id);
   /** -1 is white, -2 the night, everything else a scene. */
-  const papers = [...(round.sceneIds.length > 0 ? round.sceneIds.map((_, i) => i) : []), -1, -2];
+  const papers = [-1, ...round.sceneIds.keys(), -2];
   const [paper, setPaper] = useState(round.paper === 'scene' ? 0 : round.paper === 'night' ? -2 : -1);
   const paperKind: PaperKind = paper >= 0 ? 'scene' : paper === -1 ? 'white' : 'night';
 

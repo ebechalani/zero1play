@@ -282,6 +282,16 @@
   .mt-table[data-mode='sides'] .mt-says {
     width: 100%;
   }
+  /* On a phone that lies down, the face makes room for what it says, and the hint keeps its corner. */
+  @media (max-height: 30rem) {
+    .mt-table[data-mode='sides'][data-ended] .mt-side-friend .mt-figure {
+      width: calc(var(--seat) * 0.54);
+      height: calc(var(--seat) * 0.54);
+    }
+    .mt-table[data-mode='sides'][data-ended] .mt-side-friend {
+      justify-content: flex-end;
+    }
+  }
   .mt-choice {
     animation: mt-appear calc(300ms / var(--z1-speed, 1)) ease-out backwards;
   }
@@ -291,8 +301,20 @@
   .mt-another {
     min-width: 0;
   }
+  /* The big button is no wider than the plate above it, or it would lie below the board. */
+  .mt-table[data-mode='sides'] :is(.mt-choice, .mt-another) {
+    width: 100%;
+  }
   .mt-table[data-mode='sides'] .mt-another {
-    max-width: 100%;
+    font-size: calc(var(--seat) * 0.145);
+  }
+  .mt-table[data-mode='sides'] .mt-another .z1-toy-cap {
+    padding-inline: calc(var(--seat) * 0.04);
+  }
+  .mt-table[data-mode='sides'] .mt-another .z1-toy-content {
+    flex-direction: column;
+    gap: 0;
+    line-height: 1.1;
   }
   /* One above the other there is only one row for all of it. The board says who the child is. */
   .mt-table[data-mode='stacked'] .mt-side:has(.mt-choice) > .mt-seat {

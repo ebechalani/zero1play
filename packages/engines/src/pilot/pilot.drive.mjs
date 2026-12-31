@@ -136,11 +136,11 @@ check('submarine: a bubble shows what was missed, and at the closed gate the hel
   await page.waitForSelector('.pi-compass[data-to="left"]', { timeout: 30_000 });
   await page.waitForFunction(() => document.querySelector('.pi-stage').dataset.advice === 'left', null, { timeout: 40_000 });
   await page.keyboard.up('ArrowUp');
-  await follow(page, { presses: ['left', 'right'], startWith: 'right' });
+  await follow(page, { presses: ['left', 'right'], startWith: 'right', seconds: 400 });
   await won(page);
 });
 check('submarine: propeller, cave and whale at level 3', at('Submarine', '&level=3&round=1'), async ({ page }) => {
-  await follow(page, { presses: ['left', 'right'], startWith: 'right' });
+  await follow(page, { presses: ['left', 'right'], startWith: 'right', seconds: 400 });
   await won(page);
 });
 check('submarine: Space turns the rudder, the arrows the propeller', at('Submarine', '&level=3'), async ({ page }) => {

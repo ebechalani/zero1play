@@ -226,7 +226,7 @@ function Desk({ draft, library, work, ownLang, onBack, onAnother, actions, panel
         {room === 'wide' && <Shelf drag={drag} onUse={use} onAnother={onAnother} />}
         <div className="ed-middle">
           <Preview target={target} small={room === 'narrow'} />
-          {room !== 'narrow' && table && <div className="ed-table">{table}</div>}
+          {room !== 'narrow' && table && <div className="ed-table" data-written={slots.length === 0 || undefined}>{table}</div>}
         </div>
         <Panels extra={panels} table={room === 'narrow' ? table : null} onAnother={room === 'wide' ? undefined : onAnother} withGames={room !== 'wide'} />
       </div>
@@ -338,12 +338,13 @@ function Content({ View }: { View: ComponentType<ContentEditorProps> }) {
 }
 
 function Panels({ extra, table, withGames, onAnother }: { extra: readonly EditorPanel[]; table: ReactNode; withGames: boolean; onAnother?(activity: Activity): void }) {
-  const { activity, change } = useEditor();
+  const { activity, engine, config, change } = useEditor();
   const { t } = useLocale();
   // Nobody has chosen yet: the first one, also when the pictures come a moment later.
   const [tab, setTab] = useState('');
   const own = [
-    ...(table ? [{ id: 'pictures', label: t(S.pictures), icon: 'image' as const }] : []),
+    // Questions of a teacher are no pictures.
+    ...(table ? [slotsIn(engine, config).length > 0 ? { id: 'pictures', label: t(S.pictures), icon: 'image' as const } : { id: 'pictures', label: t(S.contentTab), icon: 'edit' as const }] : []),
     { id: 'game', label: t(S.game), icon: 'sliders' as const },
     { id: 'words', label: t(S.words), icon: 'text-size' as const },
     { id: 'scene', label: t(S.scene), icon: 'background' as const },

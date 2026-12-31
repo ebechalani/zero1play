@@ -9,7 +9,7 @@ const SIGN_OF = new Map<string, Sign | 'equals'>([...SIGNS.map((sign) => [SIGN[s
 export function useWords(quest: Quest) {
   const { t, n, tn, spoken } = useLocale();
   const { rule, number } = quest;
-  const written = (equation: Equation) => `\u2066\u202D${equation.map((part) => (typeof part === 'number' ? n(part) : part)).join('\u202F')}\u202C\u2069`;
+  const written = (equation: Equation) => `\u2066\u202D${equation.map((part) => (typeof part === 'number' ? n(part) : part)).join('\u00A0')}\u202C\u2069`;
   const said = (equation: Equation) => equation.map((part) => (typeof part === 'number' ? n(part) : t(SPOKEN_SIGNS[SIGN_OF.get(part)!]))).join(' ');
   type Write = typeof written;
   type Tell = (text: LocalizedText, values?: Record<string, string>) => string;

@@ -5,6 +5,7 @@ import type { Kind } from './geometry.ts';
 
 /** What children hear, and read when they use keys or a screen reader. */
 export const S = defineStrings('tangram', {
+  turn: { en: 'Turn', fr: 'Tourne', ar: 'نُدِيرُ الْقِطْعَة' },
   flip: { en: 'Flip', fr: 'Retourne', ar: 'نَقْلِبُ الْقِطْعَة' },
   board: { en: 'The board. To lay: {name}', fr: 'Le plateau. À composer : {name}', ar: 'اَللَّوْحَة. لِنُرَكِّبْ: {name}' },
   howToLay: {
@@ -108,7 +109,7 @@ export const PAPER = defineStrings('tangram.paper', {
   glue: { en: 'Cut out the pieces and glue them in their places.', fr: 'Découpe les pièces et colle-les à leur place.', ar: 'نَقُصُّ الْقِطَعَ وَنُلْصِقُهَا فِي أَمَاكِنِهَا.' },
   glueSome: {
     en: 'Cut out the pieces and glue them in their places. Some are left over.',
-    fr: 'Découpe les pièces et colle-les à leur place. Il y en a en trop.',
+    fr: 'Découpe les pièces et colle-les à leur place. Certaines sont en trop.',
     ar: 'نَقُصُّ الْقِطَعَ وَنُلْصِقُهَا فِي أَمَاكِنِهَا. هُنَاكَ قِطَعٌ زَائِدَة.',
   },
 });

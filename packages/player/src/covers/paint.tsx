@@ -148,7 +148,7 @@ function Wheels() {
   );
 }
 
-const COVERS = { 'color-in': ColorIn, mirror: Mirror, wheels: Wheels };
+const COVERS: Partial<Record<string, () => ReactNode>> = { 'color-in': ColorIn, mirror: Mirror, wheels: Wheels };
 
 /** Something on top of the drawing, in hundredths of its width. */
 const At = ({ x, y, size, turn, children }: { x: number; y: number; size: number; turn: number; children: ReactNode }) => (
@@ -160,7 +160,7 @@ const At = ({ x, y, size, turn, children }: { x: number; y: number; size: number
 const STAMPED = [{ x: 19, y: 9, turn: -8 }, { x: 72, y: 5, turn: 7 }];
 
 function Cover({ config, pictures, show }: CoverProps) {
-  const Look = COVERS[config.mode as keyof typeof COVERS];
+  const Look = COVERS[config.mode];
   const stamps = Look ? [] : pictures.filter(({ kind }) => kind !== 'background').slice(0, STAMPED.length);
   return (
     <>

@@ -71,6 +71,6 @@ export const PANES = { x: 27, y: 39, width: 146, height: 126 };
 
 export function partsOf(look: Look, parts: number): PartShape[] {
   return Array.from({ length: parts }, (_, i) =>
-    look === 'cake' ? slice(i, parts, 4) : look === 'flower' ? petal(i, parts) : field(i, parts, look === 'chocolate' ? CHOCOLATE : PANES, look === 'chocolate' ? 3 : 7),
+    look === 'cake' ? slice(i, parts, parts > 8 ? 5 : 7) : look === 'flower' ? petal(i, parts) : field(i, parts, look === 'chocolate' ? CHOCOLATE : PANES, look === 'chocolate' ? 3 : 7),
   );
 }

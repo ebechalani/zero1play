@@ -92,7 +92,7 @@ export function Shapes({ wide }: { wide: number }) {
           </radialGradient>
         ))}
         {WOBBLES.map((_, variant) => (
-          <symbol key={variant} id={`nh-stone-${variant}`} viewBox={box}>
+          <symbol overflow="visible" key={variant} id={`nh-stone-${variant}`} viewBox={box}>
             <path d={stonePath(wide, variant, 9, 1.03)} fill="#0E5B4E" opacity=".3" />
             <path d={stonePath(wide, variant, 5)} fill="#A07C63" />
             <path d={stonePath(wide, variant, 3)} fill="#CBAA88" />
@@ -101,16 +101,16 @@ export function Shapes({ wide }: { wide: number }) {
           </symbol>
         ))}
         {PETALS.map((_, colour) => (
-          <symbol key={colour} id={`nh-flower-${colour}`} viewBox={box}><Petals wide={wide} colour={colour} /></symbol>
+          <symbol overflow="visible" key={colour} id={`nh-flower-${colour}`} viewBox={box}><Petals wide={wide} colour={colour} /></symbol>
         ))}
-        <symbol id="nh-middle" viewBox={box}><Heart wide={wide} /></symbol>
-        <symbol id="nh-daisy" viewBox="-20 -20 40 40">
+        <symbol overflow="visible" id="nh-middle" viewBox={box}><Heart wide={wide} /></symbol>
+        <symbol overflow="visible" id="nh-daisy" viewBox="-20 -20 40 40">
           {[0, 60, 120].map((turn) => <ellipse key={turn} rx="17" ry="6.4" cy="1.6" fill="#C9D6F5" transform={`rotate(${turn + 30})`} />)}
           {[0, 60, 120].map((turn) => <ellipse key={turn} rx="17" ry="6.4" fill="#FFF" transform={`rotate(${turn})`} />)}
           <circle r="6.6" cy=".8" fill="#F08C1A" />
           <circle r="6.2" fill="#FFCB3D" />
         </symbol>
-        <symbol id="nh-tuft" viewBox="-20 -20 40 40">
+        <symbol overflow="visible" id="nh-tuft" viewBox="-20 -20 40 40">
           <path d="M-3 12C-6 2-10-4-16-7-8-8-1-1 1 12Z" fill="#2E9E5B" />
           <path d="M3 12C5 2 10-4 16-6 9-8 1-2-1 12Z" fill="#3FB05A" />
           <path d="M-2.6 12C-3 0-1-8 2-14 5-6 4 2 3 12Z" fill="#8ADB6B" />

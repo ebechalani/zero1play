@@ -65,7 +65,7 @@
   .fx-bar[data-whole] > .fx-slice:nth-child(10) { border-radius: 0 calc(var(--s) * 0.42) calc(var(--s) * 0.42) 0; }
   .fx-ribbon {
     position: absolute;
-    inset: 26% calc(var(--s) * 0.18) 28%;
+    inset: 36% calc(var(--s) * 0.2) 37%;
     display: grid;
     place-items: center;
     border-radius: calc(var(--s) * 0.14);
@@ -73,7 +73,7 @@
     box-shadow: 0 calc(var(--s) * 0.05) calc(var(--s) * 0.08) rgb(40 10 90 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.6);
     animation: fx-wrap calc(var(--time) * 0.35) var(--ease-toy) calc(var(--time) * 0.28) backwards;
   }
-  .fx-ribbon::before { content: ''; position: absolute; width: calc(var(--s) * 1.25); height: calc(var(--s) * 1.25); border-radius: 50%; background: radial-gradient(circle at 35% 28%, #fff, #ffe08a 45%, #f5a524); box-shadow: 0 0 0 calc(var(--s) * 0.08) #6433d3; }
+  .fx-ribbon::before { content: ''; position: absolute; width: calc(var(--s) * 1.15); height: calc(var(--s) * 1.15); border-radius: 50%; background: radial-gradient(circle at 35% 28%, #fff, #ffe08a 45%, #f5a524); box-shadow: 0 0 0 calc(var(--s) * 0.08) #6433d3; }
   .fx-ribbon > b { position: relative; font-size: calc(var(--s) * 0.82); font-weight: inherit; line-height: 1; color: var(--color-ink); }
 
   /* ---------- What there is to lay ---------- */
@@ -83,7 +83,7 @@
   .fx-supply-piece { --piece-round: 0.3; height: 100%; }
   .fx-supply-piece .z1-drag-body { height: 100%; border-radius: 1.4rem; }
   .fx-plinth {
-    --s: min(2.4cqh, 1.5cqw, 1.25rem);
+    --s: min(3cqh, 1.9cqw, 1.5rem);
     --high: calc(var(--s) * 1.9);
     display: grid;
     place-items: center;
@@ -95,11 +95,11 @@
     box-shadow: 0 0.35rem 0.7rem rgb(30 42 90 / 0.26);
   }
   .fx-plinth > .fx-bar { width: calc(var(--s) * 10.5); }
-  .fx-plinth > .fx-slice { --s: min(6cqh, 6cqw, 2.6rem); height: calc(var(--s) * 1.5); }
+  .fx-plinth > .fx-slice { --s: min(8cqh, 8cqw, 3.4rem); height: calc(var(--s) * 1.5); }
   .fx-plinth[data-calling] { box-shadow: 0 0 0 5px var(--color-yellow), 0 0.35rem 0.7rem rgb(30 42 90 / 0.26); }
   .fx-plinth[data-calling] > * { animation: fx-beckon calc(var(--time) * 1.3) ease-in-out infinite; }
   @container fx (aspect-ratio <= 1.05) {
-    .fx-plinth { --s: min(2.6cqh, 3.6cqw, 1.25rem); }
+    .fx-plinth { --s: min(3.4cqh, 4.4cqw, 1.5rem); }
   }
 
   /* ---------- Two numbers ---------- */
@@ -120,7 +120,13 @@
   .fx[data-kind='sum'] > .fx-side { flex-wrap: wrap; align-content: center; gap: 1.6cqh 3cqw; }
   @container fx (aspect-ratio <= 1.05) {
     .fx-sum { font-size: min(6.4cqh, 9cqw, 3.4rem); }
-    .fx[data-kind='sum'] .fx-sum { flex-basis: auto; margin-inline: 12cqw; }
+    .fx[data-kind='sum'] .fx-point { --wheel: min(10cqh, 13.2cqw, 5rem); order: 2; flex-basis: 100%; }
+    /* Below a sum there is little height: here the wheels lie on their side. */
+    .fx[data-kind='sum'] .fx-wheel { flex-direction: row; }
+    .fx[data-kind='sum'] .fx-turn { width: var(--wheel); height: var(--wheel); }
+    .fx[data-kind='sum'] .fx-wheel-right { inset: auto; inset-inline-end: 9%; }
+    .fx[data-kind='sum'] > .fx-side { height: 36cqh; }
+    .fx[data-kind='sum'] > .fx-board { inset-block-end: 37cqh; }
   }
   @container fx (aspect-ratio > 1.05) {
     .fx[data-kind='sum'] > .fx-side { flex-wrap: nowrap; gap: 3cqh; }

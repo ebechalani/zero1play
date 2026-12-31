@@ -58,6 +58,7 @@ export const S = defineStrings('studio.editor', {
   slotFull: { en: 'There is no more room for pictures here.', fr: 'Il n’y a plus de place pour d’autres images.', ar: 'لا مكان لمزيد من الصور هنا.' },
   doesNotFit: { en: 'This picture does not fit this game.', fr: 'Cette image ne convient pas à ce jeu.', ar: 'هذه الصورة لا تناسب هذه اللعبة.' },
   content: { en: 'Content of the game', fr: 'Contenu du jeu', ar: 'محتوى اللعبة' },
+  contentTab: { en: 'Content', fr: 'Contenu', ar: 'المحتوى' },
 
   // The panels on the other side
   options: { en: 'Settings of the game', fr: 'Réglages du jeu', ar: 'إعدادات اللعبة' },

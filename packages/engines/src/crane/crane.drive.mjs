@@ -71,9 +71,11 @@ async function solveRound(table, fetchThing, carry) {
 check('a mouse drags every thing to its place', demo('&level=2&round=3'), async (table) => {
   await holdsAny(table);
   const yard = await yardOf(table);
-  for (const { thing, to } of solve(yard, yard.places, yard.goals)) {
+  const trips = solve(yard, yard.places, yard.goals);
+  for (const [i, { thing, to }] of trips.entries()) {
     await table.mouse(await spot(table, yard.places[thing]), await spot(table, to), { steps: 6 });
-    await isAt(table, thing, to);
+    // After the last one the next round may already be there.
+    if (i < trips.length - 1) await isAt(table, thing, to);
   }
   await reported(table, 'complete');
   equal('the reports', (await reports(table)).filter((line) => !line.endsWith('correct')), ['complete']);
@@ -105,6 +107,29 @@ check('a finger drags a thing home on a phone', demo('&level=1'), async (table) 
 }, PHONE);
 
 /* ---------- Single things ---------- */
+
+check('an arrow is never deaf: it hurries the crane, and moves no thing by surprise', demo('&level=2&speed=0.1'), async (table) => {
+  await table.page.locator('.cr-thing').first().waitFor();
+  const before = await yardOf(table);
+  truthy('the crane was quicker than this check', before.held < 0);
+  const travels = await table.page.evaluate(async () => {
+    for (let i = 0; i < 4; i++) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    return document.querySelector('.cr-yard').style.getPropertyValue('--ms');
+  });
+  truthy('the crane does not start', travels !== '0ms');
+  equal('the places', (await yardOf(table)).places, before.places);
+});
+
+check('a crane that was called to a thing in its place goes on by itself', demo('&level=1&round=2'), async (table) => {
+  await holdsAny(table);
+  const { held, places, goals } = await yardOf(table);
+  await table.mouse(await spot(table, places[held]), await spot(table, goals[held]), { steps: 4 });
+  await isAt(table, held, goals[held]);
+  await table.page.locator(`.cr-thing[data-thing="${held}"]`).press('Enter');
+  await holds(table, held);
+  await holds(table, 1 - held);
+});
 
 check('two taps are enough: the thing goes where one points', demo('&level=1&tap=1'), async (table) => {
   await holdsAny(table);

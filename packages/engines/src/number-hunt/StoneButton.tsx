@@ -24,6 +24,8 @@ interface StoneButtonProps {
   y: number;
   /** The how manieth flower this is, or null. */
   flower: number | null;
+  /** The friend stands here and holds up what is written on it. */
+  isHeld: boolean;
   /** It was watered and does not fit. */
   isTried: boolean;
   /** `glow`: the light bulb points here. `invite`: begin here. */
@@ -35,7 +37,7 @@ interface StoneButtonProps {
   onPress(stone: number): void;
 }
 
-export const StoneButton = memo(function StoneButton({ id, stone, x, y, flower, isTried, call, shakes, isFocus, label, onPress }: StoneButtonProps) {
+export const StoneButton = memo(function StoneButton({ id, stone, x, y, flower, isHeld, isTried, call, shakes, isFocus, label, onPress }: StoneButtonProps) {
   const press = usePress<HTMLButtonElement>(() => onPress(id));
   const isFlower = flower !== null;
   return (
@@ -44,6 +46,7 @@ export const StoneButton = memo(function StoneButton({ id, stone, x, y, flower, 
       className="nh-place"
       data-stone={id}
       data-flower={isFlower || undefined}
+      data-held={isHeld || undefined}
       data-tried={isTried || undefined}
       data-call={call}
       tabIndex={isFocus ? 0 : -1}

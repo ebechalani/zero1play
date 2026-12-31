@@ -64,7 +64,7 @@ export function MatchTable({ match, env, aspect, extra, sign, children }: MatchT
             ) : (
               !ending && (
                 <div className="mt-tools">
-                  <RoundButton color="white" icon="undo" label={t(S.undo)} sound={null} disabled={!match.canUndo} onClick={match.undo} className="mt-tool" />
+                  {match.undo && <RoundButton color="white" icon="undo" label={t(S.undo)} sound={null} disabled={!match.canUndo} onClick={match.undo} className="mt-tool" />}
                   <RoundButton color="white" icon="restart" label={t(S.again)} disabled={isLocked} onClick={match.again} className="mt-tool" />
                 </div>
               )

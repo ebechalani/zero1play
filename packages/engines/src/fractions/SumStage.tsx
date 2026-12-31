@@ -62,7 +62,7 @@ export function SumStage({ config, round, env, api }: StageProps<FractionsConfig
   const pileIn = (where: 'main' | 'other') => {
     const view = (
       <PileView
-        pile={step[where]} length={length} hasTray={where === 'main' && step.main.loose.length === 0 && step.main.wholes.length < mainRows}
+        pile={step[where]} length={length} hasTray={where === 'main' ? step.main.wholes.length < mainRows : isPlus && step.other.wholes.length < otherRows}
         ghosts={where === 'other' && !isPlus ? splitTenths(b) : undefined} isCounted={isCounted && where === 'main'}
       />
     );

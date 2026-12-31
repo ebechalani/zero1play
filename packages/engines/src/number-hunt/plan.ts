@@ -147,7 +147,9 @@ export function planGardens(rng: Rng, wish: GardenWish, rounds: number, shuffle:
   const [least, most] = countsFor(cols * rows);
   // Whoever asks for a number gets it, also when it is above the limit, or when its sums need another sign.
   const wished = { ...wish, upTo: Math.max(wish.upTo, wish.target), signs: canMake(wish) ? wish.signs : [...wish.signs, 'plus' as const] };
-  return numbersFor(rng, wished, least, rounds, shuffle).map((number, i): GardenRound => {
+  // Where nearly everything makes the number, the same few sums again and again would give it away.
+  const ways = rule === 'not-equal' ? Math.floor((cols * rows - least) / 2) : least;
+  return numbersFor(rng, wished, ways, rounds, shuffle).map((number, i): GardenRound => {
     const share = rounds > 1 ? i / (rounds - 1) : 0;
     const quest: Quest = { rule, number };
     const { right, wrong } = stonesFor(rng, quest, wished, between(least, most, share), share);

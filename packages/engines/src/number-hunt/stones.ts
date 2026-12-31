@@ -105,7 +105,7 @@ export function exampleFor({ rule, number }: Quest, sign: Sign | undefined): Equ
   if (rule === 'multiples') return range(1, 4).map((times) => [times * number]);
   if (rule === 'factors') {
     const factor = firstFactor(number);
-    return [[factor, '×', number / factor]];
+    return [[factor, '×', number / factor, '=', number]];
   }
   if (rule === 'primes') return [];
   if (sign === 'minus') return [2, 3, 4].map((b) => [number + b, '−', b]);

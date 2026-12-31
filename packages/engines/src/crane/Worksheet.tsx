@@ -9,14 +9,14 @@ import { PAPER } from './strings.ts';
 import { spotOf } from './world.ts';
 
 /** Millimetres: the room for one exercise, and the arrow between its two yards. */
-const ROOM = { width: 166, heights: { 2: 98, 3: 62 }, arrow: 19 } as const;
+const ROOM = { width: 166, heights: { 2: 98, 3: 62, 4: 44 }, arrow: 19 } as const;
 const LARGEST = 27;
 
 /** On paper the plan is there as well, and beside it an empty yard to draw into. */
 export function Worksheet({ rounds, env }: WorksheetProps<CraneConfig, CraneRound>) {
   const { t } = useLocale();
   const { answers } = useWorksheet();
-  const perPage = rounds.every(({ rows }) => rows < 3) ? 3 : 2;
+  const perPage = rounds.every(({ rows }) => rows < 3) ? 4 : rounds.length === 3 ? 3 : 2;
   return (
     <ExercisePages items={rounds} perPage={perPage} instruction={t(PAPER.draw)}>
       {(round) => {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties, type PointerEvent } from 'react';
 import { usePress } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { Box } from './room.ts';
@@ -14,20 +14,19 @@ interface PadProps {
   motion: Motion;
   /** Nobody has touched it yet, and there is something to steer. */
   invites: boolean;
-  disabled: boolean;
   speed: number;
   /** False when the way ends here. */
   onStep(direction: Direction, pace?: number): boolean;
 }
 
 /** Four big buttons around a stick that leans wherever the crane goes. */
-export function Pad({ box, motion, invites, disabled, speed, onStep }: PadProps) {
+export function Pad({ box, motion, invites, speed, onStep }: PadProps) {
   const { t } = useLocale();
   // The ring that glows around it, and its shadow, stay inside of the box.
   const size = box.width * 0.93;
   const lean = motion.kind === 'step' || motion.kind === 'bump' ? motion.direction : undefined;
   return (
-    <div className="cr-pad" role="group" aria-label={t(S.pad)} data-invites={invites || undefined} data-disabled={disabled || undefined} style={{ left: box.x + (box.width - size) / 2, top: box.y + (box.height - size) / 2, '--d': `${size}px` } as CSSProperties}>
+    <div className="cr-pad" role="group" aria-label={t(S.pad)} data-invites={invites || undefined} style={{ left: box.x + (box.width - size) / 2, top: box.y + (box.height - size) / 2, '--d': `${size}px` } as CSSProperties}>
       <i className="cr-pad-base" />
       <div className="cr-petals">
         {DIRECTIONS.map((direction) => (
@@ -50,8 +49,9 @@ function Petal({ direction, label, speed, onStep }: { direction: Direction; labe
   });
   const letGo = () => clearTimeout(timer.current);
   useEffect(() => letGo, []);
-  const hold = () => {
+  const hold = ({ button }: PointerEvent) => {
     letGo();
+    if (button !== 0) return;
     wasLong.current = false;
     const goOn = () => {
       wasLong.current = true;

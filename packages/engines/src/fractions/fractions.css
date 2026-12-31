@@ -35,7 +35,7 @@
     [dir='rtl'] .fx[data-answer] > .fx-board { inset: 0 0 0 34cqw; }
   }
 
-  .fx-ready { flex: none; transition: opacity 200ms; }
+  .fx-ready { flex: none; order: 1; transition: opacity 200ms; }
   .fx-ready[data-calling] { animation: fx-beckon calc(var(--time) * 1.5) ease-in-out infinite; }
   .fx-ready[data-over] { opacity: 0; }
 
@@ -119,8 +119,8 @@
   .fx-made[data-right] { background: var(--color-leaf-soft); color: #14614a; }
   .fx-made .fx-decimal > * { color: inherit; }
   @container fx (aspect-ratio > 1.05) {
-    .fx-goal { flex-direction: column; gap: 0.16em; min-width: 24cqw; font-size: min(15cqh, 8cqw); padding: 0.24em 0.5em calc(0.2em + var(--lip)); }
-    .fx-goal-words { max-width: 24cqw; font-size: max(0.27em, 1.05rem); }
+    .fx-goal { flex-direction: column; gap: 0.16em; min-width: 24cqw; font-size: min(18cqh, 9.4cqw); padding: 0.2em 0.4em calc(0.2em + var(--lip)); }
+    .fx-goal-words { max-width: 24cqw; font-size: max(0.25em, 1.05rem); }
   }
 
   /* ---------- Wheels ---------- */
@@ -169,7 +169,7 @@
     font-weight: inherit;
     line-height: 1;
     opacity: 0.28;
-    transform: translateY(calc(var(--at) * 82%)) scaleY(calc(1 - max(var(--at), -1 * var(--at)) * 0.18));
+    transform: translateY(calc(var(--at) * 68%)) scaleY(calc(1 - max(var(--at), -1 * var(--at)) * 0.18));
     transition: transform calc(var(--time) * 0.22) var(--ease-glide), opacity calc(var(--time) * 0.22);
   }
   .fx-drum > b[data-now] { opacity: 1; }
@@ -186,7 +186,10 @@
     color: #fff;
     touch-action: manipulation;
   }
-  .fx-turn > svg { width: 54%; height: 54%; transition: transform 150ms var(--ease-toy); }
+  /* A little more room for fingers above and below. */
+  .fx-turn::after { content: ''; position: absolute; inset: -0.4rem 0; }
+  .fx-wheels .fx-turn { width: calc(var(--wheel) * 1.25); }
+  .fx-turn > svg { width: calc(var(--wheel) * 0.54); height: calc(var(--wheel) * 0.54); transition: transform 150ms var(--ease-toy); }
   .fx-turn:active > svg { transform: scale(0.8); }
   .fx-turn[data-end] > svg { opacity: 0.45; }
   .fx-turn[data-calling]::before {
@@ -205,7 +208,7 @@
   .fx-wheel-right { position: absolute; inset-inline-end: 9%; width: calc(var(--wheel) * 0.5); height: calc(var(--wheel) * 0.5); color: #fff; }
 
   /* A number with a point: both wheels stand side by side. */
-  .fx-point { --wheel: min(10cqh, 10.6cqw, 5rem); gap: calc(var(--wheel) * 0.12); font-size: calc(var(--wheel) * 0.8); }
+  .fx-point { --wheel: min(11cqh, 14cqw, 6rem); gap: calc(var(--wheel) * 0.12); font-size: calc(var(--wheel) * 0.8); }
   .fx-point > i {
     display: grid;
     place-items: center;
@@ -219,14 +222,15 @@
     line-height: 0.6;
     padding-bottom: 0.24em;
   }
+  .fx-point > .fx-wheel { flex-direction: column-reverse; }
+  .fx-point > i { align-self: center; }
+  .fx-point .fx-turn { width: calc(var(--wheel) * 1.22); height: calc(var(--wheel) * 0.94); }
+  .fx-point .fx-wheel-right { inset: auto 0 6%; margin-inline: auto; }
   @container fx (aspect-ratio > 1.05) {
+    .fx-wheels .fx-turn { width: var(--wheel); }
     .fx-wheels { --wheel: min(17cqh, 9.4cqw, 7.5rem); gap: 2cqh; }
     .fx-wheels > .fx-made { inset-inline: auto; top: calc(100% + 1.4rem); z-index: 1; }
     .fx-point { --wheel: min(15cqh, 8.4cqw, 7.5rem); }
-    .fx-point > .fx-wheel { flex-direction: column-reverse; border-radius: calc(var(--wheel) * 0.6); }
-    .fx-point > i { align-self: center; }
-    .fx-point .fx-turn { width: calc(var(--wheel) * 1.22); height: calc(var(--wheel) * 0.94); }
-    .fx-point .fx-wheel-right { inset: auto 0 6%; margin-inline: auto; }
   }
 
   /* ---------- Cakes, chocolate, windows, flowers ---------- */
@@ -245,7 +249,7 @@
   @container fx (aspect-ratio > 0.82) {
     .fx-wholes[data-count='2'] { grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
   }
-  .fx-round { stroke-width: 5; stroke-linejoin: round; }
+  .fx-round, .fx-round > path { stroke-width: 3; stroke-linejoin: round; }
   .fx-part { outline: none; }
   .fx-part[data-touch] { cursor: pointer; touch-action: manipulation; }
   .fx-new { transform-box: fill-box; transform-origin: center; }
@@ -262,7 +266,8 @@
   /* ---------- Cards to compare ---------- */
 
   .fx-same { display: flex; flex-direction: column; align-items: center; gap: 1.5cqh; }
-  .fx-question { flex-direction: row; flex: none; gap: 0.6em; min-width: 0; min-height: 3.5rem; margin-top: 0.7rem; padding-block: 0.3em calc(0.3em + var(--lip)); font-size: min(7cqh, 6cqw, 3rem); }
+  .fx-question { flex-direction: row; flex: none; gap: 0.6em; min-width: 0; min-height: 3.5rem; margin-top: 0.7rem; padding: 0.3em 1.7rem calc(0.3em + var(--lip)) 1rem; font-size: min(7cqh, 6cqw, 3rem); }
+  [dir='rtl'] .fx-question { padding-inline: 1rem 1.7rem; }
   .fx-question .fx-goal-words { max-width: none; font-size: max(0.62em, 1.125rem); color: var(--color-ink); }
   .fx-sign { width: 2.6em; height: 1.6em; flex: none; }
   .fx-equal { display: inline-flex; align-items: center; gap: 0.4em; font-size: 0.86em; animation: fx-pop calc(var(--time) * 0.35) var(--ease-toy) backwards; }
@@ -303,7 +308,9 @@
   .fx-card[data-state='calling'] { box-shadow: 0 0 0 6px var(--color-yellow), 0 0 0 9px #fff; animation: fx-beckon calc(var(--time) * 1.4) ease-in-out infinite; }
   .fx-card[data-state='retry'] { animation: fx-no calc(var(--time) * 0.5) ease-in-out; box-shadow: 0 0 0 5px var(--color-orange); }
   .fx-card[data-state='right'] { background: #1b7256; box-shadow: 0 0 0 6px var(--color-leaf), 0 calc(var(--h) * 0.06) calc(var(--h) * 0.12) rgb(30 42 90 / 0.3); }
-  .fx-card[data-state='away'] { opacity: 0.45; }
+  .fx-card[data-state='away'] { transform: scale(0.94); background: #b9c5e6; box-shadow: none; }
+  .fx-card[data-state='away'] > .fx-card-cap { background: #e3e9f8; }
+  .fx-card[data-state='away'] > .fx-card-cap > * { opacity: 0.4; }
   .fx-card-right { position: absolute; top: -0.7rem; right: -0.7rem; width: 2.4rem; height: 2.4rem; padding: 0.45rem; border-radius: 50%; background: var(--color-leaf-deep); box-shadow: 0 0 0 0.2rem #fff; color: #fff; }
 
   :root[data-motion='reduced'] :is(.fx-ready, .fx-call, .fx-new, .fx-card, .fx-made, .fx-turn, .fx-mark > g, .fx-equal, .fx-card-picture, .fx-words, .fx-turn::before) { animation: none; }

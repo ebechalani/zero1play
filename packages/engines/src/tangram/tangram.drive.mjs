@@ -190,18 +190,27 @@ check('two fingers move two pieces', `${DEMO}&name=First&level=2`, async ({ page
   equal('both lie in the figure', (await pieces(page)).filter(({ on }) => on === 'figure').length, 2);
 }, PHONE);
 
+/** Gives the window another size, and waits until every piece has found its place on the stage. */
+async function resized(page, width, height) {
+  await page.setViewportSize({ width, height });
+  await page.waitForFunction(() => {
+    const stage = document.querySelector('.tg-stage').getBoundingClientRect();
+    const isInside = ({ left, top, right, bottom }) => left > stage.left && top > stage.top && right < stage.right && bottom < stage.bottom;
+    return stage.right <= innerWidth && [...document.querySelectorAll('.tg-hit, .tg-field')].every((one) => isInside(one.getBoundingClientRect()));
+  });
+}
+
 check('tangram: ten quick taps, and the tablet is turned in the middle', `${DEMO}&name=Game&level=3`, async ({ page, mouse, settled }) => {
   const { place, id } = await hinted(page);
   const [start] = (await pieces(page)).filter((piece) => piece.id === id);
-  // Eight taps are a whole turn, so sixteen change nothing.
+  // Eight taps are a whole turn, so sixteen change nothing. A piece swings away below the finger, and still every tap counts.
   for (let i = 0; i < 16; i++) await page.mouse.click(start.x, start.y);
   equal('it looks as before', (await formOf(page, id)).form, start.form);
   await turnUntilRight(page, id, place, () => page.mouse.click(start.x, start.y), () => {});
   await settled();
   await mouse(await formOf(page, id), place);
   await settled();
-  await page.setViewportSize({ width: 600, height: 960 });
-  await page.waitForTimeout(400);
+  await resized(page, 600, 960);
   equal('it still lies in the figure', (await formOf(page, id)).on, 'figure');
   const field = await page.locator('.tg-field').first().boundingBox();
   const { x, y } = await formOf(page, id);
@@ -210,8 +219,7 @@ check('tangram: ten quick taps, and the tablet is turned in the middle', `${DEMO
 
 check('tangram: the button to flip lies on no other piece', `${DEMO}&name=Game&level=3`, async ({ page }) => {
   for (const [width, height] of [[390, 844], [844, 390], [1024, 768], [1366, 768]]) {
-    await page.setViewportSize({ width, height });
-    await page.waitForTimeout(400);
+    await resized(page, width, height);
     const all = await pieces(page);
     const slant = all.find(({ id }) => id === 'piece-6');
     if (!(await page.locator('.tg-flip').count())) await page.mouse.click(slant.x, slant.y);

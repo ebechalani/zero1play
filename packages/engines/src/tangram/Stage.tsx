@@ -2,7 +2,7 @@ import { useId, useMemo, useRef, type CSSProperties, type KeyboardEvent, type Mo
 import { Caption, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { Board, Glow, Hollow } from './Board.tsx';
-import { Invitation, Ring } from './Extras.tsx';
+import { Invitation, Ring, TurnTable } from './Extras.tsx';
 import { Face } from './Face.tsx';
 import { formOf } from './forms.ts';
 import type { Point } from './geometry.ts';
@@ -41,6 +41,9 @@ export function Stage({ round, roundIndex, env, api }: StageProps<TangramConfig,
   // Before anybody has touched anything, the first piece shows what to do.
   const isWaiting = roundIndex === 0 && !game.isTouched && !isDone && !env.reveal;
   const first = parts.find((part) => places.some((place) => matches(part.piece, part.start, place)));
+  const firstPlace = first && places.find((place) => matches(first.piece, first.start, place));
+  /** In calm mode the piece does not glide to its place. Both of them glow instead. */
+  const isPointing = isWaiting && !isFree && env.reducedMotion;
   const active = chosen ?? (isWaiting && isFree ? parts[0].id : null);
 
   /** Pixels on the stage for a point of the figure, and back. */
@@ -93,7 +96,7 @@ export function Stage({ round, roundIndex, env, api }: StageProps<TangramConfig,
   };
   const stepFrom = (from: Point, arrow: Point) => units(onStage(pixels({ x: from.x + arrow.x * STEP, y: from.y + arrow.y * STEP })));
 
-  const markOf = (id: string) => (help?.away.includes(id) ? 'away' : help?.id === id ? 'hint' : active === id && !isFree ? 'chosen' : null);
+  const markOf = (id: string) => (help?.away.includes(id) ? 'away' : help?.id === id || (isPointing && first?.id === id) ? 'hint' : active === id && !isFree ? 'chosen' : null);
   const labelOf = (part: Part) => {
     const piece = t(part.name);
     const { turn } = table[part.id];
@@ -109,6 +112,7 @@ export function Stage({ round, roundIndex, env, api }: StageProps<TangramConfig,
           <p id={howId} className="sr-only">
             {t(isFree ? S.howToMove : S.howToLay)}
           </p>
+          {ringed && <TurnTable {...ringAround(ringed)} label={t(S.turn)} onTurn={() => game.turn(ringed.id)} />}
           <div className="tg-layer" data-done={isDone || undefined} role="group" aria-describedby={howId} style={{ '--ground': `${pixels({ x: 0, y: puzzle.box.top + puzzle.box.height }).y}px`, '--axis': `${plan.board.left + plan.board.width / 2}px` } as CSSProperties}>
             {!isFree && places.map((place, i) => <Hollow key={i} place={place} at={pixels(place)} unit={plan.unit} layer={i} coloured={puzzle.coloured} />)}
             {here && <Glow kind="here" place={{ ...parts.find(({ id }) => id === here.id)!, ...here.pose }} at={pixels(here.pose)} unit={plan.unit} layer={28} />}
@@ -126,7 +130,7 @@ export function Stage({ round, roundIndex, env, api }: StageProps<TangramConfig,
                   label={labelOf(part)}
                   pose={spot}
                   paint={game.lookOf(id)}
-                  unit={plan.unit}
+                  plan={plan}
                   at={placeOf(part)}
                   scale={scale}
                   layer={spot.on === 'figure' ? 10 + Math.max(0, place) : active === id ? 40 : 30}
@@ -149,10 +153,11 @@ export function Stage({ round, roundIndex, env, api }: StageProps<TangramConfig,
               );
             })}
             {help && <Glow kind="hint" place={{ ...parts.find(({ id }) => id === help.id)!, ...help.spot }} at={pixels(help.spot)} unit={plan.unit} layer={29} />}
+            {isPointing && firstPlace && <Glow kind="hint" place={firstPlace} at={pixels(firstPlace)} unit={plan.unit} layer={29} />}
             {isDone && <Face face={face} at={pixels(places[face.on])} unit={plan.unit} />}
           </div>
-          {isWaiting && !isFree && first && !env.reducedMotion && (
-            <Invitation part={first} place={places.find((place) => matches(first.piece, first.start, place))!} plan={plan} from={homeOf(first)} />
+          {isWaiting && !isFree && !isPointing && first && firstPlace && (
+            <Invitation part={first} place={firstPlace} plan={plan} from={homeOf(first)} />
           )}
           {ringed && <Ring {...ringAround(ringed)} isCalling={!game.hasTurned} flip={ringed.piece.kind === 'slant' ? { label: t(S.flip), onFlip: () => game.flip(ringed.id) } : null} side={table[ringed.id].on === 'tray' ? 'left' : 'right'} width={width} height={height} />}
           {isDone && (

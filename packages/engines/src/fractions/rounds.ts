@@ -36,7 +36,7 @@ export interface TenthsRound {
   tenths: number;
   /** Asks for fourteen tenths instead of 1.4. */
   asFraction: boolean;
-  /** The tray holds so many whole bars. */
+  /** So many whole bars fit on the tray. */
   room: number;
 }
 export interface SumRound {
@@ -69,7 +69,7 @@ const range = (from: number, to: number) => Array.from({ length: Math.max(0, to 
 /** With more than one whole, the parts stay large enough for a finger. */
 const MOST_WHEN_ABOVE = 8;
 /** The youngest begin with halves. Later nobody needs those any more. */
-const fewestParts = (most: number) => Math.max(2, Math.ceil(most / 3));
+const fewestParts = (most: number) => Math.max(2, Math.ceil(most / 2.7));
 
 export const wholesOf = (count: number, parts: number) => Math.max(1, Math.ceil(count / parts));
 /** So many parts have to be coloured. */
@@ -211,18 +211,20 @@ export function planSame(rng: Rng, limits: Limits, looks: readonly Look[], asks:
   });
 }
 
+/** From here on, the numbers are large, and the second one of a sum has whole bars of its own. */
+const BIG = 4;
+/** Where there are many bars, one alone would be too easy. */
+const fewestTenths = (wholes: number) => (wholes >= BIG ? 21 : 11);
+
 export function planTenths(rng: Rng, { rounds, wholes }: Limits): TenthsRound[] {
-  const next = deal(rng, wholes === 1 ? range(2, 9) : range(11, wholes * 10 - 1).filter((tenths) => tenths % 10 > 0));
+  const next = deal(rng, wholes === 1 ? range(2, 9) : range(fewestTenths(wholes), wholes * 10 - 1).filter((tenths) => tenths % 10 > 0));
   const numbers = range(1, rounds).map(next).sort((a, b) => a - b);
   // Two rounds of each kind, and the bigger number is always the harder one.
   return numbers.map((tenths, i) => {
     const way = i % 2 === 0 ? 'lay' : 'read';
-    return { mode: 'tenths', way, tenths, asFraction: way === 'lay' && wholes > 3 && i % 4 === 2, room: wholes };
+    return { mode: 'tenths', way, tenths, asFraction: way === 'lay' && wholes > 3 && i % 4 === 2, room: Math.min(wholes, Math.floor(tenths / 10) + 2) };
   });
 }
-
-/** From here on, the second number has whole bars of its own. */
-const BIG = 4;
 
 function sumsOf(sign: SumRound['sign'], wholes: number): SumRound[] {
   const most = wholes * 10;
@@ -234,7 +236,7 @@ function sumsOf(sign: SumRound['sign'], wholes: number): SumRound[] {
     if (b % 10 === 0) return false;
     if (wholes === 1) return true;
     // The best moment: ten slices jump together, or a whole bar is cut.
-    return a > 10 && (sign === 'plus' ? (a % 10) + (b % 10) >= 10 : a % 10 < b % 10);
+    return Math.max(a, result) >= fewestTenths(wholes) && a > 10 && (sign === 'plus' ? (a % 10) + (b % 10) >= 10 : a % 10 < b % 10);
   });
 }
 

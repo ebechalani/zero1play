@@ -44,11 +44,11 @@ interface GardenProps {
   onLead(stone: number): void;
 }
 
-/** What is said about a stone stands below it, or above the friend in the last row. It never leaves the garden. */
+/** What is said about a stone takes the place of the plate in the friend’s hands. It never leaves the garden. */
 const sideOf = (x: number, cols: number) => (x < (cols - 1) / 3 ? 'start' : x > ((cols - 1) * 2) / 3 ? 'end' : undefined);
 const remarkAt = ({ x, y }: Spot, { cols, rows, width, height }: Plot): CSSProperties => {
   const side = sideOf(x, cols);
-  const top = y < rows - 1 ? (y + 1) * height : (y - 0.62) * height;
+  const top = (y + (y < rows - 1 ? 0.5 : 0.42)) * height;
   return side ? { top, left: 0, width: cols * width } : { top, left: (x - cols) * width, width: (2 * cols + 1) * width };
 };
 
@@ -104,6 +104,7 @@ export function Garden({ round, plot, names, flowers, tried, call, friend, snail
             stone={stone}
             {...spot(id)}
             flower={flowers.includes(id) ? flowers.indexOf(id) : null}
+            isHeld={id === friend.at && !friend.isWalking}
             isTried={tried.has(id)}
             shakes={tried.get(id) ?? 0}
             call={call?.stone === id ? call.kind : undefined}
@@ -115,7 +116,7 @@ export function Garden({ round, plot, names, flowers, tried, call, friend, snail
         {friend.isWalking && thing('nh-aim', friend.goal, <i />)}
         <div className="nh-thing nh-friend" data-walking={friend.isWalking || undefined} style={at(here, { transitionDuration: `${friend.pace}ms` })}>
           <span className="nh-figure"><CharacterView id={friend.id} expression={friend.face} still={isCalm} /></span>
-          {!friend.isWalking && <span className="nh-plate" data-flower={flowers.includes(friend.at) || undefined}><Label equation={equationOf(round.stones[friend.at])} /></span>}
+          {!friend.isWalking && remark?.stone !== friend.at && <span className="nh-plate" data-flower={flowers.includes(friend.at) || undefined}><Label equation={equationOf(round.stones[friend.at])} /></span>}
           {pours > 0 && (
             <span key={pours} className="nh-pour" aria-hidden="true">
               <Drawing svg={CAN} />

@@ -12,6 +12,8 @@ const WIDEST = 150;
 const LIGHT = 0.115;
 const DARK = 0.075;
 const SHADE = '50 22 110';
+/** Without a print, until the picture has come. */
+const BLANK = '#ebe5fa';
 
 export interface PieceCanvasProps {
   painter: Painter | null;
@@ -43,7 +45,7 @@ export function PieceCanvas({ painter, path, piece, grid, cell, isLoose }: Piece
     element.height = Math.round((height + margin * 2) * density);
     // Painted by the processor: many small canvases would only keep the graphics chip busy.
     const pen = element.getContext('2d', { willReadFrequently: true });
-    if (!pen || !painter) return;
+    if (!pen) return;
     const shape = new Path2D(path);
     pen.setTransform(density, 0, 0, density, margin * density, margin * density);
     if (isLoose) {
@@ -58,7 +60,11 @@ export function PieceCanvas({ painter, path, piece, grid, cell, isLoose }: Piece
     pen.clip(shape);
     pen.save();
     pen.translate(-(piece % cols) * width, -Math.floor(piece / cols) * height);
-    painter(pen, cols * width, rows * height);
+    if (painter) painter(pen, cols * width, rows * height);
+    else {
+      pen.fillStyle = BLANK;
+      pen.fillRect(-width, -height, (cols + 2) * width, (rows + 2) * height);
+    }
     pen.restore();
     pen.lineJoin = 'round';
     for (const share of EDGES) {

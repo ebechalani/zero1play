@@ -10,6 +10,8 @@ const STEP = 230;
 export const RUN = 150;
 /** Before the crane goes to the next thing by itself. */
 const BREATH = { first: 650, next: 700 } as const;
+/** So long the crane waits with a thing that stands right and is not moved. Somebody has only tapped it. */
+const PATIENCE = 6000;
 /** All moves of the solution together. The player goes on a little later. */
 const SHOW = 5400;
 /** Whoever needs that many times the least number of moves, and a few more, is looking for the way. */
@@ -42,6 +44,8 @@ export function useCrane({ round, env, api }: Pick<StageProps<CraneConfig, Crane
   /** Somebody has steered. Until then the joystick invites. */
   const [hasSteered, setSteered] = useState(false);
   const movedAt = useRef(-Infinity);
+  const giggles = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => giggles.current.forEach(clearTimeout), []);
   /** What was told about each thing, and how often it was moved: altogether, and since it was picked up. */
   const told = useRef(things.map(() => ({ right: false, wrong: false, moves: 0, now: 0 })));
 
@@ -112,7 +116,8 @@ export function useCrane({ round, env, api }: Pick<StageProps<CraneConfig, Crane
     const thing = place === null ? -1 : places.indexOf(place);
     api.sfx('bump');
     // Two who bump into each other giggle, and a post sounds like wood.
-    if (thing >= 0) for (const [i, pitch] of [79, 83, 79, 86].entries()) setTimeout(() => api.note(pitch, { instrument: 'xylophone', seconds: 0.12, volume: 0.45 }), 70 + i * 75);
+    giggles.current.forEach(clearTimeout);
+    if (thing >= 0) giggles.current = [79, 83, 79, 86].map((pitch, i) => setTimeout(() => api.note(pitch, { instrument: 'xylophone', seconds: 0.12, volume: 0.45 }), 70 + i * 75));
     else if (place !== null) api.note(55, { instrument: 'marimba', seconds: 0.3, volume: 0.6 });
     api.announce(place === null ? t(S.edge) : t(S.blocked, { name: thing >= 0 ? nameOf(thing) : t(S.post) }));
     show({ kind: 'bump', direction, ms: 320 / env.speed, against: thing >= 0 ? { thing } : place === null ? null : { post: place } });
@@ -120,7 +125,12 @@ export function useCrane({ round, env, api }: Pick<StageProps<CraneConfig, Crane
 
   /** One place further. False when the way is over: something was in the way, or the thing has arrived. */
   const step = (direction: Direction, pace = STEP): boolean => {
-    if (!isActive || held === null || target) return false;
+    if (!isActive) return false;
+    // Nothing to steer yet: the crane hurries to the next thing, or it is on its way already.
+    if (held === null || target) {
+      if (!target) send(nextThing(), true);
+      return false;
+    }
     movedAt.current = performance.now();
     setSteered(true);
     const next = nextTo(round, places[held], direction);
@@ -175,6 +185,12 @@ export function useCrane({ round, env, api }: Pick<StageProps<CraneConfig, Crane
     const timer = setTimeout(goOn, (at === null ? BREATH.first : BREATH.next) / env.speed);
     return () => clearTimeout(timer);
   }, [isIdle, at, env.speed]);
+  const isStuck = isActive && aim === null && held !== null && isHome(held);
+  useEffect(() => {
+    if (!isStuck) return;
+    const timer = setTimeout(goOn, PATIENCE);
+    return () => clearTimeout(timer);
+  }, [isStuck, held]);
   /** For keys: one thing after the other, those that are right come last. */
   const skip = () => {
     const from = held ?? target?.thing ?? -1;
@@ -186,7 +202,9 @@ export function useCrane({ round, env, api }: Pick<StageProps<CraneConfig, Crane
   /* ---------- The solution ---------- */
 
   const showAnswer = useEffectEvent(() => {
-    const trips = solve(round, places, goals) ?? [];
+    const trips = solve(round, places, goals);
+    // A very full yard that nobody can put right by the rules of the crane: then the plan has to be enough.
+    if (!trips) return setPlaces(goals);
     const now = [...places];
     let carried = held;
     const deeds: (() => void)[] = [];
