@@ -170,7 +170,7 @@ export function Park({ jam, best, seed, count, around, isFirst, table, env, api 
   const isBest = phase !== 'here' && game.moves <= best;
   // Off the toy. In calm mode it does not drive, so it waits on the road where everybody sees it, if there is one.
   const road = plate.width / unit - park.x;
-  const gone = env.reducedMotion && road > 8.7 ? 6.5 : road + 0.4;
+  const gone = env.reducedMotion && road > 8.25 ? 6.25 : road + 0.4;
 
   return (
     <div className="tf-plate" data-around={around} data-calm={env.reducedMotion || undefined} style={{ left: plate.x, top: plate.y, width: plate.width, height: plate.height, '--u': `${unit}px`, '--x0': `${park.x * unit}px`, '--y0': `${park.y * unit}px`, '--gate': gate } as CSSProperties}>
@@ -178,7 +178,7 @@ export function Park({ jam, best, seed, count, around, isFirst, table, env, api 
         <Drawing svg={ground} />
         <div className="tf-park" role="group" aria-label={t(S.board)}>
           {shown !== null && spots.map((spot, i) => (
-            <Arrow key={spot.cell} vehicle={jam.vehicles[shown]} spot={spot} index={i} isCalling={exact !== null} onPress={() => { setSelected(shown); drive(shown, spot.to); }} />
+            <Arrow key={spot.cell} vehicle={jam.vehicles[shown]} spot={spot} index={i} gate={gate} isCalling={exact !== null} onPress={() => { setSelected(shown); drive(shown, spot.to); }} />
           ))}
           {exact && env.hint > 0 && <Ghost vehicle={jam.vehicles[exact.vehicle]} look={looks[exact.vehicle]} to={exact.to} />}
           {jam.vehicles.map((vehicle, i) => (

@@ -34,7 +34,7 @@ export interface Room {
 
 /** The sign in the sky says what to do. Pixels: its letters, and the room it takes from the train. */
 export function planSign(width: number, scale: number): { letters: number; high: number } {
-  const letters = Math.round(Math.min(22, Math.max(14, width * 0.021)) * Math.min(1.3, scale));
+  const letters = Math.round(Math.min(24, Math.max(15, width * 0.024)) * Math.min(1.3, scale));
   // The longest sentence has less than sixty letters.
   const lines = Math.ceil((60 * 0.52 * letters) / (width - 80));
   return { letters, high: Math.round(lines * letters * 1.35 + 14) };

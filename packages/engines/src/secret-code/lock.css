@@ -10,7 +10,6 @@
     justify-content: center;
     width: 100%;
     height: 100%;
-    overflow: hidden;
   }
   .sc-lock[data-wide] {
     flex-direction: row-reverse;
@@ -86,7 +85,8 @@
       0 calc(var(--s) * 0.07) 0 #56639a,
       0 calc(var(--s) * 0.16) calc(var(--s) * 0.2) rgb(30 42 90 / 0.4);
     perspective: calc(var(--s) * 16);
-    perspective-origin: 50% 45%;
+    /* Close to the hinges, so that the open door stays narrow and covers nothing. */
+    perspective-origin: 8% 45%;
   }
   .sc-inside {
     position: absolute;
@@ -148,7 +148,7 @@
   }
   /* It swings around the hinges, which are on the left in every language, like its light. */
   .sc-vault[data-open] .sc-door {
-    transform: rotateY(-97deg);
+    transform: rotateY(-94deg);
     pointer-events: none;
   }
   .sc-hinge {

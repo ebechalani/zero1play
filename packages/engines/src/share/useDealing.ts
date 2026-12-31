@@ -30,6 +30,7 @@ export function useDealing({ round, env, api }: Pick<StageProps<ShareConfig, Sha
   const [touched, setTouched] = useState<Place | null>(null);
   /** How many things were missing when it was unfair the last time. Who repairs that step by step is not told again. */
   const missed = useRef(Infinity);
+  const isMuted = useRef(false);
   const toldAboutJar = useRef(false);
   const isActive = !paused && !reveal && !isSolved;
 
@@ -151,7 +152,13 @@ export function useDealing({ round, env, api }: Pick<StageProps<ShareConfig, Sha
       const place = placeOf(latest.current, thingOf(pieceId));
       if (place === 'platter') return undefined;
       give(place);
+      isMuted.current = true;
       return null;
+    },
+    /** After such a tap the drag kit would say that the thing is back where it was. */
+    announce(text: string) {
+      if (!isMuted.current) api.announce(text);
+      isMuted.current = false;
     },
   };
 }

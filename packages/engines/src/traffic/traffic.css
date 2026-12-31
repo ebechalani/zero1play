@@ -196,7 +196,7 @@
     touch-action: manipulation;
   }
   .tf-arrow > svg {
-    width: 52%;
+    width: 58%;
     rotate: var(--angle);
     fill: none;
     stroke: var(--color-white);
@@ -205,12 +205,17 @@
     stroke-linejoin: round;
     pointer-events: none;
   }
+  /* In the lane of the taxi a patch of asphalt hides the yellow paint below. */
+  .tf-arrow[data-painted] > svg {
+    border-radius: 50%;
+    background: #929dd8;
+  }
   .tf-arrow-side {
     stroke: #3d4888;
     opacity: 0.55;
   }
   .tf-arrow[data-calling] > svg {
-    width: 62%;
+    width: 66%;
     stroke: #ffd84d;
   }
   .tf-plate:not([data-calm]) .tf-arrow[data-calling] > svg {
@@ -246,75 +251,6 @@
   }
   .tf-boom[data-open] {
     transform: rotate(-178deg);
-  }
-
-  /* ---------- Beside the park ---------- */
-
-  .tf-tools {
-    position: absolute;
-    z-index: 5;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: calc(var(--size) * 0.3);
-    pointer-events: none;
-  }
-  .tf-tools[data-column] {
-    flex-direction: column;
-    gap: calc(var(--size) * 0.22);
-  }
-  .tf-tools > button {
-    pointer-events: auto;
-    transition: scale 200ms var(--ease-toy);
-  }
-  /* Nothing to take back yet: it waits, a little smaller. */
-  .tf-tools > [data-off] {
-    scale: 0.8;
-  }
-  .tf-sign {
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    min-width: calc(var(--size) * 1.12);
-    height: calc(var(--size) * 1.12);
-    border-radius: calc(var(--size) * 0.34);
-    background: linear-gradient(160deg, #6fa0ff, #2563eb 55%, #1b46b8);
-    box-shadow:
-      inset 0 0 0 calc(var(--size) * 0.05) rgb(255 255 255 / 0.92),
-      0 calc(var(--size) * 0.09) 0 #1b46b8,
-      0 calc(var(--size) * 0.17) calc(var(--size) * 0.14) rgb(18 80 60 / 0.3);
-    color: var(--color-white);
-    font-family: var(--font-display);
-    line-height: 1;
-  }
-  .tf-sign > b {
-    font-size: calc(var(--size) * 0.5);
-    font-weight: 600;
-  }
-  .tf-sign > span {
-    display: flex;
-    align-items: center;
-    gap: 0.15em;
-    margin-top: 0.1em;
-    font-size: calc(var(--size) * 0.27);
-    font-weight: 600;
-    color: #ffe08a;
-  }
-  .tf-plate:not([data-calm]) .tf-sign > [data-best] {
-    animation: tf-proud 700ms ease-in-out 2;
-  }
-  @keyframes tf-proud {
-    0%, 100% { transform: none; }
-    50% { transform: scale(1.35) rotate(-6deg); }
-  }
-  .tf-praise {
-    position: absolute;
-    left: calc(var(--x0) + var(--u) * 3);
-    top: calc(var(--y0) + var(--u) * (var(--gate) + 0.5));
-    z-index: 6;
-    translate: -50% -50%;
-    white-space: nowrap;
-    pointer-events: none;
   }
 
   .tf-plate[data-calm] :is(.tf-car, .tf-boom, .tf-body > img) {

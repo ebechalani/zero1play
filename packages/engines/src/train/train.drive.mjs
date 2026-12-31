@@ -4,7 +4,11 @@ import { check, equal, runChecks, truthy } from '@zero1/engine-sdk/harness/drive
 
 const demo = (name, more = '') => `demo=engines/train/train&name=${name}${more}`;
 const signal = ({ page }) => page.locator('.train-signal');
-const isOpen = ({ page }) => page.waitForSelector('.train-shed[data-open]');
+/** The shed is open and our train has rolled in, so its places can be measured. */
+const isOpen = async ({ page }) => {
+  await page.waitForSelector('.train-shed[data-open]');
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-layer="ours"] .train-roll')].every((roll) => roll.getAnimations().every(({ playState }) => playState === 'finished')));
+};
 const said = async ({ log }, words) => (await log()).filter((line) => line.startsWith('say ') && line.includes(words)).length;
 const reports = async ({ log }) => (await log()).filter((line) => /^(attempt|complete|ignored)/.test(line));
 const reported = ({ page }, report) => page.waitForFunction((report) => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent === report), report);

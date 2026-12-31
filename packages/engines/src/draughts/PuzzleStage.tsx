@@ -29,7 +29,7 @@ interface Now {
   from: DraughtsState;
 }
 /** Milliseconds before the other side answers, and before everything goes back. */
-const [PAUSE, LOOK] = [450, 1500];
+const [PAUSE, LOOK] = [450, 2300];
 /** Hops and pauses of the longest solution. */
 const LONGEST = 11;
 

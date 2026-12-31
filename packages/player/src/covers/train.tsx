@@ -56,7 +56,7 @@ export const cover: EngineCover = {
         </At>
         <At x={place(31.4, 11.5)} y={40.1} width={11.5} height={10.9}>
           <span style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: '22%' }}>
-            <span style={{ position: 'absolute', left: '-14%', top: '4%', width: '128%' }}>
+            <span style={{ position: 'absolute', left: '-14%', top: '-58%', width: '128%' }}>
               <CharacterView id={CORE_CHARACTER} expression="happy" still />
             </span>
           </span>

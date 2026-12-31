@@ -167,7 +167,7 @@ function Cover({ config }: CoverProps) {
           <circle cx="16.4" cy="10.4" r="2.7" fill="#FF6FA5" />
           <circle cx="19.4" cy="8.5" r="2.9" fill="#FFF8E9" />
         </Car>
-        <Car x={3.1} y={3.2} long={2} paint={paint('turquoise')} side="#0B6470">
+        <Car x={2.96} y={3.2} long={2} paint={paint('turquoise')} side="#0B6470">
           <rect x="7" y="3.4" width="15.4" height="10.2" rx="3.2" fill="#5A2F3E" />
           <rect x="13" y="4.2" width="5.6" height="4" rx="1.6" fill="#FFF3DC" />
           <rect x="13" y="8.9" width="5.6" height="4" rx="1.6" fill="#FFF3DC" />

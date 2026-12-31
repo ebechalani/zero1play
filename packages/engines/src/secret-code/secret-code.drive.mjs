@@ -104,10 +104,7 @@ check('lock that only counts: the same row is no new try, tips lead to the code'
     }
     await table.settled();
     for (let place = 0; place < 4; place++) {
-      const ghost = await page.evaluate((place) => {
-        const image = document.querySelector(`[data-target="place-${place}"] .sc-ghost img`);
-        return image ? [...document.querySelectorAll('.sc-home')].findIndex((home) => home.querySelector('img')?.src === image.src) : -1;
-      }, place);
+      const ghost = await page.evaluate((place) => Number(document.querySelector(`[data-target="place-${place}"] .sc-ghost`)?.dataset.sign ?? -1), place);
       if (ghost >= 0) await sign(table, ghost).click().then(() => table.settled());
     }
     await key(table).click({ force: true });
@@ -131,7 +128,8 @@ check('nothing happens while the lock is paused', demo('Game', '&paused=1'), asy
 });
 
 const stone = ({ page }, value) => page.locator(`.sg-stone[data-value="${value}"]`);
-const choosing = ({ page }, tries) => page.waitForFunction((tries) => document.querySelectorAll('.sg-tries li').length === tries && !document.querySelector('.sg-way'), tries);
+/** The answer to this number was given, and the next one can be chosen. */
+const choosing = ({ page }, guess) => page.waitForFunction((guess) => document.querySelector('.sg-tries li:last-child')?.textContent === String(guess) && !document.querySelector('.sg-way'), guess);
 
 check('number on stones with a finger: the balloon rises and sinks, stones that cannot be shake', demo('NumberGame', '&round=1'), async (table) => {
   const { secret } = roundsOf({ mode: 'number' }, 1)[1];
@@ -139,7 +137,8 @@ check('number on stones with a finger: the balloon rises and sinks, stones that 
   for (const guess of [1, 10].filter((guess) => guess !== secret)) {
     await table.tap(stone(table, guess));
     await table.page.locator(`.sg-way[data-answer="${guess < secret ? 'higher' : 'lower'}"]`).waitFor();
-    await choosing(table, ++tries);
+    tries++;
+    await choosing(table, guess);
   }
   await table.tap(stone(table, secret === 1 ? 10 : 1));
   await table.page.waitForTimeout(300);
@@ -160,7 +159,7 @@ check('number on the line with mouse and keys', demo('NumberGame', '&level=2&rou
   await page.keyboard.press('ArrowRight');
   equal('one more', Number(await line.getAttribute('aria-valuenow')), middle + 1);
   await page.keyboard.press('Enter');
-  if (middle + 1 !== secret) await choosing(table, 1);
+  if (middle + 1 !== secret) await choosing(table, middle + 1);
   for (let guard = 0; guard < 60; guard++) {
     const now = Number(await line.getAttribute('aria-valuenow'));
     if (now === secret) break;
@@ -180,7 +179,7 @@ check('number written with keys: halving finds it, and a number outside is no tr
     await page.keyboard.press('Enter');
     tries++;
     if (guess === secret) break;
-    await choosing(table, tries);
+    await choosing(table, guess);
     if (guess < secret) low = guess + 1;
     else high = guess - 1;
     if (tries > 1) continue;

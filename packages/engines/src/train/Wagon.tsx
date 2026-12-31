@@ -63,7 +63,7 @@ export function Locomotive({ friend, isWaving = false, onTouch }: LocomotiveProp
         <Wheels at={ENGINE_WHEELS} width={ENGINE.width} />
       </span>
       {friend && (
-        <span className="train-pane" style={PANE}>
+        <span className="train-pane" data-friend={friend} style={PANE}>
           <CharacterView id={friend} expression={isWaving ? 'waving' : 'happy'} className="train-friend" />
         </span>
       )}

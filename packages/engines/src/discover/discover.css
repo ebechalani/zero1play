@@ -194,7 +194,7 @@
   .di-balloon { position: relative; padding: 0.15em 0.7em 0.25em; border-radius: 1.4em; background: #fff; box-shadow: 0 0.1875rem 0 #b3c0e8; color: var(--color-ink); font-size: clamp(1.25rem, 5cqmin, 2.5rem); font-weight: var(--font-weight-bold); white-space: nowrap; }
   .di-portrait .di-balloon { place-self: start end; margin: 5%; animation: di-pop calc(var(--time) * 0.45) calc(var(--time) * 0.5) var(--ease-toy) backwards; }
   @keyframes di-pop { from { opacity: 0; transform: scale(0.3); } }
-  .di-story { display: flex; flex-direction: column; align-items: flex-start; justify-content: safe center; gap: clamp(0.375rem, 1.8cqmin, 0.875rem); min-width: 0; min-height: 0; padding: clamp(0.5rem, 3cqmin, 1.75rem); padding-block-end: 5rem; text-align: start; font-size: clamp(1rem, 3.3cqmin, 1.4375rem); line-height: 1.3; }
+  .di-story { display: flex; flex-direction: column; align-items: flex-start; justify-content: safe center; gap: clamp(0.375rem, 1.8cqmin, 0.875rem); min-width: 0; min-height: 0; padding: clamp(0.5rem, 3cqmin, 1.75rem); padding-block-end: 5rem; text-align: start; font-size: clamp(1.125rem, 3.5cqmin, 1.5rem); line-height: 1.3; }
   .di-story:lang(ar) { line-height: 1.6; }
   .di-story h2 { margin: 0; font-size: clamp(1.625rem, 7.5cqmin, 3.25rem); font-weight: var(--font-weight-bold); line-height: 1.1; }
   .di-story h2::first-letter { text-transform: uppercase; }
@@ -211,10 +211,15 @@
   .di-done { position: absolute; inset-block-end: clamp(0.5rem, 2.4cqmin, 1.125rem); inset-inline-end: clamp(0.5rem, 2.4cqmin, 1.125rem); }
   .di-compare { flex: 0 1 auto; width: min(100%, 22rem); min-height: 0; max-height: 9.5rem; border-radius: 1rem; background: radial-gradient(circle at 30% 20%, #4d49ad, #242563 75%); }
   .di-compare text { fill: #fff; font-size: 15px; font-weight: 600; }
+  /* On a telephone that lies, the two planets need some of the room of the words. */
+  @container (max-height: 20rem) and (min-aspect-ratio: 1) {
+    .di-story:has(.di-compare) { font-size: 1rem; padding-block-end: 3.75rem; }
+    .di-story .di-compare { flex-shrink: 0; height: 3.5rem; }
+  }
 
   @container (max-aspect-ratio: 1) {
     .di-card { grid-template: minmax(0, 0.9fr) minmax(0, 1fr) / minmax(0, 1fr); height: min(98cqh, 46rem); }
-    .di-story { font-size: clamp(1.0625rem, 4.6cqmin, 1.5rem); padding-block-end: 0.75rem; justify-content: safe start; }
+    .di-story { font-size: clamp(1.1875rem, 5.4cqmin, 1.625rem); padding-block-end: 0.75rem; justify-content: safe start; }
     .di-done { inset-block: auto 0.625rem; }
   }
 

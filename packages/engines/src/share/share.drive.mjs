@@ -74,6 +74,13 @@ check('ten quick taps on one friend, and the game goes on', demo('Game', '&level
   equal('the reports', await reports(table), ['attempt share: retry', ...SOLVED]);
 });
 
+check('quick taps in the same place all count, also while things fly', demo('Game', '&level=1&round=3'), async (table) => {
+  const { x, y } = await table.at(table.target('plate0'));
+  for (let i = 0; i < 3; i++) await table.page.touchscreen.tap(x, y);
+  await until(table, 'three taps, three things', onPlates(3));
+  equal('no wrong words', (await table.log()).filter((line) => line.startsWith('announce')), []);
+}, PHONE);
+
 check('a finger pulls something off a plate and lets it go anywhere', demo('Game', '&level=1&lang=ar'), async (table) => {
   await table.tap(plate(table, 0));
   await until(table, 'given', onPlates(1));
@@ -147,8 +154,14 @@ const number = ({ page }, value) => page.locator('.share-answers button').filter
 check('a wrong number is tried out, the right ones deal everything out', demo('MostNumbers', '&level=3'), async (table) => {
   const { each, rest } = await facts(table);
   const shown = await table.page.locator('.share-answers button').allTextContents();
+  // It lies there for three seconds only, and a busy computer may look too late.
+  await table.page.evaluate(() => new MutationObserver((_, observer) => {
+    if (!document.querySelector('[data-on=plate]')) return;
+    document.body.dataset.tried = '';
+    observer.disconnect();
+  }).observe(document.body, { subtree: true, childList: true, attributes: true }));
   await number(table, shown.map(Number).find((value) => value !== each)).click();
-  await table.page.waitForSelector('[data-on=plate]');
+  await table.page.waitForSelector('body[data-tried]');
   await number(table, each).click();
   // The second question comes in the place of the first.
   await table.page.waitForFunction(() => document.querySelector('.share-question')?.closest('.share-jar'));

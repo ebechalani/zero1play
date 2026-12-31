@@ -182,8 +182,8 @@
   .share-group[data-part] { background: rgb(214 226 250 / 0.6); box-shadow: inset 0 0 0 3px #a9b7e2; }
 
   .share-things { z-index: 4; inset: 0; pointer-events: none; }
-  .share-thing { pointer-events: auto; }
-  [data-mode='how-many'] .share-thing { pointer-events: none; }
+  /* Only the thing itself can be touched. Its place would take the next quick tap while the thing is on its way there. */
+  .share-thing > .z1-drag-body { pointer-events: auto; }
   .share-thing::before { display: none; }
   .share-thing > .z1-drag-body { width: 100%; height: 100%; }
   .share-thing > .z1-drag-body::before { inset: -4px; }

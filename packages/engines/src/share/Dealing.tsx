@@ -50,7 +50,7 @@ export function Dealing({ config, round, env, api }: Pick<StageProps<ShareConfig
       <DragArea
         env={{ ...env, paused: !isActive }}
         // The things ring by themselves, and the plates say what lies on them.
-        api={{ sfx: (name) => name !== 'drop' && api.sfx(name), announce: api.announce }}
+        api={{ sfx: (name) => name !== 'drop' && api.sfx(name), announce: game.announce }}
         onDrop={game.drop}
         // Whoever pulls a thing off a plate does not want it there.
         onMiss={(pieceId) => game.drop({ pieceId, targetId: 'platter' })}

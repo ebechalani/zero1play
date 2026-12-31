@@ -41,7 +41,7 @@ export function peg(a: Art, sign: number) {
 const DRAWN = PEGS.map((_, sign) => draw(`sc-peg-${sign}`, (a) => peg(a, sign), 100, 100));
 
 export const Peg = ({ sign, className = '' }: { sign: number; className?: string }) => (
-  <span className={`sc-peg ${className}`}>
+  <span className={`sc-peg ${className}`} data-sign={sign}>
     <Drawing svg={DRAWN[sign]!} />
   </span>
 );

@@ -206,7 +206,8 @@ check('the solution counts the pairs and takes no answers', demo('Shadows', '&le
   equal('reports', await attempts(table), []);
 });
 
-check('another screen in the middle of the game', demo('Words', '&level=2'), async (table) => {
+// At the usual pace, so that a busy computer sees the card before it lies down again.
+check('another screen in the middle of the game', demo('Words', '&level=2', 1), async (table) => {
   await start(table);
   const [first] = await idsOf(table);
   const card = cardAt(table, `${first}:a`);
@@ -271,7 +272,8 @@ const turnOf = ({ page }) => page.evaluate(() => document.querySelector('.mt-sea
 const scores = ({ page }) => page.evaluate(() => ['0', '1'].map((side) => Number(document.querySelector(`.mt-seat[data-side="${side}"] .mem-score`).textContent)));
 const untilTurn = (table, side) => until(table, (side) => document.querySelector('.mt-seat[data-turn]')?.dataset.side === side, side);
 
-check('two children: a pair gives another turn, two different cards do not', demo('WithFriend', '&level=2&tap=1'), async (table) => {
+// At the usual pace, so that a busy computer touches the open cards before they close.
+check('two children: a pair gives another turn, two different cards do not', demo('WithFriend', '&level=2&tap=1', 1), async (table) => {
   const [first, second, third, fourth, ...others] = await idsOf(table);
   const pair = async (id) => {
     await cardAt(table, `${id}:a`).click();

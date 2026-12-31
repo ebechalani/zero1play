@@ -25,6 +25,8 @@ export interface PicturesStore extends StoreApi<PicturesState> {
 /** The file of a picture, for everything that shows files. */
 export const pictureFile = ({ hash, mime, bytes, width, height }: AlbumPicture): FileRef => ({ hash, mime, bytes, width, height });
 
+/** Later than every picture so far, also within the same millisecond and when the clock was set back. */
+const after = (newest: AlbumPicture | undefined, now = nowIso()) => (newest && newest.at >= now ? new Date(Date.parse(newest.at) + 1).toISOString() : now);
 const newestFirst = (a: AlbumPicture, b: AlbumPicture) => b.at.localeCompare(a.at);
 
 /** Is it on the wall of the room? A picture hangs there under its own id, in the place of a reward. */
@@ -78,16 +80,16 @@ export async function createPictures({ storage, profiles, held, content }: Pictu
             gone = [hash];
             return null;
           }
-          const picture: AlbumPicture = { id: newId('picture'), profileId, activityId, at: nowIso(), hash, mime, bytes: bytes.length, width, height };
           const before = await albumOf(profileId);
-          // The very same picture once more is still one picture. It moves to the front.
-          const same = before.filter((other) => other.hash === hash);
+          // The very same picture once more is still one picture. It moves to the front, and stays on the wall of the room.
+          const same = before.find((other) => other.hash === hash);
+          const picture: AlbumPicture = { id: same?.id ?? newId('picture'), profileId, activityId, at: after(before[0]), hash, mime, bytes: bytes.length, width, height };
           const others = before.filter((other) => other.hash !== hash);
           const old = outgrown(others, profile);
-          const owner = withoutPictures(profile, [...old, ...same]);
+          const owner = withoutPictures(profile, old);
           await profiles.write([
             { store: 'pictures', put: picture },
-            ...[...old, ...same].map(({ id }): WriteOp => ({ store: 'pictures', delete: id })),
+            ...old.map(({ id }): WriteOp => ({ store: 'pictures', delete: id })),
             // A guest may not be stored yet, and nobody would find the album of somebody unknown.
             { store: 'profiles', put: owner },
           ]);

@@ -53,8 +53,8 @@ export const mapColors: EngineLogic<MapColorsConfig, MapColorsRound> = {
   createConfig: ({ catalog, preset }) => zMapColorsConfig.parse(startingConfig('map-colors', catalog, preset)),
   instructions: ({ form }) =>
     form === 'map'
-      ? text('Side by side? Never the same colour!', 'Côte à côte ? Jamais la même couleur !', 'لِنُلَوِّنْ كُلَّ جَارَيْنِ بِلَوْنَيْنِ مُخْتَلِفَيْن!')
-      : text('On one rope? Never the same colour!', 'Sur une corde ? Jamais la même couleur !', 'لِنُضِئْ كُلَّ حَبْلٍ بِلَوْنَيْنِ مُخْتَلِفَيْن!'),
+      ? text('Side by side: two colours!', 'Côte à côte : deux couleurs !', 'كُلُّ جَارَيْنِ بِلَوْنَيْن!')
+      : text('One rope, two colours!', 'Une corde, deux couleurs !', 'كُلُّ حَبْلٍ بِلَوْنَيْن!'),
   resourceIds: () => [],
   slots: [],
   settings: [

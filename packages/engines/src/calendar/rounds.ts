@@ -233,7 +233,8 @@ export function trayAfter({ tray, gaps }: OrderRound, placed: readonly number[])
 
 function planSteps(rng: Rng, ring: 'week' | 'months', { nth, times, most }: { nth: number; times: number; most: number }): StepsRound {
   const size = RING_SIZE[ring];
-  const longest = ring === 'months' ? Math.min(most, size - 1) : most;
+  // Once around the year at most, or a little more than a week.
+  const longest = Math.min(most, ring === 'months' ? size - 1 : size + 2);
   let steps = growing(rng, nth, times, Math.min(2, longest), longest);
   // Whole weeks lead back to the same day, and there would be nothing to find.
   if (steps % size === 0) steps -= 1;

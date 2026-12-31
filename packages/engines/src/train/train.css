@@ -69,6 +69,10 @@
     top: 4%;
     width: 128%;
   }
+  /* Everybody stands on the same ground, but not everybody is as tall as One. */
+  .train-pane:not([data-friend='one']) .train-friend {
+    top: -58%;
+  }
 
   /* ---------- The station ---------- */
 
@@ -376,6 +380,10 @@
     margin: calc(var(--u) * 0.05);
     --piece-w: var(--u);
     --piece-h: var(--h);
+  }
+  /* A wagon that is coupled leaves no shadow of its place behind. */
+  .train-place .z1-drag-home::before {
+    content: none;
   }
   .train-slot .z1-drag-home::before {
     inset: 55% 8% 4%;

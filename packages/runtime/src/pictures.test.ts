@@ -73,7 +73,12 @@ describe('the album', () => {
 
   it('has the very same picture once, at the front', async () => {
     const { computer, app } = await home('Maya');
-    for (const name of ['sun', 'moon', 'sun']) await app.pictures.keep(painting(name), name === 'moon' ? 'barn' : 'farm');
+    const sun = (await app.pictures.keep(painting('sun'), 'farm'))!;
+    await hang(app, sun);
+    await app.pictures.keep(painting('moon'), 'barn');
+    const again = (await app.pictures.keep(painting('sun'), 'farm'))!;
+    // It still hangs in the room.
+    expect(isHung(app.profiles.active()!, again)).toBe(true);
     expect(album(app).map(({ activityId }) => activityId)).toEqual(['farm', 'barn']);
     expect(await filesOf(computer)).toEqual(['moon', 'sun']);
   });

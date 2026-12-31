@@ -37,7 +37,9 @@ check('find: another day first, then the right one with a mouse', demo('Game'), 
   equal('the ring lies on', await ringOn(page), goal);
   await day(page, goal === 1 ? 3 : 1).click();
   await completed(table);
-  equal('attempts', await count(table, 'attempt'), 2);
+  // On a busy computer the last click may come after the round. The next one is there by then.
+  const log = await table.log();
+  equal('attempts', log.slice(0, log.indexOf('complete')).filter((line) => line.startsWith('attempt')).length, 2);
 });
 check('find: any day of the column will do, with a finger', demo('Game', '&level=2&lang=ar'), async (table) => {
   const { page } = table;

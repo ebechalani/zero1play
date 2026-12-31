@@ -126,9 +126,9 @@ export function inTray(tray: Tray, index: number, need: number, seed: number): L
   const pairs = Math.ceil(need / 2);
   const slot = index % (2 * pairs);
   const along = HEAD + ((Math.floor(slot / 2) + 0.5) / pairs) * long + (chance(seed, 7) - 0.5) * 0.04;
-  const aside = TRAY / 2 + (slot % 2 === 0 ? -1 : 1) * 0.145 + (chance(seed, 8) - 0.5) * 0.03 - (index >= 2 * pairs ? 0.05 : 0);
+  const aside = TRAY / 2 + (slot % 2 === 0 ? -1 : 1) * 0.128 + (chance(seed, 8) - 0.5) * 0.03 - (index >= 2 * pairs ? 0.05 : 0);
   const turn = chance(seed, 9) * 360;
-  return isLying ? { x: tray.x + along, y: tray.y + aside, turn } : { x: tray.x + aside, y: tray.y + tray.height - along, turn };
+  return isLying ? { x: tray.x + along, y: tray.y + aside + 0.025, turn } : { x: tray.x + aside, y: tray.y + tray.height - along, turn };
 }
 export const trayEnds = (tray: Tray): { sign: Place; star: Place } => {
   const isLying = tray.width > tray.height;

@@ -7,10 +7,18 @@ const FAST = '&speed=6';
 const pit = ({ page }, place) => page.locator(`[data-place="${place}"]`);
 const tool = ({ page }, name) => page.getByRole('button', { name, exact: true });
 const beside = ({ page }) => page.getByRole('switch').click();
-/** The child may sow, or everything is over. */
-const ready = ({ page }) => page.waitForFunction(() => document.querySelector('.mc-board[data-open], .mt-says') ?? document.body.textContent.includes('complete'), null, { timeout: 60_000 });
-/** On a slow computer the last words can be over before anybody has looked. */
-const isOver = async ({ page, log }) => (await page.evaluate(() => document.querySelector('.mt-says') !== null)) || (await log()).includes('complete');
+/** The child may sow, or everything is over. On a slow computer the last words can be gone before anybody has looked, so `watch` remembers them. */
+const ready = ({ page }) => page.waitForFunction(() => document.querySelector('.mc-board[data-open], .mt-says') || document.body.dataset.over, null, { timeout: 60_000 });
+const isOver = ({ page }) => page.evaluate(() => document.body.dataset.over === 'yes');
+const watch = ({ page }) =>
+  page.evaluate(() => {
+    delete document.body.dataset.over;
+    new MutationObserver((_, observer) => {
+      if (!document.querySelector('.mt-says')) return;
+      document.body.dataset.over = 'yes';
+      observer.disconnect();
+    }).observe(document.body, { childList: true, subtree: true });
+  });
 /** Seeds in every pit, from the lower left counter-clockwise, as they are seen. */
 const seeds = ({ page }) => page.evaluate(() => [...document.querySelectorAll('.mc-pit')].map((_, i) => Number(document.querySelectorAll('.mc-sign[data-of]')[i].textContent)));
 const stores = ({ page }) => page.evaluate(() => [...document.querySelectorAll('.mc-score')].map((sign) => Number(sign.textContent)));
@@ -20,11 +28,12 @@ const reported = ({ page }, report) => page.waitForFunction((report) => [...docu
 const LOST = ['attempt played: correct', 'attempt not-lost: retry', 'attempt won: retry', 'complete'];
 /** Clumsy on purpose: always the first pit that is open. */
 async function playOut(table) {
+  await watch(table);
   for (let i = 0; i < 120; i++) {
     await ready(table);
     if (await isOver(table)) return;
     // The end may come just now, and then nothing can be sown any more.
-    await table.page.locator('.mc-pit[data-open]').first().click({ timeout: 2000 }).catch(() => {});
+    await table.page.locator('.mc-pit[data-open]').first().click({ timeout: 5000 }).catch(() => {});
     await table.page.waitForTimeout(40);
   }
 }

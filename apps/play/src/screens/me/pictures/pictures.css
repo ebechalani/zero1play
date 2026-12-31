@@ -102,6 +102,12 @@
   .look-actions > .z1-toy-round { align-self: center; }
   .look-actions:dir(rtl) { padding: 4.25rem 0 0.5rem max(0.75rem, env(safe-area-inset-left)); }
 }
+/* The smallest phones: the buttons need the whole height. */
+@container me (height < 375px) and (orientation: landscape) {
+  .pictures-page[data-look] .screen-head-end { display: none; }
+  .look-actions, .look-actions:dir(rtl) { justify-content: center; padding-top: 0.5rem; }
+  .look-actions .z1-toy, .look-step { --cap: min(56px, 16cqh); --lip: 6px; }
+}
 
 /* ---------- on paper ---------- */
 

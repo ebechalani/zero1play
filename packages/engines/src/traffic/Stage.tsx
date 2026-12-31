@@ -5,6 +5,7 @@ import { JAMS } from './jams.ts';
 import { layTable } from './layout.ts';
 import type { TrafficConfig, TrafficRound } from './logic.ts';
 import { Park } from './Park.tsx';
+import './tools.css';
 import './traffic.css';
 
 export function Stage({ config, round, roundIndex, env, api }: StageProps<TrafficConfig, TrafficRound>) {

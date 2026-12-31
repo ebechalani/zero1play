@@ -18,12 +18,12 @@ export function spotsOf({ length }: Vehicle, place: number, { from, to }: { from
   return [...before, ...behind];
 }
 
-export function Arrow({ vehicle: { isAcross, lane }, spot, index, isCalling, onPress }: { vehicle: Vehicle; spot: Spot; index: number; isCalling: boolean; onPress(): void }) {
+export function Arrow({ vehicle: { isAcross, lane }, spot, index, gate, isCalling, onPress }: { vehicle: Vehicle; spot: Spot; index: number; gate: number; isCalling: boolean; onPress(): void }) {
   const [col, row] = isAcross ? [spot.cell, lane] : [lane, spot.cell];
   const angle = isAcross ? (spot.direction > 0 ? 0 : 180) : spot.direction > 0 ? 90 : -90;
   // Keys drive the vehicle itself, so nobody has to come here with them.
   return (
-    <button type="button" tabIndex={-1} aria-hidden className="tf-arrow" data-cell={`${col} ${row}`} data-calling={isCalling || undefined} style={{ '--col': col, '--row': row, '--angle': `${angle}deg`, '--turn': index } as CSSProperties} {...usePress(onPress)}>
+    <button type="button" tabIndex={-1} aria-hidden className="tf-arrow" data-cell={`${col} ${row}`} data-calling={isCalling || undefined} data-painted={row === gate || undefined} style={{ '--col': col, '--row': row, '--angle': `${angle}deg`, '--turn': index } as CSSProperties} {...usePress(onPress)}>
       <svg viewBox="0 0 40 40">
         <path d="M13 8.5 26 21 13 33.5" className="tf-arrow-side" />
         <path d="M13 7 26 19.5 13 32" />

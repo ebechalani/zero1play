@@ -90,6 +90,14 @@
     width: calc(var(--s) * 0.48);
     height: calc(var(--s) * 0.48);
   }
+  /* Two faces leave room for the button beside them. */
+  .fam-board[data-stacked] .fam-board-faces:has(> :nth-child(2)) {
+    margin-inline-end: calc(var(--s) * 0.24);
+  }
+  .fam-board[data-stacked] .fam-mini:not(:only-child) {
+    width: calc(var(--s) * 0.42);
+    height: calc(var(--s) * 0.42);
+  }
   .fam-mini > svg {
     display: block;
     width: 100%;
@@ -194,6 +202,13 @@
     transform: translateY(0.125rem);
   }
 
+  .fam-hear:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 0.1875rem var(--focus-inside, #fff),
+      0 0 0 0.4375rem var(--focus, var(--color-ink));
+  }
+
   /* ---------- The words ---------- */
 
   .fam-words {
@@ -223,312 +238,7 @@
     content: none;
   }
 
-  /* ---------- The tree ---------- */
-
-  .fam-tree {
-    position: relative;
-    flex: none;
-  }
-  .fam-crown {
-    position: absolute;
-    inset: 0;
-    overflow: visible;
-    filter: none;
-  }
-  .fam-people {
-    position: absolute;
-  }
-  .fam-ribbons {
-    position: absolute;
-    overflow: visible;
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    pointer-events: none;
-  }
-  .fam-ribbon-shade {
-    stroke: #b06f35;
-  }
-  .fam-ribbon {
-    stroke: #ffe3b0;
-  }
-  .fam-ribbon-light {
-    stroke: #fffaf0;
-  }
-  .fam-lit {
-    animation: fam-appear calc(var(--time) * 0.35) ease-out;
-  }
-  .fam-lit-halo {
-    stroke: #fff;
-    opacity: 0.75;
-  }
-  .fam-lit-core {
-    stroke: #ff9b1f;
-  }
-  .fam-lit-light {
-    stroke: #ffe08a;
-  }
-  .fam-knot {
-    position: absolute;
-    width: calc(var(--face) * 0.6);
-    height: calc(var(--face) * 0.6);
-    translate: -50% -50%;
-    overflow: visible;
-  }
-
-  .fam-person {
-    position: absolute;
-    width: max(var(--face), min(var(--room), 4rem));
-    height: calc(var(--face) + var(--label) * 0.5);
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    /* The middle of the face is the place in the tree. */
-    transform: translate(-50%, calc(var(--face) * -0.5));
-    touch-action: manipulation;
-    user-select: none;
-    -webkit-touch-callout: none;
-  }
-  .fam-person:is([data-look='way'], [data-look='right'], [data-look='retry'], [data-look='asked']) {
-    z-index: 2;
-  }
-  .fam-body {
-    position: absolute;
-    top: 0;
-    left: calc(50% - var(--face) / 2);
-    display: block;
-    width: var(--face);
-    height: var(--face);
-  }
-  .fam-frame {
-    --rim-light: #fff;
-    --rim: #eef2fd;
-    --rim-deep: #a9b7e2;
-    position: absolute;
-    inset: 0;
-    display: block;
-    padding: max(3px, calc(var(--face) * 0.055));
-    border-radius: 50%;
-    background: linear-gradient(145deg, var(--rim-light), var(--rim) 55%, var(--rim-deep));
-    box-shadow:
-      0 calc(var(--face) * 0.04) 0 var(--rim-deep),
-      0 calc(var(--face) * 0.09) calc(var(--face) * 0.12) rgb(20 70 50 / 0.42);
-  }
-  .fam-frame > svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-  .fam-person[data-me] .fam-frame {
-    --rim-light: #fff2b5;
-    --rim: #ffc630;
-    --rim-deep: #e0871a;
-    padding: max(4px, calc(var(--face) * 0.075));
-  }
-  .fam-person[data-look='asked'] .fam-frame {
-    --rim-light: #d9c8ff;
-    --rim: #8b5cf6;
-    --rim-deep: #47249e;
-    padding: max(4px, calc(var(--face) * 0.075));
-  }
-  .fam-person[data-look='asking'] .fam-frame {
-    --rim-light: #b8dcff;
-    --rim: #2f8df0;
-    --rim-deep: #1b46b8;
-    padding: max(4px, calc(var(--face) * 0.075));
-  }
-  .fam-person[data-look='way'] .fam-frame,
-  .fam-person[data-look='glow'] .fam-frame {
-    --rim-light: #ffe08a;
-    --rim: #ff9b1f;
-    --rim-deep: #b9540f;
-  }
-  .fam-person[data-look='right'] .fam-frame {
-    --rim-light: #d3f7b0;
-    --rim: #37a95c;
-    --rim-deep: #14603f;
-    padding: max(4px, calc(var(--face) * 0.075));
-  }
-  .fam-person[data-look='retry'] .fam-frame {
-    --rim-light: #ffd9b3;
-    --rim: #ff9640;
-    --rim-deep: #b0441a;
-  }
-  .fam-person[data-look='far'] {
-    opacity: 0.5;
-  }
-
-  /* The light behind those who glow. */
-  .fam-halo {
-    position: absolute;
-    inset: calc(var(--face) * -0.2);
-    border-radius: 50%;
-    background: radial-gradient(circle, rgb(255 251 214) 52%, rgb(255 244 170 / 0.75) 60%, rgb(255 240 150 / 0) 71%);
-    opacity: 0;
-  }
-  .fam-person:is([data-me], [data-look='asking']) .fam-halo {
-    opacity: 0.6;
-  }
-  .fam-person:is([data-look='asked'], [data-look='glow'], [data-look='right'], [data-look='way']) .fam-halo {
-    opacity: 1;
-  }
-
-  .fam-sign {
-    --size: max(clamp(0.75rem, var(--face) * 0.4, 1.125rem), min(var(--face) * 0.32, 3rem));
-    position: absolute;
-    top: calc(var(--size) * -0.24);
-    right: calc(var(--size) * -0.28);
-    display: grid;
-    place-items: center;
-    box-sizing: border-box;
-    width: var(--size);
-    height: var(--size);
-    border-radius: 50%;
-    background: var(--color-orange-deep);
-    box-shadow:
-      0 0 0 max(2px, var(--size) * 0.07) #fff,
-      0 0.15rem 0.4rem 0.1rem rgb(30 42 90 / 0.3);
-    color: #fff;
-    font-size: calc(var(--size) * 0.76);
-    line-height: 1;
-  }
-  .fam-sign > svg {
-    width: 68%;
-    height: 68%;
-  }
-  .fam-star {
-    background: radial-gradient(circle at 34% 26%, #ffe89a, #fbbf24 60%, #f08c1a);
-    color: #8e3a05;
-  }
-  .fam-what {
-    background: radial-gradient(circle at 34% 26%, #b79bff, #7c4bf0 65%, #5a2fc4);
-  }
-  .fam-sign[data-sign='check'] {
-    background: var(--color-leaf-deep);
-  }
-  .fam-sign[data-sign='hint'] {
-    background: var(--color-yellow);
-    color: var(--color-ink);
-  }
-
-  .fam-name {
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    box-sizing: border-box;
-    width: max-content;
-    max-width: var(--wide);
-    height: var(--label);
-    padding-inline: calc(var(--label) * 0.32);
-    border-radius: 99px;
-    background: linear-gradient(to bottom, #fff, #eef2ff);
-    box-shadow: 0 max(1.5px, calc(var(--label) * 0.09)) 0 #a9b7e2, 0 0.2rem 0.4rem rgb(20 70 50 / 0.3);
-    font-size: calc(var(--label) * 0.72);
-    line-height: 1;
-    white-space: nowrap;
-    transform: translateX(calc(-50% + var(--shift, 0px)));
-  }
-  .fam-name:lang(ar) {
-    font-size: calc(var(--label) * 0.62);
-  }
-  .fam-name > .z1-fit-text {
-    grid-template-columns: minmax(0, 1fr);
-    width: 100%;
-    height: 100%;
-  }
-  /* Keeps the width while the letters shrink. Else the box would shrink after them, and they again after the box. */
-  .fam-name > .z1-fit-text::before {
-    content: attr(data-full);
-    height: 0;
-    overflow: hidden;
-    visibility: hidden;
-  }
-  .fam-person[data-me] .fam-name {
-    background: linear-gradient(to bottom, #fff0ad, #ffcf47);
-    box-shadow: 0 max(1.5px, calc(var(--label) * 0.09)) 0 #d9820f, 0 0.2rem 0.4rem rgb(20 70 50 / 0.3);
-  }
-  .fam-word {
-    background: linear-gradient(to bottom, #ffb04a, #f58a17);
-    box-shadow: 0 max(1.5px, calc(var(--label) * 0.09)) 0 #a34a08, 0 0.2rem 0.4rem rgb(20 70 50 / 0.3);
-    animation: fam-word calc(var(--time) * 0.32) var(--ease-toy) backwards;
-  }
-  .fam-person[data-look='right'] .fam-word {
-    background: linear-gradient(to bottom, #58c46a, #238a50);
-    box-shadow: 0 max(1.5px, calc(var(--label) * 0.09)) 0 #14603f, 0 0.2rem 0.4rem rgb(20 70 50 / 0.3);
-    color: #fff;
-  }
-
-  .fam-person:focus-visible,
-  .fam-hear:focus-visible {
-    outline: none;
-  }
-  .fam-person:focus-visible .fam-frame,
-  .fam-hear:focus-visible {
-    box-shadow:
-      0 0 0 0.1875rem var(--focus-inside),
-      0 0 0 0.4375rem var(--focus);
-  }
-  @media (hover: hover) {
-    .fam-person:hover .fam-frame {
-      transform: translateY(-3%);
-    }
-  }
-
-  /* ---------- Movements ---------- */
-
-  .fam-stage:not([data-still]) .fam-person[data-fresh] > * {
-    animation: fam-pop calc(var(--time) * 0.42) var(--ease-toy) calc(var(--time) * (0.12 + var(--i) * 0.045)) backwards;
-  }
-  .fam-stage:not([data-still]) .fam-person[data-look='asked'] .fam-halo,
-  .fam-stage:not([data-still]) .fam-person[data-look='glow'] .fam-halo {
-    animation: fam-glow calc(var(--time) * 1.5) ease-in-out infinite;
-  }
-  .fam-stage:not([data-still]) .fam-person[data-look='asked'] .fam-what {
-    animation: fam-nod calc(var(--time) * 1.5) ease-in-out infinite;
-  }
-  .fam-stage:not([data-still]) .fam-person[data-look='retry'] .fam-body {
-    animation: fam-shake calc(var(--time) * 0.5) ease-in-out;
-  }
-  .fam-stage:not([data-still]) .fam-person[data-look='right'] .fam-body {
-    animation: fam-hop calc(var(--time) * 0.7) ease-out 2;
-  }
-  .fam-stage:not([data-still]) .fam-person[data-party] .fam-body {
-    animation: fam-hop calc(var(--time) * 0.7) ease-out calc(var(--time) * var(--i) * 0.06) 3;
-  }
-  .fam-stage[data-still] :is(.fam-lit, .fam-word) {
-    animation: none;
-  }
-
-  @keyframes fam-appear {
-    from { opacity: 0; }
-  }
-  @keyframes fam-pop {
-    from { opacity: 0; scale: 0.4; }
-  }
-  @keyframes fam-word {
-    from { opacity: 0; scale: 0.6; }
-  }
   @keyframes fam-spoken {
     40% { transform: translateY(-9%) scale(1.03); }
-  }
-  @keyframes fam-glow {
-    0%, 100% { opacity: 0.55; transform: scale(0.94); }
-    50% { opacity: 1; transform: scale(1.08); }
-  }
-  @keyframes fam-nod {
-    0%, 100% { transform: rotate(-8deg); }
-    50% { transform: rotate(10deg) scale(1.1); }
-  }
-  @keyframes fam-shake {
-    20%, 60% { transform: translateX(-7%) rotate(-4deg); }
-    40%, 80% { transform: translateX(7%) rotate(4deg); }
-  }
-  @keyframes fam-hop {
-    0%, 100% { transform: none; }
-    40% { transform: translateY(-15%); }
-    70% { transform: translateY(2%) scale(1.03, 0.97); }
   }
 }

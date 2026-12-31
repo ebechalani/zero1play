@@ -12,6 +12,7 @@ import { between } from './kin.ts';
 import { beadsOf, growTree, ribbonBetween, ribbonsOf, type Seats } from './layout.ts';
 import { ME } from './plan.ts';
 import type { Room } from './room.ts';
+import './tree.css';
 
 /**
  * `asked`: who is that? `asking`: whose family word it is, when it is not the child's own. `way`: on the way to

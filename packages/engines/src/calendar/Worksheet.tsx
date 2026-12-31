@@ -116,14 +116,14 @@ function CalendarCard({ round, number, words, firstDay, answers }: { round: Cale
 /* ---------- The round year ---------- */
 
 type PaperOrder = Pick<OrderRound, 'ring' | 'gaps'>;
-/** So many names stay in the ring, to begin with. */
-const GIVEN = 2;
+/** So much of a ring keeps its names, to begin with. */
+const GIVEN = 1 / 3;
 /** On paper several rounds share a ring as long as enough names are left in it. */
 function ringsToFill(rounds: readonly OrderRound[]): PaperOrder[] {
   const papers: PaperOrder[] = [];
   for (const { ring, gaps } of rounds) {
     const both = (paper: PaperOrder) => [...new Set([...paper.gaps, ...gaps])];
-    const shared = papers.findIndex((paper) => paper.ring === ring && both(paper).length <= Math.max(paper.gaps.length, RING_SIZE[ring] - GIVEN));
+    const shared = papers.findIndex((paper) => paper.ring === ring && both(paper).length <= Math.max(paper.gaps.length, Math.floor(RING_SIZE[ring] * (1 - GIVEN))));
     if (shared < 0) papers.push({ ring, gaps });
     else papers[shared] = { ring, gaps: both(papers[shared]) };
   }
