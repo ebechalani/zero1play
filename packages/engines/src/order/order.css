@@ -588,6 +588,8 @@
   }
   .order-date {
     position: relative;
+    /* In front of the glow of the place above it. */
+    z-index: 2;
     display: grid;
     place-items: center;
     width: 100%;

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { setLevel, startingConfig, zIds, zLevels } from '../kit/config.ts';
 import { allNamed, available, isPicture, missingNames, nameIssues, text, tooFew, uniqueByName } from '../kit/pictures.ts';
 import { aboutMusic, aboutNames, aboutPictures, aboutPlanets, drawAsks, factsToTell, nameIn, similarTo, type Ask } from './asks.ts';
-import { COLOUR_IDS, INSTRUMENT_IDS, isPlanet, PLANETS, SKY, TOPICS, type Topic } from './pools.ts';
+import { COLOUR_IDS, INSTRUMENT_IDS, PLANETS, SKY, TOPICS, type Topic } from './pools.ts';
 
 const zDiscoverConfig = z.object({
   topic: z.enum(TOPICS).default('pictures'),

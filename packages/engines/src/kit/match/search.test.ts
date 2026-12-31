@@ -39,6 +39,25 @@ describe('the friend', () => {
       expect(bestMove(four, after(four, FOUR, [3, 0, 3, 0, 3]), FRIENDS.strong, createRng(seed)).move).toBe(3);
     }
   }, 60_000);
+  it('sees every win in one move and blocks every single threat, however soon it gets tired', () => {
+    const cells = '...0......0......0......1..1..10..1..10..1';
+    for (const positions of [60, 200, 1000, 5000, 15_000]) expect(bestMove(four, { cells, turn: 0, last: 27 }, { ...FRIENDS.strong, positions }, null).move).toBe(6);
+    const winsOf = (state: LineState, side: Side) => four.moves(state).filter((move) => four.outcome(four.play({ ...state, turn: side }, move)) === side);
+    let [won, blocked] = [0, 0];
+    for (let seed = 1; seed <= 400; seed++) {
+      const rng = createRng(seed);
+      let state = startOf(FOUR, (seed % 2) as Side);
+      for (let ply = rng.int(6, 24); ply > 0 && four.outcome(state) === null; ply--) state = four.play(state, rng.pick(four.moves(state)));
+      if (four.outcome(state) !== null) continue;
+      const [mine, theirs] = [winsOf(state, state.turn), winsOf(state, other(state.turn))];
+      if (mine.length === 0 && theirs.length !== 1) continue;
+      const { move } = bestMove(four, state, { ...FRIENDS.strong, positions: rng.int(100, 1500) }, rng);
+      if (mine.length > 0) won++;
+      else blocked++;
+      expect(mine.length > 0 ? mine : theirs, state.cells).toContain(move);
+    }
+    expect(Math.min(won, blocked)).toBeGreaterThan(30);
+  }, 60_000);
   it('never loses three in a row at its best, whoever begins and whatever the child does', () => {
     for (const begins of [0, 1] as Side[]) {
       const ends = new Set<unknown>();
