@@ -191,6 +191,7 @@ function Controls({ game, steps, index, onActivity, onLeave, onGroup, onRestart,
   const isOver = phase === 'finished';
   const isSolved = !isOver && (roundSolved || phase === 'answer');
   const hasNote = Boolean(t(steps[index]?.note));
+  const [notesShown, setNotesShown] = useState(false);
 
   const next = () => {
     const { phase: now, roundIndex: at, roundSolved: isRight } = game.getState();
@@ -282,31 +283,38 @@ function Controls({ game, steps, index, onActivity, onLeave, onGroup, onRestart,
         {(steps.length > 1 || hasNote) && (
           <Popover label={t(S.lesson)} side="top" align="end" trigger={<Control icon="lesson" label={t(hasNote ? S.lessonNote : S.lesson)} data-note={hasNote || undefined} />}>
             {(close) => (
-              <ol className="present-lesson">
-                {steps.map(({ activity, note }, at) => (
-                  <li key={`${at}:${activity.id}`}>
-                    <button
-                      type="button"
-                      aria-current={at === index || undefined}
-                      onClick={() => {
-                        close();
-                        onActivity(at);
-                      }}
-                    >
-                      <ActivityCover activity={activity} plain className="present-cover" />
-                      <span>
-                        {n(at + 1)}. {t(activity.title)}
-                        {at === index && <small>{t(S.now)}</small>}
-                        {t(note) && (
-                          <span className="present-note" dir="auto">
-                            {t(note)}
-                          </span>
-                        )}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ol>
+              <>
+                <ol className="present-lesson">
+                  {steps.map(({ activity, note }, at) => (
+                    <li key={`${at}:${activity.id}`}>
+                      <button
+                        type="button"
+                        aria-current={at === index || undefined}
+                        onClick={() => {
+                          close();
+                          onActivity(at);
+                        }}
+                      >
+                        <ActivityCover activity={activity} plain className="present-cover" />
+                        <span>
+                          {n(at + 1)}. {t(activity.title)}
+                          {at === index && <small>{t(S.now)}</small>}
+                          {notesShown && t(note) && (
+                            <span className="present-note" dir="auto">
+                              {t(note)}
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+                {steps.some(({ note }) => t(note)) && (
+                  <Button size="sm" variant="ghost" icon={notesShown ? 'eye-off' : 'eye'} className="present-notes" onClick={() => setNotesShown(!notesShown)}>
+                    {t(notesShown ? S.hideNotes : S.showNotes)}
+                  </Button>
+                )}
+              </>
             )}
           </Popover>
         )}

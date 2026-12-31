@@ -56,6 +56,7 @@
 .present-lesson small { display: block; color: var(--color-blue); font-size: 0.875rem; }
 .present-lesson button:has(.present-note) { align-items: start; }
 .present-note { display: block; margin-top: 0.25rem; color: var(--color-ink-2); font-weight: 500; line-height: 1.35; white-space: pre-line; }
+.present-notes { margin-top: 0.5rem; }
 /* The teacher has written something for this moment. */
 .present-control[data-note] { position: relative; }
 .present-control[data-note]::after { content: ''; position: absolute; top: 0.625rem; inset-inline-end: 0.875rem; width: 0.75rem; height: 0.75rem; border: 0.125rem solid #18214a; border-radius: 50%; background: var(--color-yellow); }
