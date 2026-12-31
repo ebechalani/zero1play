@@ -114,6 +114,15 @@ jobs:
         with:
           name: pictures-${{ matrix.name }}
           path: pictures
+      - if: always() && matrix.name == 'macos'
+        timeout-minutes: 8
+        run: bash tools/trial/mac.sh apps/play/src-tauri/target
+      - if: always() && matrix.name == 'windows'
+        timeout-minutes: 8
+        run: ./tools/trial/windows.ps1
+      - if: always()
+        shell: bash
+        run: bash tools/trial/show.sh
 
   # The other kind of Mac, with the system before the newest one.
   older-mac:
@@ -141,6 +150,11 @@ jobs:
         with:
           name: pictures-older-mac
           path: pictures
+      - if: always()
+        timeout-minutes: 8
+        run: bash tools/trial/mac.sh installers
+      - if: always()
+        run: bash tools/trial/show.sh
 
   android:
     needs: collection
@@ -192,6 +206,8 @@ jobs:
         with:
           name: pictures-android
           path: pictures
+      - if: always()
+        run: tail -20 tablet.log; adb exec-out screencap -p > /tmp/screen.png; bash tools/trial/show.sh
 
   release:
     if: github.ref_type == 'tag'
