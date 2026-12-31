@@ -41,8 +41,17 @@ const LAST_OPENED = 'zero1-last-opened';
  * so a copy stays until the next one, or until this app starts again.
  */
 const OUTBOX = 'outbox';
-/** Rejects when there is nothing to empty. */
-const emptyOutbox = () => Filesystem.rmdir({ path: OUTBOX, directory: Directory.Cache, recursive: true }).catch(() => {});
+
+async function emptyOutbox(): Promise<void> {
+  try {
+    // Looks first: a tablet writes an error into its log when it is asked to delete a folder that is not there.
+    const { files } = await Filesystem.readdir({ path: '', directory: Directory.Cache });
+    if (files.some(({ name }) => name === OUTBOX)) await Filesystem.rmdir({ path: OUTBOX, directory: Directory.Cache, recursive: true });
+  } catch (error) {
+    // Old copies are no reason to hold back a new file.
+    console.warn('The copies for other apps could not be deleted.', error);
+  }
+}
 
 export function createMobilePlatform(): Platform {
   void emptyOutbox();
