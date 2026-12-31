@@ -16,7 +16,7 @@ const games: ActivitySeed[] = [
   {
     id: 'counting-seeds', world: 'number-kingdom', template: 'mancala', ages: [6, 10], skills: ['count-to-10', 'think-ahead'],
     title: text('Counting seeds', 'Compter les graines', 'لِنَعُدَّ الْبُذُور'),
-    resources: [], preset: { aloud: true },
+    resources: [], character: 'one', preset: { aloud: true },
   },
 ];
 

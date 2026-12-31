@@ -15,7 +15,7 @@ export function Cloth({ plan: { wall }, lights, steps, isCalm, speed }: { plan: 
   const [width, height] = [Math.round(wall.width * zoom), Math.round(wall.height * zoom)];
   const shapes = useMemo(() => shapesOf(width, height), [width, height]);
   const shown = useRef<Lights>([0, 0, 0]);
-  const paint = useRef((_: Lights) => {});
+  const paint = useRef<(now: Lights) => void>(() => {});
   useLayoutEffect(() => {
     paint.current = (now) => {
       shown.current = now;

@@ -3,7 +3,7 @@ import type { CSSProperties, MouseEvent } from 'react';
 import { Drawing } from '@zero1/art';
 import type { Resource } from '@zero1/core';
 import { CharacterView, Picture } from '@zero1/engine-sdk';
-import { LOADS, type Load } from './loads.ts';
+import type { Load } from './loads.ts';
 import { coveredWagon, ENGINE, ENGINE_WHEELS, loadOf, locomotive, openWagon, WAGON, wheel, WHEELS, WINDOW } from './wagons.ts';
 
 const part = (value: number, whole: number) => `${(value / whole) * 100}%`;
@@ -12,19 +12,18 @@ const Wheels = ({ at, width }: { at: readonly (readonly [number, number, number]
   at.map(([x, y, r]) => <Drawing key={x} svg={wheel()} className="train-wheel" style={{ left: part(x - r, width), top: part(y - r, WAGON.height), width: part(2 * r, width) }} />);
 
 export interface WagonProps {
-  /** A load of ours, or a picture. */
-  id: string;
-  resource: Resource | undefined;
+  /** One of our loads, or a picture on an open wagon. */
+  load?: Load;
+  resource?: Resource;
   /** The colour of an open wagon. */
   paint: number;
 }
 
-export function Wagon({ id, resource, paint }: WagonProps) {
-  const isLoad = !resource && (LOADS as readonly string[]).includes(id);
+export function Wagon({ load, resource, paint }: WagonProps) {
   return (
     <span className="train-wagon">
-      {isLoad ? (
-        <Drawing svg={loadOf(id as Load)} className="train-art" />
+      {load ? (
+        <Drawing svg={loadOf(load)} className="train-art" />
       ) : (
         <>
           <Drawing svg={openWagon(paint)} className="train-art" />

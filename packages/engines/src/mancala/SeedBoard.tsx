@@ -95,12 +95,14 @@ export function SeedBoard({ match, round, game, layout, sowing: { frame, frames,
     onPointerLeave: () => setAim(null),
   };
 
-  const mover = last !== null && !canPlay ? sideOf(last, cols) : child;
+  const mover = canPlay || last === null ? state.turn : sideOf(last, cols);
   const isUp = mover === child;
   const isSowing = frame?.kind === 'lift' || frame?.kind === 'sow';
-  const invited = canPlay && count === 0 && tip === null && aim === null && env.difficulty === 1 ? open[0]! : null;
+  /** The hand beckons to a good idea, and on the first level also before the first move. */
+  const isNew = count === 0 && aim === null && env.difficulty === 1;
+  const invited = canPlay ? (tip ?? (isNew ? open[0]! : null)) : null;
   const handPit = frame?.pit ?? last;
-  const hand = invited !== null ? beckoning(layout, placeOf(invited)) : handPit === null ? null : handAt(layout, placeOf(handPit), isUp);
+  const hand = invited !== null ? beckoning(layout, placeOf(invited), isUp) : handPit === null ? null : handAt(layout, placeOf(handPit), isUp);
 
   const need = enough(state);
   /** Where every seed lies, by its number. Always the same elements, so that they can fly. */
@@ -123,7 +125,7 @@ export function SeedBoard({ match, round, game, layout, sowing: { frame, frames,
       aria-label={t(S.board)}
       data-open={canPlay || undefined}
       {...slide}
-      style={{ '--u': `${size.width / layout.width}px`, '--step': `${frame ? Math.max(frame.time * 0.9, 90) : 320}ms`, '--seed': SEED, '--rx': RX, '--ry': layout.ry } as CSSProperties}
+      style={{ '--u': `${size.width / layout.width}px`, '--step': `${frame ? Math.min(Math.max(frame.time * 0.9, 90), 700) : 320}ms`, '--seed': SEED, '--rx': RX, '--ry': layout.ry } as CSSProperties}
     >
       <Wood layout={layout} cols={cols} child={child} isFull={amount(2 * cols) >= need ? FULL[0] : amount(2 * cols + 1) >= need ? FULL[1] : FULL[2]} />
       {layout.pits.map((spot, place) => {
@@ -136,7 +138,7 @@ export function SeedBoard({ match, round, game, layout, sowing: { frame, frames,
             style={put(spot)}
             data-open={open.includes(pit) || undefined}
             data-tip={(tip === pit && canPlay) || undefined}
-            data-from={(plan && shown === pit) || undefined}
+            data-from={(aim === pit && open.includes(pit)) || undefined}
             data-path={path.includes(pit) || undefined}
             data-landing={landing === pit || undefined}
             data-ripe={ripe.includes(pit) || (frame?.kind === 'take' && frame.pit === pit) || undefined}
@@ -168,12 +170,17 @@ export function SeedBoard({ match, round, game, layout, sowing: { frame, frames,
           </span>
         )}
       </div>
-      {round.numbers &&
-        layout.signs.map((spot, place) => (
-          <span key={place} className="mc-sign" data-of={pitAt(place)} data-ripe={ripe.includes(pitAt(place)) || undefined} style={put(spot)} aria-hidden="true">
-            {n(amount(pitAt(place)))}
-          </span>
-        ))}
+      {layout.signs.map((spot, place) => {
+        const pit = pitAt(place);
+        // Without numbers a finger can still ask how many there are, for nobody can count a big heap.
+        return (
+          (round.numbers || aim === pit) && (
+            <span key={place} className="mc-sign" data-of={pit} data-ripe={ripe.includes(pit) || undefined} style={put(spot)} aria-hidden="true">
+              {n(amount(pit))}
+            </span>
+          )
+        );
+      })}
       {layout.trays.map((tray, below) => {
         const side = below === 0 ? child : other(child);
         return (

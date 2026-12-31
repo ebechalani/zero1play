@@ -350,6 +350,58 @@
     line-height: 1.7;
   }
 
+  /* ---------- On paper ---------- */
+
+  .ml-paper {
+    display: grid;
+    flex: 1;
+    align-content: space-between;
+    justify-items: center;
+    gap: 3mm;
+  }
+  .ml-paper > .ml-paper-board {
+    width: 122mm;
+  }
+  .ml-paper > ol {
+    width: 100%;
+    margin: 0;
+    padding-inline-start: 7mm;
+    font-size: 4.4mm;
+    line-height: 1.45;
+    list-style: decimal;
+  }
+  .ml-paper > ol:lang(ar) {
+    line-height: 1.8;
+  }
+  .ml-paper-pieces {
+    display: flex;
+    gap: 1.5mm;
+    justify-content: center;
+  }
+  .ml-paper-pieces > svg {
+    width: 16mm;
+    height: 16mm;
+  }
+  .ml-puzzles {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 1fr 1fr;
+    align-content: space-around;
+    justify-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ml-puzzles > li {
+    display: flex;
+    gap: 3mm;
+    font-size: 6mm;
+  }
+  .ml-puzzles .ml-paper-board {
+    width: 66mm;
+    height: 66mm;
+  }
+
   /* ---------- Motion ---------- */
 
   @keyframes ml-glow {

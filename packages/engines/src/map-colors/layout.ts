@@ -21,6 +21,8 @@ interface Wish {
 /** A board may be pulled a little in one direction, to use the room there is. */
 const STRETCH = 1.3;
 const EDGE = 4;
+/** The shelf of the pots reaches so far around them. */
+export const SHELF = 5;
 
 export function planRoom({ width, height, buttons, scale, isRtl }: Wish): Room {
   const ideal = Math.max(66, Math.min(112, Math.min(width, height) * 0.145)) * scale;
@@ -28,14 +30,14 @@ export function planRoom({ width, height, buttons, scale, isRtl }: Wish): Room {
   for (const isBeside of [true, false]) {
     for (const lines of [1, 2]) {
       const inLine = Math.ceil(buttons / lines);
-      const long = (isBeside ? height : width) - 2 * EDGE;
+      const long = (isBeside ? height : width) - 2 * (EDGE + SHELF);
       const gap = Math.min(16, Math.max(4, (long - inLine * ideal) / (inLine + 1)));
       const size = Math.floor(Math.min(ideal, (long - (inLine - 1) * gap) / inLine));
-      const thick = lines * size + (lines - 1) * gap + EDGE + Math.max(8, gap * 0.8);
+      const thick = lines * size + (lines - 1) * gap + EDGE + 2 * SHELF + Math.max(6, gap * 0.6);
       const panel = isBeside
         ? { x: isRtl ? thick : EDGE, y: EDGE, width: width - thick - EDGE, height: height - 2 * EDGE }
         : { x: EDGE, y: EDGE, width: width - 2 * EDGE, height: height - thick - EDGE };
-      const pad = Math.max(17, Math.min(panel.width, panel.height) * 0.062);
+      const pad = Math.max(14, Math.min(panel.width, panel.height) * 0.062);
       for (const isTurned of [false, true]) {
         const [wide, high] = isTurned ? [HEIGHT, WIDTH] : [WIDTH, HEIGHT];
         const [sx, sy] = [(panel.width - 2 * pad) / wide, (panel.height - 2 * pad) / high];
@@ -51,7 +53,7 @@ export function planRoom({ width, height, buttons, scale, isRtl }: Wish): Room {
           worth,
           panel,
           frame: { x: panel.x + (panel.width - w) / 2, y: panel.y + (panel.height - h) / 2, width: w, height: h, isTurned },
-          pots: { x: isBeside ? (isRtl ? EDGE : width - EDGE - block[0]) : (width - block[0]) / 2, y: isBeside ? (height - block[1]) / 2 : height - EDGE - block[1], cols, size, gap },
+          pots: { x: isBeside ? (isRtl ? EDGE + SHELF : width - EDGE - SHELF - block[0]) : (width - block[0]) / 2, y: isBeside ? (height - block[1]) / 2 : height - EDGE - SHELF - 2 - block[1], cols, size, gap },
         };
       }
     }

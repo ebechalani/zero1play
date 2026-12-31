@@ -26,6 +26,7 @@ const CLOSE: Record<string, string[]> = {
   ],
   habitat: ['farm home', 'farm garden', 'home garden', 'garden forest', 'jungle forest', 'jungle savanna', 'sea polar', 'savanna desert'],
   movement: ['walk hop'],
+  covering: ['scales shell'],
   travels: ['air space'],
 };
 

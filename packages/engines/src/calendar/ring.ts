@@ -12,6 +12,8 @@ export interface RingPlan {
   places: Point[];
   /** The same ring as a fine line, with `FINE` points from one place to the next. */
   line: Point[];
+  /** Free room in the middle. */
+  inside: Size;
 }
 
 /** A piece is a round picture with its name below. */
@@ -63,7 +65,16 @@ export function planRing(count: number, { width, height }: Size): RingPlan {
   const { piece, power } = best;
   const half = { width: (width - piece.width) / 2, height: (height - piece.height) / 2 };
   const line = pointsOn(count * FINE, half, power).map(({ x, y }) => ({ x: x + width / 2, y: y + height / 2 }));
-  return { piece, line, places: line.filter((_, i) => i % FINE === 0) };
+  const places = line.filter((_, i) => i % FINE === 0);
+  // Pieces above and below the middle take from its height, those beside it from its width.
+  const middle = { x: width / 2, y: height / 2 };
+  const free = (along: 'x' | 'y', across: 'x' | 'y', long: number, wide: number) =>
+    2 * Math.min(...places.filter((place) => Math.abs(place[across] - middle[across]) < wide).map((place) => Math.abs(place[along] - middle[along]) - long / 2), Infinity);
+  const inside = {
+    width: Math.min(width, free('x', 'y', piece.width, piece.height * 0.9)) - 3 * GAP,
+    height: Math.min(height, free('y', 'x', piece.height, piece.width * 0.9)) - 3 * GAP,
+  };
+  return { piece, line, places, inside };
 }
 
 export interface RingRoom {
@@ -104,3 +115,6 @@ function trayPiece({ width, height }: Size, count: number): number {
   }
   return best;
 }
+
+/** The largest size for something with this shape in the middle, but never much larger than the pieces. */
+export const hubUnit = ({ inside, piece }: RingPlan, shape: Size, most: number) => Math.min(inside.width / shape.width, inside.height / shape.height, piece.height * most);

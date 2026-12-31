@@ -8,7 +8,12 @@ type JamSize = (typeof SIZES)[number];
 /** So many car parks there are of each size, from the easiest to the hardest. They are in `jams.ts`, which only the stage reads. */
 export const PER_SIZE = 24;
 
+/** Where the car park is. It only looks different. */
+const AROUND = ['garden', 'beach', 'city'] as const;
+export type Around = (typeof AROUND)[number];
+
 const zTrafficConfig = z.object({
+  around: z.enum(AROUND).default('garden'),
   levels: zLevels(
     {
       rounds: z.number().int().min(1).max(10),
@@ -51,6 +56,17 @@ export const traffic: EngineLogic<TrafficConfig, TrafficRound> = {
   resourceIds: () => [],
   slots: [],
   settings: [
+    {
+      id: 'around', type: 'choice',
+      label: text('Where the car park is', 'Où se trouve le parking', 'مكان الموقف'),
+      options: [
+        { value: 'garden', label: text('In a garden', 'Dans un jardin', 'في حديقة') },
+        { value: 'beach', label: text('At the beach', 'À la plage', 'على الشاطئ') },
+        { value: 'city', label: text('In the city', 'En ville', 'في المدينة') },
+      ],
+      get: ({ around }) => around,
+      set: (config, around) => ({ ...config, around: around as Around }),
+    },
     {
       id: 'size', type: 'choice', level: true,
       label: text('Traffic', 'Circulation', 'الازدحام'),

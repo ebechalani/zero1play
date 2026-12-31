@@ -24,12 +24,13 @@ export function Lock(props: StageProps<SecretCodeConfig, LockRound>) {
   const focus = useEffectEvent((selector: string) => {
     if (hasKeys.current) table.current?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
   });
+  const next = !mayPlay ? null : isFull ? '.sc-key' : '.sc-tray [data-piece]';
   useEffect(() => {
-    if (isFull && mayPlay) focus('.sc-key');
-  }, [isFull, mayPlay]);
-  useEffect(() => {
-    if (tries.length > 0) focus('.sc-tray [data-piece]');
-  }, [tries.length]);
+    if (!next) return;
+    // The table moves the focus itself after a peg found its place. This comes after that.
+    const timer = setTimeout(focus, 0, next);
+    return () => clearTimeout(timer);
+  }, [next, tries.length]);
 
   const room = size.width > 0 ? lockRoom(size, round.places, round.signs, env.scale) : null;
   const inDoor = new Set(row.map((peg) => peg?.sign));

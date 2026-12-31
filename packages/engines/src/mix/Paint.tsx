@@ -106,7 +106,7 @@ export function Paint({ round, roundIndex, env, api }: StageProps<MixConfig, Pai
       <span className="mix-place" style={placed(plan.friend)}>
         <Friend on="pot" wanted={toCss(goal)} name={t(COLORS[nameOf(goal)])} skin={toCss(game.skin ?? BARE)} mood={game.verdict?.mood ?? 'curious'} />
       </span>
-      <Bubble box={plan.bubble} color={game.skin} text={game.verdict?.text ?? null} />
+      <Bubble box={plan.bubble} color={game.skin} text={game.verdict?.text ?? null} dream={{ color: goal, parts: round.room === 2 ? 2 : 1 }} />
 
       <div className="mix-shelf" dir="ltr" style={{ ...placed(plan.shelf), '--tally': `${plan.tally}px` } as CSSProperties}>
         <span className="mix-rail" aria-hidden />

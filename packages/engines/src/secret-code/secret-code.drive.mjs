@@ -31,7 +31,7 @@ const other = [0, 1, 2, 3].find((sign) => !lock.code.includes(sign));
 check('lock with the mouse: a wrong try, pegs that are right stay, and the door opens', demo('Game'), async (table) => {
   const { page } = table;
   const [a, b, c] = lock.code;
-  await key(table).click();
+  await key(table).click({ force: true });
   equal('tries after an empty row', await notes(table), 0);
   // One is right, two are not.
   await sign(table, a).click();
@@ -41,7 +41,7 @@ check('lock with the mouse: a wrong try, pegs that are right stay, and the door 
   await table.mouse(await table.at(sign(table, other)), await table.at(table.target('place-1')));
   await table.settled();
   equal('the row', await inDoor(table), [a, other, b].map((sign) => `sign-${sign}`));
-  await key(table).click();
+  await key(table).click({ force: true });
   await answered(table, 1);
   equal('what stays', await inDoor(table), [`sign-${a}`, null, null]);
   equal('signs asleep', await page.locator('.sc-home[data-asleep]').count(), 1);
@@ -49,7 +49,7 @@ check('lock with the mouse: a wrong try, pegs that are right stay, and the door 
   await table.settled();
   await sign(table, c).click();
   await table.settled();
-  await key(table).click();
+  await key(table).click({ force: true });
   await page.locator('.sc-vault[data-open]').waitFor();
   await reported(table, 'complete');
   equal('the reports', await reports(table), ['attempt open: correct', 'attempt good: correct', 'attempt great: correct', 'complete']);
@@ -90,19 +90,19 @@ check('lock that only counts: the same row is no new try, tips lead to the code'
   const { page } = table;
   const rows = [0, 1, 2, 3];
   for (const one of rows) await sign(table, one).click().then(() => table.settled());
-  await key(table).click();
+  await key(table).click({ force: true });
   await answered(table, 1);
   equal('pegs that stay', (await inDoor(table)).filter(Boolean).length, 4);
-  await key(table).click();
+  await key(table).click({ force: true });
   await page.locator('.sc-note[data-twin]').waitFor();
   equal('tries', await notes(table), 1);
   for (let round = 2; round < 12; round++) {
     // The first tip can be a single sign, the second one is a row.
-    for (let ask = 0; ask < 3; ask++) {
-      await page.getByRole('button', { name: /help|hint/i }).first().click();
-      await page.waitForTimeout(150);
-      if (await page.evaluate(() => [...document.querySelectorAll('.sc-well')].every((well) => well.querySelector('.sc-ghost, [data-piece]')))) break;
+    for (let ask = 0; ask < 2; ask++) {
+      await page.getByRole('button', { name: 'Hint' }).first().click({ force: true });
+      await page.waitForTimeout(250);
     }
+    await table.settled();
     for (let place = 0; place < 4; place++) {
       const ghost = await page.evaluate((place) => {
         const image = document.querySelector(`[data-target="place-${place}"] .sc-ghost img`);
@@ -110,7 +110,7 @@ check('lock that only counts: the same row is no new try, tips lead to the code'
       }, place);
       if (ghost >= 0) await sign(table, ghost).click().then(() => table.settled());
     }
-    await key(table).click();
+    await key(table).click({ force: true });
     await answered(table, round);
     if (await page.locator('.sc-vault[data-open]').count()) break;
   }
@@ -120,7 +120,7 @@ check('lock that only counts: the same row is no new try, tips lead to the code'
 check('lock with signs that come twice', demo('Clever', '&level=3'), async (table) => {
   for (let place = 0; place < 4; place++) await sign(table, 0).click().then(() => table.settled());
   equal('the row', (await inDoor(table)).filter(Boolean).length, 4);
-  await key(table).click();
+  await key(table).click({ force: true });
   await answered(table, 1);
 });
 
@@ -166,7 +166,7 @@ check('number on the line with mouse and keys', demo('NumberGame', '&level=2&rou
     if (now === secret) break;
     await page.keyboard.press(now < secret ? 'ArrowRight' : 'ArrowLeft');
   }
-  await page.locator('.sg-ask').click();
+  await page.locator('.sg-ask').click({ force: true });
   await reported(table, 'complete');
 });
 

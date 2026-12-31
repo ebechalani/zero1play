@@ -106,6 +106,18 @@ export function thingOf(reward: Reward): Thing | null {
   return thing;
 }
 
+/** The longest side of a painting with its frame, and the width of the frame. In the measures of the canvas. */
+const PAINTING = { side: 480, frame: 26 };
+/** Something that the child has painted itself hangs on the wall like the painting from the drawer, but in its own shape. */
+export function hangAsPainting(reward: Reward, picture: { width: number; height: number }) {
+  const { side, frame } = PAINTING;
+  const unit = (side - 2 * frame) / Math.max(picture.width, picture.height);
+  const [w, h] = [picture.width * unit + 2 * frame, picture.height * unit + 2 * frame];
+  cache.set(reward, { kind: 'wall', width: 270, box: [256 - w / 2, 256 - h / 2, 256 + w / 2, 256 + h / 2], act: 'swing' });
+}
+/** How wide its frame is, in parts of the whole width. */
+export const frameOf = ({ box: [left, , right] }: Thing) => PAINTING.frame / (right - left);
+
 function describe({ type, art, image }: Reward): Thing | null {
   const usual = BY_TYPE[type];
   if (!usual) return null;

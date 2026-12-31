@@ -1,4 +1,4 @@
-import { Art } from '@zero1/art';
+import { Art, roundRect } from '@zero1/art';
 import { CROWNS, DISCS, TOWERS } from '@zero1/engines/draughts/drawings.ts';
 import type { Side } from '@zero1/engines/kit/match/rules.ts';
 import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
@@ -10,7 +10,7 @@ function board(a: Art, x: number, y: number, size: number, cols: number, rows: n
   a.flat(`M${x} ${y}h${cols * size}v${rows * size}h${-cols * size}Z`, a.linear([[0, '#FFFAF0'], [1, '#F3E6D3']], 45));
   const dark = a.linear([[0, '#4D4391'], [1, '#6358AD']], 45);
   for (let row = 0; row < rows; row++) {
-    for (let col = row % 2; col < cols; col += 2) a.pill(x + col * size + 0.3, y + row * size + 0.3, size - 0.6, size - 0.6, dark, { r: size * 0.13, gloss: false, shade: 0 });
+    for (let col = row % 2; col < cols; col += 2) a.flat(roundRect(x + col * size + 0.3, y + row * size + 0.3, size - 0.6, size - 0.6, size * 0.13), dark);
   }
 }
 /** A piece with its middle on a point. */
@@ -19,7 +19,7 @@ function piece(a: Art, side: Side, isKing: boolean, x: number, y: number, size: 
   const place = (svg: string, by: number, up: number) => a.raw(`<g transform="translate(${x - (size * by) / 2} ${y - size / 2 - size * up}) rotate(${tilt} ${(size * by) / 2} ${(size * by) / 2}) scale(${(size * by) / 120})">${svg}</g>`);
   if (!isKing) return place(DISCS[side], 1, 0);
   place(TOWERS[side], 1, 0);
-  place(CROWNS[side], 0.78, 0.07);
+  place(CROWNS[side], 0.88, 0);
 }
 /** The way of a hop. */
 const arc = (a: Art, d: string) => a.line(d, '#E8780F', 5.4).line(d, '#FFE58F', 3);

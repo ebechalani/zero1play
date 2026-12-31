@@ -65,6 +65,7 @@ export const createRouter = () =>
         screen('/me', () => import('../screens/me/MyWorld.tsx')),
         screen('/me/avatar', () => import('../screens/me/Avatar.tsx')),
         screen('/me/trophies', () => import('../screens/me/Trophies.tsx')),
+        screen('/me/pictures', () => import('../screens/me/Pictures.tsx')),
         screen('/me/progress', () => import('../screens/me/Progress.tsx')),
         screen('/me/certificate/:certificateId', () => import('../screens/me/Certificate.tsx')),
 

@@ -196,6 +196,7 @@ What the children find:
 | **Light bulb** | Gives a hint, then a second one, and then shows the answer. |
 | **Level** | Easy, medium or hard: the button with three bars at the top of the game. The app chooses, and the child may choose too, unless you have chosen a level for this child. |
 | **Stars** | One to three at the end of each game. They open presents: badges, and things for the child's own room in **My world**. |
+| **Album** | A finished painting is kept. It hangs in the album in **My world**, where the child can look at it, save it as a picture, print it, hang it up in the room, or throw it away. The newest 60 pictures of each child stay. |
 | **Going on later** | A game that was left waits where it was. |
 | **Zero1 Packs** | More games in sets, such as kindergarten, the Arabic alphabet, French words and Lebanon. The button is on the start page. |
 
@@ -222,7 +223,7 @@ Press the gear **For grown-ups** on the start page.
 | **Children** | Add a child, choose the age, the language of the games and the level, see and print the progress, and save all results as a table for Excel. |
 | **Code and history** | Choose a code of 4 digits, so that children cannot open this page, "Create" and "My activities". Choose how long results are kept. |
 | **Content and packs** | See the installed packs. New ones come with a new version of the app. |
-| **Storage and privacy** | See what is stored, save a copy of your work, or delete everything. |
+| **Storage and privacy** | See what is stored, save a copy of your work, or delete everything. The children's results and pictures stay on this device: a picture leaves it only when somebody saves or prints it. |
 | **About** | See the version, and install the app from the browser. |
 
 **Level: Automatic** looks at how the last games went. A level that you choose always wins.
@@ -291,7 +292,8 @@ file to your own storage on the internet or to yourself by e-mail, and look whet
 To bring it back, or to move to another computer, open **My activities** there and press **Open a file**.
 
 The copy does **not** hold the children, their stars and results: they stay on the device where they
-played. You can save their results as a table under **For grown-ups** > **Children**.
+played. You can save their results as a table under **For grown-ups** > **Children**. The pictures that they
+have painted are not in the copy either: save those that matter one by one, in the album in **My world**.
 
 ## 12. When something does not work
 

@@ -1,5 +1,5 @@
 // The table with everything on it. Both games use it: things are dealt out by hand, or as a check.
-import { useEffect, useEffectEvent, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Resource } from '@zero1/core';
 import { DragPiece, DropTarget, Picture, usePress, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
@@ -41,6 +41,8 @@ export interface TableProps {
   /** A button for that would be too much on every plate all the time. */
   hasBack?(place: Place): boolean;
   sayWish?(): void;
+  /** Where nothing can be given, a friend who is touched says hello. */
+  greet?(plate: number): void;
   /** A big question mark: how many belong here? */
   asks?: 'plates' | 'jar';
   /** On the platter the things stand in groups, one for each friend. */
@@ -51,7 +53,7 @@ export interface TableProps {
   isInviting?: boolean;
 }
 
-export function Table({ round, env, plan, laid, isActive, mood, envied, signOf, slotsOf, calls, callsBack, give, takeBack, hasBack, sayWish, asks, isGrouped = false, shakes = 0, isInviting = false }: TableProps) {
+export function Table({ round, env, plan, laid, isActive, mood, envied, signOf, slotsOf, calls, callsBack, give, takeBack, hasBack, sayWish, greet, asks, isGrouped = false, shakes = 0, isInviting = false }: TableProps) {
   const { t, n } = useLocale();
   const { friends, count, seed, wish } = round;
   const { seat, seats, tables, platter, jar } = plan;
@@ -60,6 +62,12 @@ export function Table({ round, env, plan, laid, isActive, mood, envied, signOf, 
   const largest = seat.friend * 0.5;
 
   const signSize = Math.max(26, Math.min(60, seat.friend * 0.34));
+
+  const [hellos, setHellos] = useState<readonly number[]>(() => friends.map(() => 0));
+  const sayHello = (i: number) => {
+    setHellos(hellos.with(i, hellos[i] + 1));
+    greet?.(i);
+  };
 
   const thingsBox = useRef<HTMLDivElement>(null);
   const shake = useEffectEvent(() => {
@@ -118,10 +126,11 @@ export function Table({ round, env, plan, laid, isActive, mood, envied, signOf, 
             label={t(S.plateOf, { friend: who })}
             accepts={(id) => !at(laid, i).includes(thingOf(id))}
             className="share-seat"
+            onPointerDown={greet && (() => sayHello(i))}
             data-calls={calls?.(i)}
             style={{ ...placeAt(seats[i]), '--friend': `${seat.friend}px` } as CSSProperties}
           >
-            <Hopping count={have} speed={env.speed} isCalm={env.reducedMotion} className="share-friend" style={{ bottom: seats[i].height - seat.plate.y - seat.friend * 0.12, '--turn': i, scale: own?.kind === 'fewer' ? 0.84 : own?.kind === 'more' ? 0.9 : undefined } as CSSProperties}>
+            <Hopping count={have} hellos={hellos[i]} speed={env.speed} isCalm={env.reducedMotion} className="share-friend" style={{ bottom: seats[i].height - seat.plate.y - seat.friend * 0.12, '--turn': i, scale: own?.kind === 'fewer' ? 0.84 : own?.kind === 'more' ? 0.9 : undefined } as CSSProperties}>
               <Friend id={friend} look={lookOf(i)} mood={mood === 'calm' && envied?.by.includes(i) ? 'curious' : mood} hasHat={own?.kind === 'more'} />
             </Hopping>
             <span className="share-paws-place" style={{ top: seat.plate.y - seat.friend * 0.08, width: seat.friend }}><Paws id={friend} /></span>
@@ -131,7 +140,7 @@ export function Table({ round, env, plan, laid, isActive, mood, envied, signOf, 
             {calls?.(i) === 'softly' && have === 0 && !slots[i] && <i className="share-slot share-call" style={placeAt(middleOf(seat.plate, Math.min(seat.plate.height * 0.6, largest)))} />}
             {asks === 'plates' && have === 0 && <Question at={middleOf(seat.plate, Math.min(seat.plate.height, seat.plate.width) * 0.62)} />}
             <span className="share-sign-place" style={{ left: seat.plate.x + seat.plate.width / 2, top: seat.plate.y + seat.plate.height * 0.97 }}>{signOf(i)}</span>
-            {own && <WishSign wish={own} resource={resource} size={signSize} at={{ right: 0, top: seat.plate.y - signSize * 0.92 }} label={t(S.wishAgain)} onPress={sayWish} />}
+            {own && <WishSign wish={own} resource={resource} size={signSize} at={{ right: -signSize * 0.2, top: seat.plate.y - signSize * 0.86 }} label={t(S.wishAgain)} onPress={sayWish} />}
             {takeBack && have > 0 && isActive && hasBack?.(i) && <BackButton label={t(S.back, { friend: who })} size={backSize(seat.friend)} isCalling={callsBack?.(i)} style={{ left: 0, top: seat.plate.y - backSize(seat.friend) * 0.86 }} onPress={() => takeBack(i)} />}
           </DropTarget>
         );
@@ -148,7 +157,7 @@ export function Table({ round, env, plan, laid, isActive, mood, envied, signOf, 
         </DropTarget>
       )}
 
-      <DropTarget id="platter" label={t(S.platter, { n: n(laid.platter.length) })} accepts={(id) => !laid.platter.includes(thingOf(id))} role="group" aria-label={t(S.platter, { n: n(laid.platter.length) })} className="share-platter z1-paint" data-paint="turquoise" style={{ ...placeAt(platter), '--round': `${Math.min(platter.width, platter.height) * 0.3}px` } as CSSProperties}>
+      <DropTarget id="platter" label={t(S.platter, { n: n(laid.platter.length) })} accepts={(id) => !laid.platter.includes(thingOf(id))} role="group" onPointerDown={greet && (() => shake())} aria-label={t(S.platter, { n: n(laid.platter.length) })} className="share-platter z1-paint" data-paint="turquoise" style={{ ...placeAt(platter), '--round': `${Math.min(platter.width, platter.height) * 0.3}px` } as CSSProperties}>
         {onPlatter.groups.map((group, i) => <i key={i} className="share-group" data-part={(i + 1) * friends.length > count || undefined} style={placeAt(shifted(group, { x: -platter.x, y: -platter.y }))} />)}
         <span className="share-sign-place" style={{ left: platter.width / 2, top: platter.height }}>{signOf('platter')}</span>
       </DropTarget>
@@ -209,14 +218,14 @@ function WishSign({ wish, resource, size, at, label, onPress }: { at: CSSPropert
 }
 
 /** A friend nods when something lands on the plate. */
-function Hopping({ count, speed, isCalm, children, ...rest }: { count: number; speed: number; isCalm: boolean; className: string; style: CSSProperties; children: ReactNode }) {
+function Hopping({ count, hellos, speed, isCalm, children, ...rest }: { count: number; hellos: number; speed: number; isCalm: boolean; className: string; style: CSSProperties; children: ReactNode }) {
   const element = useRef<HTMLSpanElement>(null);
-  const before = useRef(count);
+  const before = useRef({ count, hellos });
   useEffect(() => {
-    const isMore = count > before.current;
-    before.current = count;
+    const isMore = count > before.current.count || hellos > before.current.hellos;
+    before.current = { count, hellos };
     if (isMore && !isCalm) element.current!.animate([{ transform: 'none' }, { transform: 'translateY(4%) scale(1.04, .95)', offset: 0.35 }, { transform: 'translateY(-4%) scale(.98, 1.03)', offset: 0.7 }, { transform: 'none' }], { duration: 380 / speed, easing: 'ease-out' });
-  }, [count, isCalm, speed]);
+  }, [count, hellos, isCalm, speed]);
   return <span ref={element} {...rest}>{children}</span>;
 }
 

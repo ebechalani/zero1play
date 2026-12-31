@@ -6,6 +6,8 @@ import { isLong, MODELS, vehiclePicture, type Model, type PaintName } from './ve
 import { view } from './view.ts';
 
 export const Game = () => <StageHarness view={view} logic={traffic} config={{}} />;
+export const Beach = () => <StageHarness view={view} logic={traffic} config={{ around: 'beach' }} />;
+export const City = () => <StageHarness view={view} logic={traffic} config={{ around: 'city' }} />;
 
 const LOOK: Record<Model, PaintName> = {
   taxi: 'red', smallCar: 'blue', beetle: 'leaf', cabrio: 'turquoise', pickup: 'sky', van: 'turquoise', iceCream: 'pink',

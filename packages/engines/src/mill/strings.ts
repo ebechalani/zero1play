@@ -36,6 +36,7 @@ export const S = defineStrings('mill', {
   paperSlide: { en: 'When all lie there, slide one along a line to the next free circle.', fr: 'Quand tout est posé, faites glisser un pion vers le rond libre voisin.', ar: 'بَعْدَ وَضْعِ كُلِّ الْقِطَعِ نُحَرِّكُ قِطْعَةً عَلَى الْخَطِّ إِلَى دَائِرَةٍ فَارِغَةٍ بِجَانِبِهَا.' },
   paperLine: { en: 'Three in a line win!', fr: 'Trois pions alignés : c’est gagné !', ar: 'الْفَوْزُ لِثَلَاثِ قِطَعٍ عَلَى خَطٍّ وَاحِد!' },
   paperTake: { en: 'Three in a line are a mill: take a piece of the other one. Whoever has only two left has lost.', fr: 'Trois pions alignés font un moulin : prenez un pion à l’autre. Qui n’en a plus que deux a perdu.', ar: 'ثَلَاثُ قِطَعٍ عَلَى خَطٍّ وَاحِدٍ طَاحُونَة: نَأْخُذُ قِطْعَةً مِنَ الْآخَر. الْخَاسِرُ مَنْ بَقِيَتْ لَهُ قِطْعَتَان.' },
+  paperFind: { en: 'Where does the next ring make three in a line? Draw it there.', fr: 'Où poser le prochain anneau pour en aligner trois ? Dessine-le.', ar: 'أَيْنَ نَضَعُ الْحَلْقَةَ التَّالِيَةَ لِنَصُفَّ ثَلَاثَ حَلَقَات؟ نَرْسُمُهَا هُنَاك.' },
 });
 
 /** One text after the other. */

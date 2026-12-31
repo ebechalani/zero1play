@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { ExercisePages, type WorksheetProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { boardOf, viewOf, type Board } from './board.ts';
@@ -52,7 +53,7 @@ function Drawing({ board, colours, nameOf }: { board: Board; colours: number[] |
 
 function Exercise({ round, answers }: { round: MapColorsRound; answers: boolean }) {
   const { n } = useLocale();
-  const board = boardOf(round);
+  const board = useMemo(() => boardOf(round), [round]);
   const colours = answers ? nearestSolution(board.neighbours, board.neighbours.map(() => 0), board.paints.length) : null;
   return (
     <div className="mc-paper">

@@ -95,8 +95,8 @@ function DealScene({ config, pictures: [thing], show }: CoverProps) {
 
 /** How many for each? */
 function AskScene({ pictures: [thing], show }: CoverProps) {
-  const { n, lang } = useLocale();
-  const things = [0, 1, 2, 3, 4, 5].map((i): [number, number] => [45 + (i % 3) * 15, i > 2 ? 71 : 62.5]);
+  const { lang } = useLocale();
+  const things = [0, 1, 2, 3, 4, 5].map((i): [number, number] => [40 + (i % 3) * 20 + (i > 2 ? 7 : -1), i > 2 ? 71 : 62.5]);
   return (
     <>
       <Scene>
@@ -112,11 +112,8 @@ function AskScene({ pictures: [thing], show }: CoverProps) {
             </g>
           ))}
         </g>
-        <rect x="33" y="57.500" width="54" height="21" rx="7" fill="#0B6470" /><rect x="33" y="56" width="54" height="21" rx="7" fill={fill('teal')} /><rect x="35.500" y="58.300" width="49" height="16.400" rx="5" fill="#F2FCFA" />
+        <rect x="26" y="57.500" width="68" height="21" rx="7" fill="#0B6470" /><rect x="26" y="56" width="68" height="21" rx="7" fill={fill('teal')} /><rect x="28.500" y="58.300" width="63" height="16.400" rx="5" fill="#F2FCFA" />
         {!thing && things.map(([x, y]) => <circle key={`${x} ${y}`} cx={x} cy={y} r="3.300" fill={fill('berry')} />)}
-        {[[17, 2], [103, 3]].map(([x, value]) => (
-          <g key={x}><rect x={x - 9} y="60" width="18" height="17" rx="5" fill="#A9B7E2" /><rect x={x - 9} y="58.500" width="18" height="16.500" rx="5" fill="#FFF" /><text x={x} y="71.300" textAnchor="middle" fontFamily="var(--font-display)" fontWeight="700" fontSize="13" fill={INK}>{n(value)}</text></g>
-        ))}
       </Scene>
       {thing && things.map(([x, y]) => <At key={`${x} ${y}`} x={x} y={y - 0.5} size={8.6}>{show(thing)}</At>)}
     </>

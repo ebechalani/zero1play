@@ -13,7 +13,7 @@ const At = ({ x, y, width, height, tilt = 0, flip = false, children }: { x: numb
 );
 
 const WAGON = { width: 32, height: 29.9 };
-const LOADS: Load[] = ['blue-tent', 'giraffe'];
+const LOADS: Load[] = ['blue-tent', 'giraffe-wagon'];
 
 /** The locomotive has its first wagon, and the second one comes from above. All of them go where the reader begins. */
 export const cover: EngineCover = {

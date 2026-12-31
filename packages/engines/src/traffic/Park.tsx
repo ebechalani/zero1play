@@ -8,6 +8,7 @@ import { reportsFor } from './grade.ts';
 import { groundPicture } from './ground.ts';
 import { GATE, isOut, neighbourOf, rangeOf, TAXI, type Jam } from './jam.ts';
 import type { Table } from './layout.ts';
+import type { Around } from './logic.ts';
 import { Arrow, Ghost, spotsOf } from './Marks.tsx';
 import { NAMES, S } from './strings.ts';
 import { Tools } from './Tools.tsx';
@@ -27,20 +28,21 @@ interface ParkProps {
   best: number;
   seed: number;
   count: boolean;
+  around: Around;
   isFirst: boolean;
   table: Table;
   env: StageEnv;
   api: StageApi;
 }
 
-export function Park({ jam, best, seed, count, isFirst, table, env, api }: ParkProps) {
+export function Park({ jam, best, seed, count, around, isFirst, table, env, api }: ParkProps) {
   const { t, n } = useLocale();
   const { unit, plate, park } = table;
   const game = useJam(jam, env, isFirst);
   const { places, isSolved, help } = game;
   const looks = useMemo(() => dress(jam, seed), [jam, seed]);
   const gate = jam.vehicles[TAXI].lane;
-  const ground = useMemo(() => groundPicture(table, gate), [table, gate]);
+  const ground = useMemo(() => groundPicture(table, gate, around), [table, gate, around]);
   const honk = useHorn(api);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const sign = useRef<HTMLSpanElement>(null);
@@ -128,7 +130,7 @@ export function Park({ jam, best, seed, count, isFirst, table, env, api }: ParkP
   // The taxi would like to go, but somebody stands in its way.
   const hasTried = useRef(false);
   const tryToLeave = useEffectEvent(() => {
-    if (hasTried.current || game.hasMoved || env.reveal) return;
+    if (hasTried.current || game.hasMoved || selected !== null || env.reveal) return;
     hasTried.current = true;
     const far = ranges[TAXI].to - places[TAXI] + 0.05;
     const body = buttons.current[TAXI]?.firstElementChild;
@@ -166,10 +168,12 @@ export function Park({ jam, best, seed, count, isFirst, table, env, api }: ParkP
   const exact = help?.isExact ? help.move : null;
   const spots = shown === null ? [] : spotsOf(jam.vehicles[shown], places[shown], exact ? { from: Math.min(exact.to, places[shown]), to: Math.max(exact.to, places[shown]) } : ranges[shown]);
   const isBest = phase !== 'here' && game.moves <= best;
-  const gone = plate.width / unit - park.x + 0.4;
+  // Off the toy. In calm mode it does not drive, so it waits on the road where everybody sees it, if there is one.
+  const road = plate.width / unit - park.x;
+  const gone = env.reducedMotion && road > 8.7 ? 6.5 : road + 0.4;
 
   return (
-    <div className="tf-plate" data-calm={env.reducedMotion || undefined} style={{ left: plate.x, top: plate.y, width: plate.width, height: plate.height, '--u': `${unit}px`, '--x0': `${park.x * unit}px`, '--y0': `${park.y * unit}px`, '--gate': gate } as CSSProperties}>
+    <div className="tf-plate" data-around={around} data-calm={env.reducedMotion || undefined} style={{ left: plate.x, top: plate.y, width: plate.width, height: plate.height, '--u': `${unit}px`, '--x0': `${park.x * unit}px`, '--y0': `${park.y * unit}px`, '--gate': gate } as CSSProperties}>
       <div className="tf-ground">
         <Drawing svg={ground} />
         <div className="tf-park" role="group" aria-label={t(S.board)}>

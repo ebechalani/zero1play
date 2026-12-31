@@ -82,6 +82,8 @@ export interface Tree {
   face: number;
   /** Height of a name, half of which lies on the face. */
   label: number;
+  /** How far below the face something hangs: half of the name, and on paper a box to write in. */
+  hang: number;
   /** How wide a name may be. */
   room: number;
   /** The middle of every face. */
@@ -98,34 +100,36 @@ const RIBBON = 0.16;
 
 const labelFor = (face: number) => Math.max(SMALLEST_LABEL, face * LABEL);
 
-/** The biggest face that fits. */
-export function faceFor({ cols, rows }: Pick<Seats, 'cols' | 'rows'>, { width, height }: { width: number; height: number }): number {
+/** The biggest face that fits. `box` is the height of something more below every name. */
+export function faceFor({ cols, rows }: Pick<Seats, 'cols' | 'rows'>, { width, height }: { width: number; height: number }, box = 0): number {
   const step = width / cols;
   let face = Math.min(BIGGEST, step - Math.max(4, step * 0.08));
-  const needed = (face: number) => rows * (face + labelFor(face) / 2) + (rows - 1) * Math.max(8, face * RIBBON);
+  const needed = (face: number) => rows * (face + labelFor(face) / 2 + box) + (rows - 1) * Math.max(8, face * RIBBON);
   while (face > 20 && needed(face) > height) face -= 1;
   return Math.floor(face);
 }
 
 /** The biggest tree that fits into a box, in its middle. */
-export function growTree(seats: Seats, box: { width: number; height: number }): Tree {
-  const face = faceFor(seats, box);
+export function growTree(seats: Seats, box: { width: number; height: number }, below = 0): Tree {
+  const face = faceFor(seats, box, below);
   const label = labelFor(face);
+  const hang = label / 2 + below;
   // Neither a lonely row nor a wide window pulls people too far apart.
   const step = Math.min(box.width / seats.cols, face * 1.7);
-  const rise = seats.rows > 1 ? Math.min((box.height - face - label / 2) / (seats.rows - 1), face * 1.95) : 0;
+  const rise = seats.rows > 1 ? Math.min((box.height - face - hang) / (seats.rows - 1), face * 1.95 + below) : 0;
   const left = (box.width - step * (seats.cols - 1)) / 2;
-  const top = (box.height - rise * (seats.rows - 1) - label / 2) / 2;
+  const top = (box.height - rise * (seats.rows - 1) - hang) / 2;
   const at = new Map([...seats.x].map(([id, x]) => [id, { x: left + x * step, y: top + seats.row.get(id)! * rise }]));
-  return { face, label, room: step - 3, at, unions: seats.unions };
+  return { face, label, hang, room: step - 3, at, unions: seats.unions };
 }
 
 /* ---------- Ribbons ---------- */
 
 /** Where a couple is joined, and where their children hang. */
-function jointOf({ at, label }: Tree, { parents, children }: Union): Point & { bar: number } {
+function jointOf({ at, hang }: Tree, { parents, children }: Union): Point & { bar: number } {
   const [top, bottom] = [at.get(parents[0]!)!.y, at.get(children[0]!)!.y];
-  return { x: mean(parents.map((id) => at.get(id)!.x)), y: top, bar: (top + label / 2 + bottom) / 2 };
+  // In the middle between what hangs below the parents and the heads of the children.
+  return { x: mean(parents.map((id) => at.get(id)!.x)), y: top, bar: (top + hang + bottom) / 2 };
 }
 
 /** A line through points, whose corners are as round as there is room. */

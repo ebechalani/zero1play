@@ -72,7 +72,7 @@
     50% { opacity: 0.45; }
   }
   .mc-pit:is([data-from], [data-tip])::before {
-    background: rgb(255 243 176 / 0.35);
+    background: radial-gradient(closest-side, rgb(255 243 176 / 0.1) 55%, rgb(255 226 122 / 0.75));
     animation: none;
   }
   .mc-pit[data-path]::after {

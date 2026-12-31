@@ -73,7 +73,7 @@ check('an empty pit and one of the other side shake their heads', demo(), async 
   await beside(table);
   await pit(table, 4).click();
   equal('the seeds', await seeds(table), [3, 3, 3, 3, 3, 3]);
-  truthy('no sound', (await table.log()).some((line) => line.includes('bump')));
+  truthy('nothing shakes', await table.page.evaluate(() => document.getAnimations().some(({ effect }) => effect.getTiming().duration === 360)));
 });
 
 check('with keys only, and they show the last seed as well', demo(), async (table) => {

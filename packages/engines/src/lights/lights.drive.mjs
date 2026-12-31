@@ -77,7 +77,7 @@ check('one hint is good for one press, the second one leads to the end, also aft
   await logged(table, 'complete');
 });
 
-check('the solution presses one window after the other, from where the child is now', demo('Game', '&level=3&round=3'), async (table) => {
+check('the solution presses one window after the other, from where the child is now', demo('Game', '&level=3&round=2'), async (table) => {
   await place(table, 12).click();
   const started = Date.now();
   await tool(table, 'Show answer').click();

@@ -5,6 +5,7 @@ import { isSameMove, other, type Side } from '../kit/match/rules.ts';
 import { bestMove, type Strength } from '../kit/match/search.ts';
 import { BOARDS, boardFor } from './board.ts';
 import { strengthOf } from './friends.ts';
+import { puzzlesFor } from './puzzles.ts';
 import { chooseRacks, LOOKS, unitFor } from './layout.ts';
 import { mill, type MillRound } from './logic.ts';
 import { millRules, QUIET_END, startOf, type MillMove, type MillRules, type MillState } from './rules.ts';
@@ -39,8 +40,9 @@ describe('the boards', () => {
         line.slice(1).forEach((place, i) => expect(near[line[i]!]).toContain(place));
       }
       expect(new Set(mills.map((line) => [...line].sort((a, b) => a - b).join())).size).toBe(mills.length);
-      // Every place of a big board lies on two mills.
-      if (places.length > 9) expect(mates.every((list) => list.length === (places.length === 16 ? 1 : 2) || places.length === 16)).toBe(true);
+      // Every place knows all its mills. On the biggest board there are always two.
+      expect(mates.flat()).toHaveLength(3 * mills.length);
+      if (places.length === 24) expect(mates.every((list) => list.length === 2)).toBe(true);
     }
   });
   it('do not jump over the middle of the big boards', () => {
@@ -140,8 +142,11 @@ describe('the rules', () => {
     expect([small.outcome(state), small.reason(state), small.moves(state)]).toEqual([0, 'mill', []]);
   });
   it('say which lines are almost a mill', () => {
+    const top = [at(nine, 0, 0), at(nine, 3, 0), at(nine, 6, 0)];
     const state = position(nine, [[0, 0], [3, 0], [6, 3], [5, 5]], [[1, 1], [3, 1], [2, 4], [4, 4]]);
-    expect(rules.almost(state)).toEqual([{ side: 0, mill: [at(nine, 0, 0), at(nine, 3, 0), at(nine, 6, 0)] }, { side: 1, mill: [at(nine, 2, 4), at(nine, 3, 4), at(nine, 4, 4)] }].filter(({ side }) => side === 0));
+    // Nobody of the others can come into their gaps.
+    expect(rules.almost(state)).toEqual([{ side: 0, mill: top }]);
+    expect(rules.almost({ ...state, hand: [0, 1] })).toHaveLength(3);
   });
 });
 
@@ -233,6 +238,21 @@ describe('the rounds', () => {
     expect(plan({}, 3)[0]).toMatchObject({ lid: false, flies: true });
     expect(plan({ flies: false }, 3)[0]).toMatchObject({ flies: false });
   });
+});
+
+it('puzzles for paper have one answer, and all are different', () => {
+  for (const board of [three, six, nine]) {
+    for (let seed = 1; seed <= 40; seed++) {
+      const puzzles = puzzlesFor(millRules(board), seed, 6);
+      expect(puzzles).toHaveLength(6);
+      expect(puzzlesFor(millRules(board), seed, 6)).toEqual(puzzles);
+      for (const { cells, answer } of puzzles) {
+        const closing = board.places.flatMap((_, at) => (cells[at] === '.' && board.mills.some((line) => line.includes(at) && line.every((place) => place === at || cells[place] === '0')) ? [at] : []));
+        expect(closing).toEqual([answer]);
+        expect(board.mills.some((line) => line.every((place) => cells[place] === '1'))).toBe(false);
+      }
+    }
+  }
 });
 
 describe('the table', () => {

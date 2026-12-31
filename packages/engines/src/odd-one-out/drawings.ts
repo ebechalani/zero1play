@@ -58,7 +58,7 @@ function toy(a: Art, { shape, color, isSmall, isStriped, dots: count, inner }: E
   const [x, y, r] = [256, 250, 178];
   const paint = paintOf(color);
   const { face, belly, feet } = BUILD[shape];
-  a.group(isSmall ? 'translate(113 113) scale(0.56)' : '', () => {
+  a.group(isSmall ? 'translate(97 97) scale(0.62)' : '', () => {
     for (const side of [-1, 1]) a.pill(x + side * r * feet - 38, y + r * 0.86, 76, 66, darker(color), { gloss: false });
     a.solid(outline(shape, x, y, r), paint, { inside: isStriped ? () => stripes(a, x, y, r, paint.light) : undefined });
     if (shape === 'triangle') a.shine(x - r * 0.42, y - r * 0.3, 17, 36, 30);
@@ -87,7 +87,7 @@ function fish(a: Art, { color, turn, isSmall, isStriped }: Extract<Figure, { kin
     return [x + 256, y + 256];
   };
   const curve = (from: [number, number], over: [number, number], to: [number, number]) => `M${at(...from).join(' ')}Q${at(...over).join(' ')} ${at(...to).join(' ')}`;
-  a.group(isSmall ? 'translate(113 113) scale(0.56)' : '', () => {
+  a.group(isSmall ? 'translate(97 97) scale(0.62)' : '', () => {
     a.solid(blob([at(-96, 0), at(-168, -92), at(-206, -96), at(-186, 0), at(-206, 96), at(-168, 92)], 0.9), darker(color));
     a.solid(blob([at(-40, -96), at(-10, -162), at(34, -158), at(66, -92)], 0.9), darker(color));
     const [x, y] = at(36, 0);

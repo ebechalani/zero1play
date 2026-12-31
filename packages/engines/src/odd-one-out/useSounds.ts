@@ -19,7 +19,7 @@ export function useSounds(resources: readonly (Resource | undefined)[], isOn: bo
     for (const [i, resource] of resources.entries()) {
       if (isGone()) return;
       setHeard(i);
-      const sound = resource && api.playSound(resource).then((wasHeard) => wasHeard || api.sayResource(resource));
+      const sound = resource && api.playSound(resource).then((wasHeard) => (wasHeard ? undefined : api.sayResource(resource)));
       await Promise.all([sound, wait(EACH / speed)]);
     }
     if (!isGone()) setHeard(null);

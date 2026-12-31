@@ -11,6 +11,7 @@ import { useMusic, useSpeak } from '../../app/sound.ts';
 import { usePlayer, usePlayerSettings } from '../../parts/players.ts';
 import { RewardDialog } from '../../parts/RewardDialog.tsx';
 import { ScreenHead } from '../../parts/ScreenHead.tsx';
+import { usePaintings } from './pictures/hanging.ts';
 import { Carried } from './room/Carried.tsx';
 import { Chest } from './room/Chest.tsx';
 import { Child } from './room/Child.tsx';
@@ -60,7 +61,9 @@ function Room({ player }: { player: Profile }) {
   const { reducedMotion, tapMode } = usePlayerSettings();
   const { effects, layer } = useEffects(!reducedMotion);
   const rewards = useRewards();
-  const room = useRoom(player, rewards);
+  const paintings = usePaintings();
+  const things = useMemo(() => [...rewards, ...paintings], [rewards, paintings]);
+  const room = useRoom(player, things);
   const { pieces } = room;
   const { party, finish, fresh, takeOut } = usePresents(player);
   const companion = useCompanion(player);

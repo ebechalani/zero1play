@@ -82,12 +82,16 @@ export function NameStage({ config, round, env, api }: StageProps<FractionsConfi
     >
       <div ref={board} className="fx-wholes" data-count={wholes}>
         {range(wholes).map((whole) => (
-          <Whole
-            key={whole} look={look} taste={taste} parts={parts}
-            label={t(S.picture, { n: n(shown.filter((part) => Math.floor(part / parts) === whole).length), count: n(parts) })}
-            isOn={(part) => shown.includes(whole * parts + part)}
-            mark={(part) => numberOf(whole * parts + part)}
-          />
+          <div key={whole} className="fx-one">
+            <Whole
+              look={look} taste={taste} parts={parts}
+              label={t(S.picture, { n: n(shown.filter((part) => Math.floor(part / parts) === whole).length), count: n(parts) })}
+              isOn={(part) => shown.includes(whole * parts + part)}
+              mark={(part) => numberOf(whole * parts + part)}
+            />
+            {/* Two cakes could also be read as one amount cut into twice as many parts. */}
+            {wholes > 1 && <b className="fx-is-one" dir="ltr">= {n(1)}</b>}
+          </div>
         ))}
       </div>
     </Table>

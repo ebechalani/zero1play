@@ -23,7 +23,7 @@ const Skin = ({ paint, rim = 0 }: { paint: string; rim?: number }) => (
 
 const MOUTHS: Record<Mood, ReactNode> = {
   curious: <path d="M172 116Q192 124 212 110" />,
-  puzzled: <path d="M176 118Q184 111 192 117T209 112" />,
+  puzzled: <path d="M182 114Q189 110 196 114T208 111" />,
   hopeful: <path d="M166 111Q190 130 214 105" />,
   delighted: <path d="M164 108Q190 118 216 101Q212 130 190 128Q170 126 164 108Z" fill="#A92B55" />,
 };
@@ -45,7 +45,7 @@ function Face({ mood }: { mood: Mood }) {
           <circle cx="162.500" cy="75.500" r="3.400" fill="#fff" />
         </g>
       )}
-      {mood === 'puzzled' && <path d="M150 58Q160 50 172 55" fill="none" stroke="#1E2A5A" strokeWidth="5" strokeLinecap="round" />}
+      {mood === 'puzzled' && <path d="M149 53Q161 43 175 51" fill="none" stroke="#1E2A5A" strokeWidth="5" strokeLinecap="round" />}
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
         <g stroke="#FFF6DC" strokeWidth="11" opacity="0.75">{MOUTHS[mood]}</g>
         <g stroke="#1E2A5A" strokeWidth="5">{MOUTHS[mood]}</g>

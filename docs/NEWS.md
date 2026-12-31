@@ -8,6 +8,8 @@ parents: what is possible now, and not how it was built. The newest version stan
 - **@@KINDS@@ kinds of games**, and @@GAMES@@ games on the islands. There is chess, from the first moves of every
   piece to a whole match, a clock to read and to set, and a little lab: a boat in a lock, light for a town, and
   the journey of water.
+- **An album for every child:** finished paintings are kept in **My world**, to look at, save, print and hang up
+  in the child's own room. They stay on the device.
 
 ## 0.5.0
 

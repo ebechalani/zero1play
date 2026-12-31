@@ -104,6 +104,9 @@ export function Page({ room, rows, env, words, page, pages, firstDay, dayLook, h
   };
 
   const spot = ring && placeOf({ page, day: ring.day }, firstDay);
+  /** What there is to look forward to lies on the ring as soon as its day is found. */
+  const found = ring ? dayLook(ring.day) : undefined;
+  const crown = found?.state === 'right' ? found.picture : undefined;
   const title = `${words.capital(t(words.month(month)))} ${n(yearOf(page))}`;
   return (
     <section
@@ -148,7 +151,7 @@ export function Page({ room, rows, env, words, page, pages, firstDay, dayLook, h
                 tabIndex={day === Math.min(cursor, days) ? 0 : -1} onFocus={() => setCursor(day)} onPress={(chip) => onDay(day, chip)}
               >
                 <span className="cal-chip">{n(day)}</span>
-                {picture && <EventPicture event={picture.event} className="cal-mark" />}
+                {picture && !(isRinged && state === 'right') && <EventPicture event={picture.event} className="cal-mark" />}
                 {step !== undefined && <span className="cal-step">{n(step)}</span>}
               </Pressed>
             );
@@ -156,6 +159,7 @@ export function Page({ room, rows, env, words, page, pages, firstDay, dayLook, h
           {spot && (
             <span className="cal-ring" style={{ '--row': spot.row, '--column': spot.column } as CSSProperties} aria-hidden>
               <svg key={ring.hops} viewBox="0 0 60 60" data-hop={ring.hops > 0 || undefined}><use href="#cal-ring-toy" /></svg>
+              {crown && <EventPicture event={crown.event} className="cal-crown" />}
             </span>
           )}
         </div>

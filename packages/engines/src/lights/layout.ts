@@ -32,17 +32,25 @@ export interface Plan extends Size {
 
 /** A window may be a little wider than high, or a little higher than wide. */
 const [WIDEST, HIGHEST] = [1.3, 1.12];
+/** Lower windows are hard to hit with a finger. */
+const LOW = 48;
 
-export function planHouse({ width, height }: Size, size: number): Plan {
-  const margin = clamp(Math.min(width, height) * 0.025, 6, 18);
-  const lawn = clamp(height * 0.09, 14, 62);
-  const lowRoof = clamp(height * 0.17, 34, 130);
-  const pad = clamp(Math.min(width, height) * 0.022, 4, 16);
+export function planHouse(stage: Size, size: number): Plan {
+  const plan = planWith(stage, size, false);
+  return plan.cell.h < LOW && plan.cell.h < plan.cell.w ? planWith(stage, size, true) : plan;
+}
+
+/** On a phone that lies on its side, a slim roof and hardly any lawn leave the room to the windows. */
+function planWith({ width, height }: Size, size: number, isSlim: boolean): Plan {
+  const margin = isSlim ? 4 : clamp(Math.min(width, height) * 0.025, 6, 18);
+  const lawn = isSlim ? 10 : clamp(height * 0.09, 14, 62);
+  const lowRoof = isSlim ? 20 : clamp(height * 0.17, 34, 130);
+  const pad = isSlim ? 3 : clamp(Math.min(width, height) * 0.022, 4, 16);
   const eaves = clamp(width * 0.018, 5, 22);
 
   const most = (width - 2 * (margin + eaves + pad)) / size;
   let h = (height - lawn - margin - lowRoof - 2 * pad) / size;
-  const w = Math.min(most, h * WIDEST);
+  const w = Math.min(most, h * (isSlim ? 1.5 : WIDEST));
   h = Math.min(h, w * HIGHEST);
   const wall: Box = { x: (width - w * size) / 2 - pad, y: 0, w: w * size + 2 * pad, h: h * size + 2 * pad };
 
@@ -86,4 +94,4 @@ export function planHouse({ width, height }: Size, size: number): Plan {
 }
 
 /** The upper left corner of the windows. */
-export const cornerOf = ({ wall, cell }: Plan, size: number) => ({ x: wall.x + (wall.w - cell.w * size) / 2, y: wall.y + (wall.h - cell.h * size) / 2 });
+export const cornerOf = ({ wall, cell }: Pick<Plan, 'wall' | 'cell'>, size: number) => ({ x: wall.x + (wall.w - cell.w * size) / 2, y: wall.y + (wall.h - cell.h * size) / 2 });

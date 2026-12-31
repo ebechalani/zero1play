@@ -62,8 +62,8 @@ check('with keys only, from the signal to the last wagon', demo('Game', '&level=
     },
   });
   for (const id of order) {
-    // Tab goes through the wagons that are left.
-    for (let i = 0; i < 20 && (await table.focused()) !== `piece ${id}`; i++) await page.keyboard.press('Tab');
+    // Tab goes through the wagons that are left, and around the page.
+    for (let i = 0; i < 80 && (await table.focused()) !== `piece ${id}`; i++) await page.keyboard.press('Tab');
     equal('in focus', await table.focused(), `piece ${id}`);
     await page.keyboard.press('Enter');
     await table.settled();

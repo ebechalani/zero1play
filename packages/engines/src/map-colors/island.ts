@@ -2,7 +2,7 @@
 // edges become soft lines. Neighbours share exactly the same line, so nothing ever overlaps or gapes.
 import { createRng, type Rng } from '@zero1/core';
 import { coloursNeeded, type Neighbours } from './colouring.ts';
-import { cellAround, distance, heartOf, HEIGHT, isInside, lengthOf, middleOf, scatter, soften, toLine, WIDTH, type Point } from './geometry.ts';
+import { cellAround, distance, heartOf, HEIGHT, isInside, lengthOf, middleOf, scatter, soften, toLine, WIDTH, type Corner, type Point } from './geometry.ts';
 import { joinCells, landOf, WATER } from './regions.ts';
 
 export interface Region {
@@ -35,7 +35,7 @@ const [COLS, ROWS, MARGIN] = [20, 16, 160];
 /** A common border shorter than this looks like a corner. Nobody could tell whether it counts. */
 export const CLEAR = 62;
 /** So much room every region has around its heart: enough for a finger on the smallest phone. */
-export const ROOM = 54;
+export const ROOM = 60;
 
 const isDefined = <T>(value: T | undefined): value is T => value !== undefined;
 
@@ -67,10 +67,17 @@ function chainsOf(edges: readonly Edge[]): { inside: number; outside: number; co
 
 type Sketch = Omit<Island, 'regions' | 'rivers'> & { outlines: Point[][] };
 
-function sketch(rng: Rng, count: number, lakes: number): Sketch | null {
+interface Mesh {
+  points: Point[];
+  cells: Corner[][];
+}
+function meshOf(rng: Rng): Mesh {
   const box = [-MARGIN, -MARGIN, WIDTH + MARGIN, HEIGHT + MARGIN] as const;
   const points = scatter(rng, COLS, ROWS, 0.62, box);
-  const cells = points.map((_, i) => cellAround(points, i, box, 260));
+  return { points, cells: points.map((_, i) => cellAround(points, i, box, 260)) };
+}
+
+function sketch(rng: Rng, { points, cells }: Mesh, count: number, lakes: number): Sketch | null {
   const land = landOf(rng, points, cells, lakes);
   const owner = joinCells(rng, points, cells, land, count);
   if (!owner) return null;
@@ -126,11 +133,11 @@ function sketch(rng: Rng, count: number, lakes: number): Sketch | null {
   const STEPS = 5;
   while (shoreEdges.size > 0) {
     const names: string[] = [];
-    for (let name: string | undefined = shoreEdges.keys().next().value; name && shoreEdges.has(name); ) {
-      names.push(name);
-      const { to } = shoreEdges.get(name)!;
-      shoreEdges.delete(name);
-      name = to;
+    let edge = shoreEdges.values().next().value;
+    while (edge) {
+      names.push(edge.from);
+      shoreEdges.delete(edge.from);
+      edge = shoreEdges.get(edge.to);
     }
     const loop = soften(names.map((name) => soft.get(name)!), true, STEPS);
     shores.push(loop);
@@ -149,7 +156,7 @@ function sketch(rng: Rng, count: number, lakes: number): Sketch | null {
   for (let region = 0; region < count; region++) {
     const own = lines.filter(({ inside }) => inside === region);
     const outline: Point[] = [];
-    let name = own[0]?.corners[0];
+    let name: string | undefined = own[0]?.corners[0];
     for (let i = 0; i < own.length; i++) {
       const chain = own.find(({ corners: names }) => names[0] === name);
       if (!chain || (i > 0 && name === own[0]!.corners[0])) return null;
@@ -171,15 +178,24 @@ function riverIn(rng: Rng, region: Region, { borders, shores }: Pick<Island, 'bo
   const long = distance(mouth, region.at);
   if (long > region.room * 1.05 || region.room < 84) return null;
   const [dx, dy] = [(region.at[0] - mouth[0]) / long, (region.at[1] - mouth[1]) / long];
-  const sway = rng.pick([-1, 1]) * long * 0.17;
+  const sway = rng.pick([-1, 1]) * long * 0.12;
   const along = (share: number, side: number): Point => [mouth[0] + dx * long * share - dy * side, mouth[1] + dy * long * share + dx * side];
-  const line = soften([along(-34 / long, 0), along(0.12, sway * 0.6), along(0.36, -sway), along(0.6, sway * 0.5)], false, 6);
-  const isFree = line.slice(7).every((point) => isInside(point, region.outline) && borders.every((border) => toLine(point, border.line) > 34));
+  const line = soften([along(-36 / long, -sway * 0.5), along(0.06, sway * 0.7), along(0.34, -sway), along(0.62, sway * 0.4)], false, 8);
+  const isFree = line.slice(9).every((point) => isInside(point, region.outline) && borders.every((border) => toLine(point, border.line) > 34));
   return isFree ? line : null;
 }
 
+const riversOf = (rng: Rng, regions: Region[], sketch: Sketch): River[] =>
+  rng
+    .shuffle(regions.map((_, region) => region))
+    .flatMap((region) => {
+      const line = riverIn(rng, regions[region]!, sketch);
+      return line ? [{ region, line }] : [];
+    })
+    .slice(0, 2);
+
 /** So many islands are tried before the wishes become smaller. */
-const TRIES = 90;
+const TRIES = 150;
 
 /**
  * An island with so many regions that needs exactly `need` colours. When none is found, any number of colours is
@@ -187,30 +203,26 @@ const TRIES = 90;
  */
 export function makeIsland(seed: number, count: number, need: number): Island {
   const rng = createRng(seed);
-  let spare: Sketch | null = null;
+  // Other coasts and other borders make new islands of the same cells.
+  const mesh = meshOf(rng);
+  let spare: Island | null = null;
   for (let i = 0; i < TRIES; i++) {
     // Around a lake there are fewer places where three regions meet, and three colours are enough more often.
     const lakes = count >= 8 && (need === 3 ? i % 3 > 0 : i % 3 === 0) ? 1 : 0;
-    const found = sketch(rng, count, lakes);
+    const found = sketch(rng, mesh, count, lakes);
     if (!found || found.borders.some(({ line }) => lengthOf(line) < CLEAR)) continue;
     const isWished = coloursNeeded(neighboursOf(count, found.borders)) === need;
     if (!isWished && spare) continue;
-    const regions = found.outlines.map((outline): Region => ({ outline, ...heartOf(outline) }));
-    if (regions.some(({ room }) => room < ROOM)) continue;
-    if (!isWished) {
-      spare = found;
-      continue;
+    const regions: Region[] = [];
+    for (const outline of found.outlines) {
+      const heart = heartOf(outline);
+      if (heart.room < ROOM) break;
+      regions.push({ outline, ...heart });
     }
-    return finish(rng, found, regions);
+    if (regions.length < count) continue;
+    const island = { regions, borders: found.borders, shores: found.shores, rivers: riversOf(rng, regions, found) };
+    if (isWished) return island;
+    spare = island;
   }
-  if (spare) return finish(rng, spare, spare.outlines.map((outline) => ({ outline, ...heartOf(outline) })));
-  return makeIsland(seed + 1, count - 1, need);
-}
-
-function finish(rng: Rng, { borders, shores }: Sketch, regions: Region[]): Island {
-  const rivers = rng.shuffle(regions.map((_, region) => region)).flatMap((region) => {
-    const line = riverIn(rng, regions[region]!, { borders, shores });
-    return line ? [{ region, line }] : [];
-  });
-  return { regions, borders, shores, rivers: rivers.slice(0, 2) };
+  return spare ?? makeIsland(seed + 1, count - 1, need);
 }

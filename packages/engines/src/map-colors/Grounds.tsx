@@ -63,7 +63,7 @@ export const Sea = memo(function Sea({ panel, view, seed }: { panel: Panel; view
   const { shores, scale } = view;
   const [coast, ...lakes] = shores;
   const land = pathOf(coast!, true);
-  const beach = Math.max(9, 24 * scale);
+  const beach = Math.max(5, 24 * scale);
   const free = (point: Point) => (isInside(point, coast!) ? 0 : toLine(point, coast!, true) - beach);
   const things = freeSpots(panel, free, 17, 3);
   const rng = createRng(seed);
@@ -101,6 +101,17 @@ export const Sea = memo(function Sea({ panel, view, seed }: { panel: Panel; view
   );
 });
 
+/** The outline of a river: wide where it meets the sea, narrow at the spring. */
+function banks(line: readonly Point[], mouth: number, spring: number): string {
+  const side = (sign: 1 | -1) => line.map(([x, y], i): Point => {
+    const [[ax, ay], [bx, by]] = [line[Math.max(0, i - 1)]!, line[Math.min(line.length - 1, i + 1)]!];
+    const long = Math.hypot(bx - ax, by - ay) || 1;
+    const half = ((mouth + ((spring - mouth) * i) / (line.length - 1)) / 2) * sign;
+    return [x - ((by - ay) / long) * half, y + ((bx - ax) / long) * half];
+  });
+  return pathOf([...side(1), ...side(-1).reverse()], true);
+}
+
 /** The water on the land lies above the borders. */
 export const Water = memo(function Water({ view }: { view: View }) {
   const [, ...lakes] = view.shores;
@@ -116,13 +127,15 @@ export const Water = memo(function Water({ view }: { view: View }) {
       ))}
       {view.rivers.map((river, i) => {
         const [x, y] = river.at(-1)!;
+        const wet = wide * 1.5;
         return (
           <g key={i}>
-            <path d={pathOf(river)} stroke="#eafcff" strokeWidth={wide * 1.7} />
-            <circle cx={x} cy={y} r={wide * 1.35} fill="#eafcff" />
-            <path d={pathOf(river)} stroke="#46b9e6" strokeWidth={wide} />
-            <circle cx={x} cy={y} r={wide} fill="#46b9e6" />
-            <path d={`M${x - wide * 0.55} ${y - wide * 0.1}q${wide * 0.1} ${-wide * 0.5} ${wide * 0.6} ${-wide * 0.5}`} stroke="#fff" strokeWidth={wide * 0.3} opacity="0.9" />
+            <path d={banks(river, wet * 1.5 + 7, wet + 6)} fill="#fff4dc" />
+            <circle cx={x} cy={y} r={wet * 1.15 + 3} fill="#fff4dc" />
+            <path d={banks(river, wet * 1.5, wet * 0.8)} fill="#46b9e6" />
+            <circle cx={x} cy={y} r={wet * 1.15} fill="#46b9e6" />
+            <path d={`M${x - wet * 0.62} ${y}q${wet * 0.05} ${-wet * 0.62} ${wet * 0.72} ${-wet * 0.62}`} stroke="#fff" strokeWidth={wet * 0.28} opacity="0.9" />
+            <path d={pathOf(river.slice(7, 13))} stroke="#fff" strokeWidth={wet * 0.22} opacity="0.7" />
           </g>
         );
       })}
@@ -152,12 +165,10 @@ export const Evening = memo(function Evening({ panel, view, seed }: { panel: Pan
         <path d={hill(0.95, 0.85)} fill="url(#mc-hill)" opacity="0.8" />
         {stars.map(([sx, sy], i) => <circle key={i} cx={sx} cy={sy} r={i % 4 ? 1.7 : 3} fill={i % 3 ? '#fff' : '#ffe08a'} opacity={i % 4 ? 0.6 : 0.9} />)}
         {moon && (
-          <g transform={`translate(${moon.at.join(' ')}) scale(${Math.min(moon.room, 46) / 50})`}>
-            <circle r="34" fill="#c98a2b" transform="translate(2 3)" />
-            <circle r="34" fill="url(#mc-heart)" />
-            <circle cx="10" cy="-9" r="6" fill="#f08c1a" opacity="0.35" />
-            <circle cx="-7" cy="13" r="8" fill="#f08c1a" opacity="0.35" />
-            <path d="M-23-9Q-18-22-5-25" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity="0.8" />
+          <g transform={`translate(${moon.at.join(' ')}) rotate(-24) scale(${Math.min(moon.room, 46) / 50})`} opacity="0.85">
+            <path d="M8-34A34 34 0 1 0 30 18A28 28 0 0 1 8-34Z" fill="#c98a2b" transform="translate(2 3)" />
+            <path d="M8-34A34 34 0 1 0 30 18A28 28 0 0 1 8-34Z" fill="#ffe9b0" />
+            <path d="M-24-2Q-22-16-12-23" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
           </g>
         )}
       </g>

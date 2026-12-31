@@ -34,6 +34,7 @@ export function StoragePart() {
     { id: 'packs', label: t(S.inPacks), bytes: report.packs.reduce((sum, pack) => sum + pack.bytes, 0), color: 'var(--color-blue)' },
     { id: 'shared', label: t(S.inShared), bytes: report.shared, color: 'var(--color-turquoise)' },
     { id: 'activities', label: t(S.inActivities), bytes: report.activities, color: 'var(--color-yellow)' },
+    { id: 'pictures', label: t(S.inPictures), bytes: report.pictures, color: 'var(--color-coral)' },
     { id: 'other', label: t(S.inOther), bytes: report.other, color: 'var(--color-slate)' },
   ];
   return (

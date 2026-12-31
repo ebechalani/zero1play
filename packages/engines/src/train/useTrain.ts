@@ -31,6 +31,8 @@ const placeOf = (id: string) => Number(id.split('-')[1]);
 
 interface TrainOptions {
   round: TrainRound;
+  /** The wagons carry pictures of the library, so there is something to revise later. */
+  hasPictures: boolean;
   table: RefObject<HTMLElement | null>;
   nameOf(id: string): string;
   sayName(id: string): void;
@@ -38,7 +40,7 @@ interface TrainOptions {
   api: StageApi;
 }
 
-export function useTrain({ round, table, nameOf, sayName, env, api }: TrainOptions) {
+export function useTrain({ round, hasPictures, table, nameOf, sayName, env, api }: TrainOptions) {
   const { t, n, lang } = useLocale();
   const { task, train, steps } = round;
   const { speed, reducedMotion, paused, reveal, hint } = env;
@@ -132,7 +134,7 @@ export function useTrain({ round, table, nameOf, sayName, env, api }: TrainOptio
   const drop = ({ pieceId, targetId, target }: Drop) => {
     const place = placeOf(targetId);
     const correct = order[place] === pieceId;
-    api.attempt({ question: targetId, correct, resourceId: env.resource(order[place])?.id });
+    api.attempt({ question: targetId, correct, ...(hasPictures && { resourceId: order[place] }) });
     if (!correct) {
       api.announce(t(S.notHere, { name: nameOf(pieceId) }));
       return false;

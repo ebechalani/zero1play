@@ -2,11 +2,14 @@ import type { ReactNode } from 'react';
 import { Avatar, Drawing, RewardArt } from '@zero1/art';
 import type { Profile } from '@zero1/core';
 import { useLocale, type Translatable } from '@zero1/i18n';
+import { PictureFrame } from '@zero1/player';
+import { usePictures } from '@zero1/runtime';
 import { Plate, ToyButton } from '@zero1/ui';
 import { useGo } from '../../../app/navigation.ts';
 import { paths } from '../../../app/paths.ts';
 import { useSpeak } from '../../../app/sound.ts';
 import { useNear } from '../../home/guide.ts';
+import { Framed } from '../pictures/Framed.tsx';
 import { glassSvg, mirrorSvg, passportSvg } from './chest-art.ts';
 import { K } from './strings.ts';
 
@@ -19,7 +22,7 @@ export interface ChestProps {
   onOpen(): void;
 }
 
-/** The closed chest of drawers in front of the room. What stands on it leads further: a mirror, a cup and a passport. */
+/** The closed chest of drawers in front of the room. What stands on it leads further: a mirror, a cup, a framed picture and a passport. */
 export function Chest({ avatar, title, quiet, onOpen }: ChestProps) {
   const { t } = useLocale();
   const doors = [
@@ -35,6 +38,7 @@ export function Chest({ avatar, title, quiet, onOpen }: ChestProps) {
       ),
     },
     { to: paths.trophies, name: K.trophies, picture: <RewardArt id="trophy-gold" /> },
+    { to: paths.pictures(), name: K.album, picture: <Newest /> },
     { to: paths.progress, name: K.passport, picture: <Drawing svg={passportSvg} /> },
   ];
   return (
@@ -52,6 +56,12 @@ export function Chest({ avatar, title, quiet, onOpen }: ChestProps) {
       </ToyButton>
     </div>
   );
+}
+
+/** The newest painting of the child. Before the first one, the frame is empty. */
+function Newest() {
+  const newest = usePictures((state) => state.pictures[0]);
+  return <span className="chest-frame">{newest ? <Framed picture={newest} /> : <PictureFrame width={4} height={3} />}</span>;
 }
 
 /** Whoever stays at it for a moment hears its name. */

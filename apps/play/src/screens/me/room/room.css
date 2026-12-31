@@ -214,6 +214,10 @@ html[data-motion='reduced'] .room-puffs { display: none; }
 
 .room-handles { position: absolute; top: 0; left: 0; z-index: 2; display: flex; gap: 8px; padding: 8px 10px; border-radius: 3rem; background: rgb(255 255 255 / 0.94); box-shadow: 0 0.25rem 0 var(--color-snow-deep), var(--shadow-lift); direction: inherit; }
 
+/* A painting of the child. Its frame is a part of the width that the thing has in the room. */
+.room-painting { container-type: inline-size; position: absolute; inset: 0; }
+.room-painting > .z1-frame { --frame: calc(var(--part) * 100cqw); --room-w: calc(100% - 2 * var(--frame)); }
+
 /* ---------- the chest of drawers in front of the room ---------- */
 
 .room-head { position: absolute; inset: 0 0 auto; z-index: 3; pointer-events: none; }
@@ -297,7 +301,7 @@ html[data-motion='reduced'] .room-puffs { display: none; }
 @container me (width < 40rem) {
   .room-look { --cap: 56px; --lip: 8px; }
   .chest { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .chest-doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .chest-doors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .chest-door { align-content: start; min-width: 0; }
   .chest-name { padding: 4px 0 0; font-size: clamp(18px, 5.5cqw, 1.125rem); line-height: 1.3; hyphens: auto; overflow-wrap: anywhere; }
   .chest-name:lang(ar) { padding: 0; line-height: 1.55; }

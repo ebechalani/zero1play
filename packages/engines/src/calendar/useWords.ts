@@ -1,7 +1,7 @@
 import type { StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { weekdayOf, type Day } from './dates.ts';
-import type { FindRound, Occasion, RingId, StepsRound } from './rounds.ts';
+import type { CountRound, FindRound, Occasion, RingId, StepsRound } from './rounds.ts';
 import { DAYS_AGO, EVENT, IN_DAYS, S } from './strings.ts';
 import { arabicFromNow, dayBefore, dayName, dayParts, lengthWords, monthAfter, monthName, rankName, seasonName, shortDayName, type MonthNames } from './words.ts';
 
@@ -19,6 +19,8 @@ export function useWords(lang: StageEnv['lang'], names: MonthNames) {
       length: lengthWords(Math.abs(add), ring === 'months' ? 'month' : 'day', lang),
       start: ring === 'months' ? monthAfter(start, lang, names) : dayBefore(start, lang),
     });
+  const event = (text: Text, occasion: Occasion, days: number, isAgo = false) =>
+    spoken(text, { event: capital(eventName(occasion)), length: lang === 'ar' ? arabicFromNow(days, isAgo) : writeLength(days, isAgo) });
   return {
     t, n, spoken, eventName, steps,
     /** On a card, with the digits of the reader. */
@@ -37,8 +39,9 @@ export function useWords(lang: StageEnv['lang'], names: MonthNames) {
       return spoken(ask === 'day' || ask === 'date' ? S.askDay : S.askWeekday, { date });
     },
     /** "The party is in 9 days." */
-    event: (text: Text, occasion: Occasion, days: number, isAgo = false) =>
-      spoken(text, { event: capital(eventName(occasion)), length: lang === 'ar' ? arabicFromNow(days, isAgo) : writeLength(days, isAgo) }),
+    event,
+    askCount: (round: CountRound) =>
+      round.ask === 'until' ? spoken(S.askUntil, { event: eventName(round) }) : event(round.ask === 'ago' ? S.askAgo : S.askWhen, round, round.days, round.ask === 'ago'),
     askSteps: (round: StepsRound) => spoken(round.ring === 'months' ? S.askMonth : S.askWeek, { steps: steps(round) }),
     capital,
   };

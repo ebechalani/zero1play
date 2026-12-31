@@ -44,7 +44,7 @@ export const family: EngineLogic<FamilyConfig, FamilyRound> = {
     if (levels[difficulty].others) {
       return mode === 'name'
         ? text('Two people are glowing. What is one to the other?', 'Deux personnes brillent. Quel est leur lien ?', 'شَخْصَانِ يَلْمَعَانِ. مَا الْقَرَابَةُ بَيْنَهُمَا؟')
-        : text('Listen well: whose family word is it?', 'Écoute bien : de qui parle-t-on ?', 'لِنَسْتَمِعْ جَيِّدًا: عَنْ قَرِيبِ مَنْ نَبْحَث؟');
+        : text('Listen well. Who are we looking for?', 'Écoute bien. Qui cherchons-nous ?', 'لِنَسْتَمِعْ جَيِّدًا. عَمَّنْ نَبْحَثُ؟');
     }
     return mode === 'name'
       ? text('The star is you. Who is glowing?', 'L’étoile, c’est toi. Qui est-ce qui brille ?', 'النَّجْمَةُ هِيَ أَنَا. مَنْ يَلْمَعُ؟')

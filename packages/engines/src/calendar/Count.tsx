@@ -38,8 +38,7 @@ export function Count({ round, config, env, api }: StageProps<CalendarConfig, Co
   const [isFound, setFound] = useState(false);
   const shaking = useMarks(env.speed);
 
-  const question =
-    ask === 'when' ? words.event(S.askWhen, round, days) : ask === 'ago' ? words.event(S.askAgo, round, days, true) : words.spoken(S.askUntil, { event: words.eventName(round) });
+  const question = words.askCount(round);
   const start = words.about(S.today, today, { isFull });
   const where = ask === 'until' && isFull ? ` ${words.about(S.eventOn, goal, { isFull, event: words.capital(words.eventName(round)) })}` : '';
   const voice = useVoice(env, api, `${start}${where} ${question}`);

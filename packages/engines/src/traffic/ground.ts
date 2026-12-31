@@ -1,54 +1,14 @@
-// The toy on which everything stands: green, a kerb, the asphalt with its marks, and the road that leads away.
-import { ellipse, draw, roundRect, star, type Art, type RampName } from '@zero1/art';
+// The toy on which everything stands: its ground, a kerb, the asphalt with its marks, and the road that leads away.
+import { draw, roundRect, type Art } from '@zero1/art';
 import { SIDE } from './jam.ts';
 import { KERB, PARK, type Table } from './layout.ts';
+import type { Around } from './logic.ts';
+import { PLACES } from './surroundings.ts';
 
 /** One place of the park in this drawing. */
 const U = 100;
 const ASPHALT = { light: '#98A5DE', base: '#7480C2', deep: '#5E69AC', shade: '#47518F' };
 const PAINT = '#EEF2FF';
-
-function tree(a: Art, x: number, y: number, r: number, color: RampName, fruit?: string) {
-  a.dot(x + r * 0.3, y + r * 0.42, r, r * 0.96, '#0F5A4B', 0.32);
-  for (const [dx, dy, size] of [[-0.42, 0.3, 0.62], [0.46, 0.3, 0.6], [0.04, -0.42, 0.64]]) a.ball(x + dx * r, y + dy * r, size * r, size * r, color, { gloss: false });
-  a.ball(x, y, r * 0.62, r * 0.6, color);
-  if (fruit) for (const [dx, dy] of [[-0.5, 0.1], [0.42, -0.18], [0.1, 0.52], [-0.1, -0.66], [0.72, 0.36]]) a.ball(x + dx * r, y + dy * r, r * 0.13, r * 0.13, fruit === 'coral' ? 'coral' : 'yellow', { gloss: false });
-}
-
-function flower(a: Art, x: number, y: number, r: number, color: string) {
-  a.dot(x + 2, y + 4, r, r * 0.9, '#0F5A4B', 0.25);
-  a.flat(star(x, y, r, r * 0.55, 5, -90, 0.5), color);
-  a.dot(x, y, r * 0.32, r * 0.32, '#FFF6C9');
-}
-
-function pond(a: Art, x: number, y: number, rx: number, ry: number) {
-  a.solid(ellipse(x, y, rx + 9, ry + 9), 'sand', { shade: 0.05 });
-  a.solid(ellipse(x, y, rx, ry), 'sky', { shade: 0.08, light: [1, 1.15] });
-  a.line(`M${x - rx * 0.5} ${y - ry * 0.3}q${rx * 0.25} ${-ry * 0.16} ${rx * 0.5} 0`, '#FFFFFF', 4, 0.75);
-  a.line(`M${x} ${y + ry * 0.36}q${rx * 0.2} ${-ry * 0.13} ${rx * 0.4} 0`, '#FFFFFF', 4, 0.55);
-  a.solid(ellipse(x + rx * 0.45, y - ry * 0.25, rx * 0.17, rx * 0.15), 'leaf', { shade: 0.12 });
-  a.dot(x + rx * 0.45, y - ry * 0.28, rx * 0.06, rx * 0.06, '#FF8FBC');
-}
-
-/** What stands on the green between two heights, right of the park. */
-function garden(a: Art, left: number, right: number, top: number, bottom: number, isUpper: boolean) {
-  const [width, height] = [right - left, bottom - top];
-  if (width < 90 || height < 60) return;
-  const at = (x: number, y: number): [number, number] => [left + width * x, top + height * y];
-  const r = Math.min(56, width * 0.3, height * 0.32);
-  if (isUpper) {
-    tree(a, ...at(0.34, 0.34), r, 'leaf', 'coral');
-    if (width > 190) tree(a, ...at(0.76, 0.6), r * 0.82, 'forest');
-    flower(a, ...at(0.2, 0.84), 11, '#FFC9DF');
-    if (width > 150) flower(a, ...at(0.62, 0.16), 10, '#FFE08A');
-  } else {
-    if (width > 170 && height > 200) pond(a, ...at(0.52, 0.34), Math.min(105, width * 0.34), Math.min(56, height * 0.18));
-    else tree(a, ...at(0.5, 0.3), r, 'forest');
-    if (height > 250) tree(a, ...at(0.3, 0.78), r, 'leaf', 'yellow');
-    if (width > 190) flower(a, ...at(0.7, 0.7), 12, '#FFB3A9');
-    flower(a, ...at(0.84, 0.88), 11, '#FFFFFF');
-  }
-}
 
 function marks(a: Art, x: number, y: number, gate: number) {
   // The lane of the taxi is a little lighter, and arrows point at the gate.
@@ -65,16 +25,17 @@ function marks(a: Art, x: number, y: number, gate: number) {
     }
 }
 
-export function groundPicture({ plate, park, unit, isWide }: Table, gate: number): string {
+export function groundPicture({ plate, park, unit, isWide }: Table, gate: number, around: Around): string {
+  const { ground, shadow, ...place } = PLACES[around];
   const [width, height] = [(plate.width / unit) * U, (plate.height / unit) * U];
   const [x, y] = [park.x * U, park.y * U];
   const [kerbX, kerbY, size, k] = [x - KERB * U, y - KERB * U, PARK * U, KERB * U];
   const [road, end] = [y + gate * U, kerbX + size];
   return draw(
-    `traffic-ground-${Math.round(width)}-${Math.round(height)}-${gate}`,
+    `traffic-ground-${around}-${Math.round(width)}-${Math.round(height)}-${gate}`,
     (a) => {
-      a.flat(`M0 0H${width}V${height}H0Z`, a.linear([[0, '#A9E27C'], [0.55, '#7CCF63'], [1, '#54B65C']], 60));
-      for (let i = 0; i * 120 < width + height; i += 2) a.flat(`M${i * 120} 0h120L${i * 120 + 120 - height * 0.4} ${height}h-120Z`, '#FFFFFF', 0.07);
+      a.flat(`M0 0H${width}V${height}H0Z`, a.linear([[0, ground[0]], [0.55, ground[1]], [1, ground[2]]], 60));
+      for (let i = 0; i * 120 < width + height; i += 2) a.flat(`M${i * 120} 0h120L${i * 120 + 120 - height * 0.4} ${height}h-120Z`, '#FFFFFF', 0.09);
 
       // The road away, with a kerb on both sides.
       a.flat(`M${end - 8} ${road - 14}H${width}V${road + U + 20}H${end - 8}Z`, '#A9B7E2');
@@ -82,19 +43,29 @@ export function groundPicture({ plate, park, unit, isWide }: Table, gate: number
       a.flat(`M${end - 30} ${road}H${width}V${road + U}H${end - 30}Z`, ASPHALT.base);
       a.flat(`M${end} ${road}H${width}V${road + 9}H${end}Z`, ASPHALT.shade, 0.35);
       for (let dash = end + 34; dash < width; dash += 74) a.line(`M${dash} ${road + U / 2}h34`, PAINT, 7, 0.9);
-      garden(a, end + 6, width - 10, 8, road - 14, true);
-      garden(a, end + 6, width - 10, road + U + 24, height - 8, false);
+      const free = width - end - 16;
+      if (free > 90) {
+        const [above, below] = [{ left: end + 6, right: width - 10, top: 8, bottom: road - 14 }, { left: end + 6, right: width - 10, top: road + U + 24, bottom: height - 8 }];
+        place.above(a, above);
+        place.below(a, below);
+        place.small(a, above.left + free * 0.16, above.bottom - 26, 11, 0);
+        place.small(a, below.right - free * 0.12, below.bottom - 24, 11, 2);
+        if (free > 190) {
+          place.small(a, above.left + free * 0.62, above.top + 26, 10, 1);
+          place.small(a, below.left + free * 0.72, below.top + (below.bottom - below.top) * 0.62, 11, 3);
+        }
+      }
       if (isWide && kerbX > 90) {
         // The buttons are in the middle of this side, so only its corners are free.
         const r = Math.min(40, kerbX * 0.24);
-        tree(a, kerbX * 0.27, height - r * 1.5, r, 'forest');
-        flower(a, kerbX * 0.72, height - r, 11, '#FFC9DF');
-        flower(a, kerbX * 0.2, r * 0.9, 11, '#FFE08A');
-        flower(a, kerbX * 0.8, r * 0.7, 9, '#FFFFFF');
+        place.corner(a, kerbX * 0.27, height - r * 1.5, r);
+        place.small(a, kerbX * 0.72, height - r, 11, 0);
+        place.small(a, kerbX * 0.2, r * 0.9, 11, 1);
+        place.small(a, kerbX * 0.8, r * 0.7, 9, 2);
       }
 
       // The park itself: kerb, asphalt and marks.
-      a.raw(`<path d="${roundRect(kerbX, kerbY + 14, size, size, 44)}" fill="#1B7256" opacity="0.35"/>`);
+      a.raw(`<path d="${roundRect(kerbX, kerbY + 14, size, size, 44)}" fill="${shadow}" opacity="0.35"/>`);
       a.raw(`<path d="${roundRect(kerbX, kerbY + 7, size, size, 44)}" fill="#8E9CD0"/>`);
       a.solid(roundRect(kerbX, kerbY, size, size, 44), 'snow', { shade: 0.008 });
       // The kerb throws its shadow on the asphalt, from above and from the left.

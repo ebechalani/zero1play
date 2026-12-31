@@ -20,7 +20,7 @@ export function Worksheet({ rounds, answers }: WorksheetProps<LightsConfig, Ligh
 }
 
 /** Whoever needs many presses wants to see what happens in between. */
-const tries = (best: number) => (best < 3 ? 2 : best < 5 ? 4 : 6);
+const tries = (best: number) => (best < 3 ? 2 : 4);
 
 function Exercise({ round, answers }: { round: LightsRound; answers: boolean }) {
   const { t, tn } = useLocale();
@@ -32,10 +32,10 @@ function Exercise({ round, answers }: { round: LightsRound; answers: boolean }) 
       <div className="lo-paper-side">
         <b>{tn(PRESSES, best)}</b>
         <p>{t(S.paperRule)}</p>
-        <Grid size={size} dots={reachOf(round, middle)} crosses={1 << middle} width={27} />
+        <Grid size={size} dots={reachOf(round, middle)} crosses={1 << middle} width={22} />
         <p>{t(S.paperTry)}</p>
         <div className="lo-paper-tries" dir="ltr">
-          {Array.from({ length: tries(best) }, (_, i) => <Grid key={i} size={size} width={20} />)}
+          {Array.from({ length: tries(best) }, (_, i) => <Grid key={i} size={size} width={18} />)}
         </div>
       </div>
     </div>

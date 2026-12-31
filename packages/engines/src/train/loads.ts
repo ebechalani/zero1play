@@ -1,4 +1,5 @@
 // What our own wagons carry. Every form comes in two looks, which differ in colour and in what is on it.
+// None of them has the name of a picture in the library.
 import type { Rng } from '@zero1/core';
 
 export const FORMS = {
@@ -7,11 +8,11 @@ export const FORMS = {
   logs: ['brown-logs', 'white-logs'],
   coach: ['blue-coach', 'pink-coach'],
   heap: ['coal', 'sand'],
-  animal: ['giraffe', 'elephant'],
+  animal: ['giraffe-wagon', 'elephant-wagon'],
   flowers: ['tulips', 'sunflowers'],
   circus: ['red-tent', 'blue-tent'],
   balloons: ['balloons', 'hearts'],
-  sea: ['fish', 'octopus'],
+  sea: ['fish-tank', 'octopus-tank'],
 } as const;
 export type Load = (typeof FORMS)[keyof typeof FORMS][number];
 export const LOADS: readonly Load[] = Object.values(FORMS).flat();

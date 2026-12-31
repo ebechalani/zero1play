@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { AnswerBox, ExercisePages, type WorksheetProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
+import type { Load } from './loads.ts';
 import type { TrainConfig, TrainRound } from './logic.ts';
 import { LOCO, TALL } from './plan.ts';
 import { PAPER } from './strings.ts';
@@ -12,9 +13,9 @@ const WIDTH = 164;
 const LARGEST = { train: 34, choice: 27 };
 
 /** A train to cover, and below it the wagons that get the number of their place. */
-export function Worksheet({ rounds, env }: WorksheetProps<TrainConfig, TrainRound>) {
+export function Worksheet({ config, rounds, env }: WorksheetProps<TrainConfig, TrainRound>) {
   const { t, n } = useLocale();
-  const wagon = (id: string, { shed }: TrainRound) => <Wagon id={id} resource={env.resource(id)} paint={Math.max(0, shed.indexOf(id))} />;
+  const wagon = (id: string, { shed }: TrainRound) => <Wagon {...(config.wagons === 'pictures' ? { resource: env.resource(id) } : { load: id as Load })} paint={shed.indexOf(id)} />;
   return (
     <ExercisePages items={rounds} perPage={2} instruction={t(PAPER.todo)}>
       {(round) => {

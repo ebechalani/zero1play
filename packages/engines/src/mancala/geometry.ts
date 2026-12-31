@@ -15,7 +15,7 @@ export interface Layout {
   /** Half the height of a pit. Its half width is always the same. */
   ry: number;
   pits: Place[];
-  /** The number of each pit. */
+  /** The number of each pit: beside it, or at its upper edge, where a finger does not hide it. */
   signs: Place[];
   /** Of the child, and of the other side. `x` and `y` are the upper left corner. */
   trays: readonly [Tray, Tray];
@@ -57,7 +57,10 @@ export function layBoard({ cols, numbers, isLeft }: Shape, ry: number, beside: b
     height,
     ry,
     pits: all.map((place) => ({ x: across(place), y: place < cols ? rows[0] : rows[1] })),
-    signs: all.map((place) => ({ x: across(place), y: place < cols ? rows[0] + ry + SIGN * 0.52 : rows[1] - ry - SIGN * 0.52 })),
+    signs: all.map((place) => {
+      const y = rows[place < cols ? 0 : 1];
+      return { x: across(place), y: !numbers ? y - ry : place < cols ? y + ry + SIGN * 0.52 : y - ry - SIGN * 0.52 };
+    }),
     trays: beside
       ? isLeft ? ends : [ends[1], ends[0]]
       : [{ x: FRAME, y: height - FRAME - TRAY, width: inner.width, height: TRAY }, { x: FRAME, y: FRAME, width: inner.width, height: TRAY }],
@@ -138,7 +141,7 @@ const REACH = 0.62;
 /** `up`: the hand of the child comes from below, that of the other side from above. */
 export const handAt = (layout: Layout, place: number, up: boolean): Place => ({ x: layout.pits[place]!.x, y: layout.pits[place]!.y + (up ? REACH : -REACH) });
 /** Before the first move it beckons from the side. */
-export const beckoning = (layout: Layout, place: number): Place => ({ x: layout.pits[place]!.x + 0.24, y: layout.pits[place]!.y + 0.5 });
+export const beckoning = (layout: Layout, place: number, up: boolean): Place => ({ x: layout.pits[place]!.x + 0.24, y: layout.pits[place]!.y + (up ? layout.ry + 0.05 : -layout.ry - 0.05) });
 export function inHand(hand: Place, index: number, seed: number): Lying {
   const radius = Math.min(0.26, 0.085 * Math.sqrt(index));
   return { x: hand.x + Math.cos(index * GOLDEN) * radius, y: hand.y + Math.sin(index * GOLDEN) * radius, turn: chance(seed, 5) * 360 };

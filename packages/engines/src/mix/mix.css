@@ -66,6 +66,10 @@
   .mix-bubble:lang(ar) > .z1-fit-text > span { line-height: 1.5; }
   .mix-bubble b { display: inline-flex; align-items: center; gap: 0.35em; font-weight: var(--font-weight-bold); }
   .mix-bubble b > i { width: 0.9em; height: 0.9em; border-radius: 50%; box-shadow: inset -0.08em -0.1em 0.12em rgb(36 26 94 / 0.35), inset 0.08em 0.1em 0.1em rgb(255 255 255 / 0.5), 0 0 0 1.5px rgb(30 42 90 / 0.18); }
+  .mix-bubble[data-dream] b > i { width: 1.35em; height: 1.35em; }
+  .mix-bubble[data-dream] b:not(:first-child) > i { display: grid; place-items: center; border: 3px dashed #7f90c8; background: #eef3ff; box-shadow: none; }
+  .mix-bubble[data-dream] b:not(:first-child) > i::before { content: '?'; color: #56639a; font-size: 0.8em; font-style: normal; line-height: 1; }
+  .mix-bubble[data-dream] > .z1-fit-text > span { flex-wrap: nowrap; gap: 0.35em; }
   .mix-bubble em { color: #3b4a86; font-style: normal; }
 
   /* ---------- Tubes ---------- */

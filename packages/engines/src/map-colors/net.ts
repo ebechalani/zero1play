@@ -12,7 +12,7 @@ export interface Net {
 }
 
 /** Many lamps are smaller than a few. */
-export const lampSize = (count: number) => (count <= 6 ? 88 : count <= 10 ? 72 : 60);
+export const lampSize = (count: number) => (count <= 6 ? 88 : count <= 10 ? 74 : 64);
 /** How deep a rope hangs, compared with its length. */
 const SAG = 0.09;
 const STEPS = 14;

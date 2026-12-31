@@ -39,16 +39,16 @@ export const NAMES = defineStrings('train.loads', {
   'pink-coach': { en: 'The pink coach', fr: 'La voiture rose', ar: 'الْعَرَبَةُ الْوَرْدِيَّة' },
   coal: { en: 'Coal', fr: 'Du charbon', ar: 'فَحْم' },
   sand: { en: 'Sand', fr: 'Du sable', ar: 'رَمْل' },
-  giraffe: { en: 'The giraffe', fr: 'La girafe', ar: 'الزَّرَافَة' },
-  elephant: { en: 'The elephant', fr: 'L’éléphant', ar: 'الْفِيل' },
+  'giraffe-wagon': { en: 'The giraffe', fr: 'La girafe', ar: 'الزَّرَافَة' },
+  'elephant-wagon': { en: 'The elephant', fr: 'L’éléphant', ar: 'الْفِيل' },
   tulips: { en: 'Tulips', fr: 'Des tulipes', ar: 'أَزْهَارُ التُّولِيب' },
   sunflowers: { en: 'Sunflowers', fr: 'Des tournesols', ar: 'أَزْهَارُ دَوَّارِ الشَّمْس' },
   'red-tent': { en: 'The red circus tent', fr: 'Le chapiteau rouge', ar: 'خَيْمَةُ السِّيرْكِ الْحَمْرَاء' },
   'blue-tent': { en: 'The blue circus tent', fr: 'Le chapiteau bleu', ar: 'خَيْمَةُ السِّيرْكِ الزَّرْقَاء' },
   balloons: { en: 'Round balloons', fr: 'Des ballons ronds', ar: 'بَالُونَاتٌ مُسْتَدِيرَة' },
   hearts: { en: 'Heart balloons', fr: 'Des ballons en cœur', ar: 'بَالُونَاتٌ كَالْقُلُوب' },
-  fish: { en: 'The fish', fr: 'Le poisson', ar: 'السَّمَكَة' },
-  octopus: { en: 'The octopus', fr: 'La pieuvre', ar: 'الْأُخْطُبُوط' },
+  'fish-tank': { en: 'The fish', fr: 'Le poisson', ar: 'السَّمَكَة' },
+  'octopus-tank': { en: 'The octopus', fr: 'La pieuvre', ar: 'الْأُخْطُبُوط' },
 } satisfies Record<Load, { en: string; fr: string; ar: string }>);
 
 export const PAPER = defineStrings('train.paper', {

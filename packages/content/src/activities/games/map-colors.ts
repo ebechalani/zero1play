@@ -3,8 +3,19 @@ import type { ActivitySeed } from '../seed.ts';
 
 const games: ActivitySeed[] = [
   {
-    id: 'play-map-colors', world: 'logic-lab', template: 'map-colors', ages: [6, 12], skills: ['reasoning'],
-    title: text('Colour the map', 'Colorie la carte', 'لِنُلَوِّنِ الْخَرِيطَة'),
+    id: 'an-island-of-colours', world: 'creative-studio', template: 'colour-the-island', ages: [5, 8], skills: ['colours', 'reasoning'],
+    title: text('An island of colours', 'Une île tout en couleurs', 'جَزِيرَةُ الْأَلْوَان'),
+    resources: [],
+    background: 'bg-beach',
+  },
+  {
+    id: 'no-twins-side-by-side', world: 'logic-lab', template: 'colour-the-island', level: 2, ages: [6, 10], skills: ['reasoning'],
+    title: text('No twins side by side', 'Pas de jumeaux côte à côte', 'لَا تَوْأَمَانِ جَنْبًا إِلَى جَنْب'),
+    resources: [],
+  },
+  {
+    id: 'the-rope-of-lamps', world: 'logic-lab', template: 'colour-the-lamps', ages: [7, 12], skills: ['reasoning'],
+    title: text('The rope of lamps', 'La guirlande de lampes', 'حَبْلُ الْمَصَابِيح'),
     resources: [],
   },
 ];

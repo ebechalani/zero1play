@@ -42,11 +42,11 @@ export function rightRecipes({ tubes, room, wanted, tolerance }: Omit<PaintRound
 const isPale = (color: Rgb) => Math.hypot(...toLab(color).slice(1)) < 11;
 const usesOf = (amounts: readonly number[]) => amounts.filter((amount) => amount > 0).length;
 
-/** One candidate for every round. `effort` says how difficult one is; it rises from the first round to the last. */
-function climb<T extends { color: Rgb; effort: number }>(rng: Rng, candidates: readonly T[], count: number): T[] {
+/** One candidate for every round, after those that stand at the beginning. `effort` says how difficult one is; it rises from the first round to the last. */
+function climb<T extends { color: Rgb; effort: number }>(rng: Rng, candidates: readonly T[], count: number, beginning: readonly T[] = []): T[] {
   const sorted = rng.shuffle(candidates).sort((a, b) => a.effort - b.effort);
-  const chosen: T[] = [];
-  for (let i = 0; i < count; i++) {
+  const chosen = beginning.slice(0, count);
+  for (let i = chosen.length; i < count; i++) {
     const goal = count === 1 ? 0.5 : i / (count - 1);
     // Everybody comes up once before anybody comes up twice, and never twice in a row.
     const last = chosen.at(-1);
@@ -88,8 +88,7 @@ export function planLight(rng: Rng, steps: number, count: number, difficulty: Di
     const [white] = lamps.filter(({ effort }) => effort === 3);
     const [singles, pairs] = [1, 2].map((many) => rng.shuffle(lamps.filter(({ effort }) => effort === many)));
     const before = count > 4 ? [singles[0], ...pairs] : pairs;
-    const more = climb(rng, [...singles.slice(1), ...pairs], Math.max(0, count - before.length - 1)).sort((a, b) => a.effort - b.effort);
-    const chosen = count === 1 ? [pairs[0]] : [...before.slice(0, count - 1), ...more, white];
+    const chosen = count === 1 ? [pairs[0]] : [...climb(rng, [...singles, ...pairs], count - 1, before), white];
     return chosen.map(({ lights }) => round(lights));
   }
   const candidates = all

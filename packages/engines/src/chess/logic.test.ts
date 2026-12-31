@@ -1,6 +1,7 @@
 import { createRng, EMPTY_CATALOG, type Difficulty, type Rules as ActivityRules } from '@zero1/core';
 import { describe, expect, it } from 'vitest';
 import { bestMove } from '../kit/match/search.ts';
+import { aimedAt } from './aim.ts';
 import { dangerOf, pawnsStart, strengthOf } from './friends.ts';
 import { chess, PUZZLE_COUNT, type ChessConfig, type ChessRound, type GameRound, type MeetRound, type PuzzleKind } from './logic.ts';
 import { answerTo, isMate, keysIn, matesIn } from './mate.ts';
@@ -256,5 +257,17 @@ describe('the rounds', () => {
     const begins = (level: Difficulty) => plan({ mode: 'pawns' }, level).map((round) => 'begins' in round && round.begins);
     expect([begins(1), begins(2)]).toEqual([['child', 'child', 'child'], ['child', 'friend']]);
     expect(plan({ mode: 'mate' }, 3, { rounds: 30 })).toHaveLength(30);
+  });
+});
+
+describe('a finger on a small board', () => {
+  const places = Array.from({ length: 64 }, (_, at) => ({ x: at % 8, y: Math.floor(at / 8) }));
+  it('means the good square that it has only just missed', () => {
+    // 32 pixels each: half a finger reaches a quarter of a square beyond the edge.
+    expect(aimedAt({ x: 3.2, y: 4.5 }, [34, 0], places, 32)).toBe(34);
+    expect(aimedAt({ x: 3.4, y: 4.5 }, [34, 0], places, 32)).toBeNull();
+    // Of two it takes the nearer one.
+    expect(aimedAt({ x: 3.1, y: 4.9 }, [34, 43], places, 32)).toBe(43);
+    expect(aimedAt({ x: 3.05, y: 4.5 }, [34], places, 44)).toBeNull();
   });
 });

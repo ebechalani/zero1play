@@ -140,7 +140,7 @@ const sizeIn = (room: number) => Math.min(0.42, 0.82 / Math.sqrt(room));
 export function placeOf(mixed: number, index: number, room: number): { x: number; y: number } {
   if (room === 2) return { x: index === 0 && mixed === 0 ? -0.34 : 0.34, y: 0 };
   const size = sizeIn(room);
-  const far = mixed > 0 ? Math.min(0.72, size * (Math.sqrt(mixed) + 0.5)) : 0.62 * Math.sqrt((index + 0.4) / (room - 0.6));
+  const far = mixed > 0 ? Math.min(0.9 - size, size * (Math.sqrt(mixed) + 0.5)) : 0.62 * Math.sqrt((index + 0.4) / (room - 0.6));
   const angle = index * 2.39996 + 2.2;
   return { x: Math.cos(angle) * far, y: Math.sin(angle) * far };
 }

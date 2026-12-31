@@ -1,8 +1,8 @@
 import { memo, useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { Icon, type IconName } from '@zero1/art';
-import { RewardPicture } from '../../../parts/RewardPicture.tsx';
 import { isOnWall, outlineOf } from './placing.ts';
 import { arrive } from './reactions.ts';
+import { ThingPicture } from './ThingPicture.tsx';
 import type { Puff } from './things.ts';
 import type { Piece } from './useRoom.ts';
 
@@ -79,7 +79,7 @@ export const RoomThing = memo(function RoomThing({ piece, depth, name, lit = fal
             />
           )}
           <span className="room-picture" style={canvasOf(piece)}>
-            <RewardPicture reward={reward} />
+            <ThingPicture reward={reward} thing={thing} />
           </span>
         </span>
       </span>

@@ -163,11 +163,11 @@ const DRAW: Record<Load, (a: Art) => void> = {
     a.line('M80 36L90 12', '#A8693F', 4).tube('M84 11L97 15', 5, 'red', { gloss: false }).solid('M73 32L87 37Q85 50 75 49Q69 44 73 32Z', 'red', { shade: 0.08 });
     box(a, 'turquoise', 52, ribs('#0B6470', 48));
   },
-  giraffe: (a) => {
+  'giraffe-wagon': (a) => {
     cargo(a, 'giraffe');
     box(a, 'leaf', 58, slats('#1B7256'));
   },
-  elephant: (a) => {
+  'elephant-wagon': (a) => {
     cargo(a, 'elephant');
     box(a, 'orange', 58, slats('#B0441A'));
     cargo(a, 'trunk');
@@ -178,8 +178,8 @@ const DRAW: Record<Load, (a: Art) => void> = {
   'blue-tent': (a) => tent(a, '#2563EB', '#1E2F86', () => a.solid(star(60, 11, 11, 5.4), 'yellow')),
   balloons: (a) => bunch(a, (x, y, paint) => a.ball(x, y, 15.5, 17.5, paint).flat(`M${x - 3} ${y + 20.5}L${x} ${y + 16}L${x + 3} ${y + 20.5}Z`, INK, 0.5)),
   hearts: (a) => bunch(a, (x, y, paint) => a.solid(HEART(x, y, 1), paint === 'blue' ? 'purple' : paint === 'yellow' ? 'red' : 'pink', { shade: 0.08 }).shine(x - 8, y - 6, 3.4, 2)),
-  fish: (a) => sea(a, '#FBDDA3', () => cargo(a, 'fish')),
-  octopus: (a) => sea(a, '#FFC9DF', () => cargo(a, 'octopus')),
+  'fish-tank': (a) => sea(a, '#FBDDA3', () => cargo(a, 'fish')),
+  'octopus-tank': (a) => sea(a, '#FFC9DF', () => cargo(a, 'octopus')),
 };
 
 const slats = (color: string) => (a: Art) => a.line('M12 71H108', color, 3.4, 0.55).line('M34 64V84M86 64V84', color, 3.4, 0.4);

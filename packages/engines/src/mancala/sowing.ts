@@ -26,6 +26,8 @@ export function pilesOf({ pits, stores }: Board): Piles {
 
 const LIFT = 380;
 const TAKE = 520;
+/** Long enough to say what happens. */
+const GATHER = 2400;
 /** A single seed. Many of them go faster, or somebody would have to wait. */
 const paceOf = (count: number, aloud: boolean) => (aloud ? Math.min(680, 7000 / count) : Math.min(300, 3600 / count));
 
@@ -60,7 +62,7 @@ export function framesOf(piles: Piles, board: Board, pit: number, game: Game, al
       moving.push(...now[place]!);
       now[place] = [];
     }
-    if (moving.length > 0) show('gather', pit, moving, 2 * TAKE);
+    if (moving.length > 0) show('gather', pit, moving, GATHER);
   }
   return frames;
 }

@@ -44,6 +44,7 @@ export function HowMany({ round, env, api }: Pick<StageProps<ShareConfig, ShareR
           envied={trial === null ? null : lookAtRichest(laid.plates.map(({ length }) => length))}
           slotsOf={trial === null ? undefined : () => trial}
           asks={env.reveal || trial !== null || phase === 'dealing' ? undefined : phase === 'each' ? 'plates' : 'jar'}
+          greet={game.greet}
           isGrouped={game.hint > 0 && !isDealing && game.isUntouched}
         />
         {plan.sum && <SumSign box={plan.sum} {...{ round, isEachKnown }} isRestKnown={isDealing} asks={phase} />}

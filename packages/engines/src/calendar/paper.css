@@ -1,0 +1,38 @@
+@layer theme, base, components, utilities;
+
+/* Pages of a calendar and a round year on paper, in millimetres. */
+@layer components {
+  .cal-paper-cards { display: grid; flex: 1; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--lines), minmax(0, 1fr)); gap: 4mm 6mm; min-height: 0; margin: 0; padding: 0; list-style: none; }
+  .cal-paper-card { display: flex; flex-direction: column; justify-content: space-between; gap: 1.5mm; min-width: 0; min-height: 0; padding: 2.5mm 3mm 3mm; border: 0.3mm solid var(--color-slate); border-radius: 5mm; }
+  .cal-paper-card[data-wide] { grid-column: 1 / -1; }
+  .cal-paper-card > p { display: flex; align-items: center; gap: 2.5mm; min-height: 11mm; margin: 0; font-size: 4.6mm; font-weight: var(--font-weight-semibold); line-height: 1.2; }
+  .cal-paper-card > p:lang(ar) { line-height: 1.5; }
+  .cal-paper-card > p > b, .cal-paper-questions b { display: grid; flex: none; place-items: center; width: 7.5mm; height: 7.5mm; border: 0.5mm solid currentColor; border-radius: 50%; font-size: 4.2mm; font-weight: var(--font-weight-semibold); line-height: 1; }
+  .cal-paper-months { display: flex; flex: 1; gap: 6mm; min-height: 0; }
+  .cal-paper-card > .z1-writing-line, .cal-paper-card > :last-child:not(.cal-paper-months) { flex: none; }
+
+  .cal-paper-month { display: grid; flex: 1; grid-template-columns: repeat(7, 1fr); grid-template-rows: auto auto repeat(var(--rows), minmax(0, 1fr)); max-height: 82mm; margin-block: auto; border: 0.4mm solid var(--color-ink); border-radius: 3mm; overflow: hidden; height: 100%; }
+  .cal-paper-title { grid-column: 1 / -1; padding-block: 1mm; border-bottom: 0.4mm solid var(--color-ink); font-size: 4.6mm; font-weight: var(--font-weight-semibold); line-height: 1.2; text-align: center; }
+  .cal-paper-head { padding-block: 0.8mm; border-bottom: 0.2mm solid var(--color-slate); font-size: 3.1mm; font-weight: var(--font-weight-semibold); line-height: 1.2; text-align: center; }
+  .cal-paper-title:lang(ar) { line-height: 1.5; }
+  .cal-paper-head:lang(ar) { font-size: 2.5mm; line-height: 1.6; }
+  .cal-paper-day { position: relative; display: grid; place-items: center; font-size: 4.6mm; line-height: 1; }
+  .cal-paper-day > span { display: grid; place-items: center; width: 7.6mm; height: min(7.6mm, 100%); border-radius: 50%; }
+  .cal-paper-day[data-today] > span { background: var(--color-ink); color: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .cal-paper-day[data-answer] > span { border: 0.7mm solid #b52a55; color: #b52a55; }
+  .cal-paper-day > svg { position: absolute; bottom: 0; inset-inline-end: 0; width: 4.4mm; height: 4.4mm; }
+
+  .cal-paper-ring { position: relative; flex: none; margin-inline: auto; }
+  .cal-paper-track { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cal-paper-place { position: absolute; display: flex; flex-direction: column; align-items: center; background: #fff; transform: translate(-50%, -50%); font-weight: var(--font-weight-semibold); }
+  .cal-paper-place > svg { flex: none; height: 74%; }
+  .cal-paper-place > .z1-fit-text { width: 100%; height: 26%; font-size: min(calc(var(--piece-h) * 0.2), 5.4mm); line-height: 1.1; }
+  .cal-paper-place:lang(ar) > .z1-fit-text { line-height: 1.45; }
+  .cal-paper-gap { --piece-w: 100% !important; --piece-h: 62% !important; margin-block: auto; border-radius: 3mm; font-size: 5mm; }
+  .cal-paper-order { display: grid; flex: 1; align-content: space-evenly; min-height: 0; }
+  .cal-paper-names { display: flex; flex-wrap: wrap; justify-content: center; gap: 2mm 7mm; margin: 0; padding: 2.5mm 4mm; border: 0.3mm dashed var(--color-slate); border-radius: 4mm; font-size: 5mm; line-height: 1.3; }
+  .cal-paper-names > b { font-weight: var(--font-weight-semibold); }
+  .cal-paper-questions { display: grid; flex: 1; align-content: space-evenly; min-height: 0; margin: 0; padding: 0; list-style: none; font-size: 5mm; line-height: 1.3; }
+  .cal-paper-questions > li { display: flex; align-items: end; gap: 3mm; }
+  .cal-paper-questions > li > span:first-of-type { flex: none; max-width: 115mm; }
+}

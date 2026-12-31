@@ -57,26 +57,39 @@ export function planRoom({ width, height, count, scale, least }: { width: number
   const { box, grid } = isUpright ? beside : above;
   const long = Math.min(band * 2.7, isUpright ? height : width);
 
-  const captionHeight = clamp(height * 0.16, 52, 126);
-  const isWide = width > height * 1.1;
+  // Upright the strip stands next to the things, not at the far edge.
+  const across = grid.cols * grid.width + (grid.cols - 1) * grid.gap;
+  const [left, top] = isUpright ? [Math.max(0, box.x + (box.width - across) / 2 - band - 1.5 * gap), (height - long) / 2] : [(width - long) / 2, gap / 2];
+
+  const captionHeight = clamp(height * 0.16, 52, 116);
   const pad = clamp(short * 0.03, 6, 26);
   const others = count - 1;
   const rest = height - captionHeight - 3 * gap;
-  const groupBox: Box = isWide ? { x: gap, y: gap, width: (width - 3 * gap) * 0.72, height: rest } : { x: gap / 2, y: gap, width: width - gap, height: rest * 0.62 };
-  const inside = fitGrid({ count: others, width: groupBox.width - 2 * pad, height: groupBox.height - 2 * pad, gap: pad / 2, max: grid.width });
+  /** The others in a box: in one row whenever that does not make them much smaller. */
+  const side = (into: Box) => {
+    const limits = { width: into.width - 2 * pad, height: into.height - 2 * pad, gap: pad / 2, max: grid.width };
+    const best = fitGrid({ count: others, ...limits });
+    const inRow = Math.min((limits.width - (others - 1) * limits.gap) / others, limits.height, grid.width);
+    return { into, inside: inRow > best.width * 0.7 ? { ...best, cols: others, rows: 1, width: inRow, height: inRow } : best };
+  };
+  const [beneath, next] = [side({ x: gap / 2, y: gap, width: width - gap, height: rest * 0.62 }), side({ x: gap, y: gap, width: (width - 3 * gap) * 0.74, height: rest })];
+  const isWide = next.inside.width > beneath.inside.width;
+  const { into: groupBox, inside } = isWide ? next : beneath;
   const [matWidth, matHeight] = [inside.cols * inside.width + (inside.cols - 1) * inside.gap + 2 * pad, inside.rows * inside.width + (inside.rows - 1) * inside.gap + 2 * pad];
+  // Below each other, or side by side with the one that leaves. Its box holds the hand that waves, too.
+  const matTop = isWide ? groupBox.y + (rest - matHeight) / 2 : gap;
+  const captionTop = isWide ? height - captionHeight - gap : matTop + Math.max(matHeight, Math.min(groupBox.height, matHeight + 3 * gap)) + 1.5 * gap;
   const oddBox: Box = isWide
     ? { x: groupBox.x + groupBox.width + gap, y: gap, width: width - groupBox.width - 3 * gap, height: rest }
-    : { x: 0, y: gap + groupBox.height + captionHeight + 1.5 * gap, width, height: height - groupBox.height - captionHeight - 3 * gap };
-  // Room beside it for the hand that waves.
-  const oddSize = Math.min(inside.width, oddBox.width * 0.8, oddBox.height * 0.94);
+    : { x: 0, y: captionTop + captionHeight + gap, width, height: height - captionTop - captionHeight - 2 * gap };
+  const oddSize = Math.min(inside.width, oddBox.width * 0.86, oddBox.height * 0.94);
   return {
     size: grid.width,
     places: spotsIn(grid, count, box, 1),
-    strip: isUpright ? { x: 0, y: (height - long) / 2, width: band, height: long, isUpright } : { x: (width - long) / 2, y: gap / 2, width: long, height: band, isUpright },
-    group: spotsIn(inside, others, groupBox, inside.width / grid.width),
-    mat: { x: groupBox.x + (groupBox.width - matWidth) / 2, y: groupBox.y + (groupBox.height - matHeight) / 2, width: matWidth, height: matHeight },
+    strip: { x: left, y: top, width: isUpright ? band : long, height: isUpright ? long : band, isUpright },
+    group: spotsIn(inside, others, { x: groupBox.x, y: matTop, width: groupBox.width, height: matHeight }, inside.width / grid.width),
+    mat: { x: groupBox.x + (groupBox.width - matWidth) / 2, y: matTop, width: matWidth, height: matHeight },
     odd: { x: oddBox.x + (oddBox.width - oddSize) / 2, y: oddBox.y + (oddBox.height - oddSize) / 2, scale: oddSize / grid.width },
-    caption: { x: gap / 2, y: isWide ? height - captionHeight - gap : gap + groupBox.height + gap / 2, width: width - gap, height: captionHeight },
+    caption: { x: gap / 2, y: captionTop, width: width - gap, height: captionHeight },
   };
 }

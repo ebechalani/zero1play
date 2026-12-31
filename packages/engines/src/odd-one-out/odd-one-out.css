@@ -1,0 +1,291 @@
+/* Everything lies on round plates. When the odd one is found, the plates of the others come together on
+   a long capsule: Zeros make a One. */
+.odd-stage {
+  --time: calc(1s / var(--z1-speed, 1));
+  position: relative;
+  width: 100%;
+  height: 100%;
+  /* Whoever leaves goes behind the edge. */
+  overflow: clip;
+  user-select: none;
+}
+
+/* ---------- One thing ---------- */
+
+.odd-place {
+  --piece-round: 0.5;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+.odd-stage:not([data-phase='ask'], [data-phase='found']) .odd-place {
+  transition: transform calc(var(--time) * 0.75) cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+.odd-stage:is([data-phase='bye'], [data-phase='over']) .odd-place[data-mood='waving'] {
+  transition: transform calc(var(--time) * 0.85) cubic-bezier(0.5, -0.3, 0.8, 0.6);
+}
+.odd-body {
+  width: 100%;
+  height: 100%;
+  animation: odd-pop calc(var(--time) * 0.45) var(--ease-toy) backwards;
+  animation-delay: calc(var(--time) * 0.07 * var(--index));
+}
+/* A coloured rim around the white of the plate. */
+.odd-tile > .z1-tile-cap {
+  background: linear-gradient(140deg, #a5f0e5, #2bc4b3 45%, #0e8f86);
+}
+.odd-tile > .z1-tile-cap::before {
+  z-index: 0;
+  inset: calc(var(--s) * 0.05);
+  width: auto;
+  height: auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, #ffffff 45%, #f3f8ff 72%, #d9e6fb);
+  transform: none;
+}
+.odd-tile[data-state='disabled']::before {
+  background: #7fb9b4;
+}
+.odd-look {
+  position: absolute;
+  inset: 15%;
+}
+.odd-look[data-kind='figure'] {
+  inset: 14% 14% 15%;
+}
+.odd-look[data-word] {
+  inset: 11% 21% 31%;
+}
+.odd-figure,
+.odd-picture {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
+}
+.odd-word {
+  position: absolute;
+  inset: 68% 17% 12%;
+  font-size: max(1.125rem, var(--s) * 0.13);
+}
+.odd-hand {
+  position: absolute;
+  right: -9%;
+  bottom: -2%;
+  width: 38%;
+  height: 38%;
+  transform-origin: 50% 92%;
+  animation: odd-wave calc(var(--time) * 0.62) ease-in-out 9 alternate both;
+}
+
+.odd-place[data-mood='cheering'] > .odd-body {
+  animation: odd-hop calc(var(--time) * 0.5) ease-out 3;
+  animation-delay: calc(var(--time) * (0.75 + 0.14 * var(--index)));
+}
+.odd-place[data-mood='waving'] > .odd-body {
+  animation: odd-sway calc(var(--time) * 0.62) ease-in-out 9 alternate;
+}
+.odd-place[data-mood='heard'] > .odd-body {
+  animation: odd-hear calc(var(--time) * 0.42) ease-in-out infinite alternate;
+}
+.odd-place[data-mood='heard'] .z1-tile-cap {
+  background: linear-gradient(140deg, #ffe9a8, #fbbf24 45%, #f08c1a);
+}
+/* It goes to the back row, but everybody still sees it. */
+.odd-place[data-mood='aside'] > .odd-body {
+  opacity: 0.55;
+  transform: scale(0.74);
+  transition: transform calc(var(--time) * 0.4) var(--ease-toy), opacity calc(var(--time) * 0.4);
+}
+
+/* ---------- The strip above ---------- */
+
+.odd-strip {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--band) * 0.16);
+  transition: opacity calc(var(--time) * 0.25);
+}
+.odd-strip[data-upright] {
+  flex-direction: column;
+}
+.odd-strip[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+.odd-task {
+  height: calc(var(--band) * 0.8);
+  width: auto;
+}
+.odd-strip[data-upright] .odd-task {
+  width: calc(var(--band) * 0.8);
+  height: auto;
+}
+.odd-sign {
+  display: block;
+  box-sizing: border-box;
+  width: calc(var(--band) * 1);
+  height: calc(var(--band) * 1);
+  padding: calc(var(--band) * 0.17);
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, #ffffff 40%, #fff6d8 75%, #ffe7a3);
+  box-shadow: 0 0 0 calc(var(--band) * 0.055) var(--color-yellow), 0 calc(var(--band) * 0.11) 0 0 var(--color-yellow-deep);
+  animation: odd-pop calc(var(--time) * 0.5) var(--ease-toy) backwards;
+}
+.odd-speaker {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--band) * 0.92);
+  height: calc(var(--band) * 0.92);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #cdb8ff, #8b5cf6 42%, #6938d9);
+  box-shadow: 0 calc(var(--band) * 0.07) 0 #47249e, inset 0 0.125rem 0.0625rem rgb(255 255 255 / 0.5);
+  color: #ffffff;
+  touch-action: manipulation;
+}
+.odd-speaker:active {
+  transform: translateY(calc(var(--band) * 0.04));
+}
+.odd-speaker:focus-visible {
+  outline: 0.25rem solid var(--focus);
+  outline-offset: 0.1875rem;
+}
+.odd-speaker > svg {
+  width: 58%;
+  height: 58%;
+}
+.odd-speaker[data-heard] {
+  animation: odd-hear calc(var(--time) * 0.42) ease-in-out infinite alternate;
+}
+
+/* ---------- Together ---------- */
+
+.odd-mat {
+  position: absolute;
+  border-radius: var(--round);
+  background: linear-gradient(to bottom, #a9e67f, #5cc45a 45%, #45b25a);
+  box-shadow: 0 0.5rem 0 #2e9e5b, 0 0.875rem 1.25rem rgb(30 42 90 / 0.22), inset 0 0.1875rem 0.125rem rgb(255 255 255 / 0.55);
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity calc(var(--time) * 0.35) calc(var(--time) * 0.2), transform calc(var(--time) * 0.5) calc(var(--time) * 0.2) var(--ease-toy);
+}
+.odd-mat[data-shown] {
+  opacity: 1;
+  transform: none;
+}
+.odd-reason {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  animation: odd-pop calc(var(--time) * 0.5) calc(var(--time) * 0.45) var(--ease-toy) backwards;
+}
+.odd-reason-label {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  gap: calc(var(--h) * 0.14);
+  padding-block: calc(var(--h) * 0.1);
+  padding-inline: calc(var(--h) * 0.2) calc(var(--h) * 0.42);
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 0.3125rem 0 #bccaf0, 0 0.625rem 1rem rgb(30 42 90 / 0.2);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.15;
+}
+.odd-reason-label:lang(ar) {
+  line-height: 1.5;
+}
+.odd-reason-sign {
+  flex: none;
+  width: calc(var(--h) * 0.76);
+  height: calc(var(--h) * 0.76);
+}
+.odd-reason-label > .z1-fit-text {
+  min-width: 0;
+  height: 100%;
+  font-size: calc(var(--h) * 0.4);
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes odd-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+@keyframes odd-hop {
+  30% {
+    transform: translateY(-9%) scale(0.98, 1.03);
+  }
+  70% {
+    transform: translateY(0) scale(1.03, 0.97);
+  }
+}
+@keyframes odd-wave {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(34deg);
+  }
+}
+@keyframes odd-sway {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+@keyframes odd-hear {
+  from {
+    transform: scale(0.98);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+.odd-stage[data-calm] *,
+.odd-stage[data-calm] {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* ---------- Paper ---------- */
+
+.odd-row {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2mm;
+}
+.odd-row > div {
+  display: flex;
+  justify-content: space-evenly;
+}
+.odd-row > p {
+  margin: 0;
+  color: #c62c4b;
+  font-size: 4mm;
+  text-align: center;
+}
+.odd-print {
+  position: relative;
+  display: block;
+}
+.odd-print > svg {
+  position: absolute;
+  inset: 0;
+}

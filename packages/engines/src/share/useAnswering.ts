@@ -93,6 +93,7 @@ export function useAnswering({ round, env, api }: Pick<StageProps<ShareConfig, S
   useEnding(phase === 'dealing', isHeard, env, api);
 
   return {
+    greet: (friend: number) => ring(friend + 1),
     phase, laid, trial: isDealing ? null : trial, isDone, isDealing, miss, right,
     hint: Math.max(0, env.hint - usedHints),
     isActive: !paused && !isDealing,

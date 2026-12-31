@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef } from 'react';
 import { useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { useNumberVoice } from '../counting/counting.ts';
@@ -49,10 +49,10 @@ export function Stage({ round, roundIndex, roundCount, env, api }: StageProps<Ma
     },
     onMove: (pit, by, state) => {
       // Nothing moves in calm mode, so the whole move sounds at once.
-      const { taken } = sow(state, pit, game);
+      const { taken, after } = sow(state, pit, game);
       if (!env.reducedMotion || taken.length === 0) return api.sfx('drop');
       harvest(taken.length + 1, 0);
-      if (aloud && by === child) say(sow(state, pit, game).after.stores[by]);
+      if (aloud) say(after.stores[by]);
     },
     words: WORDS,
     env,
@@ -77,6 +77,13 @@ export function Stage({ round, roundIndex, roundCount, env, api }: StageProps<Ma
     }
   };
   const sowing = useSowing({ match, game, aloud, env, onFrame });
+
+  // A tip that is a harvest says so.
+  const { tip, state } = match;
+  const explain = useEffectEvent((pit: number) => sow(state, pit, game).taken.length > 0 && void api.say(t(S.tip)));
+  useEffect(() => {
+    if (tip !== null) explain(tip);
+  }, [tip]);
 
   const area = useRef<HTMLDivElement>(null);
   const stage = useStageSize(area);

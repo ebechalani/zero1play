@@ -243,30 +243,49 @@
   .train-place [data-flying] {
     z-index: 30;
   }
-  /* A flat wagon of light: here something is missing. */
+  /* A wagon of light: here something is missing. */
   .train-ghost {
+    --ring: max(3px, calc(var(--u) * 0.035));
+    --body: linear-gradient(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.62));
     position: absolute;
-    inset: 24% 3% 1%;
+    inset: 24% 4% 17%;
     border-radius: calc(var(--u) * 0.16);
-    background: linear-gradient(rgb(255 255 255 / 0.86), rgb(255 255 255 / 0.55));
+    background: var(--body);
     box-shadow:
       inset 0 0.125rem 0 #ffffff,
-      inset 0 calc(var(--u) * -0.05) 0 rgb(147 184 255 / 0.5);
+      inset 0 calc(var(--u) * -0.05) 0 rgb(147 184 255 / 0.45);
+  }
+  .train-ghost i {
+    position: absolute;
+    left: 15%;
+    top: calc(100% - var(--u) * 0.035);
+    width: calc(var(--u) * 0.2);
+    height: calc(var(--u) * 0.19);
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+    background: rgb(255 255 255 / 0.72);
+  }
+  .train-ghost i + i {
+    left: auto;
+    right: 15%;
   }
   .train-place[data-next] .train-ghost {
-    background: linear-gradient(#ffffff, var(--color-yellow-soft));
+    --body: linear-gradient(#ffffff, var(--color-yellow-soft));
     box-shadow:
-      inset 0 0 0 max(3px, calc(var(--u) * 0.035)) var(--color-yellow),
+      inset 0 0 0 var(--ring) var(--color-yellow),
       0 0 0 max(3px, calc(var(--u) * 0.03)) rgb(255 255 255 / 0.85);
     animation: train-wait calc(1.5s / var(--speed)) ease-in-out infinite;
   }
+  .train-place[data-next] .train-ghost i {
+    top: calc(100% + var(--u) * 0.02);
+    background: var(--color-yellow);
+  }
   .train-place[data-strong] .train-ghost {
-    background: linear-gradient(#ffffff, var(--color-yellow-light));
+    --body: linear-gradient(#ffffff, var(--color-yellow-light));
   }
   .train-place[data-view='over'] .train-ghost {
-    background: linear-gradient(#ffffff, var(--color-leaf-light));
+    --body: linear-gradient(#ffffff, var(--color-leaf-light));
     box-shadow:
-      inset 0 0 0 max(3px, calc(var(--u) * 0.035)) var(--color-leaf),
+      inset 0 0 0 var(--ring) var(--color-leaf),
       0 0 0 max(3px, calc(var(--u) * 0.03)) rgb(255 255 255 / 0.85);
   }
   /* The wagon that a question is about. */

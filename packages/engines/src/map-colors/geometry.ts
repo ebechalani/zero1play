@@ -94,17 +94,31 @@ export function soften(points: readonly Point[], isClosed: boolean, steps = 5): 
   return line;
 }
 
+/** How deep a point lies inside a form. Outside it is less than nothing. */
+function depth(point: Point, form: readonly Point[]): number {
+  const [x, y] = point;
+  let [inside, least] = [false, Infinity];
+  for (let i = 0, j = form.length - 1; i < form.length; j = i++) {
+    const [one, other] = [form[i]!, form[j]!];
+    if (one[1] > y !== other[1] > y && x < ((other[0] - one[0]) * (y - one[1])) / (other[1] - one[1]) + one[0]) inside = !inside;
+    least = Math.min(least, squareToLine(point, one, other));
+  }
+  return inside ? Math.sqrt(least) : -1;
+}
+
 /** The place inside a form that is farthest from its edge, and how far that is. A thing or a finger has most room there. */
 export function heartOf(outline: readonly Point[]): { at: Point; room: number } {
   // Every other point tells enough.
   const form = outline.filter((_, i) => i % 2 === 0);
   const [xs, ys] = [form.map(([x]) => x), form.map(([, y]) => y)];
-  let [step, best] = [Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 7, { at: middleOf(form), room: 0 }];
+  const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  let step = Math.max(right - left, bottom - top) / 7;
+  let best = { at: middleOf(form), room: 0 };
   const look = (at: Point) => {
-    const room = isInside(at, form) ? toLine(at, form, true) : 0;
+    const room = depth(at, form);
     if (room > best.room) best = { at, room };
   };
-  for (let x = Math.min(...xs); x < Math.max(...xs); x += step) for (let y = Math.min(...ys); y < Math.max(...ys); y += step) look([x, y]);
+  for (let x = left + step / 2; x < right; x += step) for (let y = top + step / 2; y < bottom; y += step) look([x, y]);
   for (step /= 2; step > 2; step /= 2) {
     const [x, y] = best.at;
     for (const dx of [-step, 0, step]) for (const dy of [-step, 0, step]) if (dx || dy) look([x + dx, y + dy]);

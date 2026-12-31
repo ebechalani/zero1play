@@ -4,7 +4,7 @@ import { FitPieces, FitText, useChoices, useEnding, usePress, useStageSize, Word
 import { weekFrom } from './dates.ts';
 import type { CalendarConfig } from './logic.ts';
 import { Paints } from './Paints.tsx';
-import { PIECE_SHAPE, planRingRoom } from './ring.ts';
+import { hubUnit, PIECE_SHAPE, planRingRoom, type RingPlan } from './ring.ts';
 import { RingBoard, RingButton, RingPiece } from './Ring.tsx';
 import { around, endOf, RING_SIZE, type StepsRound } from './rounds.ts';
 import { S } from './strings.ts';
@@ -68,7 +68,7 @@ export function Steps({ round, config, env, api }: StageProps<CalendarConfig, St
         <>
           <RingBoard
             ring={ring} order={order} plan={room.plan} size={room.ring} marker={{ place: order.indexOf(around(start + way * hops, order.length)), hops }}
-            hub={<StepsHub count={words.n(steps)} phrase={phrase} isBack={add < 0} label={words.t(S.listen, { text: words.t(words.askSteps(round)) })} onListen={voice.ask} />}
+            hub={<StepsHub plan={room.plan} count={words.n(steps)} phrase={phrase} isBack={add < 0} label={words.t(S.listen, { text: words.t(words.askSteps(round)) })} onListen={voice.ask} />}
           >
             {(item) => {
               const state = isDone && item === answer ? 'correct' : isBlind || isOver || item === start ? 'idle' : choices.stateOf(String(item));
@@ -96,11 +96,16 @@ export function Steps({ round, config, env, api }: StageProps<CalendarConfig, St
   );
 }
 
+/** The number beside the words, or above them, measured by the size of the number. */
+const HUB_SHAPES = { row: { width: 2.7, height: 1.06 }, column: { width: 1.55, height: 1.95 } };
+
 /** The question in the middle of the ring: how many steps, which way around, and from where. */
-function StepsHub({ count, phrase, isBack, label, onListen }: { count: string; phrase: string; isBack: boolean; label: string; onListen(): void }) {
+function StepsHub({ plan, count, phrase, isBack, label, onListen }: { plan: RingPlan; count: string; phrase: string; isBack: boolean; label: string; onListen(): void }) {
   const press = usePress<HTMLButtonElement>(onListen);
+  const [beside, below] = [hubUnit(plan, HUB_SHAPES.row, 1.35), hubUnit(plan, HUB_SHAPES.column, 1.35)];
+  const isStacked = below > beside;
   return (
-    <button type="button" className="cal-steps-hub" aria-label={label} {...press}>
+    <button type="button" className="cal-steps-hub" data-stacked={isStacked || undefined} style={{ '--hub': `${Math.max(beside, below)}px` } as CSSProperties} aria-label={label} {...press}>
       <span className="cal-steps-turn">
         <svg viewBox="0 0 100 100" aria-hidden style={isBack ? { transform: 'scaleX(-1)' } : undefined}>
           <path d="M22 78A39 39 0 1 1 82 72" fill="none" stroke="#F4525C" strokeWidth="11" strokeLinecap="round" /><path d="M66 71 87 86 92 60Z" fill="#F4525C" stroke="#F4525C" strokeWidth="6" strokeLinejoin="round" />

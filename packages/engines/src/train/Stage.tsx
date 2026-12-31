@@ -14,26 +14,24 @@ import { Covered, Locomotive, Wagon } from './Wagon.tsx';
 const MODEL: Record<Phase, Move> = { look: 'in', leaving: 'out', build: 'away', peek: 'in' };
 const OURS: Record<Phase, Move> = { look: 'away', leaving: 'away', build: 'in', peek: 'out' };
 
-export function Stage({ round, env, api }: StageProps<TrainConfig, TrainRound>) {
+export function Stage({ config, round, env, api }: StageProps<TrainConfig, TrainRound>) {
   const { t, n } = useLocale();
   const { train, shed, task } = round;
   const table = useRef<HTMLDivElement>(null);
   const size = useStageSize(table);
 
-  const nameOf = (id: string) => {
-    const resource = env.resource(id);
-    return resource ? t(resource.name) : t(NAMES[id as Load]);
-  };
+  const hasPictures = config.wagons === 'pictures';
+  const nameOf = (id: string) => t(hasPictures ? env.resource(id)?.name : NAMES[id as Load]);
   const sayName = (id: string) => {
-    const resource = env.resource(id);
-    void (resource ? api.sayResource(resource) : api.say(t(NAMES[id as Load])));
+    const resource = hasPictures ? env.resource(id) : undefined;
+    void (resource ? api.sayResource(resource) : api.say(nameOf(id)));
   };
-  const game = useTrain({ round, table, nameOf, sayName, env, api });
+  const game = useTrain({ round, hasPictures, table, nameOf, sayName, env, api });
   const { phase, order, waiting, isWhole, isDriving, isBuilding } = game;
 
   // A wagon keeps its colour wherever it goes. Those that are only seen on the rails take the next ones.
   const everybody = [...shed, ...train.filter((id) => !shed.includes(id))];
-  const wagon = (id: string) => <Wagon id={id} resource={env.resource(id)} paint={everybody.indexOf(id)} />;
+  const wagon = (id: string) => <Wagon {...(hasPictures ? { resource: env.resource(id) } : { load: id as Load })} paint={everybody.indexOf(id)} />;
   const isCounted = task === 'backwards';
 
   const room = size.width > 0 ? planRoom(size, { wagons: train.length, shed: shed.length, scale: env.scale }) : null;
@@ -80,7 +78,10 @@ export function Stage({ round, env, api }: StageProps<TrainConfig, TrainRound>) 
                       onClick={() => id && game.touch('ours', place, id === 'covered' ? null : id)}
                     >
                       {id === null ? (
-                        <span className="train-ghost" />
+                        <span className="train-ghost">
+                          <i />
+                          <i />
+                        </span>
                       ) : id === 'covered' ? (
                         <Covered />
                       ) : isMine ? (

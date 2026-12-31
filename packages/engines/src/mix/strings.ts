@@ -90,8 +90,8 @@ export const PAPER = defineStrings('mix-paper', {
     ar: 'نُلَوِّنُ الدَّوَائِر. أَيُّ لَوْنٍ يَظْهَرُ حَيْثُ تَتَقَاطَع؟ نَكْتُبُ اسْمَه.',
   },
   drops: {
-    en: 'Mix as many drops of paint as the dots say. Paint the big drop and write the name of the colour.',
-    fr: 'Mélange autant de gouttes de peinture que de points. Peins la grosse goutte et écris le nom de la couleur.',
-    ar: 'نَمْزُجُ قَطَرَاتِ الطِّلَاءِ بِعَدَدِ النُّقَط. نُلَوِّنُ الْقَطْرَةَ الْكَبِيرَةَ وَنَكْتُبُ اسْمَ اللَّوْن.',
+    en: 'Mix these drops of paint. Paint the big drop with your colour and write its name.',
+    fr: 'Mélange ces gouttes de peinture. Peins la grosse goutte avec ta couleur et écris son nom.',
+    ar: 'نَمْزُجُ هٰذِهِ الْقَطَرَاتِ مِنَ الطِّلَاء. نُلَوِّنُ الْقَطْرَةَ الْكَبِيرَةَ وَنَكْتُبُ اسْمَ اللَّوْن.',
   },
 });

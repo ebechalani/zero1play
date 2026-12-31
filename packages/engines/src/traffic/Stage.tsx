@@ -7,7 +7,7 @@ import type { TrafficConfig, TrafficRound } from './logic.ts';
 import { Park } from './Park.tsx';
 import './traffic.css';
 
-export function Stage({ round, roundIndex, env, api }: StageProps<TrafficConfig, TrafficRound>) {
+export function Stage({ config, round, roundIndex, env, api }: StageProps<TrafficConfig, TrafficRound>) {
   const box = useRef<HTMLDivElement>(null);
   const size = useStageSize(box);
   const [best, code] = JAMS[round.jam];
@@ -15,7 +15,7 @@ export function Stage({ round, roundIndex, env, api }: StageProps<TrafficConfig,
   const table = useMemo(() => (size.width > 0 ? layTable(size, env.scale) : null), [size, env.scale]);
   return (
     <div ref={box} className="tf-stage" dir="ltr">
-      {table && <Park jam={jam} best={best} seed={round.jam} count={round.count} isFirst={env.difficulty === 1 && roundIndex === 0} table={table} env={env} api={api} />}
+      {table && <Park jam={jam} best={best} seed={round.jam} count={round.count} around={config.around} isFirst={env.difficulty === 1 && roundIndex === 0} table={table} env={env} api={api} />}
     </div>
   );
 }

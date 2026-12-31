@@ -51,7 +51,7 @@ interface BoardProps {
 /** The ring runs like a clock in every language. Its track has the colours of the seasons. */
 export function RingBoard({ ring, order, plan: { piece, places, line }, size, hub, marker, children }: BoardProps) {
   const parts = order.map((item, place) => {
-    const points = Array.from({ length: FINE + 1 }, (_, i) => line[(place * FINE - FINE / 2 + i + line.length) % line.length]);
+    const points = Array.from({ length: FINE + 3 }, (_, i) => line[(place * FINE - FINE / 2 + i - 1 + line.length) % line.length]);
     return { item, path: `M${points.map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`, colors: colorsOf(ring, item) };
   });
   const lip = piece.height * 0.07;

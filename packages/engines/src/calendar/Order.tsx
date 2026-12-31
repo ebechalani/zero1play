@@ -4,7 +4,7 @@ import { DragArea, DragPiece, DropTarget, FitPieces, PieceGap, useEnding, usePre
 import { weekFrom } from './dates.ts';
 import type { CalendarConfig } from './logic.ts';
 import { Paints } from './Paints.tsx';
-import { PIECE_SHAPE, planRingRoom } from './ring.ts';
+import { hubUnit, PIECE_SHAPE, planRingRoom } from './ring.ts';
 import { RingBoard, RingButton, RingPiece } from './Ring.tsx';
 import { RING_SIZE, trayAfter, type OrderRound } from './rounds.ts';
 import { S, WHOLE } from './strings.ts';
@@ -78,7 +78,7 @@ export function Order({ round, config, env, api }: StageProps<CalendarConfig, Or
       <div ref={box} className="cal-ring-room" data-direction={room?.direction}>
         {room && (
           <>
-            <RingBoard ring={ring} order={order} plan={room.plan} size={room.ring} hub={<Hub label={words.t(S.listen, { text: words.t(question) })} isDone={isFull} onListen={isFull ? () => voice.say(words.spoken(WHOLE[ring])) : voice.ask} />}>
+            <RingBoard ring={ring} order={order} plan={room.plan} size={room.ring} hub={<Hub size={hubUnit(room.plan, { width: 1, height: 1 }, 1.5)} label={words.t(S.listen, { text: words.t(question) })} isDone={isFull} onListen={isFull ? () => voice.say(words.spoken(WHOLE[ring])) : voice.ask} />}>
               {(item, place) => {
                 const isGap = gaps.includes(item);
                 const isIn = !isGap || placed.includes(item) || env.reveal;
@@ -125,10 +125,10 @@ function Hollow({ id, isNext, mark }: { id: string; isNext: boolean; mark: strin
 }
 
 /** The middle of the ring says the names before the gap. */
-function Hub({ label, isDone, onListen }: { label: string; isDone: boolean; onListen(): void }) {
+function Hub({ size, label, isDone, onListen }: { size: number; label: string; isDone: boolean; onListen(): void }) {
   const press = usePress<HTMLButtonElement>(onListen);
   return (
-    <button type="button" className="cal-hub-button" data-done={isDone || undefined} aria-label={label} {...press}>
+    <button type="button" className="cal-hub-button" style={{ '--hub': `${size}px` } as CSSProperties} data-done={isDone || undefined} aria-label={label} {...press}>
       <svg viewBox="0 0 100 100" aria-hidden><path d="M50 10A40 40 0 1 1 11 41" fill="none" stroke="#FFF" strokeWidth="9" strokeLinecap="round" /><path d="M-1 45 11.500 24 24 46Z" fill="#FFF" stroke="#FFF" strokeWidth="5" strokeLinejoin="round" /></svg>
       <Icon name={isDone ? 'check' : 'sound'} />
     </button>

@@ -102,6 +102,15 @@
   position: absolute;
   display: grid;
 }
+/* The shelf they stand on. */
+.mc-pots::before {
+  position: absolute;
+  inset: -5px;
+  border-radius: calc(var(--b) * 0.36 + 5px);
+  background: linear-gradient(135deg, #ffffff, #d5def7);
+  box-shadow: 0 3px 0 #8fa3d8;
+  content: '';
+}
 .mc-pot {
   position: relative;
   width: var(--b);
@@ -119,8 +128,7 @@
   inset: 1px;
   border: calc(var(--b) * 0.055) solid #ffc93c;
   border-radius: inherit;
-  background: #fffdf3;
-  box-shadow: 0 calc(var(--b) * 0.05) 0 #d98312;
+  background: #fff3c4;
   opacity: 0;
   transition: opacity 0.12s;
   content: '';
@@ -130,15 +138,15 @@
 }
 .mc-pot > svg {
   position: absolute;
-  inset: 9%;
-  width: 82%;
-  height: 82%;
+  inset: 4%;
+  width: 92%;
+  height: 92%;
   overflow: visible;
   transform-origin: 50% 90%;
   transition: transform calc(0.22s / var(--z1-speed)) cubic-bezier(0.3, 1.8, 0.5, 1);
 }
 .mc-pot[aria-pressed='false'] > svg {
-  transform: scale(0.94);
+  transform: scale(0.9);
 }
 .mc-pot:active > svg {
   transform: scale(1.02, 0.86);

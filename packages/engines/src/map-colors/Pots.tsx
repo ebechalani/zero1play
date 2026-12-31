@@ -8,15 +8,15 @@ const LIFT = 14;
 
 const Pot = ({ paint }: { paint: PaintName }) => (
   <svg viewBox="0 0 100 100" aria-hidden="true">
-    <path d="M13 40H87L80 84Q79 94 68 94H32Q21 94 20 84Z" fill="url(#mc-rim)" />
-    <path d="M22 52L27 82" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity="0.9" />
-    <ellipse cx="50" cy="38" rx="42" ry="27" fill="#a9b7e2" />
-    <ellipse cx="50" cy="35" rx="42" ry="27" fill="url(#mc-rim)" />
-    <ellipse cx="50" cy="36" rx="35" ry="21" fill={`url(#mc-pot-${paint})`} />
-    <ellipse cx="50" cy="39" rx="33" ry="18.4" fill={`url(#mc-${paint})`} />
-    <path d="M24 35Q29 24 42 22" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity="0.75" />
-    <path d="M62 52Q62 72 69 72T76 47Z" fill={`url(#mc-${paint})`} />
-    <g transform="translate(50 57) scale(0.66)">
+    <path d="M9 36H91L84 86Q83 97 71 97H29Q17 97 16 86Z" fill="#8fa3d8" />
+    <path d="M9 33H91L84 83Q83 94 71 94H29Q17 94 16 83Z" fill={`url(#mc-${paint})`} />
+    <path d="M22 48L27 80" stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity="0.6" />
+    <ellipse cx="50" cy="30" rx="45" ry="24" fill="#a9b7e2" />
+    <ellipse cx="50" cy="27" rx="45" ry="24" fill="url(#mc-rim)" />
+    <ellipse cx="50" cy="28" rx="37" ry="17.5" fill={`url(#mc-pot-${paint})`} />
+    <ellipse cx="50" cy="30.5" rx="35" ry="15" fill={`url(#mc-${paint})`} />
+    <path d="M24 27Q30 18 43 17" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity="0.75" />
+    <g transform="translate(50 60) scale(0.76)">
       <Toy paint={paint} />
     </g>
   </svg>

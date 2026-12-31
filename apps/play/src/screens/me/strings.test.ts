@@ -5,11 +5,12 @@ import { K as AVATAR } from './avatar/strings.ts';
 import { K as CERTIFICATE } from './certificate/strings.ts';
 import { K as PASSPORT } from './passport/strings.ts';
 import { S as REPORT, STATES } from './report/strings.ts';
+import { K as PICTURES, S as PICTURES_INFO } from './pictures/strings.ts';
 import { K as ROOM, S } from './room/strings.ts';
 import { K as TROPHIES } from './trophies/strings.ts';
 
 const list = (phrases: Record<string, Phrase>) => Object.entries(phrases);
-const forChildren = [ROOM, AVATAR, TROPHIES, PASSPORT, CERTIFICATE].flatMap(list);
+const forChildren = [ROOM, AVATAR, TROPHIES, PASSPORT, CERTIFICATE, PICTURES].flatMap(list);
 const forGrownUps = [S, REPORT, STATES].flatMap(list);
 
 describe('words of My World', () => {

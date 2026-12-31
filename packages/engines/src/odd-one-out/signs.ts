@@ -4,7 +4,7 @@ import { drawFigure, outline } from './drawings.ts';
 import type { Rule } from './figures.ts';
 
 const SIZE = 256;
-const sign = (name: string, content: (a: Art) => void, width = SIZE) => draw(`odd-sign-${name}`, content, width, SIZE);
+const sign = (name: string, content: (a: Art) => void, width = SIZE, height = SIZE) => draw(`odd-sign-${name}`, content, width, height);
 const inkDot = (a: Art, x: number, y: number, r: number) => a.dot(x, y, r, r, INK);
 const arrow = (a: Art, x: number, y: number, turn: number, paint: keyof typeof RAMPS) =>
   a.group(`translate(${x} ${y}) rotate(${turn})`, () => {
@@ -14,10 +14,15 @@ const drop = (a: Art, x: number, y: number, r: number, paint: Parameters<Art['ba
 
 /** Three Zeros that hold together, and a One that does not: this is what the game is about. */
 export const TASK = sign('task', (a) => {
-  a.solid(roundRect(18, 58, 440, 140, 70), 'leaf', { shade: 0.06 });
-  for (const x of [92, 238, 384]) a.ring(x, 126, 54, 54, 23, 'snow');
-  a.pill(548, 34, 74, 188, 'yellow');
-}, 660);
+  a.solid(roundRect(10, 24, 456, 160, 80), 'leaf', { shade: 0.06 });
+  for (const x of [92, 238, 384]) a.ring(x, 103, 56, 56, 24, 'snow');
+  a.pill(536, 10, 78, 188, 'yellow');
+}, 630, 208);
+export const TASK_UPRIGHT = sign('task-upright', (a) => {
+  a.solid(roundRect(24, 10, 160, 456, 80), 'leaf', { shade: 0.06 });
+  for (const y of [90, 236, 382]) a.ring(104, y, 56, 56, 24, 'snow');
+  a.pill(10, 536, 188, 78, 'yellow');
+}, 208, 630);
 
 const RULE_SIGNS: Record<Exclude<Rule, 'symmetry'>, () => string> = {
   shape: () => sign('shape', (a) => {
@@ -101,6 +106,11 @@ const VALUE_SIGNS: Record<string, () => string> = {
     a.line('M128 132q-22 -14 0 -32t46 26t-46 66t-78 -58t74 -86', RAMPS.wood.shade, 14);
   }),
   'covering:skin': () => sign('skin', (a) => a.ball(128, 128, 104, 100, 'sky')),
+};
+/** A thing that stands for a value without a picture of its own. */
+export const EXAMPLES: Record<string, string> = {
+  'food-group:fruit': 'apple', 'food-group:vegetable': 'carrot', 'food-group:dairy': 'cheese', 'food-group:grain': 'bread', 'food-group:sweet': 'cake',
+  'taste:sweet': 'honey', 'taste:sour': 'lemon', 'room:bathroom': 'toothbrush', 'wheels:many': 'train',
 };
 export const valueSign = (fact: string, value: string) => VALUE_SIGNS[`${fact}:${value}`]?.();
 /** Paint in the colour of a value, such as red. */

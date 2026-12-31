@@ -21,7 +21,7 @@ export interface Room {
 
 export const GAP = 14;
 /** What the page needs around its days, in heights of a day: rings, name, days of the week and the edges. */
-export const FRAME = { rings: 0.3, band: 1, heads: 0.6, edge: 0.2 } as const;
+export const FRAME = { rings: 0.3, band: 1.1, heads: 0.6, edge: 0.2 } as const;
 const COLUMNS = 7;
 /** Days are never narrower than this, nor wider, measured by their height. */
 const NARROW = 0.82;

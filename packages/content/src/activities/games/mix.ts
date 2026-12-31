@@ -3,9 +3,21 @@ import type { ActivitySeed } from '../seed.ts';
 
 const games: ActivitySeed[] = [
   {
-    id: 'play-mix', world: 'science-valley', template: 'mix', ages: [4, 10], skills: ['mixing-colours'],
-    title: text('Mix the colours', 'Mélange les couleurs', 'لِنَمْزُجِ الْأَلْوَان'),
+    id: 'two-make-a-new-one', world: 'science-valley', template: 'mix-the-paint', ages: [4, 8], skills: ['mixing-colours'],
+    title: text('Two make a new one', 'Deux couleurs en font une autre', 'لَوْنَانِ يَصْنَعَانِ لَوْنًا جَدِيدًا'),
     resources: [],
+  },
+  {
+    id: 'coloured-spotlights', world: 'science-valley', template: 'mix-the-light', ages: [7, 12], skills: ['mixing-colours'],
+    title: text('Coloured spotlights', 'Les projecteurs de couleur', 'أَضْوَاءُ الْمَسْرَحِ الْمُلَوَّنَة'),
+    resources: [],
+  },
+  {
+    id: 'the-painters-kitchen', world: 'creative-studio', template: 'mix-the-paint', ages: [6, 11], level: 2, skills: ['mixing-colours'],
+    title: text('The painter’s kitchen', 'La cuisine du peintre', 'مَطْبَخُ الرَّسَّام'),
+    resources: [],
+    // Here it is about the number of drops from the beginning, and there is always white.
+    preset: { levels: { 1: { rounds: 4, drops: 3, white: true } } },
   },
 ];
 

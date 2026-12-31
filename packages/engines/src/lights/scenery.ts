@@ -63,11 +63,12 @@ export function drawScenery(plan: Plan, colours: number): string {
   }
   // A chimney.
   const pipe = Math.min(top.w * 0.07, 44);
-  a.pill(top.x + top.w * 0.74, top.y - Math.min(plan.moon.y, pipe * 0.5), pipe, top.h * 0.8, paint, { r: pipe * 0.18, gloss: false });
-  a.pill(top.x + top.w * 0.74 - pipe * 0.14, top.y - Math.min(plan.moon.y, pipe * 0.5) - pipe * 0.1, pipe * 1.28, pipe * 0.34, RAMPS.snow, { r: pipe * 0.17 });
+  const [left, high] = [top.x + top.w * 0.82, Math.max(5, top.y - pipe * 0.4)];
+  a.pill(left, high + 2, pipe, top.y + top.h * 0.8 - high, paint, { r: pipe * 0.18, gloss: false });
+  a.pill(left - pipe * 0.14, high, pipe * 1.28, pipe * 0.34, RAMPS.snow, { r: pipe * 0.17 });
 
-  const high = ground - wall.y + 3;
-  a.solid(roundRect(wall.x, wall.y, wall.w, high, Math.min(16, wall.w * 0.04)), paint, {
+  const tall = ground - wall.y + 3;
+  a.solid(roundRect(wall.x, wall.y, wall.w, tall, Math.min(16, wall.w * 0.04)), paint, {
     shade: 0.02,
     inside: (b) => {
       const step = Math.max(14, plan.cell.h / 5);
@@ -76,7 +77,7 @@ export function drawScenery(plan: Plan, colours: number): string {
       b.line(boards, paint.deep, 1.6, 0.3);
       // The eaves throw a shadow.
       b.raw(`<rect x="${wall.x}" y="${wall.y}" width="${wall.w}" height="${wall.h * 0.1}" fill="${b.linear([[0, '#1E1A5E', 0.5], [1, '#1E1A5E', 0]])}"/>`);
-      b.raw(`<rect x="${wall.x}" y="${wall.y}" width="${wall.w}" height="${high}" fill="${b.linear([[0, '#1E1A5E', 0], [0.7, '#1E1A5E', 0], [1, '#1E1A5E', 0.22]], 0)}"/>`);
+      b.raw(`<rect x="${wall.x}" y="${wall.y}" width="${wall.w}" height="${tall}" fill="${b.linear([[0, '#1E1A5E', 0], [0.7, '#1E1A5E', 0], [1, '#1E1A5E', 0.22]], 0)}"/>`);
     },
   });
   a.pill(wall.x - 4, ground - 5, wall.w + 8, 11, RAMPS.metal, { gloss: false });
