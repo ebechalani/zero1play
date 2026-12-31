@@ -65,6 +65,31 @@ describe('the album', () => {
     expect(album(app)).toEqual([]);
   });
 
+  it('belongs to the painter, also when the game hands it over late', async () => {
+    const { computer, app, children } = await home('Maya', 'Sami');
+    // Maya leaves while her painting is still made into a file, and Sami plays.
+    await app.profiles.select(children[1].id);
+    expect(await app.pictures.keep(painting('sun'), 'farm', children[0].id)).toMatchObject({ profileId: children[0].id });
+    expect(album(app)).toEqual([]);
+    await app.profiles.select(children[0].id);
+    expect(album(app)).toMatchObject([{ activityId: 'farm' }]);
+    await app.profiles.remove(children[0].id);
+    expect(await app.pictures.keep(painting('moon'), 'farm', children[0].id)).toBeNull();
+    expect(await filesOf(computer)).toEqual([]);
+  });
+
+  it('does not keep the app from starting when it cannot be read', async () => {
+    const { computer, app } = await home('Maya');
+    await app.pictures.keep(painting('sun'), 'farm');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    computer.gate = (call) => (call === 'pictures.findBy' ? Promise.reject(new Error('damaged')) : undefined);
+    const again = await computer.start();
+    expect(again.profiles.active()?.name).toBe('Maya');
+    expect(album(again)).toEqual([]);
+    computer.gate = null;
+    expect(album(await computer.start())).toHaveLength(1);
+  });
+
   it('keeps nothing when nobody plays', async () => {
     const { computer, app } = await home();
     expect(await app.pictures.keep(painting('sun'), 'farm')).toBeNull();

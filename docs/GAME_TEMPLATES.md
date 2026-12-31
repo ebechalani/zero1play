@@ -35,12 +35,13 @@ went through the list of its activities and asked for each one whether a child f
 of game here, too. Only the kinds were compared. The games, pictures, sounds, words and rules of play are our
 own, and nothing was copied.
 
-@@COMPARE@@
+Version 26.1 of GCompris has 198 activities. **For every one of them there is a game of that kind here.**
+@@BEYOND@@ kinds of games go beyond that list. [GAMES.md](GAMES.md) shows them all.
 
 ## 3. Still planned
 
-Enough to start each of them: what it is made of, how a child plays, what is right, and how the
-levels differ. Everything in section 1 comes with the player.
+These are ideas for later. They stand here with enough to start each of them: what it is made of,
+how a child plays, what is right, and how the levels differ. Everything in section 1 comes with the player.
 
 | Engine | What it is for | Configuration and content | How a child plays | Right when | Levels |
 | --- | --- | --- | --- | --- | --- |

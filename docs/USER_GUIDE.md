@@ -198,6 +198,8 @@ What the children find:
 | **Stars** | One to three at the end of each game. They open presents: badges, and things for the child's own room in **My world**. |
 | **Album** | A finished painting is kept. It hangs in the album in **My world**, where the child can look at it, save it as a picture, print it, hang it up in the room, or throw it away. The newest 60 pictures of each child stay. |
 | **Going on later** | A game that was left waits where it was. |
+| **All the games** | The button with four small squares: on the map it shows every game, on an island all the games of this island. |
+| **Playing against somebody** | On the island **Game Garden**, children play board games against Zero or One, or against a friend who sits beside them. The small switch beside the board, with the two pictures, changes between the two. |
 | **Zero1 Packs** | More games in sets, such as kindergarten, the Arabic alphabet, French words and Lebanon. The button is on the start page. |
 
 Nothing in the app calls a child wrong, and no clock is running.
@@ -250,10 +252,13 @@ game:
 
 - **Begin with pictures:** open **Zero1 Magic**, choose a few pictures, and see every game they can
   become. You can also write what you want, such as "Count farm animals up to 5".
+- **Begin with a kind of game:** under **Choose a game to begin** you find every kind of game that Zero1
+  Play knows, in groups such as **Numbers** or **Words and sounds**. Choose one, then its pictures, words or
+  numbers.
 - **Use your own voice:** in the editor, open **Words** and press **Record** to speak the instruction. In a
   story you can speak for Zero and One. All pictures come from the app: photos of your own cannot be added.
-- **Put a lesson together:** several games in a row, with notes for yourself. On the board the notes stand in
-  the list of the games, and the class can read them when you open it.
+- **Put a lesson together:** several games in a row, with notes for yourself. On the board nobody sees
+  them until you open the list of the games and press **Show my notes**.
 - **Tell a story:** Zero and One lead the children from game to game.
 
 Everything you make is saved by itself and stands in **My activities**. Press **…** under a game there. The

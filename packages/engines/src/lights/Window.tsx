@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef, CSSProperties } from 'react';
 import { Drawing } from '@zero1/art';
-import { BLIND_CRESCENT, type Room } from './rooms.ts';
+import { HINTS, type Room } from './rooms.ts';
 
 export interface WindowProps extends Omit<ComponentPropsWithRef<'button'>, 'children'> {
   room: Room;
@@ -52,7 +52,7 @@ export function Window({ room, wallpaper, isLit, goal, isDone, isBegun, hasMoon,
         </span>
       </span>
       <span className="lo-sill" />
-      {hasMoon && <Drawing className="lo-hint" svg={BLIND_CRESCENT} />}
+      {hasMoon && <Drawing className="lo-hint" svg={HINTS[goal]} />}
       {isAsleep && (
         <svg className="lo-snore" viewBox="0 0 60 60" aria-hidden="true">
           <path d="M6 44H20L6 58H20" />

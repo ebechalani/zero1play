@@ -43,7 +43,11 @@ function Pictures({ player }: { player: Profile }) {
   const wallpaper = useMemo(() => roomSvg(player.room.wallpaper), [player.room.wallpaper]);
   useMusic('home');
 
-  const at = pictures.findIndex(({ id }) => id === params.get('look'));
+  const wanted = params.get('look');
+  const found = pictures.findIndex(({ id }) => id === wanted);
+  /** The place of the open picture. When it is thrown away, here or in another window, the next one comes in its place. */
+  const place = useRef(-1);
+  const at = found < 0 && wanted && place.current >= 0 ? Math.min(place.current, pictures.length - 1) : found;
   const picture = pictures[at] as AlbumPicture | undefined;
   /** The wall opens where somebody left it. */
   const last = useRef<string | null>(null);
@@ -53,6 +57,13 @@ function Pictures({ player }: { player: Profile }) {
   // The open picture is part of the address, so the back button of a tablet leads to the wall.
   const look = ({ id }: AlbumPicture, replace: boolean) => void navigate(paths.pictures(id), { replace, state: replace ? state : { fromWall: true } });
   const close = () => void (state?.fromWall ? navigate(-1) : navigate(paths.pictures(), { replace: true }));
+  useEffect(() => {
+    const wasOpen = place.current >= 0;
+    place.current = picture ? at : -1;
+    if (!wanted || found >= 0) return;
+    if (picture) look(picture, true);
+    else if (wasOpen) close();
+  }, [wanted, picture]);
 
   return (
     <EffectsContext value={effects}>
@@ -80,11 +91,6 @@ function Pictures({ player }: { player: Profile }) {
               after={pictures[at + 1]}
               friend={companion.id}
               onLook={(next) => look(next, true)}
-              onGone={() => {
-                const next = pictures[at + 1] ?? pictures[at - 1];
-                if (next) look(next, true);
-                else close();
-              }}
             />
           ) : pictures.length > 0 ? (
             <Wall pictures={pictures} nameOf={nameOf} last={last.current} onOpen={(one) => look(one, false)} />

@@ -76,7 +76,7 @@ function Run({ activity, back, onBack, next, onDone, player, level, onAgain }: R
   /** What was painted, on its way into the album. */
   const pictures = useRef<Promise<boolean>[]>([]);
   const keepPicture = (picture: KeptPicture) => {
-    const saved = app.pictures.keep(picture, activity.id).then(
+    const saved = app.pictures.keep(picture, activity.id, player.id).then(
       (kept) => kept !== null,
       (error: unknown) => {
         // The game goes on, and nothing older was given up for it.

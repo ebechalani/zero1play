@@ -53,9 +53,12 @@ const big = house('cover-lights-big', { cols: 5, rows: 4, lit: [2, 6, 7, 8, 12, 
 const party = house('cover-lights-party', { cols: 3, rows: 3, lit: [0, 1, 2, 3, 4, 5, 7, 8], wall: 'purple', roof: 'pink', isParty: true });
 cat(party, 60, 48.6, 0.72);
 
+/** One half sleeps, the other one has a party. */
+const both = house('cover-lights-both', { cols: 4, rows: 3, lit: [2, 3, 6, 7, 10, 11], wall: 'sky', roof: 'orange', isParty: true });
+
 const Cover = ({ config: { levels } }: CoverProps) => {
   const { goal, size } = levels?.[1] ?? {};
-  const picture = goal === 'party' ? party : size > 3 ? big : small;
+  const picture = goal === 'party' ? party : goal === 'both' ? both : size > 3 ? big : small;
   return (
     <Scene>
       <g dangerouslySetInnerHTML={{ __html: picture.inner() }} />

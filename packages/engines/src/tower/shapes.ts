@@ -103,9 +103,9 @@ export function marksOf(shape: RingShape, pattern: Pattern): Marks {
     case 'rings':
       return { line: size * 0.24, path: SIDES(36, 28, 2).map((turn) => oval(on(turn, -0.12), size * 0.44 * slim(turn), size * 0.44)).join('') };
     case 'bars':
-      return { line: size * 0.32, path: SIDES(28, 15, 4).map((turn) => line(on(turn, -0.62), on(turn, 0.42))).join('') };
+      return { line: size * 0.32, path: SIDES(28, 15, 4).map((turn) => line(on(turn, -0.66), on(turn, 0.3))).join('') };
     case 'slants':
-      return { line: size * 0.34, path: SIDES(34, 19, 3).map((turn) => line(on(turn - 6, -0.72), on(turn + 6, 0.5))).join('') };
+      return { line: size * 0.34, path: SIDES(34, 19, 3).map((turn) => line(on(turn - 5, -0.72), on(turn + 5, 0.26))).join('') };
     case 'diamonds':
       return { line: null, path: SIDES(33, 24, 3).map((turn) => `${line(on(turn, 0.46), on(turn + 9, -0.12), on(turn, -0.7), on(turn - 9, -0.12))}Z`).join('') };
     case 'zigzag':

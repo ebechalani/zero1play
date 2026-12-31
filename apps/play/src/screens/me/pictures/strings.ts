@@ -16,7 +16,7 @@ export const K = defineStrings('app.pictures', {
   hang: { en: 'Hang it up', fr: 'Accrocher', ar: 'لِنُعَلِّقْهَا' },
   takeDown: { en: 'Take it down', fr: 'Décrocher', ar: 'لِنُنْزِلْهَا' },
   hangs: { en: 'It hangs in your room now!', fr: 'Elle est accrochée dans ta chambre !', ar: 'صَارَتْ مُعَلَّقَةً فِي غُرْفَتِنَا!' },
-  isDown: { en: 'It is in your album only now.', fr: 'Elle n’est plus que dans ton album.', ar: 'بَقِيَتْ فِي الْأَلْبُومِ فَقَط.' },
+  isDown: { en: 'Now it is only in your album.', fr: 'Elle n’est plus que dans ton album.', ar: 'بَقِيَتْ فِي الْأَلْبُومِ فَقَط.' },
   throwAway: { en: 'Throw away', fr: 'Jeter', ar: 'لِنَرْمِهَا' },
   sure: { en: 'Throw this picture away?', fr: 'Jeter cette image ?', ar: 'هَلْ نَرْمِي هٰذِهِ الصُّورَة؟' },
   gone: { en: 'It will not come back.', fr: 'Elle ne reviendra pas.', ar: 'لَنْ تَعُودَ إِلَيْنَا.' },

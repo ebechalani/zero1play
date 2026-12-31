@@ -3,6 +3,7 @@ import { draw, Drawing, Icon, ellipse } from '@zero1/art';
 import type { Resource } from '@zero1/core';
 import { DragPiece, DropTarget, Picture, usePress, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
+import './door.css';
 import { MarkSign, Peg } from './pegs.tsx';
 import type { LockRoom } from './room.ts';
 import { S } from './strings.ts';

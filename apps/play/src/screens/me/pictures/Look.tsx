@@ -31,12 +31,10 @@ export interface LookProps {
   /** Who asks whether a picture should really go. */
   friend: string;
   onLook(picture: AlbumPicture): void;
-  /** It is thrown away. */
-  onGone(): void;
 }
 
 /** One picture, as large as it gets, and everything that can be done with it. */
-export function Look({ player, picture, name, place, count, before, after, friend, onLook, onGone }: LookProps) {
+export function Look({ player, picture, name, place, count, before, after, friend, onLook }: LookProps) {
   const app = useApp();
   const library = useLibrary();
   const { t, n, lang, dir } = useLocale();
@@ -47,7 +45,7 @@ export function Look({ player, picture, name, place, count, before, after, frien
   const fileName = useFileName();
   const { hang, takeDown } = useHanging(player);
   const [asking, setAsking] = useState(false);
-  const [busy, setBusy] = useState<'save' | 'hang' | 'throw' | null>(null);
+  const [busy, setBusy] = useState<'save' | 'hang' | null>(null);
   /** The side from which the picture comes in. */
   const [from, setFrom] = useState(0);
   const paper = useRef<HTMLElement>(null);
@@ -66,6 +64,8 @@ export function Look({ player, picture, name, place, count, before, after, frien
   stepNow.current = step;
   useEffect(() => {
     const press = (event: KeyboardEvent) => {
+      // With one of these it is a command of the browser, such as "back".
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') stepNow.current(event.key === 'ArrowLeft' ? -1 : 1);
     };
     addEventListener('keydown', press);
@@ -141,17 +141,16 @@ export function Look({ player, picture, name, place, count, before, after, frien
     void speak(K.sure);
   };
   const throwAway = async () => {
-    setBusy('throw');
+    // The next picture takes this place at once, and nobody should be asked about that one.
+    setAsking(false);
+    setFrom(0);
+    app.audio.sfx('whoosh');
     try {
       await app.pictures.remove(picture.id);
-      app.audio.sfx('whoosh');
-      onGone();
     } catch (error) {
       console.error('A picture could not be deleted.', error);
       toast.error(t(S.notDeleted), { message: t(S.tryAgain) });
     }
-    setAsking(false);
-    setBusy(null);
   };
 
   const [left, right] = dir === 'rtl' ? [after, before] : [before, after];
@@ -192,7 +191,7 @@ export function Look({ player, picture, name, place, count, before, after, frien
         character={<CharacterView id={friend} expression="thinking" />}
         actions={
           <>
-            <ToyButton color="white" icon="trash" loading={busy === 'throw'} onClick={() => void throwAway()}>
+            <ToyButton color="white" icon="trash" onClick={() => void throwAway()}>
               {t(K.throwAway)}
             </ToyButton>
             <ToyButton color="leaf" icon="heart" data-autofocus onClick={() => setAsking(false)}>

@@ -176,4 +176,38 @@ check('the window turns while a ring is in hand', demo('Five'), async (table) =>
   equal('the sticks', (await sticks(table))[1], 'red');
 });
 
+const rests = (table) => table.page.evaluate(() => new Promise((resolve) => {
+  const lines = () => document.querySelectorAll('.z1-harness-log li').length;
+  const before = lines();
+  setTimeout(() => resolve(lines() - before), 1200);
+}));
+const pause = (table) => table.page.getByRole('button', { name: 'Pause' }).click();
+
+check('a menu stops the last ring and its song, and both go on afterwards', demo('Two'), async (table) => {
+  for (const i of [0, 1, 0, 2, 1, 2]) await pole(table, i).click();
+  await pause(table);
+  equal('lines while the menu is open', await rests(table), 0);
+  equal('the reports', await reports(table), SOLVED().slice(0, 3));
+  await table.page.getByRole('button', { name: 'Go on' }).or(table.page.getByRole('button', { name: 'Pause' })).first().click();
+  await logged(table, 'complete');
+});
+
+check('a hint for the ring that is in hand shows where it goes', demo('Two'), async (table) => {
+  await pole(table, 0).click();
+  await table.page.locator('.z1-harness-top button').click();
+  await logged(table, 'announce "the red ring, size 1: to pole 2"');
+  truthy('nobody shows the way', (await table.page.locator('.tw-dot').count()) > 4);
+});
+
+for (const speed of [1, 0.5]) {
+  check(`the longest solution is over in time at speed ${speed}`, demo('Five', `&speed=${speed}&reveal=1`), async (table) => {
+    const start = Date.now();
+    await until(table, 'the tower stands', () => document.querySelectorAll('.tw-pole')[2].ariaLabel.split('ring').length === 6);
+    await settled(table);
+    truthy(`it took ${Date.now() - start} ms`, Date.now() - start < 7000);
+    equal('moves', await table.page.locator('.tw-count b').textContent(), '31');
+    equal('the reports', await reports(table), []);
+  });
+}
+
 await runChecks();

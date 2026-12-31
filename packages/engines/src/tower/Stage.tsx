@@ -34,20 +34,21 @@ export function Stage({ round, roundIndex, env, api }: StageProps<TowerConfig, T
   const lastWords = (moves: number) => (moves <= best ? ([FEWEST, moves] as const) : ([RIDDLE, best] as const));
   const onSolved = (moves: number) => {
     setSolvedWith(moves);
-    api.attempt({ question: 'tower', correct: true });
+    // The rings sing for it themselves.
+    api.attempt({ question: 'tower', correct: true, quiet: true });
+    api.mascot('happy', 1300);
     api.attempt({ question: 'few moves', correct: moves <= fewFor(best, env.difficulty), quiet: true });
-    const ending = async () => {
-      if (!hasNumbers) return;
-      const [phrase, count] = lastWords(moves);
-      await api.say(spoken(pluralForm(phrase, count, lang), { count: n(count) }));
-    };
-    void heard(ending(), env.speed).then(() => setHeard(true));
+  };
+  const onCheered = (moves: number) => {
+    if (!hasNumbers) return setHeard(true);
+    const [phrase, count] = lastWords(moves);
+    void heard(api.say(spoken(pluralForm(phrase, count, lang), { count: n(count) })), env.speed).then(() => setHeard(true));
   };
   useEnding(solvedWith !== null, isHeard, env, api);
 
   /* ---------- The game ---------- */
 
-  const tower = useTower({ round, plan, shapes, env, api, onSolved });
+  const tower = useTower({ round, plan, shapes, env, api, onSolved, onCheered });
   const { sticks, held, above, tip, glad, giggling, flights, isDone, moves } = tower;
   const nudge = (pole: number) => {
     api.sfx('bump');
@@ -151,7 +152,7 @@ export function Stage({ round, roundIndex, env, api }: StageProps<TowerConfig, T
             {hasNumbers && <RoundButton color="white" icon="restart" label={t(S.again)} sound={null} disabled={!tower.canRestart} onClick={tower.restart} className="tw-tool" />}
           </div>
           {solvedWith !== null && hasNumbers && (
-            <div className="tw-words" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang} style={{ left: plan.xs[1] - plan.col * 1.5, width: plan.col * 3, top: 0, height: plan.hover + plan.ring.step * 0.6 }}>
+            <div className="tw-words" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang} style={plan.words}>
               <Caption size="lg">{tn(...lastWords(solvedWith))}</Caption>
             </div>
           )}

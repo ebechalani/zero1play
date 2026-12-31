@@ -1,0 +1,41 @@
+import { useCallback, useEffect, useRef } from 'react';
+
+interface Plan {
+  what(): void;
+  /** Milliseconds that are left. */
+  rest: number;
+  since: number;
+  timer?: ReturnType<typeof setTimeout>;
+}
+
+/** Things that happen a little later. They wait while a menu is open, and are forgotten when the stage has gone. */
+export function useLater(holds: boolean) {
+  const plans = useRef(new Set<Plan>());
+  const isHeld = useRef(holds);
+  const start = useCallback((plan: Plan) => {
+    plan.since = performance.now();
+    plan.timer = setTimeout(() => {
+      plans.current.delete(plan);
+      plan.what();
+    }, plan.rest);
+  }, []);
+  useEffect(() => {
+    isHeld.current = holds;
+    const all = plans.current;
+    if (!holds) for (const plan of all) start(plan);
+    return () => {
+      for (const plan of all) {
+        clearTimeout(plan.timer);
+        if (!holds) plan.rest -= performance.now() - plan.since;
+      }
+    };
+  }, [holds, start]);
+  return useCallback(
+    (what: () => void, ms: number) => {
+      const plan: Plan = { what, rest: ms, since: 0 };
+      plans.current.add(plan);
+      if (!isHeld.current) start(plan);
+    },
+    [start],
+  );
+}

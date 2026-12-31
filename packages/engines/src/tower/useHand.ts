@@ -43,6 +43,13 @@ export function useHand({ tower, plan, stage, env, nudge }: { tower: Tower; plan
     return { x: inside(x, stage.current!.offsetWidth, width * 0.4), y: inside(y, stage.current!.offsetHeight, step), pole };
   };
 
+  /** The finger is gone without letting go, for example because a menu came between. */
+  const lose = (event: PointerEvent<HTMLElement>) => {
+    if (touch.current?.id !== event.pointerId) return;
+    touch.current = null;
+    tower.putBack();
+  };
+
   const onPole = (pole: number) => ({
     onPointerDown(event: PointerEvent<HTMLElement>) {
       if (event.button !== 0 || touch.current || tower.isLocked || !plan) return;
@@ -67,11 +74,8 @@ export function useHand({ tower, plan, stage, env, nudge }: { tower: Tower; plan
       if (now.isPulling) tower.drop(spotOf(event).pole);
       else if (!now.isFresh) press(now.pole);
     },
-    onPointerCancel(event: PointerEvent<HTMLElement>) {
-      if (touch.current?.id !== event.pointerId) return;
-      touch.current = null;
-      tower.putBack();
-    },
+    onPointerCancel: lose,
+    onLostPointerCapture: lose,
     /** Only what no finger did: a key, or a screen reader. */
     onClick(event: MouseEvent<HTMLElement>) {
       if (event.timeStamp - endedAt.current > ECHO) press(pole);

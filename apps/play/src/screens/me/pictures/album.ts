@@ -1,6 +1,6 @@
 // What a picture of the album is called, how it becomes a file, and where the next one can be painted.
 import { useMemo } from 'react';
-import { stripTashkeel, type Activity, type AlbumPicture, type LocalizedText } from '@zero1/core';
+import { localDay, stripTashkeel, type Activity, type AlbumPicture, type LocalizedText } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
 import { useActiveProfile, useApp, usePlayLang, useWorkshop } from '@zero1/runtime';
 import { useLibraryContent } from '../../../parts/activities.ts';
@@ -38,7 +38,7 @@ export function usePaintingGame(): Activity | undefined {
 /** Without signs that a file name cannot hold, and without vowel marks, which some systems spoil. */
 export const useFileName = () => {
   const { t } = useLocale();
-  return (name: LocalizedText, { at }: AlbumPicture) => `${stripTashkeel(t(name)).replace(/[\\/:*?"<>|]+/g, ' ').trim()} ${at.slice(0, 10)}.png`;
+  return (name: LocalizedText, { at }: AlbumPicture) => `${stripTashkeel(t(name)).replace(/[\\/:*?"<>|]+/g, ' ').trim()} ${localDay(new Date(at))}.png`;
 };
 
 /** Drawings have no pixels of their own. This is enough for a sharp print on A4. */

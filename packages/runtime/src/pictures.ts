@@ -14,10 +14,12 @@ export interface PicturesState {
 
 export interface PicturesStore extends StoreApi<PicturesState> {
   /**
-   * Puts a picture into the album of the active child. Null when there is nobody to keep it for.
-   * On a full device it rejects with a StorageFullError, and the album stays as it was.
+   * Puts a picture into an album: that of `painterId`, or of the active child. A picture can still be
+   * on its way out of a game when somebody else has begun to play, so a game says who has painted it.
+   * Null when there is nobody to keep it for. On a full device it rejects with a StorageFullError,
+   * and the album stays as it was.
    */
-  keep(picture: KeptPicture, activityId: string): Promise<AlbumPicture | null>;
+  keep(picture: KeptPicture, activityId: string, painterId?: string): Promise<AlbumPicture | null>;
   /** Throws a picture of the active child away, also from the wall of the room. */
   remove(id: string): Promise<void>;
 }
@@ -56,17 +58,22 @@ export interface PicturesOptions {
 export async function createPictures({ storage, profiles, held, content }: PicturesOptions): Promise<PicturesStore> {
   const isActive = (profileId: string) => profiles.getState().activeId === profileId;
   const read = async (profileId: string | null) => (profileId ? (await storage.docs('pictures').findBy('profileId', profileId)).sort(newestFirst) : []);
-  const pictures = await read(profiles.getState().activeId);
+  /** Without an album one can still play, so this never keeps anybody from it. */
+  const readOr = (known: AlbumPicture[], id: string | null) =>
+    read(id).catch((error: unknown) => {
+      console.error('The album of a child could not be read.', error);
+      return known;
+    });
+  const pictures = await readOr([], profiles.getState().activeId);
   const store = createStore<PicturesState>(() => ({ pictures }));
   const albumOf = (profileId: string) => (isActive(profileId) ? store.getState().pictures : read(profileId));
   /** If this fails, the next clean-up gets the files. */
   const forget = (hashes: string[]) => content.forget(hashes).catch((error: unknown) => console.error('Files of the album could not be deleted yet.', error));
 
-
   const api: Omit<PicturesStore, keyof StoreApi<PicturesState>> = {
-    async keep({ bytes, mime, width, height }, activityId) {
-      // Whoever paints at this moment is the painter, even if somebody else is chosen before it is stored.
-      const profileId = profiles.getState().activeId;
+    async keep({ bytes, mime, width, height }, activityId, painterId) {
+      // Decided now, because somebody else can be chosen before it is stored.
+      const profileId = painterId ?? profiles.getState().activeId;
       if (!profileId) return null;
       const hash = await sha256(bytes);
       const release = held.hold([hash]);
@@ -125,11 +132,7 @@ export async function createPictures({ storage, profiles, held, content }: Pictu
   };
 
   profiles.beforeSwitch(async (id) => {
-    const known = id && isActive(id) ? store.getState().pictures : [];
-    const next = await read(id).catch((error: unknown) => {
-      console.error('The album of a child could not be read.', error);
-      return known;
-    });
+    const next = await readOr(id && isActive(id) ? store.getState().pictures : [], id);
     return () => store.setState({ pictures: next });
   });
   return Object.assign(store, api);

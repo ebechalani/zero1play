@@ -60,12 +60,13 @@
     0%, 100% { transform: none; }
     50% { transform: scale(1.35) rotate(-6deg); }
   }
+  /* Below the taxi, which drives over it on its way out. */
   .tf-praise {
     position: absolute;
-    left: calc(var(--x0) + var(--u) * 1.9);
+    left: calc(var(--x0) + var(--u) * 0.12);
     top: calc(var(--y0) + var(--u) * (var(--gate) + 0.5));
-    z-index: 6;
-    translate: -50% -50%;
+    z-index: 3;
+    translate: 0 -50%;
     white-space: nowrap;
     pointer-events: none;
   }

@@ -3,13 +3,22 @@
 <!-- The page with the installers shows the part of its version (tools/release.ts). It is written for teachers and
 parents: what is possible now, and not how it was built. The newest version stands first. -->
 
-## 0.6.0
+## 0.7.0
 
-- **@@KINDS@@ kinds of games**, and @@GAMES@@ games on the islands. There is chess, from the first moves of every
-  piece to a whole match, a clock to read and to set, and a little lab: a boat in a lock, light for a town, and
-  the journey of water.
+- **@@KINDS@@ kinds of games**, and @@GAMES@@ games on the islands. There are more board games against Zero, One
+  or a friend: draughts, nine men's morris, the old seed game of Africa, and marbles of which nobody wants the
+  last one. Children build a train from memory, let a taxi out of a full car park, put a whole house to bed, mix
+  paint and coloured light, colour an island, open a lock with a secret code, share a cake fairly, and find
+  their way in a family tree and in a calendar.
 - **An album for every child:** finished paintings are kept in **My world**, to look at, save, print and hang up
   in the child's own room. They stay on the device.
+- **Clearer hints and kinder friends** in many of the newer games, such as chess, memory, sums and the robot.
+
+## 0.6.0
+
+- **171 kinds of games**, and 252 games on the islands. There is chess, from the first moves of every
+  piece to a whole match, a clock to read and to set, and a little lab: a boat in a lock, light for a town, and
+  the journey of water.
 
 ## 0.5.0
 

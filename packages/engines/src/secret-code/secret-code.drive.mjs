@@ -129,7 +129,11 @@ check('nothing happens while the lock is paused', demo('Game', '&paused=1'), asy
 
 const stone = ({ page }, value) => page.locator(`.sg-stone[data-value="${value}"]`);
 /** The answer to this number was given, and the next one can be chosen. */
-const choosing = ({ page }, guess) => page.waitForFunction((guess) => document.querySelector('.sg-tries li:last-child')?.textContent === String(guess) && !document.querySelector('.sg-way'), guess);
+const choosing = async ({ page }, guess) => {
+  await page.waitForFunction((guess) => document.querySelector('.sg-tries li:last-child')?.textContent === String(guess) && !document.querySelector('.sg-way'), guess);
+  // The keys are heard a moment later, and nobody is as fast as this.
+  await page.waitForTimeout(150);
+};
 
 check('number on stones with a finger: the balloon rises and sinks, stones that cannot be shake', demo('NumberGame', '&round=1'), async (table) => {
   const { secret } = roundsOf({ mode: 'number' }, 1)[1];

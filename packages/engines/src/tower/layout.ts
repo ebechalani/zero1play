@@ -33,6 +33,8 @@ export interface Plan {
   model: { x: number; floor: number; scale: number; box: { left: number; top: number; width: number; height: number }; hasShelf: boolean } | null;
   /** The buttons: a column at the left, or a row below. */
   tools: { isRow: boolean; left: number; top: number; width: number; height: number };
+  /** The last words: above the sticks, or where the buttons were when the model stands there. */
+  words: { left: number; top: number; width: number; height: number };
 }
 
 /** Half of the height of a lying ring as we see it. */
@@ -98,17 +100,19 @@ export function planTable({ width, height }: Size, count: number, hasModel: bool
   const box = isAbove
     ? { left: tableMiddle - modelWidth / 2, top: Math.max(0, (bottom - low - SHELF - modelHeight) / 2), width: modelWidth, height: modelHeight }
     : { left: left + 3 * col + gap, top: bottom - modelHeight, width: modelWidth, height: modelHeight };
+  const hover = top - halfHeight(ring) - step * 0.12;
   return {
     xs: [0, 1, 2].map((i) => left + col * (i + 0.5)),
     floor,
     top,
-    hover: top - halfHeight(ring) - step * 0.12,
+    hover,
     col,
     stick: size.width * STICK,
     ring,
     board: { left: left + col * 0.01, width: col * 2.98, depth, thick },
     model: hasModel ? { x: box.left + box.width / 2, floor: box.top + box.height - (step * 0.5 + ring.width * SLOPE * 0.62) * modelScale, scale: modelScale, box, hasShelf: isAbove } : null,
     tools: isRow ? { isRow, left: 0, top: height - tool, width, height: tool } : { isRow, left: 0, top: 0, width: tool, height },
+    words: isAbove && isRow ? { left: 0, top: height - tool * 1.6, width, height: tool * 1.6 } : { left, top: 0, width: 3 * col, height: hover + step * 0.6 },
   };
 }
 

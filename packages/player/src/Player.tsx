@@ -367,7 +367,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
                     settings={settings}
                     theme={scene.theme}
                     friend={scene.friendId}
-                    onKeep={(picture) => void onKeep?.(picture).then((isKept) => isKept && setKept((before) => [...before, picture]))}
+                    onKeep={(picture) => void onKeep?.(picture).then((isKept) => isKept && setKept((before) => (before.some((one) => isSame(one, picture)) ? before : [...before, picture])))}
                     onAnswer={(outcome) => {
                       onAnswer?.(outcome);
                       const { roundMistakes, mistakes } = game.getState();
@@ -449,6 +449,9 @@ const sleepy = (audio: AudioEngine, isAwake: () => boolean): AudioEngine =>
       return typeof value === 'function' ? value.bind(target) : value;
     },
   });
+
+/** The very same picture is in the album only once, so the end of the game shows it once as well. */
+const isSame = (a: KeptPicture, b: KeptPicture) => a.bytes.length === b.bytes.length && a.bytes.every((byte, index) => byte === b.bytes[index]);
 
 /** Is there anything worth keeping? */
 function hasBegun(game: Game): boolean {

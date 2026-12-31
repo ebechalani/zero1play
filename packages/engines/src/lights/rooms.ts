@@ -176,7 +176,15 @@ export const WALLPAPERS = 3;
 
 /** One crescent for the hints, the sign and the paper. */
 export const CRESCENT = 'M58 8A42 42 0 1 0 92 66A36 36 0 0 1 58 8Z';
-export const BLIND_CRESCENT = draw('lights-crescent', (a) => a.solid(CRESCENT, 'yellow', { shade: 0.08 }), 100, 100);
+/** What stands on a window that has to be pressed: a small piece of the sign, so that nobody takes a moon for "dark" at a party. */
+export const HINTS = {
+  sleep: draw('lights-crescent', (a) => a.solid(CRESCENT, 'yellow', { shade: 0.08 }), 100, 100),
+  party: draw('lights-balloon', (a) => {
+    a.line('M50 72Q58 84 50 98', '#F4E3C6', 6);
+    a.solid(polygon([[40, 80], [60, 80], [50, 66]], 0.2), 'coral', { shade: 0 });
+    a.ball(50, 38, 32, 36, 'coral');
+  }, 100, 100),
+} as const;
 /** What everybody wants, on a round sign. */
 export const SIGNS = {
   sleep: draw('lights-sign-sleep', (a) => {

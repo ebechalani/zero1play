@@ -12,7 +12,7 @@
 // The workbench must be running. `node <file>` plays everything, `node <file> cow farm` only
 // the checks whose name contains these words.
 import { stripVTControlCharacters } from 'node:util';
-import { picturesReady, withBrowser } from '../../../../tools/lib/browser.mjs';
+import { picturesReady, withBrowser, workbenchThere } from '../../../../tools/lib/browser.mjs';
 
 const checks = [];
 
@@ -115,7 +115,12 @@ const essence = (text) =>
     .filter((line) => line && line !== 'Call log:')
     .slice(0, 4);
 
-async function run(browser, { name, query, play, options }) {
+/** A workbench that starts afresh in the middle of a check drops its files. That says nothing about the game. */
+const WAS_AWAY = /ERR_CONNECTION|ERR_EMPTY_RESPONSE|status of (404|504)|dynamically imported module/;
+
+async function run(browser, toCheck, isSecondTime = false) {
+  const { name, query, play, options } = toCheck;
+  await workbenchThere();
   const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, ...options });
   const page = await context.newPage();
   // Long, because the computer may be busy with other things. The first page of a day takes longest.
@@ -142,6 +147,7 @@ async function run(browser, { name, query, play, options }) {
     await page.unrouteAll({ behavior: 'ignoreErrors' }).catch(() => {});
     await context.close();
   }
+  if (!isSecondTime && errors.some((error) => WAS_AWAY.test(error))) return run(browser, toCheck, true);
   if (errors.length === 0) console.log(`ok      ${name}`);
   else console.log(`FAILED  ${name}\n        ${errors.flatMap(essence).join('\n        ')}`);
   return errors.length === 0;
@@ -154,7 +160,14 @@ export async function runChecks(words = process.argv.slice(2)) {
   let failed = 0;
   await withBrowser(async (browser) => {
     const worker = async () => {
-      for (let next = waiting.shift(); next; next = waiting.shift()) if (!(await run(browser, next))) failed++;
+      for (let next = waiting.shift(); next; next = waiting.shift()) {
+        const { name } = next;
+        const isFine = await run(browser, next).catch((error) => {
+          console.log(`FAILED  ${name}\n        ${essence(error.message).join('\n        ')}`);
+          return false;
+        });
+        if (!isFine) failed++;
+      }
     };
     await Promise.all([worker(), worker(), worker()]);
   });

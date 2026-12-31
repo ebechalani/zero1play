@@ -1,7 +1,9 @@
 import { createRng, EMPTY_CATALOG, type Difficulty } from '@zero1/core';
+import { ANSWER_TIME } from '@zero1/engine-sdk';
 import { describe, expect, it } from 'vitest';
 import { tower, type TowerRound } from './logic.ts';
 import { allows, finishedOn, flagOn, move, solve, type Move, type Puzzle, type Sticks } from './rules.ts';
+import { shownIn } from './showing.ts';
 
 const LEVELS: Difficulty[] = [1, 2, 3];
 const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1);
@@ -145,4 +147,17 @@ it('keeps fewer rings for the tower that moves, and what a teacher sets', () => 
   expect(tower.schema.parse({ mode: 'moving' }).levels[3]).toEqual({ rounds: 2, rings: 4, most: 5 });
   expect(tower.schema.parse({ mode: 'moving', levels: { 3: { most: 6 } } }).levels[3]).toEqual({ rounds: 2, rings: 4, most: 6 });
   expect(tower.schema.parse({}).levels[3]).toEqual({ rounds: 4, rings: 6, most: 7 });
+});
+
+it('shows every solution to its end before the player goes on, also a long one at half speed', () => {
+  for (const count of [2, 3, 4, 5, 6, 7]) {
+    const goal = Array.from({ length: count }, (_, i) => i);
+    for (const speed of [0.5, 1, 2]) {
+      const { states, times } = shownIn({ goal, home: 0 }, [goal, [], []], 2, speed);
+      expect(states.at(-1)![2]).toEqual(goal);
+      expect(times.length).toBe(states.length + 1);
+      times.slice(1).forEach((time, i) => expect(time - times[i]).toBeGreaterThan(120));
+      expect(times.at(-1)!).toBeLessThan(ANSWER_TIME - 1500);
+    }
+  }
 });

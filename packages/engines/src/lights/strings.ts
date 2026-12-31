@@ -10,6 +10,7 @@ export const S = defineStrings('lights', {
   party: { en: 'The friends want a party: all lights on!', fr: 'Les amis veulent faire la fête : allume tout !', ar: 'اَلْأَصْدِقَاءُ يُرِيدُونَ حَفْلَة: لِنُضِئْ كُلَّ الْأَضْوَاء!' },
   tip: { en: 'Try row {row}, window {column}.', fr: 'Essaie la rangée {row}, fenêtre {column}.', ar: 'لِنُجَرِّبِ الصَّفَّ {row}، النَّافِذَةَ {column}.' },
   tips: { en: 'Press every window with a small moon.', fr: 'Touche toutes les fenêtres avec une petite lune.', ar: 'لِنَلْمَسْ كُلَّ نَافِذَةٍ عَلَيْهَا هِلَالٌ صَغِير.' },
+  partyTips: { en: 'Press every window with a small balloon.', fr: 'Touche toutes les fenêtres avec un petit ballon.', ar: 'لِنَلْمَسْ كُلَّ نَافِذَةٍ عَلَيْهَا بَالُونٌ صَغِير.' },
   /** The last words. */
   goodNight: { en: 'Good night, everybody!', fr: 'Bonne nuit, tout le monde !', ar: 'تُصْبِحُونَ عَلَى خَيْر!' },
   hooray: { en: 'Let the party begin!', fr: 'Que la fête commence !', ar: 'لِتَبْدَأِ الْحَفْلَة!' },

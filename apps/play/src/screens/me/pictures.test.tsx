@@ -65,6 +65,9 @@ it('shows one picture large, and goes to the others with buttons, keys and a fin
   await heading('Dreams');
   fireEvent.keyDown(document.body, { key: 'ArrowLeft' });
   await heading('Clouds');
+  // "Back" of the browser is no arrow.
+  fireEvent.keyDown(document.body, { key: 'ArrowRight', altKey: true });
+  await heading('Clouds');
   const paper = screen.getByRole('figure');
   paper.setPointerCapture = () => {};
   fireEvent.pointerDown(paper, { pointerId: 1, isPrimary: true, button: 0, clientX: 300, clientY: 200 });
@@ -97,13 +100,30 @@ it('asks once before a picture is thrown away', async () => {
   fireEvent.click(await button('Clouds, picture 1 of 2'));
   fireEvent.click(await button('Keep it', await ask()));
   expect(app.pictures.getState().pictures).toHaveLength(2);
+  let walls = 0;
+  const watch = new MutationObserver(() => (walls += document.querySelectorAll('.pictures-wall').length));
+  watch.observe(document.body, { childList: true, subtree: true });
   fireEvent.click(await button('Throw away', await ask()));
-  // The next one comes in its place.
+  // The next one comes in its place, and the wall is not seen in between.
   await heading('Dreams');
+  expect(walls).toBe(0);
   expect(app.pictures.getState().pictures).toMatchObject([{ activityId: 'dreams' }]);
+  watch.disconnect();
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), PATIENT);
   fireEvent.click(await button('Throw away', await ask()));
   await screen.findByText('Here is room for your pictures.', undefined, PATIENT);
+}, 90_000);
+
+it('goes on with the next picture when another window throws the open one away', async () => {
+  const { app } = await openApp('/me/pictures', { computer: await computer(), prepare: paints('dreams', 'clouds') });
+  fireEvent.click(await button('Dreams, picture 2 of 2'));
+  await heading('Dreams');
+  await app.pictures.remove(app.pictures.getState().pictures[1].id);
+  await heading('Clouds');
+  await waitFor(() => expect(location.hash).toContain(app.pictures.getState().pictures[0].id), PATIENT);
+  await app.pictures.remove(app.pictures.getState().pictures[0].id);
+  await heading('My album');
+  await waitFor(() => expect(location.hash).toBe('#/me/pictures'), PATIENT);
 }, 90_000);
 
 it('says so when a picture could not be thrown away', async () => {
