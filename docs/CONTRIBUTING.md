@@ -51,3 +51,7 @@ every exported component of any `*.demo.tsx` file under `packages/*/src` and
     internet, so a text with a nickname is only read aloud with `toStrangers`: the words
     for such a voice, without the name. `useSpeak` asks for them, and the tests of the app
     fail when a name would get out.
+13. The styles of the design system stand in the layer `components.kit`. Whoever changes one
+    of its parts writes in `components` or in no layer at all, and wins. Without that, the
+    finished app decides otherwise than the development server: it loads its style sheets in
+    another order. Judge sizes and places in the finished app.

@@ -138,9 +138,9 @@ read aloud.
 ## 5. Files that travel
 
 - **`.zero1`** (`application/vnd.zero1.activity+zip`): a ZIP with `manifest.json`,
-  `content.json` (one or more activities, optionally a sequence), and
-  `files/<sha256>`. Resources whose rights do not allow embedding are listed but
-  not included.
+  `content.json` (activities, a lesson or a story with its activities, or a copy of
+  everything that was made on a device), and `files/<sha256>`. Resources whose rights
+  do not allow embedding are listed but not included.
 - **`.zero1pack`** (`application/vnd.zero1.pack+zip`): a complete signed pack, for
   USB drives.
 
@@ -178,6 +178,15 @@ Games and screens only know the `ZeroStorage` interface
 
 All adapters pass the same contract tests.
 
+**Several windows.** A browser can have the app open more than once, and each window
+keeps in memory what it shows. So everything that people make or win is changed through
+`packages/runtime/src/turns.ts`: every change leaves a mark, and whoever finds the mark
+of another window reads everything again before they change anything. A window looks for
+such marks also when somebody comes back to it. Only then does an open editor start again
+with the newer text, never while it is saving its own. Files that are not saved yet are
+known only to the window in which they were made. Therefore nothing is cleaned up as long
+as the app is open twice (`platform/windows.ts` counts the windows with Web Locks).
+
 ## 8. Modes and access
 
 | Mode | Where | Protection |
@@ -188,6 +197,24 @@ All adapters pass the same contract tests.
 
 Teacher mode never writes to the shared library. Facts and names that a teacher
 adds to a picture are kept in local notes on top of it.
+
+**Two administrators at once.** Every item has a version, and the server refuses to
+save on top of a version that somebody else has replaced. What the portal does then
+depends on the change:
+
+- An editor shows the newest version as long as nothing was changed in it
+  (`parts/useFresh.ts`). After that it asks which version should count
+  (`parts/useDraft.ts`).
+- Changes in lists go through `workspace.change(make)`, one after the other. `make` is
+  asked again with the newest items, so a change must never be built from what the page
+  showed earlier. The same change to many items has a function of its own
+  (`parts/change-items.ts`). What depends on many items, such as the order in the
+  curriculum or the pictures that carry a tag, is handed over as a `Plan`
+  (`sections/categories/changes.ts`). It names the kinds that are asked for first.
+- Something new keeps its id until the server has answered. When only the answer gets
+  lost and it is saved again, there are not two of it.
+- When both write a text in the same place, the later one counts. That person is told,
+  and "Undo" brings the other text back (`parts/two-writers.ts`).
 
 ## 9. Security summary
 
@@ -206,6 +233,9 @@ adds to a picture are kept in local notes on top of it.
   no enums, no parameter properties, no namespaces.
 - React function components. State that several screens share lives in zustand
   stores inside `packages/runtime`.
+- Screens are loaded when somebody opens them, always with `loadScreen` of
+  `packages/ui`. Without it the router shows an empty page when the connection breaks
+  or an update has replaced the files.
 - Interface texts are never written inline. Each feature has a
   `strings.ts` with `defineStrings('feature', { key: { en, fr, ar } })`.
 - Layout uses logical properties (`ms-4`, `inset-inline-start`), so Arabic mirrors

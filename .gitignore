@@ -13,6 +13,7 @@ Thumbs.db
 !.env.example
 services/content-server/.data/
 zero1-signing-key*.json
+zero1-app-update.key*
 
 # generated at build time
 apps/play/public/starter/

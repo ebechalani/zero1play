@@ -102,6 +102,7 @@ mounted afresh for every round, so its state simply starts with `useState`.
 | --- | --- |
 | `attempt({ question, correct, resourceId })` | Report every answer, right or wrong. The player plays the sound and lets the companion react. `question` is unique within the round. The first report for a question decides "right the first time". `resourceId` is what is being learned, for revision later. |
 | `complete()` | The round is solved. Call it once, right after the last correct attempt. The player celebrates and goes on. |
+| `markSolved()` | Everything is right, but the game still says or shows something before `complete()`. A child who leaves in this moment keeps the round. `useEnding` calls it for you. |
 | `say(text)`, `sayResource(resource)`, `playSound(resource)` | Speak or play. They return promises. The friend is never cut off: words and sounds of the game wait for the end of their line. `playSound` resolves to false when a resource has no sound or nothing could be heard. |
 | `sfx(name)` | Small sounds such as `flip` or `drop`. Not for right and wrong, which the player plays. |
 | `sparkle(element)` | A burst of stars on an element |
@@ -334,8 +335,9 @@ And two parts end a round well, when a game shows or says something last:
 
 - `await heard(api.sayResource(cow), env.speed)` waits until the name was said and there was
   time to look, but never for long when no voice comes.
-- `useEnding(isOver, env, api)` completes the round, once, as soon as `isOver` is true. While
-  the game is paused it waits.
+- `useEnding(isRight, isHeard, env, api)` completes the round, once, as soon as both are true.
+  While the game is paused it waits. The player hears of `isRight` immediately, so nobody loses
+  the round who leaves before the last word.
 
 ### Layout
 

@@ -90,6 +90,11 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      # The file that updates the app has the same name on both kinds of Mac, and a release takes every name only once.
+      - if: matrix.target
+        run: |
+          find apps/play/src-tauri/target/${{ matrix.target }}/release/bundle -name '*.app.tar.gz*' -print0 |
+            while IFS= read -r -d '' file; do mv "$file" "${file/.app.tar/_${{ matrix.target }}.app.tar}"; done
       - uses: actions/upload-artifact@v5
         with:
           name: zero1-play-${{ matrix.name }}

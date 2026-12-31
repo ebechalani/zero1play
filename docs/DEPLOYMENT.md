@@ -92,15 +92,26 @@ thousand items.
    ```
 
 3. Upload the folder `apps/play/dist`. Netlify and Cloudflare Pages read the rules for caching
-   in `_headers` by themselves. For nginx:
+   in `_headers` by themselves. For nginx, in a file of its own such as
+   `/etc/nginx/conf.d/zero1.conf`:
 
    ```nginx
-   root /var/www/zero1-play;
-   add_header X-Content-Type-Options nosniff always;
-   add_header Referrer-Policy no-referrer always;
-   location / { add_header Cache-Control no-cache; }
-   location ~ ^/(assets|starter/files)/ { add_header Cache-Control "public, max-age=31536000, immutable"; }
+   # Files whose names change with their content are kept. Everything else is asked for again.
+   map $uri $zero1_cache {
+     default no-cache;
+     "~^/(assets|starter/files)/" "public, max-age=31536000, immutable";
+   }
+   server {
+     server_name play.example.org;
+     root /var/www/zero1-play;
+     add_header Cache-Control $zero1_cache;
+     add_header X-Content-Type-Options nosniff always;
+     add_header Referrer-Policy no-referrer always;
+     add_header Permissions-Policy "camera=(), geolocation=(), payment=(), usb=(), microphone=(self)" always;
+   }
    ```
+
+   Keep `add_header` out of any `location` that you add: nginx then forgets all of these lines there.
 
 The address needs HTTPS. Without it browsers do not install the app and do not start it
 offline. The app also works in a folder of an existing website.
@@ -120,9 +131,25 @@ pictures and games need none of this: they are published from the portal.
 
    The publishable key is under **Settings > API Keys**. **Never use a secret key or the
    `service_role` key here**, because everything in these files is visible to visitors.
-2. `npm run build:admin`, then upload `apps/admin/dist` to an address of its own, such as
+2. Run `npm run art` once, which draws the pictures of the collection and makes its sounds.
+   Then run `npm run build:admin` and upload `apps/admin/dist` to an address of its own, such as
    `admin.example.org`. A web host that can also ask for a password or limit who may connect
-   gives a second lock.
+   gives a second lock. For nginx, in the same file as the app:
+
+   ```nginx
+   server {
+     server_name admin.example.org;
+     root /var/www/zero1-admin;
+     add_header Cache-Control $zero1_cache;
+     add_header X-Content-Type-Options nosniff always;
+     add_header Referrer-Policy no-referrer always;
+     add_header Permissions-Policy "camera=(), geolocation=(), payment=(), usb=()" always;
+     # Nobody can put the portal inside a page of their own, and no search engine lists it.
+     add_header X-Frame-Options DENY always;
+     add_header Content-Security-Policy "frame-ancestors 'none'" always;
+     add_header X-Robots-Tag "noindex, nofollow" always;
+   }
+   ```
 3. Sign in. Open the menu with your name, choose **Password and security**, and connect an
    authenticator app. From then on the database refuses this account without its code.
 4. The library is empty at first, and the portal offers to fill it with the Zero1 collection.
@@ -171,11 +198,14 @@ you want both certificates:
 Optional. Without this the desktop app still receives new content, but new versions of the
 program have to be installed by hand.
 
-1. `npx tauri signer generate -w zero1-app-update.key` makes a second key pair. It has nothing
-   to do with the signing key of the content.
-2. Set the variables `ZERO1_UPDATE_KEY` (the public key) and `ZERO1_UPDATE_URL` (the address
-   of a file `latest.json`), and the secrets `TAURI_SIGNING_PRIVATE_KEY` and
-   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+1. `npx tauri signer generate -w zero1-app-update.key` makes a second key pair and asks for a
+   password. It has nothing to do with the signing key of the content. **Keep the private key and
+   its password in a password manager.** Without them the apps that are already installed never
+   take an update again.
+2. Set the variables `ZERO1_UPDATE_KEY` (the public key, which is the text of
+   `zero1-app-update.key.pub`) and `ZERO1_UPDATE_URL` (the address of a file `latest.json`), and
+   the secrets `TAURI_SIGNING_PRIVATE_KEY` (the text of `zero1-app-update.key`) and
+   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Then delete both files from the computer.
 3. Put the installers on your website, with a `latest.json` as in
    [Tauri: updater](https://v2.tauri.app/plugin/updater/#static-json-file).
 

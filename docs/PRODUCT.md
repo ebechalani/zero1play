@@ -38,9 +38,11 @@ Splash
 └─ Home ── small controls: profile, language, sound, full screen, accessibility,
    │                        settings, offline status, content updates
    ├─ PLAY            world map ─ world ─ activity ─ completion
-   │                  └─ all the games: a row of islands, and the games of the chosen one
+   │                  └─ all the games: a row of islands and downloaded packs, and the games
+   │                     of the chosen one
    ├─ CREATE          (optional PIN) templates ─ studio ─ preview
-   │                  └─ Zero1 Magic: choose pictures, get activities
+   │                  ├─ Zero1 Magic: choose pictures, get activities
+   │                  └─ one of our games: present it, print it, make a version of your own
    ├─ MY ACTIVITIES   saved, imported, lessons ─ play, present, print, export
    ├─ ZERO1 PACKS     available, installed, updates, import from USB
    └─ MY WORLD        room, avatar, trophies, progress, certificates
@@ -55,9 +57,13 @@ Admin portal (separate site)
 
 **A child plays.** Open, tap PLAY, tap an island (its name is spoken), tap a stop on the
 path, play, get stars. Every game of a world can be played at once; the next one glows, for
-whoever wants to be led. After a good game there is the next one, or the same one a level
-higher. Closing the app in the middle is fine: the child can continue later. Only a lesson
-opens step by step, because a teacher has chosen its order.
+whoever wants to be led. A present opens with one tap. After a good game there is the next one
+that was not played yet, or the same one a level higher. The arrow in the corner is the way out
+of every screen: a game that has begun asks first and waits, any other closes at once. Only a
+lesson opens step by step, because a teacher has chosen its order.
+
+**Nobody has to say who they are.** One player without a name can play everything. What this
+player wins stays until a grown-up deletes it, and a name can be added at any time.
 
 **A teacher creates.** Open CREATE, choose "Memory", tick six pictures, pick a
 background and a character, press play to try it, save. Two minutes. Then present it,

@@ -17,12 +17,14 @@ a phone, in English, French and Arabic.
 
 | Part | How it was checked |
 | --- | --- |
-| Eight kinds of games on three levels: 73 games in 11 worlds, 5 in a story, and 74 more in 13 packs | Tests. A program plays all eight from beginning to end with mouse, finger and keys. Seen, also with large letters |
-| Home, map, worlds, "All the games", choosing the level | Tests, seen |
+| Eight kinds of games on three levels: 77 games in 11 worlds, 5 in a story, and 74 more in 13 packs | Tests. A program plays all eight from beginning to end with mouse, finger and keys. Seen, also with large letters |
+| Home, map, worlds, "All the games" with islands and packs, choosing the level | Tests, seen |
+| What the friend says in a game, the end with its presents, and the windows for children: words in the bubble and every button in sight on 15 screens, also with large letters. Fingers that swipe lead nowhere by accident | Test in a browser |
 | My World: room, own look, trophies, passport, progress report, certificates | Tests, seen, also as printed pages |
 | Create, Zero1 Magic, the editors for games, lessons and stories | Tests, seen |
-| Worksheets, showing a game to the class, `.zero1` files | Tests, seen, also as printed pages. A test in a browser prints a sheet of every kind of game |
+| Worksheets, showing a game to the class, `.zero1` files with one game or a copy of everything | Tests, seen, also as printed pages. A test in a browser prints a sheet of every kind of game |
 | Working without internet, new content, packs, keeping everything after a restart | Tests in a browser |
+| Weeks of use in a random order, on a computer that is sometimes full or switched off, also with two windows open: nothing that was saved is lost | Test with 400 such weeks |
 | Administration portal: every page, two people at once, earlier versions, deleting and bringing back | Tests, seen, in demo mode |
 | The app for Linux, as `.deb` and `.AppImage` | Built and used by a program, on a computer without a graphics card: playing, sound, recording a voice, saving, opening files, full screen, printing |
 | Publishing: signed releases, trying the next one, going back | Tests, also against a real Postgres database |
@@ -38,6 +40,10 @@ a phone, in English, French and Arabic.
   be dragged with a mouse only; with a finger, tap them instead.
 - In the portal, the library forgets the chosen order when the page is loaded again, and undoing in
   the translations ends there too. With 3,000 pictures, two actions take up to half a second.
+- When two owners move the same row of worlds, categories, rewards or templates at the same moment,
+  the later order counts. Pasting a curriculum with hundreds of lines takes up to half a minute.
+- When somebody works on the same lesson or story in two windows side by side, what was saved last
+  counts. Games have earlier versions for such a case, lessons and stories do not.
 - The high-contrast mode of Windows is not handled. The app has a contrast setting of its own.
 - The app for Linux uses the browser engine of the system. The one of Ubuntu 24.04 cannot read
   aloud, so words are only written, and only recordings are heard. It also puts the vowel marks of

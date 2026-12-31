@@ -101,6 +101,8 @@ async function buildDesktop() {
     updateUrl: process.env.ZERO1_UPDATE_URL,
     updateKey: process.env.ZERO1_UPDATE_KEY,
   });
+  // GitHub hands on a secret that nobody has set as an empty one. Tauri would take that for a certificate and stop.
+  for (const [name, value] of Object.entries(process.env)) if (name.startsWith('APPLE_') && value === '') delete process.env[name];
   // Something like `--target aarch64-apple-darwin` is passed on as it is.
   const more = process.argv.slice(3);
   // Tauri builds the files of the app itself, with `npm run build:app`.

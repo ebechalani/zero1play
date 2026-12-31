@@ -125,7 +125,7 @@ real problem stops the next release, so that no child ever meets it.
 | **Themes** | Looks that a teacher can put on any game: place, character, colours and music at once |
 | **Templates and levels** | What teachers begin with, and what easy, medium and hard mean for each kind of game. The name of a template begins the title of new games, so its Arabic needs all vowel marks |
 | **Curriculum** | Grades, units and objectives. A list can be pasted from a spreadsheet. Each game says in its editor which objectives it works on |
-| **Rewards** | What children can win, and how. The page warns you about a goal that nobody can reach |
+| **Rewards** | What children can win, and how. A reward whose goal is out of reach is listed on the first page of the portal, for example when it asks for more games than there are, in all languages or only in one. Change the goal or switch the reward off. Children still see it, unless its world is gone or has no games, or its story is gone |
 | **Translations** | Every text of the app in three languages. Write over a text to change it; empty the field to get the original back |
 | **Collections** | Sets of pictures that belong together, such as "Farm animals". Teachers find them in the library |
 
@@ -156,6 +156,7 @@ your work in the portal. Repair the mistake before you publish the next time.
 | I saved something by mistake | Open it, then **More** > **Earlier versions**, and bring one back. Nothing is lost |
 | I deleted something | **Activity log** > **Deleted things** > **Bring back** |
 | "There is a newer version" | The other owner saved the same thing while you worked on it. **Keep mine** saves yours, and theirs stays among the earlier versions. **Continue with theirs** drops what you have changed since you opened it |
+| "Something else had just been written here" | The other owner wrote in the same place of a list at the same moment. Yours is saved. **Undo** brings theirs back |
 | A new game does not appear in the app | Is it **Ready**? Is it **for everybody** or in a pack? Did you **publish** since then? |
 | A name is spoken wrongly | Record it yourself. In Arabic, check the vowel marks first |
 | A picture has a white rectangle around it | It has a background of its own. Export it again with a transparent one, then **Replace the picture** |
