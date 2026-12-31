@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Catalog, Mission, Reward } from '@zero1/core';
 import { pluralForm, translate, type Locale } from '@zero1/i18n';
-import { howToEarn, type Places } from './how-to-earn.ts';
+import { howToEarn, isPossible, type Places } from './how-to-earn.ts';
 
 const text = (en: string) => ({ en, fr: en, ar: en });
 const places: Places = {
@@ -35,6 +35,15 @@ describe('how to get a present', () => {
     expect(words).toContain('The lost robot');
     expect(to).toContain('lost-robot');
     expect(to).toContain(encodeURIComponent('/me'));
+  });
+
+  it('is not asked of a child when its world or its story is not here, or has nothing to play', () => {
+    const games = ['code-planet', 'closed', null].map((worldId) => ({ worldId }));
+    const inWorld = (worldId: string | null, all = games) => isPossible({ rule: { kind: 'activities', count: 5, worldId, engineId: null } }, places, all);
+    expect([inWorld(null), inWorld('code-planet'), inWorld('closed'), inWorld('gone')]).toEqual([true, true, false, false]);
+    expect([inWorld(null, []), inWorld('code-planet', [])]).toEqual([true, false]);
+    expect(['lost-robot', 'gone'].map((missionId) => isPossible({ rule: { kind: 'mission', missionId } }, places, games))).toEqual([true, false]);
+    expect(isPossible({ rule: { kind: 'stars', count: 40 } }, places, games)).toBe(true);
   });
 
   it('never sends a child to something that is closed or gone', () => {

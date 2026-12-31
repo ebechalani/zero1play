@@ -30,7 +30,7 @@ describe('icons', () => {
   });
 
   it('turns only directional icons around in Arabic', () => {
-    const turns = (name: (typeof ICON_NAMES)[number]) => renderToStaticMarkup(createElement(Icon, { name })).includes('rtl:');
+    const turns = (name: (typeof ICON_NAMES)[number]) => renderToStaticMarkup(createElement(Icon, { name })).includes('--dir');
     expect((['back', 'forward', 'next', 'undo', 'list', 'logout'] as const).every(turns)).toBe(true);
     expect((['play', 'skip', 'turn-left', 'turn-right', 'arrow-left', 'history'] as const).some(turns)).toBe(false);
   });

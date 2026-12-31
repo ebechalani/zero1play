@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent } from 'react';
 import type { Expression } from '@zero1/core';
 import { DragArea, useStageSize, type Drop, type StageProps } from '@zero1/engine-sdk';
-import { useLocale } from '@zero1/i18n';
+import { useLocale, type Phrase } from '@zero1/i18n';
 import { advise } from './advise.ts';
 import { BeadString, numberAt, numberOf } from './BeadString.tsx';
 import { Board, type Pose } from './Board.tsx';
@@ -81,7 +81,8 @@ export function Stage({ round, env, api }: StageProps<RobotConfig, RobotRound>) 
     setMissed(run);
     const last = run.steps.at(-1);
     if (last?.bump) say(t(S.bumped, { n: numberOf(program, beadAt(program, last.path)!.id, n) }));
-    else say(t(run.incomplete ? S.missing : S.notThere));
+    else if (run.incomplete) tell(S.missing);
+    else say(t(S.notThere));
   };
 
   const stepNow = walk && walk.done > 0 ? walk.run.steps[walk.done - 1] : null;
@@ -113,6 +114,11 @@ export function Stage({ round, env, api }: StageProps<RobotConfig, RobotRound>) 
 
   const isActive = !env.paused && !env.reveal && !isWalking && !isThere;
   const say = (text: string) => api.announce(text);
+  /** What nobody can see on the map has to be heard. */
+  const tell = (text: Phrase) => {
+    say(t(text));
+    void api.say(spoken(text));
+  };
   /** The drag area says where a piece has gone. This comes after it, and only the last words are read out. */
   const sayLast = (text: string) => queueMicrotask(() => say(text));
   const beadName = (type: NewBead) => t(COMMANDS[type].name);
@@ -195,7 +201,7 @@ export function Stage({ round, env, api }: StageProps<RobotConfig, RobotRound>) 
     if (walk && !walk.end) return playing ? go() : step();
     if (blocks.every((block) => block.type === 'repeat' && block.body.length === 0)) {
       setCalling(true);
-      return say(t(S.empty));
+      return tell(S.empty);
     }
     setMissed(null);
     setCalling(false);
@@ -257,9 +263,10 @@ export function Stage({ round, env, api }: StageProps<RobotConfig, RobotRound>) 
   );
   const layout = useMemo(() => plan && fitString(plan, program, free), [plan, program, free]);
 
+  const figure = round.robotId === null ? null : env.resource(round.robotId);
   const mapLabel = [
     t(S.map, { cols: n(map.cols), rows: n(map.rows) }),
-    t(S.robotAt, { cell: cellName(pose) }) + (control === 'turns' ? `. ${t(S.looking, { direction: t(DIRECTION_NAMES[pose.dir]) })}` : ''),
+    (figure ? t(S.figureAt, { name: t(figure.name), cell: cellName(pose) }) : t(S.robotAt, { cell: cellName(pose) })) + (control === 'turns' ? `. ${t(S.looking, { direction: t(DIRECTION_NAMES[pose.dir]) })}` : ''),
     t(S.goalAt, { cell: cellName(map.goal) }),
     map.walls.length > 0 && t(S.wallsAt, { cells: map.walls.map(cellName).join('; ') }),
     map.items.some((_, i) => !taken.has(i)) && t(S.itemsAt, { cells: map.items.filter((_, i) => !taken.has(i)).map(cellName).join('; ') }),

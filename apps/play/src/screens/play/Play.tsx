@@ -1,6 +1,6 @@
 import { useParams, useSearchParams } from 'react-router';
 import { useLocale } from '@zero1/i18n';
-import { useApp, usePlayLang } from '@zero1/runtime';
+import { useApp, usePlayLang, useProgress } from '@zero1/runtime';
 import { useGo, useGoBack } from '../../app/navigation.ts';
 import { paths } from '../../app/paths.ts';
 import { activityAfter, useActivity } from '../../parts/activities.ts';
@@ -19,12 +19,15 @@ export function Screen() {
   const lang = usePlayLang();
   const go = useGo();
   const activity = useActivity(activityId);
+  const attempts = useProgress((state) => state.attempts);
   const goBack = useGoBack(activity?.worldId ? paths.world(activity.worldId) : paths.home);
   if (!activity) return <Missing onBack={goBack} />;
-  const next = activityAfter(app, activity, from, lang);
+  const next = activityAfter(app, activity, from, lang, attempts);
   const onPath = /^\/(worlds|lesson)\//.test(from ?? '') || (!from && activity.worldId !== null);
+  // The level that a child chooses is for this game only, so the next one starts afresh.
   return (
     <PlayActivity
+      key={activity.id}
       activity={activity}
       back={t(onPath ? K.toPath : K.back)}
       onBack={goBack}

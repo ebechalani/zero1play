@@ -45,16 +45,25 @@ describe('a world', () => {
 });
 
 describe('what comes after a game', () => {
-  const after = (id: string, from: string | null) => activityAfter(app, app.library.activity(id) ?? app.workshop.activity(id)!, from, 'en')?.id;
+  const after = (id: string, from: string | null, attempts: Attempt[] = [played(id, 3)]) => activityAfter(app, app.library.activity(id) ?? app.workshop.activity(id)!, from, 'en', attempts)?.id;
   it('depends on where the child came from', () => {
     expect(after('a', '/worlds/farm')).toBe('b');
-    expect(after('final', '/worlds/farm')).toBeUndefined();
     expect(after('mine', '/lesson/monday')).toBe('a');
     expect(after('a', '/lesson/monday?step=2')).toBeUndefined();
     expect(after('a', '/packs/farm-pack')).toBe('b');
+    expect(after('a', '/browse?pack=farm-pack&at=a')).toBe('b');
+    expect(after('a', '/browse?pack=space&at=a')).toBeUndefined();
     // From anywhere else it is the world of the game.
     expect(after('a', null)).toBe('b');
     expect(after('mine', null)).toBeUndefined();
+  });
+
+  it('leads from the end of an island to what was not played there yet', () => {
+    expect(after('final', '/worlds/farm')).toBe('a');
+    expect(after('final', '/worlds/farm', [played('final', 3), played('a', 1), played('b', 0, false)])).toBe('b');
+    const everything = ['a', 'b', 'english', 'final'].map((id) => played(id, 2));
+    expect(after('final', '/worlds/farm', everything)).toBeUndefined();
+    expect(after('b', '/worlds/farm', everything)).toBe('english');
   });
 });
 

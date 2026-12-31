@@ -124,11 +124,11 @@ export const robotGrid: EngineLogic<RobotConfig, RobotRound> = {
       ...startingConfig('robot-grid', catalog, preset),
     });
   },
-  // Short, because on a phone the companion says it in a narrow bubble.
+  // Short, because on a phone the companion says it in a narrow bubble. It does not say who walks: that may also be a tractor or a rocket.
   instructions: ({ mode }) =>
     mode === 'debug'
       ? text('Find the mistake and repair it.', 'Trouve l’erreur et corrige-la.', 'نَبْحَثُ عَنِ الْخَطَأِ وَنُصْلِحُه.')
-      : text('Show the robot the way, then press play.', 'Montre le chemin au robot et fais-le partir.', 'نُرِي الرُّوبُوتَ الطَّرِيقَ، ثُمَّ نُشَغِّلُه.'),
+      : text('Show the way, then press play.', 'Montre le chemin, puis touche le bouton vert.', 'نَدُلُّ عَلَى الطَّرِيقِ، ثُمَّ نَضْغَطُ زِرَّ التَّشْغِيل.'),
   resourceIds: ({ robotId, goalId, itemId, wallIds }) => [...new Set([robotId, goalId, itemId, ...wallIds].filter((id) => id !== null))],
 
   slots: [

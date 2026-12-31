@@ -8,7 +8,7 @@ import { useGo } from '../../app/navigation.ts';
 import { paths } from '../../app/paths.ts';
 import { useMuted, usePlayer, usePlayerSettings } from '../../parts/players.ts';
 import { RewardPicture } from '../../parts/RewardPicture.tsx';
-import { rewardText } from '../../parts/rewards.ts';
+import { rewardText, useOpened } from '../../parts/rewards.ts';
 import { S } from './strings.ts';
 
 /** What the child got for a game. */
@@ -53,20 +53,32 @@ function Run({ activity, back, onBack, next, onDone, player, level, onAgain }: R
   const { t } = useLocale();
   const toast = useToast();
   const go = useGo();
+  const opened = useOpened();
   const lang = usePlayLang();
   const settings = usePlayerSettings();
   const [muted, setMuted] = useMuted();
-  const [difficulty] = useState(() => level ?? chooseLevel({ activity, attempts: app.progress.getState().attempts, profile: player }).difficulty);
-  const [resume] = useState(() => (level === null ? (app.progress.session(activity.id) ?? null) : null));
-  const [stars] = useState(() => starsByLevel(app.progress.getState().attempts, activity.id));
   const mayChoose = canChangeLevel(activity, player);
+  const [difficulty] = useState(() => level ?? chooseLevel({ activity, attempts: app.progress.getState().attempts, profile: player }).difficulty);
+  const [resume] = useState(() => {
+    const begun = level === null ? app.progress.session(activity.id) : null;
+    // A grown-up may have chosen another level since then, and that always wins.
+    return begun && (mayChoose || begun.difficulty === difficulty) ? begun : null;
+  });
+  const [stars] = useState(() => starsByLevel(app.progress.getState().attempts, activity.id));
   const [prize, setPrize] = useState<Prize | null>(null);
+  /** What every play has brought, by its beginning. It is stored before the cheering and shown after it. */
+  const [kept] = useState(() => new Map<string, ReturnType<typeof app.progress.finish>>());
+  const keep = (result: PlayResult) => {
+    const outcome = kept.get(result.startedAt) ?? app.progress.finish(result, lang);
+    kept.set(result.startedAt, outcome);
+    return outcome;
+  };
 
   const finish = async (result: PlayResult) => {
     const counts = activity.rules.scoring === 'stars';
     let [rewards, certificate]: [Reward[], string | null] = [[], null];
     try {
-      const outcome = await app.progress.finish(result, lang);
+      const outcome = await keep(result);
       if (outcome) ({ rewards, certificate } = outcome);
     } catch (error) {
       // The child has earned the celebration all the same. A grown-up learns what is wrong.
@@ -89,7 +101,12 @@ function Run({ activity, back, onBack, next, onDone, player, level, onAgain }: R
       muted={muted}
       onMuted={setMuted}
       onProgress={(snapshot) => {
-        app.progress.saveSession(snapshot).catch((error: unknown) => console.error('The game could not be kept for later.', error));
+        const kept = snapshot ? app.progress.saveSession(snapshot) : app.progress.dropSession(activity.id);
+        kept.catch((error: unknown) => console.error('What is kept of a game for later could not be changed.', error));
+      }}
+      onPlayed={(result) => {
+        // Whoever stays until the end hears of a failure there.
+        keep(result).catch((error: unknown) => console.error('A finished game could not be saved.', error));
       }}
       onFinish={(result) => void finish(result)}
       levels={
@@ -113,6 +130,7 @@ function Run({ activity, back, onBack, next, onDone, player, level, onAgain }: R
           <Completion
             stars={prize.stars}
             rewards={prize.rewards.map((reward) => ({ ...reward, description: rewardText(reward, player), picture: <RewardPicture reward={reward} /> }))}
+            onOpen={opened}
             next={next && { title: next.activity.title, onPlay: next.onPlay }}
             onCertificate={prize.certificate ? () => void go(paths.certificate(prize.certificate!, paths.world(prize.certificate!)), { replace: true }) : undefined}
             onAgain={() => onAgain()}

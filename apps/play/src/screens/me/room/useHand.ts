@@ -21,6 +21,8 @@ interface HandOptions {
   /** Somebody prefers taps. A shaking hand should not start to drag. */
   tapMode: boolean;
   onTake(held: Held): void;
+  /** Pressed without travelling, on a thing or, with null, on an empty place. */
+  onTap(held: Held | null, at: Point): void;
   /** Let go over the room. `corner` is where its picture was at that moment, in units of the room. */
   onDrop(held: Held, spot: Point, corner: Point): void;
   /** Let go over the drawer. */
@@ -33,7 +35,7 @@ interface Hand {
   /** It is above the drawer. */
   isOverDrawer: boolean;
   /** Call it when a pointer goes down, on a thing or, with null, on an empty place. A touch that does not travel is a tap. */
-  take(event: ReactPointerEvent, held: Held | null, onTap: (at: Point) => void): void;
+  take(event: ReactPointerEvent, held: Held | null): void;
   /** The element that shows what is carried. */
   picture: RefObject<HTMLDivElement | null>;
   /** The shadow on the floor where it will stand. */
@@ -55,10 +57,10 @@ export function useHand(options: HandOptions): Hand {
   const stop = useRef<(() => void) | null>(null);
   useEffect(() => () => stop.current?.(), []);
 
-  const take: Hand['take'] = (event, candidate, onTap) => {
+  const take: Hand['take'] = (event, candidate) => {
     if (event.button !== 0 || !event.isPrimary) return;
     stop.current?.();
-    const { view, scene, drawer, tapMode, onTake, onDrop, onAway } = newest.current;
+    const { view, scene, drawer, tapMode } = newest.current;
     const frame = view.current!;
     const { pointerId, pointerType } = event;
     const start = { x: event.clientX, y: event.clientY };
@@ -114,7 +116,7 @@ export function useHand(options: HandOptions): Hand {
         state = candidate ? 'carrying' : 'looking';
         if (candidate) {
           setHeld(candidate);
-          onTake(candidate);
+          newest.current.onTake(candidate);
           frameRequest = requestAnimationFrame(drift);
         }
       }
@@ -130,7 +132,9 @@ export function useHand(options: HandOptions): Hand {
       if (next.pointerId !== pointerId) return;
       const was = state;
       finish();
-      if (was === 'waiting') return onTap(placeIn(scene.current!, start));
+      // The room can be a different one than at the beginning. Another window of the app may have furnished it as well.
+      const { onTap, onDrop, onAway } = newest.current;
+      if (was === 'waiting') return onTap(candidate, placeIn(scene.current!, start));
       if (was !== 'carrying' || !candidate || !shape) return;
       if (isAboveDrawer()) return onAway(candidate);
       const target = spotNow();

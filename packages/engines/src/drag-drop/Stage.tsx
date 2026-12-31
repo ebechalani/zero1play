@@ -31,7 +31,7 @@ export function Stage({ round: planned, env, api }: StageProps<DragConfig, DragR
   const [missed, setMissed] = useState<readonly string[]>([]);
   const [isHeard, setHeard] = useState(false);
   const names = useNames(env, api);
-  useEnding(isHeard, env, api);
+  useEnding(placed.length === targets.length, isHeard, env, api);
 
   const found = env.reveal ? pieces.flatMap(({ id, targetId }) => (targetId ? id : [])) : placed;
   const isDone = found.length === targets.length;

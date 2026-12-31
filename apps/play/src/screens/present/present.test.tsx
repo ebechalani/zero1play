@@ -3,7 +3,7 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { lesson } from '@zero1/core/content/test-kit.ts';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { AVATAR, button, createWorld, farm, heading, openApp, PATIENT, type OpenOptions } from '../../test-kit.tsx';
+import { ANIMALS, AVATAR, button, createWorld, farm, findAllPairs, game, giveRoom, heading, openApp, PATIENT, type OpenOptions } from '../../test-kit.tsx';
 
 beforeEach(() => {
   for (const kind of ['warn', 'error'] as const) vi.spyOn(console, kind).mockImplementation(() => {});
@@ -135,6 +135,20 @@ it('begins again at another level, and the next activity has its own', async () 
   fireEvent.click(await button('Next activity'));
   await isRound(1);
   await isLevel('Easy');
+}, 120_000);
+
+it('shows which button comes next when everything is right, but not after the end', async () => {
+  giveRoom();
+  const activities = [game('farm', ANIMALS, { rules: { ...game('farm').rules, rounds: 1 } })];
+  await open('/present/activity/farm', { computer: (await createWorld([await farm(undefined, { activities })])).computer() });
+  const calls = () => screen.getByRole('button', { name: 'Finish' }).hasAttribute('data-call');
+  await isRound(1);
+  expect(calls()).toBe(false);
+  await findAllPairs();
+  await waitFor(() => expect(calls()).toBe(true), PATIENT);
+  fireEvent.click(await button('Finish'));
+  await screen.findByText('Well done, everybody!', undefined, PATIENT);
+  expect(calls()).toBe(false);
 }, 120_000);
 
 it('says so when there is nothing to show', async () => {

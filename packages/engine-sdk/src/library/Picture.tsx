@@ -1,6 +1,6 @@
-import { useState, type CSSProperties } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import type { Expression, FileRef, Resource } from '@zero1/core';
-import { Drawing, Img } from '@zero1/art';
+import { Drawing, Img, mascotSvg, svgUrl } from '@zero1/art';
 import { useLocale } from '@zero1/i18n';
 import { cx } from '@zero1/ui';
 import { FitText } from '../shared/FitText.tsx';
@@ -36,6 +36,9 @@ const seen = new Set<string>();
 
 const ratioOf = (file: FileRef | null | undefined) => (file?.width && file.height ? file.width / file.height : 1);
 
+/** Zero and One are puppets. They have no file, so whoever asks for their picture gets a drawing. */
+const PUPPET_RATIO = 512 / 640;
+
 /** The picture as a mask for style sheets. They need its whole address, or they look for it beside themselves. */
 const shapeOf = (url: string) => `url("${new URL(url, document.baseURI).href}")`;
 
@@ -44,7 +47,10 @@ function PictureBox({ resource, expression, silhouette = false, still = false, c
   const calm = useReducedMotion();
   const image = (expression && resource?.expressions?.[expression]) || resource?.image;
   const animation = still || silhouette || calm || expression ? null : resource?.animation;
-  const { url, missing } = useFileUrl(image);
+  const puppet = image ? null : resource?.rig;
+  const drawn = useMemo(() => puppet && svgUrl(mascotSvg(puppet, expression)), [puppet, expression]);
+  const file = useFileUrl(image);
+  const { url, missing } = drawn ? { url: drawn, missing: false } : file;
   const [loaded, setLoaded] = useState(false);
   const [broken, setBroken] = useState<string | null>(null);
   const [moving, setMoving] = useState(false);
@@ -56,7 +62,7 @@ function PictureBox({ resource, expression, silhouette = false, still = false, c
   return (
     <span
       className={cx('z1-picture', className)}
-      style={{ '--ratio': ratioOf(image), ...(silhouette && url ? { '--shape': shapeOf(url) } : null), ...style } as CSSProperties}
+      style={{ '--ratio': puppet ? PUPPET_RATIO : ratioOf(image), ...(silhouette && url ? { '--shape': shapeOf(url) } : null), ...style } as CSSProperties}
       data-silhouette={silhouette || undefined}
       data-ready={ready || undefined}
     >

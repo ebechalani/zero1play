@@ -35,6 +35,8 @@ export interface GameState {
   hint: number;
   /** Mistakes in this round. */
   roundMistakes: number;
+  /** Everything in this round is right. Its last word may still have to be heard before the praise. */
+  roundSolved: boolean;
   paused: boolean;
   /** Goes up when the game starts again, so the stage starts from scratch as well. */
   run: number;
@@ -73,6 +75,9 @@ export interface Game extends StoreApi<GameState> {
   readonly difficulty: Difficulty;
   /** What the stage reports. Returns whether it counted, so the player only reacts to answers that did. */
   attempt(report: AttemptReport): 'first-try' | 'correct' | 'retry' | 'ignored';
+  /** Everything in the round is right. From here on nothing can be lost any more, and no help is needed. */
+  markSolved(): void;
+  /** The round is over, and can be celebrated. */
   complete(): void;
   /** From a solved round, or a shown answer, to the next one. */
   next(): void;
@@ -96,6 +101,11 @@ export interface Game extends StoreApi<GameState> {
   result(): PlayResult;
 }
 
+/** Is this round solved, or was its answer shown? */
+const isRoundOver = ({ phase, roundSolved }: GameState) => phase !== 'finished' && (roundSolved || phase === 'answer');
+/** The same for the last round: whatever happens now, the child has played the whole game. */
+export const isGameOver = (state: GameState) => isRoundOver(state) && state.roundIndex + 1 >= state.roundCount;
+
 const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] >>> 1;
 
 export function createGame(options: GameOptions): Game {
@@ -117,7 +127,7 @@ export function createGame(options: GameOptions): Game {
   let since: number | null = null;
 
   const fresh = (): Omit<GameState, 'run'> => ({
-    phase: 'playing', roundIndex: 0, roundCount: rounds.length, hint: 0, roundMistakes: 0, paused: pausedBy.size > 0,
+    phase: 'playing', roundIndex: 0, roundCount: rounds.length, hint: 0, roundMistakes: 0, roundSolved: false, paused: pausedBy.size > 0,
     shown: [], firstTry: 0, questions: 0, mistakes: 0, hints: 0, missed: [], timeUp: false,
   });
   // A saved position past the end cannot happen unless the content changed; then the last round is played again.
@@ -143,7 +153,7 @@ export function createGame(options: GameOptions): Game {
 
   const enter = (roundIndex: number) => {
     asked = new Set();
-    set({ phase: 'playing', roundIndex, hint: 0, roundMistakes: 0 });
+    set({ phase: 'playing', roundIndex, hint: 0, roundMistakes: 0, roundSolved: false });
   };
   const finish = (timeUp = false) => {
     book();
@@ -172,24 +182,28 @@ export function createGame(options: GameOptions): Game {
       if (!relaxed && rules.attemptsPerRound !== null && state.roundMistakes + 1 >= rules.attemptsPerRound) game.showAnswer();
       return 'retry';
     },
-    complete() {
+    markSolved() {
       if (get().phase !== 'playing') return;
       solved.add(get().roundIndex);
+      set({ roundSolved: true });
+    },
+    complete() {
+      if (get().phase !== 'playing') return;
+      game.markSolved();
       set({ phase: 'solved' });
     },
     next() {
-      const { phase, roundIndex, roundCount } = get();
-      if (phase !== 'solved' && phase !== 'answer') return;
-      if (roundIndex + 1 >= roundCount) finish();
-      else enter(roundIndex + 1);
+      if (!isRoundOver(get())) return;
+      if (isGameOver(get())) finish();
+      else enter(get().roundIndex + 1);
     },
     goTo(roundIndex) {
       if (roundIndex < 0 || roundIndex >= get().roundCount || get().phase === 'finished') return;
       enter(roundIndex);
     },
     help() {
-      const { phase, paused, hint, hints } = get();
-      if (phase !== 'playing' || paused || !rules.hints) return null;
+      const { phase, roundSolved, paused, hint, hints } = get();
+      if (phase !== 'playing' || roundSolved || paused || !rules.hints) return null;
       if (hint >= HINTS_BEFORE_ANSWER) {
         game.showAnswer();
         return 'answer';
@@ -199,7 +213,7 @@ export function createGame(options: GameOptions): Game {
     },
     showAnswer() {
       const state = get();
-      if (state.phase !== 'playing') return;
+      if (state.phase !== 'playing' || state.roundSolved) return;
       set({
         phase: 'answer',
         shown: [...new Set([...state.shown, state.roundIndex])],
@@ -231,17 +245,19 @@ export function createGame(options: GameOptions): Game {
     elapsed: () => activeMs + (since === null ? 0 : Math.max(0, clock() - since)),
     timeLeft: () => (relaxed || rules.timeLimitSec === null ? null : Math.max(0, rules.timeLimitSec * 1000 - game.elapsed())),
     checkTime() {
-      if (get().phase !== 'finished' && game.timeLeft() === 0) finish(true);
+      // Whoever has solved everything was in time, even when the praise takes longer than that.
+      if (get().phase !== 'finished' && game.timeLeft() === 0) finish(!isGameOver(get()));
     },
     snapshot() {
-      const { phase, roundIndex, firstTry, questions, mistakes, hints, missed } = get();
+      const state = get();
+      const { roundIndex, firstTry, questions, mistakes, hints, missed } = state;
       return {
         activityId: activity.id,
         activityVersion: activity.version,
         seed,
         difficulty,
         // A solved round is behind the child, even while it is still being celebrated.
-        roundIndex: phase === 'solved' || phase === 'answer' ? roundIndex + 1 : roundIndex,
+        roundIndex: isRoundOver(state) ? roundIndex + 1 : roundIndex,
         startedAt,
         elapsedMs: Math.round(game.elapsed()),
         firstTry, questions, mistakes, hints, missed,
@@ -252,7 +268,7 @@ export function createGame(options: GameOptions): Game {
       return {
         activity, difficulty, startedAt,
         durationMs: Math.round(game.elapsed()),
-        completed: phase === 'finished',
+        completed: phase === 'finished' || isGameOver(get()),
         rounds: solved.size,
         firstTry, questions, mistakes, hints, missed,
       };

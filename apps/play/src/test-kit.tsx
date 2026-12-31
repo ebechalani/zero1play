@@ -1,6 +1,6 @@
 // The whole app in a pretend browser, on a pretend computer with a pretend internet. Used by tests only.
-import { cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
-import { assert } from 'vitest';
+import { cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { assert, vi } from 'vitest';
 import { createWorld, type Computer } from '@zero1/runtime/test-kit.ts';
 import type { FileToSave, OpenedFile, Settings, Zero1App } from '@zero1/runtime';
 import { App } from './app/App.tsx';
@@ -92,3 +92,23 @@ export const PATIENT = { timeout: 20_000 };
 export const button = (name: string | RegExp, inside: HTMLElement = document.body) => within(inside).findByRole('button', { name }, PATIENT);
 export const heading = (name: string | RegExp) => screen.findByRole('heading', { name }, PATIENT);
 export const toast = (text: string | RegExp) => screen.findByText(text, undefined, PATIENT);
+
+/** Games and paths are laid out only where there is room. */
+export function giveRoom() {
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1000);
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(600);
+}
+/** The cards of the game that is played. */
+export const cards = () => [...document.querySelectorAll<HTMLButtonElement>('.mem-card')];
+export const isOpen = (card: HTMLElement) => card.dataset.open !== undefined;
+/** Turns the cards in pairs, without a single mistake. */
+export async function findAllPairs() {
+  await waitFor(() => assert(cards().length > 0 && !cards().some(isOpen)), PATIENT);
+  for (const key of cards().map((card) => card.dataset.card!).sort()) {
+    await waitFor(() => {
+      const card = cards().find((one) => one.dataset.card === key)!;
+      if (!isOpen(card)) fireEvent.click(card);
+      assert(isOpen(card));
+    }, PATIENT);
+  }
+}

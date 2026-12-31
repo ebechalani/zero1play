@@ -42,7 +42,7 @@ export function Stage({ round: { targetId, choiceIds, prompt, showWord }, env, a
   const listening = useListening({ target: env.resource(targetId), prompt, env, api, isAsking });
   const press = usePress(listening.ask);
   const [isTold, setTold] = useState(false);
-  useEnding(isTold, env, api);
+  useEnding(choices.isSolved, isTold, env, api);
 
   const [missed, setMissed] = useState<readonly string[]>([]);
   const choose = (id: string, tile: HTMLElement) => {

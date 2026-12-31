@@ -25,6 +25,8 @@ export interface StoryPlayerProps {
   onScene?(sceneId: string | null): void;
   /** Called when the story is over. Answers with the presents that wait for the child. */
   onEnd(ending: EndingScene): Promise<EarnedReward[]>;
+  /** Told about every present that was unwrapped. */
+  onOpen?(rewardId: string): void;
   /** The child leaves, before the end or after it. */
   onLeave(): void;
   /** Words for the way back after the end. */
@@ -50,7 +52,7 @@ export function StoryPlayer({ library: shared, lang, ...rest }: StoryPlayerProps
 /** Where a way leads nowhere, the story is over all the same. */
 const PLAIN_END: EndingScene = { id: 'the-end', type: 'ending', backgroundId: null, propId: null, text: {}, voice: {}, rewardId: null };
 
-function Run({ story, startAt, activity: activityOf, game, onScene, onEnd, onLeave, back, companion, reducedMotion }: Omit<StoryPlayerProps, 'library' | 'lang'>) {
+function Run({ story, startAt, activity: activityOf, game, onScene, onEnd, onOpen, onLeave, back, companion, reducedMotion }: Omit<StoryPlayerProps, 'library' | 'lang'>) {
   const find = (id: string | null, from?: MissionScene): MissionScene => {
     const here = from && 'backgroundId' in from ? from.backgroundId : null;
     return sceneFrom(story, id, (activityId) => activityOf(activityId) !== undefined) ?? { ...PLAIN_END, backgroundId: here };
@@ -89,7 +91,7 @@ function Run({ story, startAt, activity: activityOf, game, onScene, onEnd, onLea
       </StoryPlace>
     );
   }
-  return <TheEnd key={visit} {...{ story, scene, onEnd, onLeave, back, companion, reducedMotion }} onAgain={again} />;
+  return <TheEnd key={visit} {...{ story, scene, onEnd, onOpen, onLeave, back, companion, reducedMotion }} onAgain={again} />;
 }
 
 function Dialogue({ scene, onLeave, onDone }: { scene: Extract<MissionScene, { type: 'dialogue' }>; onLeave(): void; onDone(): void }) {
@@ -97,10 +99,10 @@ function Dialogue({ scene, onLeave, onDone }: { scene: Extract<MissionScene, { t
   return <DialogueView scene={scene} index={index} onLeave={onLeave} onNext={() => (index + 1 < scene.lines.length ? setIndex(index + 1) : onDone())} />;
 }
 
-type TheEndProps = Pick<StoryPlayerProps, 'story' | 'onEnd' | 'onLeave' | 'back' | 'companion' | 'reducedMotion'> & { scene: EndingScene; onAgain(): void };
+type TheEndProps = Pick<StoryPlayerProps, 'story' | 'onEnd' | 'onOpen' | 'onLeave' | 'back' | 'companion' | 'reducedMotion'> & { scene: EndingScene; onAgain(): void };
 
 /** The celebration first, then the presents, then what to do next. */
-function TheEnd({ story, scene, onEnd, onLeave, onAgain, back, companion, reducedMotion }: TheEndProps) {
+function TheEnd({ story, scene, onEnd, onOpen, onLeave, onAgain, back, companion, reducedMotion }: TheEndProps) {
   const { t } = useLocale();
   const { effects, layer } = useEffects(!reducedMotion, useWorldColors(story.worldId));
   const [presents, setPresents] = useState<EarnedReward[]>();
@@ -125,13 +127,13 @@ function TheEnd({ story, scene, onEnd, onLeave, onAgain, back, companion, reduce
       <EffectsContext value={effects}>
         {unwraps && presents ? (
           <section className="zp-outro">
-            <Completion presentsOnly stars={null} character={companion} rewards={presents} onBack={onLeave} onAgain={onAgain} back={back} />
+            <Completion presentsOnly stars={null} character={companion} rewards={presents} onOpen={onOpen} onBack={onLeave} onAgain={onAgain} back={back} />
           </section>
         ) : (
           <EndingView story={story} scene={scene}>
             {presents?.length === 0 ? (
               <>
-                <ToyButton size="xl" color="leaf" icon="worlds" autoFocus onClick={onLeave}>
+                <ToyButton size="xl" color="leaf" icon="back" autoFocus onClick={onLeave}>
                   {back}
                 </ToyButton>
                 <RoundButton icon="restart" size="lg" color="turquoise" label={t(DONE.again)} onClick={onAgain} />

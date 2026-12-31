@@ -167,6 +167,7 @@ function Game({ view, logic, config: raw, seed = Number(query.get('seed')) || 1,
         audio.sfx(correct ? 'correct' : 'retry');
         react(correct ? 'happy' : 'encouraging');
       },
+      markSolved: () => note('solved'),
       complete() {
         if (!counts.current) return note('ignored: complete');
         note('complete');

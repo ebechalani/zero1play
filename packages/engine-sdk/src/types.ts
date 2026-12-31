@@ -56,6 +56,8 @@ export interface AttemptReport {
 /** What a stage can do. The player supplies it. */
 export interface StageApi {
   attempt(report: AttemptReport): void;
+  /** Everything in this round is right. Only needed when there is still something to hear or to see before `complete()`: whoever leaves until then has solved it. */
+  markSolved(): void;
   /** The round is solved. The player celebrates and shows the next one. */
   complete(): void;
   say(text: LocalizedText | string): Promise<SpokenBy>;

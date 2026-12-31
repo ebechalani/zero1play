@@ -116,16 +116,25 @@ export function useSuggestions(limit = 6): (Suggestion & { activity: Activity })
   }, [library, library.revision, lang, profile, attempts, sessions, limit]);
 }
 
-/** What comes after an activity, depending on where the child came from. */
-export function activityAfter(app: Pick<Zero1App, 'library' | 'workshop'>, activity: Activity, from: string | null, lang: Lang): Activity | null {
-  const [, place, id] = (from ?? '').split('?')[0].split('/').map(decodeURIComponent);
+/**
+ * What comes after an activity, depending on where the child came from. A child may begin anywhere on an
+ * island, so at the end of its path comes whatever was not played there yet. A lesson ends with its last game.
+ */
+export function activityAfter(app: Pick<Zero1App, 'library' | 'workshop'>, activity: Activity, from: string | null, lang: Lang, attempts: readonly Attempt[] = []): Activity | null {
+  const [path, search] = (from ?? '').split('?');
+  const [, place, id] = path.split('/').map(decodeURIComponent);
+  // The list of all games can show a single pack, too.
+  const packId = place === 'packs' ? id : place === 'browse' && new URLSearchParams(search).get('pack');
   let list: Activity[] = [];
   if (place === 'lesson') list = lessonActivities(app, id);
-  else if (place === 'packs' && id) list = packActivities(app.library, id, lang);
+  else if (packId) list = packActivities(app.library, packId, lang);
   else if (place === 'worlds' && id) list = worldActivities(app, id, lang);
   else if (activity.worldId) list = worldActivities(app, activity.worldId, lang);
   const index = list.findIndex((entry) => entry.id === activity.id);
-  return (index >= 0 && list[index + 1]) || null;
+  if (index < 0) return null;
+  if (list[index + 1] || place === 'lesson') return list[index + 1] ?? null;
+  const best = bestStars(attempts);
+  return list.find((entry) => entry !== list[index] && !best.has(entry.id)) ?? null;
 }
 
 type Shelves = Pick<Zero1App, 'library' | 'workshop'>;

@@ -1,5 +1,7 @@
+import { useCallback } from 'react';
 import type { LocalizedText, Profile, Reward } from '@zero1/core';
 import { defineStrings } from '@zero1/i18n';
+import { useApp } from '@zero1/runtime';
 
 const K = defineStrings('app.gift', {
   text: {
@@ -15,4 +17,20 @@ const K = defineStrings('app.gift', {
  */
 export function rewardText(reward: Reward, player: Profile | null): LocalizedText {
   return player?.rewards.find(({ id }) => id === reward.id)?.gift ? K.text : reward.description;
+}
+
+/** Remembers that the child has unwrapped a present. What was not unwrapped waits in the room. */
+export function useOpened(): (rewardId: string) => void {
+  const { profiles } = useApp();
+  return useCallback(
+    (rewardId) => {
+      const { activeId } = profiles.getState();
+      if (!activeId) return;
+      profiles
+        .update(activeId, ({ rewards }) => ({ rewards: rewards.map((entry) => (entry.id === rewardId ? { ...entry, opened: true } : entry)) }))
+        // Then it is celebrated once more in the room, which nobody minds.
+        .catch((error: unknown) => console.error('It could not be saved that a present was opened.', error));
+    },
+    [profiles],
+  );
 }

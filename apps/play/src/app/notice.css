@@ -1,0 +1,26 @@
+.notice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 1.25rem;
+  height: 100%;
+  padding: 1.25rem;
+  overflow-y: auto;
+  background: var(--color-sky);
+  text-align: center;
+}
+/* The picture gets smaller when the words need the room. */
+.notice-mascot { flex: 0 1 clamp(7rem, 38vh, 20rem); min-height: 6rem; }
+.notice-words { flex: none; display: grid; justify-items: center; gap: 1rem; max-width: min(36rem, 100%); font-size: 1.25rem; }
+/* The ways out stay in sight when even that is not enough. */
+.notice-ways { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem; padding-bottom: 0.5rem; }
+/* A phone on its side: the picture stands beside the words, and large letters grow as far as there is room. */
+@media (max-height: 30rem) and (min-width: 34rem) {
+  .notice { flex-direction: row; align-items: safe center; justify-content: center; padding-block: 0.5rem; }
+  .notice-mascot { flex: none; width: auto; max-width: 28vw; height: 60vh; }
+  .notice-words { flex: 0 1 36rem; gap: 0.75rem; font-size: min(1.25rem, 6vh); }
+  .notice-words > .z1-plate { font-size: min(1.75rem, 8vh); }
+  .notice-ways > .z1-toy { --cap: min(4.5rem, 18vh); font-size: min(1.5rem, 7vh); }
+}

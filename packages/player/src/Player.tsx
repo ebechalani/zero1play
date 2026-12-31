@@ -21,7 +21,7 @@ import { EffectsContext, EffectsLayer, useEffects } from './effects/Effects.tsx'
 import { instructionOf, openGame } from './game.ts';
 import { GameStage, type PlayerSettings } from './GameStage.tsx';
 import { langFor, sceneFor } from './scene.ts';
-import type { Game } from './session.ts';
+import { isGameOver, type Game } from './session.ts';
 import { LevelButton, LevelDialog, type LevelChoices } from './Levels.tsx';
 import { K, PRAISE, TRY_AGAIN } from './texts.ts';
 import { TimeLeft } from './TimeLeft.tsx';
@@ -50,8 +50,11 @@ export interface PlayerProps {
   resume?: SessionSnapshot | null;
   muted: boolean;
   onMuted(muted: boolean): void;
-  /** Called after every round, so that closing the app loses one round at most. */
-  onProgress?(snapshot: SessionSnapshot): void;
+  /** Called after every round, so that closing the app loses one round at most. Null when the child starts again and nothing of before is wanted any more. */
+  onProgress?(snapshot: SessionSnapshot | null): void;
+  /** The last round is over, and only the cheering is still to come. A child can leave in the middle of that, so what was played should be kept now. */
+  onPlayed?(result: PlayResult): void;
+  /** Everything is over, the cheering as well. */
   onFinish(result: PlayResult): void;
   /** The child leaves. The snapshot is null when there is nothing to continue. */
   onExit(snapshot: SessionSnapshot | null): void;
@@ -126,7 +129,7 @@ function createAlarm(isAwake: boolean) {
 }
 
 function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof createAlarm> }) {
-  const { activity, library, companion: friend, settings, muted, onMuted, onProgress, onFinish, onExit, outro, game, levels, relaxed = false, controls, quiet = false, alarm, onAnswer } = props;
+  const { activity, library, companion: friend, settings, muted, onMuted, onProgress, onPlayed, onFinish, onExit, outro, game, levels, relaxed = false, controls, quiet = false, alarm, onAnswer } = props;
   const { lang, dir, t, spoken } = useLocale();
   const shared = useAudio();
   const [audio] = useState(() => (quiet ? sleepy(shared, alarm.isAwake) : shared));
@@ -138,7 +141,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
     setAwake(true);
   };
   const state = useStore(game);
-  const { phase, roundIndex, run, hint, paused } = state;
+  const { phase, roundIndex, run, hint, paused, roundSolved } = state;
   const scene = useMemo(() => sceneFor(activity, library, friend), [activity, library, friend]);
   const instruction = useMemo(() => instructionOf(activity, game.config, lang), [activity, game, lang]);
   // The layout belongs to the game. It does not change with every remark of the friend.
@@ -154,8 +157,8 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   const root = useRef<HTMLDivElement>(null);
   const tall = useIsTall(root);
   const look = useGaze(root, !settings.reducedMotion && phase === 'playing');
-  const latest = useRef({ onProgress, onFinish });
-  latest.current = { onProgress, onFinish };
+  const latest = useRef({ onProgress, onPlayed, onFinish });
+  latest.current = { onProgress, onPlayed, onFinish };
 
   const instruct = useCallback(
     () => void companion.tell({ text: instruction, recording: activity.voice[lang], expression: 'explaining' }),
@@ -180,7 +183,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
     const watch = () => {
       if (!document.hidden) return game.resume('hidden');
       game.pause('hidden');
-      if (hasBegun(game)) latest.current.onProgress?.(game.snapshot());
+      if (hasBegun(game) && !isGameOver(game.getState())) latest.current.onProgress?.(game.snapshot());
     };
     document.addEventListener('visibilitychange', watch);
     return () => document.removeEventListener('visibilitychange', watch);
@@ -221,6 +224,12 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
     return () => clearTimeout(timer);
   }, [phase, paused, roundIndex, relaxed, game, companion]);
 
+  const isRoundOver = phase === 'answer' || (roundSolved && phase !== 'finished');
+  useEffect(() => {
+    if (!isRoundOver) return;
+    if (isGameOver(game.getState())) latest.current.onPlayed?.(game.result());
+    else latest.current.onProgress?.(game.snapshot());
+  }, [isRoundOver, roundIndex, run]);
   useEffect(() => {
     if (phase === 'playing' && hasBegun(game)) latest.current.onProgress?.(game.snapshot());
     if (phase !== 'finished') return;
@@ -229,7 +238,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   }, [phase, roundIndex, run]);
 
   // Nobody has to be stuck: after a while without an answer, help is offered, once per round.
-  const canHelp = activity.rules.hints && phase === 'playing';
+  const canHelp = activity.rules.hints && phase === 'playing' && !roundSolved;
   useEffect(() => setOffersHelp(false), [roundIndex, run, hint]);
   useEffect(() => {
     if (!canHelp || paused || relaxed || quiet || hint > 0) return;
@@ -252,8 +261,22 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
     void companion.tell({ text: K.hint, expression: 'hint', holdMs: 2600 });
   };
 
+  // Before the first answer there is nothing that could wait.
+  const willWait = hasBegun(game);
+  useEffect(() => {
+    if (!menu) return;
+    void audio.say(willWait ? `${spoken(K.leaveTitle)} ${spoken(K.leaveText)}` : spoken(K.leaveTitle), lang);
+    return () => audio.stopVoice();
+  }, [menu]);
+
   const finished = phase === 'finished';
   const isOver = finished && outro != null;
+  /** Whoever only had a look leaves without a question. Even the first card or the first command would be a pity. */
+  const [hasTouched, setTouched] = useState(false);
+  useEffect(() => setTouched(false), [run]);
+  const isBegun = !finished && (hasTouched || willWait);
+  /** Whoever is quicker than the cheering for the last round gets the end of the game, and not a question. It can also be over by the time the question is answered. */
+  const unlessOver = (action: () => void) => () => (isGameOver(game.getState()) ? game.next() : action());
   const style = { '--zp-rounds': state.roundCount } as CSSProperties;
   return (
     // The preview is a part of a page that has a main part of its own.
@@ -264,8 +287,8 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
         ) : (
           <div className="zp-bar" data-levels={(levels && !finished) || undefined}>
             <div className="zp-tools">
-              {!quiet && <RoundButton icon="home" label={t(K.leave)} color="white" sound="open" onClick={() => (finished ? onExit(null) : setMenu(true))} />}
-              {levels && !finished && <LevelButton level={game.difficulty} onOpen={() => setLevelsOpen(true)} />}
+              {!quiet && <RoundButton icon="back" label={t(finished ? K.back : K.leave)} color="white" sound={isBegun ? 'open' : 'tap'} onClick={unlessOver(() => (isBegun ? setMenu(true) : onExit(null)))} />}
+              {levels && !finished && <LevelButton level={game.difficulty} onOpen={unlessOver(() => setLevelsOpen(true))} />}
             </div>
             {!finished && (
               <>
@@ -311,7 +334,13 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
                   </ToyButton>
                 )}
               </aside>
-              <section className="zp-stage" aria-label={t(activity.title)}>
+              <section
+                className="zp-stage"
+                aria-label={t(activity.title)}
+                onPointerDownCapture={() => setTouched(true)}
+                onClickCapture={() => setTouched(true)}
+                onKeyDownCapture={({ key }) => key !== 'Tab' && setTouched(true)}
+              >
                 <Suspense fallback={<Spinner className="zp-wait" />}>
                   <GameStage
                     game={game}
@@ -356,7 +385,14 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
         character={<CharacterView id={scene.characterId} expression="waving" />}
         actions={
           <>
-            <ToyButton color="white" onClick={() => onExit(hasBegun(game) ? game.snapshot() : null)}>
+            <ToyButton
+              color="white"
+              icon="back"
+              onClick={() => {
+                setMenu(false);
+                unlessOver(() => onExit(willWait ? game.snapshot() : null))();
+              }}
+            >
               {t(K.stop)}
             </ToyButton>
             <ToyButton color="leaf" icon="play" data-autofocus onClick={() => setMenu(false)}>
@@ -365,7 +401,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
           </>
         }
       >
-        <p>{t(K.leaveText)}</p>
+        {willWait && <p>{t(K.leaveText)}</p>}
         <div className="zp-menu">
           <RoundButton
             icon="restart"
@@ -373,10 +409,12 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
             color="turquoise"
             onClick={() => {
               setMenu(false);
+              onProgress?.(null);
               game.restart();
             }}
           />
-          <RoundButton icon={muted ? 'sound-off' : 'sound'} label={t(muted ? K.soundOn : K.soundOff)} color="yellow" onClick={() => onMuted(!muted)} />
+          {/* Not yellow: a yellow one reads something aloud everywhere else. */}
+          <RoundButton icon={muted ? 'sound-off' : 'sound'} label={t(muted ? K.soundOn : K.soundOff)} color="white" onClick={() => onMuted(!muted)} />
         </div>
       </KidDialog>
     </div>

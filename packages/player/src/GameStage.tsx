@@ -77,6 +77,7 @@ export function GameStage({ game, activity, library, audio, companion, effects, 
         companion.react(outcome === 'retry' ? 'encouraging' : 'happy', 1300);
         answer.current?.(outcome);
       },
+      markSolved: () => game.markSolved(),
       complete: () => game.complete(),
       say: (text) => companion.say(spoken(text as LocalizedText)),
       sayResource: (resource: Resource) => companion.say(spoken(resource.name), resource.audio[lang]),

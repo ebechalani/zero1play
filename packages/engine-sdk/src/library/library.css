@@ -34,6 +34,10 @@
       transition: none;
     }
   }
+  /* A place with nothing but a picture in it keeps its size. A photo that is wide or tall would push its columns and rows apart. */
+  :where(:has(> .z1-picture:only-child)) {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
   /* Black, and from there to ink (#1e2a5a): shadows are coloured, never black. */
   .z1-picture[data-silhouette] > img {
     filter: brightness(0) invert(15%) sepia(49%) saturate(925%) hue-rotate(-167deg);

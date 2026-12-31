@@ -9,7 +9,7 @@ import { paths } from '../../app/paths.ts';
 import { CLASSROOM, useLibraryContent, useStoryOf } from '../../parts/activities.ts';
 import { usePlayer, usePlayerSettings } from '../../parts/players.ts';
 import { RewardPicture } from '../../parts/RewardPicture.tsx';
-import { rewardText } from '../../parts/rewards.ts';
+import { rewardText, useOpened } from '../../parts/rewards.ts';
 import { Missing } from './Missing.tsx';
 import { PlayActivity } from './PlayActivity.tsx';
 import { K } from './strings.ts';
@@ -23,6 +23,7 @@ export function Screen() {
   const player = usePlayer();
   const lang = usePlayLang();
   const { reducedMotion } = usePlayerSettings();
+  const opened = useOpened();
   const mission = useStoryOf(missionId);
   const isOwn = app.workshop.story(missionId) !== undefined;
   const goBack = useGoBack(isOwn ? paths.world(CLASSROOM) : mission?.worldId ? paths.world(mission.worldId) : paths.worlds);
@@ -80,6 +81,7 @@ export function Screen() {
         });
         return [...found, ...earned].map(show);
       }}
+      onOpen={opened}
       onLeave={goBack}
       back={t(isOwn ? K.back : K.toPath)}
       companion={player.companion}

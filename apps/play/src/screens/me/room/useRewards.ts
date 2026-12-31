@@ -1,9 +1,9 @@
 import { useCallback, useMemo } from 'react';
 import { newRewards, rewardProgress, type Reward } from '@zero1/core';
 import { pluralForm, useLocale, type Locale } from '@zero1/i18n';
-import { useActiveProfile, useProgress } from '@zero1/runtime';
+import { useActiveProfile, usePlayLang, useProgress } from '@zero1/runtime';
 import { useLibraryContent } from '../../../parts/activities.ts';
-import { howToEarn, type HowToEarn } from './how-to-earn.ts';
+import { howToEarn, isPossible, type HowToEarn } from './how-to-earn.ts';
 
 /** A present, and how far the child is on the way to it. */
 export interface RewardState {
@@ -16,14 +16,16 @@ export interface RewardState {
 /** Everything a child has earned or can still earn, in the order of the catalogue. */
 export function useRewards(): RewardState[] {
   const facts = useRewardFacts();
+  const lang = usePlayLang();
   return useMemo(() => {
     if (!facts) return [];
     const owned = new Set(facts.profile.rewards.map(({ id }) => id));
+    const games = facts.activities.filter(({ languages }) => languages.includes(lang));
     return facts.catalog.rewards
-      .filter((reward) => reward.enabled || owned.has(reward.id))
+      .filter((reward) => owned.has(reward.id) || (reward.enabled && isPossible(reward, facts.places, games)))
       .sort((a, b) => a.order - b.order)
       .map((reward) => ({ reward, ...rewardProgress(reward, facts) }));
-  }, [facts]);
+  }, [facts, lang]);
 }
 
 /** Earned, but nobody has handed them over yet: the welcome presents of somebody who has not played. */
@@ -40,7 +42,10 @@ function useRewardFacts() {
   const missionsDone = useProgress((state) => state.missionsDone);
   const { id, rewards, surprises } = player ?? {};
   return useMemo(
-    () => (id && rewards && surprises ? { profile: { id, rewards, surprises }, attempts, missionsDone, catalog: library.catalog, activities: library.activities() } : null),
+    () =>
+      id && rewards && surprises
+        ? { profile: { id, rewards, surprises }, attempts, missionsDone, catalog: library.catalog, activities: library.activities(), places: { worlds: library.catalog.worlds, missions: library.missions() } }
+        : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the revision stands for the content
     [library, revision, id, rewards, surprises, attempts, missionsDone],
   );

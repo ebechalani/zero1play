@@ -1,14 +1,15 @@
 import type { ComponentType } from 'react';
 import { createHashRouter, type RouteObject } from 'react-router';
+import { loadScreen } from '@zero1/ui';
 import { BootRing } from './BootRing.tsx';
-import { ScreenFailed } from './failures.tsx';
+import { ScreenFailed, ScreenNotLoaded } from './failures.tsx';
 import { Frame } from './Frame.tsx';
 import { TeacherGate } from './TeacherGate.tsx';
 
 /** A screen is loaded when it is first opened. Its file exports a component called `Screen`. */
 const screen = (path: string, load: () => Promise<{ Screen: ComponentType }>): RouteObject => ({
   path,
-  lazy: async () => ({ Component: (await load()).Screen }),
+  lazy: async () => ({ Component: await loadScreen(load, ScreenNotLoaded) }),
   errorElement: <ScreenFailed />,
 });
 
@@ -16,7 +17,7 @@ const screen = (path: string, load: () => Promise<{ Screen: ComponentType }>): R
 const teacherScreen = (path: string, load: () => Promise<{ Screen: ComponentType }>): RouteObject => ({
   path,
   lazy: async () => {
-    const { Screen } = await load();
+    const Screen = await loadScreen(load, ScreenNotLoaded);
     return {
       Component: () => (
         <TeacherGate>

@@ -23,7 +23,7 @@ export function Choosing({ round: { mode, targetId, choiceIds }, env, api }: Cho
   const choices = useChoices({ env, api, ids: choiceIds, answerId: targetId, resourceId: targetId, onRight: () => api.announce(t(S.together, { name })) });
   const { isSolved } = choices;
 
-  useEnding(isSolved && isHeard, env, api);
+  useEnding(isSolved, isHeard, env, api);
 
   const choose = (id: string, tile: HTMLElement) => {
     if (isSolved || env.paused || env.reveal) return;

@@ -113,7 +113,7 @@ export function DialogueView({ scene, index, onNext, onLeave, quiet = false }: D
   const text = t(line.text);
   return (
     <>
-      {onLeave && <RoundButton icon="home" label={t(STORY.leave)} color="white" className="story-leave" onClick={onLeave} />}
+      {onLeave && <RoundButton icon="back" label={t(STORY.leave)} color="white" className="story-leave" onClick={onLeave} />}
       {(['start', 'end'] as const).map((place) => {
         const id = cast[place];
         const speaking = place === side;

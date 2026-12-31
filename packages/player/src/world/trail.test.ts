@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { curveThrough, freeSpots, layPage, partsOf, spotIn, type Point } from './trail.ts';
+import { curveThrough, freeSpots, layPage, partsOf, spotIn, type Obstacle, type Point } from './trail.ts';
 
 const SCREENS = [
   { name: 'laptop', width: 1175, height: 547, before: 96, after: 96 },
@@ -118,6 +118,16 @@ describe('freeSpots', () => {
     expect(spot.x >= 190 || spot.y <= 250).toBe(true);
     expect(freeSpots([{ x: 300, y: 200 }], [], 100, 800, 400, 30, [companion])).toEqual([{ x: 300, y: 200 }]);
   });
+  it('leaves the middle of a discovery free for a finger, also beside the large name of a stop', () => {
+    const room = { width: 880, height: 500, before: 72, after: 72, scale: 1.5 };
+    const { points, size, label, buttons, names } = layPage(3, 0, room);
+    // Exactly behind the name of the second stop.
+    const [spot] = freeSpots([{ x: points[1].x, y: points[1].y + size / 2 + 40 }], points, size * 0.62 + 44, 880, 500, 40, [...buttons, ...names]);
+    for (const { x, y } of points) {
+      const isBeside = Math.abs(spot.x - x) >= label / 2 + 11 || spot.y <= y + size / 2 - 11 || spot.y >= y + size / 2 + 72 + 11;
+      expect(isBeside).toBe(true);
+    }
+  });
   it('moves away from stops, from the edge and from each other', () => {
     const taken = [{ x: 200, y: 200 }];
     const spots = freeSpots([{ x: 210, y: 205 }, { x: 205, y: 200 }, { x: -50, y: 900 }], taken, 100, 800, 400, 30);
@@ -127,6 +137,18 @@ describe('freeSpots', () => {
       expect(spot.y).toBeLessThanOrEqual(370);
     }
     expect(Math.hypot(spots[0].x - spots[1].x, spots[0].y - spots[1].y)).toBeGreaterThanOrEqual(59);
+  });
+  it('lets them come closer on the smallest phones, before one is lost behind a game', () => {
+    const room = { width: 280, height: 330, before: 20, after: 20 };
+    const { points, size, buttons, names } = layPage(7, 0, room);
+    const wanted = [0.2, 0.4, 0.6, 0.8].map((y) => ({ x: 140, y: y * 330 }));
+    const spots = freeSpots(wanted, points, size * 0.62 + 44, 280, 330, 40, [...buttons, ...names]);
+    const isInside = ({ x, y }: Point) => ({ left, top, right, bottom }: Obstacle) => x > left && x < right && y > top && y < bottom;
+    for (const [i, spot] of spots.entries()) {
+      for (const point of points) expect(away(spot, point)).toBeGreaterThan(size / 2 + 8);
+      expect([...buttons, ...names].some(isInside(spot))).toBe(false);
+      for (const other of spots.slice(0, i)) expect(away(spot, other)).toBeGreaterThan(44);
+    }
   });
   it('gives an answer even when there is no room', () => {
     expect(freeSpots([{ x: 50, y: 50 }], [{ x: 50, y: 50 }], 500, 100, 100, 20)).toEqual([{ x: 50, y: 50 }]);

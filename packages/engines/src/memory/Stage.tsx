@@ -46,7 +46,6 @@ export function Stage({ config, round: { cards: dealt, peek }, roundIndex, env, 
     if (resource) saying.current = api.sayResource(resource);
   };
   const [isHeard, setHeard] = useState(false);
-  useEnding(isHeard, env, api);
 
   const { cards, table, looking, wave, isClose, advice, isShowing, turn, begin } = usePlay({
     dealt,
@@ -84,6 +83,8 @@ export function Stage({ config, round: { cards: dealt, peek }, roundIndex, env, 
   });
 
   const { open, found } = table;
+  const isOver = found.length === pairs.length;
+  useEnding(isOver, isHeard, env, api);
   const isFound = ({ resourceId }: MemoryCard) => found.includes(resourceId);
   const isWanted = (card: MemoryCard) => advice?.wanted.includes(card) ?? false;
   const pairOf = ({ resourceId }: MemoryCard) => pairs.indexOf(resourceId);
@@ -117,7 +118,6 @@ export function Stage({ config, round: { cards: dealt, peek }, roundIndex, env, 
   const detail = closenessOf(grid, room, words, POINTED);
   const places = sideBySide(near.map((card) => spots[cards.indexOf(card)]), closeUp, room, grid.gap);
 
-  const isOver = found.length === pairs.length;
   const isEverybody = wave !== null || env.reveal || isOver;
   /** Milliseconds that a card waits when all of them move, one after the other. */
   const waitAt = ({ col, row }: Spot) => {

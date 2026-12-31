@@ -36,14 +36,18 @@ export interface CompletionProps {
   onBack(): void;
   /** Words for the way back, for example "Back to the path". */
   back: string;
+  /** Told about every present that was unwrapped. */
+  onOpen?(rewardId: string): void;
   /** Starts with the presents, where the celebration has been elsewhere. */
   presentsOnly?: boolean;
 }
 
-type Step = 'stars' | 'present' | 'open';
+/** A present hops in and opens by itself. When everybody has seen what was in it, the child can go on. */
+type Step = 'stars' | 'present' | 'open' | 'seen';
+const LASTS = { present: 450, open: 600 };
 
 /** The end of a game: stars, then presents, then what to do next. */
-export function Completion({ stars, character: chosen, rewards, next, onCertificate, onAgain, higher, onBack, back, presentsOnly = false }: CompletionProps) {
+export function Completion({ stars, character: chosen, rewards, next, onCertificate, onAgain, higher, onBack, back, onOpen, presentsOnly = false }: CompletionProps) {
   const { t, spoken, lang } = useLocale();
   const audio = useAudio();
   const effects = useCelebration();
@@ -57,21 +61,31 @@ export function Completion({ stars, character: chosen, rewards, next, onCertific
   const actions = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (presentsOnly) return;
-    audio.sfx('win');
-    effects.celebrate();
-    void audio.say(spoken(title), lang);
+    if (!presentsOnly) {
+      audio.sfx('win');
+      effects.celebrate();
+      void audio.say(spoken(title), lang);
+    }
     return () => audio.stopVoice();
     // Once, when the game is over.
   }, []);
+  useEffect(() => {
+    if (step !== 'present' && step !== 'open') return;
+    if (step === 'open') {
+      audio.sfx('unlock');
+      effects.sparkle(document.querySelector('.zp-gift'), 28);
+      void audio.say(`${spoken(reward.name)}. ${spoken(reward.description)}`, lang);
+      onOpen?.(reward.id);
+    }
+    const timer = setTimeout(() => setStep(step === 'present' ? 'open' : 'seen'), LASTS[step]);
+    return () => clearTimeout(timer);
+  }, [step, index]);
   // Whoever uses a keyboard can press Enter to go on.
   useEffect(() => actions.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true }), [step, index]);
 
-  const open = () => {
-    setStep('open');
-    audio.sfx('unlock');
-    effects.sparkle(document.querySelector('.zp-gift'), 28);
-    void audio.say(`${spoken(reward.name)}. ${spoken(reward.description)}`, lang);
+  const unwrap = (which: number) => {
+    setIndex(which);
+    setStep('present');
   };
   const again = (
     <>
@@ -88,7 +102,6 @@ export function Completion({ stars, character: chosen, rewards, next, onCertific
           </ToyButton>
           {next && <RoundButton icon="play" size="lg" color="leaf" label={t(DONE.nextGame)} onClick={next.onPlay} />}
           {again}
-          <RoundButton icon="worlds" size="lg" color="white" label={back} onClick={onBack} />
         </>
       ) : next ? (
         <>
@@ -96,11 +109,10 @@ export function Completion({ stars, character: chosen, rewards, next, onCertific
             {t(DONE.nextGame)}
           </ToyButton>
           {again}
-          <RoundButton icon="worlds" size="lg" color="white" label={back} onClick={onBack} />
         </>
       ) : (
         <>
-          <ToyButton size="xl" color="leaf" icon="worlds" onClick={onBack}>
+          <ToyButton size="xl" color="leaf" icon="back" onClick={onBack}>
             {back}
           </ToyButton>
           {again}
@@ -125,37 +137,26 @@ export function Completion({ stars, character: chosen, rewards, next, onCertific
         ) : (
           <>
             <Plate level={1} size="lg" color="yellow" className="zp-done-title">
-              {t(step === 'open' ? reward.name : index > 0 ? DONE.onePresentMore : DONE.present)}
+              {t(reward.name)}
             </Plate>
             <div className="zp-reveal" key={index}>
-              {step === 'open' && <span className="zp-rays" aria-hidden />}
-              <GiftBox open={step === 'open'} />
-              {step === 'open' && <div className="zp-prize">{reward.picture}</div>}
+              {step !== 'present' && <span className="zp-rays" aria-hidden />}
+              <GiftBox open={step !== 'present'} />
+              {step !== 'present' && <div className="zp-prize">{reward.picture}</div>}
             </div>
             <p className="zp-done-text" aria-live="polite">
-              {step === 'open' ? t(reward.description) : '\u00A0'}
+              <span>{t(reward.description)}</span>
             </p>
           </>
         )}
-        <div ref={actions} className="zp-done-actions">
+        {/* A second touch in the same place comes too early to mean the button that is there now. */}
+        <div ref={actions} className="zp-done-actions" inert={step === 'present' || step === 'open'}>
           {step === 'stars' && rewards.length > 0 ? (
-            <ToyButton size="xl" color="purple" iconEnd="forward" onClick={() => setStep('present')}>
+            <ToyButton size="xl" color="purple" icon="gift" onClick={() => unwrap(0)}>
               {t(DONE.present)}
             </ToyButton>
-          ) : step === 'present' ? (
-            <ToyButton size="xl" color="purple" icon="gift" sound={null} onClick={open}>
-              {t(DONE.openPresent)}
-            </ToyButton>
-          ) : step === 'open' && !isLast ? (
-            <ToyButton
-              size="xl"
-              color="purple"
-              iconEnd="forward"
-              onClick={() => {
-                setIndex(index + 1);
-                setStep('present');
-              }}
-            >
+          ) : step !== 'stars' && !isLast ? (
+            <ToyButton size="xl" color="purple" icon="gift" onClick={() => unwrap(index + 1)}>
               {t(DONE.onePresentMore)}
             </ToyButton>
           ) : (

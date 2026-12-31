@@ -13,7 +13,7 @@ const BOX = draw('player-gift-box', (a) => {
   });
 });
 
-/** The lid with its bow. It flies off when the present is opened. */
+/** The lid with its bow. It flies off when the present opens. */
 const LID = draw('player-gift-lid', (a) => {
   a.solid('M256 158C214 78 132 66 112 110C96 148 156 184 250 178Z', 'yellow', { inside: (b) => b.flat(ellipse(170, 132, 34, 17), mix(RAMPS.yellow.deep, RAMPS.yellow.shade, 0.35), 0.75) });
   a.solid('M256 158C298 78 380 66 400 110C416 148 356 184 262 178Z', 'yellow', { inside: (b) => b.flat(ellipse(342, 132, 34, 17), mix(RAMPS.yellow.deep, RAMPS.yellow.shade, 0.35), 0.75) });
@@ -27,7 +27,7 @@ const LID = draw('player-gift-lid', (a) => {
   a.shine(112, 192, 26, 9, -4, 0.7);
 });
 
-/** A present. Wobbles while it is closed, to be opened. */
+/** A present. It hops in while it is closed, and then its lid flies off. */
 export function GiftBox({ open, className }: { open: boolean; className?: string }) {
   return (
     <span className={className ? `zp-gift ${className}` : 'zp-gift'} data-open={open || undefined} aria-hidden>

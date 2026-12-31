@@ -11,8 +11,8 @@ const MIRRORED: ReadonlySet<IconName> = new Set<IconName>([
   'back', 'forward', 'next', 'previous', 'undo', 'redo', 'list', 'sort', 'export', 'import', 'logout',
   'help', 'guest', 'file', 'certificate', 'worksheet', 'lesson', 'template', 'turns', 'branch', 'level-1', 'level-2', 'level-3',
 ]);
-/** The second rule covers left-to-right islands inside a right-to-left page. */
-const MIRROR = 'origin-center rtl:-scale-x-100 [&:dir(ltr)]:scale-x-100';
+/** `--dir` is that of the nearest part with a direction of its own, such as the left-to-right field of a robot in an Arabic page. */
+const MIRROR = 'origin-center scale-x-[var(--dir,1)]';
 
 /** The second tone: `--icon-2` where somebody set it, otherwise a soft version of the text colour. */
 const SOFT: CSSProperties = { fill: 'var(--icon-2, color-mix(in srgb, currentColor 38%, transparent))' };

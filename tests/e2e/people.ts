@@ -19,6 +19,14 @@ export async function welcome(page: Page, companion = 'Zero') {
   await expect(button(page, 'Create')).toBeVisible();
 }
 
+/** The same in any language: the first companion, who is there already. */
+export async function begin(page: Page, lang: 'en' | 'fr' | 'ar') {
+  await page.locator(`.welcome-language[lang=${lang}]`).click();
+  await page.locator('.companion').first().click();
+  await page.locator('.welcome-actions').getByRole('button').last().click();
+  await page.locator('.welcome-actions').waitFor({ state: 'detached' });
+}
+
 export interface NewGame {
   /** The name of the template on the Create page. */
   template: string;
@@ -76,7 +84,7 @@ export async function createGame(page: Page, { template, title, pictures, backgr
 
 /** Plays a memory game to its end, like a child with a very good memory. `onRound` sees every round with one pair found. */
 export async function playMemory(page: Page, onRound?: (round: number) => Promise<unknown>) {
-  const done = page.getByRole('heading', { level: 1, name: /(You made it to the end|You did really well|Every star is yours)!/ });
+  const done = page.locator('.zp-done-title');
   const cards = page.locator('.mem-card');
   const open = page.locator('.mem-card[data-open]');
   // Every round begins with a look at all the cards. After the last one there is a celebration.
@@ -97,15 +105,14 @@ export async function playMemory(page: Page, onRound?: (round: number) => Promis
   }
 }
 
-/** Opens all presents at the end of a game, and says what was in them. */
+/** Unwraps all presents at the end of a game, and says what was in them. */
 export async function openPresents(page: Page): Promise<string[]> {
   const names: string[] = [];
-  for (let first = true; ; first = false) {
-    if (first) await button(page, 'A present for you!').click();
-    await button(page, 'Open the present').click();
+  const more = button(page, 'One more present!');
+  for (let present = button(page, 'A present for you!'); ; present = more) {
+    await present.click();
+    await expect(page.locator('.zp-done')).toHaveAttribute('data-step', 'seen');
     names.push((await page.locator('.zp-done-title').innerText()).trim());
-    const more = button(page, 'One more present!');
     if (!(await more.isVisible())) return names;
-    await more.click();
   }
 }

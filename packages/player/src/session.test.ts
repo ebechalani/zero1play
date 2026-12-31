@@ -114,6 +114,39 @@ describe('a game', () => {
     expect(game.result()).toMatchObject({ completed: true, rounds: 1, durationMs: 11000 });
     expect(play({ activity: activity({ timeLimitSec: 10 }), relaxed: true }).game.timeLeft()).toBeNull();
   });
+  it('has solved a round as soon as everything is right, although its last word is still being said', () => {
+    const { game } = play();
+    game.attempt({ question: 'q', correct: true });
+    game.markSolved();
+    expect(game.getState()).toMatchObject({ phase: 'playing', roundIndex: 0 });
+    expect(game.help()).toBeNull();
+    game.showAnswer();
+    expect(game.getState()).toMatchObject({ phase: 'playing', shown: [], hints: 0 });
+    // Whoever leaves now does not play it again.
+    expect(game.snapshot().roundIndex).toBe(1);
+    expect(game.result().completed).toBe(false);
+    game.complete();
+    game.next();
+    expect(game.getState()).toMatchObject({ phase: 'playing', roundIndex: 1, roundSolved: false });
+    expect(game.snapshot().roundIndex).toBe(1);
+    game.next();
+    expect(game.getState().roundIndex).toBe(1);
+
+    game.goTo(2);
+    game.markSolved();
+    // After the last round only the praise is missing.
+    expect(game.result()).toMatchObject({ completed: true, rounds: 2 });
+    game.next();
+    expect(game.getState().phase).toBe('finished');
+    expect(game.result()).toMatchObject({ completed: true, rounds: 2 });
+  });
+  it('knows no time limit for the praise at the end', () => {
+    const { game, wait } = play({ activity: activity({ timeLimitSec: 10, rounds: 1 }) });
+    game.markSolved();
+    wait(11_000);
+    game.checkTime();
+    expect(game.getState()).toMatchObject({ phase: 'finished', timeUp: false });
+  });
   it('continues exactly where the child stopped', () => {
     const { game, wait } = play();
     game.attempt({ question: 'q', correct: false, resourceId: 'cow' });

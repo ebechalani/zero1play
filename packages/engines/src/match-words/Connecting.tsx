@@ -31,7 +31,7 @@ export function Connecting({ round: { pictureIds, wordIds }, env, api }: Connect
     const resource = env.resource(id);
     if (resource) void api.sayResource(resource);
   };
-  useEnding(tied.length === pictureIds.length && reading === null, env, api);
+  useEnding(tied.length === pictureIds.length, reading === null, env, api);
 
   const connect = (pictureId: string, end: string, target: HTMLElement) => {
     const wordId = wordIds.find((id) => wordOf(id) === end)!;

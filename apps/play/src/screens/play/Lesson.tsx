@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { useParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { Icon } from '@zero1/art';
 import { CharacterView, LibraryProvider } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
@@ -18,6 +18,7 @@ import './lesson.css';
 /** A lesson as a short path: one game after the other. */
 export function Screen() {
   const { lessonId = '' } = useParams();
+  const [params] = useSearchParams();
   const app = useApp();
   const library = useLibraryContent();
   const player = usePlayer();
@@ -36,7 +37,8 @@ export function Screen() {
   if (!lesson) return <Missing onBack={goBack} />;
   if (!player) return null;
 
-  const here = paths.lesson(lessonId);
+  // With the place where the lesson was opened, so that the way back is still the same after a game.
+  const here = paths.lesson(lessonId, params.get('from') ?? undefined);
   const play = (activityId: string, origin: Element) => void go(paths.play(activityId, here), { origin });
   return (
     <LibraryProvider library={library}>

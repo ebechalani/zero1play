@@ -25,7 +25,7 @@ export function Stage({ round, env, api }: StageProps<SortingConfig, SortingRoun
   /** The piece that was touched last. */
   const [inMind, setInMind] = useState<string | null>(null);
   const [isHeard, setHeard] = useState(false);
-  useEnding(isHeard, env, api);
+  useEnding(sorted.length === pieces.length, isHeard, env, api);
 
   const inside = useRevealed(sorted, pieces, env);
   const { shelf, line } = deal(pieces.map(({ id }) => id), plan ? plan.shelf.cols * plan.shelf.rows : 0, inside);

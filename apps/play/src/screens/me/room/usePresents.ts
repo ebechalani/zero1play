@@ -22,7 +22,11 @@ export function usePresents(player: Profile) {
     const unseen = player.rewards.filter(({ seen }) => !seen).map(({ id }) => id);
     return [...unclaimed, ...unseen.flatMap((id) => library.catalog.rewards.find((reward) => reward.id === id) ?? [])];
   });
-  const [party, setParty] = useState<Reward[]>(() => news.slice(-MOST));
+  // What was unwrapped at the end of a game only lies in the drawer, with a star.
+  const [party, setParty] = useState<Reward[]>(() => {
+    const opened = new Set(player.rewards.filter((entry) => entry.opened).map(({ id }) => id));
+    return news.filter(({ id }) => !opened.has(id)).slice(-MOST);
+  });
   const [fresh, setFresh] = useState<ReadonlySet<string>>(
     () => new Set([...(untouched.get(player.id) ?? []), ...news.filter(({ type }) => FOR_THE_ROOM.includes(type)).map(({ id }) => id)]),
   );
@@ -41,6 +45,10 @@ export function usePresents(player: Profile) {
       // Then the same presents are celebrated once more next time, which nobody minds.
       .catch((error: unknown) => console.error('It could not be saved that the presents were seen.', error));
   };
+  // With nothing to unwrap, everything has been seen as soon as the child is here.
+  useEffect(() => {
+    if (party.length === 0 && news.length > 0) finish();
+  }, []);
   const takeOut = (id: string) => setFresh((before) => (before.has(id) ? new Set([...before].filter((other) => other !== id)) : before));
   return { party, finish, fresh, takeOut };
 }

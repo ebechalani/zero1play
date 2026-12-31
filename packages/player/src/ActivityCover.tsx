@@ -64,7 +64,7 @@ function DrawnCover({ activity, library }: { activity: Activity; library: Librar
     return usedResourceIds(activity, ENGINES)
       .filter((id) => !scenery.has(id))
       .flatMap((id) => library.resource(id) ?? [])
-      .filter((resource) => PICTURE_KINDS.includes(resource.kind) && resource.image);
+      .filter((resource) => PICTURE_KINDS.includes(resource.kind) && (resource.image || resource.rig));
   }, [activity, library]);
   return (
     <SceneBackdrop resource={scene.background} className="z1-cover-scene">

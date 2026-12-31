@@ -13,12 +13,19 @@ export async function heard(saying: unknown, speed: number): Promise<void> {
   await Promise.race([Promise.all([saying, wait(MOMENT / speed)]), wait(PATIENCE)]);
 }
 
-/** Completes the round, once. While the game is paused nobody would notice, so it waits. */
-export function useEnding(isOver: boolean, { paused, reveal }: Pick<StageEnv, 'paused' | 'reveal'>, api: Pick<StageApi, 'complete'>) {
+/**
+ * Ends the round, once. That everything is right is told immediately, so nobody loses it who leaves
+ * now. The round is complete when its last word was heard. While the game is paused nobody would
+ * notice, so that waits.
+ */
+export function useEnding(isRight: boolean, isHeard: boolean, { paused, reveal }: Pick<StageEnv, 'paused' | 'reveal'>, api: Pick<StageApi, 'markSolved' | 'complete'>) {
   const isReported = useRef(false);
   useEffect(() => {
-    if (!isOver || paused || reveal || isReported.current) return;
+    if (isRight && !reveal) api.markSolved();
+  }, [isRight, reveal, api]);
+  useEffect(() => {
+    if (!isRight || !isHeard || paused || reveal || isReported.current) return;
     isReported.current = true;
     api.complete();
-  }, [isOver, paused, reveal, api]);
+  }, [isRight, isHeard, paused, reveal, api]);
 }

@@ -39,6 +39,8 @@ export interface TrailPage {
   hasDots: boolean;
   /** Buttons that nothing may hide behind. */
   buttons: Obstacle[];
+  /** The names of the stops, in two lines. */
+  names: Obstacle[];
 }
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
@@ -52,6 +54,8 @@ const SLIM = 0.93;
 const ARROW = 72;
 const DOT = 64;
 const DOTS = 44;
+/** What a finger needs beside a name to touch what lies half behind it. */
+const FINGER = 12;
 
 const isWide = ({ width, height }: TrailRoom) => width >= height;
 
@@ -132,7 +136,8 @@ export function layPage(count: number, wantedPage: number, room: TrailRoom): Tra
   const buttons = [back, on].flatMap((at) => (at ? [{ left: at.x - half, top: at.y - half - 5, right: at.x + half, bottom: at.y + half + 5 }] : []));
   const dots = (pages * DOT * scale) / 2;
   if (foot > 0) buttons.push({ left: width / 2 - dots, top: height - foot, right: width / 2 + dots, bottom: height });
-  return { page, pages, first, points, size, label, line, back, on, hasDots: foot > 0, buttons };
+  const names = points.map(({ x, y }): Obstacle => ({ left: x - label / 2, top: y + size / 2, right: x + label / 2, bottom: y + size / 2 + words, gap: FINGER }));
+  return { page, pages, first, points, size, label, line, back, on, hasDots: foot > 0, buttons, names };
 }
 
 /** A smooth curve through all points, for the `d` of an SVG path. */
@@ -155,30 +160,35 @@ export interface Obstacle {
   top: number;
   right: number;
   bottom: number;
+  /** How near to it the middle of a discovery may lie. Without it, as near as to the edge of the path. */
+  gap?: number;
 }
 
 /**
- * Places small discoveries near where they belong without hiding them behind stops,
- * buttons or the companion: each one moves to the closest free spot.
+ * Places small discoveries near where they belong without hiding them behind stops, names,
+ * buttons or the companion: each one moves to the closest free spot. Where a small screen has no
+ * room for that, they come closer to each other and to the rest, and a finger still finds them.
  */
 export function freeSpots(wanted: Point[], taken: Point[], distance: number, width: number, height: number, margin: number, obstacles: readonly Obstacle[] = []): Point[] {
   const placed: Point[] = [];
   for (const spot of wanted) {
     const start = { x: clamp(spot.x, margin, width - margin), y: clamp(spot.y, margin, height - margin) };
-    const isFree = (point: Point) =>
+    const isFree = (point: Point, share: number) =>
       point.x >= margin && point.x <= width - margin && point.y >= margin && point.y <= height - margin &&
-      taken.every((other) => Math.hypot(other.x - point.x, other.y - point.y) >= distance) &&
-      !obstacles.some(({ left, top, right, bottom }) => point.x > left - margin && point.x < right + margin && point.y > top - margin && point.y < bottom + margin) &&
-      placed.every((other) => Math.hypot(other.x - point.x, other.y - point.y) >= margin * 2);
-    let found: Point | undefined = isFree(start) ? start : undefined;
-    for (let radius = 16; !found && radius < Math.max(width, height); radius += 16) {
-      for (let step = 0; !found && step < 16; step++) {
-        const angle = (step / 16) * Math.PI * 2;
-        const point = { x: start.x + Math.cos(angle) * radius, y: start.y + Math.sin(angle) * radius };
-        if (isFree(point)) found = point;
+      taken.every((other) => Math.hypot(other.x - point.x, other.y - point.y) >= distance * share) &&
+      !obstacles.some(({ left, top, right, bottom, gap = margin }) => point.x > left - gap * share && point.x < right + gap * share && point.y > top - gap * share && point.y < bottom + gap * share) &&
+      placed.every((other) => Math.hypot(other.x - point.x, other.y - point.y) >= margin * 2 * share);
+    const closest = (share: number): Point | undefined => {
+      if (isFree(start, share)) return start;
+      for (let radius = 16; radius < Math.max(width, height); radius += 16) {
+        for (let step = 0; step < 16; step++) {
+          const angle = (step / 16) * Math.PI * 2;
+          const point = { x: start.x + Math.cos(angle) * radius, y: start.y + Math.sin(angle) * radius };
+          if (isFree(point, share)) return point;
+        }
       }
-    }
-    placed.push(found ?? start);
+    };
+    placed.push(closest(1) ?? closest(0.6) ?? start);
   }
   return placed.map(({ x, y }) => ({ x: Math.round(x), y: Math.round(y) }));
 }

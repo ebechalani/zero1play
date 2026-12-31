@@ -1,5 +1,5 @@
 // How a child gets a present that is still on its way: always one friendly thing to do next, never a price.
-import type { Catalog, Mission, Reward } from '@zero1/core';
+import type { Activity, Catalog, Mission, Reward, RewardRule } from '@zero1/core';
 import { definePlural, defineStrings, type Locale, type Phrase, type PluralPhrase } from '@zero1/i18n';
 import { NO_FILTER } from '@zero1/studio/activity-filter.ts';
 import { paths } from '../../../app/paths.ts';
@@ -81,9 +81,22 @@ export interface HowToEarn {
   to: string;
 }
 
+const worldOf = (rule: RewardRule, { worlds }: Places) => ('worldId' in rule ? worlds.find(({ id, enabled }) => id === rule.worldId && enabled) : undefined);
+const storyOf = (rule: RewardRule, { missions }: Places) => (rule.kind === 'mission' ? missions.find(({ id, status }) => id === rule.missionId && status === 'published') : undefined);
+
+/**
+ * Whether the place that a present asks for is here, with something to play in it. Worlds and stories
+ * can leave the app, and some come with a pack. `games` are those in the language of the child.
+ */
+export function isPossible({ rule }: Pick<Reward, 'rule'>, places: Places, games: readonly Pick<Activity, 'worldId'>[]): boolean {
+  if (rule.kind === 'mission') return storyOf(rule, places) !== undefined;
+  if (!('worldId' in rule) || !rule.worldId) return true;
+  return worldOf(rule, places) !== undefined && games.some(({ worldId }) => worldId === rule.worldId);
+}
+
 /** `missing` is what is left to do, at least 1. */
 export function howToEarn({ rule }: Pick<Reward, 'rule'>, missing: number, { t, tn }: Pick<Locale, 't' | 'tn'>, places: Places, from: string): HowToEarn {
-  const world = 'worldId' in rule ? places.worlds.find(({ id, enabled }) => id === rule.worldId && enabled) : undefined;
+  const world = worldOf(rule, places);
   const to = world ? paths.world(world.id) : paths.worlds;
   switch (rule.kind) {
     case 'welcome':
@@ -106,7 +119,7 @@ export function howToEarn({ rule }: Pick<Reward, 'rule'>, missing: number, { t, 
     case 'surprises':
       return { text: tn(P.hidden, missing), to };
     case 'mission': {
-      const mission = places.missions.find(({ id, status }) => id === rule.missionId && status === 'published');
+      const mission = storyOf(rule, places);
       return mission ? { text: t(K.mission, { title: t(mission.title) }), to: paths.story(mission.id, from) } : { text: t(K.story), to };
     }
   }

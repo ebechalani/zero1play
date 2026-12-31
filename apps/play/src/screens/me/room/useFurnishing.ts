@@ -66,7 +66,7 @@ export function useFurnishing({ isFurnishing, room, rewards, view, scene, drawer
     setSelected(id);
   };
   const choose = (piece: Piece) => {
-    if (piece === picked) return select(null);
+    if (piece.item.id === picked?.item.id) return select(null);
     audio.sfx('pick');
     select(piece.item.id);
     focus(piece.item.id);
@@ -127,6 +127,24 @@ export function useFurnishing({ isFurnishing, room, rewards, view, scene, drawer
 
   /* ---------- fingers and mice ---------- */
 
+  /** A tap in the room, on a thing or on an empty place. */
+  const tap = (piece: Piece | null, at: Point) => {
+    const waiting = rewards.find(({ reward }) => reward.id === chosen)?.reward;
+    const thing = waiting && thingOf(waiting);
+    if (waiting && thing) return letDown(moveTo(freshItem(waiting), at), thing, true);
+    // With taps instead of dragging, every second tap is a place, also on another thing.
+    if (picked && (tapMode ? piece?.item.id !== picked.item.id : !piece)) return letDown(moveTo(picked.item, at), picked.thing, false);
+    if (piece) choose(piece);
+    else select(null);
+  };
+  /** A tap on a present in the drawer. The second one puts it where there is space. */
+  const tapNew = (reward: Reward) => {
+    if (chosen === reward.id) return void placeFreely(reward);
+    audio.sfx('pick');
+    select(null);
+    setChosen(reward.id);
+    tell(K.tapPlace, { thing: t(reward.name) });
+  };
   const hand = useHand({
     view,
     scene,
@@ -138,34 +156,19 @@ export function useFurnishing({ isFurnishing, room, rewards, view, scene, drawer
       if (isNew) void speak(reward.name);
       select(null);
     },
+    onTap: (held, at) => (held?.isNew ? tapNew(held.reward) : tap(held, at)),
     onDrop: ({ item, thing, isNew }, spot, corner) => {
       released.set(item.id, corner);
       letDown(moveTo(item, spot), thing, isNew);
     },
     onAway: (held) => (held.isNew ? audio.sfx('close') : putAway(held)),
   });
-  const tap = (piece: Piece | undefined, at: Point) => {
-    const waiting = rewards.find(({ reward }) => reward.id === chosen)?.reward;
-    const thing = waiting && thingOf(waiting);
-    if (waiting && thing) return letDown(moveTo(freshItem(waiting), at), thing, true);
-    // With taps instead of dragging, every second tap is a place, also on another thing.
-    if (picked && (tapMode ? piece !== picked : !piece)) return letDown(moveTo(picked.item, at), picked.thing, false);
-    if (piece) choose(piece);
-    else select(null);
-  };
   /** A pointer went down in the room. */
-  const take = (event: PointerEvent, piece: Piece | undefined) => hand.take(event, piece ? { ...piece, isNew: false } : null, (at) => tap(piece, at));
+  const take = (event: PointerEvent, piece: Piece | undefined) => hand.take(event, piece ? { ...piece, isNew: false } : null);
   /** A pointer went down on a present in the drawer. */
   const takeNew = (event: PointerEvent, reward: Reward) => {
     const thing = thingOf(reward);
-    if (!thing) return;
-    hand.take(event, { item: freshItem(reward), thing, reward, isNew: true }, () => {
-      if (chosen === reward.id) return placeFreely(reward);
-      audio.sfx('pick');
-      select(null);
-      setChosen(reward.id);
-      tell(K.tapPlace, { thing: t(reward.name) });
-    });
+    if (thing) hand.take(event, { item: freshItem(reward), thing, reward, isNew: true });
   };
 
   /* ---------- keys ---------- */

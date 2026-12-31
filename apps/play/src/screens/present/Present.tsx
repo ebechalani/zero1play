@@ -187,16 +187,16 @@ function Controls({ game, steps, index, onActivity, onLeave, onGroup, onRestart,
   const { platform } = useApp();
   const fullscreen = useSignal(platform.fullscreen);
   const [muted, setMuted] = useMuted();
-  const { phase, roundIndex, roundCount, hint } = useStore(game);
+  const { phase, roundIndex, roundCount, roundSolved, hint } = useStore(game);
   const isOver = phase === 'finished';
-  const isSolved = phase === 'solved' || phase === 'answer';
+  const isSolved = !isOver && (roundSolved || phase === 'answer');
   const hasNote = Boolean(t(steps[index]?.note));
 
   const next = () => {
-    const { phase: now, roundIndex: at } = game.getState();
+    const { phase: now, roundIndex: at, roundSolved: isRight } = game.getState();
     if (now === 'finished') return;
-    if (now === 'solved' || now === 'answer') {
-      onRound(now === 'solved');
+    if (isRight || now === 'answer') {
+      onRound(isRight);
       return game.next();
     }
     // Skipping a round is fine. Only the last one needs an end.
