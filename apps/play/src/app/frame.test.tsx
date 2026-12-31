@@ -148,9 +148,10 @@ describe('news', () => {
     expect(news.textContent).toContain('The game boats');
     expect(news.textContent).toContain('Meadow');
     fireEvent.click(within(news).getByRole('button', { name: 'Let us play!' }));
-    await waitFor(() => expect(location.hash).toBe('#/play/boats'), PATIENT);
+    // Whoever leaves before the game is there would see it for a moment, and it speaks as well.
+    await waitFor(() => expect(document.querySelector('.zp')).not.toBeNull(), PATIENT);
+    expect(location.hash).toBe('#/play/boats');
     go('/browse');
-    await waitFor(() => expect(document.querySelector('.browse')).not.toBeNull(), PATIENT);
     await staysSilent(app);
   }, 60_000);
 
