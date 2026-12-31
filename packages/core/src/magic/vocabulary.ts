@@ -45,6 +45,9 @@ export const ENGINE_WORDS = dictionary<EngineId>({
   treasure: 'treasure treasures trésor trésors كنز كنوز',
   where: 'preposition prepositions préposition prépositions حروف_الجر',
   codes: 'braille morse برايل بريل مورس',
+  sums: 'sum sums somme sommes مجموع مجاميع',
+  quiz: 'quiz quizzes مسابقة مسابقات',
+  discover: 'discover discovering explore exploring dictionary découvrir découvrent découverte explorer explorent imagier dictionnaire اكتشاف يكتشف يكتشفون استكشاف قاموس',
 });
 
 /** These name a game, but also something to see. They describe the pictures when nothing else does. */

@@ -71,6 +71,9 @@ describe('parseTeacherRequest', () => {
     expect(parseTeacherRequest('a puzzle and a maze with farm animals')).toMatchObject({ engineHints: ['jigsaw', 'maze'], topicWords: ['farm', 'animals'] });
     expect(parseTeacherRequest('Un casse-tête et un jeu des différences avec des fruits')).toMatchObject({ engineHints: ['jigsaw', 'differences'], topicWords: ['fruits'] });
     expect(parseTeacherRequest('متاهة وأحجية عن الحيوانات')).toMatchObject({ engineHints: ['maze', 'jigsaw'], topicWords: ['الحيوانات'] });
+    expect(parseTeacherRequest('discover farm animals, then a quiz')).toMatchObject({ engineHints: ['discover', 'quiz'], topicWords: ['farm', 'animals'] });
+    expect(parseTeacherRequest('Un imagier et un quiz sur les fruits')).toMatchObject({ engineHints: ['discover', 'quiz'], topicWords: ['fruits'] });
+    expect(parseTeacherRequest('اكتشاف الفواكه ثم مسابقة')).toMatchObject({ engineHints: ['discover', 'quiz'], topicWords: ['الفواكه'] });
     understands('Je voudrais trois jeux faciles sur le thème de la ferme pour mes petits élèves de maternelle', {
       writtenIn: 'fr',
       count: 3,
