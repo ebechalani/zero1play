@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { setLevel, startingConfig, zLevels } from '../kit/config.ts';
 import { text } from '../kit/pictures.ts';
 import { KINDS, type Kind } from './families.ts';
-import { CIRCLES, planFamily, type Circle, type FamilyRound } from './plan.ts';
+import { CIRCLES, ME, planFamily, type Circle, type FamilyRound } from './plan.ts';
 
 const zFamilyConfig = z.object({
   /** Somebody glows and gets a word, or a word is said and somebody is found. */
@@ -40,8 +40,8 @@ export const family: EngineLogic<FamilyConfig, FamilyRound> = {
   schema: zFamilyConfig,
 
   createConfig: ({ catalog, preset }) => zFamilyConfig.parse(startingConfig('family', catalog, preset)),
-  instructions: ({ mode, levels }, difficulty) => {
-    if (levels[difficulty].others) {
+  instructions: ({ mode, levels }, difficulty, round) => {
+    if (round ? round.from !== ME : levels[difficulty].others) {
       return mode === 'name'
         ? text('Two people are glowing. What is one to the other?', 'Deux personnes brillent. Quel est leur lien ?', 'شَخْصَانِ يَلْمَعَانِ. مَا الْقَرَابَةُ بَيْنَهُمَا؟')
         : text('Listen well. Who are we looking for?', 'Écoute bien. Qui cherches-tu ?', 'لِنَسْتَمِعْ جَيِّدًا. عَمَّنْ نَبْحَثُ؟');

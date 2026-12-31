@@ -9,9 +9,9 @@ export const S = defineStrings('mill', {
   canGo: { en: '{place}: {what}, a piece can go here', fr: '{place} : {what}, un pion peut aller ici', ar: '{place}: {what}، يُمْكِنُ وَضْعُ قِطْعَةٍ هُنَا' },
   canTake: { en: '{place}: {what}, can be taken', fr: '{place} : {what}, peut être pris', ar: '{place}: {what}، يُمْكِنُ أَخْذُهَا' },
   empty: { en: 'empty', fr: 'vide', ar: 'فَارِغ' },
-  slid: { en: 'from {from} to {to}', fr: 'de la {from} à la {to}', ar: 'مِنْ {from} إِلَى {to}' },
+  slid: { en: 'from {from} to {to}', fr: 'de la {from} à la {to}', ar: 'نَقْلُ الْقِطْعَة: {from}، ثُمَّ {to}' },
   took: { en: 'takes the piece on {place}', fr: 'prend le pion de la {place}', ar: 'أَخْذُ الْقِطْعَة: {place}' },
-  waiting: { en: '{name}: pieces waiting {n}, pieces taken {taken}', fr: '{name} : pions en attente {n}, pions pris {taken}', ar: '{name}: الْقِطَعُ الْمُنْتَظِرَة {n}، الْقِطَعُ الْمَأْخُوذَة {taken}' },
+  waiting: { en: '{name}: pieces waiting {n}, pieces taken {taken}', fr: '{name} : pions en attente {n}, pions pris {taken}', ar: '{name}: الْقِطَعُ الْمُنْتَظِرَةُ {n}، الْقِطَعُ الْمَأْخُوذَةُ {taken}' },
 
   take: { en: 'A mill! Now take a piece.', fr: 'Un moulin ! Prends un pion.', ar: 'طَاحُونَة! الْآنَ نَأْخُذُ قِطْعَة.' },
   slide: { en: 'Now the pieces slide along the lines.', fr: 'Maintenant, les pions glissent le long des lignes.', ar: 'الْآنَ تَنْزَلِقُ الْقِطَعُ عَلَى الْخُطُوط.' },

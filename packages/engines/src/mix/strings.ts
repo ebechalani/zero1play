@@ -12,7 +12,7 @@ export const S = defineStrings('mix', {
   orangePaint: { en: 'Red and yellow make orange!', fr: 'Le rouge et le jaune donnent de l’orange !', ar: 'الْأَحْمَرُ وَالْأَصْفَرُ يُعْطِيَانِ الْبُرْتُقَالِيّ!' },
   greenPaint: { en: 'Yellow and blue make green!', fr: 'Le jaune et le bleu donnent du vert !', ar: 'الْأَصْفَرُ وَالْأَزْرَقُ يُعْطِيَانِ الْأَخْضَر!' },
   violetPaint: { en: 'Red and blue make purple!', fr: 'Le rouge et le bleu donnent du violet !', ar: 'الْأَحْمَرُ وَالْأَزْرَقُ يُعْطِيَانِ الْبَنَفْسَجِيّ!' },
-  pinkPaint: { en: 'Red and white make pink!', fr: 'Le rouge et le blanc donnent du rose !', ar: 'الْأَحْمَرُ وَالْأَبْيَضُ يُعْطِيَانِ الْوَرْدِيّ!' },
+  pinkPaint: { en: 'Red and white make pink!', fr: 'Le rouge et le blanc donnent du rose !', ar: 'الْأَحْمَرُ وَالْأَبْيَضُ يُعْطِيَانِ الزَّهْرِيّ!' },
   lightYellowPaint: { en: 'Yellow and white make light yellow!', fr: 'Le jaune et le blanc donnent du jaune clair !', ar: 'الْأَصْفَرُ وَالْأَبْيَضُ يُعْطِيَانِ الْأَصْفَرَ الْفَاتِح!' },
   lightBluePaint: { en: 'Blue and white make light blue!', fr: 'Le bleu et le blanc donnent du bleu clair !', ar: 'الْأَزْرَقُ وَالْأَبْيَضُ يُعْطِيَانِ الْأَزْرَقَ الْفَاتِح!' },
   darkRedPaint: { en: 'Red and black make dark red!', fr: 'Le rouge et le noir donnent du rouge foncé !', ar: 'الْأَحْمَرُ وَالْأَسْوَدُ يُعْطِيَانِ الْأَحْمَرَ الدَّاكِن!' },
@@ -21,7 +21,7 @@ export const S = defineStrings('mix', {
   greyPaint: { en: 'White and black make grey!', fr: 'Le blanc et le noir donnent du gris !', ar: 'الْأَبْيَضُ وَالْأَسْوَدُ يُعْطِيَانِ الرَّمَادِيّ!' },
   yellowLight: { en: 'Red light and green light make yellow!', fr: 'La lumière rouge et la lumière verte donnent du jaune !', ar: 'الضَّوْءُ الْأَحْمَرُ وَالضَّوْءُ الْأَخْضَرُ يُعْطِيَانِ الْأَصْفَر!' },
   turquoiseLight: { en: 'Green light and blue light make turquoise!', fr: 'La lumière verte et la lumière bleue donnent du turquoise !', ar: 'الضَّوْءُ الْأَخْضَرُ وَالضَّوْءُ الْأَزْرَقُ يُعْطِيَانِ الْفَيْرُوزِيّ!' },
-  pinkLight: { en: 'Red light and blue light make bright pink!', fr: 'La lumière rouge et la lumière bleue donnent du rose vif !', ar: 'الضَّوْءُ الْأَحْمَرُ وَالضَّوْءُ الْأَزْرَقُ يُعْطِيَانِ الْوَرْدِيّ!' },
+  pinkLight: { en: 'Red light and blue light make bright pink!', fr: 'La lumière rouge et la lumière bleue donnent du rose vif !', ar: 'الضَّوْءُ الْأَحْمَرُ وَالضَّوْءُ الْأَزْرَقُ يُعْطِيَانِ الزَّهْرِيّ!' },
   whiteLight: { en: 'What a surprise! All three lights together make white!', fr: 'Quelle surprise ! Les trois lumières ensemble donnent du blanc !', ar: 'يَا لَلْمُفَاجَأَة! الْأَضْوَاءُ الثَّلَاثَةُ مَعًا تُعْطِي الْأَبْيَض!' },
 
   /* What there is to touch. */
@@ -80,7 +80,7 @@ export const COLORS = defineStrings('mix-colors', {
   violet: { en: 'purple', fr: 'violet', ar: 'بَنَفْسَجِيّ' },
   darkViolet: { en: 'dark purple', fr: 'violet foncé', ar: 'بَنَفْسَجِيٌّ دَاكِن' },
   lilac: { en: 'light purple', fr: 'mauve', ar: 'بَنَفْسَجِيٌّ فَاتِح' },
-  pink: { en: 'pink', fr: 'rose', ar: 'وَرْدِيّ' },
+  pink: { en: 'pink', fr: 'rose', ar: 'زَهْرِيّ' },
   brown: { en: 'brown', fr: 'marron', ar: 'بُنِّيّ' },
   beige: { en: 'beige', fr: 'beige', ar: 'بِيج' },
   white: { en: 'white', fr: 'blanc', ar: 'أَبْيَض' },

@@ -46,7 +46,7 @@ export function Screen() {
   const library = useLibraryContent();
   const { catalog, revision } = library;
   const { engines, notes } = useStudio();
-  const { t, tn } = useLocale();
+  const { t, tn, listOf } = useLocale();
   const playLang = usePlayLang();
   const go = useGo();
   const goBack = useGoBack(paths.create);
@@ -154,7 +154,7 @@ export function Screen() {
           {notFound && (notFound.length > 0 || resources.length === 0) && (
             <p className="magic-unknown" role="status">
               <Icon name="info" />
-              {notFound.length > 0 ? t(S.notFound, { words: notFound.join(', ') }) : t(S.askTopic)}
+              {notFound.length > 0 ? t(S.notFound, { words: listOf(notFound) }) : t(S.askTopic)}
             </p>
           )}
 
@@ -246,7 +246,7 @@ export function Screen() {
 
 /** What the sentence said, to be corrected. */
 function Understood({ request, themeName, onChange }: { request: TeacherRequest; themeName: string | null; onChange(request: TeacherRequest): void }) {
-  const { t, tn, n } = useLocale();
+  const { t, tn, n, listOf } = useLocale();
   const { age, range, difficulty, count, engineHints } = request;
   const facts: { key: keyof TeacherRequest; label: string }[] = [
     ...(count ? [{ key: 'count' as const, label: tn(GAMES, count) }] : []),
@@ -255,7 +255,7 @@ function Understood({ request, themeName, onChange }: { request: TeacherRequest;
     ...(difficulty ? [{ key: 'difficulty' as const, label: t(LEVEL_NAMES[difficulty]) }] : []),
     ...(request.lang ? [{ key: 'lang' as const, label: LANG_INFO[request.lang].nativeName }] : []),
     ...(themeName ? [{ key: 'themeHint' as const, label: themeName }] : []),
-    ...(engineHints.length > 0 ? [{ key: 'engineHints' as const, label: engineHints.map((id) => t(ENGINE_NAMES[id])).join(', ') }] : []),
+    ...(engineHints.length > 0 ? [{ key: 'engineHints' as const, label: listOf(engineHints.map((id) => t(ENGINE_NAMES[id]))) }] : []),
   ];
   if (facts.length === 0) return null;
   return (

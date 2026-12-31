@@ -22,7 +22,7 @@ const SHOW = 420;
 const SMALL = 6;
 
 export function Stage({ round, roundIndex, env, api }: StageProps<MapColorsConfig, MapColorsRound>) {
-  const { t, n, lang } = useLocale();
+  const { t, n, listOf } = useLocale();
   const [board] = useState(() => boardOf(round));
   const { neighbours } = board;
   const colours = board.paints.length;
@@ -160,7 +160,7 @@ export function Stage({ round, roundIndex, env, api }: StageProps<MapColorsConfi
   const room = useMemo(() => planRoom({ width, height, buttons: colours + (isSmall ? 0 : 1), scale: env.scale, isRtl: env.dir === 'rtl' }), [width, height, colours, isSmall, env.scale, env.dir]);
   const view = useMemo(() => viewOf(board, room.frame), [board, room]);
   const nameOfColour = (colour: number) => (colour ? t(COLOUR_NAMES[board.paints[colour - 1]!]) : t(S.sponge));
-  const listed = (list: readonly number[]) => list.map((i) => n(i + 1)).join(lang === 'ar' ? '، ' : ', ');
+  const listed = (list: readonly number[]) => listOf(list.map((i) => n(i + 1)));
   const nameOfPlace = (place: number) => {
     const colour = now.current[place]!;
     return t(board.form === 'map' ? S.region : S.lamp, { n: n(place + 1), colour: colour ? nameOfColour(colour) : t(S.empty), others: listed(neighbours[place]!) });

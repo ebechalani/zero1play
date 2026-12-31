@@ -8,7 +8,7 @@ const templates: TemplateDraft[] = [
     description: text(
       'Two number stones and a sign melt into a new stone, until the number is reached. You choose the signs, the largest number and how many stones there are.',
       'Deux pierres et un signe fondent en une nouvelle pierre, jusqu’à atteindre le nombre. Vous choisissez les opérations, le plus grand nombre et la quantité de pierres.',
-      'ينصهر حجران مع إشارة في حجر جديد، حتى نصل إلى العدد المطلوب. تختارون العمليات وأكبر عدد وكم حجرًا يظهر.',
+      'ينصهر حجران مع إشارة في حجر جديد، حتى نصل إلى العدد المطلوب. تختار العمليات وأكبر عدد وكم حجرًا يظهر.',
     ),
   },
   {

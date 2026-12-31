@@ -118,6 +118,8 @@ export function createDragController(options: () => DragOptions) {
   const listeners = new Set<() => void>();
   const pullers = new Set<(pull: Pull | null) => void>();
   const flights = new Map<string, Animation>();
+  /** Pieces on the way to the place that they were just given to. */
+  const arriving = new Set<string>();
 
   let area: HTMLElement | null = null;
   let state: DragState = AT_REST;
@@ -159,6 +161,7 @@ export function createDragController(options: () => DragOptions) {
   function land({ id, body, home }: PieceEntry) {
     flights.get(id)?.cancel();
     flights.delete(id);
+    arriving.delete(id);
     delete body.dataset.lifted;
     delete home.dataset.away;
     body.style.transform = '';
@@ -454,12 +457,12 @@ export function createDragController(options: () => DragOptions) {
     on('pointercancel', (event) => finish(event, { type: 'cancel', pointerId }));
   }
 
-  /** What a tap is meant for. A piece that flies by itself does not catch it: that is for what lies below. */
+  /** What a tap is meant for. A piece on the way to its new place does not catch it: that is for what lies below. */
   function tapped({ target, detail, clientX, clientY }: MouseEvent): Element {
-    const flying = (target as Element).closest<HTMLElement>('[data-piece][data-lifted]');
+    const isArriving = (element: Element) => arriving.has(pieceAt(element) ?? '');
     // The click of a key or a screen reader has no place, and means what it says.
-    if (!flying || detail === 0 || flying.dataset.piece === state.inHand) return target as Element;
-    return document.elementsFromPoint(clientX, clientY).find((element) => area?.contains(element) && !element.closest('[data-lifted]')) ?? area!;
+    if (detail === 0 || !isArriving(target as Element)) return target as Element;
+    return document.elementsFromPoint(clientX, clientY).find((element) => area?.contains(element) && !isArriving(element)) ?? area!;
   }
 
   function click(event: MouseEvent) {
@@ -567,6 +570,7 @@ export function createDragController(options: () => DragOptions) {
       if (!before || width === 0 || (piece.id === held && piece.body.style.transform !== '')) return [];
       const now = centreOf(boxOf(piece.body));
       if (Math.hypot(before.x - now.x, before.y - now.y) < 1 && Math.abs(before.width - width) < 1) return [];
+      if (before === landed?.sight) arriving.add(piece.id);
       return { piece, from: poseAt(before, piece, { angle: before.angle, scale: (before.scale * before.width) / width }) };
     });
     for (const { piece, from } of legs) send(piece, [flight(from, HOME, 0.5)]);

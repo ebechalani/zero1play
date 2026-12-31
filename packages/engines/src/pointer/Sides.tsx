@@ -21,7 +21,7 @@ const SWAP = 1100;
 
 /** Things wait on a table. The left mouse button sends them down the left slide, the right button down the right one. */
 export function Sides({ round, roundIndex, env, api }: Omit<StageProps<PointerConfig, SidesRound>, 'roundCount'>) {
-  const { t } = useLocale();
+  const { t, listOf } = useLocale();
   const root = useRef<HTMLDivElement>(null);
   const thing = useRef<HTMLDivElement>(null);
   const { width, height } = useStageSize(root);
@@ -128,7 +128,7 @@ export function Sides({ round, roundIndex, env, api }: Omit<StageProps<PointerCo
   useArrows(root, !env.paused);
   useEnding(isDone, isHeard, env, api);
 
-  const names = (side: Side) => round.signs[isSwapped ? other(side) : side].map((id) => t(env.resource(id)?.name)).join(', ');
+  const names = (side: Side) => listOf(round.signs[isSwapped ? other(side) : side].map((id) => t(env.resource(id)?.name)));
   const path = (side: Side) => {
     const [a, b, c, d] = plan.slides[side];
     return `M${a}C${b} ${c} ${d}`;

@@ -28,27 +28,28 @@ export interface Riddle {
 }
 
 export function useDescribe() {
-  const { t, n } = useLocale();
+  const { t, n, listOf } = useLocale();
+  const all = (...looks: (string | false)[]) => listOf(looks.filter((look) => look !== false));
   return (figure: Figure): string => {
     const color = t(LOOKS[figure.color]);
     switch (figure.kind) {
       case 'toy':
-        return [
+        return all(
           t(LOOKS[figure.shape]), color, figure.isSmall && t(LOOKS.small), figure.isStriped && t(LOOKS.striped),
-          figure.dots > 0 && t(LOOKS.dots, { n: n(figure.dots) }), figure.inner && t(LOOKS.inside, { shape: t(LOOKS[figure.inner]) }),
-        ].filter(Boolean).join(', ');
+          figure.dots > 0 && t(LOOKS.dots, { n: n(figure.dots) }), !!figure.inner && t(LOOKS.inside, { shape: t(LOOKS[figure.inner]) }),
+        );
       case 'fish':
-        return [t(LOOKS.fish), color, t(LOOKS[figure.turn]), figure.isSmall && t(LOOKS.small), figure.isStriped && t(LOOKS.striped)].filter(Boolean).join(', ');
+        return all(t(LOOKS.fish), color, t(LOOKS[figure.turn]), figure.isSmall && t(LOOKS.small), figure.isStriped && t(LOOKS.striped));
       case 'butterfly': {
         const [left, right] = [figure.left, figure.right].map((wing) => wing.map((count) => n(count)).join(' + '));
-        return [t(LOOKS.butterfly), color, t(LOOKS.wings, { left, right })].join(', ');
+        return all(t(LOOKS.butterfly), color, t(LOOKS.wings, { left, right }));
       }
       case 'beetle':
-        return [t(LOOKS.beetle), color, t(LOOKS.wings, { left: n(figure.left), right: n(figure.right) })].join(', ');
+        return all(t(LOOKS.beetle), color, t(LOOKS.wings, { left: n(figure.left), right: n(figure.right) }));
       case 'blocks': {
         const cubes = cubesOf(figure);
         const rows = [...new Set(cubes.map(([, y]) => y))].map((row) => cubes.filter(([, y]) => y === row).map(([x]) => n(x + 1)).join(' '));
-        return [t(LOOKS.blocks), color, t(LOOKS.rows, { rows: rows.join(' / ') })].join(', ');
+        return all(t(LOOKS.blocks), color, t(LOOKS.rows, { rows: rows.join(' / ') }));
       }
     }
   };

@@ -10,8 +10,8 @@ export const shareOf = (job: DownloadJob) => (job.totalBytes > 0 ? job.doneBytes
 /** The running download, wherever it was started. It can wait, go on after a restart, or be stopped. */
 export function DownloadBar({ job, names }: { job: DownloadJob; names: string[] }) {
   const { content } = useApp();
-  const { t, lang } = useLocale();
-  const list = names.length > 0 ? names.join(', ') : t(S.aPack);
+  const { t, listOf, lang } = useLocale();
+  const list = names.length > 0 ? listOf(names) : t(S.aPack);
   const running = job.status === 'downloading';
   return (
     <section className="download-bar" aria-label={t(running ? S.downloading : S.waiting, { names: list })}>

@@ -32,7 +32,7 @@ export const NAME: Record<NameId, { en: string; fr: string; ar: string }> = defi
   sophia: { en: 'Sophia', fr: 'Sophie', ar: 'صُوفِيَا' },
   martha: { en: 'Martha', fr: 'Marthe', ar: 'مَرْتَا' },
   diana: { en: 'Diana', fr: 'Diane', ar: 'دِيَانَا' },
-  joan: { en: 'Joan', fr: 'Jeanne', ar: 'جَانّ' },
+  joan: { en: 'Joan', fr: 'Jeanne', ar: 'جَانِيت' },
   joseph: { en: 'Joseph', fr: 'Joseph', ar: 'يُوسُف' },
   george: { en: 'George', fr: 'Georges', ar: 'جُورْج' },
   farid: { en: 'Farid', fr: 'Farid', ar: 'فَرِيد' },
@@ -46,7 +46,7 @@ export const NAME: Record<NameId, { en: string; fr: string; ar: string }> = defi
 });
 
 export const S = defineStrings('family', {
-  tree: { en: 'This family', fr: 'Cette famille', ar: 'هَذِهِ الْعَائِلَة' },
+  tree: { en: 'This family', fr: 'Cette famille', ar: 'هٰذِهِ الْعَائِلَة' },
   me: { en: 'me', fr: 'moi', ar: 'أَنَا' },
   thisIsMe: { en: 'That’s me!', fr: 'C’est moi !', ar: 'أَنَا هُنَا!' },
   answers: { en: 'Answers', fr: 'Réponses', ar: 'الْأَجْوِبَة' },
@@ -68,13 +68,14 @@ export const S = defineStrings('family', {
   hisGrandchild: { en: 'I am his grandchild.', fr: 'Je suis un de ses petits-enfants.', ar: 'أَنَا مِنْ أَحْفَادِهِ.' },
   sameHome: { en: 'We have the same grandparents.', fr: 'Nous avons les mêmes grands-parents.', ar: 'جَدُّنَا وَاحِدٌ وَجَدَّتُنَا وَاحِدَة.' },
 
+  about: { en: '{name}, {who}', fr: '{name}, {who}', ar: '{name}، {who}' },
   onlyChildOf: { en: 'child of {one}', fr: 'enfant de {one}', ar: 'مِنْ أَوْلَادِ {one}' },
   childOf: { en: 'child of {one} and {other}', fr: 'enfant de {one} et de {other}', ar: 'مِنْ أَوْلَادِ {one} وَ{other}' },
 
   fillIn: {
     en: 'This family is mine: the one with the star is me. Write under every face who it is.',
     fr: 'Voici ma famille : l’étoile, c’est moi. Écris sous chaque visage qui c’est.',
-    ar: 'هَذِهِ عَائِلَتِي، وَالنَّجْمَةُ هِيَ أَنَا. نَكْتُبُ تَحْتَ كُلِّ وَجْهٍ مَنْ هُوَ.',
+    ar: 'هٰذِهِ عَائِلَتِي، وَالنَّجْمَةُ هِيَ أَنَا. نَكْتُبُ تَحْتَ كُلِّ وَجْهٍ مَنْ هُوَ.',
   },
   wordBox: { en: 'Words that help', fr: 'Des mots pour t’aider', ar: 'كَلِمَاتٌ تُسَاعِدُنَا' },
 });

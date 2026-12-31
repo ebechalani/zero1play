@@ -121,7 +121,7 @@ function LessonCard({ item, packs }: { item: AdminItem<'sequence'>; packs: Packs
 
 /** Everybody, or those who have one of its packs. Something finished that nobody gets deserves a word. */
 function WhoGetsIt({ item: { status, inCore }, packs = [] }: { item: AdminItem; packs: Packs }) {
-  const { t } = useLocale();
+  const { t, listOf } = useLocale();
   if (status === 'published' && !inCore && !packs.some((pack) => pack.status === 'published'))
     return (
       <span className="lesson-card-packs" data-missing>
@@ -134,7 +134,7 @@ function WhoGetsIt({ item: { status, inCore }, packs = [] }: { item: AdminItem; 
   return (
     <span className="lesson-card-packs">
       <Icon name="packs" />
-      {homes.join(', ')}
+      {listOf(homes)}
     </span>
   );
 }

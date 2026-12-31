@@ -204,6 +204,13 @@ describe('the round year', () => {
     const kinds = LEVELS.map((level) => new Set(rounds.filter((one) => one.level === level).map(({ round }) => `${round.mode} ${round.ring}`)));
     expect(kinds.map((kind) => [...kind].sort())).toEqual([['order week'], ['order months', 'order seasons'], ['steps months', 'steps week']]);
   });
+  it('says what each round asks, also when a teacher mixes the tasks', () => {
+    const mixed = calendar.schema.parse({ mode: 'year', levels: { 1: { year: ['week', 'months', 'day-steps'] } } });
+    const words = plan(mixed, 1, 5, 9).map((round) => [`${round.mode} ${(round as OrderRound).ring}`, calendar.instructions(mixed, 1, round).en]);
+    expect(Object.fromEntries(words)).toEqual({
+      'order week': 'Let’s put the days in order!', 'order months': 'Let’s put the year in order!', 'steps week': 'Let’s count around the ring!',
+    });
+  });
 });
 
 it('makes as many rounds as a teacher wants, with every single task alone', () => {

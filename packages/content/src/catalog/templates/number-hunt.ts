@@ -8,7 +8,7 @@ const templates: TemplateDraft[] = [
     description: text(
       'A garden full of small sums. Children water all those that make the number on the sign, and they turn into flowers. Plus, minus, times and divided by, as you choose.',
       'Un jardin rempli de petits calculs. Les enfants arrosent tous ceux qui font le nombre du panneau, et ils deviennent des fleurs. Additions, soustractions, multiplications et divisions, à votre choix.',
-      'حديقة مليئة بمسائل صغيرة. يسقي الأطفال كل مسألة ناتجها العدد المكتوب على اللوحة، فتصير زهرة. جمع وطرح وضرب وقسمة بحسب اختياركم.',
+      'حديقة مليئة بمسائل صغيرة. يسقي الأطفال كل مسألة ناتجها العدد المكتوب على اللوحة، فتصير زهرة. جمع وطرح وضرب وقسمة بحسب اختيارك.',
     ),
   },
   {
@@ -26,7 +26,7 @@ const templates: TemplateDraft[] = [
     description: text(
       'Children find the multiples of 2, 5 or 10 among many numbers, and later those of 7, 8, 9 or 12. You choose the times tables.',
       'Les enfants trouvent les multiples de 2, 5 ou 10 parmi beaucoup de nombres, puis ceux de 7, 8, 9 ou 12. Vous choisissez les tables.',
-      'يجد الأطفال مضاعفات 2 أو 5 أو 10 بين أعداد كثيرة، ثم مضاعفات 7 أو 8 أو 9 أو 12. تختارون أنتم الجداول.',
+      'يجد الأطفال مضاعفات 2 أو 5 أو 10 بين أعداد كثيرة، ثم مضاعفات 7 أو 8 أو 9 أو 12. أنت تختار الجداول.',
     ),
   },
   {

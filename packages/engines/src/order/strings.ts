@@ -12,7 +12,7 @@ export const S = defineStrings('order', {
   up: { en: 'From small to large.', fr: 'Du plus petit au plus grand.', ar: 'مِنَ الْأَصْغَرِ إِلَى الْأَكْبَرِ.' },
   down: { en: 'Now from large to small!', fr: 'Maintenant, du plus grand au plus petit !', ar: 'وَالْآنَ مِنَ الْأَكْبَرِ إِلَى الْأَصْغَر!' },
   line: { en: 'The sentence', fr: 'La phrase', ar: 'الْجُمْلَة' },
-  listen: { en: 'Touch a picture to hear about it.', fr: 'Touche une image pour l’écouter.', ar: 'نَلْمَسُ صُورَةً لِنَسْمَعَ قِصَّتَهَا.' },
+  listen: { en: 'Touch a picture to hear about it.', fr: 'Touche une image pour l’écouter.', ar: 'نَلْمِسُ صُورَةً لِنَسْمَعَ قِصَّتَهَا.' },
   film: { en: 'The story as a film', fr: 'L’histoire en film', ar: 'الْقِصَّةُ فِي فِيلْمٍ' },
   onward: { en: 'Next picture', fr: 'Image suivante', ar: 'الصُّورَةُ التَّالِيَة' },
 });

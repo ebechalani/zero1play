@@ -114,7 +114,7 @@ const NAMED = 3;
 const OPENED = { first: 60, step: 240 };
 
 function EventRow({ event, isCut }: { event: LogEvent; isCut: boolean }) {
-  const { t, tn, n, lang } = useLocale();
+  const { t, tn, n, listOf, lang } = useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const [shown, setShown] = useState(OPENED.first);
   const { who, action, kind, entries } = event;
@@ -161,7 +161,7 @@ function EventRow({ event, isCut }: { event: LogEvent; isCut: boolean }) {
               ))}
             </>
           )}
-          {isFew && names.length > 0 && `${lang === 'fr' ? '\u00A0: ' : ': '}${names.join(lang === 'ar' ? '، ' : ', ')}`}
+          {isFew && names.length > 0 && `${lang === 'fr' ? '\u00A0: ' : ': '}${listOf(names)}`}
         </p>
         {!isFew && kind && !isOpen && (
           <span className="log-looks">

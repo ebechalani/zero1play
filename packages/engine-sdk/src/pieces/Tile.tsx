@@ -1,6 +1,6 @@
 import { createContext, useContext, type CSSProperties, type ReactNode } from 'react';
 import { Icon, type IconName } from '@zero1/art';
-import { useT } from '@zero1/i18n';
+import { useLocale } from '@zero1/i18n';
 import { cx } from '@zero1/ui';
 import { usePress } from '../shared/press.ts';
 import { S } from '../strings.ts';
@@ -47,7 +47,7 @@ export const sizeStyle = (size: TileProps['size']): CSSProperties | undefined =>
 
 /** The body of every piece: a vinyl tile that can be pressed, chosen, right, and done. */
 export function Tile({ state: own = 'idle', onPress, size, paint = 'white', label, className, style, children }: TileProps) {
-  const t = useT();
+  const { t, listOf } = useLocale();
   const around = useContext(PieceStateContext);
   const state = own === 'idle' ? around : own;
   const sign = SIGNS[state];
@@ -73,7 +73,7 @@ export function Tile({ state: own = 'idle', onPress, size, paint = 'white', labe
     <button
       type="button"
       {...attributes}
-      aria-label={label && (state in WORDS ? `${label}, ${t(WORDS[state as keyof typeof WORDS])}` : label)}
+      aria-label={label && listOf([label, ...(state in WORDS ? [t(WORDS[state as keyof typeof WORDS])] : [])])}
       aria-pressed={state === 'selected' || undefined}
       // Not `disabled`: a piece that was just pressed would lose the focus, and with it the place of the reader.
       aria-disabled={still || undefined}

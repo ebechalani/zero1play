@@ -50,7 +50,7 @@ export function sentences(say: Locale['t'], people: readonly Person[]) {
     about(id: string) {
       const [one, other] = find(people, id).parents.filter((parent) => !find(people, parent).isUnseen);
       if (!one) return nameOf(id);
-      return `${nameOf(id)}, ${other ? say(S.childOf, { one: nameOf(one), other: nameOf(other) }) : say(S.onlyChildOf, { one: nameOf(one) })}`;
+      return say(S.about, { name: nameOf(id), who: other ? say(S.childOf, { one: nameOf(one), other: nameOf(other) }) : say(S.onlyChildOf, { one: nameOf(one) }) });
     },
   };
 }

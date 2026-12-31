@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Icon } from '@zero1/art';
 import { DragArea, DragPiece, DropTarget, FitPieces, PieceGap, useEnding, usePress, useStageSize, useTargetView, type StageProps } from '@zero1/engine-sdk';
+import { useLocale } from '@zero1/i18n';
 import { weekFrom } from './dates.ts';
 import type { CalendarConfig } from './logic.ts';
 import { Paints } from './Paints.tsx';
@@ -24,6 +25,7 @@ const placeOf = (item: number) => `place ${item}`;
 /** Days, seasons or months go around in a ring, and some of them are missing. */
 export function Order({ round, config, env, api }: StageProps<CalendarConfig, OrderRound>) {
   const { ring, gaps, tray } = round;
+  const { listOf } = useLocale();
   const words = useWords(env.lang, config.monthNames);
   const order = useMemo(() => (ring === 'week' ? weekFrom(config.firstDay) : Array.from({ length: RING_SIZE[ring] }, (_, i) => i)), [ring, config.firstDay]);
   const [placed, setPlaced] = useState<readonly number[]>([]);
@@ -40,7 +42,7 @@ export function Order({ round, config, env, api }: StageProps<CalendarConfig, Or
   const isOver = isFull || env.reveal;
   const name = (item: number) => words.itemName(ring, item);
   const before = next === undefined ? [] : order.slice(Math.max(0, order.indexOf(next) - LEAD), order.indexOf(next));
-  const question = words.spoken(S.next, { names: before.map(name).join(env.lang === 'ar' ? '، ' : ', ') });
+  const question = words.spoken(S.next, { names: listOf(before.map(name)) });
   const voice = useVoice(env, api, question);
   const finish = () => voice.end(words.spoken(WHOLE[ring]));
   // At the end everything hops once, from the top around. Then the whole ring gets its sentence.

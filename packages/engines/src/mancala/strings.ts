@@ -14,8 +14,8 @@ export const S = defineStrings('mancala', {
   tip: { en: 'From here, the last seed brings a harvest!', fr: 'D’ici, la dernière graine fait une récolte !', ar: 'الْبَذْرَةُ الْأَخِيرَةُ مِنْ هُنَا تَأْتِي بِالْحَصَاد!' },
 
   won: { en: 'You have harvested more seeds! Well done!', fr: 'Tu as récolté plus de graines ! Bravo !', ar: 'حَصَدْنَا بُذُورًا أَكْثَر! أَحْسَنَّا!' },
-  lost: { en: 'This time {name} has more seeds. Another match?', fr: 'Cette fois, {name} a plus de graines. On refait une partie ?', ar: 'الْبُذُورُ الْأَكْثَرُ هٰذِهِ الْمَرَّةَ مَعَ {name}. هَلْ نَلْعَبُ مَرَّةً أُخْرَى؟' },
+  lost: { en: 'This time {name} has more seeds. Another match?', fr: 'Cette fois, {name} a plus de graines. On refait une partie ?', ar: 'مَعَ {name} بُذُورٌ أَكْثَرُ هٰذِهِ الْمَرَّة. هَلْ نَلْعَبُ مَرَّةً أُخْرَى؟' },
   draw: { en: 'Both have the same number of seeds. Well played!', fr: 'Vous avez autant de graines l’un que l’autre. Bien joué !', ar: 'الْبُذُورُ مُتَسَاوِيَة! لَعِبْنَا جَيِّدًا.' },
-  beside: { en: '{name} has more seeds! Well played, both of you.', fr: '{name} a plus de graines ! Bien joué, tous les deux.', ar: 'الْبُذُورُ الْأَكْثَرُ مَعَ {name}! لَعِبْنَا مَعًا لَعِبًا جَمِيلًا.' },
+  beside: { en: '{name} has more seeds! Well played, both of you.', fr: '{name} a plus de graines ! Bien joué, tous les deux.', ar: 'مَعَ {name} بُذُورٌ أَكْثَر! لَعِبْنَا مَعًا لَعِبًا جَمِيلًا.' },
 });
 export const WORDS: Partial<EndingWords> = { won: S.won, lost: S.lost, draw: S.draw, beside: S.beside };

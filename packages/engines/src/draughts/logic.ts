@@ -137,8 +137,8 @@ export const draughts: EngineLogic<DraughtsConfig, DraughtsRound> = {
       id: 'size', type: 'choice', level: true,
       label: text('Board', 'Damier', 'اللوحة'),
       options: [
-        { value: '6', label: text('Small, 6 by 6 squares', 'Petit, 6 cases sur 6', 'صغيرة، ٦ في ٦ مربعات') },
-        { value: '8', label: text('Big, 8 by 8 squares', 'Grand, 8 cases sur 8', 'كبيرة، ٨ في ٨ مربعات') },
+        { value: '6', label: text('Small, 6 by 6 squares', 'Petit, 6 cases sur 6', 'صغيرة، 6 في 6 مربعات') },
+        { value: '8', label: text('Big, 8 by 8 squares', 'Grand, 8 cases sur 8', 'كبيرة، 8 في 8 مربعات') },
       ],
       visible: isGame,
       get: (config, level) => config.levels[level].size,

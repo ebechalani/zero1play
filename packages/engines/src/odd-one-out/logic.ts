@@ -40,7 +40,7 @@ export type OddConfig = z.output<typeof zOddConfig>;
 export type OddRound = PictureRound | FigureRound;
 
 const FACT_NAMES: Record<(typeof FACTS)[number], LocalizedText> = {
-  category: text('Kind of thing', 'Sorte de chose', 'نوع الشيء'),
+  category: text('Kind of thing', 'Catégorie', 'نوع الشيء'),
   color: text('Colour', 'Couleur', 'اللون'),
   habitat: text('Where animals live', 'Milieu de vie', 'مكان عيش الحيوان'),
   movement: text('How animals move', 'Déplacement des animaux', 'حركة الحيوان'),
@@ -69,7 +69,7 @@ const RULE_NAMES: Record<Rule, LocalizedText> = {
   symmetry: text('Symmetrical wings', 'Ailes symétriques', 'أجنحة متناظرة'),
   even: text('Even or odd number of dots', 'Nombre pair ou impair de points', 'عدد نقاط زوجي أو فردي'),
   corners: text('As many dots as corners', 'Autant de points que de coins', 'نقاط بعدد الزوايا'),
-  mirror: text('Turned or mirrored', 'Tourné ou en miroir', 'مدوّر أو معكوس كالمرآة'),
+  mirror: text('Turned or mirrored', 'Tourné ou en miroir', 'دوران أو انعكاس في المرآة'),
   ten: text('Dots that make ten', 'Points qui font dix', 'نقاط مجموعها عشرة'),
 };
 
@@ -135,7 +135,7 @@ const settings: SettingSpec<OddConfig>[] = [
 const MESSAGES = {
   'too-few': text(
     'Add at least two pictures that have something in common, and one that does not belong.',
-    'Ajoutez au moins deux images qui ont un point commun et une qui n’en fait pas partie.',
+    'Ajoutez au moins deux images qui ont un point commun, et une qui ne va pas avec elles.',
     'أضف صورتين على الأقل بينهما شيء مشترك، وصورة لا تنتمي إليهما.',
   ),
   'too-quiet': text(
@@ -176,7 +176,7 @@ export const oddOneOut: EngineLogic<OddConfig, OddRound> = {
   instructions: ({ by }, difficulty) => {
     if (by === 'sound') return text('Listen. Which one does not belong?', 'Écoute bien. Où est l’intrus ?', 'نَسْتَمِعُ جَيِّدًا. مَا الَّذِي لَا يَنْتَمِي إِلَى الْبَقِيَّة؟');
     if (by === 'kind') return text('One of them does not belong. Which one?', 'Il y a un intrus. Où est-il ?', 'وَاحِدٌ مِنْهَا لَا يَنْتَمِي إِلَى الْبَقِيَّة. مَا هُوَ؟');
-    if (difficulty === 3) return text('The others share a secret. Which one does not fit?', 'Les autres ont un secret. Où est l’intrus ?', 'لِلْبَقِيَّةِ سِرّ. أَيُّهَا الْمُخْتَلِف؟');
+    if (difficulty === 3) return text('The others share a secret. Which one does not fit?', 'Les autres ont un secret. Où est l’intrus ?', 'لِلْبَقِيَّةِ سِرّ. أَيُّهَا مُخْتَلِف؟');
     return text('One is different. Which one?', 'L’un d’eux est différent. Lequel ?', 'وَاحِدٌ مِنْهَا مُخْتَلِف. مَا هُوَ؟');
   },
   resourceIds: ({ by, items, others }) => (by === 'rule' ? [] : [...new Set([...items, ...others])]),

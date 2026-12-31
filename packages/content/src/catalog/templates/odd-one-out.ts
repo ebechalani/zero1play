@@ -15,7 +15,7 @@ const templates: TemplateDraft[] = [
     id: 'odd-figure-out', engineId: 'odd-one-out', group: 'logic', preset: { by: 'rule' },
     name: text('The odd figure', 'La figure intruse', 'الشَّكْلُ الْمُخْتَلِف'),
     description: text(
-      'One little figure breaks the rule of the others. First it has another shape, colour, size or direction, then other details distract, and at last children look for even numbers, symmetry, mirror images or dots that make ten.',
+      'One little figure breaks the rule of the others. First it has another shape, colour, size or direction, then other details distract, and finally children look for even numbers, symmetry, mirror images or dots that make ten.',
       'Une petite figure ne suit pas la règle des autres. D’abord par sa forme, sa couleur, sa taille ou sa direction, puis avec des détails qui détournent l’attention, enfin avec des nombres pairs, la symétrie, des images en miroir ou des points qui font dix.',
       'شكل صغير يخالف قاعدة البقية: أولًا في الشكل أو اللون أو الحجم أو الاتجاه، ثم مع تفاصيل تشتت الانتباه، وأخيرًا مع الأعداد الزوجية والتناظر والصور المعكوسة ونقاط مجموعها عشرة.',
     ),

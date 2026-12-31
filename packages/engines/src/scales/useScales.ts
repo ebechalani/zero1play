@@ -30,7 +30,7 @@ interface ScalesOptions {
 }
 
 export function useScales({ round, env, api, words, nameOf, dial }: ScalesOptions) {
-  const { t, spoken } = useLocale();
+  const { t, listOf, spoken } = useLocale();
   const { mode, supply, both, hasSums, labels, unit, facts } = round;
   const { paused, reveal, speed, hint } = env;
   const sayNumber = useNumberVoice(api);
@@ -53,7 +53,7 @@ export function useScales({ round, env, api, words, nameOf, dial }: ScalesOption
 
   const tell = (places: Places) => {
     const { left, right } = pans(round, places);
-    const on = (side: Place) => supply.flatMap((_, i) => (places[i] === side ? nameOf(i) : [])).join(', ') || t(S.empty);
+    const on = (side: Place) => listOf(supply.flatMap((_, i) => (places[i] === side ? nameOf(i) : []))) || t(S.empty);
     // What the parcel weighs is what has to be found out.
     const first = mode === 'numbers' ? [words.say(left)] : [];
     const second = mode === 'numbers' || hasSums ? words.say(right) : on('right');

@@ -92,11 +92,11 @@ interface SquareProps {
 }
 
 function MapSquare({ square, round, words, look, isFocus, onPress }: SquareProps) {
-  const { t } = useLocale();
+  const { t, listOf } = useLocale();
   const press = usePress<HTMLButtonElement>((button) => onPress(square, button));
   const landmark = round.landmarks.find((landmark) => same(landmark.at, square));
   const { call, print, isDot, treasure } = look;
-  const parts = [words.place(square), landmark && t(PLACES[landmark.id]), treasure && t(treasure.resource?.name ?? S.coin)];
+  const parts = [words.place(square), ...(landmark ? [t(PLACES[landmark.id])] : []), ...(treasure ? [t(treasure.resource?.name ?? S.coin)] : [])];
   return (
     <button
       type="button"
@@ -107,7 +107,7 @@ function MapSquare({ square, round, words, look, isFocus, onPress }: SquareProps
       data-landmark={landmark?.id}
       data-dug={treasure?.isNew || undefined}
       tabIndex={isFocus ? 0 : -1}
-      aria-label={parts.filter(Boolean).join(', ')}
+      aria-label={listOf(parts)}
       style={at(square)}
       {...press}
     >

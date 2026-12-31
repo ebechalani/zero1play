@@ -80,7 +80,7 @@ export const lights: EngineLogic<LightsConfig, LightsRound> = {
   description: text(
     'A puzzle with a house at night: every window that is pressed changes its neighbours, too. Which windows make the whole house dark?',
     'Un casse-tête avec une maison la nuit : chaque fenêtre que l’on touche change aussi ses voisines. Lesquelles plongent toute la maison dans le noir ?',
-    'لغز في بيت ليلا: كل نافذة نضغطها تغيّر جاراتها أيضا. أي النوافذ تجعل البيت كله مظلما؟',
+    'لغز في بيت ليلًا: كل نافذة نضغطها تغيّر جاراتها أيضًا. أي النوافذ تجعل البيت كله مظلمًا؟',
   ),
   schema: zLightsConfig,
 

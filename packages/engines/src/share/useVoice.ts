@@ -10,13 +10,15 @@ const SCALE = [0, 2, 4, 5, 7, 9, 11];
 const pitchOf = (count: number) => 60 + 12 * Math.floor((count - 1) / 7) + SCALE[(count - 1) % 7];
 
 export function useVoice(api: StageApi) {
-  const { spoken, t, n } = useLocale();
+  const { spoken, t, n, lang } = useLocale();
   return {
     say(text: LocalizedText, values: Record<string, number> = {}) {
       api.announce(t(text, Object.fromEntries(Object.entries(values).map(([key, value]) => [key, n(value)]))));
       return api.say(spoken(text, values));
     },
-    sayWish: ({ kind, amount }: Wish) => void api.say(spoken({ more: S.wishMore, twice: S.wishTwice, fewer: S.wishFewer }[kind], { n: amount, by: BY[amount] })),
+    /** Arabic says how many more with a word of its own. */
+    sayWish: ({ kind, amount }: Wish) =>
+      void api.say(spoken({ more: S.wishMore, twice: S.wishTwice, fewer: S.wishFewer }[kind], { n: lang === 'ar' ? BY[amount] : amount })),
     /** The more things lie on a plate, the higher it sounds. */
     ring: (count: number, isAdded = true) => api.note(pitchOf(Math.max(1, count)), { instrument: 'marimba', seconds: 0.4, volume: isAdded ? 0.75 : 0.35 }),
     /** Into the jar. */

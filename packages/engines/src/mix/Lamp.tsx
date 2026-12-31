@@ -26,7 +26,7 @@ const dotAt = (i: number, steps: number) => ({ cx: 60 + (i - (steps - 1) / 2) * 
 
 /** A spotlight that shines upwards. Touching it makes it brighter; with one step more than the last one it is off again. */
 export function Lamp({ index, plan, step, steps, mark, way, invites, isActive, set }: LampProps) {
-  const { t, n } = useLocale();
+  const { t, n, listOf } = useLocale();
   const lamp = LAMPS[index];
   const name = t(COLORS[lamp]);
   const color = toCss(addLights(LAMPS.map((_, i) => (i === index ? 1 : 0)), 1));
@@ -54,7 +54,7 @@ export function Lamp({ index, plan, step, steps, mark, way, invites, isActive, s
         className="mix-lamp"
         data-lamp={lamp}
         style={{ width: plan.lamp, height: plan.lamp, '--label': `${plan.lamp * 0.18}px` } as CSSProperties}
-        aria-label={`${t(S.lamp, { color: name })}${steps > 1 ? `, ${n(step)}` : ''}`}
+        aria-label={listOf([t(S.lamp, { color: name }), ...(steps > 1 ? [n(step)] : [])])}
         aria-pressed={steps === 1 ? step > 0 : undefined}
         aria-disabled={!isActive}
         data-on={step > 0 || undefined}

@@ -41,7 +41,7 @@ const SHAKE: Keyframe[] = [0, -7, 6, -4, 3, 0].map((x) => ({ transform: `transla
 
 /** A strong box. The code is on its door, and something waits behind it. */
 export function Door({ game, room, item, env }: DoorProps) {
-  const { t, n } = useLocale();
+  const { t, n, listOf } = useLocale();
   const door = useRef<HTMLDivElement>(null);
   const { row, wanted, refusal, isFull, isUnlocked, isTurning, mayPlay, lampAt, counts, ghostAt, nameOf, tip } = game;
   const press = usePress<HTMLButtonElement>(() => game.turn());
@@ -71,7 +71,7 @@ export function Door({ game, room, item, env }: DoorProps) {
                 <DropTarget id={placeId(place)} label={t(S.place, { n: n(place + 1) })} accepts={(id) => peg?.id !== id} className="sc-well">
                   {!peg && ghost !== undefined && <Peg sign={ghost} className="sc-ghost" />}
                   {peg ? (
-                    <DragPiece id={peg.id} label={`${t(S.place, { n: n(place + 1) })}, ${nameOf(peg.sign)}`} disabled={!mayPlay}>
+                    <DragPiece id={peg.id} label={listOf([t(S.place, { n: n(place + 1) }), nameOf(peg.sign)])} disabled={!mayPlay}>
                       <Peg sign={peg.sign} />
                     </DragPiece>
                   ) : (

@@ -28,7 +28,7 @@ const reskill = (games: readonly Game[], from: readonly string[], to: string | n
 
 /** What children practise, world by world, with the games that practise it. */
 export function SkillList({ isAdding, onAdded }: { isAdding: boolean; onAdded(): void }) {
-  const { t, tn, lang } = useLocale();
+  const { t, tn, listOf, lang } = useLocale();
   const { worlds } = useLibrary().catalog;
   const workspace = useWorkspace();
   const items = useItems('skill');
@@ -76,7 +76,7 @@ export function SkillList({ isAdding, onAdded }: { isAdding: boolean; onAdded():
   const remove = async (gone: readonly SkillItem[]) => {
     const ids = gone.map(({ id }) => id);
     const count = new Set(ids.flatMap(usesOf)).size;
-    const name = gone.map(({ data }) => t(data.name)).join(', ');
+    const name = listOf(gone.map(({ data }) => t(data.name)));
     const message = (
       <>
         <p>{tn(P.deleteSkill, count)}</p>

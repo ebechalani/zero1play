@@ -16,6 +16,8 @@ export interface Locale {
   tn(phrase: PluralPhrase, count: number, values?: Record<string, string | number>): string;
   /** A whole number in the chosen digits. */
   n(value: number): string;
+  /** Several things one after the other, with the comma of the language. */
+  listOf(things: readonly string[]): string;
 }
 
 function createLocale(lang: Lang, numerals: Numerals, tashkeel: boolean, overrides?: ReadonlyMap<string, LocalizedText>): Locale {
@@ -27,6 +29,7 @@ function createLocale(lang: Lang, numerals: Numerals, tashkeel: boolean, overrid
     numerals,
     tashkeel,
     n,
+    listOf: (things) => things.join(lang === 'ar' ? '، ' : ', '),
     t: (text, values) => translate(text, options, values),
     spoken: (text, values) => translate(text, { ...options, tashkeel: true }, values),
     tn: (phrase, count, values) => translate(pluralForm(phrase, count, lang, options.overrides), options, { count: n(count), ...values }),

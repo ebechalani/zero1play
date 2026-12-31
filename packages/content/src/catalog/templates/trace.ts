@@ -17,7 +17,7 @@ const templates: TemplateDraft[] = [
     description: text(
       'Small letters in English and French, and all 28 letters in Arabic, stroke by stroke and in the right direction. At level 3 children write from memory.',
       'Les minuscules en français et en anglais, les 28 lettres en arabe, trait par trait et dans le bon sens. Au niveau 3, les enfants écrivent de mémoire.',
-      'الحروف العربية الثمانية والعشرون، والحروف الصغيرة في الإنكليزية والفرنسية، خطا بعد خط وفي الاتجاه الصحيح. في المستوى الثالث يكتب الأطفال من الذاكرة.',
+      'الحروف العربية الثمانية والعشرون، والحروف الصغيرة في الإنكليزية والفرنسية، خطًا بعد خط وفي الاتجاه الصحيح. في المستوى الثالث يكتب الأطفال من الذاكرة.',
     ),
   },
   {
@@ -35,7 +35,7 @@ const templates: TemplateDraft[] = [
     description: text(
       'The numbers from 0 to 9, stroke by stroke. Children who read Arabic numerals write ٠ to ٩.',
       'Les chiffres de 0 à 9, trait par trait. Les enfants qui lisent les chiffres arabes orientaux écrivent de ٠ à ٩.',
-      'الأرقام من 0 إلى 9 خطا بعد خط. ومن يقرأ الأرقام المشرقية يكتب من ٠ إلى ٩.',
+      'الأرقام من 0 إلى 9 خطًا بعد خط. ومن يقرأ الأرقام المشرقية يكتب من ٠ إلى ٩.',
     ),
   },
   {

@@ -104,7 +104,7 @@ const settings: Setting[] = [
     set: (config, value, level) => setLevel(config, level, { ask: value as LettersLevel['ask'] }),
   },
   {
-    id: 'wanted', type: 'lines', lines: 12, letters: 4, visible: isIn('in-word'), label: text('Your own letters', 'Vos propres lettres', 'حروف من اختياركم'),
+    id: 'wanted', type: 'lines', lines: 12, letters: 4, visible: isIn('in-word'), label: text('Your own letters', 'Vos propres lettres', 'حروف من اختيارك'),
     help: text(
       'One in each line. Leave it empty, and the game chooses. A letter that is in none of the words is left out.',
       'Une par ligne. Laissez vide, et le jeu choisit. Une lettre absente de tous les mots n’est pas utilisée.',

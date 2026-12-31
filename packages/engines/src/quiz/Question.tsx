@@ -17,7 +17,7 @@ const EDGE = 10;
 const LETTERS = { latin: 'ABCDEF', arabic: 'أبجدهو' };
 
 export function QuestionStage({ config, round, env, api }: StageProps<QuizConfig, OwnRound | WorldRound>) {
-  const { t, n, lang, dir } = useLocale();
+  const { t, n, listOf, lang, dir } = useLocale();
   const ask = useMemo(() => askOf(round, lang), [round, lang]);
   const { rightId, answers } = ask;
   const [isOver, setOver] = useState(false);
@@ -77,7 +77,7 @@ export function QuestionStage({ config, round, env, api }: StageProps<QuizConfig
     const away = open.slice(hint > 1 ? 1 : open.length - 1);
     setGone([...gone, ...away]);
     const left = answers.filter(({ id }) => id === rightId || (open.includes(id) && !away.includes(id)));
-    api.announce(t(S.left, { answers: left.map(({ text }) => text).join(lang === 'ar' ? '، ' : ', ') }));
+    api.announce(t(S.left, { answers: listOf(left.map(({ text }) => text)) }));
   });
   useEffect(() => {
     if (env.hint > 0) help(env.hint);

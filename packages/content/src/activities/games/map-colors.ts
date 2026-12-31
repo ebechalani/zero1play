@@ -12,7 +12,7 @@ const games: ActivitySeed[] = [
   },
   {
     id: 'no-twins-side-by-side', world: 'logic-lab', template: 'colour-the-island', level: 2, ages: [6, 10], skills: ['reasoning'],
-    title: text('No twins side by side', 'Pas de jumeaux côte à côte', 'لَا تَوْأَمَانِ جَنْبًا إِلَى جَنْب'),
+    title: text('No twins side by side', 'Pas de jumeaux côte à côte', 'لَا تَوْأَمَيْنِ جَنْبًا إِلَى جَنْب'),
     resources: [],
   },
   {

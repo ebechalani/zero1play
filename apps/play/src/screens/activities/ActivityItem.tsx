@@ -22,14 +22,14 @@ export interface ActivityItemProps {
 /** One game of the teacher, with everything one can do with it. */
 export function ActivityItem({ activity, selected, onSelect, onVersions, onRemove }: ActivityItemProps) {
   const app = useApp();
-  const { t, lang } = useLocale();
+  const { t, listOf, lang } = useLocale();
   const go = useGo();
   const toast = useToast();
   const saving = useSaving();
   const name = t(activity.title) || t(S.noTitle);
   const visible = activity.status === 'published';
   const engine = ENGINE_NAMES[activity.engine.id as keyof typeof ENGINE_NAMES];
-  const facts = [engine ? t(engine) : activity.engine.id, activity.languages.map((id) => LANG_INFO[id].nativeName).join(', '), t(S.changed, { date: dateText(activity.updatedAt, lang) })];
+  const facts = [engine ? t(engine) : activity.engine.id, listOf(activity.languages.map((id) => LANG_INFO[id].nativeName)), t(S.changed, { date: dateText(activity.updatedAt, lang) })];
 
   const attempt = async (work: () => Promise<unknown>, done?: string) => {
     try {

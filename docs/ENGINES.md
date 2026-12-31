@@ -395,8 +395,8 @@ piece may be an attempt only when it was dropped on a target: one that is droppe
 them simply flies home.
 
 Small hands often tap twice. Two quick taps on the same spot count once, except on a stack
-(`copy`), where every tap brings one more. A piece that flies by itself does not catch
-taps: they are for what lies below it.
+(`copy`), where every tap brings one more. A piece on the way to its new place does not
+catch taps: they are for what lies below it.
 
 ### Ropes
 
@@ -527,7 +527,8 @@ Give a worksheet its own `instruction`: on paper nobody drags or listens.
 8. **Respect `paused` and `reveal`.** The player ignores reports then, so a stage must not
    change either. The shared parts take care of it when they get `env`.
 9. **Words** for people live in `defineStrings` with English, French and Arabic, vowelled
-   where children read it. Numbers go through `n()` from `useLocale()`.
+   where children read it. From `useLocale()`, numbers go through `n()`, and names that
+   stand one after the other through `listOf()`.
 10. **Fits every screen** without scrolling, with the largest number of pieces that the
     settings allow.
 11. **Fits every scene.** Whoever makes an activity chooses where it takes place, and space

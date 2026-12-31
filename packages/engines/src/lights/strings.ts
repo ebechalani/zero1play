@@ -9,15 +9,15 @@ export const S = defineStrings('lights', {
   sleep: { en: 'The friends want to sleep: all lights off!', fr: 'Les amis veulent dormir : éteins tout !', ar: 'اَلْأَصْدِقَاءُ يُرِيدُونَ النَّوْم: لِنُطْفِئْ كُلَّ الْأَضْوَاء!' },
   party: { en: 'The friends want a party: all lights on!', fr: 'Les amis veulent faire la fête : allume tout !', ar: 'اَلْأَصْدِقَاءُ يُرِيدُونَ حَفْلَة: لِنُضِئْ كُلَّ الْأَضْوَاء!' },
   tip: { en: 'Try row {row}, window {column}.', fr: 'Essaie la rangée {row}, fenêtre {column}.', ar: 'لِنُجَرِّبِ الصَّفَّ {row}، النَّافِذَةَ {column}.' },
-  tips: { en: 'Press every window with a small moon.', fr: 'Touche toutes les fenêtres où il y a une petite lune.', ar: 'لِنَلْمَسْ كُلَّ نَافِذَةٍ عَلَيْهَا هِلَالٌ صَغِير.' },
-  partyTips: { en: 'Press every window with a small balloon.', fr: 'Touche toutes les fenêtres où il y a un petit ballon.', ar: 'لِنَلْمَسْ كُلَّ نَافِذَةٍ عَلَيْهَا بَالُونٌ صَغِير.' },
+  tips: { en: 'Press every window with a small moon.', fr: 'Touche toutes les fenêtres où il y a une petite lune.', ar: 'لِنَلْمِسْ كُلَّ نَافِذَةٍ عَلَيْهَا هِلَالٌ صَغِير.' },
+  partyTips: { en: 'Press every window with a small balloon.', fr: 'Touche toutes les fenêtres où il y a un petit ballon.', ar: 'لِنَلْمِسْ كُلَّ نَافِذَةٍ عَلَيْهَا بَالُونٌ صَغِير.' },
   /** The last words. */
   goodNight: { en: 'Good night, everybody!', fr: 'Bonne nuit, tout le monde !', ar: 'تُصْبِحُونَ عَلَى خَيْر!' },
   hooray: { en: 'Let the party begin!', fr: 'Que la fête commence !', ar: 'لِتَبْدَأِ الْحَفْلَة!' },
 
-  paperSleep: { en: 'Which windows do we press, so that the whole house is dark? Mark them with a cross.', fr: 'Quelles fenêtres toucher pour que toute la maison soit dans le noir ? Marque-les d’une croix.', ar: 'أَيَّ النَّوَافِذِ نَضْغَطُ لِيُصْبِحَ الْبَيْتُ كُلُّهُ مُظْلِمًا؟ نَضَعُ عَلَيْهَا عَلَامَة ×.' },
-  paperParty: { en: 'Which windows do we press, so that the whole house is bright? Mark them with a cross.', fr: 'Quelles fenêtres toucher pour que toute la maison soit éclairée ? Marque-les d’une croix.', ar: 'أَيَّ النَّوَافِذِ نَضْغَطُ لِيُصْبِحَ الْبَيْتُ كُلُّهُ مُضَاءً؟ نَضَعُ عَلَيْهَا عَلَامَة ×.' },
-  paperBoth: { en: 'Which windows do we press? Under a moon all go dark, under a balloon all light up. Mark them with a cross.', fr: 'Quelles fenêtres toucher ? Sous une lune, tout s’éteint ; sous un ballon, tout s’allume. Marque-les d’une croix.', ar: 'أَيَّ النَّوَافِذِ نَضْغَط؟ تَحْتَ الْهِلَالِ تَنْطَفِئُ كُلُّهَا، وَتَحْتَ الْبَالُونِ تُضِيءُ كُلُّهَا. نَضَعُ عَلَيْهَا عَلَامَة ×.' },
+  paperSleep: { en: 'Which windows do we press, so that the whole house is dark? Mark them with a cross.', fr: 'Quelles fenêtres toucher pour que toute la maison soit dans le noir ? Marque-les d’une croix.', ar: 'أَيَّ النَّوَافِذِ نَضْغَطُ لِيُصْبِحَ الْبَيْتُ كُلُّهُ مُظْلِمًا؟ نَضَعُ عَلَيْهَا عَلَامَةَ ×.' },
+  paperParty: { en: 'Which windows do we press, so that the whole house is bright? Mark them with a cross.', fr: 'Quelles fenêtres toucher pour que toute la maison soit éclairée ? Marque-les d’une croix.', ar: 'أَيَّ النَّوَافِذِ نَضْغَطُ لِيُصْبِحَ الْبَيْتُ كُلُّهُ مُضَاءً؟ نَضَعُ عَلَيْهَا عَلَامَةَ ×.' },
+  paperBoth: { en: 'Which windows do we press? Under a moon all go dark, under a balloon all light up. Mark them with a cross.', fr: 'Quelles fenêtres toucher ? Sous une lune, tout s’éteint ; sous un ballon, tout s’allume. Marque-les d’une croix.', ar: 'أَيَّ النَّوَافِذِ نَضْغَط؟ تَحْتَ الْهِلَالِ تَنْطَفِئُ كُلُّهَا، وَتَحْتَ الْبَالُونِ تُضِيءُ كُلُّهَا. نَضَعُ عَلَيْهَا عَلَامَةَ ×.' },
   paperRule: { en: 'One press changes', fr: 'Un appui change', ar: 'اَلضَّغْطَةُ تُغَيِّر' },
   paperTry: { en: 'Room to try it out', fr: 'De la place pour essayer', ar: 'مَكَانٌ لِلتَّجْرِبَة' },
 });

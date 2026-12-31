@@ -83,7 +83,7 @@ export const tangram: EngineLogic<TangramConfig, TangramRound> = {
   description: text(
     'Children lay pictures from circles, bars and triangles, or from the seven pieces of the tangram. Every arrangement that fills the figure is right.',
     'Les enfants composent des images avec des ronds, des barres et des triangles, ou avec les sept pièces du tangram. Tout assemblage qui remplit la figure est juste.',
-    'يركّب الأطفال صورا من دوائر وعصيّ ومثلثات، أو من قطع التانغرام السبع. كل ترتيب يملأ الشكل صحيح.',
+    'يركّب الأطفال صورًا من دوائر وعصيّ ومثلثات، أو من قطع التانغرام السبع. كل ترتيب يملأ الشكل صحيح.',
   ),
   schema: zTangramConfig,
 

@@ -19,7 +19,7 @@ const COUNT = 430;
 
 /** Things go into the hat and come out of it. How many are there now? */
 export function Hat({ round, env, api }: StageProps<SumsConfig, HatRound>) {
-  const { t, n, spoken } = useLocale();
+  const { t, n, listOf, spoken } = useLocale();
   const { kinds, steps, asks } = round;
   /** Everything that flies, one after the other. */
   const flights = steps.flatMap(({ kind, count }, step) => Array.from({ length: Math.abs(count) }, () => ({ kind, step, goesIn: count > 0 })));
@@ -95,7 +95,7 @@ export function Hat({ round, env, api }: StageProps<SumsConfig, HatRound>) {
     return id === null ? <Star isBlue={kind === 1} /> : <Picture resource={env.resource(id)} still alt="" />;
   };
   const nameOf = (kind: 0 | 1) => t(env.resource(kinds[kind] ?? '')?.name) || t(kind === 0 ? S.yellowStar : S.blueStar);
-  const story = steps.map(({ kind, count }) => `${t(count > 0 ? S.goIn : S.goOut, { n: n(Math.abs(count)) })} (${nameOf(kind)})`).join(', ');
+  const story = listOf(steps.map(({ kind, count }) => `${t(count > 0 ? S.goIn : S.goOut, { n: n(Math.abs(count)) })} (${nameOf(kind)})`));
   useEffect(() => {
     if (isOver && !isShown) api.announce(story);
   }, [isOver, asked]);

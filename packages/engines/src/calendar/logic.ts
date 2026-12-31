@@ -46,8 +46,10 @@ const INSTRUCTIONS = {
   steps: text('Let’s count around the ring!', 'Compte en faisant le tour !', 'لِنَعُدَّ حَوْلَ الدَّائِرَة!'),
 } satisfies Record<string, LocalizedText>;
 
-function instructionOf({ mode, levels }: CalendarConfig, difficulty: Difficulty): LocalizedText {
+function instructionOf({ mode, levels }: CalendarConfig, difficulty: Difficulty, round?: CalendarRound): LocalizedText {
   if (mode !== 'year') return INSTRUCTIONS[mode];
+  if (round?.mode === 'steps') return INSTRUCTIONS.steps;
+  if (round?.mode === 'order') return round.ring === 'week' ? INSTRUCTIONS.week : INSTRUCTIONS.year;
   const { year } = forLevel(levels, difficulty);
   if (year.every((task) => task === 'week')) return INSTRUCTIONS.week;
   return year.every((task) => task === 'month-steps' || task === 'day-steps') ? INSTRUCTIONS.steps : INSTRUCTIONS.year;
@@ -113,7 +115,7 @@ const settings: Setting[] = [
   {
     id: 'across', type: 'toggle', level: true, visible: ({ mode }) => mode === 'count',
     label: text('Count across the end of a month', 'Compter en passant au mois suivant', 'العد مع الانتقال إلى الشهر التالي'),
-    help: text('The page has to be turned on the way.', 'Il faut tourner la page en chemin.', 'يجب تقليب الصفحة في الطريق.'),
+    help: text('The page has to be turned on the way.', 'Il faut tourner la page en chemin.', 'يجب تقليب الصفحة أثناء العدّ.'),
     get: ({ levels }, level) => levels[level].across,
     set: (config, across, level) => setLevel(config, level, { across }),
   },
@@ -140,13 +142,13 @@ const settings: Setting[] = [
   },
   {
     id: 'feasts', type: 'lines', lines: FEASTS, letters: FEAST_LETTERS, visible: ({ mode }) => mode !== 'year',
-    label: text('Your own special days', 'Vos propres jours de fête', 'أيامكم المميزة'),
+    label: text('Your own special days', 'Vos propres jours de fête', 'أيامك المميزة'),
     help: text(
       'One in each line: day, month and name. A star marks them on the calendar, and children count the days to them.',
       'Un par ligne : jour, mois et nom. Une étoile les marque sur le calendrier, et les enfants comptent les jours qui les en séparent.',
       'واحد في كل سطر: اليوم والشهر والاسم. تظهر نجمة عندها في التقويم، ويعدّ الأطفال الأيام حتى موعدها.',
     ),
-    example: text('21/3 Class party', '21/3 Fête de la classe', '21/3 حفلة الصف'),
+    example: text('21/3 the class party', '21/3 la fête de la classe', '21/3 حفلة الصف'),
     get: ({ feasts }) => feasts,
     set: (config, feasts) => ({ ...config, feasts }),
   },
@@ -174,8 +176,8 @@ export const calendar: EngineLogic<CalendarConfig, CalendarRound> = {
     (mode === 'year' ? [] : feasts).filter((line) => line.trim() && !readFeast(line)).map((line) => ({
       level: 'warning',
       message: text(
-        `“${line}” is left out. Write it like this: 21/3 Class party.`,
-        `« ${line} » n’est pas pris en compte. Écrivez-le ainsi : 21/3 Fête de la classe.`,
+        `“${line}” is left out. Write it like this: 21/3 the class party.`,
+        `« ${line} » n’est pas pris en compte. Écrivez-le ainsi : 21/3 la fête de la classe.`,
         `لن يظهر "${line}". اكتبه هكذا: 21/3 حفلة الصف.`,
       ),
     })),

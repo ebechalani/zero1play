@@ -83,7 +83,7 @@ export function shelfFor({ isCopy, activities, lessons, stories }: ImportOutcome
  */
 export function useOpenFiles() {
   const app = useApp();
-  const { t, tn, n } = useLocale();
+  const { t, tn, n, listOf } = useLocale();
   const toast = useToast();
   const go = useGo();
   return useCallback(
@@ -104,7 +104,7 @@ export function useOpenFiles() {
           const pack = offer?.available.find(({ summary, compatible }) => compatible && missing.some((resource) => resource.pack?.id === summary.id))?.summary;
           const notes = [
             ...(isCopy ? [t(S.copyCounted, { games: n(activities.length), lessons: n(lessons.length), stories: n(stories.length) })] : []),
-            ...(missing.length > 0 ? [t(S.missing, { names: missing.slice(0, 5).map((resource) => t(resource.name)).join(', ') })] : []),
+            ...(missing.length > 0 ? [t(S.missing, { names: listOf(missing.slice(0, 5).map((resource) => t(resource.name))) })] : []),
             ...(pack ? [t(S.inPack, { name: t(pack.name) })] : []),
             ...warnings.slice(0, 3).map((warning) => `${t(warning.subject)}: ${t(warning.message)}`),
           ];

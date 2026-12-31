@@ -163,7 +163,7 @@ interface EndingProps extends Pick<PublishDialogProps, 'open' | 'onClose'> {
 }
 
 function Ending({ open, onClose, onRetry, onLook, outcome: shown, number }: EndingProps) {
-  const { t, n } = useLocale();
+  const { t, n, listOf } = useLocale();
   const { workspace } = usePortal();
   const [isLooking, setIsLooking] = useState(false);
   const close = (label = t(R.done)) => (
@@ -249,6 +249,6 @@ function Ending({ open, onClose, onRetry, onLook, outcome: shown, number }: Endi
   const [title, text] =
     shown.type === 'overtaken'
       ? [t(R.wasFaster, { who: shown.release.publishedBy }), t(R.wasFasterText, { number: n(shown.release.release) })]
-      : [t(R.hasChanged), shown.by.length > 0 ? t(R.hasChangedText, { names: shown.by.join(', ') }) : t(R.hasChangedAnon)];
+      : [t(R.hasChanged), shown.by.length > 0 ? t(R.hasChangedText, { names: listOf(shown.by) }) : t(R.hasChangedAnon)];
   return <Dialog {...dialog} icon="info" title={title} description={text} footer={close(t(R.showMe))} />;
 }

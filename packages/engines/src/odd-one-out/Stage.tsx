@@ -138,8 +138,8 @@ export function Stage({ round, env, api }: StageProps<OddConfig, OddRound>) {
               />
             ))}
           </div>
-          {/* The picture is there already when it is needed. */}
-          <span hidden><Look {...sign} /></span>
+          {/* A picture is drawn for its size, which takes a moment. So it waits here unseen, and the sentence never begins with a gap. */}
+          <span className="odd-reason-sign odd-ready" style={{ '--h': `${room.caption.height}px` } as CSSProperties} aria-hidden="true"><Look {...sign} /></span>
           {areTogether && (
             <div className="odd-reason" style={{ ...box(room.caption), '--h': `${room.caption.height}px` } as CSSProperties}>
               <span className="odd-reason-label" dir={dir}>

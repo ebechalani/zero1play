@@ -16,7 +16,7 @@ export const S = defineStrings('draughts', {
   must: { en: 'A piece can be taken!', fr: 'Il y a un pion à prendre !', ar: 'هُنَاكَ حَجَرٌ نَأْخُذُهُ!' },
   most: { en: 'Another way takes more!', fr: 'Un autre chemin en prend plus !', ar: 'هُنَاكَ طَرِيقٌ نَأْخُذُ بِهِ أَكْثَر!' },
   left: { en: 'Some are still there!', fr: 'Il en reste encore !', ar: 'بَقِيَتْ أَحْجَارٌ عَلَى اللَّوْحَة!' },
-  another: { en: 'Which other piece can we give?', fr: 'Quel autre pion peut-on donner ?', ar: 'أَيُّ حَجَرٍ آخَرَ نُعْطِي؟' },
+  another: { en: 'Which other piece can we give?', fr: 'Quel autre pion peut-on donner ?', ar: 'أَيَّ حَجَرٍ آخَرَ نُعْطِي؟' },
   all: { en: 'All of them in one go!', fr: 'Tous d’un seul coup !', ar: 'كُلُّهَا بِحَرَكَةٍ وَاحِدَة!' },
 
   long: { en: 'A draw: forty moves of the kings, and nothing was taken. Well played!', fr: 'Égalité ! Quarante coups de dames sans rien prendre. Bien joué !', ar: 'تَعَادُل! تَحَرَّكَتِ الْمُلُوكُ أَرْبَعِينَ مَرَّةً بِلَا أَخْذِ أَيِّ حَجَر. أَحْسَنَّا!' },

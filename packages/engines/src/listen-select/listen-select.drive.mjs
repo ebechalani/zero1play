@@ -188,6 +188,7 @@ check('only with keys, and with all the help there is', demo('Names', '&level=3&
   await begin(table, 60);
   await asked(table);
   await tool(table, 'Hint').click();
+  await table.page.waitForSelector('[data-quiet]');
   const resting = await table.page.evaluate(() => [...document.querySelectorAll('[data-quiet]')].map(({ dataset }) => dataset.piece));
   equal('quiet pictures', resting.length, 3);
   truthy('The answer has become quiet.', !resting.includes(id));

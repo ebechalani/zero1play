@@ -44,7 +44,7 @@ interface BeadStringProps {
 
 /** A string of beads that run one after the other. Rings hold beads that run again and again. */
 export function BeadString({ room, layout, program, label, next, calling, stateOf, timesState, timesNow, spare, still, onInto, onTimes, onTakeOut }: BeadStringProps) {
-  const { t, tn, n } = useLocale();
+  const { t, tn, n, listOf } = useLocale();
   const { cells, rings, gaps, rows, bead: size } = layout;
   const across = Math.max(...cells.map(({ col }) => col)) + 1;
   const [width, height] = [((across - 1) * PITCH.x + 1 + MARGIN * 2) * size, ((rows - 1) * PITCH.y + 1 + MARGIN * 2) * size];
@@ -66,7 +66,7 @@ export function BeadString({ room, layout, program, label, next, calling, stateO
   const isNext = (ring: string | null, index: number) => next.ring === ring && next.index === index;
   /** At the end there is a place to see. Between two beads only a line shows where the next one goes. */
   const isBetween = ({ ring, index }: Gap) => index < (ring === null ? program : ringOf(ring).body).length;
-  const place = (gap: Gap) => (gap.ring === null ? t(S.place, { n: n(gap.index + 1) }) : `${t(S.inside)}, ${t(S.place, { n: n(gap.index + 1) })}`);
+  const place = (gap: Gap) => (gap.ring === null ? t(S.place, { n: n(gap.index + 1) }) : listOf([t(S.inside), t(S.place, { n: n(gap.index + 1) })]));
 
   const show = (cell: StringCell) => {
     switch (cell.kind) {

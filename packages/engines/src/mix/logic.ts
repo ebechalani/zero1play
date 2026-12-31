@@ -52,7 +52,7 @@ export const mix: EngineLogic<MixConfig, MixRound> = {
     }
     return drops === 2
       ? text('The chameleon wants the colour of the pot. Mix two colours!', 'Le caméléon veut la couleur du pot. Mélange deux couleurs !', 'تُرِيدُ الْحِرْبَاءُ لَوْنَ الْوِعَاء. لِنَمْزُجْ لَوْنَيْن!')
-      : text('How many drops? Mix the colour of the pot!', 'Combien de gouttes ? Fais la couleur du pot !', 'كَمْ قَطْرَةً نَحْتَاج؟ لِنَصْنَعْ لَوْنَ الْوِعَاء!');
+      : text('How many drops? Mix the colour of the pot!', 'Combien de gouttes ? Fais la couleur du pot !', 'إِلَى كَمْ قَطْرَةٍ نَحْتَاج؟ لِنَصْنَعْ لَوْنَ الْوِعَاء!');
   },
   resourceIds: () => [],
   slots: [],
@@ -60,7 +60,7 @@ export const mix: EngineLogic<MixConfig, MixRound> = {
   settings: [
     {
       id: 'medium', type: 'choice',
-      label: text('What is mixed', 'Ce que l’on mélange', 'ما الذي يمزج'),
+      label: text('What is mixed', 'Ce que l’on mélange', 'ما الذي يُمزج'),
       options: [
         { value: 'paint', label: text('Paint, in drops', 'De la peinture, goutte à goutte', 'طلاء، قطرة قطرة') },
         { value: 'light', label: text('Light from three spotlights', 'La lumière de trois projecteurs', 'ضوء من ثلاثة مصابيح') },

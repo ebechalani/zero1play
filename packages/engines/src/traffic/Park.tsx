@@ -36,7 +36,7 @@ interface ParkProps {
 }
 
 export function Park({ jam, best, seed, count, around, isFirst, table, env, api }: ParkProps) {
-  const { t, n } = useLocale();
+  const { t, n, listOf } = useLocale();
   const { unit, plate, park } = table;
   const game = useJam(jam, env, isFirst);
   const { places, isSolved, help } = game;
@@ -69,7 +69,7 @@ export function Park({ jam, best, seed, count, around, isFirst, table, env, api 
     const { isAcross } = jam.vehicles[i];
     const ways = [from < places[i] && (isAcross ? S.left : S.up), to > places[i] && (isAcross ? S.right : S.down)].filter((way) => way !== false);
     const place = placeOf(i, places[i]);
-    return ways.length > 0 ? t(S.free, { place, ways: ways.map((way) => t(way)).join(', ') }) : t(S.stuck, { place });
+    return ways.length > 0 ? t(S.free, { place, ways: listOf(ways.map((way) => t(way))) }) : t(S.stuck, { place });
   };
 
   /** Leans in a direction and comes back. */

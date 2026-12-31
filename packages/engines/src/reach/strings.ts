@@ -4,11 +4,11 @@ export const S = defineStrings('reach', {
   /* The stones. */
   friend: { en: 'The stone friend waits for {n}', fr: 'L’ami de pierre attend {n}', ar: 'الصَّدِيقُ الْحَجَرِيُّ يَنْتَظِرُ {n}' },
   happy: { en: 'The stone friend has {n}!', fr: 'L’ami de pierre a {n} !', ar: 'حَصَلَ الصَّدِيقُ الْحَجَرِيُّ عَلَى {n}!' },
-  stone: { en: 'Stone {n}', fr: 'Pierre {n}', ar: 'حَجَر {n}' },
+  stone: { en: 'Stone {n}', fr: 'Pierre {n}', ar: 'الْحَجَرُ {n}' },
   stones: { en: 'The stones', fr: 'Les pierres', ar: 'الْأَحْجَار' },
   machine: { en: 'The melting machine', fr: 'La machine à fondre', ar: 'آلَةُ الصَّهْر' },
-  bowl: { en: 'Bowl {n}', fr: 'Bol {n}', ar: 'الْوِعَاء {n}' },
-  dent: { en: 'Place {n}', fr: 'Place {n}', ar: 'الْمَكَان {n}' },
+  bowl: { en: 'Bowl {n}', fr: 'Bol {n}', ar: 'الْوِعَاءُ {n}' },
+  dent: { en: 'Place {n}', fr: 'Place {n}', ar: 'الْمَكَانُ {n}' },
   help: { en: 'Press Enter to put the stone into the machine, or to take it out again.', fr: 'Appuie sur Entrée pour mettre la pierre dans la machine ou l’en sortir.', ar: 'بِالضَّغْطِ عَلَى إِدْخَال نَضَعُ الْحَجَرَ فِي الْآلَةِ أَوْ نُخْرِجُهُ مِنْهَا.' },
   isIn: { en: '{n} is in the machine.', fr: '{n} est dans la machine.', ar: '{n} فِي الْآلَة.' },
   isOut: { en: '{n} is back.', fr: '{n} est de retour.', ar: 'عَادَ {n}.' },
@@ -43,7 +43,7 @@ export const S = defineStrings('reach', {
   tooMany: { en: 'That makes {n}: {m} too many.', fr: 'Ça fait {n} : {m} de trop.', ar: 'الْمَجْمُوعُ {n}: يَزِيدُ {m}.' },
   sameWay: { en: 'We have this way already. Let’s find another one!', fr: 'On a déjà cette façon. On en cherche une autre !', ar: 'وَجَدْنَا هٰذِهِ الطَّرِيقَةَ مِنْ قَبْل. لِنَبْحَثْ عَنْ أُخْرَى!' },
   another: { en: 'Right! And now another way.', fr: 'Bravo ! Et maintenant, une autre façon.', ar: 'صَحِيح! وَالْآنَ طَرِيقَةٌ أُخْرَى.' },
-  throwAll: { en: 'Throw all your arrows. They hit where you tap!', fr: 'Lance toutes tes flèches. Elles arrivent là où tu touches !', ar: 'نَرْمِي كُلَّ السِّهَام. إِنَّهَا تُصِيبُ الْمَكَانَ الَّذِي نَلْمَسُهُ!' },
+  throwAll: { en: 'Throw all your arrows. They hit where you tap!', fr: 'Lance toutes tes flèches. Elles arrivent là où tu touches !', ar: 'نَرْمِي كُلَّ السِّهَام. إِنَّهَا تُصِيبُ الْمَكَانَ الَّذِي نَلْمِسُهُ!' },
   missing: { en: 'Still missing: {n}', fr: 'Il manque encore : {n}', ar: 'مَا زَالَ يَنْقُصُ: {n}' },
   unknown: { en: '?', fr: '?', ar: '؟' },
 });

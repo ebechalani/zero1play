@@ -103,7 +103,7 @@ const INSTRUCTIONS = {
   read: text('Which number is the flag on?', 'Sur quel nombre est le drapeau ?', 'عَلَى أَيِّ عَدَدٍ يَقِفُ الْعَلَم؟'),
   place: text('Where does the flag go?', 'Où va le drapeau ?', 'أَيْنَ مَكَانُ الْعَلَم؟'),
   open: text('Where does this number belong?', 'Où va ce nombre ?', 'أَيْنَ مَكَانُ هٰذَا الْعَدَد؟'),
-  jump: text('How many jumps is it?', 'Combien de sauts faut-il ?', 'كَمْ قَفْزَةً نَحْتَاج؟'),
+  jump: text('How many jumps is it?', 'Combien de sauts faut-il ?', 'إِلَى كَمْ قَفْزَةٍ نَحْتَاج؟'),
   ten: text('First to the ten, then to the end!', 'D’abord la dizaine, puis le bout !', 'أَوَّلًا إِلَى الْعَشَرَة، ثُمَّ إِلَى النِّهَايَة!'),
 } satisfies Record<string, LocalizedText>;
 

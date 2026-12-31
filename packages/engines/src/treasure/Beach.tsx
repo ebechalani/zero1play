@@ -15,7 +15,7 @@ import { colourOf, pitchOf } from './warmth.ts';
 const TURNING = 300;
 
 export function Beach({ round, env, api }: StageProps<TreasureConfig, BeachRound>) {
-  const { t, tn, n, spoken, lang } = useLocale();
+  const { t, tn, n, listOf, spoken, lang } = useLocale();
   const stage = useRef<HTMLDivElement>(null);
   const size = useStageSize(stage);
   const { cols, treasures, tells, clever } = round;
@@ -171,7 +171,7 @@ export function Beach({ round, env, api }: StageProps<TreasureConfig, BeachRound
               call={callOf(stone)}
               isFaded={faded.includes(stone) && steps === null && !isOver}
               isFocus={stone === focus}
-              label={steps === null ? nameOf(stone) : `${nameOf(stone)}, ${steps === 0 ? t(itemAt(stone)?.name ?? S.coin) : tn(STEPS, steps)}`}
+              label={listOf([nameOf(stone), ...(steps === null ? [] : [steps === 0 ? t(itemAt(stone)?.name ?? S.coin) : tn(STEPS, steps)])])}
               style={{ left: (x + shore - w / 2) * unit, top: (y + shore - h / 2) * unit, width: w * unit, height: h * unit }}
               onPress={turn}
             />

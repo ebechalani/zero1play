@@ -16,7 +16,7 @@ export const S = defineStrings('traffic', {
   open: { en: 'The way is free!', fr: 'La voie est libre !', ar: 'الطَّرِيقُ مَفْتُوح!' },
   out: { en: 'The taxi is out!', fr: 'Le taxi est sorti !', ar: 'خَرَجَ التَّاكْسِي!' },
   shortest: { en: 'The shortest way!', fr: 'Le chemin le plus court !', ar: 'هٰذَا أَقْصَرُ طَرِيق!' },
-  helpMove: { en: 'This one can move: {name}', fr: 'Ce véhicule peut bouger : {name}', ar: 'هٰذِهِ تَتَحَرَّكُ الْآن: {name}' },
+  helpMove: { en: 'This one can move: {name}', fr: 'Ce véhicule peut bouger : {name}', ar: 'الْحَرَكَةُ التَّالِيَة: {name}' },
 });
 
 export const NAMES = defineStrings('traffic.names', {

@@ -226,7 +226,7 @@ export const sums: EngineLogic<SumsConfig, SumsRound> = {
           message: text(
             'Dividing by 1 changes nothing. Choose another times table as well.',
             'Diviser par 1 ne change rien. Choisissez aussi une autre table.',
-            'القسمة على 1 لا تغيّر شيئًا. اختاروا جدول ضرب آخر أيضًا.',
+            'القسمة على 1 لا تغيّر شيئًا. اختر جدول ضرب آخر أيضًا.',
           ),
         }]
       : [],

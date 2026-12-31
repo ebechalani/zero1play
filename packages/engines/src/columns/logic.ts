@@ -99,7 +99,7 @@ export const columns: EngineLogic<ColumnsConfig, ColumnsRound> = {
     {
       id: 'way', type: 'choice', visible: (config) => (isInvented(config) ? config.mode === 'minus' : ownSums(config).some(({ mode }) => mode === 'minus')),
       label: text('When the digit above is too small', 'Quand le chiffre du haut est trop petit', 'عندما يكون الرقم الأعلى أصغر'),
-      help: text('Choose the way that you teach.', 'Choisissez la méthode que vous enseignez.', 'اختاروا الطريقة التي تعلّمونها.'),
+      help: text('Choose the way that you teach.', 'Choisissez la méthode que vous enseignez.', 'اختر الطريقة التي تعلّمها.'),
       options: [
         { value: 'regroup', label: text('Break a ten into ten ones', 'Casser une dizaine en dix unités', 'تفكيك عشرة إلى عشرة آحاد') },
         { value: 'add', label: text('Add ten above and one ten below', 'Ajouter dix en haut et une dizaine en bas', 'إضافة عشرة في الأعلى وعشرة في الأسفل') },
@@ -109,7 +109,7 @@ export const columns: EngineLogic<ColumnsConfig, ColumnsRound> = {
     },
     {
       id: 'own', type: 'lines', lines: 20, letters: 24,
-      label: text('Your own sums', 'Vos propres opérations', 'عمليات من اختياركم'),
+      label: text('Your own sums', 'Vos propres opérations', 'عمليات من اختيارك'),
       help: text(
         'One in each line, with up to four digits. Leave it empty, and the game invents sums.',
         'Une par ligne, avec quatre chiffres au plus. Laissez vide, et le jeu en invente.',
@@ -133,7 +133,7 @@ export const columns: EngineLogic<ColumnsConfig, ColumnsRound> = {
       message: text(
         `“${line}” cannot be written in columns. Try something like 345 + 278, 52 − 17 or 24 × 3.`,
         `« ${line} » ne peut pas être posé. Écrivez par exemple 345 + 278, 52 − 17 ou 24 × 3.`,
-        `لا يمكن كتابة «${line}» عموديًا. اكتبوا مثلًا 345 + 278 أو 52 − 17 أو 24 × 3.`,
+        `لا يمكن كتابة «${line}» عموديًا. اكتب مثلًا 345 + 278 أو 52 − 17 أو 24 × 3.`,
       ),
     })),
 

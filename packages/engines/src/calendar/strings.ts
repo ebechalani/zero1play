@@ -18,8 +18,8 @@ export const S = defineStrings('calendar', {
   eventIn: { en: '{event} is {length}.', fr: '{event}, c’est {length}.', ar: '{event} {length}.' },
   /* The round year */
   next: { en: '{names} … What comes next?', fr: '{names}… Et après ?', ar: '{names} … وَمَاذَا بَعْدَ ذٰلِك؟' },
-  after: { en: '{length} after {start}', fr: '{length} après {start}', ar: 'بَعْدَ {start} بِـ{length}' },
-  before: { en: '{length} before {start}', fr: '{length} avant {start}', ar: 'قَبْلَ {start} بِـ{length}' },
+  after: { en: '{length} after {start}', fr: '{length} après {start}', ar: 'بَعْدَ {start} بِ{length}' },
+  before: { en: '{length} before {start}', fr: '{length} avant {start}', ar: 'قَبْلَ {start} بِ{length}' },
   askMonth: { en: 'Which month comes {steps}?', fr: 'Quel mois vient {steps} ?', ar: 'أَيُّ شَهْرٍ يَأْتِي {steps}؟' },
   askWeek: { en: 'Which day comes {steps}?', fr: 'Quel jour vient {steps} ?', ar: 'أَيُّ يَوْمٍ يَأْتِي {steps}؟' },
   found: { en: 'It is {name}!', fr: 'C’est {name} !', ar: 'إِنَّهُ {name}!' },

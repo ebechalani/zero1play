@@ -139,7 +139,7 @@ interface PathProps {
 function Path({ world, stops, found, onDiscover }: PathProps) {
   const { audio } = useApp();
   const library = useLibrary();
-  const { t, n, dir } = useLocale();
+  const { t, n, listOf, dir } = useLocale();
   const go = useGo();
   const box = useRef<HTMLDivElement>(null);
   const size = useStageSize(box);
@@ -215,7 +215,7 @@ function Path({ world, stops, found, onDiscover }: PathProps) {
               const title = t(activity.mastery ? K.challenge : K.game, { n: n(first + index + 1), title: t(activity.title) });
               return (
                 <li key={activity.id} data-state={state} data-mastery={activity.mastery || undefined} style={{ left: points[index].x, top: points[index].y }}>
-                  <button type="button" className="world-stop" aria-label={state === 'done' ? `${title}, ${t(K.done)}` : title} onClick={(event) => enter(stop, event.currentTarget)}>
+                  <button type="button" className="world-stop" aria-label={listOf([title, ...(state === 'done' ? [t(K.done)] : [])])} onClick={(event) => enter(stop, event.currentTarget)}>
                     <ActivityCover activity={activity} plain className="world-cover" />
                     <Drawing svg={RINGS[activity.mastery && state !== 'done' ? 'mastery' : state]} className="world-ring" />
                     <span className="world-sign">

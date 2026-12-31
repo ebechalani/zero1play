@@ -74,7 +74,7 @@ function direction(size: number, from: number, to: number): [number, number] {
 export function Board(props: BoardProps) {
   const { puzzle, looks, resource, room, cells, notes, chosen, active, lit, glowing, glowingCage, refusal, over, cheering, bowing, isCalling, isInviting, isDone, onPress, onWalk, onFocus } = props;
   const { size, given, cages } = puzzle;
-  const { t, n } = useLocale();
+  const { t, n, listOf } = useLocale();
   const element = useRef<HTMLDivElement>(null);
   const nameOf = useNames(looks, resource);
   const blocks = cages.length === 0 ? BLOCKS[size] : undefined;
@@ -98,10 +98,10 @@ export function Board(props: BoardProps) {
     const sign = cells[cell];
     const noted = Array.from({ length: size }, (_, i) => i + 1).filter((one) => notes[cell] & (1 << (one - 1)));
     const cage = cages.find((one) => one.cells.includes(cell));
-    const thing = [
+    const thing = listOf([
       sign ? nameOf(sign) : noted.length > 0 ? t(S.perhaps, { signs: noted.map(n).join(' ') }) : t(S.empty),
       ...(cage ? [t(S[cage.operation], { n: n(cage.total) })] : []),
-    ].join(', ');
+    ]);
     return t(S.place, { row: n(Math.floor(cell / size) + 1), column: n((cell % size) + 1), thing });
   };
 

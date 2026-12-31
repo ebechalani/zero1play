@@ -16,7 +16,7 @@ const games: ActivitySeed[] = [
   },
   {
     id: 'the-birthday-table', world: 'life-city', template: 'share-fairly', level: 2, ages: [6, 10], skills: ['sharing', 'compare-quantities'],
-    title: text('The birthday table', 'La table d’anniversaire', 'طَاوِلَةُ عِيدِ الْمِيلَاد'),
+    title: text('The birthday table', 'La table d’anniversaire', 'طَاوِلَةُ عِيدِ مِيلَاد'),
     resources: ['cookie', 'strawberry', 'ice-cream', 'balloon', 'cake', 'cherry', 'orange'],
     preset: { levels: { 1: { wishes: 'birthday' }, 2: { wishes: 'birthday', friends: 4 }, 3: { wishes: 'birthday' } } },
   },

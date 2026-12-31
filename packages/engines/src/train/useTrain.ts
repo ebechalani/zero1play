@@ -41,7 +41,7 @@ interface TrainOptions {
 }
 
 export function useTrain({ round, hasPictures, table, nameOf, sayName, env, api }: TrainOptions) {
-  const { t, n, lang } = useLocale();
+  const { t, n, listOf } = useLocale();
   const { task, train, steps } = round;
   const { speed, reducedMotion, paused, reveal, hint } = env;
   const order = orderOf(round);
@@ -58,7 +58,7 @@ export function useTrain({ round, hasPictures, table, nameOf, sayName, env, api 
   const ahead = env.dir === 'rtl' ? 1 : -1;
 
   const wagonAt = (layer: 'model' | 'ours', place: number) => table.current?.querySelector<HTMLElement>(`[data-layer="${layer}"] [data-wagon="${place}"]`);
-  const names = (ids: readonly string[]) => ids.map(nameOf).join(lang === 'ar' ? '، ' : ', ');
+  const names = (ids: readonly string[]) => listOf(ids.map(nameOf));
 
   /* ---------- Coming and going ---------- */
 

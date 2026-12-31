@@ -31,7 +31,7 @@ let hasKeys = false;
 
 export function Stage({ round, roundIndex, roundCount, env, api }: StageProps<FamilyConfig, FamilyRound>) {
   const { mode, people, from, to, kin, fits, choices, decoy, fresh } = round;
-  const { t, spoken, lang } = useLocale();
+  const { t, listOf, spoken, lang } = useLocale();
   const words = useMemo(() => sentences(t, people), [t, people]);
   const aloud = useMemo(() => sentences(spoken, people), [spoken, people]);
   const seats = useMemo(() => seat(people), [people]);
@@ -69,13 +69,13 @@ export function Stage({ round, roundIndex, roundCount, env, api }: StageProps<Fa
   const lit = isWalking ? way.ids.slice(0, Math.min(walked, last)) : [];
   const isThere = isShown && walked >= way.ids.length;
 
-  const clue = way.words.join(lang === 'ar' ? '، ' : ', ');
+  const clue = listOf(way.words);
   const help = useEffectEvent(() => {
     if (!isOpen) return;
     reader.stop();
     const { words } = aloud.way(from, to);
     api.announce(clue);
-    void api.say(words.join(lang === 'ar' ? '، ' : ', '));
+    void api.say(listOf(words));
   });
   useEffect(() => {
     if (env.hint === 1) help();

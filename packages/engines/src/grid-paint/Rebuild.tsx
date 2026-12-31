@@ -22,7 +22,7 @@ const CHEER = 700;
 const OPPOSITE: Record<Side, Side> = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' };
 
 export function Rebuild({ round, roundIndex, env, api }: StageProps<GridPaintConfig, GridPaintRound>) {
-  const { t, n, tn, lang } = useLocale();
+  const { t, n, tn, listOf } = useLocale();
   const [design] = useState(() => designOf(round));
   const { cols, rows, kinds, target, given, axis } = design;
   const isMirror = axis !== null;
@@ -183,7 +183,7 @@ export function Rebuild({ round, roundIndex, env, api }: StageProps<GridPaintCon
           {room.model && (
             <ul className="sr-only">
               {Array.from({ length: rows }, (_, y) => (
-                <li key={y}>{t(S.row, { n: n(y + 1), things: target.slice(y * cols, (y + 1) * cols).map((kind) => (kind ? nameOfKind(kind) : t(S.empty))).join(lang === 'ar' ? '، ' : ', ') })}</li>
+                <li key={y}>{t(S.row, { n: n(y + 1), things: listOf(target.slice(y * cols, (y + 1) * cols).map((kind) => (kind ? nameOfKind(kind) : t(S.empty)))) })}</li>
               ))}
             </ul>
           )}

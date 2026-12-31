@@ -65,9 +65,9 @@ const PICTURES: Record<string, LocalizedText> = defineStrings('odd-one-out.reaso
   'travels:air': { en: 'These fly through the air.', fr: 'Tout cela vole dans les airs.', ar: 'كُلُّهَا تَطِيرُ فِي الْجَوّ.' },
   'travels:space': { en: 'These travel through space.', fr: 'Tout cela voyage dans l’espace.', ar: 'كُلُّهَا تُسَافِرُ فِي الْفَضَاء.' },
   'wheels:0': { en: 'These have no wheels.', fr: 'Rien de cela n’a de roues.', ar: 'كُلُّهَا بِلَا عَجَلَات.' },
-  'wheels:2': { en: 'These have two wheels.', fr: 'Tout cela a deux roues.', ar: 'لِكُلٍّ مِنْهَا عَجَلَتَان.' },
-  'wheels:3': { en: 'These have three wheels.', fr: 'Tout cela a trois roues.', ar: 'لِكُلٍّ مِنْهَا ثَلَاثُ عَجَلَات.' },
-  'wheels:4': { en: 'These have four wheels.', fr: 'Tout cela a quatre roues.', ar: 'لِكُلٍّ مِنْهَا أَرْبَعُ عَجَلَات.' },
+  'wheels:2': { en: 'These have two wheels.', fr: 'Chacun a deux roues.', ar: 'لِكُلٍّ مِنْهَا عَجَلَتَان.' },
+  'wheels:3': { en: 'These have three wheels.', fr: 'Chacun a trois roues.', ar: 'لِكُلٍّ مِنْهَا ثَلَاثُ عَجَلَات.' },
+  'wheels:4': { en: 'These have four wheels.', fr: 'Chacun a quatre roues.', ar: 'لِكُلٍّ مِنْهَا أَرْبَعُ عَجَلَات.' },
   'wheels:many': { en: 'These have many wheels.', fr: 'Tout cela a beaucoup de roues.', ar: 'لِكُلٍّ مِنْهَا عَجَلَاتٌ كَثِيرَة.' },
   'room:bedroom': { en: 'These belong in the bedroom.', fr: 'Leur place est dans la chambre.', ar: 'مَكَانُهَا غُرْفَةُ النَّوْم.' },
   'room:kitchen': { en: 'These belong in the kitchen.', fr: 'Leur place est dans la cuisine.', ar: 'مَكَانُهَا الْمَطْبَخ.' },
@@ -81,7 +81,7 @@ const PICTURES: Record<string, LocalizedText> = defineStrings('odd-one-out.reaso
   'made:human-made': { en: 'People made all of these.', fr: 'Tout cela est fabriqué par des humains.', ar: 'كُلُّهَا مِنْ صُنْعِ الْإِنْسَان.' },
   'power:electric': { en: 'These need electricity.', fr: 'Tout cela marche à l’électricité.', ar: 'كُلُّهَا تَعْمَلُ بِالْكَهْرَبَاء.' },
   'power:manual': { en: 'These work by hand.', fr: 'Tout cela s’utilise à la main.', ar: 'كُلُّهَا تَعْمَلُ بِالْيَد.' },
-  'sides:0': { en: 'These have no straight sides.', fr: 'Ces formes n’ont pas de côtés droits.', ar: 'كُلُّهَا بِلَا أَضْلَاع.' },
+  'sides:0': { en: 'These have no straight sides.', fr: 'Ces formes n’ont aucun côté.', ar: 'كُلُّهَا بِلَا أَضْلَاع.' },
   'sides:3': { en: 'These have three sides.', fr: 'Ces formes ont trois côtés.', ar: 'لِكُلٍّ مِنْهَا ثَلَاثَةُ أَضْلَاع.' },
   'sides:4': { en: 'These have four sides.', fr: 'Ces formes ont quatre côtés.', ar: 'لِكُلٍّ مِنْهَا أَرْبَعَةُ أَضْلَاع.' },
   'sides:6': { en: 'These have six sides.', fr: 'Ces formes ont six côtés.', ar: 'لِكُلٍّ مِنْهَا سِتَّةُ أَضْلَاع.' },
@@ -112,7 +112,7 @@ const FIGURES: Record<string, LocalizedText> = defineStrings('odd-one-out.figure
   'twin:true': { en: 'The same shape is inside and outside.', fr: 'C’est la même forme dedans et dehors.', ar: 'اَلشَّكْلُ نَفْسُهُ فِي الدَّاخِلِ وَفِي الْخَارِج.' },
   'corners:true': { en: 'These have as many dots as corners.', fr: 'Ils ont autant de points que de coins.', ar: 'عَدَدُ النِّقَاطِ يُسَاوِي عَدَدَ الزَّوَايَا.' },
   'symmetry:true': { en: 'Both wings are the same.', fr: 'Leurs deux ailes sont pareilles.', ar: 'اَلْجَنَاحَانِ مُتَشَابِهَان.' },
-  'mirror:true': { en: 'These are the same, only turned.', fr: 'Ce sont les mêmes, mais tournés.', ar: 'اَلشَّكْلُ نَفْسُهُ، لٰكِنَّهُ مُدَوَّر.' },
+  'mirror:true': { en: 'These are the same, only turned.', fr: 'Ce sont les mêmes, mais tournés.', ar: 'اَلشَّكْلُ نَفْسُهُ، لٰكِنَّنَا أَدَرْنَاه.' },
   'ten:true': { en: 'Their dots make ten.', fr: 'Leurs points font dix.', ar: 'مَجْمُوعُ نِقَاطِهَا عَشَرَة.' },
 });
 
@@ -148,6 +148,6 @@ export const QUESTIONS = defineStrings('odd-one-out.question', {
   symmetry: { en: 'Compare the two wings.', fr: 'Compare les deux ailes.', ar: 'لِنُقَارِنْ بَيْنَ الْجَنَاحَيْن.' },
   even: { en: 'Does every dot have a partner?', fr: 'Est-ce que chaque point a un partenaire ?', ar: 'هَلْ لِكُلِّ نُقْطَةٍ رَفِيقَة؟' },
   corners: { en: 'Count the dots, and then the corners.', fr: 'Compte les points, puis les coins.', ar: 'لِنَعُدَّ النِّقَاطَ ثُمَّ الزَّوَايَا.' },
-  mirror: { en: 'Turn them in your head.', fr: 'Fais-les tourner dans ta tête.', ar: 'لِنُدَوِّرْهَا فِي خَيَالِنَا.' },
+  mirror: { en: 'Turn them in your head.', fr: 'Fais-les tourner dans ta tête.', ar: 'لِنُدِرْهَا فِي خَيَالِنَا.' },
   ten: { en: 'Count the dots on both wings together.', fr: 'Compte les points des deux ailes ensemble.', ar: 'لِنَعُدَّ نِقَاطَ الْجَنَاحَيْنِ مَعًا.' },
 });

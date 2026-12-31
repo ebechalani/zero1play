@@ -18,7 +18,7 @@ const templates: TemplateDraft[] = [
     description: text(
       'Children see a small piece of a picture enlarged and look for it in the whole picture.',
       'Les enfants voient un petit morceau d’image agrandi et le cherchent dans l’image entière.',
-      'يرى الأطفال جزءا صغيرا مكبرا من صورة ويبحثون عن مكانه في الصورة الكاملة.',
+      'يرى الأطفال جزءًا صغيرًا مكبّرًا من صورة ويبحثون عن مكانه في الصورة الكاملة.',
     ),
   },
 ];

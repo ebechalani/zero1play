@@ -224,6 +224,12 @@ describe('the questions', () => {
       if (level < 3) rounds.slice(1).forEach(({ to }, i) => expect(to, `level ${level} seed ${seed} round ${i + 1}`).not.toBe(rounds[i]!.to));
     }
   });
+  it('are announced by an instruction that fits: about the child itself, or about two others', () => {
+    const config = family.schema.parse({ families: [...KINDS] }) as FamilyConfig;
+    const rounds = SEEDS.flatMap((seed) => family.plan(config, context(3, seed, 'en')));
+    expect(new Set(rounds.map(({ from }) => from === ME)).size).toBe(2);
+    for (const round of rounds) expect(family.instructions(config, 3, round).en).toContain(round.from === ME ? 'The star is you' : 'Two people are glowing');
+  });
 });
 
 describe('the sentences', () => {

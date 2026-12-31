@@ -14,7 +14,7 @@ const ROW = 'row';
 
 /** Puts stones in a row until they are the number, the way the Romans did. */
 export function WriteRoman({ round: { value, stones, look, counts }, env, api }: Props) {
-  const { t, n } = useLocale();
+  const { t, n, listOf } = useLocale();
   const numeral = toRoman(value);
   const [row, setRow] = useState('');
   const [reason, setReason] = useState<Reason | null>(null);
@@ -99,7 +99,7 @@ export function WriteRoman({ round: { value, stones, look, counts }, env, api }:
           count: stones.length,
           max: stones.length > 3 ? 96 : 130,
           children: stones.map((stone) => (
-            <DragPiece key={stone} id={stone} label={`${stone}, ${n(WORTH[stone])}`} copy disabled={isOver}>
+            <DragPiece key={stone} id={stone} label={listOf([stone, n(WORTH[stone])])} copy disabled={isOver}>
               <Tile paint="#f2c078" className="codes-stone-tile" state={stone === next ? 'hint' : marks.of(stone)}>
                 <Numeral text={stone} />
                 {counts && <small>{n(WORTH[stone])}</small>}

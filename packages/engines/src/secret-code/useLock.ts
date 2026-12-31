@@ -28,7 +28,7 @@ const SWING = 1000;
 const RANK: Record<Mark, number> = { here: 0, near: 1, out: 2 };
 
 export function useLock({ round, roundIndex, env, api }: StageProps<SecretCodeConfig, LockRound>) {
-  const { t, n, spoken, lang } = useLocale();
+  const { t, n, listOf, spoken } = useLocale();
   const { code, places, repeats, tells } = round;
   const lock: Lock = round;
 
@@ -120,7 +120,7 @@ export function useLock({ round, roundIndex, env, api }: StageProps<SecretCodeCo
   const words = ({ row: signs, marks }: Attempt) =>
     tells === 'count'
       ? t(S.counts, { here: n(countOf(marks, 'here')), near: n(countOf(marks, 'near')) })
-      : signs.map((sign, i) => `${nameOf(sign)} ${t(S[marks[i]!])}`).join(lang === 'ar' ? '، ' : ', ');
+      : listOf(signs.map((sign, i) => `${nameOf(sign)} ${t(S[marks[i]!])}`));
   const describe = (attempt: Attempt, index: number) => t(S.attempt, { n: n(index + 1), what: words(attempt) });
 
   const go = useEffectEvent(() => {

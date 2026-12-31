@@ -9,7 +9,7 @@ export const S = defineStrings('discover', {
   goOn: { en: 'On to the questions', fr: 'Place aux questions', ar: 'إِلَى الْأَسْئِلَة' },
   next: { en: 'Next page', fr: 'Page suivante', ar: 'الصَّفْحَةُ التَّالِيَة' },
   previous: { en: 'Page before', fr: 'Page précédente', ar: 'الصَّفْحَةُ السَّابِقَة' },
-  try: { en: 'Touch the one that glows: {name}', fr: 'Touche ce qui brille : {name}', ar: 'نَلْمَسُ مَا يَلْمَع: {name}' },
+  try: { en: 'Touch the one that glows: {name}', fr: 'Touche ce qui brille : {name}', ar: 'نَلْمِسُ مَا يَلْمَع: {name}' },
   allSeen: { en: 'Everything is discovered!', fr: 'Tout est découvert !', ar: 'اِكْتَشَفْنَا كُلَّ شَيْء!' },
   answers: { en: 'Answers', fr: 'Réponses', ar: 'الْإِجَابَات' },
 

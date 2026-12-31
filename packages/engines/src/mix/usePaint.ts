@@ -52,7 +52,7 @@ interface PaintOptions {
 }
 
 export function usePaint({ round, env, api, pool, drip, friend }: PaintOptions) {
-  const { t, spoken } = useLocale();
+  const { t, n, listOf, spoken } = useLocale();
   const { paused, reveal, hint, speed } = env;
   const { wanted, room, tolerance } = round;
   const rights = useMemo(() => rightRecipes(round), [round]);
@@ -81,7 +81,7 @@ export function usePaint({ round, env, api, pool, drip, friend }: PaintOptions) 
     setRefused(false);
   };
   const tell = (now: Paints) => {
-    const list = PAINTS.flatMap((paint, i) => (allIn(now)[i] > 0 ? `${t(COLORS[paint])} ${allIn(now)[i]}` : [])).join(', ');
+    const list = listOf(PAINTS.flatMap((paint, i) => (allIn(now)[i] > 0 ? `${t(COLORS[paint])} ${n(allIn(now)[i])}` : [])));
     api.announce(list ? t(S.drops, { list }) : t(S.clean));
   };
   const say = (text: LocalizedText) => api.say(spoken(text));

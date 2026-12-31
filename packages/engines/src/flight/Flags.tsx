@@ -20,11 +20,11 @@ export interface FlagsProps {
 }
 
 export function Flags({ round: { signs, rule }, sky, next, showsNext, from, write }: FlagsProps) {
-  const { t, n } = useLocale();
+  const { t, n, listOf } = useLocale();
   const { flag, badge } = sky;
   const place = ({ x, y }: Spot, { width, height }: { width: number; height: number }) => ({ left: x - width / 2, top: y, width, height });
   return (
-    <div className="fl-string" style={{ '--flag': `${Math.min(flag.width, flag.height)}px` } as CSSProperties} role="img" aria-label={t(S.string, { signs: signs.slice(0, next).map(write).join(', ') || t(S.open) })}>
+    <div className="fl-string" style={{ '--flag': `${Math.min(flag.width, flag.height)}px` } as CSSProperties} role="img" aria-label={t(S.string, { signs: listOf(signs.slice(0, next).map(write)) || t(S.open) })}>
       <svg className="fl-rope" width={sky.width} height={sky.height} aria-hidden="true">
         {sky.ropes.map(({ from, low, to }) => {
           const way = `M${from.x} ${from.y}Q${low.x} ${low.y} ${to.x} ${to.y}`;

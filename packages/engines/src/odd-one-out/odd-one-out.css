@@ -210,6 +210,10 @@
   width: calc(var(--h) * 0.76);
   height: calc(var(--h) * 0.76);
 }
+.odd-ready {
+  position: absolute;
+  visibility: hidden;
+}
 .odd-reason-label > .z1-fit-text {
   min-width: 0;
   height: 88%;

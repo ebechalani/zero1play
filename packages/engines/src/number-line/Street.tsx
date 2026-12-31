@@ -14,7 +14,7 @@ const SHAPE = 120 / 176;
 
 /** Which number lives before, after or between? */
 export function Street({ round: { houses, gaps, step, choices, answer: kind }, env, api }: StageProps<NumberLineConfig, StreetRound>) {
-  const { t, n } = useLocale();
+  const { t, n, listOf } = useLocale();
   const [found, setFound] = useState<number[]>([]);
   const [chosen, setChosen] = useState<number | null>(null);
   const [isHeard, setHeard] = useState(false);
@@ -45,7 +45,7 @@ export function Street({ round: { houses, gaps, step, choices, answer: kind }, e
       setChosen(null);
       api.sparkle(street.current?.querySelectorAll('.nl-house')[at] ?? tile);
       if (next.length < gaps.length) void api.say(String(value));
-      else void heard(api.say(toldAfter(houses, at).join(', ')), env.speed).then(() => setHeard(true));
+      else void heard(api.say(listOf(toldAfter(houses, at).map(String))), env.speed).then(() => setHeard(true));
       return true;
     },
   });

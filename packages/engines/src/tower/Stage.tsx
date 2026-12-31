@@ -14,7 +14,7 @@ import { useHand } from './useHand.ts';
 import { useTower } from './useTower.ts';
 
 export function Stage({ round, roundIndex, env, api }: StageProps<TowerConfig, TowerRound>) {
-  const { t, tn, n, lang, spoken } = useLocale();
+  const { t, tn, n, listOf, lang, spoken } = useLocale();
   const { goal, home, best } = round;
   const isMoving = home !== null;
   const stage = useRef<HTMLDivElement>(null);
@@ -66,7 +66,7 @@ export function Stage({ round, roundIndex, env, api }: StageProps<TowerConfig, T
   const colon = lang === 'fr' ? '\u00A0:' : ':';
   const labelOf = (pole: number) => {
     const name = t(pole === tower.wish ? S.flagged : S.pole, { n: n(pole + 1) });
-    const rings = sticks[pole].map(tower.nameOf).reverse().join(lang === 'ar' ? '، ' : ', ');
+    const rings = listOf(sticks[pole].map(tower.nameOf).reverse());
     return `${name}${colon} ${rings || t(S.empty)}`;
   };
   const moodOf = (ring: number): Mood => (isDone || giggling === ring || glad.rings.includes(ring) ? 'happy' : sticks.some((rings) => rings.at(-1) === ring) ? 'awake' : 'asleep');
@@ -137,7 +137,7 @@ export function Stage({ round, roundIndex, env, api }: StageProps<TowerConfig, T
             </button>
           ))}
           {plan.model && (
-            <button type="button" className="tw-model" style={plan.model.box} aria-label={`${t(S.model)}${colon} ${goal.map((ring) => t(RING_NAMES[ring])).join(lang === 'ar' ? '، ' : ', ')}`} {...singModel}>
+            <button type="button" className="tw-model" style={plan.model.box} aria-label={`${t(S.model)}${colon} ${listOf(goal.map((ring) => t(RING_NAMES[ring])))}`} {...singModel}>
               <Model plan={plan} goal={goal} glad={glad} tune={tune} />
             </button>
           )}

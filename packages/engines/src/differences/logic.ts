@@ -96,7 +96,7 @@ export const differences: EngineLogic<DifferencesConfig, DifferencesRound> = {
     {
       id: 'items',
       label: text('Things in the picture', 'Ce qu’on voit dans l’image', 'الأشياء في الصورة'),
-      help: text('Ten or more make every picture a new one. Birds and clouds find their place in the sky.', 'Avec dix images ou plus, chaque scène est nouvelle. Les oiseaux et les nuages trouvent leur place dans le ciel.', 'مع عشر صور أو أكثر يكون كل مشهد جديدا. تجد الطيور والغيوم مكانها في السماء.'),
+      help: text('Ten or more make every picture a new one. Birds and clouds find their place in the sky.', 'Avec dix images ou plus, chaque scène est nouvelle. Les oiseaux et les nuages trouvent leur place dans le ciel.', 'مع عشر صور أو أكثر يكون كل مشهد جديدًا. تجد الطيور والغيوم مكانها في السماء.'),
       kinds: ['object', 'animal', 'character', 'shape', 'number', 'letter', 'flag', 'symbol'],
       min: FEWEST,
       max: 60,
@@ -153,7 +153,7 @@ export const differences: EngineLogic<DifferencesConfig, DifferencesRound> = {
     {
       id: 'kinds', type: 'multi', advanced: true,
       label: text('What may be different', 'Ce qui peut changer', 'ما الذي يمكن أن يختلف'),
-      help: text('A colour is never the only kind of difference, because not everybody sees colours well.', 'La couleur n’est jamais la seule différence, car tout le monde ne distingue pas bien les couleurs.', 'لا يكون اللون الفرق الوحيد أبدا، لأن بعض الأطفال لا يميزون الألوان جيدا.'),
+      help: text('A colour is never the only kind of difference, because not everybody sees colours well.', 'La couleur n’est jamais la seule différence, car tout le monde ne distingue pas bien les couleurs.', 'لا يكون اللون الفرق الوحيد أبدًا، لأن بعض الأطفال لا يميزون الألوان جيدًا.'),
       visible: ({ mode }) => mode === 'two',
       options: KINDS.map((value) => ({ value, label: KIND_NAMES[value] })),
       get: ({ kinds }) => kinds,
@@ -208,7 +208,7 @@ export const differences: EngineLogic<DifferencesConfig, DifferencesRound> = {
         {
           id: 'differences:two', templateId: 'spot-the-difference', engineId: 'differences', score: 0.5 + more,
           title: text('Almost the same', 'Presque pareilles', 'صُورَتَانِ مُتَشَابِهَتَان'),
-          reason: text('These pictures make a scene with small differences.', 'Ces images forment une scène avec de petites différences.', 'تكوّن هذه الصور مشهدا فيه فروق صغيرة.'),
+          reason: text('These pictures make a scene with small differences.', 'Ces images forment une scène avec de petites différences.', 'تكوّن هذه الصور مشهدًا فيه فروق صغيرة.'),
           config: createConfig({ resources, catalog, preset: { mode: 'two' } }),
         },
         {

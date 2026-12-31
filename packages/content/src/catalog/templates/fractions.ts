@@ -8,7 +8,7 @@ const templates: TemplateDraft[] = [
     description: text(
       'Children colour three quarters of a cake, two thirds of a bar of chocolate, and later five quarters. You choose how many parts there are.',
       'Les enfants colorient trois quarts d’un gâteau, deux tiers d’une tablette de chocolat, puis cinq quarts. Vous choisissez le nombre de parts.',
-      'يلوّن الأطفال ثلاثة أرباع كعكة، وثلثي لوح شوكولاتة، ثم خمسة أرباع. أنتم تختارون عدد الأجزاء.',
+      'يلوّن الأطفال ثلاثة أرباع كعكة، وثلثي لوح شوكولاتة، ثم خمسة أرباع. أنت تختار عدد الأجزاء.',
     ),
   },
   {
