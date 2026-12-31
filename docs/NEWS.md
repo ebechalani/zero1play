@@ -5,7 +5,7 @@ parents: what is possible now, and not how it was built. The newest version stan
 
 ## 0.5.0
 
-- **@@KINDS@@ kinds of games**, and @@GAMES@@ games on the islands. There are maps of the world and of Lebanon,
+- **161 kinds of games**, and 242 games on the islands. There are maps of the world and of Lebanon,
   scales and weights, towers with three sticks, numbers and groups to compare, and new tasks for the robot.
 
 ## 0.4.0

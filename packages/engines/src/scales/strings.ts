@@ -35,8 +35,8 @@ export const S = defineStrings('scales', {
 export const SIGNS = defineStrings('scales.unit', {
   kg: { en: 'kg', fr: 'kg', ar: 'كغ' },
   g: { en: 'g', fr: 'g', ar: 'غ' },
-  lb: { en: 'lb', fr: 'lb', ar: 'باوند' },
-  oz: { en: 'oz', fr: 'oz', ar: 'أونصة' },
+  lb: { en: 'lb', fr: 'lb', ar: 'بَاوُنْد' },
+  oz: { en: 'oz', fr: 'oz', ar: 'أُونْصَة' },
 });
 
 /** Amounts as they are said. */

@@ -1,5 +1,0 @@
-import type { EngineView } from '@zero1/engine-sdk';
-import type { TrainConfig, TrainRound } from './logic.ts';
-import { Stage } from './Stage.tsx';
-
-export const view: EngineView<TrainConfig, TrainRound> = { engineId: 'train', Stage };
