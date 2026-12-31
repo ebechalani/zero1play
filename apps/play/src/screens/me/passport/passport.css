@@ -64,7 +64,7 @@
 .passport-stamp:lang(ar) { line-height: 1.4; }
 .passport-stamp:active { transform: scale(0.95); }
 @media (hover: hover) { .passport-stamp:hover { transform: scale(1.05); } }
-.passport-stamp .stamp { width: max(88px, var(--stamp)); }
+.passport-stamp .stamp { width: max(var(--least, 88px), var(--stamp)); }
 .passport-place { max-width: 11rem; text-wrap: balance; }
 .passport-visas li:nth-child(3n + 1) .stamp { rotate: -5deg; }
 .passport-visas li:nth-child(3n + 2) .stamp { rotate: 3deg; }
@@ -92,6 +92,9 @@
 .visa-goal svg { width: 1.75rem; height: 1.75rem; margin-inline-end: 0.375rem; vertical-align: -0.5rem; color: var(--color-purple); }
 
 /* ---------- smaller windows ---------- */
+
+/* A small laptop: all stamps are in sight when they are a little smaller. */
+@container me (height >= 480px) and (orientation: landscape) { .passport-visas > ul { --least: 74px; } }
 
 @container me (width < 72rem) and (orientation: landscape) {
   .passport { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }

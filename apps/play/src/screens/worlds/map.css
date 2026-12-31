@@ -23,13 +23,15 @@
 }
 .map-sea {
   /* The names of the lowest islands hang over the edge of the picture. */
-  --u: max(0.4px, (100cqh - var(--head) - 1.75rem) / 1300);
+  --u: max(var(--least, 0.4px), (100cqh - var(--head) - 1.75rem) / 1300);
   display: grid;
   justify-content: center;
   min-width: max-content;
   min-height: 100%;
   background: radial-gradient(120% 90% at 30% 10%, #7fddf7 0%, #45b9f0 45%, #2a93e0 100%);
 }
+/* On a small laptop only a little is missing. The map gets smaller there, before anybody has to move it. */
+@container (height >= 590px) { .map-sea { --least: 0.365px; } }
 .map-board { position: relative; width: calc(var(--u) * var(--map-w)); height: calc(var(--u) * 1300); margin-block: var(--head) 1.75rem; }
 
 .map-thing, .map-place, .map-story { position: absolute; left: calc(var(--u) * var(--x)); top: calc(var(--u) * var(--y)); width: calc(var(--u) * var(--w)); max-width: none; }
@@ -77,7 +79,7 @@
 .map-name:lang(ar) { padding-block: 0; }
 /* On low screens the next island is so near that long names need two lines, and that large letters stay a little smaller. */
 @container (height < 42rem) {
-  .map-place .map-name { max-width: calc(var(--u) * 480); padding-inline: min(0.875rem, calc(var(--u) * 30)); font-size: min(clamp(1.125rem, calc(var(--u) * 34), 2rem), calc(var(--u) * 55)); text-wrap: balance; white-space: normal; }
+  :is(.map-place, .map-story) > .map-name { max-width: calc(var(--u) * 480); padding-inline: min(0.875rem, calc(var(--u) * 30)); font-size: min(clamp(1.125rem, calc(var(--u) * 34), 2rem), calc(var(--u) * 55)); text-wrap: balance; white-space: normal; }
 }
 .map-place[data-invited] .map-name { background: var(--color-yellow); }
 .map-ring { flex: none; width: 1.25em; height: 1.4em; margin-inline-start: -0.25em; fill: none; stroke-width: 6; stroke: var(--color-line); }

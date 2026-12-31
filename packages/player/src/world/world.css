@@ -46,6 +46,8 @@ li[data-mastery] .world-sign { background: var(--color-purple); color: var(--col
 .world-guide > * { pointer-events: auto; }
 .world-friend { flex: none; height: clamp(9rem, 27cqh, 17rem); margin-bottom: 0.5rem; }
 .world-bubble { align-self: center; max-width: min(34rem, 62cqw); margin-inline-start: 0.5rem; }
+/* In a low window, as on a small laptop, the words still keep away from the edge. */
+@container world (height < 42rem) and (orientation: landscape) { .world-bubble { padding-block: 0.5rem; } }
 
 .classroom { padding: 1rem clamp(1rem, 6vw, 6rem) 2rem; overflow: auto; }
 .classroom-empty { place-self: center; max-width: 34rem; padding: 1.75rem 2rem; border-radius: 2rem; background: var(--color-white); box-shadow: var(--shadow-lift); text-align: center; }

@@ -8,7 +8,8 @@ import { goTo, newComputer } from './computers.ts';
 import { openInternet } from './internet.ts';
 
 const DEVICES = [
-  { name: 'laptop', lang: 'en', size: { width: 1366, height: 768 }, touch: false },
+  // What a browser leaves of a screen of 1366 by 768, as many laptops in schools have it.
+  { name: 'laptop', lang: 'en', size: { width: 1366, height: 609 }, touch: false },
   { name: 'tablet', lang: 'fr', size: { width: 1024, height: 768 }, touch: true },
   { name: 'phone', lang: 'ar', size: { width: 390, height: 844 }, touch: true },
 ] as const;
@@ -52,6 +53,9 @@ const SCREENS: readonly (readonly [name: string, path: string | ((own: Own) => s
   ['a certificate that waits', '/me/certificate/number-kingdom'],
   ...['children', 'code', 'content', 'storage', 'about'].flatMap((part) => [[`grown-ups: ${part}`, `/grown-ups?part=${part}`], ['home', '/']] as const),
 ];
+
+/** What shows everything at once, except on a phone. Children do not look for more where they see enough. */
+const AT_ONCE: Readonly<Record<string, string>> = { 'the map': '.map-view', progress: '.passport-visas > ul' };
 
 /** The tools of grown-ups. On a laptop, they are used with a mouse. */
 const isTool = (path: string) => /^\/(create|activities|print|present|grown-ups)/.test(path);
@@ -101,6 +105,9 @@ for (const { name, lang, size, touch } of DEVICES) {
           try {
             await open(page, path);
             await look(what, path);
+            const part = AT_ONCE[what];
+            const hidden = part && name !== 'phone' ? await page.locator(part).evaluate((box) => box.scrollHeight - box.clientHeight) : 0;
+            if (hidden > 1) faults.push(`${what}: ${hidden} px of it are below the edge`);
           } catch (error) {
             // One screen that does not open must not hide what is wrong with the others.
             faults.push(`${what}: ${(error as Error).message}`);

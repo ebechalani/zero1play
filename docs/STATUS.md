@@ -19,7 +19,7 @@ a phone, in English, French and Arabic.
 | --- | --- |
 | Eight kinds of games on three levels: 77 games in 11 worlds, 5 in a story, and 74 more in 13 packs | Tests. A program plays all eight from beginning to end with mouse, finger and keys. Seen, also with large letters |
 | Home, map, worlds, "All the games" with islands and packs, choosing the level | Tests, seen |
-| What the friend says in a game, the end with its presents, and the windows for children: words in the bubble and every button in sight on 15 screens, also with large letters. Fingers that swipe lead nowhere by accident | Test in a browser |
+| What the friend says in a game, the end with its presents, and the windows for children: words in the bubble and every button in sight on 16 screens, also with large letters. Fingers that swipe lead nowhere by accident | Test in a browser |
 | My World: room, own look, trophies, passport, progress report, certificates | Tests, seen, also as printed pages |
 | Create, Zero1 Magic, the editors for games, lessons and stories | Tests, seen |
 | Worksheets, showing a game to the class, `.zero1` files with one game or a copy of everything | Tests, seen, also as printed pages. A test in a browser prints a sheet of every kind of game |

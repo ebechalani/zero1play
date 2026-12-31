@@ -7,7 +7,8 @@ import { begin, button, playMemory } from './people.ts';
 
 const SCREENS = [
   ['tablets', [1024, 768], [1180, 820], [1280, 960], [768, 1024], [600, 960]],
-  ['computers', [1366, 768], [1280, 720], [1920, 1080]],
+  // The second one is what a browser leaves of the first.
+  ['computers', [1366, 768], [1366, 609], [1280, 720], [1920, 1080]],
   ['phones', [390, 844], [360, 640], [320, 568], [844, 390], [932, 430], [667, 375], [568, 320]],
 ] as const;
 
