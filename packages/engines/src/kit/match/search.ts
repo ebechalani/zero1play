@@ -54,13 +54,14 @@ interface Memory {
 /**
  * Finds a move for the side whose turn it is. It pauses after every small portion of work: go on with
  * `next()`, as `ponder` does between two pictures of the screen, or use `bestMove`. `seen` tells how
- * often positions came up in this match, by their key.
+ * often positions came up in this match, by their key. Without `rng` there is no chance in it: of several
+ * equally good moves it takes the one that looks best, as somebody does who gives advice.
  */
-export function* think<State, Move>(rules: Rules<State, Move>, state: State, strength: Strength, rng: Rng, seen?: ReadonlyMap<string, number>): Generator<void, Thought<Move>> {
+export function* think<State, Move>(rules: Rules<State, Move>, state: State, strength: Strength, rng: Rng | null, seen?: ReadonlyMap<string, number>): Generator<void, Thought<Move>> {
   const moves = rules.moves(state);
   if (moves.length === 0) throw new Error('No move is possible');
   if (moves.length === 1) return { move: moves[0]!, score: 0, positions: 0 };
-  if (rng.next() < strength.overlooks) return daydream(rules, state, moves.slice(0, strength.positions), rng);
+  if (rng && rng.next() < strength.overlooks) return daydream(rules, state, moves.slice(0, strength.positions), rng);
 
   const me = rules.turn(state);
   const memory = new Map<string, Memory>();
@@ -147,7 +148,7 @@ export function* think<State, Move>(rules: Rules<State, Move>, state: State, str
   }
   const { score } = ranking[0]!;
   const margin = isDecided(score) ? 0 : strength.variety;
-  const { move } = rng.pick(ranking.filter((entry) => entry.score >= score - margin));
+  const { move } = rng ? rng.pick(ranking.filter((entry) => entry.score >= score - margin)) : ranking[0]!;
   return { move, score, positions };
 }
 
@@ -167,7 +168,7 @@ function daydream<State, Move>(rules: Rules<State, Move>, state: State, moves: M
 }
 
 /** The whole search at once. For tests, and for games that have time. */
-export function bestMove<State, Move>(rules: Rules<State, Move>, state: State, strength: Strength, rng: Rng, seen?: ReadonlyMap<string, number>): Thought<Move> {
+export function bestMove<State, Move>(rules: Rules<State, Move>, state: State, strength: Strength, rng: Rng | null, seen?: ReadonlyMap<string, number>): Thought<Move> {
   const work = think(rules, state, strength, rng, seen);
   for (;;) {
     const step = work.next();

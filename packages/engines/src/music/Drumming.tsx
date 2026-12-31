@@ -6,7 +6,7 @@ import { Drum } from '../kit/music/index.ts';
 import { Friend } from './Friend.tsx';
 import type { MusicConfig, RoundOf } from './logic.ts';
 import { judge, readRhythm, type Beat, type Judgement } from './rhythm.ts';
-import { lineWidth, RhythmLine } from './RhythmLine.tsx';
+import { hop, RhythmLine, stand } from './RhythmLine.tsx';
 import { BEATS, S } from './strings.ts';
 import { useLater, useShow } from './useShow.ts';
 
@@ -47,10 +47,9 @@ export function Drumming({ round: { pattern }, env, api }: StageProps<MusicConfi
 
   /** The ball shows where the music is. In calm mode only the dots light up. */
   const run = () => {
-    const [first, last] = [beats[0]!.isLong ? 0.5 : 0.25, units].map((at) => (at / units) * lineWidth(units));
-    if (!env.reducedMotion) runner.current?.animate([{ opacity: 1, transform: `translateX(${first}px)` }, { opacity: 1, transform: `translateX(${last}px)` }], { duration: (units - first! / 22) * pace, easing: 'linear' });
+    if (runner.current && !env.reducedMotion) hop(runner.current, pattern, units, pace);
   };
-  const stand = () => runner.current?.getAnimations().forEach((animation) => animation.cancel());
+  const stop = () => runner.current && stand(runner.current);
   const again = () => {
     setTaps([]);
     setJudgement(null);
@@ -78,7 +77,7 @@ export function Drumming({ round: { pattern }, env, api }: StageProps<MusicConfi
         },
       };
     },
-    onLeave: () => (setNow(null), stand()),
+    onLeave: () => (setNow(null), stop()),
   });
   const helpNow = useEffectEvent(again);
   useEffect(() => {
@@ -89,7 +88,7 @@ export function Drumming({ round: { pattern }, env, api }: StageProps<MusicConfi
 
   const decide = (played: readonly number[]) => {
     const result = judge(beats.map(({ at }) => at), played, env.difficulty);
-    stand();
+    stop();
     setJudgement(result);
     setPhase(result.isRight ? 'done' : 'look');
     api.attempt({ question: 'rhythm', correct: result.isRight });
@@ -107,11 +106,11 @@ export function Drumming({ round: { pattern }, env, api }: StageProps<MusicConfi
   };
   // Whoever stops too early gets some time, and then sees what is missing. Slow drummers get more.
   const patience = patienceFor(beats, taps, pace);
-  const stop = useEffectEvent(() => decide(taps));
+  const giveUp = useEffectEvent(() => decide(taps));
   const isTapping = phase === 'play' && taps.length > 0 && !env.paused;
   useEffect(() => {
     if (!isTapping) return;
-    const timer = setTimeout(stop, patience);
+    const timer = setTimeout(giveUp, patience);
     return () => clearTimeout(timer);
   }, [isTapping, taps.length, patience]);
   useLater(phase === 'look' && !env.paused, LOOK.wrong / env.speed, again);

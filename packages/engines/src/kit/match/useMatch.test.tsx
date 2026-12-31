@@ -172,3 +172,29 @@ it('lets two children play, for this activity from now on', async () => {
   expect(answers(hall)).toEqual(['played true', 'not-lost true', 'won true']);
   expect(hall.api.complete).toHaveBeenCalledTimes(1);
 });
+
+it('waits until a move has been seen, but not in calm mode', async () => {
+  const slow = { takes: () => 2000 };
+  const { match, play, wait } = table(slow);
+  play(4);
+  await wait(2400);
+  expect(match().count).toBe(1);
+  await wait(600);
+  expect(match().count).toBe(2);
+  const calm = table({ ...slow });
+  calm.now({ reducedMotion: true });
+  calm.play(4);
+  await calm.wait(1000);
+  expect(calm.match().count).toBe(2);
+});
+
+it('leaves choosing to a game that can do it better', async () => {
+  const choose = vi.fn((_state: ReturnType<typeof startOf>, _rng: unknown, why: 'answer' | 'tip') => (why === 'tip' ? 7 : 0));
+  const { match, play, wait, now } = table({ choose });
+  play(4);
+  await wait(1000);
+  expect(match().last).toBe(0);
+  now({ hint: 1 });
+  await wait(100);
+  expect(match().tip).toBe(7);
+});

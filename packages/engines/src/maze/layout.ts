@@ -36,7 +36,7 @@ export interface StagePlan {
   /** Pixels from one place to the next. */
   place: number;
   board: Box;
-  /** Where the buttons and their tray are, or null when there are none. `x` counts from the side where one begins to read. */
+  /** Where the buttons and their tray are, or null when there are none. Like the board, they stand in the same place in every language. */
   buttons: (Box & { size: number; gap: number; tray: number; isRow: boolean }) | null;
 }
 

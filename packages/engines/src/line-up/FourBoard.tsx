@@ -5,7 +5,7 @@ import { Piece } from '../kit/match/Piece.tsx';
 import { gridPlaces, usePlaces } from '../kit/match/places.ts';
 import type { Side } from '../kit/match/rules.ts';
 import { EMPTY, type Shape } from './board.ts';
-import { refuse, type BoardProps } from './boards.ts';
+import { fallTime, refuse, type BoardProps } from './boards.ts';
 import { S } from './strings.ts';
 
 /** In columns: the posts at the sides, the room above in which the next piece hangs, the frame, and the foot. */
@@ -47,7 +47,7 @@ export function FourBoard({ match, rules, shape: { cols, rows }, size, placeName
           const [x, y, order] = [cell % cols, Math.floor(cell / cols), winning.indexOf(cell)];
           return (
             <span key={cell} className="lu-piece" data-front={order >= 0 || undefined} style={{ '--x': x, '--y': y } as CSSProperties}>
-              <span className="lu-fall" style={{ '--fall': y + 1, '--time': `${Math.round(230 + 190 * Math.sqrt(y + 1))}ms` } as CSSProperties} onAnimationEnd={({ animationName }) => animationName === 'lu-fall' && api.sfx('drop')}>
+              <span className="lu-fall" style={{ '--fall': y + 1, '--time': `${fallTime(y)}ms` } as CSSProperties} onAnimationEnd={({ animationName }) => animationName === 'lu-fall' && api.sfx('drop')}>
                 <Piece side={Number(held) as Side} look={order >= 0 ? 'winning' : 'idle'} order={order} />
               </span>
             </span>

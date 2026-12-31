@@ -85,6 +85,13 @@ export function SentenceStage({ deal, env, api }: StageProps<OrderConfig, Senten
     if (env.hint > 1) tellNext();
   }, [env.hint]);
 
+  /** A word that lies on the line is still read to whoever touches it. */
+  const touch = (element: Element, index: number) => {
+    if (env.paused || env.reveal || isWhole) return;
+    hop(element, env);
+    void api.say(cards[index].spoken);
+  };
+
   const isReady = size.width > 0;
   const begin = useEffectEvent(() => enter(table.current!, env));
   useLayoutEffect(() => {
@@ -112,7 +119,7 @@ export function SentenceStage({ deal, env, api }: StageProps<OrderConfig, Senten
             <DropTarget id={LINE} label={t(S.line)} accepts={!isWhole} className="order-paper" style={{ maxWidth: room.width }}>
               <ol role="list">
                 {row.map((index) => (
-                  <li key={index} className="order-line-word">
+                  <li key={index} className="order-line-word" onClick={(event) => touch(event.currentTarget, index)}>
                     {word(index, true)}
                   </li>
                 ))}

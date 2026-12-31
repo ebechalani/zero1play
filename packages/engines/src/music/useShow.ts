@@ -51,12 +51,12 @@ export function useShow({ isOn, turn, lead = 500, speed, api, perform, onLeave }
   }, [isOn, turn, lead, speed, api]);
 }
 
-/** Does something a moment later, unless the game is paused. */
-export function useLater(isOn: boolean, ms: number, run: () => void): void {
+/** Does something a moment later, unless the game is paused. Another `about` starts the wait again. */
+export function useLater(isOn: boolean, ms: number, run: () => void, about?: number | null): void {
   const now = useEffectEvent(run);
   useEffect(() => {
     if (!isOn) return;
     const timer = setTimeout(now, ms);
     return () => clearTimeout(timer);
-  }, [isOn, ms]);
+  }, [isOn, ms, about]);
 }

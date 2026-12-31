@@ -14,23 +14,23 @@ export function shareAName(a: Resource, b: Resource, lang: Lang): boolean {
   return short !== '' && (lang === 'en' ? long.endsWith(` ${short}`) : long.startsWith(`${short} `));
 }
 
-interface Wishes {
+interface Wishes<Thing> {
   pairs: number;
   rounds: number;
   shuffle: boolean;
-  /** Two pictures that nobody could tell apart in the same round. */
-  clash?(a: Resource, b: Resource): boolean;
+  /** Two things that nobody could tell apart in the same round. */
+  clash?(a: Thing, b: Thing): boolean;
 }
 
 /**
- * The pictures of every round. Each of them comes up once before any comes up twice. Two
+ * The pictures, letters or numbers of every round. Each of them comes up once before any comes up twice. Two
  * that clash wait for each other, even when a round gets smaller by that, but two pictures
  * are the least that make a game.
  */
-export function dealPairs(rng: Rng, pictures: readonly Resource[], { pairs, rounds, shuffle, clash = () => false }: Wishes): Resource[][] {
+export function dealPairs<Thing>(rng: Rng, pictures: readonly Thing[], { pairs, rounds, shuffle, clash = () => false }: Wishes<Thing>): Thing[][] {
   const queue = targetsFor(rng, pictures, pairs * rounds, shuffle);
   return Array.from({ length: rounds }, () => {
-    const round: Resource[] = [];
+    const round: Thing[] = [];
     for (const picture of [...queue, ...rng.shuffle(pictures)]) {
       if (round.length === pairs) break;
       if (round.some((other) => other === picture || clash(other, picture))) continue;

@@ -32,6 +32,15 @@ export function readRhythm(pattern: string): Rhythm {
   }
   return rhythm;
 }
+/** Where a ball lands that hops along the line, on every beat and in every pause. */
+export function landingsOf(pattern: string): { at: number; middle: number; sign: string }[] {
+  let at = 0;
+  return [...pattern].map((sign) => {
+    const landing = { at, middle: at + UNITS[sign]! / 2, sign };
+    at += UNITS[sign]!;
+    return landing;
+  });
+}
 export const countBeats = (pattern: string) => pattern.replace(/[^Ls]/g, '').length;
 
 /** How much shorter or longer than meant a wait may be. The youngest need the most kindness. */

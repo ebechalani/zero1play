@@ -23,6 +23,8 @@ const LOOKING = 2600;
 const SHOWING = 2400;
 /** A number that is still being said may keep the next one waiting, but not for long. */
 const PATIENCE = 2500;
+/** After so many wrong dots, the area of the right one lights up. */
+const MANY = 3;
 const ARROWS: Record<string, readonly [number, number]> = { ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowDown: [0, 1], ArrowLeft: [-1, 0] };
 
 export function Stage({ round, env, api }: StageProps<DotsConfig, DotsRound>) {
@@ -38,6 +40,7 @@ export function Stage({ round, env, api }: StageProps<DotsConfig, DotsRound>) {
 
   const board = useRef<HTMLDivElement>(null);
   const figure = useRef<HTMLDivElement>(null);
+  const hopping = useRef<HTMLDivElement>(null);
   const rubber = useRef<SVGLineElement>(null);
   const puff = useRef<HTMLElement>(null);
   const beads = useRef<(HTMLButtonElement | null)[]>([]);
@@ -58,7 +61,11 @@ export function Stage({ round, env, api }: StageProps<DotsConfig, DotsRound>) {
   const [asked, setAsked] = useState({ hint: env.hint, at: 0 });
   if (asked.hint !== env.hint) setAsked({ hint: env.hint, at: joined });
   const isLed = !env.reveal && !isClosed && env.hint >= (mode === 'next' ? 1 : 2);
-  const isNear = !env.reveal && !isClosed && mode !== 'next' && asked.hint === 1 && asked.at === joined && joined > 0;
+  /** Whoever asks before the first dot, which glows anyway, means the second one as well. */
+  const isAsked = asked.hint === 1 && (asked.at === joined || (asked.at === 0 && joined === 1));
+  /** The same light comes by itself after a few wrong dots, so that nobody is stuck. */
+  const [missed, setMissed] = useState(0);
+  const isNear = !env.reveal && !isClosed && !isLed && mode !== 'next' && (isAsked || missed >= MANY);
   const isGlowing = (dot: number) => dot === joined && !env.reveal && (mode === 'next' || dot === 0 || isLed);
 
   /* ---------- Words ---------- */
@@ -85,6 +92,7 @@ export function Stage({ round, env, api }: StageProps<DotsConfig, DotsRound>) {
     const dot = at.current;
     at.current += 1;
     setJoined(at.current);
+    setMissed(0);
     api.note(noteOf(dot, count), { instrument: 'harp', seconds: 0.5 });
     if (env.reveal) return;
     const label = labels[dot];
@@ -92,12 +100,21 @@ export function Stage({ round, env, api }: StageProps<DotsConfig, DotsRound>) {
     api.announce(t(S.joined, { dot: nameOf(dot) }));
     if (at.current === count || questionOf(at.current, count) !== questionOf(dot, count)) api.attempt({ question: `part-${questionOf(dot, count) + 1}`, correct: true });
   };
+  const bounce = (element: HTMLElement | null, high: number) => {
+    if (!env.reducedMotion) element?.animate([{ transform: 'none' }, { transform: `scale(${high})` }, { transform: 'none' }], { duration: 380 / env.speed, easing: 'ease-in-out' });
+  };
   const refuse = (dot: number) => {
-    marks.flash(`${dot}`, 'retry');
     api.announce(t(S.later, { dot: nameOf(dot) }));
     // Where nothing has to be known, a touch beside the light is only curiosity.
-    if (mode === 'next') api.note(50, { instrument: 'marimba', seconds: 0.2 });
-    else api.attempt({ question: `part-${questionOf(at.current, count) + 1}`, correct: false });
+    if (mode === 'next') {
+      api.note(noteOf(dot, count), { instrument: 'marimba', seconds: 0.2, volume: 0.5 });
+      bounce(beads.current[dot], 1.35);
+      bounce(beads.current[at.current], 1.2);
+      return;
+    }
+    marks.flash(`${dot}`, 'retry');
+    setMissed((times) => times + 1);
+    api.attempt({ question: `part-${questionOf(at.current, count) + 1}`, correct: false });
   };
   const choose = (dot: number) => {
     if (!isActive || at.current === count) return;
@@ -154,6 +171,22 @@ export function Stage({ round, env, api }: StageProps<DotsConfig, DotsRound>) {
 
   /* ---------- The end ---------- */
 
+  // Whoever leaves in the middle of a number does not hear the next one somewhere else.
+  useEffect(() => {
+    voice.current = { isBusy: false, next: null };
+    return () => {
+      voice.current = { isBusy: true, next: null };
+    };
+  }, []);
+
+  /** The finished picture likes to be touched. */
+  const greet = () => {
+    if (!isShown || env.paused) return;
+    api.note(72, { instrument: 'marimba', seconds: 0.3 });
+    if (env.reducedMotion) return;
+    hopping.current?.animate([{ transform: 'none' }, { transform: 'scale(1.05, 0.94)' }, { transform: 'translateY(-5%) scale(0.98, 1.03)' }, { transform: 'scale(1.02, 0.98)' }, { transform: 'none' }], { duration: 560 / env.speed, easing: 'ease-in-out' });
+  };
+
   useEffect(() => {
     if (!isClosed) return;
     const timer = setTimeout(() => setShown(true), CLOSING / env.speed);
@@ -204,6 +237,7 @@ export function Stage({ round, env, api }: StageProps<DotsConfig, DotsRound>) {
         data-calm={env.reducedMotion || undefined}
         style={plan && look ? ({ '--size': `${plan.size}px`, '--letters': `${lettersOn(plan.size, written)}px`, '--shown': look.shown } as CSSProperties) : undefined}
         onKeyDown={walk}
+        onPointerDownCapture={greet}
         {...strokes}
       >
         <i className="dt-far" />
@@ -211,7 +245,7 @@ export function Stage({ round, env, api }: StageProps<DotsConfig, DotsRound>) {
           <>
             <Drawing svg={look.scene.back} className="dt-scene" />
             {step !== null && (
-              <span className="dt-sign" role="img" aria-label={step < 0 ? t(S.backwards) : t(S.steps, { step: n(step) })} style={{ left: plan.sign.x, top: plan.sign.y }}>
+              <span className="dt-sign" role="img" aria-label={step < 0 ? t(S.backwards) : t(S.steps, { step: n(step) })} style={{ left: plan.sign.x, top: plan.sign.y, transform: `translate(-50%, -50%) scale(${plan.sign.grow})` }}>
                 {step < 0 ? '−' : '+'}
                 {n(Math.abs(step))}
               </span>
@@ -227,7 +261,7 @@ export function Stage({ round, env, api }: StageProps<DotsConfig, DotsRound>) {
                 </g>
                 <line ref={rubber} className="dt-rubber" strokeWidth={plan.cord * 0.7} />
               </svg>
-              <div className="dt-hop" style={{ '--foot': `${plan.y + (picture.foot ?? picture.height) * plan.zoom}px` } as CSSProperties}>
+              <div ref={hopping} className="dt-hop" style={{ '--foot': `${plan.y + (picture.foot ?? picture.height) * plan.zoom}px` } as CSSProperties}>
                 <Drawing svg={drawing} className="dt-picture" style={{ position: 'absolute', left: plan.x, top: plan.y, width: picture.width * plan.zoom, height: picture.height * plan.zoom }} />
               </div>
             </div>

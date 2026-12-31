@@ -18,7 +18,7 @@ export interface MatchOptions<State, Move> {
   seed: number;
   /** How well the friend plays. */
   strength: Strength;
-  /** How good the tips are. Default: a strong friend without a whim. */
+  /** How good the tips are. Default: a strong friend. */
   tips?: Strength;
   /** Finds the moves of the friend, and the tips, instead of the search. For games in which something is hidden, or whose best move is easy to say. */
   choose?(state: State, rng: Rng, why: 'answer' | 'tip'): Move;
@@ -142,7 +142,7 @@ export function useMatch<State, Move>(options: MatchOptions<State, Move>): Match
   };
 
   const find = (strength: Strength, rng: Rng, why: 'answer' | 'tip') =>
-    options.choose ? chosen(options.choose(state, rng, why)) : think(rules, state, strength, rng, timesSeen(rules, track.states));
+    options.choose ? chosen(options.choose(state, rng, why)) : think(rules, state, strength, why === 'tip' ? null : rng, timesSeen(rules, track.states));
   /** The last move is still on its way. Nothing moves in calm mode. */
   const settling = () => (track.moves.length === 0 || env.reducedMotion ? 0 : (options.takes?.(track.moves.at(-1)!, track.states.at(-2)!) ?? 0));
 

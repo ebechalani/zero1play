@@ -45,6 +45,17 @@
     text-anchor: middle;
     dominant-baseline: central;
   }
+  /* How to count, where the page is empty anyway. */
+  .dt-sheet > b {
+    align-self: flex-end;
+    padding: 1mm 4mm;
+    border: 0.5mm solid currentColor;
+    border-radius: 6mm;
+    font-family: var(--font-display);
+    font-size: 6mm;
+    font-weight: 700;
+    line-height: 1.2;
+  }
   .dt-sheet p {
     display: flex;
     gap: 3mm;

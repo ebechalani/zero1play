@@ -44,7 +44,7 @@ describe('the board', () => {
         points.forEach((a, i) => {
           expect(a.x - size / 2 >= 0 && a.y - size / 2 >= 0 && a.x + size / 2 <= width && a.y + size / 2 <= height, `${id} ${i}`).toBe(true);
           for (const b of points.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y), id).toBeGreaterThan(size);
-          if (hasSign) expect(Math.abs(a.x - sign.x) > 38 || Math.abs(a.y - sign.y) > 24, id).toBe(true);
+          if (hasSign) expect(Math.abs(a.x - sign.x) > 38 * sign.grow || Math.abs(a.y - sign.y) > 24 * sign.grow, id).toBe(true);
         });
       }
     }
@@ -110,7 +110,7 @@ describe('the rounds', () => {
         if (labels.length > 20) expect(Math.max(...labels.map(Number))).toBeLessThan(100);
       }
     });
-    expect([...seen].toSorted((a, b) => a - b)).toEqual([-1, 2, 3, 5, 10]);
+    expect([...seen].toSorted((a, b) => a - b)).toEqual([-1, 2, 3, 4, 5, 6, 10]);
   });
   it('follow the alphabet of the child', () => {
     for (const lang of ['en', 'fr', 'ar'] as const) {

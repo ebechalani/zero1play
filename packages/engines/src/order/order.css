@@ -70,6 +70,13 @@
     animation: none;
   }
 
+  /* A card that flies into its place passes in front of everything on its way. */
+  .order-table [data-flying],
+  .order-table :is(.order-rows, .order-line, .order-place, .order-seat, .order-paper, .order-line-word):has([data-flying]) {
+    position: relative;
+    z-index: 4;
+  }
+
   .order-tray {
     display: grid;
     gap: calc(var(--u) * 0.16);
@@ -258,7 +265,7 @@
     inset-inline-start: 72%;
   }
   [dir='rtl'] .order-loco > img:not(.order-wheel),
-  [dir='rtl'] .order-head {
+  [dir='rtl'] .order-head > img {
     transform: scaleX(-1);
   }
   /* What the train wants: small first, or large first. */
@@ -335,6 +342,10 @@
     max-width: none;
     margin-block: calc(var(--u) * -0.35) calc(var(--u) * -0.1);
     margin-inline-end: calc(var(--u) * -0.2);
+  }
+  .order-head > img {
+    width: 100%;
+    max-width: none;
   }
   .order-body {
     position: absolute;
@@ -466,7 +477,6 @@
   .order-line-word {
     position: relative;
   }
-  .order-line-word:not(:first-child) .order-word::before,
   .order-line-word .order-word::after {
     content: '';
     position: absolute;
@@ -480,9 +490,6 @@
   .order-line-word .order-word::after {
     inset-inline-end: -0.3em;
     z-index: 1;
-  }
-  .order-line-word:not(:first-child) .order-word::before {
-    display: none;
   }
   .order-line-word:last-child .order-word::after {
     opacity: 0;
@@ -735,6 +742,19 @@
     font-family: var(--font-display);
     font-weight: 500;
   }
+  /* On a phone that lies, the words stand beside the screen, so that the picture can be big. */
+  .order-film[data-wide] {
+    flex-direction: row;
+    gap: 28px;
+  }
+  .order-film[data-wide] > .order-subtitle {
+    grid-template: auto minmax(0, 1fr) 72px / minmax(0, 1fr);
+    justify-items: center;
+    row-gap: 10px;
+  }
+  .order-film[data-wide] .order-subtitle > .z1-fit-text {
+    width: 100%;
+  }
   .order-subtitle > ol {
     display: flex;
     grid-column: 1 / -1;
@@ -821,9 +841,19 @@
     line-height: 1.3;
     white-space: nowrap;
   }
+  .order-paper-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
   .order-paper-row {
     flex-wrap: nowrap;
     gap: 0;
+  }
+  .order-paper-row[data-words] {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    row-gap: 2mm;
   }
   /* Wagons with their wheels, all drawn with lines, because backgrounds are not printed. */
   .order-paper-row > li {
@@ -837,6 +867,9 @@
     font-size: 6.4mm;
     font-weight: var(--font-weight-semibold);
     white-space: nowrap;
+  }
+  .order-paper-row:not([data-words]) > li[data-long] > .z1-print-box {
+    font-size: 4.8mm;
   }
   .order-paper-row > li::before,
   .order-paper-row > li::after {
@@ -855,11 +888,11 @@
     left: auto;
   }
   .order-paper-way {
-    align-self: center;
+    flex: none;
     box-sizing: border-box;
     border: 0.6mm solid var(--color-ink);
     border-radius: 50%;
-    margin-inline: 1.5mm;
+    margin: 0 1.5mm 4mm;
   }
   .order-paper-pictures {
     display: grid;
@@ -876,8 +909,7 @@
     justify-items: center;
     gap: 1.5mm;
   }
-  .order-paper-pictures img,
-  .order-paper-card img {
+  :is(.order-paper-pictures, .order-paper-card) img {
     width: 100%;
     border-radius: 2mm;
   }
@@ -892,9 +924,17 @@
     font-size: 4.4mm;
     line-height: 1.35;
   }
+  /* The sentence needs as much room as the picture. */
+  .order-paper-card img {
+    width: 48mm;
+    justify-self: center;
+  }
+  .order-paper-card > span {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+  }
   .order-paper-card b {
-    display: block;
-    min-height: 1.35em;
     text-align: center;
   }
 }

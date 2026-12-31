@@ -1,8 +1,8 @@
 import { createRng, zActivity, type Difficulty, type PlanContext } from '@zero1/core';
 import { describe, expect, it } from 'vitest';
 import { music, notesOf, type MusicRound, type RoundOf, type MusicMode } from './logic.ts';
-import { countBeats, judge, readRhythm, RHYTHMS } from './rhythm.ts';
-import { readTune, SONGS, TUNES, tunesFor } from './tunes.ts';
+import { countBeats, judge, landingsOf, readRhythm, RHYTHMS } from './rhythm.ts';
+import { linesFor, readTune, SONGS, songsFor, TUNES } from './tunes.ts';
 
 const RULES = zActivity.shape.rules.parse(undefined);
 const LEVELS: Difficulty[] = [1, 2, 3];
@@ -57,23 +57,36 @@ describe('tunes to read', () => {
     expect(readTune('C F#:2 b:0.5 c')).toEqual([{ pitch: 60, beats: 1 }, { pitch: 66, beats: 2 }, { pitch: 83, beats: 0.5 }, { pitch: 72, beats: 1 }]);
   });
   it('has enough of them for each level, and all fit on the piano', () => {
-    for (const level of LEVELS) expect(TUNES.filter((tune) => tune.level === level).length).toBeGreaterThanOrEqual(5);
+    for (const level of LEVELS) expect(TUNES.filter((tune) => tune.level === level).length).toBeGreaterThanOrEqual(8);
     for (const { notes, level } of TUNES) {
       expect(notes.length).toBeGreaterThanOrEqual(3);
-      expect(notes.length).toBeLessThanOrEqual(8);
-      expect(notes.every(({ pitch }) => pitch >= 60 && pitch <= (level === 1 ? 67 : 72))).toBe(true);
+      expect(notes.length).toBeLessThanOrEqual([5, 6, 8][level - 1]!);
+      expect(notes.every(({ pitch }) => pitch >= 60 && pitch <= (level === 1 ? 69 : 72))).toBe(true);
     }
   });
   it('plays only the chosen songs, whatever the level', () => {
-    for (const song of SONGS) for (const level of LEVELS) expect(tunesFor([song], level, 2).every((tune) => tune.song === song)).toBe(true);
+    for (const song of SONGS) for (const level of LEVELS) for (const most of [2, 5, 8]) expect(songsFor([song], level, most).flat().every((tune) => tune.song === song)).toBe(true);
   });
-  it('gets longer, and does not come twice while there are others', () => {
-    for (const level of LEVELS) {
-      const rounds = plan('read', level);
-      const lengths = rounds.map((round) => notesOf(round).length);
-      expect(lengths).toEqual(lengths.toSorted((a, b) => a - b));
-      expect(new Set(rounds.map(({ tuneId }) => tuneId)).size).toBe(rounds.length);
-    }
+  it('keeps to the number of notes that a teacher allows, if there is anything so short', () => {
+    for (const level of LEVELS) expect(songsFor([], level, 5).flat().every(({ notes }) => notes.length <= 5)).toBe(true);
+  });
+  it('ends a song with its last line, also when there is no time for all of it', () => {
+    const lines = TUNES.filter(({ song, level }) => song === 'twinkle' && level === 3);
+    expect(linesFor(lines, 4).map(({ id }) => id)).toEqual(['twinkle-3-1', 'twinkle-3-2', 'twinkle-3-3', 'twinkle-3-6']);
+    expect(linesFor(lines, 9)).toEqual(lines);
+    expect(linesFor(lines, 1)).toEqual([lines[0]]);
+  });
+  it.each(LEVELS)('is one whole song, whose last round knows all its lines (level %i)', (level) =>
+    shuffled(level, (seed) => {
+      const rounds = plan('read', level, seed);
+      expect(new Set(rounds.map(({ tuneId }) => tuneId.slice(0, -2))).size).toBe(1);
+      expect(rounds.map(({ song }) => song)).toEqual([undefined, undefined, undefined, rounds.map(({ tuneId }) => tuneId)]);
+      expect(notesOf(rounds.at(-1)!).at(-1)!.pitch % 12).toBe({ 'frere-jacques-1': 7, 'own-3': 2 }[rounds[0]!.tuneId.slice(0, -2)] ?? 0);
+    }),
+  );
+  it('goes on with another song when a teacher wants more rounds', () => {
+    for (const rounds of [1, 5, 9, 12]) expect(plan('read', 2, 3, {}, { rounds })).toHaveLength(rounds);
+    expect(new Set(plan('read', 1, 3, {}, { rounds: 8 }).map(({ tuneId }) => tuneId)).size).toBe(8);
   });
 });
 
@@ -84,6 +97,9 @@ describe('a rhythm', () => {
 
   it('knows where beats and pauses stand', () => {
     expect(readRhythm('Ls.-L')).toEqual({ beats: [{ at: 0, isLong: true }, { at: 2, isLong: false }, { at: 6, isLong: true }], rests: [3.5, 5], units: 8 });
+  });
+  it('lets the ball land on every beat and in every pause', () => {
+    expect(landingsOf('Ls-L')).toEqual([{ at: 0, middle: 1, sign: 'L' }, { at: 2, middle: 2.5, sign: 's' }, { at: 3, middle: 4, sign: '-' }, { at: 5, middle: 6, sign: 'L' }]);
   });
   it('has the promised number of beats', () => {
     expect(RHYTHMS[1].every((pattern) => countBeats(pattern) >= 3 && countBeats(pattern) <= 4)).toBe(true);

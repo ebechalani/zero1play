@@ -5,6 +5,7 @@ import { MatchTable } from '../kit/match/MatchTable.tsx';
 import { other, type Side } from '../kit/match/rules.ts';
 import { useMatch } from '../kit/match/useMatch.ts';
 import { lineRules, startOf } from './board.ts';
+import { fallTime, LANDED } from './boards.ts';
 import { FourBoard, fourAspect } from './FourBoard.tsx';
 import { shapeOf, strengthOf } from './friends.ts';
 import './line-up.css';
@@ -28,6 +29,8 @@ export function Stage({ round, roundIndex, roundCount, env, api }: StageProps<Li
     // At its best the friend never leaves a gap on the small board.
     isDrawBest: round.mode === 'three' && round.friend === 'strong',
     describe: placeName,
+    // The friend waits until the piece of the child has landed.
+    takes: shape.falls ? (move, state) => fallTime(Math.floor(rules.landing(state, move)! / shape.cols)) * LANDED : undefined,
     // A falling piece sounds when it lands.
     onMove: shape.falls ? () => api.sfx('whoosh') : undefined,
     words: WORDS,

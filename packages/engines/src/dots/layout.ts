@@ -2,6 +2,11 @@
 import { readDots, type Dot } from './outline.ts';
 import type { DotPicture } from './pictures/define.ts';
 
+interface Sign {
+  x: number;
+  y: number;
+  grow: number;
+}
 export interface Layout {
   width: number;
   height: number;
@@ -18,13 +23,14 @@ export interface Layout {
   grab: number;
   /** The width of the line. */
   cord: number;
-  /** The middle of the sign that tells how to count, where no dot lies below it. */
-  sign: { x: number; y: number };
+  /** The middle of the sign that tells how to count, where no dot lies below it, and how many times its size it has. */
+  sign: Sign;
 }
 
 export const SIGN = { width: 76, height: 48 };
-/** Air around the outermost dots. */
+/** Air around the outermost dots. A big dot has a big glow, which needs a little more. */
 const EDGE = 8;
+const airOf = (size: number) => Math.max(EDGE, size * 0.3);
 /** Dots cover at most this share of the way to their neighbours, or the picture would be a chain of pearls. */
 const FULL = 0.88;
 
@@ -44,29 +50,35 @@ export function planBoard({ width, height, scale }: { width: number; height: num
     const gap = between * zoom;
     const size = Math.min(FULL * gap, (30 + gap * 0.28) * Math.max(1, scale * 0.9), 88 * scale);
     const dots = drawn.map((dot) => ({ ...dot, x: x + dot.x * zoom, y: y + dot.y * zoom }));
-    return { width, height, x, y, zoom, dots, size, reach: Math.max(size / 2 + 8, Math.min(44, gap * 0.8)), grab: Math.max(size / 2 + 4, Math.min(34, gap * 0.6)), cord: Math.max(6, Math.min(size * 0.32, 22)), sign: { x: 0, y: 0 } };
+    return { width, height, x, y, zoom, dots, size, reach: Math.max(size / 2 + 8, Math.min(44, gap * 0.8)), grab: Math.max(size / 2 + 4, Math.min(34, gap * 0.6)), cord: Math.max(6, Math.min(size * 0.32, 22)), sign: { x: 0, y: 0, grow: 1 } };
   };
   const isInside = ({ dots, size }: Layout) => {
-    const rim = size / 2 + EDGE;
+    const rim = size / 2 + airOf(size);
     return dots.every(({ x, y }) => x >= rim && y >= rim && x <= width - rim && y <= height - rim);
   };
-  const [w, h] = [SIGN.width / 2 + 10, SIGN.height / 2 + 10];
-  const corners = [{ x: w, y: h }, { x: width - w, y: h }, { x: w, y: height - h }, { x: width - w, y: height - h }];
-  const isFree = ({ dots, size }: Layout, sign: { x: number; y: number }) =>
-    dots.every(({ x, y }) => Math.hypot(Math.max(0, Math.abs(x - sign.x) - SIGN.width / 2), Math.max(0, Math.abs(y - sign.y) - SIGN.height / 2)) > size / 2 + 3);
+  // On a big screen the class at the back wants to read the sign too.
+  const signs = [Math.max(1, Math.min(1.7, Math.min(width, height) / 420)), 1].flatMap((grow): Sign[] => {
+    const [w, h] = [(SIGN.width / 2) * grow + 10, (SIGN.height / 2) * grow + 10];
+    return [{ x: w, y: h, grow }, { x: width - w, y: h, grow }, { x: w, y: height - h, grow }, { x: width - w, y: height - h, grow }];
+  });
+  const isFree = ({ dots, size }: Layout, sign: Sign) =>
+    dots.every(({ x, y }) => Math.hypot(Math.max(0, Math.abs(x - sign.x) - (SIGN.width / 2) * sign.grow), Math.max(0, Math.abs(y - sign.y) - (SIGN.height / 2) * sign.grow)) > size / 2 + 3);
 
   let zoom = Math.min((width - EDGE * 2) / picture.width, (height - EDGE * 2) / picture.height);
   for (let i = 0; i < 40; i++, zoom *= 0.98) {
     const plan = at(zoom);
     if (!isInside(plan)) continue;
-    const sign = corners.find((corner) => isFree(plan, corner));
-    if (sign || !hasSign) return { ...plan, sign: sign ?? corners[0] };
+    const sign = signs.find((sign) => isFree(plan, sign));
+    if (sign || !hasSign) return { ...plan, sign: sign ?? signs[0] };
   }
   return at(zoom);
 }
 
-/** The size of what is written on a dot, so that the longest label fits into the circle. */
-export const lettersOn = (size: number, labels: readonly string[]) => size * [0, 0.66, 0.6, 0.44][Math.min(3, Math.max(1, ...labels.map((label) => label.length)))];
+/** The size of what is written on a dot, so that the longest label fits into the circle. Small dots are filled better. */
+export function lettersOn(size: number, labels: readonly string[]): number {
+  const longest = Math.min(3, Math.max(1, ...labels.map((label) => label.length)));
+  return size * ((size < 34 ? [0, 0.7, 0.66, 0.47] : [0, 0.66, 0.6, 0.44])[longest]);
+}
 
 /** The dot under a finger, or nothing. */
 export function dotAt(dots: readonly Dot[], reach: number, x: number, y: number): number | null {

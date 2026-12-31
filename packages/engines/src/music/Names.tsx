@@ -51,7 +51,7 @@ export function Names({ round: { clef, pitches, choices, help }, env, api }: Sta
     onLeave: () => setSounding(null),
   });
   useEnding(isDone, isHeard, env, api);
-  useLater(guess !== null, SHOWN / env.speed, () => setGuess(null));
+  useLater(guess !== null, SHOWN / env.speed, () => setGuess(null), guess);
 
   /** The note of that name that is nearest to the one that is asked for. */
   const nearest = (pitch: number) => [pitch - 12, pitch, pitch + 12].reduce((best, next) => (Math.abs(next - asked!) < Math.abs(best - asked!) ? next : best));

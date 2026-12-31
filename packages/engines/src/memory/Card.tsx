@@ -1,8 +1,10 @@
-import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import type { Resource } from '@zero1/core';
+import { Icon } from '@zero1/art';
 import { FitText, Picture, Tile, usePress, type Paint, type PieceState } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { Back } from './backs.ts';
+import { BigText, SoundSign, SumText, Things } from './Face.tsx';
 import type { MemoryCard } from './logic.ts';
 
 /** Milliseconds at normal speed. How long a card needs to turn over. */
@@ -11,7 +13,13 @@ export const TURN = 320;
 interface CardProps {
   card: MemoryCard;
   resource: Resource | undefined;
+  /** What there is to count. */
+  picture: Resource | undefined;
+  /** Width of a card divided by its height. */
+  aspect: number;
   back: Back;
+  /** It can be heard just now. */
+  isSounding: boolean;
   /** The front can be seen. */
   isOpen: boolean;
   /** It is about to turn over, together with all the others. */
@@ -23,8 +31,8 @@ interface CardProps {
   closeUp: { x: number; y: number; scale: number } | null;
   /** Writes the name below the picture, on one line or two. */
   nameLines: 0 | 1 | 2;
-  /** In the solution: the number of its pair, and a colour. */
-  pair: { number: number; paint: Paint } | null;
+  /** In the solution the number of its pair, and in a match the sign of whoever found it: something at the corner, and a colour. */
+  owner: { sign: ReactNode; paint: Paint } | null;
   label: string;
   /** Milliseconds until it moves, when all of them move one after the other. */
   wait: number;
@@ -34,8 +42,8 @@ interface CardProps {
 }
 
 /** A thick vinyl card. It turns over in space whenever `isOpen` changes. */
-export function Card({ card, resource, back, isOpen, isReady, state, isQuiet, closeUp, nameLines, pair, label, wait, speed, calm, onPress }: CardProps) {
-  const { t, n } = useLocale();
+export function Card({ card, resource, picture, aspect, back, isSounding, isOpen, isReady, state, isQuiet, closeUp, nameLines, owner, label, wait, speed, calm, onPress }: CardProps) {
+  const { t } = useLocale();
   const button = useTurn(isOpen, { wait, speed, calm });
   const press = usePress(onPress);
   const name = t(resource?.name);
@@ -64,18 +72,32 @@ export function Card({ card, resource, back, isOpen, isReady, state, isQuiet, cl
           <span className="mem-side" data-side="back">
             <Tile paint={back.paint} state={stateOf('back')}>
               <span className="mem-back" style={{ backgroundImage: back.wallpaper }}>
-                <span className="mem-sign">
-                  <i />
-                  <i />
-                </span>
+                {card.face === 'sound' ? (
+                  <span className="mem-sign mem-loud">
+                    <Icon name="sound" />
+                  </span>
+                ) : (
+                  <span className="mem-sign">
+                    <i />
+                    <i />
+                  </span>
+                )}
               </span>
             </Tile>
           </span>
           <span className="mem-side" data-side="front">
-            <Tile paint={pair?.paint ?? back.paint} state={stateOf('front')}>
-              <span className="mem-paper">
+            <Tile paint={owner?.paint ?? back.paint} state={stateOf('front')}>
+              <span className="mem-paper" data-face={card.face}>
                 {card.face === 'word' ? (
                   <FitText className="mem-word">{name}</FitText>
+                ) : card.face === 'letter' || card.face === 'form' || card.face === 'number' ? (
+                  <BigText card={card} />
+                ) : card.face === 'sum' ? (
+                  <SumText sum={card.sum!} />
+                ) : card.face === 'things' ? (
+                  <Things count={card.value!} picture={picture} aspect={aspect} />
+                ) : card.face === 'sound' ? (
+                  <SoundSign resource={resource} tune={card.tune} isSounding={isSounding} />
                 ) : (
                   // A lost picture shows its name instead, unless that stands below it.
                   <Picture resource={resource} silhouette={card.face === 'shadow'} still alt={isNamed ? '' : undefined} />
@@ -83,7 +105,7 @@ export function Card({ card, resource, back, isOpen, isReady, state, isQuiet, cl
                 {isNamed && <FitText className="mem-name" data-lines={nameLines}>{name}</FitText>}
               </span>
             </Tile>
-            {pair && <b className="mem-pair">{n(pair.number)}</b>}
+            {owner && <b className="mem-pair">{owner.sign}</b>}
           </span>
         </span>
       </span>

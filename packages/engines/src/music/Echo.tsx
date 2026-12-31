@@ -38,6 +38,7 @@ export function Echo({ round: { bars, tune, start, lights }, env, api }: StagePr
   const again = () => {
     setPhase('listen');
     setAt(0);
+    setMissed(null);
     setTurn(turn + 1);
   };
 
@@ -68,9 +69,10 @@ export function Echo({ round: { bars, tune, start, lights }, env, api }: StagePr
     },
     onLeave: () => setSounding(null),
   });
-  const helpNow = useEffectEvent(again);
+  // After a right tune the longer one comes by itself.
+  const helpNow = useEffectEvent(() => phase !== 'right' && again());
   useEffect(() => {
-    if (env.hint > 0) helpNow();
+    if (env.hint > 0) void helpNow();
   }, [env.hint]);
   const showAll = useEffectEvent(() => {
     setLength(tune.length);
@@ -100,10 +102,7 @@ export function Echo({ round: { bars, tune, start, lights }, env, api }: StagePr
     api.sparkle(beads.current);
     setPhase(length < tune.length && !hasMissed ? 'right' : 'done');
   };
-  useLater(phase === 'missed' && !env.paused, SHAKE / env.speed, () => {
-    setMissed(null);
-    again();
-  });
+  useLater(phase === 'missed' && !env.paused, SHAKE / env.speed, again);
   useLater(phase === 'right' && !env.paused, JOY / env.speed, () => {
     setLength(length + 1);
     again();

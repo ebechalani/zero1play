@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, type PointerEvent, type RefObject } from 'react';
 import { RIM, type StagePlan } from './layout.ts';
 import { stepFrom, type Heading, type Maze, type Order, type Point } from './maze.ts';
-import { follow, headingOf, runAlong, walkTo } from './steer.ts';
+import { follow, headingOf, runAlong, traceOn, walkTo } from './steer.ts';
 import type { useWalker } from './useWalker.ts';
 import { isGateOpen, isMoving, spotOf, turnBack } from './walk.ts';
 
@@ -11,6 +11,8 @@ const NEAR = 1;
 const SWIPE = 24;
 /** The friend presses against a wall when the finger is so far away, in places. */
 const PRESSED = 0.85;
+/** Arrow keys that may be pressed ahead of the friend. */
+const AHEAD = 3;
 
 const KEYS: Record<string, Heading> = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 };
 const KEY_ORDERS: Record<string, Order> = { ArrowUp: 'forward', ArrowRight: 'right', ArrowLeft: 'left' };
@@ -52,10 +54,11 @@ export function useLead({ board, plan, maze, walker, isSteered, isActive, onTouc
     const { walk } = walker;
     const open = isGateOpen(maze, walk.current);
     const { to, place } = walk.current;
+    const trail = (walk.current.trail = traceOn(maze, walk.current.trail, finger, open));
     // The finger went back: so does the friend, without walking to the end first.
-    if (to !== null && follow(maze, to, finger, open)[0] === place) turnBack(maze, walk.current);
+    if (to !== null && follow(maze, to, finger, open, trail)[0] === place) turnBack(maze, walk.current);
     walker.pull(finger);
-    if (isMoving(walk.current) || follow(maze, place, finger, open).length > 0) return;
+    if (isMoving(walk.current) || follow(maze, place, finger, open, trail).length > 0) return;
     const { dx, dy } = pullOf(finger);
     const heading = headingOf(dx, dy, PRESSED);
     // Once for every wall.
@@ -64,7 +67,7 @@ export function useLead({ board, plan, maze, walker, isSteered, isActive, onTouc
     if (touch.current) touch.current.wall = wall;
     onBump(heading);
   };
-  const go = (way: number[]) => walker.lead((walk) => Object.assign(walk, { way, orders: [], finger: null }));
+  const go = (way: number[]) => walker.lead((walk) => Object.assign(walk, { way, orders: [], finger: null, trail: [] }));
 
   const release = (event: PointerEvent, isTap: boolean) => {
     const now = touch.current;
@@ -75,7 +78,7 @@ export function useLead({ board, plan, maze, walker, isSteered, isActive, onTouc
     if (now.holds) {
       walker.pull(null);
       // A quick finger is gone before the friend has come after it.
-      if (isActive && isTap) go(follow(maze, place, finger, taken.size === maze.items.length));
+      if (isActive && isTap) go(follow(maze, place, finger, taken.size === maze.items.length, walker.walk.current.trail));
     }
     if (!isActive || !isTap || now.hasMoved || now.swiped !== null) return;
     const [x, y] = [Math.floor(finger.x), Math.floor(finger.y)];
@@ -100,11 +103,16 @@ export function useLead({ board, plan, maze, walker, isSteered, isActive, onTouc
       if (!event.repeat || order === 'forward') onOrder(order, event.repeat);
       return;
     }
-    if (event.repeat && walker.walk.current.way.length > 0) return;
+    const { way } = walker.walk.current;
+    if (event.repeat && way.length > 0) return;
     onTouch();
     const heading = view.headingFrom(KEYS[event.key]);
     const { place, taken } = walker.standing();
-    const next = stepFrom(maze, place, heading, taken.size === maze.items.length);
+    const step = (from: number) => stepFrom(maze, from, heading, taken.size === maze.items.length);
+    // Quick fingers press the next key while the friend is still on the way.
+    const last = way.length > 0 && way.length < AHEAD ? step(way.at(-1)!) : null;
+    if (last !== null) return go([...way, last]);
+    const next = step(place);
     if (next !== null) go([next]);
     else if (!event.repeat && !walker.isMoving()) onBump(heading);
   });
@@ -125,7 +133,9 @@ export function useLead({ board, plan, maze, walker, isSteered, isActive, onTouc
       const holds = Math.hypot(dx, dy) <= NEAR;
       touch.current = { id: event.pointerId, x: event.clientX, y: event.clientY, holds, hasMoved: false, swiped: null, wall: '' };
       onTouch();
-      if (holds) pull(finger);
+      if (!holds) return;
+      walker.walk.current.trail = [walker.standing().place];
+      pull(finger);
     },
     onPointerMove(event: PointerEvent<HTMLDivElement>) {
       const now = touch.current;

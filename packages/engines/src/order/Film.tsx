@@ -62,10 +62,11 @@ function Cinema({ round, cards, env, api, onEnd }: FilmProps) {
   const press = usePress<HTMLButtonElement>(() => !paused && onward());
   // The text below the screen has two or three lines.
   const letters = Math.round(Math.max(18, Math.min(34, size.width * 0.03, size.height * 0.05)));
-  const below = Math.round(letters * 4.4) + 24;
-  const width = Math.floor(Math.min(size.width - 48, ((size.height - below - 40) * 4) / 3, 760));
+  const isWide = size.height < 420 && size.width > size.height * 1.5;
+  const below = isWide ? 0 : Math.round(letters * 4.4) + 24;
+  const width = Math.floor(Math.min(isWide ? size.width * 0.52 : size.width - 48, ((size.height - below - 40) * 4) / 3, 760));
   return (
-    <div ref={room} className="order-film" data-calm={env.reducedMotion || undefined} role="group" aria-label={t(S.film)}>
+    <div ref={room} className="order-film" data-wide={isWide || undefined} data-calm={env.reducedMotion || undefined} role="group" aria-label={t(S.film)}>
       {size.width > 0 && (
         <>
           <i className="order-curtain" />
@@ -76,7 +77,7 @@ function Cinema({ round, cards, env, api, onEnd }: FilmProps) {
             ))}
             {round.mode === 'history' && <b key={at}>{years[cards[at].value]}</b>}
           </div>
-          <div className="order-subtitle" style={{ height: below, '--letters': `${letters}px` } as CSSProperties}>
+          <div className="order-subtitle" style={{ '--letters': `${letters}px`, height: isWide ? size.height - 48 : below, width: isWide ? size.width - width - 110 : undefined } as CSSProperties}>
             <ol role="list" aria-hidden>
               {cards.map(({ id }, i) => (
                 <li key={id} data-now={i === at || undefined} data-past={i < at || undefined}>

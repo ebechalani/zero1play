@@ -14,6 +14,8 @@ export interface Walk {
   orders: Order[];
   /** The finger that pulls it. */
   finger: Point | null;
+  /** The places where that finger went. */
+  trail: number[];
   taken: Set<number>;
   /** Steps and turns so far. */
   count: number;
@@ -28,7 +30,7 @@ export type News =
   | { type: 'bumped'; heading: Heading };
 
 export const startWalk = (maze: Maze): Walk => ({
-  place: maze.start, heading: maze.heading, to: null, spin: 0, part: 0, way: [], orders: [], finger: null, taken: new Set(), count: 0,
+  place: maze.start, heading: maze.heading, to: null, spin: 0, part: 0, way: [], orders: [], finger: null, trail: [], taken: new Set(), count: 0,
 });
 export const isGateOpen = (maze: Maze, { taken }: Pick<Walk, 'taken'>) => taken.size === maze.items.length;
 export const isMoving = ({ to, spin }: Walk) => to !== null || spin !== 0;
@@ -46,7 +48,7 @@ function begin(maze: Maze, walk: Walk): News | null {
       return { type: 'bumped', heading: walk.heading };
     }
   } else {
-    if (walk.finger) walk.way = follow(maze, walk.place, walk.finger, open);
+    if (walk.finger) walk.way = follow(maze, walk.place, walk.finger, open, walk.trail);
     const next = walk.way.shift();
     if (next === undefined) return null;
     walk.to = next;

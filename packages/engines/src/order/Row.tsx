@@ -8,6 +8,7 @@ import type { Deal } from './deal.ts';
 import type { OrderConfig, OrderRound } from './logic.ts';
 import { useLetters, widthInLetters } from './measure.ts';
 import { intoRows, planRow } from './plan.ts';
+import { hop } from './moves.ts';
 import { feet, head, locomotive, wheel } from './scenes/rides.ts';
 import { S } from './strings.ts';
 import { cardId, placeId, useRow } from './useRow.ts';
@@ -46,6 +47,13 @@ export function RowStage({ round, deal, roundIndex, env, api }: StageProps<Order
   });
   useEffect(() => tellDirection(), []);
 
+  /** Whoever leads the row likes to be touched, too. */
+  const greet = (leader: Element) => {
+    if (env.paused || env.reveal || isWhole) return;
+    hop(leader, env);
+    [67, 72].forEach((pitch) => api.note(pitch, { instrument: isTrain ? 'trumpet' : 'flute', seconds: 0.25, volume: 0.5 }));
+  };
+
   const card = (index: number, isPlaced: boolean) => (
     <DragPiece id={cardId(index)} label={cards[index].spoken} disabled={isPlaced}>
       <Tile state={!isPlaced && env.hint > 1 && index === next ? 'hint' : row.marks.of(cardId(index))} className="order-card">
@@ -71,10 +79,10 @@ export function RowStage({ round, deal, roundIndex, env, api }: StageProps<Order
             <ol role="list" aria-label={t(S.row)} className="order-rows" style={style}>
               {intoRows(row.places, plan.rows).map((places, line) => (
                 <li key={line} className="order-line">
-                  {line === 0 && <Head isTrain={isTrain} isDown={isDown} isJoined={filled.includes(0)} />}
+                  {line === 0 && <Head isTrain={isTrain} isDown={isDown} isJoined={filled.includes(0)} onTouch={greet} />}
                   <ol role="list">
                     {places.map((place, at) => (
-                      <li key={place} className="order-place" data-place-index={place} data-shade={isTrain ? place % 5 : place % 2} data-joined={(filled.includes(place) && filled.includes(place + 1) && at < places.length - 1) || undefined} style={{ '--ring': ringSize(place, cards.length, isDown) } as CSSProperties}>
+                      <li key={place} className="order-place" data-place-index={place} onClick={() => row.touch(place)} data-shade={isTrain ? place % 5 : place % 2} data-joined={(filled.includes(place) && filled.includes(place + 1) && at < places.length - 1) || undefined} style={{ '--ring': ringSize(place, cards.length, isDown) } as CSSProperties}>
                         <Carrier isTrain={isTrain} />
                         <DropTarget id={placeId(place)} label={row.labelOf(place)} accepts={!filled.includes(place)} className="order-seat" data-next={(place === next && !env.reveal) || undefined} data-strong={(env.hint > 0 && place === next) || undefined}>
                           {filled.includes(place) ? card(place, true) : <span className="order-ring" />}
@@ -140,10 +148,15 @@ function Face({ text, dots, isWord, isTelling }: { text: string; dots: number; i
   );
 }
 
-function Head({ isTrain, isDown, isJoined }: { isTrain: boolean; isDown: boolean; isJoined: boolean }) {
-  if (!isTrain) return <Drawing svg={head()} className="order-head" draggable={false} />;
+function Head({ isTrain, isDown, isJoined, onTouch }: { isTrain: boolean; isDown: boolean; isJoined: boolean; onTouch(leader: Element): void }) {
+  if (!isTrain)
+    return (
+      <span className="order-head" aria-hidden onClick={(event) => onTouch(event.currentTarget)}>
+        <Drawing svg={head()} draggable={false} />
+      </span>
+    );
   return (
-    <span className="order-loco" data-joined={isJoined || undefined} aria-hidden>
+    <span className="order-loco" data-joined={isJoined || undefined} aria-hidden onClick={(event) => onTouch(event.currentTarget)}>
       <i className="order-smoke" />
       <i className="order-smoke" />
       <i className="order-smoke" />

@@ -12,6 +12,11 @@ export interface BoardProps {
   api: StageApi;
 }
 
+/** Milliseconds a piece needs to fall into a row and to come to rest there. Row 0 is the uppermost. */
+export const fallTime = (row: number) => Math.round(230 + 190 * Math.sqrt(row + 1));
+/** The part of it after which the piece has landed for the first time, as in `lu-fall`. */
+export const LANDED = 0.62;
+
 /** What does not fit shakes its head. */
 export function refuse(element: Element, api: StageApi) {
   api.sfx('bump');

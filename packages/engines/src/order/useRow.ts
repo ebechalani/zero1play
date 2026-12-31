@@ -107,5 +107,12 @@ export function useRow({ table, count, given, nameOf, down = false, sings, isRea
   /** After the first hint only a few cards are left to choose from. */
   const isDim = (card: number) => env.hint > 0 && next !== undefined && !env.reveal && !places.filter((place) => !filled.includes(place)).slice(0, 3).includes(card);
 
-  return { marks, filled, next, places, isWhole, isSung, drop, placeFor, isDim, labelOf: (place: number) => t(S.place, { n: n(place + 1) }) };
+  /** A card that lies in its place still answers a touch. */
+  const touch = (place: number) => {
+    if (env.paused || env.reveal || isWhole || !filled.includes(place)) return;
+    sound(place);
+    hop(table.current?.querySelectorAll('[data-place-index]')[place], env);
+  };
+
+  return { touch, marks, filled, next, places, isWhole, isSung, drop, placeFor, isDim, labelOf: (place: number) => t(S.place, { n: n(place + 1) }) };
 }

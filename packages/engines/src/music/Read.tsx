@@ -4,13 +4,15 @@ import { useEnding, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { RoundButton } from '@zero1/ui';
 import { MIDDLE_C, Piano, Staff, useNoteNames, type KeyState, type StaffNote } from '../kit/music/index.ts';
-import { notesOf, type MusicConfig, type RoundOf } from './logic.ts';
-import { S } from './strings.ts';
+import type { MusicConfig, RoundOf } from './logic.ts';
+import { S, SONG_TITLES } from './strings.ts';
+import { tuneOf } from './tunes.ts';
 import { useLater, useShow } from './useShow.ts';
 
 const SOUND = { instrument: 'keys', seconds: 0.8 } as const;
-/** Milliseconds of a black note with a stem. */
+/** Milliseconds of a black note with a stem, and in a whole song, which goes faster. */
 const BEAT = 470;
+const FAST = 330;
 const SHAKE = 700;
 const HALVES = ['beginning', 'ending'] as const;
 /** Width divided by height of a staff with so many notes. */
@@ -19,24 +21,33 @@ const shapeOf = (notes: number) => (42 + 24 * notes) / 100;
 export function Read({ round, roundIndex, env, api }: StageProps<MusicConfig, RoundOf<'read'>>) {
   const { t, n } = useLocale();
   const { nameOf } = useNoteNames();
-  const tune = notesOf(round);
   const stage = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const { width, height } = useStageSize(sheet);
   const [at, setAt] = useState(0);
   const [missed, setMissed] = useState<number | null>(null);
   const [sounding, setSounding] = useState<number | null>(null);
+  /** The line that is seen. Only in the whole song at the end it is another one than that of the round. */
+  const [shown, setShown] = useState(round.tuneId);
+  const { song, notes: tune } = tuneOf(shown);
   /** Goes up when somebody wants to hear the tune before playing it. */
   const [asked, setAsked] = useState(0);
   const [isPlaying, setPlaying] = useState(false);
   const [isHeard, setHeard] = useState(false);
   const isDone = at >= tune.length;
+  /** All lines of the song were played, so now everybody hears them together. */
+  const isConcert = isDone && round.song !== undefined;
   const isHelped = round.help || env.hint > 0;
 
   // The first touch should sound at once, so the notes are prepared.
   useEffect(() => api.note(MIDDLE_C, { ...SOUND, volume: 0 }), [api]);
 
-  /* ---------- The whole tune ---------- */
+  /* ---------- The whole tune, or the whole song ---------- */
+
+  const announce = useEffectEvent(() => void api.say(t(SONG_TITLES[song])));
+  useEffect(() => {
+    if (isConcert) announce();
+  }, [isConcert]);
 
   useShow({
     isOn: (isPlaying && !env.paused) || (isDone && !isHeard && !env.paused) || env.reveal,
@@ -46,21 +57,25 @@ export function Read({ round, roundIndex, env, api }: StageProps<MusicConfig, Ro
     api,
     perform() {
       let time = 0;
-      const cues = tune.flatMap(({ pitch, beats }, index) => {
-        const start = time;
-        time += beats * BEAT;
-        return [
-          { at: start, run: () => (api.note(pitch, { ...SOUND, seconds: Math.max(0.4, (beats * BEAT) / 1000) }), setSounding(index)) },
-          { at: time - 70, run: () => setSounding(null) },
-        ];
-      });
+      const beat = isConcert ? FAST : BEAT;
+      const lines = isConcert ? round.song! : [round.tuneId];
+      const cues = lines.flatMap((id) =>
+        tuneOf(id).notes.flatMap(({ pitch, beats }, index) => {
+          const start = time;
+          time += beats * beat;
+          return [
+            { at: start, run: () => (api.note(pitch, { ...SOUND, seconds: Math.max(0.4, (beats * beat) / 1000) }), setShown(id), setSounding(index)) },
+            { at: time - 70, run: () => setSounding(null) },
+          ];
+        }),
+      );
       return { cues, end: time + 250, onEnd: () => (setPlaying(false), isDone && setHeard(true)) };
     },
     onLeave: () => setSounding(null),
   });
   useEnding(isDone, isHeard, env, api);
   const listen = () => {
-    if (env.paused || isDone) return;
+    if (env.paused || isDone || env.reveal) return;
     setPlaying(true);
     setAsked(asked + 1);
   };
@@ -73,7 +88,7 @@ export function Read({ round, roundIndex, env, api }: StageProps<MusicConfig, Ro
 
   const play = (pitch: number) => {
     api.note(pitch, SOUND);
-    if (isDone || env.paused) return;
+    if (isDone || env.paused || env.reveal) return;
     setPlaying(false);
     const next = tune[at]!.pitch;
     if (pitch !== next) {
@@ -89,7 +104,7 @@ export function Read({ round, roundIndex, env, api }: StageProps<MusicConfig, Ro
     HALVES.forEach((question) => api.attempt({ question, correct: true }));
     api.sparkle(sheet.current);
   };
-  useLater(missed !== null, SHAKE / env.speed, () => setMissed(null));
+  useLater(missed !== null, SHAKE / env.speed, () => setMissed(null), missed);
 
   // The very first key glows, so that nobody has to be told what to do.
   const isInvited = env.difficulty === 1 && roundIndex === 0 && at === 0;
@@ -102,25 +117,30 @@ export function Read({ round, roundIndex, env, api }: StageProps<MusicConfig, Ro
   const notes = tune.map(({ pitch, beats }, index): StaffNote => ({
     pitch,
     beats,
-    state: sounding === index ? 'sounds' : index < at || env.reveal ? 'right' : index === at ? (missed === null ? 'now' : 'retry') : undefined,
+    state: sounding === index ? 'sounds' : index < at || isDone || env.reveal ? 'right' : index === at ? (missed === null ? 'now' : 'retry') : undefined,
     label: isHelped || env.reveal ? nameOf(pitch) : undefined,
   }));
+  /** In the whole song all lines have the same size. */
+  const lines = isConcert ? round.song!.map((id) => tuneOf(id).notes) : [tune];
+  const places = Math.max(...lines.map(({ length }) => length));
+  const room = lines.flat().map(({ pitch }) => pitch);
   /** On a narrow sheet the tune stands on two staves, if that makes the notes bigger. */
-  const half = Math.ceil(notes.length / 2);
+  const half = Math.ceil(places / 2);
   const sizeOf = (count: number, rows: number) => Math.min(width / shapeOf(count), height / rows);
-  const rows = notes.length > 3 && sizeOf(half, 2) > sizeOf(notes.length, 1) * 1.05 ? [notes.slice(0, half), notes.slice(half)] : [notes];
+  const rows = places > 3 && sizeOf(half, 2) > sizeOf(places, 1) * 1.05 ? [notes.slice(0, half), notes.slice(half)] : [notes];
   const isColored = isHelped && env.difficulty === 1;
 
   return (
     <div ref={stage} className="mu-stage mu-read">
       <div className="mu-sheet mu-score">
-        <div className="mu-with-button">
+        <div className="mu-with-button" data-concert={isConcert || undefined}>
+          {isConcert && <h3 className="mu-title">{t(SONG_TITLES[song])}</h3>}
           <div ref={sheet} className="mu-staves">
             {rows.map((row, index) => (
-              <Staff key={index} notes={row} places={rows.length > 1 ? half : notes.length} room={tune.map(({ pitch }) => pitch)} colors={isColored} labels={isHelped} label={`${t(S.staff)}: ${row.map(({ pitch }) => nameOf(pitch)).join(', ')}`} />
+              <Staff key={index} notes={row} places={rows.length > 1 ? half : places} room={room} colors={isColored} labels={isHelped} label={`${t(S.staff)}: ${row.map(({ pitch }) => nameOf(pitch)).join(', ')}`} />
             ))}
           </div>
-          <RoundButton icon="sound" color="yellow" label={t(S.again)} sound={null} onClick={listen} />
+          {!isConcert && <RoundButton icon="sound" color="yellow" label={t(S.again)} sound={null} onClick={listen} />}
         </div>
       </div>
       <div className="mu-instrument">

@@ -104,6 +104,22 @@ check('the first hint lights up the area, until its dot is joined', demo('Game',
   await table.page.keyboard.press('2');
   await until(table, 'the light goes out', () => !document.querySelector('.dt-area'));
 });
+check('a hint before the first dot helps with the second one too', demo('Game', 'fish', '&hint=1'), async (table) => {
+  await until(table, 'the area glows', () => document.querySelector('.dt-area'));
+  await table.page.keyboard.press('1');
+  await until(table, 'the area of the second dot glows', () => document.querySelector('.dt-area') && document.querySelectorAll('.dt-bead')[0].dataset.place === 'last');
+  await table.page.keyboard.press('2');
+  await until(table, 'the light goes out', () => !document.querySelector('.dt-area'));
+});
+check('three wrong dots light up the area by themselves', demo('Game', 'fish'), async (table) => {
+  await table.page.keyboard.press('1');
+  for (const key of '58') await table.page.keyboard.press(key);
+  truthy('the light comes too early', !(await table.page.$('.dt-area')));
+  await table.page.keyboard.press('6');
+  await until(table, 'the area glows', () => document.querySelector('.dt-area'));
+  await table.page.keyboard.press('2');
+  await until(table, 'the light goes out', () => !document.querySelector('.dt-area'));
+});
 check('the second hint leads through the whole picture', demo('Game', 'fish', '&hint=2'), async (table) => {
   for (let i = 0; i < 3; i++) await table.page.keyboard.press(`${i + 1}`);
   truthy('the next dot does not glow', (await beads(table))[3].isGlowing);
@@ -123,8 +139,29 @@ check('nothing answers during a pause', demo('Game', 'house', '&paused=1'), asyn
 
 check('calm: the picture simply appears', demo('Game', 'house', '&reduced=1'), async (table) => {
   for (const { x, y } of await beads(table)) await table.page.mouse.click(x, y);
+  await isShown(table, 'house');
+  await table.page.mouse.click(...(await table.page.evaluate(() => { const { left, top, width, height } = document.querySelector('.dt-board').getBoundingClientRect(); return [left + width / 2, top + height / 2]; })));
   await logged(table, 'complete');
   equal('things that move', await table.page.evaluate(() => document.querySelector('.dt-board').getAnimations({ subtree: true }).filter(({ playState, animationName }) => playState === 'running' && animationName).length), 0);
 });
+
+check('two fingers and a window that turns in the middle', demo('Game', 'heart'), async (table) => {
+  const all = await beads(table);
+  // The second child taps while the line of the first one hangs on a finger.
+  await table.touch('touchStart', all[0]);
+  await table.touch('touchEnd');
+  await table.page.mouse.move(all[0].x, all[0].y);
+  await table.page.mouse.down();
+  await table.page.mouse.move(all[0].x + 30, all[0].y + 30);
+  await table.touch('touchStart', all[1]);
+  await table.touch('touchEnd');
+  await table.page.mouse.up();
+  equal('joined dots', await joined(table), 2);
+  await table.page.setViewportSize({ width: 844, height: 390 });
+  await table.page.waitForTimeout(500);
+  for (const { x, y } of (await beads(table)).slice(2)) await table.page.mouse.click(x, y);
+  await logged(table, 'complete');
+  equal('the reports', await reports(table), ['attempt part-1: correct', ...DONE]);
+}, PHONE);
 
 await runChecks();

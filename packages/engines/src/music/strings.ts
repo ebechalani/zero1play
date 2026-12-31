@@ -1,5 +1,6 @@
 import { definePlural, defineStrings, type Phrase } from '@zero1/i18n';
 import type { PicturedInstrument } from '../kit/music/index.ts';
+import type { Song } from './tunes.ts';
 
 /** What children hear, and what screen readers say. */
 export const S = defineStrings('music', {
@@ -37,6 +38,12 @@ export const S = defineStrings('music', {
   tooFew: { en: 'There are more beats', fr: 'Il y a encore des coups', ar: 'بَقِيَتْ ضَرَبَاتٌ أُخْرَى' },
   almost: { en: 'Almost! Listen again', fr: 'Presque ! Écoute encore', ar: 'كِدْنَا نَنْجَحُ! لِنَسْتَمِعْ مَرَّةً أُخْرَى' },
 
+  frere: { en: 'Frère Jacques', fr: 'Frère Jacques', ar: 'فْرِير جَاك' },
+  twinkle: { en: 'Twinkle, Twinkle, Little Star', fr: 'Ah ! vous dirai-je, maman', ar: 'اَلنَّجْمَةُ الصَّغِيرَة' },
+  auClair: { en: 'Au clair de la lune', fr: 'Au clair de la lune', ar: 'فِي ضَوْءِ الْقَمَر' },
+  ode: { en: 'Ode to Joy', fr: 'L’Hymne à la joie', ar: 'نَشِيدُ الْفَرَح' },
+  own: { en: 'A little song', fr: 'Une petite chanson', ar: 'أُغْنِيَةٌ صَغِيرَة' },
+
   paperNames: { en: 'Write the name of each note.', fr: 'Écris le nom de chaque note.', ar: 'نَكْتُبُ اسْمَ كُلِّ نُوتَة.' },
   paperDraw: { en: 'Draw the notes on the staff. Their names are below.', fr: 'Dessine les notes sur la portée. Leurs noms sont en dessous.', ar: 'نَرْسُمُ النُّوتَاتِ عَلَى الْمُدَرَّج. أَسْمَاؤُهَا مَكْتُوبَةٌ تَحْتَهُ.' },
 });
@@ -48,3 +55,4 @@ export const BEATS = definePlural('music.beats', {
 });
 
 export const INSTRUMENT_NAMES: Record<PicturedInstrument, Phrase> = { keys: S.piano, xylophone: S.xylophone, flute: S.flute, trumpet: S.trumpet, harp: S.harp, handdrum: S.drum };
+export const SONG_TITLES: Record<Song, Phrase> = { 'frere-jacques': S.frere, twinkle: S.twinkle, 'au-clair': S.auClair, ode: S.ode, own: S.own };
