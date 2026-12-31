@@ -262,7 +262,7 @@
   }
   .mem-sum {
     padding-inline: calc(var(--s) * 0.03);
-    font-size: calc(var(--s) * 0.32);
+    font-size: min(var(--piece-h) * 0.42, var(--piece-w) * 0.31);
     white-space: nowrap;
   }
   .mem-sum i {

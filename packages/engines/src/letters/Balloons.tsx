@@ -19,7 +19,7 @@ const SPOKEN: Partial<Record<Lang, Record<string, string>>> = {
   ar: { 'ـُو': 'أُو', 'ـِي': 'إِي', 'ـَا': 'آ' },
 };
 const spoken = (sign: string, lang: Lang) =>
-  SPOKEN[lang]?.[sign] ?? ([...sign].length > 1 && lang !== 'fr' ? [...sign].map((letter) => nameOfSign(letter, lang)).join(', ') : [...sign].length > 1 ? sign : nameOfSign(sign, lang));
+  SPOKEN[lang]?.[sign] ?? ([...sign].length > 1 && lang !== 'fr' ? [...sign].map((letter) => nameOfSign(letter, lang)).join(lang === 'ar' ? '، ' : ', ') : [...sign].length > 1 ? sign : nameOfSign(sign, lang));
 
 /** Balloons carry pictures and their words. Some of the words have the letter that stands on the sign. */
 export function Balloons({ round, env, api }: StageProps<LettersConfig, BalloonsRound>) {
@@ -126,14 +126,14 @@ interface PieceProps {
 }
 
 function BalloonPiece({ balloon: { word, at }, index, state, letter, lang, resource, isLying, onPress }: PieceProps) {
-  const { t } = useLocale();
+  const { t, listOf } = useLocale();
   const press = usePress<HTMLButtonElement>((element) => state !== 'disabled' && onPress(element));
   const parts = useMemo(() => partsOf(lettersOf(word), [], state === 'correct' ? at : []), [word, at, state]);
   return (
     <button
       type="button" className="z1-paint le-balloon" data-paint={HUES[index % HUES.length]} data-state={state} data-lying={isLying || undefined}
       style={{ '--i': index, '--letter': `${letter}px`, '--tall': tallOf(lang) } as CSSProperties}
-      aria-label={state in WORDS ? `${word}, ${t(WORDS[state as keyof typeof WORDS])}` : word} aria-disabled={state === 'disabled' || undefined}
+      aria-label={listOf([word, ...(state in WORDS ? [t(WORDS[state as keyof typeof WORDS])] : [])])} aria-disabled={state === 'disabled' || undefined}
       {...press}
     >
       <span className="le-float">

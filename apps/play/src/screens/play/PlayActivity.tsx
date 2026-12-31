@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { canChangeLevel, chooseLevel, scoreSession, starsByLevel, stepLevel, type Activity, type Difficulty, type PlayResult, type Profile, type Reward } from '@zero1/core';
+import { useRef, useState } from 'react';
+import { canChangeLevel, chooseLevel, scoreSession, starsByLevel, stepLevel, type Activity, type Difficulty, type KeptPicture, type PlayResult, type Profile, type Reward } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
 import { Completion, Player } from '@zero1/player';
 import { useApp, usePlayLang } from '@zero1/runtime';
@@ -10,6 +10,9 @@ import { useMuted, usePlayer, usePlayerSettings } from '../../parts/players.ts';
 import { RewardPicture } from '../../parts/RewardPicture.tsx';
 import { rewardText, useOpened } from '../../parts/rewards.ts';
 import { S } from './strings.ts';
+
+/** Longer than this no end of a game waits for the album. Milliseconds. */
+const PATIENCE = 3000;
 
 /** What the child got for a game. */
 interface Prize {
@@ -73,6 +76,21 @@ function Run({ activity, back, onBack, next, onDone, player, level, onAgain }: R
     kept.set(result.startedAt, outcome);
     return outcome;
   };
+  /** What was painted, on its way into the album. */
+  const pictures = useRef<Promise<boolean>[]>([]);
+  const keepPicture = (made: Promise<KeptPicture>) => {
+    const saved = made.then((picture) => app.pictures.keep(picture, activity.id, player.id)).then(
+      (kept) => kept !== null,
+      (error: unknown) => {
+        // The game goes on, and nothing older was given up for it.
+        console.error('A picture could not be kept.', error);
+        toast.error(t(S.notKept), { message: t(S.notKeptText) });
+        return false;
+      },
+    );
+    pictures.current.push(saved);
+    return saved;
+  };
 
   const finish = async (result: PlayResult) => {
     const counts = activity.rules.scoring === 'stars';
@@ -85,6 +103,8 @@ function Run({ activity, back, onBack, next, onDone, player, level, onAgain }: R
       console.error('A finished game could not be saved.', error);
       toast.error(t(S.notSaved), { message: t(S.notSavedText) });
     }
+    // The frames stand on the end page from its beginning, so no button moves away from a finger. Only a picture that takes very long comes later.
+    await Promise.race([Promise.all(pictures.current), new Promise((goOn) => setTimeout(goOn, PATIENCE))]);
     if (onDone) onDone(result, rewards);
     else setPrize({ level: result.difficulty, stars: counts ? scoreSession(result, activity.rules).stars : null, rewards, certificate });
   };
@@ -108,6 +128,7 @@ function Run({ activity, back, onBack, next, onDone, player, level, onAgain }: R
         // Whoever stays until the end hears of a failure there.
         keep(result).catch((error: unknown) => console.error('A finished game could not be saved.', error));
       }}
+      onKeep={keepPicture}
       onFinish={(result) => void finish(result)}
       levels={
         mayChoose

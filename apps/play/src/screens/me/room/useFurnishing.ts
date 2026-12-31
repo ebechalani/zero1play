@@ -5,6 +5,7 @@ import { useLocale, type Translatable } from '@zero1/i18n';
 import { useApp } from '@zero1/runtime';
 import { useSpeak } from '../../../app/sound.ts';
 import { STEP } from './Handles.tsx';
+import { paintingOf } from '../pictures/hanging.ts';
 import { freeSpot, MOST_THINGS, moveTo, nudge, replace, settle, sizesOf, takeOut, toFront, type Point } from './placing.ts';
 import { K } from './strings.ts';
 import { thingOf, type Thing } from './things.ts';
@@ -101,7 +102,7 @@ export function useFurnishing({ isFurnishing, room, rewards, view, scene, drawer
     audio.sfx('close');
     room.change(takeOut(pieces, item.id));
     select(null);
-    setNote(t(K.isBack, { thing: t(reward.name) }));
+    setNote(t(paintingOf(reward) ? K.inAlbum : K.isBack, { thing: t(reward.name) }));
     focus(neighbour?.item.id);
   };
   const resize = ({ item, thing }: Piece, factor: number) => {
@@ -218,7 +219,7 @@ export function useFurnishing({ isFurnishing, room, rewards, view, scene, drawer
     picture: hand.picture,
     landing: hand.landing,
     isOverDrawer: hand.isOverDrawer,
-    hint: hand.isOverDrawer && hand.held && !hand.held.isNew ? t(K.putBack) : note,
+    hint: hand.isOverDrawer && hand.held && !hand.held.isNew ? t(paintingOf(hand.held.reward) ? K.toAlbum : K.putBack) : note,
     take,
     takeNew,
     placeWithKeys,

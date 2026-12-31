@@ -41,6 +41,8 @@ export const paths = {
   me: '/me',
   avatar: '/me/avatar',
   trophies: '/me/trophies',
+  /** The album. With an id it shows this picture. */
+  pictures: (pictureId?: string) => `/me/pictures${pictureId ? `?look=${part(pictureId)}` : ''}`,
   progress: '/me/progress',
   /** The certificate of a world. */
   certificate: (worldId: string, from?: string) => withFrom(`/me/certificate/${part(worldId)}`, from),

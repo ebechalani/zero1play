@@ -21,7 +21,7 @@ type TagItem = AdminItem<'tag'>;
 
 /** All tags in three languages, with what carries them. */
 export function TagList({ isAdding, onAdded }: { isAdding: boolean; onAdded(): void }) {
-  const { t, tn, lang } = useLocale();
+  const { t, tn, listOf, lang } = useLocale();
   const workspace = useWorkspace();
   const items = useItems('tag');
   const resources = useItems('resource');
@@ -68,7 +68,7 @@ export function TagList({ isAdding, onAdded }: { isAdding: boolean; onAdded(): v
   const remove = async (gone: readonly TagItem[]) => {
     const ids = gone.map(({ id }) => id);
     const carriers = new Set(ids.flatMap((id) => things.get(id) ?? [])).size;
-    const name = gone.map(({ data }) => t(data.name)).join(', ');
+    const name = listOf(gone.map(({ data }) => t(data.name)));
     if (!(await confirm({ title: t(K.deleteTitle, { name }), message: tn(P.deleteTag, carriers), confirmLabel: t(K.delete), danger: true }))) return;
     close();
     setChosen(chosen.filter((id) => !ids.includes(id)));

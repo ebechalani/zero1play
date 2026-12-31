@@ -214,6 +214,10 @@ html[data-motion='reduced'] .room-puffs { display: none; }
 
 .room-handles { position: absolute; top: 0; left: 0; z-index: 2; display: flex; gap: 8px; padding: 8px 10px; border-radius: 3rem; background: rgb(255 255 255 / 0.94); box-shadow: 0 0.25rem 0 var(--color-snow-deep), var(--shadow-lift); direction: inherit; }
 
+/* A painting of the child. Its frame is a part of the width that the thing has in the room. */
+.room-painting { container-type: inline-size; position: absolute; inset: 0; }
+.room-painting > .z1-frame { --frame: calc(var(--part) * 100cqw); --room-w: calc(100% - 2 * var(--frame)); }
+
 /* ---------- the chest of drawers in front of the room ---------- */
 
 .room-head { position: absolute; inset: 0 0 auto; z-index: 3; pointer-events: none; }
@@ -240,6 +244,7 @@ html[data-motion='reduced'] .room-puffs { display: none; }
 .chest-door:active .chest-picture > * { transform: scale(0.95); }
 .chest-name { padding-inline: 0.25rem; font-family: var(--font-display); font-size: 1.125rem; font-weight: var(--font-weight-semibold); line-height: 1.75rem; text-wrap: balance; }
 .chest-mirror { aspect-ratio: 1; }
+.chest-frame { --frame: 7px; --room-w: calc(var(--thing) - 14px); --room-h: calc(var(--thing) * 0.68); display: grid; justify-items: center; padding-bottom: 5px; }
 .chest-mirror > img { position: absolute; inset: 0; width: 100%; }
 .chest-mirror > .chest-face { inset: 13% auto auto 20%; width: 60%; clip-path: ellipse(52% 62% at 50% 50%); }
 
@@ -296,9 +301,11 @@ html[data-motion='reduced'] .room-puffs { display: none; }
 }
 @container me (width < 40rem) {
   .room-look { --cap: 56px; --lip: 8px; }
-  .chest { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .chest-doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .chest { grid-template-columns: minmax(0, 1fr); gap: 10px; padding-inline: 8px; }
+  .chest-doors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .chest-picture { --thing: 66px; width: min(100px, 100% - 4px); }
   .chest-door { align-content: start; min-width: 0; }
+  .chest-open { margin-inline: 8px; }
   .chest-name { padding: 4px 0 0; font-size: clamp(18px, 5.5cqw, 1.125rem); line-height: 1.3; hyphens: auto; overflow-wrap: anywhere; }
   .chest-name:lang(ar) { padding: 0; line-height: 1.55; }
   .chest-open { justify-self: center; width: min(100%, 24rem); font-size: min(1.625rem, 9cqw); }
@@ -343,10 +350,11 @@ html[data-motion='reduced'] .room-puffs { display: none; }
   .room-bubble { width: min(28rem, 100cqw - 184px); }
 
   .chest { grid-template-columns: minmax(0, 1fr); align-content: space-between; gap: 4px; }
-  .chest-doors { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; }
-  .chest-picture { --thing: 56px; height: min(48px, 12.3cqh); }
-  .chest-name, .chest-name:lang(ar) { padding: 0; font-size: 1.125rem; line-height: min(1.75rem, 34px); white-space: nowrap; }
-  .chest-open { --cap: max(60px, 2.5rem); --lip: 8px; justify-self: stretch; width: auto; font-size: 1.25rem; }
+  .chest-doors { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }
+  .chest-picture { --thing: min(50px, 12.6cqh); height: min(40px, 10.2cqh); }
+  .chest-frame { --frame: 5px; }
+  .chest-name, .chest-name:lang(ar) { padding: 0; font-size: 1.125rem; line-height: min(1.625rem, 6.6cqh); white-space: nowrap; }
+  .chest-open { --cap: min(max(56px, 2.5rem), 16.5cqh); --lip: 8px; justify-self: stretch; width: auto; font-size: 1.25rem; }
   .chest-open .z1-toy-cap { padding-inline: 0.75em; }
 
   /* The tabs stand one above the other, from the top to the bottom. */
@@ -390,4 +398,9 @@ html[data-motion='reduced'] .room-puffs { display: none; }
 @container me (width < 22rem) or (height < 22rem) {
   .room-bubble-go { font-size: min(1.125rem, 6cqh); }
   .awaited ~ .room-bubble-go .z1-toy-content > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* The smallest phones on their side: the button in the bubble needs the room for its words. */
+@container me (height < 375px) and (orientation: landscape) {
+  .room-bubble { width: calc(100cqw - 6rem); }
+  .room-bubble-go { white-space: nowrap; }
 }

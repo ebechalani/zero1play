@@ -1,7 +1,7 @@
 // Fingers, mice and keys. A finger takes the top ring of a stick at once: whoever moves it carries the ring,
 // and whoever only tapped finds it floating, and taps the stick where it should go.
 import { useEffect, useEffectEvent, useRef, type KeyboardEvent, type MouseEvent, type PointerEvent, type RefObject } from 'react';
-import { useKeys, type StageEnv } from '@zero1/engine-sdk';
+import { isKeyClick, useKeys, type StageEnv } from '@zero1/engine-sdk';
 import type { Plan } from './layout.ts';
 import type { Tower } from './useTower.ts';
 
@@ -43,6 +43,13 @@ export function useHand({ tower, plan, stage, env, nudge }: { tower: Tower; plan
     return { x: inside(x, stage.current!.offsetWidth, width * 0.4), y: inside(y, stage.current!.offsetHeight, step), pole };
   };
 
+  /** The finger is gone without letting go, for example because a menu came between. */
+  const lose = (event: PointerEvent<HTMLElement>) => {
+    if (touch.current?.id !== event.pointerId) return;
+    touch.current = null;
+    tower.putBack();
+  };
+
   const onPole = (pole: number) => ({
     onPointerDown(event: PointerEvent<HTMLElement>) {
       if (event.button !== 0 || touch.current || tower.isLocked || !plan) return;
@@ -67,14 +74,11 @@ export function useHand({ tower, plan, stage, env, nudge }: { tower: Tower; plan
       if (now.isPulling) tower.drop(spotOf(event).pole);
       else if (!now.isFresh) press(now.pole);
     },
-    onPointerCancel(event: PointerEvent<HTMLElement>) {
-      if (touch.current?.id !== event.pointerId) return;
-      touch.current = null;
-      tower.putBack();
-    },
+    onPointerCancel: lose,
+    onLostPointerCapture: lose,
     /** Only what no finger did: a key, or a screen reader. */
     onClick(event: MouseEvent<HTMLElement>) {
-      if (event.timeStamp - endedAt.current > ECHO) press(pole);
+      if (isKeyClick(event) || event.timeStamp - endedAt.current > ECHO) press(pole);
     },
     onFocus: () => tower.lookAt(pole),
   });

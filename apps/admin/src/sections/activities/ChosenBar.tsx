@@ -118,7 +118,7 @@ function WorldDialog({ open, onClose, onChoose }: { open: boolean; onClose(): vo
 const SHOWN = 6;
 /** Deletes games after a question that names those which are still used. Returns the ids that are gone. */
 function useRemoveMany() {
-  const { t, tn } = useLocale();
+  const { t, tn, listOf } = useLocale();
   const workspace = useWorkspace();
   const confirm = useConfirm();
   const attempt = useAttempt();
@@ -139,7 +139,7 @@ function useRemoveMany() {
               <ul className="used-list">
                 {used.slice(0, SHOWN).map(({ game, users }) => (
                   <li key={game.id}>
-                    {t(game.data.title) || game.id} <small>{users.slice(0, 3).map(calls).join(', ')}</small>
+                    {t(game.data.title) || game.id} <small>{listOf(users.slice(0, 3).map(calls))}</small>
                   </li>
                 ))}
                 {used.length > SHOWN && <li>{tn(MORE.more, used.length - SHOWN)}</li>}

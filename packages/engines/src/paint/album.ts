@@ -21,7 +21,7 @@ export const ALBUM = {
   boat: entry(2, 'Sailing boat', 'Voilier', 'مَرْكَبٌ شِرَاعِيّ'),
   butterfly: entry(2, 'Butterfly', 'Papillon', 'فَرَاشَة'),
   rocket: entry(2, 'Rocket', 'Fusée', 'صَارُوخ'),
-  cake: entry(2, 'Birthday cake', 'Gâteau d’anniversaire', 'كَعْكَةُ عِيدِ الْمِيلَاد'),
+  cake: entry(2, 'Birthday cake', 'Gâteau d’anniversaire', 'كَعْكَةُ عِيدِ مِيلَاد'),
   friends: entry(2, 'Zero and One', 'Zéro et One', 'زِيرُو وَوَنْ'),
   owl: entry(2, 'Owl', 'Hibou', 'بُومَة'),
   village: entry(3, 'Village with a mosque and a church', 'Village avec une mosquée et une église', 'قَرْيَةٌ فِيهَا مَسْجِدٌ وَكَنِيسَة'),

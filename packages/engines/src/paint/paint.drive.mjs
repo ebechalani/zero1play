@@ -34,11 +34,11 @@ async function done(table) {
   await table.page.waitForSelector('.pt-stage[data-framed]');
   await ended(table);
 }
-/** One answer and one end, and nothing after it. */
+/** One answer, one picture for the album and one end, and nothing after it. */
 async function ended(table) {
   await table.page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent === 'complete'));
-  const log = (await table.log()).filter((line) => /^(attempt|complete|ignored)/.test(line)).map((line) => line.replace(/ \(.*/, ''));
-  equal('answers', log.toSorted(), ['attempt made: correct', 'complete']);
+  const log = (await table.log()).filter((line) => /^(attempt|keep|complete|ignored)/.test(line)).map((line) => line.replace(/ (\(|image).*/, ''));
+  equal('answers', log.toSorted(), ['attempt made: correct', 'complete', 'keep']);
 }
 const press = (page, name) => page.locator('.z1-harness-bar').getByRole('button', { name, exact: true }).dispatchEvent('click');
 
@@ -322,7 +322,8 @@ check('keys turn the wheel, and a new size of the window keeps the flower', `${G
   const { page } = table;
   await page.locator('.pt-turn').focus();
   await page.keyboard.down('ArrowRight');
-  await page.waitForTimeout(1500);
+  // A busy computer turns slowly.
+  for (let i = 0; i < 20 && (i < 3 || (await drawn(table)) <= 0.002); i++) await page.waitForTimeout(500);
   await page.keyboard.up('ArrowRight');
   const before = await drawn(table);
   truthy('no lines', before > 0.002);

@@ -30,7 +30,7 @@ export function Jump({ round: { first, last, legs, way, answer: kind, goalId }, 
   const shape = size.width > 0 ? pondOf(size, count) : null;
 
   const hops = useHops({
-    start: legs[0].from, first, last, isCalm: env.reducedMotion, isPaused: env.paused, speed: env.speed,
+    start: legs[0].from, first, last, isCalm: env.reducedMotion, isPaused: env.paused || env.reveal, speed: env.speed,
     onHop: (stone) => api.note(noteAt((stone - first) / (count - 1)), { instrument: 'marimba', seconds: 0.4 }),
     onArrive: (stone) => {
       if (stone !== now.to) {

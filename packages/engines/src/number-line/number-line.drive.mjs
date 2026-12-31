@@ -46,6 +46,16 @@ check('street: two empty houses with the keys of a keyboard, the last one first'
   equal('attempts', (await lines(table, 'attempt')).length, gaps.length);
 });
 
+check('street: with two empty houses the longer number can be typed first', demo('Hundred', '&level=3&seed=10&round=4'), async (table) => {
+  const { page } = table;
+  const answers = solved(await signs(page));
+  equal('street', answers.at(-1) > 99 && answers[0] < 99, true);
+  const gaps = (await signs(page)).flatMap((value, i) => (Number.isNaN(value) ? [i] : []));
+  for (const gap of [...gaps].reverse()) await page.keyboard.type(String(answers[gap]));
+  await completed(table);
+  equal('attempts', (await lines(table, 'attempt')).length, gaps.length);
+});
+
 /* ---------- Reading ---------- */
 
 /** Where the flag stands, from the numbers written on the ruler. */
@@ -113,6 +123,17 @@ check('flag: dragged with a mouse to a wrong mark, which says its number, and th
   await completed(table);
   equal('attempts', (await lines(table, 'attempt')).length, 2);
 });
+check('flag: a second finger does not plant it', demo('Place'), async (table) => {
+  const value = await wanted(table.page);
+  const [there, elsewhere] = [await placeOf(table.page, value), await placeOf(table.page, value > 5 ? 1 : 9)];
+  await table.touch('touchStart', { ...there, id: 0 });
+  await table.touch('touchStart', { ...there, id: 0 }, { ...elsewhere, id: 1 });
+  await table.touch('touchMove', { ...there, id: 0 });
+  equal('attempts', (await lines(table, 'attempt')).length, 0);
+  await table.touch('touchEnd');
+  await completed(table);
+  equal('attempts', (await lines(table, 'attempt')).length, 1);
+}, { hasTouch: true });
 check('flag: a touch without moving only tells its number', demo('Place'), async (table) => {
   const { page } = table;
   await page.locator('.nl-flag').click();

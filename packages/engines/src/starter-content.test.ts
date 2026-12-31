@@ -69,8 +69,13 @@ describe('the words of games, lessons, stories and packs', () => {
   const texts = items
     .filter(({ kind }) => ['activity', 'sequence', 'mission', 'pack', 'resource'].includes(kind))
     .flatMap(({ id, data }) => [...textsIn(data, id)]);
+  // What the friend says at the start, and in every round that asks for something else.
   const spoken = activities.flatMap((activity) =>
-    ([1, 2, 3] as const).map((level) => [`${activity.id}.engine.${level}`, engines[activity.engine.id].instructions(activity.config, level)] as const),
+    ([1, 2, 3] as const).flatMap((level) => {
+      const engine = engines[activity.engine.id];
+      const { rounds } = planActivity(activity, ENGINES, library, { lang: activity.languages[0], numerals: 'western', difficulty: level, seed: 1 });
+      return [undefined, ...rounds].map((round, index) => [`${activity.id}.engine.${level}.${index}`, engine.instructions(activity.config, level, round)] as const);
+    }),
   );
 
   it('exist in all three languages', () => {

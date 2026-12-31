@@ -121,6 +121,9 @@ function fillPurse(rng: Rng, price: number, { level, values }: Frame): number[] 
   return null;
 }
 
+/** So many pieces make an amount at least, as far as there are such amounts. At level 3 somebody has to think. */
+const fewestSteps = ({ difficulty }: Frame) => (difficulty === 3 ? 3 : 2);
+
 /** A round that does not know yet what is sold. */
 type Bare = Omit<LayRound, 'goods'> & { price: number };
 
@@ -132,13 +135,16 @@ function planPay(ctx: PlanContext, whole: Frame, count: number): Bare[] {
   /** Prices that were there already, or for which there was no fair purse. */
   const used = new Set<number>();
   const need = Math.ceil(level.pieces / 2) - 1;
+  const least = fewestSteps(frame);
   return Array.from({ length: count }, (_, i): Bare => {
     const { low, top } = span(frame, i, count);
     const amounts = range(low, top).map((n) => n * step);
-    const ways = amounts.filter((amount) => {
+    const waysFrom = (least: number) => amounts.filter((amount) => {
       const { length = 0 } = fewestOf(values, amount) ?? [];
-      return length > 1 && length <= need;
+      return length >= least && length <= need;
     });
+    const hard = waysFrom(least);
+    const ways = hard.some((amount) => !used.has(amount)) ? hard : waysFrom(2);
     // With few pieces and a large money, prices are round.
     const wish = ways.length > 0 ? ways : amounts.filter((amount) => (fewestOf(values, amount) ?? values).length <= level.pieces);
     let [price, pieces] = [0, null as number[] | null];
@@ -157,7 +163,7 @@ const payments = ({ values, most, level }: Frame): number[][] => [...values.filt
 
 function planChange(ctx: PlanContext, frame: Frame, count: number): Bare[] {
   const { rng } = ctx;
-  const { level, step, unit, values } = frame;
+  const { level, difficulty, step, unit, values } = frame;
   const used = new Set<number>();
   const need = Math.max(3, Math.ceil(level.pieces / 2));
   const notes = payments(frame);
@@ -172,7 +178,9 @@ function planChange(ctx: PlanContext, frame: Frame, count: number): Bare[] {
         const paid = paidFor(price);
         return paid !== undefined && fewestOf(drawersFor(paid), sumOf(paid) - price)!.length <= need;
       });
-    const worthCounting = ways.filter((price) => sumOf(paidFor(price)!) - price > step);
+    const stepsOf = (price: number) => fewestOf(drawersFor(paidFor(price)!), sumOf(paidFor(price)!) - price)!.length;
+    const hard = difficulty === 1 ? [] : ways.filter((price) => !used.has(price) && stepsOf(price) >= fewestSteps(frame));
+    const worthCounting = hard.length > 0 ? hard : ways.filter((price) => sumOf(paidFor(price)!) - price > step);
     const price = fresh(rng, worthCounting.length > 0 ? worthCounting : ways, used, unit);
     const paid = paidFor(price)!;
     const goal = sumOf(paid) - price;

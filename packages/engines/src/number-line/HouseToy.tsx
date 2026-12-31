@@ -46,7 +46,7 @@ export interface HouseToyProps {
 export function HouseToy({ place, isLit, text, look }: HouseToyProps) {
   const id = useId();
   const { wall, roof, deep } = LOOKS[place % LOOKS.length];
-  const size = text.length <= 2 ? 35 : text.length === 3 ? 32 : 27;
+  const size = text.length <= 2 ? 40 : text.length === 3 ? 38 : 32;
   return (
     <svg viewBox="0 0 120 176" className="nl-house-toy" data-look={look} aria-hidden>
       <defs>

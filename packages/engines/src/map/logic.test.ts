@@ -1,11 +1,12 @@
 import { createRng, EMPTY_CATALOG, zResource, type Difficulty, type PlanContext, type Resource } from '@zero1/core';
 import { describe, expect, it } from 'vitest';
 import { COUNTRIES, REGIONS, WONDERS } from './countries.ts';
-import { GUESTS } from './homes.ts';
+import { GUESTS, homesOf } from './homes.ts';
 import { GOVERNORATES, map, type AnimalRound, type LandRound, type WonderRound } from './logic.ts';
 import { CAPITALS, CONTINENT_NAMES, COUNTRY_NAMES, GOVERNORATE_NAMES, GUEST_NAMES, WONDER_NAMES, WONDER_TALES } from './names.ts';
 import { outlineOf } from './maps.ts';
 import { isRoomy, OCEANS } from './plan.ts';
+import { sheetsFor } from './paper.ts';
 import { PLACES } from './places.ts';
 
 const time = '2026-01-01T00:00:00.000Z';
@@ -88,6 +89,13 @@ describe('animals', () => {
       expect(things.map(({ id }) => id)).not.toContain('cow');
       // Three find room at one place. Some animals have two homes, and whoever is put there first must not take the room of another one.
       for (const place of places) expect(things.filter(({ homes }) => homes.includes(place)).length).toBeLessThanOrEqual(3);
+    }
+  });
+  it('have every home on the sheet, also one that was missing in their own round', () => {
+    const homes = (id: string) => (id.startsWith('guest:') ? GUESTS[id.slice(6)].continent : homesOf(byId.get(id)!, 'continent'));
+    for (const seed of SEEDS) for (const sheet of sheetsFor(plan<AnimalRound>({ topic: 'animals' }, 3, seed), homes)) {
+      if (sheet.kind !== 'animals') continue;
+      for (const { id, homes: right } of sheet.things) expect([...right].sort(), id).toEqual(homes(id).filter((home) => sheet.places.includes(home)).sort());
     }
   });
   it('know that penguins live in the south and polar bears in the north', () => {

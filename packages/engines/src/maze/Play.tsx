@@ -38,7 +38,7 @@ export function Play({ round, isFirst, env, api, plan, onPlay }: PlayProps) {
   const { mode } = round;
   const maze = round.mazes[plan.index];
   const { view } = plan;
-  const { t, n } = useLocale();
+  const { t, n, listOf } = useLocale();
   const isSteered = mode === 'turns';
 
   const board = useRef<HTMLDivElement>(null);
@@ -70,7 +70,7 @@ export function Play({ round, isFirst, env, api, plan, onPlay }: PlayProps) {
     return t(S.place, { x: n(x + 1), y: n(y + 1) });
   };
   const openWays = (place: number, walk: Pick<Walk, 'taken'>) =>
-    [0, 1, 2, 3].filter((shown) => stepFrom(maze, place, view.headingFrom(shown), isGateOpen(maze, walk)) !== null).map((shown) => t(HEADING_NAMES[shown])).join(', ');
+    listOf([0, 1, 2, 3].filter((shown) => stepFrom(maze, place, view.headingFrom(shown), isGateOpen(maze, walk)) !== null).map((shown) => t(HEADING_NAMES[shown])));
 
   /* ---------- What happens on the way ---------- */
 
@@ -227,7 +227,7 @@ export function Play({ round, isFirst, env, api, plan, onPlay }: PlayProps) {
     setDots(next);
     setInviting(null);
     const names = [now.place, ...next].slice(0, FIRST_HINT + 1).flatMap((place, i, all) => (i === 0 ? [] : t(HEADING_NAMES[view.heading(headingTo(maze, all[i - 1], place))])));
-    api.announce(t(S.hintWay, { ways: names.join(', ') }));
+    api.announce(t(S.hintWay, { ways: listOf(names) }));
   });
   useEffect(() => {
     if (env.hint > 0) help();

@@ -20,7 +20,7 @@ export function Stones({ round, roundIndex, env, api }: StageProps<ReachConfig, 
   const { t, n } = useLocale();
   const box = useRef<HTMLDivElement>(null);
   const size = useStageSize(box);
-  const { table, phase, note, refused, mayPlay, advice, isStuck, canGoBack, ...play } = useMelting(round, env, api);
+  const { table, phase, note, refused, mayPlay, advice, isStuck, canGoBack, speed, ...play } = useMelting(round, env, api);
   const { stones, goal, signs, mode } = round;
   const plan = size.width > 0 ? planStones(size, { count: stones.length, signs: signs.length, scale: env.scale }) : null;
   const made = phase === 'made' || phase === 'reached' ? table.stones.at(-1)! : null;
@@ -64,7 +64,7 @@ export function Stones({ round, roundIndex, env, api }: StageProps<ReachConfig, 
         className="rc-table"
         data-shape={plan?.shape}
         data-still={env.reducedMotion || undefined}
-        style={plan ? ({ '--stone': `${plan.stone}px`, '--sign': `${plan.sign}px`, '--friend': `${plan.friend}px`, '--way': `${plan.way}px`, '--gap': `${plan.gap}px` } as CSSProperties) : undefined}
+        style={plan ? ({ '--z1-speed': speed, '--stone': `${plan.stone}px`, '--sign': `${plan.sign}px`, '--friend': `${plan.friend}px`, '--way': `${plan.way}px`, '--gap': `${plan.gap}px` } as CSSProperties) : undefined}
       >
         {plan && (
           <>

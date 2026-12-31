@@ -2,7 +2,9 @@
 // A child in a world: every game opens, every level can be chosen, and after a good game there is one more to try.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { zCatalog, type Activity, type Profile, type Reward, type SessionSnapshot } from '@zero1/core';
+import { CATALOG } from '@zero1/content';
+import { createActivity, zCatalog, type Activity, type Profile, type Reward, type SessionSnapshot } from '@zero1/core';
+import { ENGINES } from '@zero1/engines/logic.ts';
 import { ANIMALS, AVATAR, button, cards, createWorld, farm, findAllPairs, game, giveRoom, halfway, heading, isOpen, openApp, PATIENT } from '../../test-kit.tsx';
 
 beforeEach(() => {
@@ -42,6 +44,25 @@ async function unwrap(present = 'A present for you!') {
 
 /** How many rounds are finished. */
 const round = () => screen.getByRole('progressbar').getAttribute('aria-valuenow');
+
+it('asks the question of the level at which a game goes on', async () => {
+  const template = CATALOG.templates.find(({ id }) => id === 'more-or-less')!;
+  const more = createActivity({ engine: ENGINES.compare, template, catalog: CATALOG, resources: [], lang: 'en', now: '2026-01-01T00:00:00.000Z', id: 'more' });
+  const { app, heard, go } = await open('/play/more', { age: 5 }, { activities: [more] });
+  fireEvent.click(await button('Level: Easy'));
+  fireEvent.click(within(await screen.findByRole('dialog', { name: 'Which level?' }, PATIENT)).getByRole('button', { name: 'Medium' }));
+  await button('Level: Medium');
+  // One of them is right, and the next round begins.
+  await waitFor(() => expect(document.querySelectorAll('[data-answer="left"], [data-answer="right"]')).toHaveLength(2), PATIENT);
+  for (const side of ['left', 'right']) fireEvent.click(document.querySelector(`[data-answer="${side}"]`)!);
+  await waitFor(() => expect(app.progress.session('more')?.difficulty).toBe(2), PATIENT);
+  go('/');
+  await waitFor(() => expect(document.querySelector('.zp')).toBeNull(), PATIENT);
+  heard.length = 0;
+  go('/play/more');
+  await button('Level: Medium');
+  await waitFor(() => expect(heard[0]?.text).toBe('Where are there fewer?'), PATIENT);
+}, 90_000);
 
 it('opens any game of a world, at the level that a child wants, and offers one level more', async () => {
   const { app } = await open('/worlds/meadow');

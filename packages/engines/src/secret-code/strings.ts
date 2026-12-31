@@ -1,0 +1,55 @@
+import { defineStrings } from '@zero1/i18n';
+
+export const S = defineStrings('secret-code', {
+  /* The lock */
+  star: { en: 'star', fr: 'étoile', ar: 'نَجْمَة' },
+  heart: { en: 'heart', fr: 'cœur', ar: 'قَلْب' },
+  drop: { en: 'drop', fr: 'goutte', ar: 'قَطْرَة' },
+  leaf: { en: 'leaf', fr: 'feuille', ar: 'وَرَقَة' },
+  moon: { en: 'moon', fr: 'lune', ar: 'قَمَر' },
+  bolt: { en: 'lightning', fr: 'éclair', ar: 'بَرْق' },
+  ring: { en: 'ring', fr: 'anneau', ar: 'حَلْقَة' },
+  flower: { en: 'flower', fr: 'fleur', ar: 'زَهْرَة' },
+  asleep: { en: '{name}, not in the code', fr: '{name}, pas dans le code', ar: '{name}، هٰذَا الرَّمْزُ لَيْسَ مِنْ رُمُوزِ الْقُفْل' },
+  tray: { en: 'Signs', fr: 'Signes', ar: 'الرُّمُوز' },
+  place: { en: 'Place {n}', fr: 'Place {n}', ar: 'الْمَكَانُ {n}' },
+  empty: { en: 'Place {n}, empty', fr: 'Place {n}, vide', ar: 'الْمَكَانُ {n}، فَارِغ' },
+  howTo: {
+    en: 'Press Enter to put a sign into the next place, or to take it out again.',
+    fr: 'Appuie sur Entrée pour mettre un signe à la place suivante, ou pour le retirer.',
+    ar: 'بِمِفْتَاحِ الْإِدْخَالِ نَضَعُ الرَّمْزَ فِي الْمَكَانِ التَّالِي أَوْ نُعِيدُه.',
+  },
+  key: { en: 'Turn the key', fr: 'Tourner la clé', ar: 'نُدِيرُ الْمِفْتَاح' },
+  notes: { en: 'Tries so far', fr: 'Essais déjà faits', ar: 'الْمُحَاوَلَاتُ السَّابِقَة' },
+  attempt: { en: 'Try {n}: {what}', fr: 'Essai {n} : {what}', ar: 'الْمُحَاوَلَةُ {n}: {what}' },
+  here: { en: 'right here', fr: 'bien placé', ar: 'فِي الْمَكَانِ الصَّحِيح' },
+  near: { en: 'belongs elsewhere', fr: 'va ailleurs', ar: 'فِي مَكَانٍ آخَر' },
+  out: { en: 'not in the code', fr: 'pas dans le code', ar: 'بِلَا مَكَانٍ فِي الْقُفْل' },
+  counts: { en: 'right place: {here}, elsewhere: {near}', fr: 'bien placés : {here}, ailleurs : {near}', ar: 'فِي الْمَكَانِ الصَّحِيح: {here}، فِي مَكَانٍ آخَر: {near}' },
+
+  missing: { en: 'One place is still empty.', fr: 'Il reste une place vide.', ar: 'مَا زَالَ هُنَاكَ مَكَانٌ فَارِغ.' },
+  tried: { en: 'We have tried this one already.', fr: 'On a déjà essayé ça.', ar: 'جَرَّبْنَا هٰذِهِ مِنْ قَبْل.' },
+  learnNear: { en: 'Orange belongs to another place.', fr: 'Orange : ce signe va à une autre place.', ar: 'الْبُرْتُقَالِيُّ يَعْنِي: مَكَانُهُ مُخْتَلِف.' },
+  learnOut: { en: 'Grey is not in the code.', fr: 'Gris : ce signe n’est pas dans le code.', ar: 'الرَّمَادِيُّ يَعْنِي: لَيْسَ مِنْ رُمُوزِ الْقُفْل.' },
+  learnCount: { en: 'Green: right place. Orange: another place.', fr: 'Vert : bien placé. Orange : à une autre place.', ar: 'الْأَخْضَر: فِي مَكَانِهِ. الْبُرْتُقَالِيّ: مَكَانُهُ مُخْتَلِف.' },
+
+  tipFirst: { en: 'Just try something! The lock tells us more.', fr: 'Essaie, tout simplement ! La serrure nous en dira plus.', ar: 'لِنُجَرِّبْ أَيَّ رُمُوزٍ! سَيُخْبِرُنَا الْقُفْلُ بِالْمَزِيد.' },
+  tipOut: { en: 'This sign cannot be in the code.', fr: 'Ce signe ne peut pas être dans le code.', ar: 'هٰذَا الرَّمْزُ لَيْسَ مِنْ رُمُوزِ الْقُفْل.' },
+  tipSure: { en: 'This sign must be here.', fr: 'Ce signe est forcément ici.', ar: 'هٰذَا الرَّمْزُ مَكَانُهُ هُنَا بِالتَّأْكِيد.' },
+  tipRow: { en: 'This fits everything we know. Let’s try it!', fr: 'Cela va avec tout ce qu’on sait. On essaie ?', ar: 'هٰذِهِ تُنَاسِبُ كُلَّ مَا نَعْرِفُه. لِنُجَرِّبْهَا!' },
+  treasure: { en: 'A treasure!', fr: 'Un trésor !', ar: 'كَنْز!' },
+  opened: { en: 'The door is open.', fr: 'La porte est ouverte.', ar: 'اِنْفَتَحَ الْبَاب.' },
+
+  /* The number */
+  line: { en: 'Number line', fr: 'Droite graduée', ar: 'خَطُّ الْأَعْدَاد' },
+  ask: { en: 'Is it {n}?', fr: 'Est-ce {n} ?', ar: 'هَلْ هُوَ {n}؟' },
+  gone: { en: '{n}, not possible', fr: '{n}, impossible', ar: '{n}، غَيْرُ مُمْكِن' },
+  more: { en: 'One more', fr: 'Un de plus', ar: 'وَاحِدٌ أَكْثَر' },
+  less: { en: 'One less', fr: 'Un de moins', ar: 'وَاحِدٌ أَقَلّ' },
+  higher: { en: 'Higher than {n}!', fr: 'Plus grand que {n} !', ar: 'أَكْبَرُ مِنْ {n}!' },
+  lower: { en: 'Lower than {n}!', fr: 'Plus petit que {n} !', ar: 'أَصْغَرُ مِنْ {n}!' },
+  between: { en: 'It is between {low} and {high}.', fr: 'Il est entre {low} et {high}.', ar: 'هُوَ بَيْنَ {low} وَ{high}.' },
+  found: { en: 'Yes, it is {n}!', fr: 'Oui, c’est {n} !', ar: 'نَعَمْ، إِنَّهُ {n}!' },
+  tipMiddle: { en: 'Start in the middle! Then half of the numbers fly away.', fr: 'Vise le milieu ! La moitié des nombres s’envole.', ar: 'لِنَبْدَأْ مِنَ الْوَسَطِ! هٰكَذَا يَطِيرُ نِصْفُ الْأَعْدَاد.' },
+  tipNumber: { en: 'Let’s try {n}!', fr: 'On essaie {n} ?', ar: 'لِنُجَرِّبْ {n}!' },
+});

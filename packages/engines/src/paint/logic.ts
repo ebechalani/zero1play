@@ -109,7 +109,7 @@ function planColorIn(config: PaintConfig, { rng, rules, difficulty }: PlanContex
 
 const INSTRUCTIONS: Record<PaintMode, LocalizedText> = {
   free: text('Let’s paint whatever we like!', 'Peins tout ce que tu veux !', 'لِنَرْسُمْ مَا نُحِبّ!'),
-  'color-in': text('Choose a colour and touch the picture.', 'Choisis une couleur et touche le dessin.', 'نَخْتَارُ لَوْنًا وَنَلْمَسُ الصُّورَة.'),
+  'color-in': text('Choose a colour and touch the picture.', 'Choisis une couleur et touche le dessin.', 'نَخْتَارُ لَوْنًا وَنَلْمِسُ الصُّورَة.'),
   mirror: text('Paint, and watch the mirror!', 'Peins et regarde le miroir !', 'نَرْسُمُ وَنَنْظُرُ إِلَى الْمِرْآة!'),
   wheels: text('Turn the wheel and watch the line.', 'Fais tourner la roue et regarde la ligne.', 'نُدِيرُ الْعَجَلَةَ وَنُتَابِعُ الْخَطّ.'),
 };

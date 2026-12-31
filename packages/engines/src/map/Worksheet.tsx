@@ -2,6 +2,7 @@ import { AnswerBox, Picture, WorksheetPage, WritingLine, type WorksheetProps } f
 import { useLocale } from '@zero1/i18n';
 import { WONDERS } from './countries.ts';
 import { Guest } from './guests.tsx';
+import { GUESTS, homesOf } from './homes.ts';
 import { GUEST, type MapConfig, type MapRound } from './logic.ts';
 import { sheetsFor, type AnimalSheet, type LandSheet, type WonderSheet } from './paper.ts';
 import { PaperMap, type Mark } from './PaperMap.tsx';
@@ -17,7 +18,10 @@ const spotIn = (map: string, id: string) => ({ id, x: placeOf(map, id)[0], y: pl
 
 export function Worksheet({ rounds, env }: WorksheetProps<MapConfig, MapRound>) {
   const { t } = useLocale();
-  const sheets = sheetsFor(rounds);
+  const sheets = sheetsFor(rounds, (id, by) => {
+    const resource = env.resource(id);
+    return id.startsWith(GUEST) ? GUESTS[id.slice(GUEST.length)][by] : resource ? homesOf(resource, by) : [];
+  });
   return sheets.map((sheet, i) => (
     <WorksheetPage key={i} page={i + 1} pages={sheets.length} instruction={t(sheet.kind === 'animals' ? S.paperAnimals : sheet.kind === 'wonders' ? S.paperWonders : sheet.capitals ? S.paperCapitals : S.paperNames)}>
       {sheet.kind === 'animals' ? <Animals sheet={sheet} env={env} /> : sheet.kind === 'wonders' ? <Wonders sheet={sheet} /> : <Lands sheet={sheet} />}
@@ -68,7 +72,8 @@ function Animals({ sheet: { by, places, things }, env }: { sheet: AnimalSheet; e
           <li key={id}>
             <span className="mp-paper-picture">{id.startsWith(GUEST) ? <Guest id={id.slice(GUEST.length)} /> : <Picture resource={env.resource(id)} still alt="" />}</span>
             <small>{words.t(words.animal(id, env.resource))}</small>
-            <AnswerBox size={12}>{homes.length === 1 ? right(homes)[0] : <small>{right(homes).join(' ')}</small>}</AnswerBox>
+            {/* Wide enough for several numbers, and as wide for everybody, so that the box gives nothing away. */}
+            <AnswerBox size={12} style={{ width: '20mm' }}>{homes.length === 1 ? right(homes)[0] : <small>{right(homes).join(' · ')}</small>}</AnswerBox>
           </li>
         ))}
       </ul>

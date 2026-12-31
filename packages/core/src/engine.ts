@@ -23,8 +23,12 @@ export interface EngineLogic<Config = any, Round = any> {
 
   /** A playable configuration made from the chosen resources. `preset` comes from the template. */
   createConfig(input: CreateInput): Config;
-  /** Default spoken instruction for children, in all three languages. It may change with the level, when the task does. */
-  instructions(config: Config, difficulty: Difficulty): LocalizedText;
+  /**
+   * Default spoken instruction for children, in all three languages. It may change with the level, when the task
+   * does, and with the round, when the rounds of a game ask for different things. Without a round, such as on a
+   * worksheet, it says what fits all of them.
+   */
+  instructions(config: Config, difficulty: Difficulty, round?: Round): LocalizedText;
   /** Every resource the configuration mentions. Drives snapshots, downloads and exports. */
   resourceIds(config: Config): string[];
 

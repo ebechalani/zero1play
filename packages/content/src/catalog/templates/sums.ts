@@ -17,7 +17,7 @@ const templates: TemplateDraft[] = [
     description: text(
       'Children practise the times tables you choose, and a rocket flies higher with every answer.',
       'Les enfants s’entraînent sur les tables que vous choisissez, et une fusée monte à chaque réponse.',
-      'يتدرب الأطفال على جداول الضرب التي تختارونها، ويرتفع صاروخ مع كل جواب.',
+      'يتدرب الأطفال على جداول الضرب التي تختارها، ويرتفع صاروخ مع كل جواب.',
     ),
   },
   {

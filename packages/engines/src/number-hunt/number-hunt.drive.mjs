@@ -128,6 +128,24 @@ check('pause: nothing happens until it is over', demo('Game', '&level=3&paused=1
   await logged(table, 'attempt flower-1: correct');
 });
 
+check('pause: the tune of the last flower waits, too', demo('Game'), async (table) => {
+  const { page } = table;
+  const { right } = await gardenOf(table);
+  for (const id of right) {
+    await stone(table, id).dblclick();
+    await page.waitForSelector(`[data-stone="${id}"][data-flower]`);
+  }
+  await page.waitForFunction(() => /note \d+ harp/.test(document.querySelector('.z1-harness-log').textContent));
+  await bar(page, 'Pause');
+  await page.waitForTimeout(200);
+  const notes = async () => (await table.log()).filter((line) => /harp|complete/.test(line)).length;
+  const before = await notes();
+  await page.waitForTimeout(1500);
+  equal('notes', await notes(), before);
+  await bar(page, 'Pause');
+  await finished(table, right.length);
+});
+
 check('the snail makes room', demo('Game', '&level=3'), async (table) => {
   const { page } = table;
   const at = await page.locator('.nh-snail').getAttribute('data-stone-of-snail');

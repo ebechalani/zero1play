@@ -1,10 +1,10 @@
 // What happens at the target: arrows fly, come back, and add up.
-import { useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { createRng } from '@zero1/core';
-import { useEnding, type StageApi, type StageEnv } from '@zero1/engine-sdk';
+import { showPace, useEnding, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { spotIn, type Shot } from './board.ts';
-import { arrowToTakeBack, finish, keyOf, totalOf, type TargetRound } from './rings.ts';
+import { arrowToTakeBack, finish, keyOf, stepsToShow, totalOf, type TargetRound } from './rings.ts';
 import { S } from './strings.ts';
 
 /** Milliseconds: until the sum is looked at, until the next arrow flies by itself, and until everybody has seen the end. */
@@ -49,10 +49,10 @@ export function useThrowing(round: TargetRound, env: StageEnv, api: StageApi) {
   };
   // A note lies over the arrows that wait. While none is left it can stay.
   useEffect(() => {
-    if (note === null || isEmpty) return;
-    const timer = setTimeout(() => setNote(null), NOTE);
+    if (note === null || isEmpty || env.paused) return;
+    const timer = setTimeout(() => setNote(null), NOTE / env.speed);
     return () => clearTimeout(timer);
-  }, [note, isEmpty]);
+  }, [note, isEmpty, env.paused, env.speed]);
   const fly = (shot: Shot) => {
     setNote(null);
     setShots([...shots, shot]);
@@ -117,7 +117,12 @@ export function useThrowing(round: TargetRound, env: StageEnv, api: StageApi) {
     return () => clearTimeout(timer);
   }, [isEmpty, isOff, isDone, env.paused, env.reveal, env.speed]);
 
+  /** Also two long ways are over before the player goes on. */
+  const steps = useRef<number | null>(null);
+  if (env.reveal) steps.current ??= stepsToShow(values, round, known);
+  const pace = showPace(steps.current ?? 1, PAUSE / env.speed);
   const show = useEffectEvent(() => {
+    setNote(null);
     if (goal === null) {
       const rng = createRng(seed + shots.length);
       return isEmpty ? undefined : fly(spotIn(rng.int(0, rings.length - 1), rings.length, shots.length));
@@ -131,9 +136,9 @@ export function useThrowing(round: TargetRound, env: StageEnv, api: StageApi) {
   });
   useEffect(() => {
     if (!env.reveal || isDone) return;
-    const timer = setTimeout(() => show(), PAUSE / env.speed);
+    const timer = setTimeout(() => show(), pace);
     return () => clearTimeout(timer);
-  }, [env.reveal, env.speed, isDone, shots, found]);
+  }, [env.reveal, pace, isDone, shots, found]);
 
   useEffect(() => {
     if (!isSolved || env.paused) return;
@@ -141,17 +146,18 @@ export function useThrowing(round: TargetRound, env: StageEnv, api: StageApi) {
     return () => clearTimeout(timer);
   }, [isSolved, env.paused, env.speed]);
 
-  const tellMissing = useEffectEvent(() => {
+  const helps = useEffectEvent(() => {
+    if (goal === null && !isEmpty) tell(t(S.throwAll), spoken(S.throwAll));
     if (goal !== null && !isDone && !isEmpty) tell(t(S.missing, { n: n(Math.max(0, goal - total)) }), spoken(S.missing, { n: n(Math.max(0, goal - total)) }));
   });
   useEffect(() => {
-    if (env.hint > 0 && !env.reveal) tellMissing();
+    if (env.hint > 0 && !env.reveal) helps();
   }, [env.hint, env.reveal]);
 
   return {
     shots, found, values, total, note, nudge, isOff, isDone, isEmpty, isAsking, mayPlay,
-    /** The first hint says how much is missing, the second one shows where. An arrow that has to come back is shown at once. */
-    hintedRing: env.hint > 1 && advice?.ring !== undefined && !isEmpty ? advice.ring : null,
+    /** The first hint says how much is missing, the second one shows where. An arrow that has to come back is shown at once. Where everything is right, the middle invites. */
+    hintedRing: goal === null ? (env.hint > 0 && !isEmpty && !env.reveal ? 0 : null) : env.hint > 1 && advice?.ring !== undefined && !isEmpty ? advice.ring : null,
     hintedShot: advice?.back !== undefined && (env.hint > 0 || isOff) ? advice.back : null,
     shoot, takeBack, goToStart, solve,
   };

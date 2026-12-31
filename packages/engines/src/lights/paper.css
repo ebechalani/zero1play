@@ -1,0 +1,69 @@
+@layer theme, base, components, utilities;
+
+/* On paper dark windows are grey, and lit ones are white with a lamp. */
+@layer components {
+  .lo-paper {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7mm;
+    min-width: 0;
+    height: 100%;
+    color: var(--color-ink);
+    font-family: var(--font-display);
+  }
+  .lo-paper svg {
+    display: block;
+    fill: #fff;
+    stroke: var(--color-ink);
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .lo-paper-house {
+    flex: none;
+    width: 100mm;
+    height: 100%;
+    max-height: 102mm;
+    stroke-width: 5;
+  }
+  .lo-paper-house > g > rect { fill: #8f97b3; }
+  .lo-paper-house > g[data-lit] > rect { fill: #fff; }
+  .lo-paper-house [data-moon] { fill: var(--color-ink); stroke: none; }
+  .lo-paper-house [data-balloon] { fill: #d9deee; }
+  .lo-paper [data-bulb] { fill: #fff3b8; stroke-width: 4.5; }
+  .lo-paper [data-cross] {
+    fill: none;
+    stroke: #c62c4b;
+    stroke-width: 13;
+  }
+  .lo-paper-side {
+    display: grid;
+    flex: 1;
+    justify-items: center;
+    align-content: center;
+    gap: 1.4mm;
+    text-align: center;
+  }
+  .lo-paper-side > b {
+    border: 0.5mm solid currentColor;
+    border-radius: 6mm;
+    padding: 1.2mm 5mm;
+    font-size: 5.4mm;
+    line-height: 1.3;
+  }
+  .lo-paper-side > p {
+    margin: 1mm 0 0;
+    font-size: 4.2mm;
+    line-height: 1.3;
+  }
+  .lo-paper-grid { stroke-width: 7; }
+  .lo-paper-grid [data-changes] > rect { fill: #c3cae2; }
+  .lo-paper-grid [data-cross] { stroke: var(--color-ink); }
+  .lo-paper-tries {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2mm;
+  }
+}

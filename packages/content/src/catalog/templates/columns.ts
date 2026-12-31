@@ -8,7 +8,7 @@ const templates: TemplateDraft[] = [
     description: text(
       'Children add digit under digit on squared paper, first without carrying, then with it. Blocks show how ten ones become a ten. You can write your own sums.',
       'Les enfants posent des additions sur du papier quadrillé, d’abord sans retenue, puis avec. Des cubes montrent comment dix unités font une dizaine. Vous pouvez écrire vos propres opérations.',
-      'يجمع الأطفال رقمًا تحت رقم على ورق مربّعات، من دون حمل أولًا ثم مع الحمل. وتُظهر المكعبات كيف تصبح عشرة آحاد عشرةً واحدة. ويمكنكم كتابة عمليات من اختياركم.',
+      'يجمع الأطفال رقمًا تحت رقم على ورق مربّعات، من دون حمل أولًا ثم مع الحمل. وتُظهر المكعبات كيف تصبح عشرة آحاد عشرةً واحدة. ويمكنك كتابة عمليات من اختيارك.',
     ),
   },
   {
@@ -17,7 +17,7 @@ const templates: TemplateDraft[] = [
     description: text(
       'Children take away digit under digit. Choose the way you teach: break a ten into ten ones, or add ten above and one ten below.',
       'Les enfants posent des soustractions. Choisissez votre méthode : casser une dizaine en dix unités, ou ajouter dix en haut et une dizaine en bas.',
-      'يطرح الأطفال رقمًا تحت رقم. اختاروا الطريقة التي تعلّمونها: تفكيك عشرة إلى عشرة آحاد، أو إضافة عشرة في الأعلى وعشرة في الأسفل.',
+      'يطرح الأطفال رقمًا تحت رقم. اختر الطريقة التي تعلّمها: تفكيك عشرة إلى عشرة آحاد، أو إضافة عشرة في الأعلى وعشرة في الأسفل.',
     ),
   },
   {

@@ -1,0 +1,141 @@
+/* The album: paintings on the wall of the child's own room, and one of them large. */
+.dressing-page.pictures-page { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+/* The enlarged wall reaches far beyond the window. With `hidden`, whatever moves the focus could scroll there. */
+@media screen { .pictures-page { overflow: clip; } }
+/* Mostly wall, and only a little of the floor. */
+.pictures-page > .dressing-wall { transform: scale(1.75); transform-origin: 100% 39%; }
+.pictures-count { display: flex; align-items: center; gap: 0.375rem; height: 2.75rem; padding: 0 1rem; border-radius: 1.375rem; background: var(--color-white); box-shadow: 0 0.1875rem 0 rgb(30 42 90 / 0.14), var(--shadow-soft); font-family: var(--font-display); font-size: 1.375rem; font-weight: var(--font-weight-semibold); }
+.pictures-count svg { color: var(--color-turquoise-deep); }
+
+/* ---------- the wall ---------- */
+
+.pictures-wall { position: relative; overflow: hidden auto; overscroll-behavior: contain; padding: 0.5rem max(1.5rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left)); }
+.pictures-wall > ul { --column: 17rem; --room-h: 11.5rem; --frame: 0.75rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column)), 1fr)); grid-auto-rows: max-content; gap: 1.25rem 1.5rem; max-width: 84rem; margin: 0 auto; padding: 0; list-style: none; }
+/* The first ones are larger: they have the wall for themselves. */
+.pictures-wall > ul[data-few='6'] { --column: 20rem; --room-h: 14rem; }
+.pictures-wall > ul[data-few='3'] { --column: 22rem; --room-h: min(20rem, 45cqh); --frame: 1rem; }
+.pictures-wall li { display: grid; justify-items: center; }
+/* The whole place answers to a finger, and grows a little towards it. */
+.pictures-one { --room-w: calc(100% - 2 * var(--frame)); display: grid; justify-items: center; align-content: start; width: 100%; max-width: 26rem; padding: 0; border: 0; border-radius: 1.5rem; background: none; touch-action: manipulation; }
+.pictures-one > .z1-frame { transform-origin: 50% -3rem; transition: transform 260ms var(--ease-toy); }
+.pictures-wall li:nth-child(3n + 1) .z1-frame { rotate: -1.2deg; }
+.pictures-wall li:nth-child(3n) .z1-frame { rotate: 1.2deg; }
+@media (hover: hover) { .pictures-one:hover > .z1-frame { transform: scale(1.04); } }
+.pictures-one:active > .z1-frame { transform: scale(0.97); }
+/* A nail, and the string that the frame hangs on. */
+.pictures-string { position: relative; width: 5rem; height: 2rem; background: linear-gradient(to bottom right, transparent calc(50% - 1.5px), var(--color-wood-deep) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1.5px)) 0 0.5rem / 50% 100% no-repeat, linear-gradient(to bottom left, transparent calc(50% - 1.5px), var(--color-wood-deep) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1.5px)) 100% 0.5rem / 50% 100% no-repeat; }
+.pictures-string::before { content: ''; position: absolute; top: 0; left: calc(50% - 0.5rem); width: 1rem; height: 1rem; border-radius: 50%; background: radial-gradient(circle at 34% 28%, var(--color-yellow-light), var(--color-yellow) 45%, var(--color-yellow-deep)); box-shadow: 0 0.1875rem 0.25rem rgb(30 42 90 / 0.35); }
+.pictures-name { z-index: 1; max-width: 100%; margin-top: 0.875rem; padding: 0.25rem 1rem; border-radius: 1.25rem; background: var(--color-white); box-shadow: 0 0.1875rem 0 rgb(30 42 90 / 0.14), var(--shadow-soft); font-family: var(--font-display); font-size: 1.125rem; font-weight: var(--font-weight-semibold); line-height: 1.5rem; text-align: center; text-wrap: balance; }
+.pictures-name:lang(ar) { line-height: 1.875rem; }
+.pictures-full { width: fit-content; max-width: 34rem; margin: 1.5rem auto 0; padding: 0.5rem 1.25rem; border-radius: 1.5rem; background: var(--color-white); box-shadow: var(--shadow-soft); font-size: 1.125rem; text-align: center; text-wrap: balance; }
+
+/* ---------- nothing painted yet ---------- */
+
+.pictures-empty { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 1rem 2rem; width: min(100%, 72rem); margin: auto; padding: 0 2rem 1.5rem; }
+.pictures-free { --frame: 1.25rem; --room-w: min(24rem, 100% - 2 * var(--frame)); --room-h: 44cqh; display: grid; justify-items: center; }
+.pictures-free > .pictures-string { width: 8rem; height: 3rem; }
+.pictures-guide { display: flex; align-items: end; min-width: 0; }
+.pictures-friend { flex: none; width: clamp(6rem, 40%, 14rem); }
+.pictures-guide .z1-toy { white-space: nowrap; }
+.pictures-guide > .z1-bubble { flex: 1; min-width: 0; font-size: 1.625rem; }
+
+/* ---------- one picture, large ---------- */
+
+.pictures-page[data-look] { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+.look-place { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; min-height: 0; padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right)); }
+.look-step:disabled { visibility: hidden; }
+.look-paper { container-type: size; display: grid; place-items: center; align-content: center; gap: 0.75rem; height: 100%; margin: 0; border-radius: 1.5rem; touch-action: pan-y pinch-zoom; user-select: none; cursor: grab; --z1-detail: 3; }
+.look-paper:active { cursor: grabbing; }
+.look-paper img { pointer-events: none; }
+.look-in { --frame: clamp(0.625rem, 3.2cqh, 1.375rem); --room-w: calc(100cqw - 2.5 * var(--frame)); --room-h: calc(100cqh - 3 * var(--frame) - 3.25rem); animation: look-in 320ms var(--ease-glide) backwards; }
+@keyframes look-in { from { opacity: 0; transform: translateX(calc(var(--from) * 30cqw)); } }
+.look-paper > figcaption { display: flex; gap: 0.5rem; align-items: baseline; padding: 0.125rem 1rem; border-radius: 1.25rem; background: rgb(255 255 255 / 0.9); font-size: 1.125rem; line-height: 1.75rem; white-space: nowrap; }
+.look-paper b { display: none; }
+.look-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem; padding: 0.75rem 1.25rem max(1.25rem, env(safe-area-inset-bottom)); }
+/* What is said about a saved file stands above the buttons: whoever has saved a picture may want to hang it up as well. */
+body:has(.look-actions) .z1-toasts { inset-block-end: 6.5rem; }
+@media (width < 640px) { body:has(.look-actions) .z1-toasts { inset-block-end: 10.5rem; } }
+@media (height < 480px) and (orientation: landscape) { body:has(.look-actions) .z1-toasts { inset: auto auto 0; inset-inline-start: 0; width: min(26rem, 100% - 12rem); } }
+.look-asked { --room-w: 14rem; --room-h: 8rem; --frame: 0.625rem; display: grid; justify-items: center; margin-bottom: 0.75rem; }
+
+/* ---------- the big screen of a classroom ---------- */
+
+@container me (width >= 1700px) { .pictures-wall > ul:not([data-few='3']) { --column: 24rem; --room-h: 16rem; --frame: 1rem; max-width: 108rem; } }
+
+/* ---------- smaller windows ---------- */
+
+@container me (orientation: portrait) {
+  .pictures-empty { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 2rem; }
+  .pictures-free { --room-h: 34cqh; }
+}
+@container me (width < 640px) {
+  .dressing-page.pictures-page { grid-template-rows: minmax(0, 1fr); }
+  .pictures-wall { padding: 5.75rem 0.75rem 1.25rem; }
+  .pictures-wall > ul, .pictures-wall > ul[data-few='6'] { --column: 9.5rem; --room-h: 8rem; --frame: 0.5rem; gap: 1rem 0.75rem; }
+  .pictures-wall > ul[data-few='3'] { --column: 15rem; --room-h: 21cqh; --frame: 0.75rem; }
+  .pictures-name { margin-top: 0.75rem; padding-inline: 0.75rem; }
+  .pictures-empty { padding: 5.75rem 0.75rem 1rem; }
+  .pictures-friend { width: 25%; min-width: 0; }
+  .pictures-guide > .z1-bubble { font-size: 1.375rem; }
+  .pictures-guide .z1-toy { font-size: 1.375rem; }
+  .pictures-page[data-look] { grid-template-rows: minmax(0, 1fr) auto; padding-top: 5.5rem; }
+  /* The picture takes the whole width, and the arrows lie below it. */
+  .look-place { grid-template: minmax(0, 1fr) auto / 1fr 1fr; gap: 0.5rem 1rem; padding-inline: 0.75rem; }
+  .look-paper { grid-area: 1 / 1 / 2 / -1; width: 100%; }
+  .look-step { grid-row: 2; }
+  .look-step[data-side='left'] { justify-self: end; }
+  .look-step[data-side='right'] { justify-self: start; }
+  .look-actions { gap: 0.625rem; padding-inline: 0.5rem; }
+  /* Two of them fit beside each other, and the picture stays large. */
+  .look-actions .z1-toy { font-size: 1.125rem; }
+  .look-actions .z1-toy:not(.z1-toy-round) > .z1-toy-cap { padding-inline: 0.9em; }
+}
+/* A phone on its side: the buttons stand beside the picture. */
+@container me (height < 480px) and (orientation: landscape) {
+  .dressing-page.pictures-page { grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: 0; }
+  .pictures-wall { padding: 0.75rem max(5.5rem, env(safe-area-inset-right)) 1rem max(5.5rem, env(safe-area-inset-left)); }
+  .pictures-wall > ul, .pictures-wall > ul[data-few='6'] { --column: 11rem; --room-h: 7.5rem; --frame: 0.5rem; }
+  .pictures-wall > ul[data-few='3'] { --column: 11rem; --room-h: 50cqh; --frame: 0.625rem; }
+  /* The sign in the middle is hidden, and the number keeps its corner. */
+  .pictures-page .screen-head-end { position: absolute; inset-inline-end: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right)); }
+  .pictures-empty { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); padding: 0.5rem 1rem 0.5rem 5rem; }
+  .pictures-empty:dir(rtl) { padding: 0.5rem 5rem 0.5rem 1rem; }
+  .pictures-free { --room-h: 52cqh; --frame: 0.875rem; }
+  .pictures-friend { width: 24%; min-width: 0; }
+  .pictures-guide > .z1-bubble { font-size: 1.375rem; }
+  .pictures-guide .z1-toy { font-size: 1.375rem; }
+  .pictures-page[data-look] { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; }
+  .look-place { grid-template: minmax(0, 1fr) / auto minmax(0, 1fr) auto; gap: 0.5rem; padding: 0.5rem 0.75rem 0.5rem; }
+  .look-paper { grid-area: 1 / 2; }
+  .look-step { grid-row: 1; }
+  .look-actions { flex-direction: column; flex-wrap: nowrap; align-items: stretch; align-content: center; gap: 0.5rem; padding: 4.25rem max(0.75rem, env(safe-area-inset-right)) 0.5rem 0; }
+  .look-actions > .z1-toy-round { align-self: center; }
+  .look-actions:dir(rtl) { padding: 4.25rem 0 0.5rem max(0.75rem, env(safe-area-inset-left)); }
+}
+/* The number has a corner of its own beside the frames. */
+@container me (height < 480px) and (width >= 700px) and (orientation: landscape) { .pictures-wall { padding-inline: max(5.5rem, env(safe-area-inset-left)) max(7.5rem, env(safe-area-inset-right)); } }
+/* The smallest phones: the buttons need the whole height. */
+@container me (height < 375px) and (orientation: landscape) {
+  .pictures-page .screen-head-end { display: none; }
+  .pictures-empty { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem; }
+  .pictures-guide > .z1-bubble, .pictures-guide .z1-toy { font-size: 1.125rem; }
+  .pictures-guide .z1-toy-cap { padding-inline: 0.7em; }
+  .look-actions, .look-actions:dir(rtl) { justify-content: center; padding-top: 0.5rem; }
+  .look-actions .z1-toy, .look-step { --cap: min(56px, 16cqh); --lip: 6px; }
+}
+
+/* ---------- on paper ---------- */
+
+@page z1-picture-wide { size: A4 landscape; margin: 12mm; }
+@page z1-picture-tall { size: A4 portrait; margin: 12mm; }
+/* Only the picture, as large as the paper, with the name of the child and the day below it. */
+@media print {
+  .dressing-wall { display: none !important; }
+  .look-paper { page: z1-picture-tall; display: block !important; height: auto !important; container-type: normal !important; break-inside: avoid; translate: none !important; --room-w: 184mm; --room-h: 250mm; }
+  .look-paper[data-wide] { page: z1-picture-wide; --room-w: 266mm; --room-h: 168mm; }
+  .look-in { --frame: 0px; --room-w: inherit; --room-h: inherit; animation: none; }
+  .look-paper .z1-frame { margin-inline: auto; border-radius: 0; background: none; box-shadow: none; print-color-adjust: exact; }
+  .look-paper .z1-frame::before, .look-paper .z1-frame::after { content: none; }
+  .look-paper > figcaption { justify-content: center; margin-top: 4mm; padding: 0; background: none; color: #1e2a5a; font-size: 12pt; }
+  .look-paper b { display: inline; }
+}

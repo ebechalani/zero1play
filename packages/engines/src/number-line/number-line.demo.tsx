@@ -14,3 +14,4 @@ export const Tenths = demo({ mode: 'read', tenths: true });
 export const PlaceTenths = demo({ mode: 'place', tenths: true });
 export const Typed = demo({ mode: 'read', ...everywhere({ answer: 'type' }) });
 export const Marks = demo({ mode: 'place', ...everywhere({ open: false }) });
+export const Hundred = demo({ ...everywhere({ max: 102, houses: 5, gaps: 2, answer: 'type' }) });

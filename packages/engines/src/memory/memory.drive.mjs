@@ -206,7 +206,8 @@ check('the solution counts the pairs and takes no answers', demo('Shadows', '&le
   equal('reports', await attempts(table), []);
 });
 
-check('another screen in the middle of the game', demo('Words', '&level=2'), async (table) => {
+// At the usual pace, so that a busy computer sees the card before it lies down again.
+check('another screen in the middle of the game', demo('Words', '&level=2', 1), async (table) => {
   await start(table);
   const [first] = await idsOf(table);
   const card = cardAt(table, `${first}:a`);
@@ -271,7 +272,8 @@ const turnOf = ({ page }) => page.evaluate(() => document.querySelector('.mt-sea
 const scores = ({ page }) => page.evaluate(() => ['0', '1'].map((side) => Number(document.querySelector(`.mt-seat[data-side="${side}"] .mem-score`).textContent)));
 const untilTurn = (table, side) => until(table, (side) => document.querySelector('.mt-seat[data-turn]')?.dataset.side === side, side);
 
-check('two children: a pair gives another turn, two different cards do not', demo('WithFriend', '&level=2&tap=1'), async (table) => {
+// At the usual pace, so that a busy computer touches the open cards before they close.
+check('two children: a pair gives another turn, two different cards do not', demo('WithFriend', '&level=2&tap=1', 1), async (table) => {
   const [first, second, third, fourth, ...others] = await idsOf(table);
   const pair = async (id) => {
     await cardAt(table, `${id}:a`).click();
@@ -343,14 +345,18 @@ check('a lost match: once again, or go on', demo('FewForTwo', '&level=3', 8), as
   };
   equal('the end', await lose(), 'lost');
   equal('complete', await timesOf(table, 'complete'), 0);
+  // Only a match that is not played again counts.
+  equal('reports', await attempts(table), []);
   const before = await keysOf(table);
   await table.page.locator('.mt-another').click();
   await untilOpen(table, 0);
   equal('scores', await scores(table), [0, 0]);
   equal('the same cards', (await keysOf(table)).sort(), before.sort());
   equal('the focus', await table.page.evaluate(() => document.activeElement.classList.contains('mem-card')), true);
-  if ((await lose()) === 'lost') await tool(table, 'Go on').click();
+  const isLost = (await lose()) === 'lost';
+  if (isLost) await tool(table, 'Go on').click();
   await untilLogged(table, 'complete');
+  if (isLost) equal('reports', await attempts(table), ['attempt played: correct', 'attempt not-lost: retry', 'attempt won: retry']);
   equal('complete', await timesOf(table, 'complete'), 1);
 });
 

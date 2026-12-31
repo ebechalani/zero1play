@@ -4,7 +4,7 @@ import { useLocale } from '@zero1/i18n';
 import './discover.css';
 import type { AskRound, DiscoverConfig, DiscoverRound } from './logic.ts';
 import { Planet } from './Planet.tsx';
-import { isPlanet, PLANETS, type SkyId } from './pools.ts';
+import { isPlanet, PLANETS, rankOf, type SkyId } from './pools.ts';
 import { sentenceOf } from './questions.ts';
 import { SKY_WORDS } from './sky.ts';
 import { S } from './strings.ts';
@@ -66,13 +66,13 @@ function Planets({ things, rounds, env }: Paper & { things: string[] }) {
             <li key={name}>{name}</li>
           ))}
         </ul>
-        <div className="di-paper-sky" dir="ltr" data-many={row.length > 4 || undefined}>
+        <div className="di-paper-sky" data-many={row.length > 4 || undefined}>
           <span className="di-paper-sun">
             <Planet id="sun" />
           </span>
-          {row.map((id, i) => (
+          {row.map((id) => (
             <span key={id}>
-              <small>{n(i + 1)}</small>
+              <small>{n(rankOf(id))}</small>
               <Planet id={id} />
               <WritingLine height={12}>{t(SKY_WORDS[id])}</WritingLine>
             </span>

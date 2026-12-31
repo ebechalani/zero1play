@@ -67,6 +67,8 @@ export function MakeStage({ round, env, api }: StageProps<FractionsConfig, MakeR
   const free = all.filter((part) => on.has(part) === (on.size > wanted));
   const calling = new Set(env.hint > 1 && !isOver ? free.slice(0, Math.abs(wanted - on.size)) : on.size === 0 && env.difficulty === 1 && !env.paused && !isOver ? [0] : []);
   const isTold = isOver ? isOtherName : help > 0 && on.size > 0;
+  /** Whoever asks before the first colour sees into how many parts it is cut. */
+  const countsParts = help > 0 && on.size === 0 && !isOver;
   const order = [...shown].sort((a, b) => a - b);
 
   return (
@@ -93,7 +95,7 @@ export function MakeStage({ round, env, api }: StageProps<FractionsConfig, MakeR
             label={wholes > 1 ? t(S.whole, { n: n(whole + 1) }) : words}
             isOn={(part) => shown.has(whole * parts + part)}
             isCalling={(part) => calling.has(whole * parts + part)}
-            mark={(part) => (isTold && shown.has(whole * parts + part) ? n(order.indexOf(whole * parts + part) + 1) : undefined)}
+            mark={(part) => (countsParts ? n(part + 1) : isTold && shown.has(whole * parts + part) ? n(order.indexOf(whole * parts + part) + 1) : undefined)}
             onPress={isOver ? undefined : (part) => press(whole * parts + part)}
           />
         ))}

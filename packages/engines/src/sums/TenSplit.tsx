@@ -22,10 +22,10 @@ export function TenSplit({ round: { a, b, fill, rest, answer }, env, api }: Stag
   const isSolved = done === STEPS.length;
   useEnding(isSolved, isHeard, env, api);
   useEffect(() => {
-    if (!isSolved) return;
+    if (!isSolved || env.paused) return;
     const timer = setTimeout(() => setHeard(true), LOOK / env.speed);
     return () => clearTimeout(timer);
-  }, [isSolved, env.speed]);
+  }, [isSolved, env.paused, env.speed]);
 
   const at = env.reveal ? STEPS.length : done;
   const isAsking = at < STEPS.length && !env.paused;
@@ -59,7 +59,7 @@ export function TenSplit({ round: { a, b, fill, rest, answer }, env, api }: Stag
         <div className="sm-ten-boxes" dir="ltr">
           <FullTens count={(a - ones) / 10} />
           <TenFrame first={ones} second={at > 0 ? fill : 0} falls isFull={at > 0} counted={env.hint > 0 && at === 0 ? { from: ones, to: 10 } : undefined} />
-          <TenFrame first={0} second={at > 0 ? rest : b} counted={env.hint > 0 && at === 1 ? { from: 0, to: rest } : undefined} />
+          <TenFrame first={0} second={at > 0 ? rest : b} counted={env.hint > 0 && at > 0 && at < STEPS.length ? { from: 0, to: rest, after: at === 1 ? 0 : next } : undefined} />
         </div>
         <div className="sm-bond" dir="ltr" style={{ '--ems': ems, '--under': `${(under / 0.86).toFixed(2)}em` } as CSSProperties}>
           <SumPlate ems={ems} label={`${t(S.plus, { a: n(a), b: n(b) })}. ${t(question, { n: n(next) })}`} onHear={() => void api.say(spoken(question, { n: next }))}>

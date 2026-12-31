@@ -90,7 +90,13 @@ export async function openIndexedDbStorage({ name = 'zero1play' }: IndexedDbOpti
         Promise.all(hashes.flatMap((hash) => [tx.objectStore(FILES).delete(hash), tx.objectStore(FILE_DATA).delete(hash)])),
       );
     },
-    list: () => db.read([FILES], (tx) => tx.objectStore(FILES).getAll()),
+    list: () =>
+      db.read([FILES, FILE_DATA], async (tx) => {
+        const [files, stored] = await Promise.all([tx.objectStore(FILES).getAll(), tx.objectStore(FILE_DATA).getAllKeys()]);
+        // Contents that could not be read once are no longer in `files`. They are still there and take room, so whoever tidies up has to find them.
+        const known = new Set(files.map(({ hash }) => hash));
+        return [...files, ...stored.flatMap((hash) => (known.has(hash) ? [] : { hash, bytes: 0 }))];
+      }),
   };
 
   return {

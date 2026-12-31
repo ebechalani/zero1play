@@ -7,7 +7,7 @@ const SIGN_OF = new Map<string, Sign | 'equals'>([...SIGNS.map((sign) => [SIGN[s
 
 /** What the garden says and writes. A sum is written from left to right in every language, also in the middle of an Arabic line. */
 export function useWords(quest: Quest) {
-  const { t, n, tn, spoken } = useLocale();
+  const { t, n, tn, listOf, spoken } = useLocale();
   const { rule, number } = quest;
   const written = (equation: Equation) => `\u2066\u202D${equation.map((part) => (typeof part === 'number' ? n(part) : part)).join('\u00A0')}\u202C\u2069`;
   const said = (equation: Equation) => equation.map((part) => (typeof part === 'number' ? n(part) : t(SPOKEN_SIGNS[SIGN_OF.get(part)!]))).join(' ');
@@ -25,14 +25,14 @@ export function useWords(quest: Quest) {
   const tipWith = (left: readonly Stone[], write: Write, tell: Tell): string => {
     if (rule === 'primes') return tell(TIPS.primes);
     if (rule === 'multiples') {
-      if (number === 2) return tell(TIPS.even, { digits: [0, 2, 4, 6, 8].map(n).join(', ') });
+      if (number === 2) return tell(TIPS.even, { digits: listOf([0, 2, 4, 6, 8].map(n)) });
       if (number === 5) return tell(TIPS.five, { zero: n(0), five: n(5) });
       if (number === 10) return tell(TIPS.ten, { zero: n(0) });
       if (number === 3 || number === 9) return tell(TIPS.digits, { n: n(number) });
     }
     const sign = rule === 'equal' ? left.find((stone) => fits(quest, stone))?.sign : 'plus';
     const examples = exampleFor(quest, sign);
-    const list = (examples.length > 0 ? examples : exampleFor(quest, 'plus')).map(write).join(', ');
+    const list = listOf((examples.length > 0 ? examples : exampleFor(quest, 'plus')).map(write));
     return tell(TIPS[rule], { n: n(number), list });
   };
 

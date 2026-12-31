@@ -66,9 +66,9 @@ export const S = defineStrings('app.settings', {
   removeChild: { en: 'Delete this profile…', fr: 'Supprimer ce profil…', ar: 'حذف هذا الملف الشخصي…' },
   removeChildAsk: { en: 'Delete {name}?', fr: 'Supprimer le profil « {name} » ?', ar: 'حذف ملف {name}؟' },
   removeChildText: {
-    en: 'The profile, the stars, the rewards and the room are deleted from this device. This cannot be undone.',
-    fr: 'Le profil, les étoiles, les récompenses et la chambre seront supprimés de cet appareil. Cette action est définitive.',
-    ar: 'سيُحذف الملف الشخصي والنجوم والمكافآت والغرفة من هذا الجهاز. لا يمكن التراجع عن ذلك.',
+    en: 'The profile, the stars, the rewards, the room and the pictures in the album are deleted from this device. This cannot be undone.',
+    fr: 'Le profil, les étoiles, les récompenses, la chambre et les images de l’album seront supprimés de cet appareil. Cette action est définitive.',
+    ar: 'سيُحذف الملف الشخصي والنجوم والمكافآت والغرفة وصور الألبوم من هذا الجهاز. لا يمكن التراجع عن ذلك.',
   },
   delete: { en: 'Delete', fr: 'Supprimer', ar: 'حذف' },
   childRemoved: { en: '{name} was deleted', fr: 'Profil supprimé : {name}', ar: 'حُذف ملف {name}' },
@@ -182,6 +182,7 @@ export const S = defineStrings('app.settings', {
   inPacks: { en: 'Packs', fr: 'Packs', ar: 'الحزم' },
   inShared: { en: 'Used by several packs', fr: 'Communs à plusieurs packs', ar: 'مشترك بين عدة حزم' },
   inActivities: { en: 'Your activities', fr: 'Vos activités', ar: 'أنشطتك' },
+  inPictures: { en: 'Children’s pictures', fr: 'Images des enfants', ar: 'صور الأطفال' },
   inOther: { en: 'No longer needed', fr: 'Fichiers inutiles', ar: 'ملفات لم تعد لازمة' },
   cleanUp: { en: 'Clean up', fr: 'Faire le ménage', ar: 'تنظيف' },
   cleaned: { en: '{size} is free again', fr: 'Espace libéré : {size}', ar: 'تحررت مساحة قدرها {size}' },
@@ -194,17 +195,17 @@ export const S = defineStrings('app.settings', {
 
   copyTitle: { en: 'A copy of your work', fr: 'Une copie de vos créations', ar: 'نسخة من أعمالك' },
   copyText: {
-    en: 'All your games, lessons and stories in one file, for another device or to be on the safe side. Open the file in My activities.',
-    fr: 'Tous vos jeux, leçons et histoires dans un seul fichier, pour un autre appareil ou par sécurité. Le fichier s’ouvre dans Mes activités.',
-    ar: 'كل ألعابك ودروسك وقصصك في ملف واحد، لجهاز آخر أو للاطمئنان. افتح الملف من صفحة أنشطتي.',
+    en: 'All your games, lessons and stories in one file, for another device or to be on the safe side. Open the file in My activities. The children’s pictures are not in it: they are saved one by one in the album.',
+    fr: 'Tous vos jeux, leçons et histoires dans un seul fichier, pour un autre appareil ou par sécurité. Le fichier s’ouvre dans Mes activités. Les images des enfants n’y sont pas : elles s’enregistrent une à une dans l’album.',
+    ar: 'كل ألعابك ودروسك وقصصك في ملف واحد، لجهاز آخر أو للاطمئنان. افتح الملف من صفحة أنشطتي. لا يتضمن الملف صور الأطفال، فهي تُحفظ واحدة واحدة من الألبوم.',
   },
   copySave: { en: 'Save a copy', fr: 'Enregistrer une copie', ar: 'حفظ نسخة' },
 
   privacy: { en: 'What is stored, and where', fr: 'Ce qui est conservé, et où', ar: 'ما الذي يُحفظ وأين' },
   privacy1: {
-    en: 'Nicknames, portraits, results, rewards and your activities are stored on this device only. There is no account, and nothing is sent to Zero1 Education.',
-    fr: 'Les surnoms, les portraits, les résultats, les récompenses et vos activités sont conservés uniquement sur cet appareil. Il n’y a pas de compte et rien n’est envoyé à Zero1 Education.',
-    ar: 'تُحفظ الأسماء المستعارة والصور الرمزية والنتائج والمكافآت وأنشطتك على هذا الجهاز فقط. لا يوجد حساب ولا يُرسل شيء إلى Zero1 Education.',
+    en: 'Nicknames, portraits, results, rewards, the pictures that children paint and your activities are stored on this device only. There is no account, and nothing is sent to Zero1 Education.',
+    fr: 'Les surnoms, les portraits, les résultats, les récompenses, les images peintes par les enfants et vos activités sont conservés uniquement sur cet appareil. Il n’y a pas de compte et rien n’est envoyé à Zero1 Education.',
+    ar: 'تُحفظ الأسماء المستعارة والصور الرمزية والنتائج والمكافآت ورسوم الأطفال وأنشطتك على هذا الجهاز فقط. لا يوجد حساب ولا يُرسل شيء إلى Zero1 Education.',
   },
   privacy2: {
     en: 'When the app looks for new content, it only downloads files. No names and no results go along.',
@@ -224,9 +225,9 @@ export const S = defineStrings('app.settings', {
 
   eraseTitle: { en: 'Delete everything', fr: 'Tout supprimer', ar: 'حذف كل شيء' },
   eraseText: {
-    en: 'All children and results, your own games, lessons and stories, and all downloaded packs on this device. The app starts as if it were new.',
-    fr: 'Tous les profils et résultats, vos jeux, leçons et histoires, et tous les packs téléchargés sur cet appareil. L’application redémarre comme neuve.',
-    ar: 'كل ملفات الأطفال والنتائج، وألعابك ودروسك وقصصك، وكل الحزم المنزّلة على هذا الجهاز. يبدأ التطبيق بعدها كأنه جديد.',
+    en: 'All children, results and pictures, your own games, lessons and stories, and all downloaded packs on this device. The app starts as if it were new.',
+    fr: 'Tous les profils, résultats et images, vos jeux, leçons et histoires, et tous les packs téléchargés sur cet appareil. L’application redémarre comme neuve.',
+    ar: 'كل ملفات الأطفال والنتائج والصور، وألعابك ودروسك وقصصك، وكل الحزم المنزّلة على هذا الجهاز. يبدأ التطبيق بعدها كأنه جديد.',
   },
   eraseCounted: {
     en: 'Children: {children} · Games: {games} · Lessons: {lessons} · Stories: {stories}',

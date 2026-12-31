@@ -36,8 +36,9 @@ export { RopeBoard, type RopeBoardProps, type RopeEnd, type RopeSide } from './c
 export { useReducedMotion } from './shared/motion.ts';
 export { FitText } from './shared/FitText.tsx';
 export { ANSWER_TIME, heard, showPace, useEnding } from './shared/ending.ts';
+export { canvasPicture, svgPicture } from './shared/keeping.ts';
 export { STEP, useGameLoop, type GameLoop } from './shared/loop.ts';
-export { usePress } from './shared/press.ts';
+export { isKeyClick, usePress } from './shared/press.ts';
 
 /* Paper. */
 export { useWorksheet, WorksheetProvider, type WorksheetFacts } from './worksheet/context.tsx';

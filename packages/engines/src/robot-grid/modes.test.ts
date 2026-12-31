@@ -2,6 +2,8 @@ import { createRng } from '@zero1/core';
 import { describe, expect, it } from 'vitest';
 import { robotGrid, zRobotConfig, type RobotRound } from './logic.ts';
 import { answersFor, closestAnswer, runWheel, type WheelTask } from './wheel.ts';
+import { ANSWER_TIME } from '@zero1/engine-sdk';
+import { showTimes } from './show.ts';
 import { onTheWay } from './orders.ts';
 import { ahead, isFree, isInside, runProgram, same, solve, TURN_COMMANDS } from './world.ts';
 
@@ -121,6 +123,15 @@ describe('the wheel', () => {
       }
     }
   });
+});
+
+it('a solution is over before the player goes on, however long it is and however slowly it is shown', () => {
+  for (const speed of [0.5, 0.75, 1, 1.5, 2]) for (let beads = 1; beads <= 20; beads++) for (let steps = 1; steps <= 60; steps++) {
+    const { first, gap, start, pace } = showTimes({ beads, steps, speed });
+    expect(first + (beads - 1) * gap).toBeLessThan(start);
+    // Half a step before the robot sets off, one after the last, and a moment to look.
+    expect(start + (steps + 1.4) * pace).toBeLessThan(ANSWER_TIME - 500);
+  }
 });
 
 it('games that were saved before the new modes are planned as they always were', () => {

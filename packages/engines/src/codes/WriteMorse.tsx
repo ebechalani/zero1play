@@ -23,7 +23,7 @@ const MOMENT = 800;
 
 /** Sends a letter or a word with the telegraph, or with two buttons. */
 export function WriteMorse({ round: { word, model, pictureId }, env, api }: Props) {
-  const { t, lang } = useLocale();
+  const { t, listOf, lang } = useLocale();
   const letters = [...word];
   const isWord = letters.length > 1;
   const [at, setAt] = useState(0);
@@ -38,7 +38,7 @@ export function WriteMorse({ round: { word, model, pictureId }, env, api }: Prop
   const isComplete = sent === sign.length;
   const canSend = !isOver && !env.paused && !isComplete;
   const picture = pictureId ? env.resource(pictureId) : undefined;
-  const wordsFor = (beats: string) => [...beats].map((beat) => t(beat === '-' ? S.long : S.short)).join(', ');
+  const wordsFor = (beats: string) => listOf([...beats].map((beat) => t(beat === '-' ? S.long : S.short)));
 
   useSaidEnding(isSolved, () => (picture ? api.sayResource(picture) : api.say(isWord ? word : nameOfLetter(word, lang))), env, api);
   useToldSolution(env.reveal, `${t(S.shown, { name: nameOfLetter(letter, lang) })} ${wordsFor(sign)}`, api);

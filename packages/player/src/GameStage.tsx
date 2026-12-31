@@ -1,5 +1,5 @@
 import { use, useMemo, useRef, useState } from 'react';
-import { type Activity, type Library, type LocalizedText, type Resource, type Theme } from '@zero1/core';
+import { type Activity, type KeptPicture, type Library, type LocalizedText, type Resource, type Theme } from '@zero1/core';
 import type { AudioEngine } from '@zero1/audio';
 import type { EngineView, StageApi, StageEnv } from '@zero1/engine-sdk';
 import { loadEngineView } from '@zero1/engines/views.ts';
@@ -44,16 +44,20 @@ export interface GameStageProps {
   friend: string;
   /** Told about every answer that counted. */
   onAnswer?(outcome: 'first-try' | 'correct' | 'retry'): void;
+  /** The game has a second question in this round. */
+  onAsk(question: LocalizedText): void;
+  /** Told about everything the child has made. */
+  onKeep(picture: KeptPicture | Promise<KeptPicture>): void;
 }
 
 /** Runs the current round of a game: gives the engine what it needs to know and to do. */
-export function GameStage({ game, activity, library, audio, companion, effects, settings, theme, friend, onAnswer }: GameStageProps) {
+export function GameStage({ game, activity, library, audio, companion, effects, settings, theme, friend, onAnswer, onAsk, onKeep }: GameStageProps) {
   const { Stage } = use(engineView(activity.engine.id));
   const { lang, dir, numerals, spoken } = useLocale();
   const { run, roundIndex, roundCount, hint, phase, paused } = useStore(game);
   const [announcement, setAnnouncement] = useState('');
-  const answer = useRef(onAnswer);
-  answer.current = onAnswer;
+  const latest = useRef({ onAnswer, onAsk, onKeep });
+  latest.current = { onAnswer, onAsk, onKeep };
   const { tapMode, reducedMotion, speed, showWords, scale = 1 } = settings;
 
   const env = useMemo<StageEnv>(
@@ -77,11 +81,12 @@ export function GameStage({ game, activity, library, audio, companion, effects, 
           audio.sfx(outcome === 'retry' ? 'retry' : 'correct');
           companion.react(outcome === 'retry' ? 'encouraging' : 'happy', 1300);
         }
-        answer.current?.(outcome);
+        latest.current.onAnswer?.(outcome);
       },
       markSolved: () => game.markSolved(),
       complete: () => game.complete(),
       say: (text) => companion.say(spoken(text as LocalizedText)),
+      ask: (question) => latest.current.onAsk(question),
       sayResource: (resource: Resource) => companion.say(spoken(resource.name), resource.audio[lang]),
       playSound: ({ sounds }) => (sounds.length > 0 ? companion.play(sounds[0]) : Promise.resolve(false)),
       sfx: (name) => audio.sfx(name),
@@ -90,6 +95,7 @@ export function GameStage({ game, activity, library, audio, companion, effects, 
       mascot: (expression, ms) => companion.react(expression, ms),
       // The same words twice in a row would not be read out again without a difference.
       announce: (text) => setAnnouncement((before) => (before === text ? `${text}\u00A0` : text)),
+      keep: (picture) => latest.current.onKeep(picture),
     }),
     [game, audio, companion, spoken, lang, library, effects],
   );

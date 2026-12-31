@@ -9,6 +9,8 @@ export interface AnswerOptions {
   env: StageEnv;
   /** The number that is asked for, or null while nothing is: something moves, or all is done. */
   answer: number | null;
+  /** Other numbers that are right as well, such as the one of the other empty house. */
+  also?: readonly number[];
   per?: Line['per'];
   /** Tells whether it was right. */
   onAnswer(value: number, tile: HTMLElement | null): boolean;
@@ -27,8 +29,8 @@ export interface Answering {
   enter(): void;
 }
 
-/** A number is chosen or written, on the screen or with the keys of a keyboard. It is checked as soon as it is as long as the answer. */
-export function useAnswer({ env, answer, per = 1, onAnswer }: AnswerOptions): Answering {
+/** A number is chosen or written, on the screen or with the keys of a keyboard. It is checked as soon as it is right, or as long as the answer. */
+export function useAnswer({ env, answer, also = [], per = 1, onAnswer }: AnswerOptions): Answering {
   const [typed, setTyped] = useState('');
   const [refused, setRefused] = useState<number | null>(null);
   const [misses, setMisses] = useState(0);
@@ -60,7 +62,9 @@ export function useAnswer({ env, answer, per = 1, onAnswer }: AnswerOptions): An
     const next = typed === '0' && sign !== ',' ? sign : typed + sign;
     if (readTyped(next, per) === null) return false;
     setRefused(null);
-    if (next.length >= typedAs(answer, per).length && !next.endsWith(',')) check(next);
+    const right = [answer, ...also].map((value) => typedAs(value, per));
+    // 10 can still become 102 when that number is right, too.
+    if (right.includes(next) || (next.length >= Math.max(...right.map(({ length }) => length)) && !next.endsWith(','))) check(next);
     else setTyped(next);
   };
   const erase = () => {

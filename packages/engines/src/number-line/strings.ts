@@ -12,8 +12,8 @@ export const S = defineStrings('number-line', {
   flagAfter: { en: 'The flag stands {count} marks after {n}.', fr: 'Le drapeau est {count} repères après {n}.', ar: 'الْعَلَمُ بَعْدَ {n} بِعَلَامَات: {count}.' },
   flagOn: { en: 'The flag stands on {n}.', fr: 'Le drapeau est sur {n}.', ar: 'الْعَلَمُ عَلَى {n}.' },
   /* Planting the flag */
-  wanted: { en: 'A flag with the number {n}', fr: 'Un drapeau avec le nombre {n}', ar: 'عَلَمٌ عَلَيْهِ الْعَدَد {n}' },
-  putFlag: { en: 'Where does {n} belong?', fr: 'Où va le nombre {n} ?', ar: 'أَيْنَ مَكَانُ الْعَدَد {n}؟' },
+  wanted: { en: 'A flag with the number {n}', fr: 'Un drapeau avec le nombre {n}', ar: 'عَلَمٌ عَلَيْهِ الْعَدَدُ {n}' },
+  putFlag: { en: 'Where does {n} belong?', fr: 'Où va le nombre {n} ?', ar: 'أَيْنَ مَكَانُ الْعَدَدِ {n}؟' },
   atMark: { en: '{count} marks after {n}', fr: '{count} repères après {n}', ar: 'بَعْدَ {n} بِعَلَامَات: {count}' },
   atShare: { en: '{n} hundredths of the way', fr: '{n} centièmes du chemin', ar: '{n} مِنْ مِئَةٍ مِنَ الطَّرِيق' },
   keys: { en: 'The arrow keys move the flag, Enter plants it.', fr: 'Les flèches déplacent le drapeau, Entrée le plante.', ar: 'الْأَسْهُمُ تُحَرِّكُ الْعَلَم، وَمِفْتَاحُ الْإِدْخَالِ يَغْرِسُهُ.' },

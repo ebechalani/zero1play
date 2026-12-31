@@ -1,0 +1,249 @@
+@layer theme, base, components, utilities;
+
+/* The light comes from the upper left in every language, so highlights use `left` on purpose. */
+@layer components {
+  .fam-stage {
+    --time: calc(1s / var(--z1-speed, 1));
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-semibold);
+  }
+  .fam-table {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  /* The question above its words, and the tree beside both. */
+  .fam-table[data-beside] {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-items: center;
+  }
+  .fam-table[data-beside] > .fam-tree {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .fam-table[data-beside] > .fam-board {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+  }
+  .fam-table[data-beside] > .fam-board:last-child,
+  .fam-table[data-beside] > .fam-board:has(+ .fam-tree:last-child) {
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+  .fam-table[data-beside] > .fam-words {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+  }
+
+  /* ---------- The question ---------- */
+
+  .fam-board {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: calc(var(--s) * 0.14);
+    box-sizing: border-box;
+    padding: calc(var(--s) * 0.08) calc(var(--s) * 0.16) calc(var(--s) * 0.13);
+    border-radius: min(calc(var(--s) * 0.5), 2.25rem);
+    background: linear-gradient(to bottom, #fff, #f3f6ff 78%, #dfe7fb);
+    box-shadow:
+      inset 0 0.125rem 0 #fff,
+      0 0.3rem 0 #a9b7e2,
+      0 0.75rem 1.25rem rgb(30 42 90 / 0.24);
+  }
+  .fam-board[data-narrow] {
+    gap: 0.25rem;
+    padding: 0.25rem 0.4rem 0.35rem 0.7rem;
+  }
+  .fam-board[data-narrow]:dir(rtl) {
+    padding-inline: 0.7rem 0.4rem;
+  }
+  /* The sentence at the end has no button beside it, and stays away from the round corners. */
+  .fam-board[data-narrow][data-glad],
+  .fam-board[data-narrow][data-glad]:dir(rtl) {
+    padding-inline: 0.9rem;
+  }
+  .fam-board[data-stacked] {
+    flex-direction: column;
+    justify-content: center;
+    gap: calc(var(--s) * 0.05);
+    padding: calc(var(--s) * 0.09);
+  }
+  .fam-board-faces {
+    display: flex;
+    flex: none;
+    gap: calc(var(--s) * 0.12);
+  }
+  .fam-mini {
+    position: relative;
+    width: calc(var(--s) * 0.74);
+    height: calc(var(--s) * 0.74);
+    border-radius: 50%;
+    box-shadow: 0 0 0 calc(var(--s) * 0.045) var(--rim, #b7c4e6);
+  }
+  .fam-board[data-stacked] .fam-mini {
+    width: calc(var(--s) * 0.48);
+    height: calc(var(--s) * 0.48);
+  }
+  /* Two faces leave room for the button beside them. */
+  .fam-board[data-stacked] .fam-board-faces:has(> :nth-child(2)) {
+    margin-inline-end: calc(var(--s) * 0.24);
+  }
+  .fam-board[data-stacked] .fam-mini:not(:only-child) {
+    width: calc(var(--s) * 0.42);
+    height: calc(var(--s) * 0.42);
+  }
+  .fam-mini > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .fam-mini[data-look='me'] {
+    --rim: #ffc630;
+  }
+  .fam-mini[data-look='asked'] {
+    --rim: #8b5cf6;
+  }
+  .fam-mini[data-look='asking'] {
+    --rim: #2f8df0;
+  }
+  .fam-mini .fam-sign {
+    --size: calc(var(--s) * 0.26);
+    top: -8%;
+    right: -12%;
+  }
+  .fam-board[data-stacked] .fam-mini .fam-sign {
+    --size: calc(var(--s) * 0.18);
+  }
+  .fam-says {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-self: stretch;
+    min-width: 0;
+    min-height: 0;
+  }
+  .fam-says > * {
+    flex: 1;
+    min-height: 0;
+    line-height: 1.15;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .fam-says > *:lang(ar) {
+    line-height: 1.55;
+  }
+  .fam-text {
+    font-size: min(calc(var(--s) * 0.42), 2.5rem);
+  }
+  .fam-board[data-stacked] .fam-text {
+    font-size: calc(var(--s) * 0.2);
+  }
+  .fam-says[data-lines='2'] > .fam-text {
+    font-size: calc(var(--s) * 0.32);
+  }
+  .fam-board[data-stacked] .fam-says[data-lines='2'] > .fam-text {
+    font-size: calc(var(--s) * 0.17);
+  }
+  .fam-clue {
+    color: #a34a08;
+    font-size: calc(var(--s) * 0.3);
+  }
+  .fam-board[data-stacked] .fam-clue {
+    font-size: calc(var(--s) * 0.16);
+  }
+  .fam-board[data-glad] .fam-text {
+    color: var(--color-leaf-shade);
+  }
+  .fam-hear {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: clamp(2.25rem, var(--s) * 0.62, 3.5rem);
+    height: clamp(2.25rem, var(--s) * 0.62, 3.5rem);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 26%, #ffe89a, #fbbf24 60%, #f08c1a);
+    box-shadow:
+      0 0.2rem 0 #c9620f,
+      0 0.4rem 0.6rem rgb(30 42 90 / 0.22);
+    color: var(--color-ink);
+    touch-action: manipulation;
+  }
+  /* Fingers find it more easily than eyes do. */
+  .fam-hear::after {
+    content: '';
+    position: absolute;
+    inset: -0.75rem;
+  }
+  .fam-board[data-narrow] .fam-hear {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .fam-hear > svg {
+    width: 58%;
+    height: 58%;
+  }
+  .fam-board[data-stacked] .fam-hear {
+    position: absolute;
+    top: calc(var(--s) * 0.06);
+    inset-inline-end: calc(var(--s) * 0.06);
+    width: clamp(2.25rem, var(--s) * 0.24, 3.25rem);
+    height: clamp(2.25rem, var(--s) * 0.24, 3.25rem);
+  }
+  .fam-hear:active {
+    transform: translateY(0.125rem);
+  }
+
+  .fam-hear:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 0.1875rem var(--focus-inside, #fff),
+      0 0 0 0.4375rem var(--focus, var(--color-ink));
+  }
+
+  /* ---------- The words ---------- */
+
+  .fam-words {
+    display: grid;
+    flex: none;
+    justify-content: center;
+  }
+  .fam-words > [data-spoken] > .z1-tile {
+    animation: fam-spoken calc(var(--time) * 0.5) ease-out;
+  }
+  .fam-choice {
+    font-size: min(calc(var(--h) * 0.42), 2.25rem, calc((var(--w) - 1rem) * 1.7 / var(--letters)));
+  }
+  .fam-choice > .z1-tile-cap {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.2rem 0.45rem;
+  }
+  .fam-choice .z1-fit-text {
+    width: 100%;
+    height: 100%;
+    line-height: 1.1;
+  }
+  .fam-choice .z1-fit-text:lang(ar) {
+    line-height: 1.4;
+  }
+  .fam-choice > .z1-tile-cap::before {
+    content: none;
+  }
+
+  @keyframes fam-spoken {
+    40% { transform: translateY(-9%) scale(1.03); }
+  }
+}

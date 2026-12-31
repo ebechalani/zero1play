@@ -135,9 +135,8 @@ check('morse: the space bar and the keys for a dot and a line', demo('Morse', '&
   const { page } = table;
   const [first, ...rest] = await beatsOf(page);
   await page.locator('.codes-key').focus();
-  await page.keyboard.down(' ');
-  await page.waitForTimeout(first === 'long' ? 700 : 40);
-  await page.keyboard.up(' ');
+  // A dot is over at once. On a busy computer every step more between down and up could make a line of it.
+  await page.keyboard.press(' ', first === 'long' ? { delay: 700 } : {});
   await page.waitForFunction(() => document.querySelectorAll('.codes-tape > .codes-beats > i:not([data-ghost])').length === 1);
   for (const beat of rest) await page.keyboard.press(beat === 'long' ? '-' : '.');
   await completed(table);

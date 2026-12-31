@@ -3,6 +3,7 @@
 import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseSync, type Plugin } from 'vite';
+import { FORMS as KINSHIP } from '@zero1/engines/family/forms.ts';
 import { ENGINES } from '@zero1/engines/logic.ts';
 import type { Phrase } from '@zero1/i18n';
 
@@ -16,6 +17,7 @@ type Texts = Pick<Phrase, 'en' | 'fr' | 'ar'>;
 /** Texts that are put together while the app runs, by the name of their feature. */
 const COMPUTED: Record<string, () => Record<string, Texts>> = {
   engine: () => Object.fromEntries(Object.entries(ENGINES).map(([id, { name }]) => [id, { en: '', fr: '', ar: '', ...name }])),
+  ...Object.fromEntries(Object.entries(KINSHIP).map(([owner, texts]) => [`family.${owner}`, () => texts])),
 };
 
 interface Node {

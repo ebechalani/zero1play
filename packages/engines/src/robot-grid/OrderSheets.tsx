@@ -15,8 +15,8 @@ import { runProgram } from './world.ts';
 
 const S = defineStrings('robot-grid.orders', {
   follow: { en: 'Follow the orders with your pencil. Draw the way, and a cross where it ends.', fr: 'Suis les ordres avec ton crayon. Dessine le chemin et mets une croix là où il finit.', ar: 'نَتْبَعُ الْأَوَامِرَ بِالْقَلَم. نَرْسُمُ الطَّرِيقَ وَنَضَعُ عَلَامَةً حَيْثُ يَنْتَهِي.' },
-  given: { en: 'The number says how often the wheel turns. Draw the orders that lead to the goal.', fr: 'Le nombre dit combien de fois la roue tourne. Dessine les ordres qui mènent au but.', ar: 'يَدُلُّ الْعَدَدُ عَلَى دَوْرَاتِ الْعَجَلَة. نَرْسُمُ الْأَوَامِرَ الَّتِي تُوصِلُ إِلَى الْهَدَف.' },
-  set: { en: 'Draw the orders that lead to the goal. In the middle, write how often the wheel turns.', fr: 'Dessine les ordres qui mènent au but. Au milieu, écris combien de fois la roue tourne.', ar: 'نَرْسُمُ الْأَوَامِرَ الَّتِي تُوصِلُ إِلَى الْهَدَف. فِي الْوَسَطِ نَكْتُبُ كَمْ مَرَّةً تَدُورُ الْعَجَلَة.' },
+  given: { en: 'The number says how many times the wheel turns. Draw the orders that lead to the goal.', fr: 'Le nombre dit combien de fois la roue tourne. Dessine les ordres qui mènent au but.', ar: 'يَدُلُّ الْعَدَدُ عَلَى دَوْرَاتِ الْعَجَلَة. نَرْسُمُ الْأَوَامِرَ الَّتِي تُوصِلُ إِلَى الْهَدَف.' },
+  set: { en: 'Draw the orders that lead to the goal. In the middle, write how many times the wheel turns.', fr: 'Dessine les ordres qui mènent au but. Au milieu, écris combien de fois la roue tourne.', ar: 'نَرْسُمُ الْأَوَامِرَ الَّتِي تُوصِلُ إِلَى الْهَدَف. فِي الْوَسَطِ نَكْتُبُ كَمْ مَرَّةً تَدُورُ الْعَجَلَة.' },
   until: { en: 'The wheel turns until the robot is there. Draw the orders that lead to the goal.', fr: 'La roue tourne jusqu’à l’arrivée du robot. Dessine les ordres qui mènent au but.', ar: 'تَدُورُ الْعَجَلَةُ حَتَّى يَصِلَ الرُّوبُوت. نَرْسُمُ الْأَوَامِرَ الَّتِي تُوصِلُ إِلَى الْهَدَف.' },
 });
 const FILL = { given: S.given, set: S.set, until: S.until } satisfies Record<Turning, unknown>;

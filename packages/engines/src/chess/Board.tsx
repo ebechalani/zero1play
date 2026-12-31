@@ -3,6 +3,7 @@ import { Drawing } from '@zero1/art';
 import { usePress, type StageApi } from '@zero1/engine-sdk';
 import { useT } from '@zero1/i18n';
 import { gridPlaces, usePlaces } from '../kit/match/places.ts';
+import { aimedAt, type Point } from './aim.ts';
 import { EMPTY, kindOf, sideOf, type Cells } from './board.ts';
 import './chess.css';
 import { PIECES, ROCK, STAR } from './drawings.ts';
@@ -153,9 +154,14 @@ export function Board(props: BoardProps) {
     setWaiting(null);
     squareAt(at).focus({ preventScroll: true });
   };
+  /** Where the last finger came down, in squares. Null for a mouse and for keys, which are exact. */
+  const finger = useRef<Point | null>(null);
   const press = usePress<HTMLButtonElement>((button) => {
-    const at = Number(button.dataset.place);
-    if (moves.length === 0) return void onMove({ from: at, to: at }, button);
+    const touched = Number(button.dataset.place);
+    if (moves.length === 0) return void onMove({ from: touched, to: touched }, button);
+    const isDead = cells[touched] === EMPTY && !targets.has(touched);
+    const meant = isDead && finger.current ? aimedAt(finger.current, chosen === null ? canMove : targets, squares, square) : null;
+    const at = meant ?? touched;
     if (chosen !== null && targets.has(at)) return void tryMove(chosen, at);
     if (always !== undefined) return at === always ? void api.sfx('pick') : refuse(at);
     if (canMove.has(at)) return choose(at === chosen ? null : at);
@@ -212,7 +218,16 @@ export function Board(props: BoardProps) {
       onKeyDown={(event: KeyboardEvent) => event.key === 'Escape' && (pending ? leave(pending[0]!.from) : chosen !== null && always === undefined && choose(null))}
     >
       {letters && <Edge cols={cols} rows={rows} isTurned={isTurned} />}
-      <div ref={area} className="ch-area" {...carry}>
+      <div
+        ref={area}
+        className="ch-area"
+        {...carry}
+        onPointerDownCapture={({ pointerType, clientX, clientY, currentTarget }) => {
+          const { left, top } = currentTarget.getBoundingClientRect();
+          finger.current = pointerType === 'touch' ? { x: (clientX - left) / square, y: (clientY - top) / square } : null;
+        }}
+        onKeyDownCapture={() => (finger.current = null)}
+      >
         <div className="ch-squares">
           {squares.map((_, at) => (
             <button

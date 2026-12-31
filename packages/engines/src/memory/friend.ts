@@ -8,6 +8,9 @@ import { canTurn, type Table } from './table.ts';
 /** The share of the cards it has seen that it can remember. */
 export const REMEMBERS: Record<FriendMemory, number> = { little: 0.15, half: 0.5, most: 0.92 };
 
+/** After every match that the child has lost and plays again, the friend remembers less. The one that remembers most stays as it is. */
+export const shareAfter = (memory: FriendMemory, losses: number) => REMEMBERS[memory] * (memory === 'most' ? 1 : 0.6 ** losses);
+
 /** The keys of the cards that it remembers. The last look at a card decides, so it can also forget one again. */
 export function remembered(turned: readonly string[], share: number, seed: number): Set<string> {
   const known = new Map<string, boolean>();

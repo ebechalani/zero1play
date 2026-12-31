@@ -104,7 +104,7 @@ export function FindStage({ round: { map, ids, capitals, colours }, env, api, si
   const keys = usePlaces(targets);
   return (
     <div className="mp-find" style={{ gap }}>
-      <Ask text={now ? words.question(map, now, capitals, words.t) : words.t(S.allFound)} style={{ height: bar }} isHeard={isAsked && isOpen} isDone={isDone} onPress={() => isOpen && void ask()} />
+      <Ask text={now ? words.question(map, now, capitals, words.t) : words.t(env.reveal ? S.allShown : S.allFound)} style={{ height: bar }} isHeard={isAsked && isOpen} isDone={isDone} onPress={() => isOpen && void ask()} />
       <Board map={map} paint={paint} frame={frame} look={look} isArriving={!env.reducedMotion} onTap={(point, touched, event) => touch(point, touched, event.target as Element)}>
         {targets.map(({ id, x, y }, i) => (
           <span key={id} className="mp-findable" data-find={id} style={{ left: x - lens / 2, top: y - lens / 2, width: lens, height: lens }}>

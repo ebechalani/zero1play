@@ -11,7 +11,7 @@ import { guideOf } from './machine.ts';
 import { paint, pillar, type Vinyl } from './paint.tsx';
 import type { Room } from './screen.ts';
 import { S, WORDS } from './strings.ts';
-import { useLab } from './useLab.ts';
+import { useLab, type Lab } from './useLab.ts';
 import { Flow, Layer, Spot, Thing, useRoom, World } from './World.tsx';
 import './lock.css';
 
@@ -42,7 +42,7 @@ export function LockScene({ round, roundIndex, roundCount, env, api }: StageProp
 }
 
 /** The sluice through which water flows now: the one between the two basins that have changed. */
-function useStream(full: boolean[], pace: number): number | null {
+function useStream(full: boolean[], { pace, later }: Pick<Lab<unknown>, 'pace' | 'later'>): number | null {
   const [seen, setSeen] = useState({ full, at: null as number | null });
   if (seen.full !== full) {
     const changed = full.flatMap((isFull, i) => (isFull === seen.full[i] ? [] : [i]));
@@ -51,9 +51,8 @@ function useStream(full: boolean[], pace: number): number | null {
   }
   useEffect(() => {
     if (seen.at === null) return;
-    const timer = setTimeout(() => setSeen((now) => ({ ...now, at: null })), FILL * pace);
-    return () => clearTimeout(timer);
-  }, [seen, pace]);
+    return later(() => setSeen((now) => ({ ...now, at: null })), FILL * pace);
+  }, [seen, pace, later]);
   return seen.at;
 }
 
@@ -71,7 +70,7 @@ export function Canal({ round, state, room, places, calm }: CanalProps) {
   const { full, gates, boats } = state;
   const names = WORDS.lock.names;
   const chambers = full.length;
-  const flowing = useStream(full, lab.pace);
+  const flowing = useStream(full, lab);
   const { happening } = lab;
   const refused = happening?.news === 'pressure' || happening?.news === 'still' ? Number(happening.action.split('-')[1]) : null;
   const goal = (boat: number) => (round.boats[boat] === 'up' ? chambers + 1 : 0);

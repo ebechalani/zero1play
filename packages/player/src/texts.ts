@@ -106,6 +106,8 @@ export const DONE = {
     again: { en: 'Play again', fr: 'Rejouer', ar: 'مَرَّةً أُخْرَى' },
     present: { en: 'A present for you!', fr: 'Un cadeau pour toi !', ar: 'وَصَلَتْ هَدِيَّة!' },
     certificate: { en: 'My certificate', fr: 'Mon diplôme', ar: 'شَهَادَتِي' },
+    picture: { en: 'Your picture is in your album.', fr: 'Ton image est dans ton album.', ar: 'صُورَتُنَا الْآنَ فِي الْأَلْبُوم.' },
+    pictures: { en: 'Your pictures are in your album.', fr: 'Tes images sont dans ton album.', ar: 'صُوَرُنَا الْآنَ فِي الْأَلْبُوم.' },
     onePresentMore: { en: 'One more present!', fr: 'Encore un cadeau !', ar: 'هَدِيَّةٌ أُخْرَى!' },
   }),
 };

@@ -26,7 +26,8 @@ export function PileView({ pile, length, hasTray = false, ghosts, isCounted }: P
       )}
       {(hasTray || loose.length > 0 || (ghosts?.slices ?? 0) > 0) && (
         <span className="fx-bar" data-tray>
-          <Places count={places} />
+          {/* Nothing lies here yet: then the places say how many slices a whole bar has. */}
+          <Places count={places} mark={isCounted && !ghosts && wholes.length + loose.length === 0 ? n : undefined} />
           {loose.map((tone, i) => (
             <span key={i} className="fx-slice" data-tone={tone}>
               {isCounted && <b>{n(i + 1)}</b>}
@@ -38,9 +39,9 @@ export function PileView({ pile, length, hasTray = false, ghosts, isCounted }: P
   );
 }
 
-const Places = ({ count }: { count: number }) => (
+const Places = ({ count, mark }: { count: number; mark?(place: number): string }) => (
   <span className="fx-places">
-    {Array.from({ length: count }, (_, i) => <i key={i} />)}
+    {Array.from({ length: count }, (_, i) => <i key={i}>{mark?.(i + 1)}</i>)}
   </span>
 );
 

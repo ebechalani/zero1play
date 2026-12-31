@@ -1,6 +1,7 @@
 import { createRng, EMPTY_CATALOG, type Difficulty, type PlanContext } from '@zero1/core';
 import { describe, expect, it } from 'vitest';
 import { numberHunt, SIZES, type GardenRound } from './logic.ts';
+import { plotOf } from './layout.ts';
 import { equationOf, exampleFor, factorsOf, fits, isPrime, reasonOf, RULES, SIGNS, sumsMaking, valueOf, type Equation, type Rule } from './stones.ts';
 
 const LEVELS = [1, 2, 3] as const;
@@ -167,4 +168,17 @@ describe('numbers', () => {
     expect(Array.from({ length: 100 }, (_, i) => i + 1).filter(isPrime)).toEqual([...PRIMES]);
     expect(factorsOf(24)).toEqual([1, 2, 3, 4, 6, 8, 12, 24]);
   });
+});
+
+it('writes numbers and sums large enough for every phone', () => {
+  for (const rule of RULES)
+    for (const level of LEVELS)
+      for (const round of plan({ rule }, level, 5))
+        for (const [width, height] of [[344, 420], [374, 580], [560, 300], [780, 600], [1100, 660]]) {
+          const plot = plotOf({ width, height }, round, 1);
+          const label = `${rule} ${level} ${width}x${height}`;
+          expect(plot.letters, label).toBeGreaterThanOrEqual(12.5);
+          expect(plot.letters * (plot.isStacked ? 2 : 1), label).toBeLessThanOrEqual(plot.height * 0.65);
+          if (width > 700) expect(plot.isStacked, label).toBe(false);
+        }
 });

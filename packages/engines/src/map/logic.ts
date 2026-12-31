@@ -119,12 +119,12 @@ export const map: EngineLogic<MapConfig, MapRound> = {
 
   createConfig: ({ resources, catalog, preset }) =>
     zMapConfig.parse({ ...startingConfig('map', catalog, preset), items: resources.filter(({ kind }) => kind === 'animal').map(({ id }) => id) }),
-  instructions: ({ topic, task }, level) =>
+  instructions: ({ topic, task }, level, round) =>
     topic === 'animals' ? text('Where do the animals live?', 'Où vivent les animaux ?', 'أَيْنَ تَعِيشُ الْحَيَوَانَات؟')
     : topic === 'buildings' ? text('Every famous place has its country.', 'Chaque lieu célèbre a son pays.', 'لِكُلِّ مَكَانٍ شَهِيرٍ بَلَدُه.')
-    : task === 'find' ? text('Listen, and touch the right place.', 'Écoute, puis touche le bon endroit.', 'نَسْمَعُ ثُمَّ نَلْمِسُ الْمَكَانَ الصَّحِيح.')
+    : (round?.kind ?? task) === 'find' ? text('Listen, and touch the right place.', 'Écoute, puis touche le bon endroit.', 'نَسْمَعُ ثُمَّ نَلْمِسُ الْمَكَانَ الصَّحِيح.')
     : level === 3 ? text('Do you know the map?', 'Tu t’y retrouves sur la carte ?', 'هَلْ نَعْرِفُ كُلَّ الْأَمَاكِن؟')
-    : task === 'both' ? text('Where does it belong on the map?', 'Où est-ce, sur la carte ?', 'أَيْنَ مَكَانُهُ عَلَى الْخَرِيطَة؟')
+    : (round?.kind ?? task) === 'both' ? text('Where does it belong on the map?', 'Où est-ce, sur la carte ?', 'أَيْنَ مَكَانُهُ عَلَى الْخَرِيطَة؟')
     : text('Put every piece in its place on the map.', 'Mets chaque pièce à sa place sur la carte.', 'نَضَعُ كُلَّ قِطْعَةٍ فِي مَكَانِهَا عَلَى الْخَرِيطَة.'),
   resourceIds: ({ topic, items }) => (topic === 'animals' ? items : []),
 

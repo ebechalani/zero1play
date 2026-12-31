@@ -3,6 +3,20 @@
 <!-- The page with the installers shows the part of its version (tools/release.ts). It is written for teachers and
 parents: what is possible now, and not how it was built. The newest version stands first. -->
 
+## 0.7.0
+
+- **198 kinds of games**, and 296 games on the islands. There are more board games against Zero, One
+  or a friend: draughts, nine men's morris, the old seed game of Africa, and marbles of which nobody wants the
+  last one. Children build a train from memory, let a taxi out of a full car park, put a whole house to bed, mix
+  paint and coloured light, colour an island, open a lock with a secret code, share a cake fairly, and find
+  their way in a family tree and in a calendar.
+- **An album for every child:** finished paintings are kept in **My world**, to look at, save, print and hang up
+  in the child's own room. They stay on the device.
+- **Clearer hints and kinder friends** in many of the newer games, such as chess, memory, sums and the robot.
+- **Small hands often tap twice.** The second quick tap no longer takes a piece back.
+- **Arabic digits** look as children learn to write them, and the French and Arabic texts of all new games have
+  been read and corrected once more.
+
 ## 0.6.0
 
 - **171 kinds of games**, and 252 games on the islands. There is chess, from the first moves of every

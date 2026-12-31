@@ -4,6 +4,7 @@ import type {
   Difficulty,
   EngineId,
   Expression,
+  KeptPicture,
   Lang,
   Library,
   LocalizedText,
@@ -13,6 +14,8 @@ import type {
   Theme,
 } from '@zero1/core';
 import type { NoteOptions, SfxName, SpokenBy } from '@zero1/audio';
+
+export type { KeptPicture };
 
 /** What a stage knows about the world around it. Read-only. */
 export interface StageEnv {
@@ -38,7 +41,7 @@ export interface StageEnv {
   hint: number;
   /** Show the right answer and ignore input. The player moves on by itself afterwards. */
   reveal: boolean;
-  /** Ignore input, for example while an instruction plays or a menu is open. */
+  /** Ignore input: a menu is open, the solution is shown or the round is over. A shown solution goes on all the same. */
   paused: boolean;
 }
 
@@ -63,6 +66,8 @@ export interface StageApi {
   /** The round is solved. The player celebrates and shows the next one. */
   complete(): void;
   say(text: LocalizedText | string): Promise<SpokenBy>;
+  /** A second question in the same round. The friend says it, and it stands in the bubble until the round is over, so that it can be heard and read again. */
+  ask(question: LocalizedText): void;
   /** Speaks the name of a resource, from its recording when there is one. */
   sayResource(resource: Resource): Promise<SpokenBy>;
   /** Plays the resource's own sound. Resolves to false when it has none, or when nothing could be heard. */
@@ -76,6 +81,12 @@ export interface StageApi {
   mascot(expression: Expression, ms?: number): void;
   /** Tells screen readers what just happened. */
   announce(text: string): void;
+  /**
+   * Puts something that the child has made into the album: call it before `complete()`, and only
+   * when somebody has really painted. Where nobody plays for themselves, nothing is kept. Also takes
+   * a picture that is still made into a file: when that fails, the player says that it is not in the album.
+   */
+  keep(picture: KeptPicture | Promise<KeptPicture>): void;
 }
 
 export interface StageProps<Config = any, Round = any> {

@@ -31,7 +31,6 @@ export function More({ round, config, env, api }: StageProps<CompareConfig, More
   const isOver = isSolved || env.reveal;
   /** After a mistake the things look for partners by themselves: that shows why. */
   const help = Math.max(env.hint, misses > 0 ? 1 : 0);
-  useTold(env.hint, spoken(env.hint > 1 ? S.here : isInTens ? S.tens : S.partner), api);
 
   // The question changes from round to round only where a teacher or level 3 wants that. Then it is read out.
   const level = config.levels[env.difficulty];
@@ -43,6 +42,9 @@ export function More({ round, config, env, api }: StageProps<CompareConfig, More
 
   const [first, second] = answer === 'right' ? [right.count, left.count] : [left.count, right.count];
   const sentence = answer === 'same' ? words.counts(S.areSame, first, second, 'subject') : words.counts(ask === 'more' ? S.isMore : S.isFewer, first, second);
+
+  // Whoever can not read yet hears what a shown solution says.
+  useTold(env.reveal ? 3 : env.hint, env.reveal ? sentence.spoken : spoken(env.hint > 1 ? S.here : isInTens ? S.tens : S.partner), api);
 
   const element = (what: Answer) => stage.current?.querySelector(`[data-answer="${what}"] > span`);
   const choose = (what: Answer) => {
@@ -136,7 +138,7 @@ function Tray({ side, look, label, badge, onTouch, children }: TrayProps) {
 function Loose({ arrangement: { spots, size }, count, text }: { arrangement: Arrangement; count: number; text: string }) {
   if (count === 0) return null;
   const last = spots[spots.length - 1];
-  return <b className="cmp-loose" style={{ left: last.x + size * 0.95, top: last.y }}>{text}</b>;
+  return <b className="cmp-loose" style={{ left: `min(${last.x + size * 0.95}px, 100% - 0.35em)`, top: last.y }}>{text}</b>;
 }
 
 /** The hungry sign between the trays. Where both can have the same, it is an answer, too. */

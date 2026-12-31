@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { useEnding, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { Choices } from './Choices.tsx';
@@ -22,12 +22,22 @@ export function TenFriends({ round, env, api }: StageProps<SumsConfig, FriendsRo
   const { have, answer, isFirst, choices } = round;
   const [counted, setCounted] = useState(0);
   const [isFound, setFound] = useState(false);
+  /** So many balls have fallen in and sung their note. */
+  const [fallen, setFallen] = useState(0);
   const [isHeard, setHeard] = useState(false);
   const isShown = isFound || env.reveal;
   useEnding(isFound, isHeard, env, api);
 
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const fall = useEffectEvent(() => {
+    if (fallen === answer) return setHeard(true);
+    api.note(TUNE[fallen], { instrument: 'marimba', seconds: 0.4 });
+    setFallen(fallen + 1);
+  });
+  useEffect(() => {
+    if (!isFound || isHeard || env.paused) return;
+    const timer = setTimeout(fall, (fallen === 0 ? 0 : fallen < answer ? BEAT : LOOK) / env.speed);
+    return () => clearTimeout(timer);
+  }, [isFound, isHeard, fallen, answer, env.paused, env.speed]);
 
   const touch = (place: number) => {
     if (isShown || env.paused) return;
@@ -42,9 +52,6 @@ export function TenFriends({ round, env, api }: StageProps<SumsConfig, FriendsRo
     if (!correct) return;
     setFound(true);
     api.sparkle(tile);
-    const beat = env.reducedMotion ? 0 : BEAT / env.speed;
-    for (let i = 0; i < answer; i++) timers.current.push(setTimeout(() => api.note(TUNE[i], { instrument: 'marimba', seconds: 0.4 }), i * BEAT / env.speed));
-    timers.current.push(setTimeout(() => setHeard(true), answer * beat + LOOK / env.speed));
   };
 
   const slot = <Slot value={isShown ? answer : null} />;

@@ -32,6 +32,12 @@ interface Hold extends Omit<Carried, 'over'> {
 export function useCarry(root: RefObject<HTMLElement | null>, ghost: RefObject<HTMLElement | null>, { isLocked, lift, signAt, onLift, onDrop }: CarryRules) {
   const hold = useRef<Hold | null>(null);
   const [carried, setCarried] = useState<Carried | null>(null);
+  /** The same, known at once: a quick finger lets go before the screen is drawn again. */
+  const now = useRef<Carried | null>(null);
+  const carry = (next: Carried | null) => {
+    now.current = next;
+    setCarried(next);
+  };
 
   const cellAt = (event: PointerEvent, above: number) => {
     const cell = document.elementFromPoint(event.clientX, event.clientY - above)?.closest<HTMLElement>('[data-cell]');
@@ -40,9 +46,10 @@ export function useCarry(root: RefObject<HTMLElement | null>, ghost: RefObject<H
   const end = (event: PointerEvent, isDropped: boolean) => {
     if (hold.current?.id !== event.pointerId) return;
     const { lift: above } = hold.current;
+    const { current: held } = now;
     hold.current = null;
-    setCarried(null);
-    if (carried && isDropped && !isLocked) onDrop({ ...carried, over: cellAt(event, above) });
+    carry(null);
+    if (held && isDropped && !isLocked) onDrop({ ...held, over: cellAt(event, above) });
   };
 
   const handlers = {
@@ -59,8 +66,8 @@ export function useCarry(root: RefObject<HTMLElement | null>, ghost: RefObject<H
     onPointerMove(event: PointerEvent) {
       const held = hold.current;
       if (held?.id !== event.pointerId) return;
-      if (!carried && Math.hypot(event.clientX - held.x, event.clientY - held.y) < FAR) return;
-      if (!carried) {
+      if (!now.current && Math.hypot(event.clientX - held.x, event.clientY - held.y) < FAR) return;
+      if (!now.current) {
         // From now on no button hears anything, so letting go is no tap.
         root.current?.setPointerCapture(event.pointerId);
         onLift();
@@ -68,7 +75,7 @@ export function useCarry(root: RefObject<HTMLElement | null>, ghost: RefObject<H
       const { left, top } = root.current!.getBoundingClientRect();
       if (ghost.current) ghost.current.style.transform = `translate(${event.clientX - left}px, ${event.clientY - top - held.lift}px)`;
       const over = cellAt(event, held.lift);
-      if (carried?.over !== over || !carried) setCarried({ sign: held.sign, from: held.from, over });
+      if (now.current?.over !== over || !now.current) carry({ sign: held.sign, from: held.from, over });
     },
     onPointerUp: (event: PointerEvent) => end(event, true),
     onPointerCancel: (event: PointerEvent) => end(event, false),

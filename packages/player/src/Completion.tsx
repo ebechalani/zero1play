@@ -1,16 +1,19 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import type { Difficulty, LocalizedText } from '@zero1/core';
+import type { Difficulty, KeptPicture, LocalizedText } from '@zero1/core';
 import { useAudio } from '@zero1/audio';
 import { CharacterView } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { Plate, RoundButton, Stars, ToyButton } from '@zero1/ui';
 import { useCelebration } from './effects/Effects.tsx';
 import { GiftBox } from './GiftBox.tsx';
+import { KeptPictures } from './KeptPictures.tsx';
 import { LEVEL_LOOK } from './Levels.tsx';
 import { DONE, LEVEL } from './texts.ts';
 
 /** The character who has explained the game. Whoever was there celebrates, too. */
 export const HostContext = createContext('zero');
+/** What the child has made in this game. All of it is in the album already. */
+export const KeptContext = createContext<readonly KeptPicture[]>([]);
 
 export interface EarnedReward {
   id: string;
@@ -53,6 +56,7 @@ export function Completion({ stars, character: chosen, rewards, next, onCertific
   const effects = useCelebration();
   const host = useContext(HostContext);
   const character = chosen ?? host;
+  const kept = useContext(KeptContext);
   const [step, setStep] = useState<Step>(presentsOnly ? 'present' : 'stars');
   const [index, setIndex] = useState(0);
   const title = DONE.titles[(stars ?? 0) as 0 | 1 | 2 | 3];
@@ -64,7 +68,8 @@ export function Completion({ stars, character: chosen, rewards, next, onCertific
     if (!presentsOnly) {
       audio.sfx('win');
       effects.celebrate();
-      void audio.say(spoken(title), lang);
+      const album = kept.length === 0 ? '' : ` ${spoken(kept.length > 1 ? DONE.pictures : DONE.picture)}`;
+      void audio.say(`${spoken(title)}${album}`, lang);
     }
     return () => audio.stopVoice();
     // Once, when the game is over.
@@ -122,7 +127,7 @@ export function Completion({ stars, character: chosen, rewards, next, onCertific
   );
 
   return (
-    <div className="zp-done" data-step={step}>
+    <div className="zp-done" data-step={step} data-kept={(step === 'stars' && kept.length > 0) || undefined}>
       <CharacterView id={character} expression={step === 'present' ? 'surprised' : 'celebrating'} className="zp-done-friend" />
       <div className="zp-done-board">
         {step === 'stars' ? (
@@ -133,6 +138,7 @@ export function Completion({ stars, character: chosen, rewards, next, onCertific
             <Plate level={1} size="xl" color="yellow" className="zp-done-title">
               {t(title)}
             </Plate>
+            {kept.length > 0 && <KeptPictures pictures={kept} />}
           </>
         ) : (
           <>

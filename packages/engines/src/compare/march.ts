@@ -8,13 +8,17 @@ const WALK = 460;
 const turnOf = (i: number) => Math.floor(i / 2);
 export const marchTime = (count: number) => LINE_UP + turnOf(count - 1) * NEXT + WALK;
 
-/** Lets everything that stands in front of the doors walk to the middle of one of them. `onStep` is for a small sound. */
-export function march(stage: Element, door: Element, speed: number, onStep: (pair: number) => void) {
+/** When a pair is nearly at the door. That is the moment for its small sound. */
+export const noteTime = (pair: number) => LINE_UP + pair * NEXT + WALK * 0.7;
+export const pairsOf = (count: number) => turnOf(count - 1) + 1;
+
+/** Lets everything that stands in front of the doors walk to the middle of one of them. Whoever starts them can also make them wait. */
+export function march(stage: Element, door: Element, speed: number): Animation[] {
   const goal = door.getBoundingClientRect();
   const things = [...stage.querySelectorAll('.cmp-mat .cmp-thing, [data-march]')];
   const isRolling = things[0]?.hasAttribute('data-march');
   const mat = stage.querySelector('.cmp-mat .cmp-inside')?.getBoundingClientRect();
-  things.forEach((thing, i) => {
+  return things.map((thing, i) => {
     const style = (thing as HTMLElement).style;
     const box = thing.getBoundingClientRect();
     // Things are on their way to their partner. Where they will stand is written in their style.
@@ -25,7 +29,7 @@ export function march(stage: Element, door: Element, speed: number, onStep: (pai
     const inner = isRolling ? thing : thing.firstElementChild!;
     const turn = isRolling ? ` rotate(${dx < 0 ? -360 : 360}deg)` : '';
     const small = Math.min(1, (goal.width * 0.32) / size);
-    inner.animate(
+    return inner.animate(
       [
         { transform: 'none', opacity: 1 },
         { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - size * 0.22}px) scale(${(1 + small) / 2})${turn.replace('360', '180')}`, opacity: 1, offset: 0.5 },
@@ -35,6 +39,4 @@ export function march(stage: Element, door: Element, speed: number, onStep: (pai
       { duration: WALK / speed, delay: (LINE_UP + turnOf(i) * NEXT) / speed, easing: 'ease-in-out', fill: 'forwards' },
     );
   });
-  const timers = Array.from({ length: turnOf(things.length - 1) + 1 }, (_, pair) => setTimeout(() => onStep(pair), (LINE_UP + pair * NEXT + WALK * 0.7) / speed));
-  return () => timers.forEach(clearTimeout);
 }

@@ -36,7 +36,7 @@ export const tower: EngineLogic<TowerConfig, TowerRound> = {
   description: text(
     'Children move rings from pole to pole, always only the top one: to build the same tower as the one they see, or to move a whole tower without ever laying a big ring on a small one.',
     'Les enfants déplacent des anneaux d’une tige à l’autre, toujours celui du dessus : pour construire la même tour que le modèle, ou pour déménager une tour entière sans jamais poser un grand anneau sur un petit.',
-    'ينقل الأطفال حلقات من عمود إلى آخر، والعليا وحدها دائما: ليبنوا برجا مثل البرج الظاهر أمامهم، أو لينقلوا برجا كاملا من دون وضع حلقة كبيرة فوق حلقة صغيرة.',
+    'ينقل الأطفال حلقات من عمود إلى آخر، والعليا وحدها دائمًا: ليبنوا برجًا مثل البرج الظاهر أمامهم، أو لينقلوا برجًا كاملًا من دون وضع حلقة كبيرة فوق حلقة صغيرة.',
   ),
   schema: zTowerConfig,
 

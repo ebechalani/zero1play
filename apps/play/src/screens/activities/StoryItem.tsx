@@ -12,13 +12,13 @@ import { GAMES, S } from './strings.ts';
 /** One story of the teacher, like a poster, with everything one can do with it. */
 export function StoryItem({ story }: { story: Mission }) {
   const app = useApp();
-  const { t, tn, lang } = useLocale();
+  const { t, tn, listOf, lang } = useLocale();
   const go = useGo();
   const toast = useToast();
   const saving = useSaving();
   const name = t(story.title) || t(S.noTitle);
   const isVisible = story.status === 'published';
-  const facts = [tn(GAMES, storyActivityIds(story).length), storyLangs(story).map((id) => LANG_INFO[id].nativeName).join(', '), t(S.changed, { date: dateText(story.updatedAt, lang) })];
+  const facts = [tn(GAMES, storyActivityIds(story).length), listOf(storyLangs(story).map((id) => LANG_INFO[id].nativeName)), t(S.changed, { date: dateText(story.updatedAt, lang) })];
   const edit = (origin: Element) => void go(paths.storyEditor(story.id), { origin });
 
   const attempt = async (work: () => Promise<unknown>) => {

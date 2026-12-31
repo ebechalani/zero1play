@@ -147,7 +147,7 @@ export function planStage({ width, height, scale, count, facts, hasScreen }: Pla
   const stacked = (share: number): Areas => {
     const low = height * share;
     const isTall = height > width * 1.05;
-    const card = facts === 0 ? 0 : isTall ? clamp(height * 0.15, 52, 130) : 0;
+    const card = facts === 0 ? 0 : isTall ? clamp(height * (facts === 1 ? 0.2 : 0.15), 52, 150) : 0;
     const beside = facts === 0 || isTall ? 0 : Math.min(width * (facts === 1 ? 0.3 : 0.46), low * 1.85 * facts);
     const top = card > 0 ? card + gap : 0;
     return {

@@ -156,7 +156,7 @@ const settings: SettingSpec<DiscoverConfig>[] = [
 
 /** The friend repeats it during the questions, so it speaks of both halves. */
 const INSTRUCTIONS: Record<Topic, ReturnType<typeof text>> = {
-  pictures: text('Touch, look and listen, then answer.', 'Touche, écoute, puis réponds !', 'نَلْمَسُ وَنَسْمَعُ، ثُمَّ نُجِيبُ.'),
+  pictures: text('Touch, look and listen, then answer.', 'Touche, écoute, puis réponds !', 'نَلْمِسُ وَنَسْمَعُ، ثُمَّ نُجِيبُ.'),
   planets: text('Visit the planets, then answer.', 'Visite les planètes, puis réponds !', 'نَزُورُ الْكَوَاكِبَ، ثُمَّ نُجِيبُ.'),
   music: text('Listen to the instruments, then answer.', 'Écoute les instruments, puis réponds !', 'نَسْمَعُ الْآلَاتِ، ثُمَّ نُجِيبُ.'),
   colours: text('Paint the fence, then answer.', 'Peins la clôture, puis réponds !', 'نَدْهَنُ السِّيَاجَ، ثُمَّ نُجِيبُ.'),

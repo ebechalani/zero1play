@@ -56,15 +56,19 @@ function Frames({ first, second, takes }: { first: number; second: number; takes
   );
 }
 
-/** Rows with the same number of dots. After five there is a gap, so that nobody has to count them one by one. */
+/**
+ * Rows with the same number of dots. After five there is a gap, so that nobody has to count them one by one.
+ * Many short rows stand beside each other instead: a lying picture has more room, so the dots are larger.
+ */
 function Rows({ rows, cols }: { rows: number; cols: number }) {
-  // A lying picture has more room than a standing one.
+  const isTurned = rows > cols;
+  const [across, down] = isTurned ? [rows, cols] : [cols, rows];
   const place = (i: number) => 8 + i * 13 + (i >= 5 ? 5 : 0);
   return (
-    <svg viewBox={`0 0 ${place(cols - 1) + 8} ${place(rows - 1) + 8}`} aria-hidden>
+    <svg viewBox={`0 0 ${place(across - 1) + 8} ${place(down - 1) + 8}`} aria-hidden>
       <Paints />
       {Array.from({ length: rows }, (_, row) =>
-        Array.from({ length: cols }, (_, col) => <Dot key={`${row}-${col}`} x={place(col)} y={place(row)} r={5.7} look={row % 2 ? 'two' : 'one'} />),
+        Array.from({ length: cols }, (_, col) => <Dot key={`${row}-${col}`} x={place(isTurned ? row : col)} y={place(isTurned ? col : row)} r={5.7} look={row % 2 ? 'two' : 'one'} />),
       )}
     </svg>
   );

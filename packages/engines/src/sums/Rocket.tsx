@@ -51,12 +51,15 @@ export function Rocket({ config, round, env, api }: StageProps<SumsConfig, Rocke
   useGameLoop({
     runs: config.best && !env.paused && !env.reveal && !hasLanded,
     step: () => void (time.current += STEP),
-    draw: () => best && !env.reducedMotion && setPale(best.filter((second) => second <= time.current).length),
+    draw: () => {
+      const reached = best && !env.reducedMotion ? best.filter((second) => second <= time.current).length : pale;
+      if (reached !== pale) setPale(reached);
+    },
   });
 
   useEnding(hasLanded, isHeard, env, api);
   useEffect(() => {
-    if (!isSolved) return;
+    if (!isSolved || env.paused) return;
     const timer = setTimeout(
       () => {
         if (isLast) return setHeard(true);
@@ -67,7 +70,7 @@ export function Rocket({ config, round, env, api }: StageProps<SumsConfig, Rocke
       (isLast ? LANDING : LOOK) / env.speed,
     );
     return () => clearTimeout(timer);
-  }, [isSolved, isLast, index, env.hint, env.speed]);
+  }, [isSolved, isLast, index, env.hint, env.paused, env.speed]);
 
   const words = (of: typeof sum) => t(S[of.sign], { a: n(of.a), b: n(of.b) });
   useEffect(() => {

@@ -125,7 +125,7 @@ check('a thing that costs too much, then the right one', demo('Basket', '&level=
   await logged(table, 'attempt one: retry');
   await tiles.nth(prices.findIndex((price) => price <= has)).click();
   await logged(table, 'complete');
-  equal('the reports', await reports(table), ['attempt one: retry', 'attempt one: correct', 'complete']);
+  equal('the reports', await reports(table), ['attempt one: retry', 'attempt one: correct', 'solved', 'complete']);
 });
 
 /* ---------- Help, pause ---------- */
@@ -134,6 +134,22 @@ check('the solution lays itself on the tray', demo('Game', '&level=3&reveal=1'),
   await table.page.waitForFunction(() => document.querySelector('.shop-meter[data-full]'));
   truthy('nothing lies there', (await onTray(table).count()) > 0);
   equal('the reports', (await reports(table)).filter((line) => line.startsWith('attempt')), []);
+});
+
+check('a long solution is over before the player goes on, also at half speed', demo('Play', '&level=3&speed=0.5'), async (table) => {
+  // Everything lies there, so that most of it has to go back.
+  for (const { id } of await purse(table)) await table.piece(id).click({ force: true });
+  await table.page.waitForFunction(() => !document.querySelector('.shop-supply [data-piece]'));
+  const start = Date.now();
+  await tool(table, 'Show answer').click();
+  await table.page.waitForFunction(() => document.querySelector('.shop-meter[data-full]'), null, { timeout: 15_000 });
+  const took = Date.now() - start;
+  truthy(`it took ${took} ms`, took < 6800);
+});
+
+check('the first hint shows a coin, also where the sum is a secret', demo('Play', '&level=3&hint=1'), async (table) => {
+  equal('coins that call', await table.page.locator('.shop-supply .shop-wanted').count(), 1);
+  equal('the sum', await sumOf(table), '0');
 });
 
 check('nothing can be laid in a pause', demo('Game'), async (table) => {

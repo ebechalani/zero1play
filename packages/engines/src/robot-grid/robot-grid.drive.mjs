@@ -75,7 +75,8 @@ check('one step at a time, and stopping is no answer', known('&speed=0.2'), asyn
   for (const name of ['go-up', 'go-right', 'go-right']) await command(table, name).click();
   await play(table).click();
   await robotAt(table, [0, 0]);
-  await play(table).click();
+  // Pressed at once: a click of the mouse waits until nothing moves, and by then the robot may have arrived.
+  await play(table).evaluate((button) => button.click());
   await robotAt(table, [0, 1]);
   equal('the reports after stopping', await reports(table), []);
   for (const tile of [[0, 0], [1, 0], [2, 0]]) {
@@ -159,7 +160,8 @@ check('the mouse fills a ring and takes a bead out, and undo brings it back', kn
 check('a ring waits for its first bead, and its number counts while it goes round', demo('Loops', '&hint=2'), async (table) => {
   const { page } = table;
   const last = async () => (await program(table)).at(-1);
-  const number = () => page.locator('.rg-times').innerText();
+  // Without the hidden word that tells a screen reader about the hint.
+  const number = async () => (await page.locator('.rg-times').innerText()).split('\n')[0];
   truthy(`no ring at the end of ${await program(table)}`, (await last()).endsWith('Repeat'));
   equal('the number', await number(), '2');
   // The hint knows what belongs into the ring.

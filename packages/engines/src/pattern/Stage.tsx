@@ -22,7 +22,7 @@ const REVEAL = [300, 620];
 const placeOf = (index: number) => `gap-${index}`;
 
 export function Stage({ round: { type, cells, gaps, choiceIds }, env, api }: StageProps<PatternConfig, PatternRound>) {
-  const { t, n, lang } = useLocale();
+  const { t, n, listOf } = useLocale();
   const table = useRef<HTMLDivElement>(null);
   const string = useRef<HTMLOListElement>(null);
   const size = useStageSize(table);
@@ -111,7 +111,7 @@ export function Stage({ round: { type, cells, gaps, choiceIds }, env, api }: Sta
   }, [shown]);
 
   /** What the bands and the glow show, for those who listen. */
-  const tellRule = useEffectEvent(() => api.announce(t(S.repeats, { names: cells.slice(0, type.length).map(nameOf).join(lang === 'ar' ? '، ' : ', ') })));
+  const tellRule = useEffectEvent(() => api.announce(t(S.repeats, { names: listOf(cells.slice(0, type.length).map(nameOf)) })));
   const tellNext = useEffectEvent(() => {
     if (waiting !== undefined) api.announce(t(S.waitsFor, { n: n(waiting + 1), name: nameOf(cells[waiting]) }));
   });

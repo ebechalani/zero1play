@@ -4,7 +4,7 @@ import { setLevel, startingConfig, zIds, zLevels } from '../kit/config.ts';
 import { available, text } from '../kit/pictures.ts';
 import { HAT_STORIES, planHat, type HatRound } from './hat.ts';
 import { choicesFor, makeSums, SIGNS, type Sign, type Sum } from './sums.ts';
-import { planTen, TEN_WAYS, type TenRound } from './ten.ts';
+import { planTen, TEN_WAYS, type TenRound, type TenWay } from './ten.ts';
 
 export const SUMS_MODES = ['rocket', 'ten', 'hat'] as const;
 export type SumsMode = (typeof SUMS_MODES)[number];
@@ -69,10 +69,13 @@ const isTen = ({ mode }: SumsConfig) => mode === 'ten';
 const isHat = ({ mode }: SumsConfig) => mode === 'hat';
 const has = (config: SumsConfig, ...signs: Sign[]) => isRocket(config) && signs.some((sign) => config.signs.includes(sign));
 
-const INSTRUCTIONS: Record<SumsMode, LocalizedText> = {
-  rocket: text('Every right answer lifts the rocket!', 'Chaque bonne réponse fait monter la fusée !', 'كُلُّ جَوَابٍ صَحِيحٍ يَرْفَعُ الصَّارُوخ!'),
-  ten: text('Let’s make ten!', 'On fait dix !', 'لِنُكَوِّنِ الْعَدَدَ عَشَرَة!'),
-  hat: text('How many are inside?', 'Combien dedans ?', 'كَمْ فِي الدَّاخِل؟'),
+const LIFT = text('Every right answer lifts the rocket!', 'Chaque bonne réponse fait monter la fusée !', 'كُلُّ جَوَابٍ صَحِيحٍ يَرْفَعُ الصَّارُوخ!');
+const HOW_MANY = text('How many are inside?', 'Combien dedans ?', 'كَمْ فِي الدَّاخِل؟');
+/** Filling a box, looking for friends and stopping on the way are three different things to do. */
+const TEN: Record<TenWay, LocalizedText> = {
+  friends: text('Let’s make ten!', 'On fait dix !', 'لِنُكَوِّنِ الْعَدَدَ عَشَرَة!'),
+  pairs: text('Which two make ten together?', 'Lesquels font dix ensemble ?', 'أَيُّ عَدَدَيْنِ مَجْمُوعُهُمَا عَشَرَة؟'),
+  split: text('First we fill up the ten!', 'D’abord, on complète la dizaine !', 'نُكْمِلُ الْعَشَرَةَ أَوَّلًا!'),
 };
 
 export const sums: EngineLogic<SumsConfig, SumsRound> = {
@@ -88,7 +91,7 @@ export const sums: EngineLogic<SumsConfig, SumsRound> = {
 
   createConfig: ({ resources, catalog, preset }) =>
     zSumsConfig.parse({ ...startingConfig('sums', catalog, preset), items: resources.filter(isThing).map(({ id }) => id).slice(0, 40) }),
-  instructions: ({ mode }) => INSTRUCTIONS[mode],
+  instructions: ({ mode, levels }, difficulty) => (mode === 'rocket' ? LIFT : mode === 'hat' ? HOW_MANY : TEN[forLevel(levels, difficulty).ten]),
   resourceIds: ({ items }) => items,
 
   slots: [
@@ -216,7 +219,17 @@ export const sums: EngineLogic<SumsConfig, SumsRound> = {
     },
   ],
 
-  validate: () => [],
+  validate: (config) =>
+    has(config, 'divided') && ([1, 2, 3] as const).some((level) => config.levels[level].tables.every((table) => table === 1))
+      ? [{
+          level: 'warning',
+          message: text(
+            'Dividing by 1 changes nothing. Choose another times table as well.',
+            'Diviser par 1 ne change rien. Choisissez aussi une autre table.',
+            'القسمة على 1 لا تغيّر شيئًا. اختر جدول ضرب آخر أيضًا.',
+          ),
+        }]
+      : [],
   plan: (config, { difficulty, rules, rng, resource }) => {
     const level = forLevel(config.levels, difficulty);
     if (config.mode === 'ten') return planTen(rng, level.ten, rules.rounds ?? level.rounds);

@@ -275,6 +275,24 @@
   .zp-done[data-step='present'] :is(.zp-done-title, .zp-done-text > span) { visibility: hidden; animation: none; }
   .zp-done-actions[inert] { visibility: hidden; }
   .zp-done-text { margin: 0; max-width: 34rem; font-size: 1.5rem; text-align: center; text-wrap: balance; }
+  /* What the child has painted hangs in one row, which shrinks to what is left, like the present. `--tall` is the height of the tallest picture for a width of 1. */
+  .zp-done-kept { display: contents; }
+  .zp-done-wall {
+    --most: min(17rem, 32cqh);
+    --row: min(86cqw, 46rem);
+    container-type: size;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    width: var(--row);
+    animation: z1-pop 420ms 420ms var(--ease-toy) backwards;
+  }
+  .zp-done-wall:not([data-count='1']) { --most: min(12.5rem, 25cqh); }
+  .zp-done-board > .zp-done-kept > .zp-done-wall { flex: 0 1 min(var(--most), var(--row) / var(--count) * var(--tall) + 1.5rem); min-height: 3.5rem; }
+  .zp-done-wall > * { --frame: clamp(0.375rem, 5cqh, 0.75rem); --room-w: calc((100cqw - 0.75rem * (var(--count) - 1)) / var(--count) - 2 * var(--frame)); --room-h: calc(100cqh - 2.8 * var(--frame)); flex: none; }
+  .zp-done-wall > :nth-child(odd) { rotate: -1.5deg; }
+  .zp-done-wall > :nth-child(even) { rotate: 1.5deg; }
   .zp-done-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem; }
   .zp-done-friend { position: absolute; bottom: 4cqh; inset-inline-start: 5cqw; width: min(21cqw, 42cqh); pointer-events: none; }
   /* The rays reach further than the present. Contained, they give nobody something to scroll. */
@@ -284,6 +302,7 @@
   /* A long title leaves room for the friend at the side. */
   @container zp (aspect-ratio >= 1.35) {
     .zp-done[data-step='stars'] .zp-done-title { max-width: 52cqw; }
+    .zp-done-wall { --row: min(50cqw, 46rem); }
   }
   /* Without room at the side, the friend stands above the board. */
   @container zp (aspect-ratio < 1.35) {
@@ -294,6 +313,10 @@
   /* The stars and the present matter more than who gives them. */
   @container zp (0.8 < aspect-ratio < 1.35) and (height < 44rem) {
     .zp-done-friend { display: none; }
+  }
+  /* So does a painting. */
+  @container zp ((0.8 < aspect-ratio < 1.35) and (height < 62rem)) or ((aspect-ratio <= 0.8) and (height < 50rem)) {
+    .zp-done[data-kept]:has(.z1-stars) > .zp-done-friend { display: none; }
   }
   @container zp ((aspect-ratio < 1.35) and (height < 62rem)) or ((aspect-ratio >= 1.35) and (width < 76rem)) {
     .zp-done:not([data-step='stars']) > .zp-done-friend { display: none; }
@@ -337,6 +360,11 @@
     .zp-done .zp-done-actions > :first-child { flex: none; }
     .zp-done-friend { inset-inline-start: 3cqw; width: min(18cqw, 42cqh); }
     .zp-done:not([data-step='stars']) .zp-done-board { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; justify-items: center; column-gap: min(1rem, 2.4cqw); row-gap: min(0.5rem, 2cqh); }
+    /* A painting takes the side of the present, and nobody else stands there. */
+    .zp-done[data-kept] > .zp-done-friend { display: none; }
+    .zp-done[data-kept] > .zp-done-board { display: grid; grid-template-columns: auto auto; align-content: center; justify-content: center; justify-items: center; column-gap: min(2rem, 4cqw); row-gap: var(--gap); }
+    .zp-done[data-kept] .zp-done-wall { grid-area: 1 / 1 / span 4; align-self: center; width: 40cqw; height: 72cqh; }
+    .zp-done[data-kept] .zp-done-title { max-width: 46cqw; }
     .zp-done:not([data-step='stars']) .zp-reveal { grid-area: 1 / 1 / span 3; align-self: center; width: min(22cqw, 58cqh); }
   }
   /* Large letters on it: the words take two lines, and the stars leave them the place. */

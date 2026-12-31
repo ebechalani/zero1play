@@ -18,8 +18,8 @@ import { useWords } from './words.ts';
 import { Wonder } from './wonders.tsx';
 
 type WonderId = keyof typeof WONDER_TALES;
-/** Milliseconds. A sentence needs longer than a name. */
-const READING = 3200;
+/** Milliseconds. Where there is no voice, a child reads the sentence alone. */
+const READING = 5000;
 
 /** Models of famous places go to their countries, and each has something to tell. */
 export function WonderStage({ round: { ids, colours, names }, env, api, size, isFirst }: { round: WonderRound; env: StageEnv; api: StageApi; size: Size; isFirst: boolean }) {

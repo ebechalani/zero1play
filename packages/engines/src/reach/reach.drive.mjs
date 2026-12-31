@@ -137,6 +137,26 @@ for (const [name, level] of [['Game', 3], ['TwentyFour', 3], ['Target', 3], ['Ta
     await page.locator(name === 'Target' ? (level === 1 ? '.rc-goal:not([data-open])' : '.rc-sum[data-state="found"] >> nth=1') : '.rc-friend[data-happy]').waitFor();
   });
 }
+for (const [name, isBegun, isOver] of [['Target', '.rc-shot', '.rc-sum[data-state="found"] ~ .rc-sum[data-state="found"]'], ['TwentyFour', '.rc-machine[data-phase="melting"]', '.rc-friend[data-happy]']]) {
+  check(`${name}: at half speed, too, the solution is over before the player goes on`, demo(name, '&level=3&reveal=1&speed=0.5'), async ({ page }) => {
+    const took = await page.evaluate(([isBegun, isOver]) => new Promise((resolve) => {
+      let begin = null;
+      const look = () => {
+        begin ??= document.querySelector(isBegun) && performance.now();
+        if (document.querySelector(isOver)) resolve(performance.now() - (begin ?? performance.now()));
+        else requestAnimationFrame(look);
+      };
+      look();
+    }), [isBegun, isOver]);
+    truthy(`it took ${took} ms`, took < 6200);
+  });
+}
+check('target: also the first hint of level 1 helps', demo('Target'), async (table) => {
+  const { page } = table;
+  await page.getByRole('button', { name: 'Hint' }).first().click();
+  await page.locator('.rc-note').waitFor();
+  equal('glowing rings', await page.locator('.rc-ring[data-glow]').count(), 1);
+});
 check('goal: the hints show two stones and their sign', demo('Game', '&level=3&hint=2'), async ({ page }) => {
   equal('stones', await page.locator('.rc-stone[data-glow]').count(), 2);
   equal('signs', await page.locator('.rc-sign[data-state="glow"]').count(), 1);

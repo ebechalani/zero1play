@@ -171,4 +171,16 @@ check('a workshop: build, undo, throw away and finish', demo('Free'), async (tab
   equal('the reports', await reports(table), ['attempt made: correct', 'complete']);
 });
 
+check('every quick tap turns a part a little further', demo('Free'), async (table) => {
+  const { page } = table;
+  const { x, y } = await table.at(page.locator('.ci-board [data-piece][aria-label*="ire"]').first());
+  for (let i = 0; i < 3; i++) {
+    await page.touchscreen.tap(x, y);
+    await page.waitForTimeout(150);
+  }
+  const undo = page.getByRole('button', { name: 'Undo' });
+  for (let i = 0; i < 3; i++) await undo.click({ timeout: 3000 });
+  truthy('there is more to take back', await undo.isDisabled());
+}, PHONE);
+
 await runChecks();

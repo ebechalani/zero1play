@@ -78,7 +78,7 @@ export function Garden({ round, plot, names, flowers, tried, call, friend, snail
   };
   const here = spot(friend.at);
   const style = {
-    '--w': `${width}px`, '--h': `${height}px`, '--letters': `${plot.letters}px`, '--frame': `${frame}px`,
+    '--w': `${width}px`, '--h': `${height}px`, '--letters': `${plot.letters}px`, '--plate': `${plot.plate}px`, '--frame': `${frame}px`,
     '--s': `${Math.min(width, height)}px`,
     width: cols * width + 2 * (edge.side + frame), height: rows * height + edge.top + edge.bottom + 2 * frame,
   } as CSSProperties;
@@ -108,6 +108,7 @@ export function Garden({ round, plot, names, flowers, tried, call, friend, snail
             isTried={tried.has(id)}
             shakes={tried.get(id) ?? 0}
             call={call?.stone === id ? call.kind : undefined}
+            isStacked={plot.isStacked}
             isFocus={id === friend.goal}
             label={nameOf(id)}
             onPress={onPress}

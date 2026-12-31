@@ -58,10 +58,16 @@ check('put: capitals with keys', demo('Lebanon', '&level=3&round=2&speed=3'), as
 check('put: animals with a finger', demo('Animals', '&level=2&round=4&speed=3'), async (table) => void (await putAll(table, byFinger)), PHONE);
 check('put: animals on their continents', demo('Animals', '&level=3&round=5&speed=3'), async (table) => void (await putAll(table, byMouse)));
 check('put: famous places tell something', demo('Buildings', '&level=2&round=4&speed=3'), async (table) => {
-  // It stands there only until the next place is held, so the look out for it begins first.
-  const tale = table.page.locator('.mp-ask[data-tale]').first().waitFor();
+  // It stands there only until the next place is held, so the page itself writes down what was told.
+  await table.page.evaluate(() => {
+    window.tales = new Set();
+    new MutationObserver(() => {
+      const tale = document.querySelector('.mp-ask[data-tale]');
+      if (tale) window.tales.add(tale.textContent);
+    }).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+  });
   await putAll(table, byMouse);
-  await tale;
+  equal('stories on the screen', await table.page.evaluate(() => window.tales.size), 5);
   truthy('a story', (await linesOf(table, 'say "In ')).length === 5);
 });
 

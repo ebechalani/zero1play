@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { useLocale } from '@zero1/i18n';
 import { RoundButton } from '@zero1/ui';
+import { paintingOf } from '../pictures/hanging.ts';
 import { isInFront, outlineOf, sizesOf } from './placing.ts';
 import { glide } from './reactions.ts';
 import { K } from './strings.ts';
@@ -70,7 +71,7 @@ export function Handles({ piece, room, view, scene, onSize, onTurn, onFront, onA
       <RoundButton icon="minus" color="leaf" label={t(K.smaller)} disabled={scale <= min + 0.001} onClick={() => onSize(1 / STEP)} />
       <RoundButton icon="repeat" color="turquoise" label={t(K.turn)} onClick={onTurn} />
       <RoundButton icon="layers" color="purple" label={t(K.front)} disabled={isInFront(piece, room)} onClick={onFront} />
-      <RoundButton icon="packs" color="coral" label={t(K.away)} onClick={onAway} />
+      <RoundButton icon="packs" color="coral" label={t(paintingOf(piece.reward) ? K.awayPainting : K.away)} onClick={onAway} />
     </div>
   );
 }

@@ -142,6 +142,24 @@ check('a sign of our own can be pulled to another square and off the board, a gi
   equal('given', await kindOf(page, given), 'given');
 });
 
+check('a sign that is flicked in with one single movement arrives, too', `${GAME}Numbers&level=1`, async (table) => {
+  const { page } = table;
+  const [puzzle] = puzzles(NUMBERS, 1);
+  for (const gap of gapsOf(puzzle)) {
+    const [from, to] = [await table.at(sign(page, puzzle.solution[gap])), await table.at(cell(page, gap))];
+    // All in one breath, so that nothing is drawn in between.
+    await page.evaluate(([from, to]) => {
+      const send = (type, { x, y }) => (type === 'pointerdown' ? document.elementFromPoint(x, y) : document.querySelector('.sd-game')).dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse', button: 0 }));
+      document.querySelector('.sd-game').setPointerCapture = () => {};
+      send('pointerdown', from);
+      send('pointermove', to);
+      send('pointerup', to);
+    }, [from, to]);
+    await page.waitForFunction((gap) => document.querySelector(`[data-cell="${gap}"]`).dataset.kind === 'own', gap, { timeout: 5000 });
+  }
+  await isDone(table);
+});
+
 check('the first hint shows where, the second one fills it in, and a wrong guess is looked at first', `${GAME}Numbers&level=2&round=3`, async (table) => {
   const { page } = table;
   const puzzle = puzzles(NUMBERS, 2)[3];

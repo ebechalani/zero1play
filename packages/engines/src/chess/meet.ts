@@ -111,11 +111,13 @@ function pawnField(rng: Rng, { size, stars }: MeetRound): Field {
 
 const GUARDS: readonly Kind[] = ['rook', 'bishop', 'knight'];
 const TRIES = 12;
+/** Beside a pawn most places for a guard would close its only way. */
+const GUARD_TRIES = 60;
 
 /** Guards beside a pawn that still leave it a way to all the stars. */
 function withGuards(rng: Rng, field: Field, count: number): Field {
   let best = field;
-  for (let tries = 0; tries < TRIES * count && best.guards.length < count; tries++) {
+  for (let tries = 0; tries < GUARD_TRIES * count && best.guards.length < count; tries++) {
     const at = rng.int(0, field.size * field.size - 1);
     if (at === field.start || field.stars.includes(at) || best.guards.some((guard) => guard.at === at)) continue;
     const next = { ...best, guards: [...best.guards, { at, kind: rng.pick(GUARDS) }] };

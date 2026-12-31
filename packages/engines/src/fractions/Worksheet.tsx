@@ -128,10 +128,17 @@ function Fields<T>({ items, perPage, instruction, children }: { items: T[]; perP
 }
 
 const Wholes = ({ round: { look, parts }, count, isGrey }: { round: MakeRound | NameRound; count: number; isGrey(part: number): boolean }) => {
+  const { n } = useLocale();
   const wholes = wholesOf(count, parts);
   return (
     <span className="fx-paper-wholes" dir="ltr">
-      {range(wholes).map((whole) => <PaperWhole key={whole} look={look} parts={parts} isGrey={(part) => isGrey(whole * parts + part)} height={wholes > 1 ? 25 : 40} />)}
+      {range(wholes).map((whole) => (
+        <span key={whole}>
+          <PaperWhole look={look} parts={parts} isGrey={(part) => isGrey(whole * parts + part)} height={wholes > 1 ? 25 : 40} />
+          {/* As on the screen: every one of them is a whole. */}
+          {wholes > 1 && <b>= {n(1)}</b>}
+        </span>
+      ))}
     </span>
   );
 };

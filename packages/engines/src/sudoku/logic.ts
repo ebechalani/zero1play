@@ -88,14 +88,14 @@ const choose = (rng: Rng, pictures: Resource[], size: number, shuffle: boolean) 
   (shuffle ? rng.sample(pictures, size) : pictures.slice(0, size)).map(({ id }) => id);
 
 const FIRST_WORDS = {
-  pictures: text('Which picture is missing? None comes twice in a row.', 'Quelle image manque ? Pas deux fois la même par ligne.', 'مَا الصُّورَةُ النَّاقِصَة؟ لَا تَتَكَرَّرُ صُورَةٌ فِي الصَّفِّ نَفْسِه.'),
-  shapes: text('Which shape is missing? None comes twice in a row.', 'Quelle forme manque ? Pas deux fois la même par ligne.', 'مَا الشَّكْلُ النَّاقِص؟ لَا يَتَكَرَّرُ شَكْلٌ فِي الصَّفِّ نَفْسِه.'),
-  numbers: text('Which number is missing? None comes twice in a row.', 'Quel nombre manque ? Pas deux fois le même par ligne.', 'مَا الْعَدَدُ النَّاقِص؟ لَا يَتَكَرَّرُ عَدَدٌ فِي الصَّفِّ نَفْسِه.'),
+  pictures: text('Which picture is missing? Each one comes once in every row.', 'Quelle image manque ? Pas deux fois la même par ligne.', 'مَا الصُّورَةُ النَّاقِصَة؟ لَا تَتَكَرَّرُ صُورَةٌ فِي الصَّفِّ نَفْسِه.'),
+  shapes: text('Which shape is missing? Each one comes once in every row.', 'Quelle forme manque ? Pas deux fois la même par ligne.', 'مَا الشَّكْلُ النَّاقِص؟ لَا يَتَكَرَّرُ شَكْلٌ فِي الصَّفِّ نَفْسِه.'),
+  numbers: text('Which number is missing? Each one comes once in every row.', 'Quel nombre manque ? Pas deux fois le même par ligne.', 'مَا الْعَدَدُ النَّاقِص؟ لَا يَتَكَرَّرُ عَدَدٌ فِي الصَّفِّ نَفْسِه.'),
 };
 const WORDS = {
-  pictures: text('No picture twice in a row, a column or a block.', 'Pas deux fois la même image par ligne, colonne ou bloc.', 'لَا تَتَكَرَّرُ صُورَةٌ فِي صَفٍّ أَوْ عَمُودٍ أَوْ مُرَبَّع.'),
-  shapes: text('No shape twice in a row, a column or a block.', 'Pas deux fois la même forme par ligne, colonne ou bloc.', 'لَا يَتَكَرَّرُ شَكْلٌ فِي صَفٍّ أَوْ عَمُودٍ أَوْ مُرَبَّع.'),
-  numbers: text('No number twice in a row, a column or a block.', 'Pas deux fois le même nombre par ligne, colonne ou bloc.', 'لَا يَتَكَرَّرُ عَدَدٌ فِي صَفٍّ أَوْ عَمُودٍ أَوْ مُرَبَّع.'),
+  pictures: text('Each picture goes once into every row, column and block.', 'Pas deux fois la même image par ligne, colonne ou bloc.', 'لَا تَتَكَرَّرُ صُورَةٌ فِي صَفٍّ أَوْ عَمُودٍ أَوْ مُرَبَّع.'),
+  shapes: text('Each shape goes once into every row, column and block.', 'Pas deux fois la même forme par ligne, colonne ou bloc.', 'لَا يَتَكَرَّرُ شَكْلٌ فِي صَفٍّ أَوْ عَمُودٍ أَوْ مُرَبَّع.'),
+  numbers: text('Each number goes once into every row, column and block.', 'Pas deux fois le même nombre par ligne, colonne ou bloc.', 'لَا يَتَكَرَّرُ عَدَدٌ فِي صَفٍّ أَوْ عَمُودٍ أَوْ مُرَبَّع.'),
 };
 const CAGE_WORDS = {
   sum: text('No number twice in a line. Each colour adds up to its small number.', 'Pas deux fois le même nombre par ligne. Chaque couleur a son petit nombre pour somme.', 'لَا يَتَكَرَّرُ عَدَدٌ فِي صَفٍّ أَوْ عَمُود. وَمَجْمُوعُ كُلِّ لَوْنٍ هُوَ عَدَدُهُ الصَّغِير.'),

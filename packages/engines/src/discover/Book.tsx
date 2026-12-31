@@ -26,7 +26,7 @@ export interface BookProps {
 const SWIPE = 44;
 
 export function Book({ things, second, visited, isHelped, telling, env, api, onVisit, onEnd }: BookProps) {
-  const { t, n, dir } = useLocale();
+  const { t, n, listOf, dir } = useLocale();
   const audio = useAudio();
   const book = useRef<HTMLDivElement>(null);
   const from = useRef<number | null>(null);
@@ -50,7 +50,7 @@ export function Book({ things, second, visited, isHelped, telling, env, api, onV
   };
   const show = useEffectEvent(() => {
     onVisit(id);
-    api.announce([t(thing?.name), foreign].filter(Boolean).join(', '));
+    api.announce(listOf([t(thing?.name), foreign].filter((name) => !!name)));
     tell();
   });
   useEffect(() => {

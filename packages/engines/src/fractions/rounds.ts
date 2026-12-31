@@ -215,16 +215,21 @@ export function planSame(rng: Rng, limits: Limits, looks: readonly Look[], asks:
 
 /** From here on, the numbers are large, and the second one of a sum has whole bars of its own. */
 const BIG = 4;
+/** Those that have a name as a fraction: eleven tenths to fifteen tenths. */
+const NAMED_TENTHS = range(11, 15);
 /** Where there are many bars, one alone would be too easy. */
 const fewestTenths = (wholes: number) => (wholes >= BIG ? 21 : 11);
 
 export function planTenths(rng: Rng, { rounds, wholes }: Limits): TenthsRound[] {
   const next = deal(rng, wholes === 1 ? range(2, 9) : range(fewestTenths(wholes), wholes * 10 - 1).filter((tenths) => tenths % 10 > 0));
   const numbers = range(1, rounds).map(next).sort((a, b) => a - b);
+  const nextFraction = deal(rng, NAMED_TENTHS);
   // Two rounds of each kind, and the bigger number is always the harder one.
-  return numbers.map((tenths, i) => {
+  return numbers.map((number, i) => {
     const way = i % 2 === 0 ? 'lay' : 'read';
-    return { mode: 'tenths', way, tenths, asFraction: way === 'lay' && wholes > 3 && i % 4 === 2, room: Math.min(wholes, Math.floor(tenths / 10) + 2) };
+    const asFraction = way === 'lay' && wholes >= BIG && i % 4 === 2;
+    const tenths = asFraction ? nextFraction() : number;
+    return { mode: 'tenths', way, tenths, asFraction, room: Math.min(wholes, Math.floor(tenths / 10) + 2) };
   });
 }
 

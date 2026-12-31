@@ -1,7 +1,7 @@
 // A piano to play as you like. Nothing is asked, and the big button finishes.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { usePress, useStageSize, type StageProps } from '@zero1/engine-sdk';
-import { useT } from '@zero1/i18n';
+import { useLocale, useT } from '@zero1/i18n';
 import { RoundButton } from '@zero1/ui';
 import { InstrumentPicture, MIDDLE_C, Piano, PICTURED_INSTRUMENTS, Staff, useNoteNames, whiteKeys, type KeyState, type PicturedInstrument } from '../kit/music/index.ts';
 import { Choir, useSingers } from './Choir.tsx';
@@ -64,7 +64,7 @@ function SingingPiano({ env, api, button }: FreeProps & { button: ReactNode }) {
 
 /** Two octaves, six instruments, a recorder and paper that writes along. */
 function Studio({ env, api, button }: FreeProps & { button: ReactNode }) {
-  const t = useT();
+  const { t, listOf } = useLocale();
   const { nameOf } = useNoteNames();
   const stage = useRef<HTMLDivElement>(null);
   const paper = useRef<HTMLDivElement>(null);
@@ -113,7 +113,7 @@ function Studio({ env, api, button }: FreeProps & { button: ReactNode }) {
       </div>
       <div className="mu-desk">
         <div ref={paper} className="mu-sheet mu-paper" data-recording={state === 'recording' || undefined}>
-          <Staff notes={written.slice(-places).map(({ pitch }, index, { length }) => ({ pitch, state: singing[pitch] !== undefined && index === length - 1 ? 'sounds' : undefined }))} places={places} room={[MIDDLE_C, HIGHEST - 3]} label={`${t(S.mySheet)}: ${written.map(({ pitch }) => nameOf(pitch)).join(', ')}`} />
+          <Staff notes={written.slice(-places).map(({ pitch }, index, { length }) => ({ pitch, state: singing[pitch] !== undefined && index === length - 1 ? 'sounds' : undefined }))} places={places} room={[MIDDLE_C, HIGHEST - 3]} label={`${t(S.mySheet)}: ${listOf(written.map(({ pitch }) => nameOf(pitch)))}`} />
         </div>
         <div className="mu-recorder">
           <RoundButton

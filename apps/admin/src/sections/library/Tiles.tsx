@@ -94,7 +94,7 @@ interface TileProps {
 }
 
 const Tile = memo(function Tile({ thing, place, gaps, isChosen, isActive, onTick, onReach }: TileProps) {
-  const { t } = useLocale();
+  const { t, listOf } = useLocale();
   const { id, data, status } = thing;
   const name = t(data.name) || id;
   const missing = gaps ? (gaps.split(',') as Gap[]) : [];
@@ -113,7 +113,7 @@ const Tile = memo(function Tile({ thing, place, gaps, isChosen, isActive, onTick
         <span className="library-tile-place" data-missing={missing.includes('category') || undefined}>
           {place}
         </span>
-        {missing.length > 0 && <span className="sr-only">{missing.map((gap) => t(GAP_NAMES[gap])).join(', ')}</span>}
+        {missing.length > 0 && <span className="sr-only">{listOf(missing.map((gap) => t(GAP_NAMES[gap])))}</span>}
       </a>
       <label className="library-tick">
         <input type="checkbox" className="z1-check" tabIndex={-1} aria-label={t(S.choose, { name })} checked={isChosen} onChange={(event) => onTick(id, (event.nativeEvent as globalThis.MouseEvent).shiftKey)} />

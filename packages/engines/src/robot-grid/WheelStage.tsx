@@ -10,6 +10,7 @@ import { fly } from './fly.ts';
 import { planStage } from './layout.ts';
 import type { RobotConfig, RobotRound } from './logic.ts';
 import './robot-grid.css';
+import { showTimes } from './show.ts';
 import { COMMANDS, DIRECTION_NAMES, S } from './strings.ts';
 import { useAngle } from './useAngle.ts';
 import { useWalk } from './useWalk.ts';
@@ -21,7 +22,6 @@ import { DIRECTIONS, same, type Cell } from './world.ts';
 /** One order takes this long at normal speed, and a whole run at most so long. */
 const PACE = 420;
 const WHOLE = 9000;
-const ANSWER = 5000;
 /** A second tap this soon after play is not meant for the stop button that has just taken its place. */
 const DOUBLE_TAP = 500;
 
@@ -205,15 +205,11 @@ export function WheelStage({ round, roundIndex, env, api, wheel }: StageProps<Ro
     stop();
     setMissed(null);
     const beads = wheel.slots.map(newBead);
-    const gap = 420 / env.speed;
+    const made = runWheel(map, wheel.slots, wheel.times);
+    const pace = showTimes({ beads: beads.length, steps: made.steps.length, speed: env.speed });
     const fill = (count: number) => change({ slots: Array.from({ length: maxBlocks }, (_, i) => (i < count ? beads[i] : null)), times: wheel.times });
-    const timers = beads.map((_, i) => setTimeout(() => fill(i + 1), 300 + i * gap));
-    timers.push(
-      setTimeout(() => {
-        const made = runWheel(map, wheel.slots, wheel.times);
-        start(made, { playing: true, pace: Math.min(PACE / env.speed, ANSWER / made.steps.length) });
-      }, 550 + beads.length * gap),
-    );
+    const timers = beads.map((_, i) => setTimeout(() => fill(i + 1), pace.first + i * pace.gap));
+    timers.push(setTimeout(() => start(made, { playing: true, pace: pace.pace }), pace.start));
     fill(0);
     return () => timers.forEach(clearTimeout);
   });

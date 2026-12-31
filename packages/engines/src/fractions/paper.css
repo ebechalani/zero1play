@@ -32,6 +32,8 @@
   .fx-paper-ask { display: grid; flex: none; justify-items: center; gap: 1.5mm; max-width: 26mm; }
   .fx-paper-ask > small { font-size: 3.6mm; line-height: 1.3; text-align: center; }
   .fx-paper-wholes { display: grid; gap: 1.5mm; }
+  .fx-paper-wholes > span { display: flex; align-items: center; gap: 1.5mm; }
+  .fx-paper-wholes b { font-family: var(--font-display); font-size: 5mm; font-weight: var(--font-weight-semibold); white-space: nowrap; }
   .fx-paper-whole { display: block; flex: none; }
   .fx-paper-whole :is(path, circle, rect) { fill: #fff; stroke: var(--color-ink); stroke-width: 1.8; stroke-linejoin: round; print-color-adjust: exact; }
   .fx-paper-whole [data-grey], .fx-paper-bars [data-grey] { fill: #aab3cf; }

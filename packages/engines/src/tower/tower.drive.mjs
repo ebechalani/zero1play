@@ -21,16 +21,21 @@ const at = async (table, i, high = 0.8) => {
   const { x, y, width, height } = await pole(table, i).boundingBox();
   return { x: x + width / 2, y: y + height * high };
 };
-/** Every ring lies still. A flight has several parts, so the rings have to rest for a while. */
-const settled = async (table) => {
-  const places = () => table.page.evaluate(() => [...document.querySelectorAll('.tw-ring')].map((ring) => getComputedStyle(ring).transform).join());
-  for (let before = '', same = 0; same < 3; ) {
-    const now = await places();
-    same = now === before ? same + 1 : 0;
+/** Every ring lies still. A flight has several parts, and a busy computer shows few pictures: so real pictures count, not time. */
+const settled = ({ page }) => page.evaluate(async () => {
+  const picture = () => new Promise(requestAnimationFrame);
+  const halves = [...document.querySelectorAll('.tw-ring')];
+  const flies = () => halves.some((half) => half.getAnimations().some((animation) => animation.playState !== 'finished'));
+  const places = () => halves.map((half) => getComputedStyle(half).transform).join();
+  const end = performance.now() + 15_000;
+  for (let before = '', same = 0; same < 4; ) {
+    if (performance.now() > end) throw new Error('the rings never come to rest');
+    await picture();
+    const now = places();
+    same = now === before && !flies() ? same + 1 : 0;
     before = now;
-    await table.page.waitForTimeout(90);
   }
-};
+});
 const ringAt = ({ page }, ring) => page.evaluate((ring) => {
   const stage = document.querySelector('.tw-stage').getBoundingClientRect();
   const { m41, m42 } = new DOMMatrix(getComputedStyle(document.querySelector(`[data-ring="${ring}"]`)).transform);
@@ -152,11 +157,15 @@ check('many moves are fine, and a riddle tells of fewer', demo('Three'), async (
 
 check('a menu that opens puts the ring back', demo('Two'), async (table) => {
   await pole(table, 0).click();
-  await table.page.getByRole('button', { name: 'Pause' }).click();
-  await settled(table);
-  equal('nothing is in hand', await table.page.locator('[data-mark="held"]').count(), 0);
+  await pause(table);
+  await until(table, 'nothing is in hand', () => !document.querySelector('[data-mark="held"]'));
   await pole(table, 1).click({ force: true });
   equal('the sticks', await sticks(table), ['red, purple', 'empty', 'empty']);
+  // It waits in the air like everything else, and flies home when the game goes on.
+  await table.page.getByRole('button', { name: 'Go on' }).or(table.page.getByRole('button', { name: 'Pause' })).first().click();
+  await settled(table);
+  const [ring, stick] = [await ringAt(table, 0), await at(table, 0)];
+  truthy('the ring is not at home', Math.abs(ring.x - stick.x) < 2);
 });
 
 check('calm mode: rings are at their place at once', demo('Two', '&reduced=1'), async (table) => {
@@ -170,10 +179,45 @@ check('the window turns while a ring is in hand', demo('Five'), async (table) =>
   await pole(table, 0).click();
   await table.page.setViewportSize({ width: 390, height: 844 });
   await table.page.waitForTimeout(400);
+  await settled(table);
   const [ring, stick] = [await ringAt(table, 0), await at(table, 0, 0.1)];
   truthy('the ring floats elsewhere', Math.abs(ring.x - stick.x) < 2 && ring.y < stick.y + 60);
   await pole(table, 1).click();
   equal('the sticks', (await sticks(table))[1], 'red');
 });
+
+const rests = (table) => table.page.evaluate(() => new Promise((resolve) => {
+  const lines = () => document.querySelectorAll('.z1-harness-log li').length;
+  const before = lines();
+  setTimeout(() => resolve(lines() - before), 1200);
+}));
+const pause = (table) => table.page.getByRole('button', { name: 'Pause' }).click();
+
+check('a menu stops the last ring and its song, and both go on afterwards', demo('Two'), async (table) => {
+  for (const i of [0, 1, 0, 2, 1, 2]) await pole(table, i).click();
+  await pause(table);
+  equal('lines while the menu is open', await rests(table), 0);
+  equal('the reports', await reports(table), SOLVED().slice(0, 3));
+  await table.page.getByRole('button', { name: 'Go on' }).or(table.page.getByRole('button', { name: 'Pause' })).first().click();
+  await logged(table, 'complete');
+});
+
+check('a hint for the ring that is in hand shows where it goes', demo('Two'), async (table) => {
+  await pole(table, 0).click();
+  await table.page.locator('.z1-harness-top button').click();
+  await logged(table, 'announce "the red ring, size 1: to pole 2"');
+  truthy('nobody shows the way', (await table.page.locator('.tw-dot').count()) > 4);
+});
+
+for (const speed of [1, 0.5]) {
+  check(`the longest solution is over in time at speed ${speed}`, demo('Five', `&speed=${speed}&reveal=1`), async (table) => {
+    const start = Date.now();
+    await until(table, 'the tower stands', () => document.querySelectorAll('.tw-pole')[2].ariaLabel.split('ring').length === 6);
+    await settled(table);
+    truthy(`it took ${Date.now() - start} ms`, Date.now() - start < 7000);
+    equal('moves', await table.page.locator('.tw-count b').textContent(), '31');
+    equal('the reports', await reports(table), []);
+  });
+}
 
 await runChecks();

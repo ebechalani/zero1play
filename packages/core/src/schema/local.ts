@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { zLang, zLocalizedText } from '../lang.ts';
 import { zActivity } from './activity.ts';
-import { zDifficulty, zId, zTimestamp } from './common.ts';
+import { zDifficulty, zHash, zId, zTimestamp } from './common.ts';
 import { zPackManifest, zPackSummary } from './release.ts';
 
 /* Everything in this file stays on the device. */
@@ -100,6 +100,30 @@ export const zSavedSession = z.object({
   missed: z.array(zId),
 });
 export type SavedSession = z.infer<typeof zSavedSession>;
+
+/** What a finished painting can be stored as. */
+export const PICTURE_TYPES = ['image/png', 'image/webp', 'image/svg+xml'] as const;
+
+/** A picture that a child has painted, in the album of that child. Its file is stored by its hash, like all others. */
+export const zAlbumPicture = z.object({
+  id: zId,
+  profileId: zId,
+  /** The game it was painted in. */
+  activityId: zId,
+  /** The day it was painted, as far as the device knows. */
+  at: zTimestamp,
+  /** Newer pictures have a larger number. The day does not tell, because a clock can be wrong and is put right later. */
+  order: z.number(),
+  hash: zHash,
+  mime: z.enum(PICTURE_TYPES),
+  /** The size of the file, so that it can be handed on like any other. */
+  bytes: z.number().int().nonnegative(),
+  width: z.number().positive(),
+  height: z.number().positive(),
+});
+export type AlbumPicture = z.infer<typeof zAlbumPicture>;
+/** A picture that has just been finished, on its way into the album. */
+export type KeptPicture = Pick<AlbumPicture, 'mime' | 'width' | 'height'> & { bytes: Uint8Array<ArrayBuffer> };
 
 /** An earlier state of a teacher activity, kept so work can be restored. */
 export const zActivityRevision = z.object({

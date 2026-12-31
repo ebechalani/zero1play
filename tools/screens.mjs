@@ -4,7 +4,7 @@
 // Options: --high 420 (height of a row)  --wait 900 (ms)  --click "<selector>;<selector>" (on every screen)
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { picturesReady, withBrowser } from './lib/browser.mjs';
+import { picturesReady, withBrowser, workbenchThere } from './lib/browser.mjs';
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => {
@@ -37,6 +37,7 @@ async function shoot(browser, screen) {
       const page = await context.newPage();
       page.on('pageerror', (error) => errors.push(`page error: ${error.message}`));
       page.on('console', (message) => message.type() === 'error' && errors.push(`console: ${message.text()}`));
+      await workbenchThere();
       await page.goto(`http://localhost:5199/?demo=${address}`, { waitUntil: 'load', timeout: 30_000 });
       await page.addStyleTag({ content: 'vite-error-overlay { display: none !important; }' });
       await page.waitForFunction(() => (document.getElementById('root')?.childElementCount ?? 1) > 0, null, { timeout: 20_000 }).catch(() => {
@@ -47,7 +48,7 @@ async function shoot(browser, screen) {
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(wait);
       for (const selector of clicks) {
-        await page.click(selector, { timeout: 5000 });
+        await page.click(selector, { timeout: 15_000 });
         await page.waitForTimeout(350);
       }
       await picturesReady(page);

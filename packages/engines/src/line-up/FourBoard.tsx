@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { usePress } from '@zero1/engine-sdk';
-import { useT } from '@zero1/i18n';
+import { useLocale } from '@zero1/i18n';
 import { Piece } from '../kit/match/Piece.tsx';
 import { gridPlaces, usePlaces } from '../kit/match/places.ts';
 import type { Side } from '../kit/match/rules.ts';
@@ -21,7 +21,7 @@ export const fourAspect = ({ cols, rows }: Shape) => (cols + 2 * POST) / heightO
 
 /** A stand with holes. A piece hangs above it and falls down behind the front. */
 export function FourBoard({ match, rules, shape: { cols, rows }, size, placeName, api }: BoardProps) {
-  const t = useT();
+  const { t, listOf } = useLocale();
   const { state, names, moves, tip, last, turn, count } = match;
   const places = usePlaces(gridPlaces(cols, 1), Math.floor(cols / 2));
   const [aim, setAim] = useState(places.at);
@@ -58,7 +58,7 @@ export function FourBoard({ match, rules, shape: { cols, rows }, size, placeName
   };
   const content = (column: number) => {
     const pieces = Array.from({ length: rows }, (_, i) => state.cells[(rows - 1 - i) * cols + column]!).filter((cell) => cell !== EMPTY);
-    return pieces.length > 0 ? pieces.map((side) => names[Number(side)]).join(', ') : t(S.empty);
+    return pieces.length > 0 ? listOf(pieces.map((side) => names[Number(side)]!)) : t(S.empty);
   };
   const canPlay = moves.length > 0 && turn !== null;
   const over = tip ?? aim;

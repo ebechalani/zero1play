@@ -1,0 +1,566 @@
+@layer theme, base, components, utilities;
+
+/* `--u` is the width of a wagon, and `--h` its height. */
+@layer components {
+  .train-stage {
+    --ahead: -1;
+    height: 100%;
+  }
+  [dir='rtl'] .train-stage {
+    --ahead: 1;
+  }
+  .train-table {
+    --h: calc(var(--u) * var(--tall));
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: var(--edge, 12px);
+  }
+
+  /* ---------- Wagons ---------- */
+
+  .train-wagon,
+  .train-engine {
+    --h: calc(var(--u) * var(--tall));
+    position: relative;
+    display: block;
+    width: var(--u);
+    height: var(--h);
+  }
+  .train-engine {
+    width: calc(var(--u) * 1.3);
+    cursor: pointer;
+  }
+  .train-body {
+    position: absolute;
+    inset: 0;
+  }
+  [dir='rtl'] .train-body {
+    transform: scaleX(-1);
+  }
+  .train-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .train-wheel {
+    position: absolute;
+    aspect-ratio: 1;
+  }
+  .train-picture {
+    position: absolute;
+    left: 16%;
+    bottom: 37%;
+    width: 68%;
+    height: 62%;
+    pointer-events: none;
+  }
+  .train-pane {
+    position: absolute;
+    overflow: hidden;
+    border-radius: 22%;
+    pointer-events: none;
+  }
+  .train-friend {
+    position: absolute;
+    left: -14%;
+    top: 4%;
+    width: 128%;
+  }
+  /* Everybody stands on the same ground, but not everybody is as tall as One. */
+  .train-pane:not([data-friend='one']) .train-friend {
+    top: -58%;
+  }
+
+  /* ---------- The station ---------- */
+
+  .train-station {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    border-radius: clamp(1.25rem, 3cqmin, 2rem);
+    background: #cdeeff;
+    box-shadow:
+      0 0.375rem 0 #8ac7e6,
+      0 0.75rem 1.5rem rgb(30 42 90 / 0.22);
+  }
+  /* Whatever rolls disappears behind the edge. Wagons that fly from the shed may cross it. */
+  .train-station[data-rolling] {
+    overflow: hidden;
+  }
+  .train-land {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+  }
+  .train-rails,
+  .train-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: calc(var(--edge) * 0.8);
+  }
+  .train-row {
+    position: relative;
+    flex: none;
+    display: block;
+    height: calc(var(--u) * (var(--tall) + var(--bed) + var(--air)));
+  }
+  .train-sign {
+    position: absolute;
+    top: 0.375rem;
+    inset-inline: 0.75rem;
+    width: fit-content;
+    max-width: calc(100% - 1.5rem);
+    margin: 0 auto;
+    padding: 0.125em 0.9em;
+    border-radius: 1em;
+    background: #ffffff;
+    box-shadow: 0 0.1875rem 0 #b9d6ee;
+    color: var(--color-ink);
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    text-wrap: balance;
+    animation: train-sign calc(320ms / var(--speed)) ease-out;
+  }
+  .train-table[data-calm] .train-sign {
+    animation: none;
+  }
+  /* Stones, sleepers and the rail. */
+  .train-rails i {
+    position: absolute;
+    inset: auto 0 0;
+    height: calc(var(--u) * var(--bed) + 0.25rem);
+    background:
+      linear-gradient(#f4f7ff, #b7c4e6 45%, #8593c4) 0 0 / 100% calc(var(--u) * 0.035 + 2px) no-repeat,
+      repeating-linear-gradient(90deg, transparent 0 calc(var(--u) * 0.1), #a8693f calc(var(--u) * 0.1) calc(var(--u) * 0.2)) 0 calc(var(--u) * 0.035 + 2px) / 100% calc(var(--u) * 0.055) no-repeat,
+      linear-gradient(#e3b984, #c98a4b) 0 100% / 100% calc(100% - var(--u) * 0.03) no-repeat;
+  }
+  .train-roll {
+    position: absolute;
+    inset: auto 0 calc(var(--u) * var(--bed) - 0.0625rem);
+    display: flex;
+    justify-content: center;
+    gap: calc(var(--u) * var(--gap));
+  }
+  /* The second row goes on where the first one begins. */
+  .train-row ~ .train-row .train-roll {
+    justify-content: center;
+  }
+  .train-cell {
+    position: relative;
+    display: block;
+    flex: none;
+  }
+  /* The hook between two wagons. */
+  .train-cell::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: calc(100% - var(--u) * 0.045);
+    bottom: calc(var(--h) * 0.2);
+    z-index: 2;
+    width: calc(var(--u) * (var(--gap) + 0.09));
+    height: calc(var(--u) * 0.055);
+    border-radius: 999px;
+    background: linear-gradient(var(--color-yellow-light), var(--color-yellow) 40%, var(--color-yellow-deep));
+    opacity: 0;
+    transform: scale(0.2);
+    transition:
+      opacity 160ms,
+      transform calc(260ms / var(--speed)) var(--ease-toy);
+  }
+  .train-cell[data-hooked]::after {
+    opacity: 1;
+    transform: none;
+  }
+  .train-number {
+    position: absolute;
+    top: calc(100% - var(--u) * 0.06);
+    left: 50%;
+    z-index: 3;
+    min-width: max(1.625rem, calc(var(--u) * 0.28));
+    padding-inline: 0.3em;
+    border-radius: 999px;
+    background: linear-gradient(#ffffff, #e3eafb);
+    box-shadow: 0 2px 0 #8593c4;
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: max(1.125rem, calc(var(--u) * 0.2));
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.3;
+    text-align: center;
+    transform: translateX(-50%);
+  }
+
+  /* ---------- Rolling ---------- */
+
+  .train-layer[data-move='away'] {
+    visibility: hidden;
+  }
+  .train-layer[data-move='in'] .train-roll {
+    animation: train-in calc(800ms / var(--speed)) cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+  }
+  .train-layer[data-move='out'] .train-roll {
+    animation: train-out calc(1150ms / var(--speed)) cubic-bezier(0.55, 0.05, 0.85, 0.5) forwards;
+  }
+  .train-layer[data-move='in'] .train-wheel {
+    animation: train-spin calc(800ms / var(--speed)) cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  .train-layer[data-move='out'] .train-wheel {
+    animation: train-spin calc(1150ms / var(--speed)) cubic-bezier(0.55, 0.05, 0.85, 0.5);
+  }
+  .train-steam {
+    position: absolute;
+    inset-inline-start: 24%;
+    top: 2%;
+  }
+  .train-steam i {
+    position: absolute;
+    left: calc(var(--u) * -0.09);
+    top: calc(var(--u) * -0.12);
+    width: calc(var(--u) * 0.18);
+    height: calc(var(--u) * 0.18);
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #ffffff 40%, #dfe9fb);
+    opacity: 0;
+    animation: train-steam calc(2.4s / var(--speed)) ease-out infinite;
+  }
+  .train-steam i:nth-child(2) {
+    animation-delay: calc(0.8s / var(--speed));
+  }
+  .train-steam i:nth-child(3) {
+    animation-delay: calc(1.6s / var(--speed));
+  }
+  .train-table[data-calm] :is(.train-roll, .train-wheel, .train-steam i, .train-signal, .train-signal::before, .train-ghost, .train-slot::before, .train-place::before) {
+    animation: none;
+  }
+  .train-table[data-calm] .train-layer[data-move='out'] {
+    visibility: hidden;
+  }
+
+  /* ---------- Places ---------- */
+
+  .train-touch {
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--u) * 0.14);
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .train-place {
+    width: var(--u);
+    height: var(--h);
+    --piece-w: var(--u);
+    --piece-h: var(--h);
+  }
+  .train-place:has(.train-wagon) {
+    cursor: pointer;
+  }
+  .train-place [data-flying] {
+    z-index: 30;
+  }
+  /* A wagon of light: here something is missing. */
+  .train-ghost {
+    --ring: max(3px, calc(var(--u) * 0.035));
+    position: absolute;
+    isolation: isolate;
+    inset: 26% 4% 17%;
+    border-radius: calc(var(--u) * 0.16);
+    background: linear-gradient(#ffffff, #eef4ff);
+    box-shadow: inset 0 calc(var(--u) * -0.05) 0 #cfdcfb;
+    opacity: 0.74;
+  }
+  .train-ghost i {
+    position: absolute;
+    z-index: -1;
+    left: 14%;
+    bottom: calc(var(--u) * -0.135);
+    width: calc(var(--u) * 0.21);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 22%, #cfdcfb 26% 58%, #ffffff 62%);
+  }
+  .train-ghost i + i {
+    left: auto;
+    right: 14%;
+  }
+  .train-place[data-next] .train-ghost {
+    background: linear-gradient(#ffffff, var(--color-yellow-soft));
+    box-shadow:
+      inset 0 0 0 var(--ring) var(--color-yellow),
+      0 0 0 var(--ring) #ffffff;
+    opacity: 1;
+    animation: train-wait calc(1.5s / var(--speed)) ease-in-out infinite;
+  }
+  .train-place[data-next] .train-ghost i {
+    bottom: calc(var(--u) * -0.15);
+    background: radial-gradient(circle, #ffffff 22%, var(--color-yellow) 26%);
+  }
+  .train-place[data-strong] .train-ghost {
+    background: linear-gradient(#ffffff, var(--color-yellow-light));
+  }
+  .train-place[data-view='over'] .train-ghost {
+    background: linear-gradient(#ffffff, var(--color-leaf-light));
+    box-shadow:
+      inset 0 0 0 var(--ring) var(--color-leaf),
+      0 0 0 var(--ring) #ffffff;
+    opacity: 1;
+  }
+  /* The wagon that a question is about, and the one that a hint shows. */
+  .train-place[data-clue]::before,
+  .train-slot[data-glow]::before {
+    content: '';
+    position: absolute;
+    inset: -5% -1% -3%;
+    border-radius: calc(var(--u) * 0.2);
+    background: radial-gradient(circle at 50% 45%, #ffffff, var(--color-yellow-light) 75%);
+    box-shadow:
+      inset 0 0 0 max(3px, calc(var(--u) * 0.035)) var(--color-yellow),
+      0 0 0 max(3px, calc(var(--u) * 0.025)) #ffffff;
+    animation: train-wait calc(1.5s / var(--speed)) ease-in-out infinite;
+  }
+
+  /* ---------- The shed ---------- */
+
+  .train-shed {
+    --h: calc(var(--u) * var(--tall));
+    position: relative;
+    flex: none;
+    padding-top: calc(var(--roof) - 0.5rem);
+  }
+  .train-roof {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--roof);
+    border-radius: calc(var(--roof) * 0.55) calc(var(--roof) * 0.55) 0.75rem 0.75rem;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 calc(var(--roof) * 0.9), rgb(255 255 255 / 0.2) calc(var(--roof) * 0.9) calc(var(--roof) * 1.8)),
+      linear-gradient(#ff9c8f, #ff6b6b 38%, #e0455a);
+    box-shadow:
+      inset 0 0.1875rem 0 rgb(255 255 255 / 0.5),
+      0 0.3125rem 0 #a92b55;
+    z-index: 1;
+  }
+  .train-hall {
+    position: relative;
+    height: var(--hall);
+    overflow: hidden;
+    border-radius: 0 0 clamp(1.25rem, 3cqmin, 2rem) clamp(1.25rem, 3cqmin, 2rem);
+    background: linear-gradient(#8f86d8, #c5c0f5 26%, #d9d6fb);
+    box-shadow:
+      inset 0 0 0 0.375rem #7a6fd0,
+      0 0.375rem 0 #56499f,
+      0 0.75rem 1.5rem rgb(30 42 90 / 0.24);
+  }
+  /* A wagon that is taken out must not be cut off by the wall. */
+  .train-shed[data-open] .train-hall {
+    overflow: visible;
+  }
+  .train-choices {
+    display: grid;
+    align-content: center;
+    justify-content: center;
+    justify-items: center;
+    height: 100%;
+  }
+  .train-slot {
+    position: relative;
+    display: block;
+    width: var(--u);
+    height: var(--h);
+    margin: calc(var(--u) * 0.05);
+    --piece-w: var(--u);
+    --piece-h: var(--h);
+  }
+  /* A wagon that is coupled leaves no shadow of its place behind. */
+  .train-place .z1-drag-home::before {
+    content: none;
+  }
+  .train-slot .z1-drag-home::before {
+    inset: 55% 8% 4%;
+  }
+  /* The door rolls up. */
+  .train-door {
+    position: absolute;
+    inset: 0.375rem;
+    border-radius: 0 0 1rem 1rem;
+    background:
+      linear-gradient(90deg, rgb(255 255 255 / 0.22), transparent 30% 78%, rgb(30 42 90 / 0.16)),
+      repeating-linear-gradient(#a99bf0 0 0.1875rem, #8b7de6 0.1875rem 1.125rem, #6a5bc7 1.125rem 1.375rem);
+    pointer-events: none;
+    transition:
+      transform calc(520ms / var(--speed)) ease-in-out,
+      opacity calc(520ms / var(--speed)) ease-in;
+    transform-origin: top;
+  }
+  /* The bar to pull it down. */
+  .train-door::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 0.75rem;
+    border-radius: 0 0 1rem 1rem;
+    background: linear-gradient(var(--color-yellow-light), var(--color-yellow) 40%, var(--color-yellow-deep));
+  }
+  .train-shed[data-open] .train-door {
+    opacity: 0;
+    transform: scaleY(0.04);
+  }
+
+  .train-signal {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    top: calc(var(--roof) / 2 - var(--lamp) * 0.62);
+    width: var(--lamp);
+    height: var(--lamp);
+    margin-inline-start: calc(var(--lamp) / -2);
+    padding: calc(var(--lamp) * 0.1);
+    border: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #5a6bb0, #2c3a74 45%, #1e2a5a);
+    box-shadow: 0 calc(var(--lamp) * 0.06) calc(var(--lamp) * 0.14) rgb(30 42 90 / 0.45);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform calc(520ms / var(--speed)) var(--ease-toy);
+  }
+  [dir='rtl'] .train-signal {
+    left: auto;
+    right: 50%;
+  }
+  .train-signal span {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 26%, #d5f7ff, #3fb6f0 45%, #1b76c9);
+    box-shadow: inset 0 0.125rem 0.125rem rgb(255 255 255 / 0.6);
+    color: var(--color-white);
+  }
+  .train-signal svg {
+    width: 62%;
+    height: 62%;
+  }
+  .train-signal[data-green] {
+    transform: translateY(calc(var(--roof) / 2 + var(--lamp) * 0.12 + var(--hall) / 2)) scale(var(--large));
+  }
+  .train-signal[data-green] span {
+    background: radial-gradient(circle at 34% 26%, #dcffc2, #5cc45a 46%, #1f8a4e);
+  }
+  .train-signal::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -14%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(183 255 140 / 0.95) 72%, rgb(183 255 140 / 0));
+    opacity: 0;
+  }
+  .train-signal[data-green][data-ready]::before {
+    animation: train-beckon calc(1.4s / var(--speed)) ease-in-out infinite;
+  }
+  .train-signal[aria-disabled] {
+    cursor: default;
+  }
+  .train-signal[aria-disabled]:not([data-green]) span {
+    background: radial-gradient(circle at 34% 26%, #ffffff, #b7c4e6 50%, #8593c4);
+  }
+}
+
+@keyframes train-sign {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@keyframes train-in {
+  from {
+    transform: translateX(calc(var(--way) * var(--ahead) * -1));
+  }
+}
+@keyframes train-out {
+  to {
+    transform: translateX(calc(var(--way) * var(--ahead) * 1.05));
+  }
+}
+@keyframes train-spin {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(-1080deg);
+  }
+}
+@keyframes train-steam {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  20% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--u) * 0.16 * var(--ahead) * -1), calc(var(--u) * -0.5)) scale(1.7);
+  }
+}
+@keyframes train-wait {
+  50% {
+    transform: scale(1.05, 1.04);
+  }
+}
+@keyframes train-beckon {
+  50% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+}
+
+/* ---------- Paper ---------- */
+
+@layer components {
+  .train-paper {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 2mm;
+  }
+  .train-paper .train-steam {
+    display: none;
+  }
+  .train-paper-train {
+    display: flex;
+    justify-content: center;
+    gap: calc(var(--u) * 0.03);
+    padding-bottom: 1.4mm;
+    border-bottom: 0.7mm solid var(--color-ink);
+  }
+  .train-paper-cover {
+    margin: 0;
+    padding-bottom: 1mm;
+    border-bottom: 0.35mm dashed var(--color-ink-3);
+    color: var(--color-ink-2);
+    font-size: 4mm;
+    text-align: center;
+  }
+  .train-paper-shed {
+    display: grid;
+    justify-content: space-evenly;
+    gap: 2mm 4mm;
+  }
+  .train-paper-shed > span {
+    display: grid;
+    justify-items: center;
+    gap: 1.4mm;
+  }
+}

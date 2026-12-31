@@ -1,10 +1,10 @@
 // The last task in space: every planet flies back to its place in the row.
 import { useEffect, useEffectEvent, useState } from 'react';
-import { DragArea, DragPiece, DropTarget, FitText, heard, StageLayout, Tile, useEnding, useMarks, type Drop, type StageProps } from '@zero1/engine-sdk';
+import { DragArea, DragPiece, DropTarget, FitText, heard, showPace, StageLayout, Tile, useEnding, useMarks, type Drop, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { DiscoverConfig, OrderRound } from './logic.ts';
 import { Planet } from './Planet.tsx';
-import type { SkyId } from './pools.ts';
+import { rankOf, type SkyId } from './pools.ts';
 import { SKY_WORDS } from './sky.ts';
 import { S } from './strings.ts';
 
@@ -31,9 +31,9 @@ export function Order({ round: { things, tray }, env, api }: StageProps<Discover
   }, [env.hint]);
   useEffect(() => {
     if (!env.reveal || next === undefined) return;
-    const timer = setTimeout(() => setPlaced([...placed, next]), SHOW / env.speed);
+    const timer = setTimeout(() => setPlaced([...placed, next]), showPace(things.length, SHOW / env.speed));
     return () => clearTimeout(timer);
-  }, [env.reveal, env.speed, next, placed]);
+  }, [env.reveal, env.speed, next, placed, things.length]);
 
   const drop = ({ pieceId, targetId, target }: Drop) => {
     const index = things.findIndex((_, i) => placeOf(i) === targetId);
@@ -60,20 +60,20 @@ export function Order({ round: { things, tray }, env, api }: StageProps<Discover
           max: 210,
           children: (
             <>
-              <span className="di-first" aria-hidden="true">
+              <span className="di-first" data-far={rankOf(things[0]) > 1 || undefined} aria-hidden="true">
                 <Planet id="sun" />
               </span>
               {things.map((id, i) => {
                 const isFilled = placed.includes(id);
                 return (
-                  <DropTarget key={id} id={placeOf(i)} label={t(S.seat, { n: n(i + 1) })} accepts={!isFilled} className="di-seat" data-filled={isFilled || undefined} data-free={(i === free && !env.reveal) || undefined} data-helped={(i === free && env.hint > 0) || undefined}>
+                  <DropTarget key={id} id={placeOf(i)} label={t(S.seat, { n: n(rankOf(id)) })} accepts={!isFilled} className="di-seat" data-filled={isFilled || undefined} data-free={(i === free && !env.reveal) || undefined} data-helped={(i === free && env.hint > 0) || undefined}>
                     <span className="di-hole">
                       {isFilled ? (
                         <DragPiece id={id} label={t(nameOf(id))} disabled>
                           <Planet id={id as SkyId} />
                         </DragPiece>
                       ) : (
-                        <b>{n(i + 1)}</b>
+                        <b>{n(rankOf(id))}</b>
                       )}
                     </span>
                     {isFilled && <FitText className="di-tile-name">{t(nameOf(id))}</FitText>}

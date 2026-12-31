@@ -20,7 +20,7 @@ const TOUCHABLE = 64;
 let hasKeys = false;
 
 export function Stage({ round: { targetId, choiceIds, prompt, showWord }, env, api }: StageProps<ListenConfig, ListenRound>) {
-  const { t, n, lang } = useLocale();
+  const { t, n, listOf } = useLocale();
   const stage = useRef<HTMLDivElement>(null);
   const toy = useRef<HTMLButtonElement>(null);
   const { width, height } = useStageSize(stage);
@@ -69,7 +69,7 @@ export function Stage({ round: { targetId, choiceIds, prompt, showWord }, env, a
       const next = open.slice(Math.max(2, Math.ceil(choiceIds.length / 2)) - 1);
       setResting(next);
       const names = choiceIds.filter((id) => id === targetId || (open.includes(id) && !next.includes(id))).map(labelOf);
-      api.announce(t(S.oneOf, { names: names.join(lang === 'ar' ? '، ' : ', ') }));
+      api.announce(t(S.oneOf, { names: listOf(names) }));
     }
     listening.askAgain();
   });

@@ -90,7 +90,7 @@ for (const [level, cols] of [[1, 5], [2, 7]]) {
     await search(table, cols, mouse);
     await isComplete(table);
     const [found, few] = await attempts(table);
-    truthy(`the treasure was reported, not "${found}"`, /^attempt treasure-0: correct \(/.test(found));
+    truthy(`the treasure was reported, not "${found}"`, found.startsWith('attempt treasure-0: correct ('));
     equal('the question about few stones', few, 'attempt few: correct');
   });
 }

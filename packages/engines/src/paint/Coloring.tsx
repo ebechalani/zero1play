@@ -3,8 +3,9 @@ import type { StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { ALBUM, type PictureId } from './album.ts';
 import { ColorField } from './ColorField.tsx';
-import { PatternLook } from './ColorPicture.tsx';
+import { ColorPicture, PatternLook } from './ColorPicture.tsx';
 import { fieldsOf, PATTERNS, type Paint, type Pattern } from './fields.ts';
+import { pictureOfDrawing } from './keep.ts';
 import type { ColorInRound, PaintConfig } from './logic.ts';
 import { noteOf } from './notes.ts';
 import { COLOR_NAMES } from './names.ts';
@@ -35,7 +36,7 @@ export function Coloring({ round: { colors, picture: first, pictures }, env, api
   const picture = PICTURES[id];
   const steps = albums[id] ?? [NOTHING];
   const paints = steps[steps.length - 1];
-  const finish = useFinish({ env, api }, paints.size > 0);
+  const finish = useFinish({ env, api }, paints.size > 0, pictureOfDrawing);
   const isOff = env.paused || finish.isFramed;
   const hasBegun = Object.keys(albums).length > 0;
 
@@ -134,6 +135,12 @@ export function Coloring({ round: { colors, picture: first, pictures }, env, api
           onFill={fill}
         />
       </div>
+      {/* For the album: the picture without everything that can be touched. */}
+      {finish.isFramed && (
+        <div className="pt-kept" hidden>
+          <ColorPicture picture={picture} paints={paints} />
+        </div>
+      )}
       {isChoosing && (
         <PictureChoice
           pictures={pictures}

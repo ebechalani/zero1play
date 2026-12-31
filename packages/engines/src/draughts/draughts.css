@@ -1,0 +1,463 @@
+@layer theme, base, components, utilities;
+
+/* A draughtboard looks the same in every language, so everything on it uses `left` on purpose.
+   `--c` is a square, `--rim` the edge around them in squares. */
+@layer components {
+  .dr-board {
+    position: relative;
+    z-index: 1;
+    width: calc((var(--size) + 2 * var(--rim)) * var(--c));
+    height: calc((var(--size) + 2 * var(--rim) + var(--lip)) * var(--c));
+    font-family: var(--font-display);
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* The frame is a tray of wood. */
+  .dr-board::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 calc(var(--lip) * var(--c));
+    border-radius: calc(var(--c) * 0.42);
+    background: linear-gradient(150deg, #ffe9c2, #f2c078 34%, #c98a4b);
+    box-shadow:
+      inset 0 calc(var(--c) * 0.045) calc(var(--c) * 0.03) rgb(255 255 255 / 0.8),
+      inset 0 calc(var(--c) * -0.05) calc(var(--c) * 0.06) rgb(142 90 52 / 0.65),
+      0 calc(var(--c) * 0.14) 0 #8e5a34,
+      0 calc(var(--c) * 0.26) calc(var(--c) * 0.24) rgb(30 42 90 / 0.35);
+  }
+  .dr-area {
+    position: absolute;
+    top: calc(var(--rim) * var(--c));
+    left: calc(var(--rim) * var(--c));
+    width: calc(var(--size) * var(--c));
+    height: calc(var(--size) * var(--c));
+    border-radius: calc(var(--c) * 0.2);
+    background: linear-gradient(145deg, #fffaf0, #f3e6d3);
+    box-shadow: 0 0 0 calc(var(--c) * 0.035) #8e5a34;
+    touch-action: none;
+  }
+  .dr-square,
+  .dr-token,
+  .dr-place {
+    position: absolute;
+    left: calc(var(--x) * var(--c));
+    top: calc(var(--y) * var(--c));
+    width: var(--c);
+    height: var(--c);
+  }
+  /* The dark squares are shallow hollows of plum-coloured vinyl, in which blue and orange both shine. */
+  .dr-square {
+    border-radius: calc(var(--c) * 0.13);
+    background: linear-gradient(145deg, #4d4391, #6358ad);
+    box-shadow: inset calc(var(--c) * 0.03) calc(var(--c) * 0.045) calc(var(--c) * 0.05) rgb(30 23 87 / 0.6);
+  }
+  .dr-square::before,
+  .dr-square::after {
+    content: '';
+    position: absolute;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  /* What a square says about itself fills it: the last move, a hint, a piece in the hand, one that can be taken. */
+  .dr-square::before {
+    inset: 0;
+    opacity: 0;
+  }
+  .dr-square[data-last]::before {
+    background: #a79bf2;
+    opacity: 0.75;
+  }
+  .dr-square[data-chosen]::before {
+    background: radial-gradient(circle, #fff7c9 20%, #ffd54a 90%);
+    opacity: 0.95;
+  }
+  .dr-square[data-prey]::before {
+    background: radial-gradient(circle, #ff8f86 30%, #ff5468);
+    opacity: 1;
+    animation: dr-blink calc(1.2s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .dr-square[data-glow]::before {
+    background: radial-gradient(circle, #fffbe0 25%, #fbbf24 95%);
+    opacity: 1;
+    animation: dr-blink calc(1.1s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  /* Where the piece in the hand can go. */
+  .dr-square[data-target]::after {
+    inset: 29%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #ffffff 12%, #ffe58f 52%, #f8b91f);
+    box-shadow: 0 calc(var(--c) * 0.04) calc(var(--c) * 0.06) rgb(30 23 87 / 0.7);
+    animation: dr-pop calc(220ms / var(--z1-speed, 1)) var(--ease-toy) backwards;
+  }
+  .dr-square[data-target='take']::after {
+    inset: 13%;
+    border: calc(var(--c) * 0.1) solid #ffd54a;
+    background: radial-gradient(circle, #fff3b0 32%, rgb(255 243 176 / 0.25) 36%);
+  }
+
+  /* The buttons lie on top of everything. They are diamonds that reach half over the light squares
+     around, so a finger has twice the room that it sees. */
+  .dr-place {
+    left: calc((var(--x) - 0.5) * var(--c));
+    top: calc((var(--y) - 0.5) * var(--c));
+    width: calc(2 * var(--c));
+    height: calc(2 * var(--c));
+    padding: 0;
+    border: 0;
+    background: none;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    touch-action: none;
+  }
+  .dr-place:focus {
+    outline: none;
+  }
+  .dr-board[data-open] .dr-place {
+    cursor: pointer;
+  }
+  .dr-place:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 25.5%;
+    border: max(0.1875rem, calc(var(--c) * 0.075)) solid var(--color-ink);
+    border-radius: calc(var(--c) * 0.16);
+    box-shadow: inset 0 0 0 max(0.125rem, calc(var(--c) * 0.05)) var(--color-white);
+  }
+
+  .dr-arrows,
+  .dr-pieces {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .dr-arrows {
+    z-index: 2;
+  }
+  .dr-arrows > g {
+    animation: dr-blink calc(1.2s / var(--z1-speed, 1)) ease-in-out calc(var(--order) * 160ms / var(--z1-speed, 1)) infinite;
+  }
+
+  /* ---------- Pieces ---------- */
+
+  .dr-token {
+    transition: transform calc(180ms / var(--z1-speed, 1)) var(--ease-glide);
+  }
+  .dr-token::before {
+    content: '';
+    position: absolute;
+    inset: 14% -3% -11% 7%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(24 16 74 / 0.75) 62%, rgb(24 16 74 / 0));
+  }
+  .dr-body {
+    position: absolute;
+    inset: 3%;
+    transition: transform calc(200ms / var(--z1-speed, 1)) var(--ease-toy);
+  }
+  .dr-body > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .dr-body > .dr-crown {
+    inset: 1% 6% 11%;
+    width: 88%;
+    height: 88%;
+  }
+  .dr-crown[data-new] {
+    animation: dr-crown calc(520ms / var(--z1-speed, 1)) var(--ease-toy) calc(var(--wait) / var(--z1-speed, 1)) backwards;
+  }
+  /* A soft light behind whatever can move, and a strong one behind whatever can take. */
+  .dr-token[data-look='movable']::after,
+  .dr-token[data-look='taker']::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -5%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #ffffff 84%, rgb(255 255 255 / 0));
+    opacity: 0.8;
+    animation: dr-breathe calc(2s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .dr-token[data-look='taker']::after {
+    inset: -13%;
+    background: radial-gradient(closest-side, #fff3b0 72%, #ffc933 84%, rgb(255 201 51 / 0));
+    opacity: 1;
+  }
+  .dr-token:not(.dr-gone) {
+    isolation: isolate;
+  }
+  .dr-token[data-look='chosen'] > .dr-body {
+    transform: translateY(-9%) scale(1.08);
+  }
+  .dr-token[data-look='doomed'] > .dr-body {
+    transform: scale(0.72);
+    opacity: 0.65;
+  }
+  .dr-token[data-held] {
+    z-index: 5;
+    transition: none;
+  }
+  .dr-token[data-invites] > .dr-body {
+    animation: dr-beckon calc(2.8s / var(--z1-speed, 1)) ease-in-out calc((600ms + var(--x) * 90ms) / var(--z1-speed, 1)) 3;
+  }
+  .dr-token[data-dances] > .dr-body {
+    animation: dr-dance calc(900ms / var(--z1-speed, 1)) ease-in-out calc((300ms + var(--x) * 70ms) / var(--z1-speed, 1)) 3;
+  }
+  .dr-token[data-returns] > .dr-body {
+    animation: dr-pop calc(320ms / var(--z1-speed, 1)) var(--ease-toy) backwards;
+  }
+  .dr-ready {
+    left: 0;
+    top: 0;
+    opacity: 0;
+  }
+  /* Only its flight is seen. */
+  .dr-gone {
+    z-index: 6;
+    opacity: 0;
+  }
+  .dr-gone::before {
+    display: none;
+  }
+
+  /* ---------- What is taken, on the plates of a match ---------- */
+
+  .dr-taken {
+    display: block;
+    line-height: 0;
+  }
+  .dr-taken-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--seat) * 0.86);
+    min-height: calc(var(--seat) * 0.36);
+    padding: calc(var(--seat) * 0.025);
+    border-radius: calc(var(--seat) * 0.1);
+    background: #d9e0f3;
+    box-shadow: inset 0 0.125rem 0.25rem rgb(30 42 90 / 0.28);
+  }
+  .dr-taken-row > img {
+    width: 16.6%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .dr-taken-sum {
+    display: none;
+    position: relative;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: clamp(1.125rem, calc(var(--seat) * 0.34), 1.75rem);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+  }
+  .dr-taken-sum > img {
+    width: 1.35em;
+    height: 1.35em;
+  }
+  .dr-taken-row > img,
+  .dr-taken-sum > b {
+    animation: dr-pop calc(300ms / var(--z1-speed, 1)) var(--ease-toy) calc(420ms / var(--z1-speed, 1)) backwards;
+  }
+  .mt-table[data-mode='stacked'] .dr-taken-row {
+    display: none;
+  }
+  .mt-table[data-mode='stacked'] .dr-taken-sum {
+    display: flex;
+  }
+  .mt-table[data-mode='stacked'] .dr-taken[data-empty] {
+    opacity: 0.45;
+  }
+  /* The words at the end need the room, and the number tells nothing new. */
+  .mt-table[data-mode='stacked'][data-ended] .mt-side-friend .dr-taken {
+    display: none;
+  }
+
+  /* ---------- A few words on the board ---------- */
+
+  .dr-says {
+    position: absolute;
+    z-index: 7;
+    left: 50%;
+    width: max-content;
+    max-width: 92%;
+    margin: 0;
+    padding: 0.5rem 1.125rem;
+    border-radius: 1.5rem;
+    background: var(--color-white);
+    box-shadow: 0 0.25rem 0 var(--color-yellow), 0 0.75rem 1.25rem rgb(30 42 90 / 0.35);
+    color: var(--color-ink);
+    font-size: clamp(1.125rem, calc(var(--c) * 0.36), 1.875rem);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.3;
+    text-align: center;
+    text-wrap: balance;
+    pointer-events: none;
+    translate: -50% 0;
+    animation: dr-pop calc(240ms / var(--z1-speed, 1)) var(--ease-toy) backwards;
+  }
+  .dr-says:lang(ar) {
+    line-height: 1.6;
+  }
+  .dr-says[data-where='top'] {
+    top: calc((var(--rim) + 0.12) * var(--c));
+  }
+  .dr-says[data-where='bottom'] {
+    bottom: calc((var(--rim) + 0.3) * var(--c));
+  }
+
+  /* ---------- A puzzle: the board, and a plate with a hollow for every piece ---------- */
+
+  .dr-puzzle {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gap);
+  }
+  .dr-puzzle[data-mode='stacked'] {
+    flex-direction: column;
+  }
+  .dr-plate {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--h) * 0.12);
+    border-radius: calc(var(--p) * 0.32);
+    background: linear-gradient(150deg, var(--color-white), var(--color-snow) 60%, var(--color-snow-deep));
+    box-shadow:
+      inset 0 0.125rem 0.0625rem var(--color-white),
+      0 0.3125rem 0 var(--color-snow-shade),
+      0 0.75rem 1.125rem -0.25rem rgb(30 42 90 / 0.28);
+    color: var(--color-ink-2);
+  }
+  .dr-puzzle[data-mode='sides'] .dr-plate {
+    flex-direction: column;
+    width: var(--p);
+    padding-block: calc(var(--h) * 0.22);
+  }
+  .dr-puzzle[data-mode='stacked'] .dr-plate {
+    height: var(--p);
+    padding-inline: calc(var(--h) * 0.3);
+  }
+  .dr-hole {
+    position: relative;
+    flex: none;
+    width: var(--h);
+    height: var(--h);
+    border-radius: 50%;
+    background: linear-gradient(145deg, #a9b5dc, #dbe3f8);
+    box-shadow: inset calc(var(--h) * 0.04) calc(var(--h) * 0.07) calc(var(--h) * 0.1) rgb(30 42 90 / 0.4);
+  }
+  .dr-hole > img {
+    position: absolute;
+    inset: 4%;
+    width: 92%;
+    height: 92%;
+    opacity: 0.26;
+  }
+  .dr-hole > img[data-full] {
+    opacity: 1;
+    animation: dr-land calc(320ms / var(--z1-speed, 1)) var(--ease-toy) calc(560ms / var(--z1-speed, 1)) backwards;
+  }
+  /* The piece that is given away lies on the plate until it is gone. */
+  .dr-hole[data-gives='now'] > img {
+    opacity: 1;
+  }
+  .dr-then {
+    flex: none;
+    width: calc(var(--h) * 0.42);
+    height: calc(var(--h) * 0.42);
+  }
+  .dr-puzzle[data-mode='stacked'] .dr-then {
+    transform: rotate(calc(-90deg * var(--dir, 1)));
+  }
+
+  /* ---------- Paper ---------- */
+
+  .dr-paper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: space-evenly;
+    justify-items: center;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .dr-paper > li {
+    display: grid;
+    gap: 2mm;
+    font-size: 5mm;
+  }
+  .dr-paper-board {
+    position: relative;
+    border: 0.6mm solid var(--color-ink);
+    border-radius: 1mm;
+  }
+  .dr-paper-board > * {
+    position: absolute;
+  }
+  .dr-paper-board > svg {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .dr-paper-board > span > img {
+    position: absolute;
+    inset: 4%;
+    width: 92%;
+    height: 92%;
+  }
+  .dr-paper-board > span > .dr-crown {
+    inset: 5% 10% 15%;
+    width: 80%;
+    height: 80%;
+  }
+  .dr-paper-board path {
+    fill: none;
+    stroke: #c0143c;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .dr-paper-board [data-other] path:not([data-tip]) {
+    stroke-dasharray: 1.4 2.2;
+  }
+
+  /* ---------- Motion ---------- */
+
+  @keyframes dr-pop {
+    from { opacity: 0; transform: scale(0.5); }
+  }
+  @keyframes dr-land {
+    from { opacity: 0.26; transform: scale(0.7); }
+  }
+  @keyframes dr-blink {
+    50% { opacity: 0.55; }
+  }
+  @keyframes dr-breathe {
+    50% { opacity: 0.4; transform: scale(0.95); }
+  }
+  @keyframes dr-beckon {
+    0%, 22%, 100% { transform: none; }
+    8% { transform: translateY(-13%); }
+    15% { transform: translateY(2%) scale(1.04, 0.96); }
+  }
+  @keyframes dr-dance {
+    0%, 55%, 100% { transform: none; }
+    25% { transform: translateY(-15%) rotate(-9deg); }
+    40% { transform: translateY(-4%) rotate(7deg); }
+  }
+  @keyframes dr-crown {
+    from { opacity: 0; transform: translateY(-110%) scale(1.5); }
+    55% { opacity: 1; transform: translateY(6%) scale(1.06, 0.92); }
+  }
+}

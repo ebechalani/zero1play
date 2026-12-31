@@ -1,7 +1,8 @@
 // Plays one small world: takes the touches, tells what happened, counts, helps, shows the solution and ends the round.
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { heard, useEnding, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale, type Phrase } from '@zero1/i18n';
+import { useLater } from '../tower/useLater.ts';
 import { guideOf, type Answer, type Machine } from './machine.ts';
 import { playStep } from './sounds.ts';
 import type { Words } from './strings.ts';
@@ -30,6 +31,10 @@ export interface Lab<State> {
   isOver: boolean;
   /** Ends the last ride early. */
   skip(): void;
+  /** A menu is open: everything stands still. */
+  isFrozen: boolean;
+  /** A timer that stands still as well. Returns what calls it off. */
+  later(run: () => void, ms: number): () => void;
 }
 
 export interface LabOptions<State> {
@@ -46,6 +51,8 @@ export interface LabOptions<State> {
   ride?(end: State): State[];
   /** Milliseconds for each picture of it. */
   rideStep?: number;
+  /** Two touches in a row are two steps, not a nervous double tap. */
+  again?: readonly string[];
 }
 
 /** After so much time without a touch the hand shows the way. Milliseconds. */
@@ -53,10 +60,14 @@ const PATIENCE = 2600;
 /** The player waits seven seconds with the solution. The whole way has to be seen until then. */
 const SHOWN_IN = 5200;
 const LONGEST_SHOW = 900;
+/** The last ride is a treat and no lesson, also when it goes slowly. */
+const LONGEST_RIDE = 14_000;
+/** So many touches are remembered while something moves. */
+const AHEAD = 4;
 /** Calm mode only fades, and that is quick. */
 const CALM = 450;
 
-export function useLab<State>({ env, api, machine, guided, words, task, lasts, ride, rideStep = 950 }: LabOptions<State>): Lab<State> {
+export function useLab<State>({ env, api, machine, guided, words, task, lasts, ride, rideStep = 950, again = [] }: LabOptions<State>): Lab<State> {
   const { t } = useLocale();
   const guide = useMemo(() => guideOf(machine), [machine]);
   const [state, setState] = useState(machine.start);
@@ -66,22 +77,15 @@ export function useLab<State>({ env, api, machine, guided, words, task, lasts, r
   const [isOver, setOver] = useState(false);
   const [isRiding, setRiding] = useState(false);
   const [isHeard, setHeard] = useState(false);
+  const [ridePace, setRidePace] = useState(1);
   /** Ahead of the screen, for fast fingers. */
-  const now = useRef({ state: machine.start, doing: null as string | null, waiting: null as string | null, best: Infinity, n: 0 });
+  const now = useRef({ state: machine.start, doing: null as string | null, waiting: [] as string[], best: Infinity, n: 0 });
 
-  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
-  const later = useCallback((run: () => void, ms: number) => {
-    const timer = setTimeout(() => {
-      timers.current.delete(timer);
-      run();
-    }, ms);
-    timers.current.add(timer);
-  }, []);
-  const stop = useCallback(() => {
-    for (const timer of timers.current) clearTimeout(timer);
-    timers.current.clear();
-  }, []);
-  useEffect(() => stop, [stop]);
+  // When the round is over, the player pauses as well, but the world may go on being glad.
+  const isFrozen = env.paused && !env.reveal && !isHeard;
+  const { later, forgetAll } = useLater(isFrozen);
+  /** For what only the pictures need. The solution does not call that off. */
+  const picture = useLater(isFrozen);
 
   /** Lets something happen in the world, whoever wanted it. */
   const happen = (action: string) => {
@@ -121,10 +125,12 @@ export function useLab<State>({ env, api, machine, guided, words, task, lasts, r
       return;
     }
     later(() => {
-      const next = world.waiting;
-      world.doing = world.waiting = null;
+      const next = world.waiting.shift();
+      world.doing = null;
+      // What cannot work is worth a look, before anything else happens.
+      if (answer === 'no') world.waiting = [];
       setBusy(false);
-      if (next) act(next);
+      if (next && answer !== 'no') act(next);
     }, time);
   };
 
@@ -146,7 +152,9 @@ export function useLab<State>({ env, api, machine, guided, words, task, lasts, r
       await heard(saying, env.speed);
       return setHeard(true);
     }
-    const [frames, step] = [ride(now.current.state), rideStep / env.speed];
+    const frames = ride(now.current.state);
+    const step = Math.min(rideStep / env.speed, LONGEST_RIDE / frames.length);
+    setRidePace(step / 1500);
     frames.forEach((state, i) => later(() => setState(state), i * step + 200));
     later(() => setHeard(true), frames.length * step + 900);
   };
@@ -155,8 +163,8 @@ export function useLab<State>({ env, api, machine, guided, words, task, lasts, r
     const world = now.current;
     if (env.paused || env.reveal || isOver) return;
     if (world.doing === null) perform(action);
-    // One touch is remembered while something moves, but not a nervous double tap.
-    else if (world.doing !== action) world.waiting = action;
+    // Quick fingers are ahead of the pictures, so their touches are remembered, but not a nervous double tap.
+    else if (world.waiting.length < AHEAD && (again.includes(action) || (world.waiting.at(-1) ?? world.doing) !== action)) world.waiting.push(action);
   });
 
   // The question of this round, as soon as somebody can listen.
@@ -172,26 +180,36 @@ export function useLab<State>({ env, api, machine, guided, words, task, lasts, r
 
   useEffect(() => {
     if (isIdle || isBusy || isOver) return;
-    const timer = setTimeout(() => setIdle(true), PATIENCE / env.speed);
-    return () => clearTimeout(timer);
-  }, [isIdle, isBusy, isOver, state, env.speed]);
+    return picture.later(() => setIdle(true), PATIENCE / env.speed);
+  }, [isIdle, isBusy, isOver, state, env.speed, picture]);
+
+  // Whoever asks for help hears once more what it is about, and from then on something always shows the way.
+  const remind = useEffectEvent(() => {
+    if (isBusy || isOver || env.reveal) return;
+    setHappening(null);
+    void api.say(words.tasks[task]);
+  });
+  useEffect(() => {
+    if (env.hint > 0) remind();
+  }, [env.hint]);
 
   // The solution runs by itself, from wherever the child is.
   const [showStep, setShowStep] = useState(0);
   const show = useEffectEvent(() => {
-    stop();
-    now.current.doing = now.current.waiting = null;
+    forgetAll();
+    now.current.doing = null;
+    now.current.waiting = [];
     setBusy(true);
     const way = guide.way(now.current.state);
-    const ms = Math.min(LONGEST_SHOW, SHOWN_IN / Math.max(1, way.length));
+    const ms = Math.min(LONGEST_SHOW / env.speed, SHOWN_IN / Math.max(1, way.length));
     setShowStep(ms);
     way.forEach((action, i) => later(() => happen(action), 300 + i * ms));
   });
   useEffect(() => {
     if (!env.reveal) return;
     show();
-    return stop;
-  }, [env.reveal, stop]);
+    return forgetAll;
+  }, [env.reveal, forgetAll]);
 
   useEnding(isOver, isHeard, env, api);
 
@@ -204,13 +222,15 @@ export function useLab<State>({ env, api, machine, guided, words, task, lasts, r
     words: isRiding ? words.fact : happening ? words.news[happening.news] : words.tasks[task],
     touch: act,
     glow,
-    finger: next !== null && (env.hint > 1 || (guided && isIdle)) ? next : null,
-    pace: (env.reveal ? showStep / 1700 : isRiding ? rideStep / 1500 : 1) / env.speed,
+    finger: next !== null && (env.hint > (guided ? 0 : 1) || (guided && isIdle)) ? next : null,
+    pace: env.reveal ? showStep / 1700 : isRiding ? ridePace : 1 / env.speed,
     isOver: isOver || (env.reveal && machine.isDone(state)),
     skip() {
       if (!isRiding || env.paused) return;
-      stop();
+      forgetAll();
       setHeard(true);
     },
+    isFrozen,
+    later: picture.later,
   };
 }

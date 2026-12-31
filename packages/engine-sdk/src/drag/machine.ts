@@ -31,7 +31,8 @@ export interface DragState {
 }
 
 export type DragAction =
-  | { type: 'press'; pointerId: number; pieceId: string; at: Point; time: number }
+  /** `isTwice`: the second tap of a double tap, which does not put a piece back. */
+  | { type: 'press'; pointerId: number; pieceId: string; at: Point; time: number; isTwice?: boolean }
   | { type: 'move'; pointerId: number; at: Point }
   | { type: 'release'; pointerId: number; time: number }
   /** The browser takes the finger away, or the game is paused. */
@@ -68,8 +69,8 @@ export function step(state: DragState, action: DragAction, threshold = 8): Step 
     case 'press': {
       // One finger plays. All others are ignored until it lets go.
       if (finger) return { state };
-      const { pointerId, pieceId, at, time } = action;
-      return { state: { ...state, finger: { pointerId, pieceId, from: at, at, since: time, moving: false, again: inHand === pieceId } } };
+      const { pointerId, pieceId, at, time, isTwice = false } = action;
+      return { state: { ...state, finger: { pointerId, pieceId, from: at, at, since: time, moving: false, again: inHand === pieceId && !isTwice } } };
     }
     case 'move': {
       if (finger?.pointerId !== action.pointerId) return { state };

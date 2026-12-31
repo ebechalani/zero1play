@@ -19,7 +19,7 @@ const HALVES = ['beginning', 'ending'] as const;
 const shapeOf = (notes: number) => (42 + 24 * notes) / 100;
 
 export function Read({ round, roundIndex, env, api }: StageProps<MusicConfig, RoundOf<'read'>>) {
-  const { t, n } = useLocale();
+  const { t, n, listOf } = useLocale();
   const { nameOf } = useNoteNames();
   const stage = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
@@ -139,7 +139,7 @@ export function Read({ round, roundIndex, env, api }: StageProps<MusicConfig, Ro
           {isConcert && <h3 className="mu-title">{t(SONG_TITLES[song])}</h3>}
           <div ref={sheet} className="mu-staves">
             {rows.map((row, index) => (
-              <Staff key={index} notes={row} places={rows.length > 1 ? half : places} room={room} colors={isColored} labels={isHelped} label={`${t(S.staff)}: ${row.map(({ pitch }) => nameOf(pitch)).join(', ')}`} />
+              <Staff key={index} notes={row} places={rows.length > 1 ? half : places} room={room} colors={isColored} labels={isHelped} label={`${t(S.staff)}: ${listOf(row.map(({ pitch }) => nameOf(pitch)))}`} />
             ))}
           </div>
           {!isConcert && <RoundButton icon="sound" color="yellow" label={t(S.again)} sound={null} onClick={listen} />}

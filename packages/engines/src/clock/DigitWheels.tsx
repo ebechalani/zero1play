@@ -34,8 +34,8 @@ export function DigitWheels({ time, answer, level: { step, day }, checking, env,
   const box = useRef<HTMLDivElement>(null);
   const isCalm = env.reducedMotion;
   useEffect(() => {
-    if (misses > 0 && !isCalm) box.current?.animate([0, -9, 9, -6, 5, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 480 });
-  }, [misses, isCalm]);
+    if (misses > 0 && !isCalm) box.current?.animate([0, -9, 9, -6, 5, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 480 / env.speed });
+  }, [misses, isCalm, env.speed]);
   const shown = isOver ? answer : time;
   const isStill = isOver || env.paused;
   const minutes = minuteOf(shown);

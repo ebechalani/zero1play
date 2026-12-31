@@ -13,7 +13,7 @@ const games: ActivitySeed[] = [
     resources: [],
   },
   {
-    id: 'tall-times', world: 'number-kingdom', template: 'multiply-in-columns', ages: [9, 12], skills: ['written-sums', 'times-tables'],
+    id: 'tall-times', world: 'number-kingdom', template: 'multiply-in-columns', ages: [9, 12], skills: ['written-times', 'times-tables'],
     title: text('Tall times', 'Les grandes multiplications', 'نَضْرِبُ عَمُودِيًّا'),
     resources: [],
   },

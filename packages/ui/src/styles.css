@@ -5,6 +5,25 @@
 @import '@fontsource/opendyslexic/latin-400.css';
 @import '@fontsource/opendyslexic/latin-700.css';
 
+/* Cairo draws ٢ without its curve, and then it is not the sign that children learn to write.
+   The ten digits come from the font of our drawn numbers, as tall as those of Fredoka. */
+@font-face {
+  font-family: 'Arabic Digits';
+  font-weight: 100 650;
+  font-display: swap;
+  src: url('@fontsource/baloo-bhaijaan-2/files/baloo-bhaijaan-2-arabic-600-normal.woff2') format('woff2');
+  size-adjust: 110%;
+  unicode-range: U+0660-0669;
+}
+@font-face {
+  font-family: 'Arabic Digits';
+  font-weight: 651 900;
+  font-display: swap;
+  src: url('@fontsource/baloo-bhaijaan-2/files/baloo-bhaijaan-2-arabic-800-normal.woff2') format('woff2');
+  size-adjust: 110%;
+  unicode-range: U+0660-0669;
+}
+
 /* Component styles live in the components layer, so a utility class can always adjust them.
    Later files build on earlier ones. They stand in a layer inside of it: a screen that changes one
    of these parts wins, in whatever order the finished app loads its style sheets. */
@@ -103,8 +122,8 @@
   --color-danger: #cf3350;
 
   /* Latin letters come from Fredoka or Nunito, Arabic letters fall through to Cairo. */
-  --font-display: 'Fredoka Variable', 'Cairo Variable', ui-rounded, system-ui, sans-serif;
-  --font-body: 'Nunito Variable', 'Cairo Variable', system-ui, sans-serif;
+  --font-display: 'Arabic Digits', 'Fredoka Variable', 'Cairo Variable', ui-rounded, system-ui, sans-serif;
+  --font-body: 'Arabic Digits', 'Nunito Variable', 'Cairo Variable', system-ui, sans-serif;
 
   --radius-toy: 1.75rem;
   --radius-panel: 1.25rem;
@@ -202,8 +221,8 @@
   }
   /* Dyslexia-friendly reading, chosen in settings. */
   html[data-font='dyslexic'] {
-    --font-display: 'OpenDyslexic', 'Cairo Variable', sans-serif;
-    --font-body: 'OpenDyslexic', 'Cairo Variable', sans-serif;
+    --font-display: 'Arabic Digits', 'OpenDyslexic', 'Cairo Variable', sans-serif;
+    --font-body: 'Arabic Digits', 'OpenDyslexic', 'Cairo Variable', sans-serif;
     word-spacing: 0.12em;
   }
   /* Stronger contrast, chosen in settings: at least 7 to 1 for texts and 3 to 1 for every line. */

@@ -37,7 +37,7 @@ function aWholeDay(): Seen[] {
 
 export function EnergyScene({ round, roundIndex, roundCount, env, api }: StageProps<LabConfig, EnergyRound>) {
   const machine = useMemo(() => energyMachine(round) as Machine<Seen>, [round]);
-  const lab = useLab({ env, api, machine, guided: round.guide, words: WORDS.energy, task: round.task, lasts: (news) => LASTS[news] ?? 500, ride: roundIndex === roundCount - 1 ? aWholeDay : undefined, rideStep: 2400 });
+  const lab = useLab({ env, api, machine, guided: round.guide, words: WORDS.energy, task: round.task, lasts: (news) => LASTS[news] ?? 500, ride: roundIndex === roundCount - 1 ? aWholeDay : undefined, rideStep: 2400, again: ['more', 'less'] });
   return (
     <World id="energy" lab={lab} env={env} label={S.energyScene}>
       {({ isWide }) => <Town round={lab.state.town ?? round} state={lab.state} places={isWide ? WIDE_ENERGY : TALL_ENERGY} />}

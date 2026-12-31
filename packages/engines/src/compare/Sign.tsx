@@ -34,8 +34,8 @@ export function Sign({ round, env, api }: StageProps<CompareConfig, SignRound>) 
   const { left, right, answer, hasDots } = round;
   const isOver = isSolved || env.reveal;
   const help = Math.max(env.hint, misses > 1 ? 1 : 0);
-  useTold(env.hint, env.hint === 1 ? spoken(S.line) : '', api);
   const sentence = words.compared(SENTENCES[answer], left, right, answer === 'equal' ? 'object' : 'after-min');
+  useTold(env.reveal ? 3 : env.hint, env.reveal ? sentence.spoken : env.hint === 1 ? spoken(S.line) : '', api);
 
   const choose = (relation: Relation) => {
     if (isOver || env.paused) return;

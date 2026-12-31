@@ -2,6 +2,7 @@
 // React only hears about what is in hand and over which target. Every frame in between
 // goes straight to the elements, so a drag stays smooth on an old school computer.
 import { flushSync } from 'react-dom';
+import { isKeyClick } from '../shared/press.ts';
 import { boxAround, centreOf, clamp, distanceTo, findTarget, isArrow, neighbour, restingPoint, type Box, type Spot } from './geometry.ts';
 import { flight, HOME, perform, shake, transformOf, type Leg, type Pose } from './flight.ts';
 import { AT_REST, step, type DragAction, type DragState, type Finger, type Point } from './machine.ts';
@@ -99,6 +100,9 @@ const CLICK_AFTER_DRAG = 80;
 const REFUSED_FOR = 1000;
 /** Taps beside a target still count for it, up to this distance. */
 const TAP_REACH = 44;
+/** Small hands often tap twice. Within this time and distance the second tap is not another wish. */
+const TWICE = 300;
+const SAME_SPOT = 24;
 /** What the end of a rope covers. */
 const TIP = { width: 40, height: 40 };
 
@@ -115,6 +119,8 @@ export function createDragController(options: () => DragOptions) {
   const listeners = new Set<() => void>();
   const pullers = new Set<(pull: Pull | null) => void>();
   const flights = new Map<string, Animation>();
+  /** Pieces on the way to the place that they were just given to. */
+  const arriving = new Set<string>();
 
   let area: HTMLElement | null = null;
   let state: DragState = AT_REST;
@@ -122,6 +128,11 @@ export function createDragController(options: () => DragOptions) {
   let pointerType = 'mouse';
   let takenWith: 'tap' | 'key' = 'tap';
   let dragEnd = -Infinity;
+  /** The last tap that counted. */
+  let lastTap = { x: 0, y: 0, time: -Infinity };
+  const remember = ({ clientX: x, clientY: y, timeStamp: time }: MouseEvent) => void (lastTap = { x, y, time });
+  /** The second tap of a double tap. */
+  const isTwice = ({ clientX, clientY, timeStamp }: MouseEvent) => timeStamp - lastTap.time < TWICE && Math.hypot(clientX - lastTap.x, clientY - lastTap.y) < SAME_SPOT;
   let refused: string | null = null;
   let refusal: ReturnType<typeof setTimeout> | undefined;
   /** The piece that a target has just taken: what it looked like when it was let go. */
@@ -154,6 +165,7 @@ export function createDragController(options: () => DragOptions) {
   function land({ id, body, home }: PieceEntry) {
     flights.get(id)?.cancel();
     flights.delete(id);
+    arriving.delete(id);
     delete body.dataset.lifted;
     delete home.dataset.away;
     body.style.transform = '';
@@ -392,8 +404,8 @@ export function createDragController(options: () => DragOptions) {
 
   const placeButtons = () => [...(area?.querySelectorAll<HTMLElement>('[data-place]') ?? [])];
   const pieceOrder = () => [...(area?.querySelectorAll<HTMLElement>('[data-piece]') ?? [])].map((body) => body.dataset.piece!);
-  const pieceAt = (event: Event) => (event.target as Element).closest<HTMLElement>('[data-piece]')?.dataset.piece;
-  const placeAt = (event: Event) => (event.target as Element).closest<HTMLElement>('[data-place]')?.dataset.place;
+  const pieceAt = (element: Element) => element.closest<HTMLElement>('[data-piece]')?.dataset.piece;
+  const placeAt = (element: Element) => element.closest<HTMLElement>('[data-place]')?.dataset.place;
 
   /** After a piece found its place, the keyboard goes on with the next one. */
   function focusNext(order: string[], placed: string) {
@@ -407,12 +419,12 @@ export function createDragController(options: () => DragOptions) {
   }
 
   function pointerDown(event: PointerEvent) {
-    const id = pieceAt(event);
+    const id = pieceAt(event.target as Element);
     const piece = id === undefined ? undefined : pieces.get(id);
     if (!piece || piece.now().disabled || !options().active || event.button !== 0 || state.finger) return;
     const { pointerId } = event;
     pointerType = event.pointerType;
-    apply({ type: 'press', pointerId, pieceId: piece.id, at: { x: event.clientX, y: event.clientY }, time: event.timeStamp });
+    apply({ type: 'press', pointerId, pieceId: piece.id, at: { x: event.clientX, y: event.clientY }, time: event.timeStamp, isTwice: isTwice(event) });
 
     // The window hears about this finger wherever it goes, even when the piece disappears below it.
     const done = new AbortController();
@@ -443,20 +455,36 @@ export function createDragController(options: () => DragOptions) {
       stopCarrying();
       pullBack(piece);
       if (options().carry === 'piece') send(piece, [flight(from, HOME)]);
+      remember(event);
       takenWith = 'tap';
       askForPlace(piece);
     });
     on('pointercancel', (event) => finish(event, { type: 'cancel', pointerId }));
   }
 
+  /** What a tap is meant for. A piece on the way to its new place does not catch it: that is for what lies below. */
+  function tapped(event: MouseEvent): Element {
+    const { target, clientX, clientY } = event;
+    const isArriving = (element: Element) => arriving.has(pieceAt(element) ?? '');
+    // The click of a key has no place, and means what it says.
+    if (isKeyClick(event) || !isArriving(target as Element)) return target as Element;
+    return document.elementsFromPoint(clientX, clientY).find((element) => area?.contains(element) && !isArriving(element)) ?? area!;
+  }
+
   function click(event: MouseEvent) {
-    if (event.timeStamp - dragEnd < CLICK_AFTER_DRAG) return;
-    const [targetId, pieceId] = [placeAt(event), pieceAt(event)];
+    if (!isKeyClick(event) && event.timeStamp - dragEnd < CLICK_AFTER_DRAG) return;
+    const element = tapped(event);
+    const [targetId, pieceId] = [placeAt(element), pieceAt(element)];
+    if (!isKeyClick(event)) {
+      const countsAll = pieceId !== undefined && pieces.get(pieceId)?.home.dataset.everyTap !== undefined;
+      if (isTwice(event) && !countsAll) return;
+      remember(event);
+    }
     if (targetId !== undefined) return place(targetId);
     if (pieceId !== undefined) return state.inHand === pieceId ? putBack() : take(pieceId, 'tap');
     if (state.inHand === null || state.finger) return;
     // Another button among the places, such as one that says a word again.
-    if ((event.target as Element).closest('button, a, input, label, select')) return;
+    if (element.closest('button, a, input, label, select')) return;
     const point = { x: event.clientX, y: event.clientY };
     const [near] = spots(state.inHand)
       .map(({ id, box }) => ({ id, away: distanceTo(box, point) }))
@@ -465,7 +493,7 @@ export function createDragController(options: () => DragOptions) {
   }
 
   function keyDown(event: KeyboardEvent) {
-    const [targetId, pieceId] = [placeAt(event), pieceAt(event)];
+    const [targetId, pieceId] = [placeAt(event.target as Element), pieceAt(event.target as Element)];
     const { key, repeat } = event;
     const isPress = key === 'Enter' || key === ' ';
     if (key === 'Escape' ? state.inHand === null : (targetId ?? pieceId) === undefined || !(isPress || isArrow(key))) return;
@@ -497,8 +525,8 @@ export function createDragController(options: () => DragOptions) {
     element.addEventListener('pointerdown', pointerDown, { signal });
     element.addEventListener('click', click, { signal });
     element.addEventListener('keydown', keyDown, { signal });
-    element.addEventListener('focusin', (event) => takenWith === 'key' && aim(placeAt(event) ?? null), { signal });
-    element.addEventListener('pointerover', (event) => event.pointerType === 'mouse' && takenWith === 'tap' && aim(placeAt(event) ?? null), { signal });
+    element.addEventListener('focusin', (event) => takenWith === 'key' && aim(placeAt(event.target as Element) ?? null), { signal });
+    element.addEventListener('pointerover', (event) => event.pointerType === 'mouse' && takenWith === 'tap' && aim(placeAt(event.target as Element) ?? null), { signal });
     // A long press asks for a menu, and a picture can be dragged out of the page.
     for (const type of ['contextmenu', 'dragstart'] as const) element.addEventListener(type, (event) => event.preventDefault(), { signal });
     return () => {
@@ -545,6 +573,7 @@ export function createDragController(options: () => DragOptions) {
       if (!before || width === 0 || (piece.id === held && piece.body.style.transform !== '')) return [];
       const now = centreOf(boxOf(piece.body));
       if (Math.hypot(before.x - now.x, before.y - now.y) < 1 && Math.abs(before.width - width) < 1) return [];
+      if (before === landed?.sight) arriving.add(piece.id);
       return { piece, from: poseAt(before, piece, { angle: before.angle, scale: (before.scale * before.width) / width }) };
     });
     for (const { piece, from } of legs) send(piece, [flight(from, HOME, 0.5)]);

@@ -9,7 +9,7 @@ const STARTS = {
     looks: ['app.players', 'app.avatar', 'avatar', 'companion'],
     room: ['app.room', 'app.reward', 'app.gift'],
     earning: ['app.earn'],
-    trophies: ['app.trophies', 'app.passport', 'app.certificate'],
+    trophies: ['app.trophies', 'app.passport', 'app.certificate', 'app.pictures'],
   },
   grownUps: {
     browse: ['app.browse'],

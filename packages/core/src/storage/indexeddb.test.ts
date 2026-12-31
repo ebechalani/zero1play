@@ -117,10 +117,17 @@ describe('IndexedDB storage, inside', () => {
       },
     });
     await db.put('kv', 'kept', 'work');
+    await db.put('profiles', { id: 'maya', name: 'Maya' });
+    await db.put('attempts', { id: 'a', profileId: 'maya', activityId: 'farm' });
     db.close();
 
     const upgraded = await openIndexedDbStorage({ name: old });
     expect(await upgraded.kv.get('work')).toBe('kept');
+    expect(await upgraded.docs('profiles').getAll()).toEqual([{ id: 'maya', name: 'Maya' }]);
+    expect(await upgraded.docs('attempts').findBy('profileId', 'maya')).toHaveLength(1);
+    // The album came with version 2.
+    await upgraded.docs('pictures').put({ id: 'p', profileId: 'maya' } as never);
+    expect(await upgraded.docs('pictures').findBy('profileId', 'maya')).toHaveLength(1);
     const stores = connection().transaction(STORE_NAMES);
     for (const store of STORE_NAMES) expect([...stores.objectStore(store).indexNames]).toEqual([...STORE_INDEXES[store]].sort());
     await upgraded.close();
@@ -233,7 +240,7 @@ describe('IndexedDB storage, inside', () => {
       expect(await storage.blobs.missing([hash, ...unknown])).toEqual(unknown);
       expect(await storage.blobs.has(hash)).toBe(true);
       expect(await storage.blobs.list()).toEqual([{ hash, bytes: 5 }]);
-      expect(transaction.mock.calls.map(([stores]) => stores)).toEqual([['files'], ['files'], ['files']]);
+      expect(transaction.mock.calls.map(([stores]) => stores)).toEqual([['files'], ['files'], ['files', 'fileData']]);
     });
 
     it('counts a file as missing when the browser has lost its contents', async () => {
@@ -255,6 +262,10 @@ describe('IndexedDB storage, inside', () => {
       expect(await storage.blobs.get(hash)).toBeUndefined();
       expect(await storage.blobs.missing([hash])).toEqual([hash]);
       expect(await storage.blobs.get(hash)).toEqual({ bytes, mime: 'image/png' });
+      // It still takes room, so whoever tidies up has to find it.
+      expect(await storage.blobs.list()).toEqual([{ hash, bytes: 0 }]);
+      await storage.blobs.delete([hash]);
+      expect([await storage.blobs.get(hash), await storage.blobs.list()]).toEqual([undefined, []]);
     });
 
     it('does not mistake a storage that cannot be used for a missing file', async () => {

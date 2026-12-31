@@ -7,8 +7,8 @@ export interface TenFrameProps {
   /** Balls of the first colour, and then those of the second one. */
   first: number;
   second: number;
-  /** Numbers in the places: from the first to the last of them, counted from one. */
-  counted?: { from: number; to: number };
+  /** Numbers in the places: from the first to the last of them, counted from one, or on from what was there before. */
+  counted?: { from: number; to: number; after?: number };
   /** Balls of the second colour fall in one after the other. */
   falls?: boolean;
   isFull?: boolean;
@@ -25,7 +25,7 @@ export function TenFrame({ first, second, counted, falls = false, isFull = false
           key={i}
           ball={i < first ? 'one' : i < first + second ? 'two' : null}
           delay={falls && i >= first ? i - first : 0}
-          number={counted && i >= counted.from && i < counted.to ? i - counted.from + 1 : null}
+          number={counted && i >= counted.from && i < counted.to ? (counted.after ?? 0) + i - counted.from + 1 : null}
           onTouch={onTouch && (() => onTouch(i))}
         />
       ))}

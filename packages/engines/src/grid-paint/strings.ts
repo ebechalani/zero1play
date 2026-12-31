@@ -40,7 +40,7 @@ export const COLOUR_NAMES: Record<PaintName, Phrase> = defineStrings('grid-paint
   turquoise: { en: 'turquoise', fr: 'turquoise', ar: 'فَيْرُوزِيّ' },
   blue: { en: 'blue', fr: 'bleu', ar: 'أَزْرَق' },
   purple: { en: 'purple', fr: 'violet', ar: 'بَنَفْسَجِيّ' },
-  pink: { en: 'pink', fr: 'rose', ar: 'وَرْدِيّ' },
+  pink: { en: 'pink', fr: 'rose', ar: 'زَهْرِيّ' },
   wood: { en: 'brown', fr: 'marron', ar: 'بُنِّيّ' },
   ink: { en: 'dark blue', fr: 'bleu foncé', ar: 'أَزْرَقُ دَاكِن' },
 });

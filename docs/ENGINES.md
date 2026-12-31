@@ -49,7 +49,7 @@ round, saving. A stage renders one round and reports what happened.
 | `id`, `version`, `name`, `description` | Who it is. The name begins the title of a new game ("Counting: Fruit"), so children read it. The description is for teachers. | The name is fully vowelled in Arabic. See section 8 for versions. |
 | `schema` | A zod schema that completes and checks a configuration. | Every key has a default, so `schema.parse({})` works. Every number and list has a limit: files are imported from anywhere. |
 | `createConfig` | A playable configuration from chosen pictures and the preset of a template. | `startingConfig` from the kit merges the preset with the administrator's level settings. |
-| `instructions` | One spoken sentence for children, in three languages. | Arabic is fully vowelled and says what we do ("نَعُدُّ"), never what one boy has to do ("عُدَّ"). It may depend on the configuration, and on the level when the task changes with it: `instructions(config, difficulty)`. |
+| `instructions` | One spoken sentence for children, in three languages. | Arabic is fully vowelled and says what we do ("نَعُدُّ"), never what one boy has to do ("عُدَّ"). It may depend on the configuration, on the level when the task changes with it, and on the round when the rounds ask for different things: `instructions(config, difficulty, round)`. The friend says it again only when the words change. Without a round it says what fits all of them. |
 | `resourceIds` | Every resource the configuration mentions. | Forget one, and it is missing in saved activities, downloads and exports. |
 | `slots` | Where the teacher puts pictures in the studio. Empty for games that are not about pictures, such as a maze: `suggest` then has no ideas. | `get` and `set` return new objects. `set(config, ids, resource)` can look up what is known about a new picture, for example to put it into the right basket. When a setting decides whether pictures are used at all, `needs(config)` says how many are needed now, or `null` for none: teachers are then not asked for them, and the place stays hidden. |
 | `settings` | What teachers can change in the studio: a `toggle`, a `number`, a `choice`, several of them (`multi`), or `lines` of their own words. | `level: true` for settings that differ per difficulty. |
@@ -108,7 +108,9 @@ mounted afresh for every round, so its state simply starts with `useState`.
 | `attempt({ question, correct, resourceId })` | Report every answer, right or wrong. The player plays the sound and lets the companion react. `question` is unique within the round. The first report for a question decides "right the first time". `resourceId` is what is being learned, for revision later. With `quiet: true` it only counts, for games that report several questions at once or say themselves how it went. |
 | `complete()` | The round is solved. Call it once, right after the last correct attempt. The player celebrates and goes on. |
 | `markSolved()` | Everything is right, but the game still says or shows something before `complete()`. A child who leaves in this moment keeps the round. `useEnding` calls it for you. |
+| `keep({ bytes, mime, width, height })` | The child has made a picture that is worth keeping. Call it before `complete()`, and only when somebody has really painted. It goes into the album of the child; where there is none, such as in a preview, nothing happens. `canvasPicture(canvas)` and `svgPicture(svg)` make the picture. |
 | `say(text)`, `sayResource(resource)`, `playSound(resource)` | Speak or play. They return promises. The friend is never cut off: words and sounds of the game wait for the end of their line. `playSound` resolves to false when a resource has no sound or nothing could be heard. |
+| `ask(question)` | A second question in the same round, such as "And how many are left over?". The friend says it, and until the round is over it stands in the bubble, where it can be heard again. |
 | `sfx(name)` | Small sounds such as `flip` or `drop`. Not for right and wrong, which the player plays. |
 | `note(pitch, { instrument, seconds, volume })` | One note of an instrument, at once. 60 is middle C, 72 the C above it. The instruments are listed in `packages/audio/src/synth/timbres.ts`. |
 | `sparkle(element)` | A burst of stars on an element |
@@ -382,7 +384,7 @@ that nothing changes its size while a child is playing.
 | Part | Props |
 | --- | --- |
 | `DragArea` | `env`, `api`, `onDrop(drop)`, `onPick?(pieceId)`: a good moment to say a name, `onMiss?(pieceId)`. Where a tap or a key is enough because the place is known: `placeFor?(pieceId)` with the id of the target (null: this tap does not count), and `help?` with the words for screen readers. See `pattern` |
-| `DragPiece` | `id`, `label`, `disabled` once it has found its place, `copy` when there are plenty of them, such as commands for a robot |
+| `DragPiece` | `id`, `label`, `disabled` once it has found its place, `copy` when there are plenty of them, such as commands for a robot, `everyTap` when a tap does something with the piece where it lies |
 | `DropZone`, or `DropTarget` without any look | `id`, `label`, `accepts`: true, false or `(pieceId) => boolean`. Targets may lie inside other targets; the inner one wins. `waitAt`: how high a piece floats that is carried with keys, from 0 (upper edge) to 1 (lower edge), so that it does not hide what the place shows |
 | `useTargetView(id)` | `idle`, `ready` or `over`, for a target with its own look |
 
@@ -391,6 +393,11 @@ place, Enter puts down, Escape puts back) work without any further code, and so 
 announcements for screen readers. Render a placed piece as a child of its target. A
 piece may be an attempt only when it was dropped on a target: one that is dropped beside
 them simply flies home.
+
+Small hands often tap twice. Two quick taps on the same spot count once, except on a stack
+(`copy`), where every tap brings one more, and on a piece with `everyTap`, such as a wire that
+every tap turns a little further. A piece on the way to its new place does not
+catch taps: they are for what lies below it.
 
 ### Ropes
 
@@ -521,7 +528,8 @@ Give a worksheet its own `instruction`: on paper nobody drags or listens.
 8. **Respect `paused` and `reveal`.** The player ignores reports then, so a stage must not
    change either. The shared parts take care of it when they get `env`.
 9. **Words** for people live in `defineStrings` with English, French and Arabic, vowelled
-   where children read it. Numbers go through `n()` from `useLocale()`.
+   where children read it. From `useLocale()`, numbers go through `n()`, and names that
+   stand one after the other through `listOf()`.
 10. **Fits every screen** without scrolling, with the largest number of pieces that the
     settings allow.
 11. **Fits every scene.** Whoever makes an activity chooses where it takes place, and space

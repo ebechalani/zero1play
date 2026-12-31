@@ -17,6 +17,11 @@ export interface DragPieceProps {
   disabled?: boolean;
   /** There are plenty of these: one stays behind when a piece is taken away. */
   copy?: boolean;
+  /**
+   * Quick taps in a row all count. So it is with `copy`, where every tap brings one more, and it has to be for
+   * a piece that stays where it is while a tap does something with it, or means the place below it.
+   */
+  everyTap?: boolean;
   className?: string;
   style?: CSSProperties;
   /** Anything that can be looked at: a `PictureTile`, a `WordTile`, a picture. It must not contain buttons. */
@@ -24,7 +29,7 @@ export interface DragPieceProps {
 }
 
 /** Something that can be dragged, tapped and moved with keys. */
-export function DragPiece({ id, label, disabled = false, copy = false, className, style, children }: DragPieceProps) {
+export function DragPiece({ id, label, disabled = false, copy = false, everyTap = copy, className, style, children }: DragPieceProps) {
   const { drag, helpId } = useArea();
   const view = useDragState(drag, () => drag.pieceView(id));
   const asking = useIsAsking();
@@ -38,7 +43,7 @@ export function DragPiece({ id, label, disabled = false, copy = false, className
   useLayoutEffect(() => drag.addPiece({ id, home: home.current!, body: body.current!, now: () => facts.current }), [drag, id]);
 
   return (
-    <div ref={home} className={cx('z1-drag-home', className)} style={style} data-anchor={id} data-copy={copy || undefined}>
+    <div ref={home} className={cx('z1-drag-home', className)} style={style} data-anchor={id} data-copy={copy || undefined} data-every-tap={everyTap || undefined}>
       {copy && (
         <div className="z1-drag-copy" aria-hidden inert>
           {children}

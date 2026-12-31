@@ -46,13 +46,14 @@ export interface WonderSheet {
 }
 export type Sheet = LandSheet | AnimalSheet | WonderSheet;
 
-export function sheetsFor(rounds: readonly MapRound[]): Sheet[] {
+/** `homesOf` knows every home of an animal. A round only knows those that are on its own map, but on paper all places stand together. */
+export function sheetsFor(rounds: readonly MapRound[], homesOf: (id: string, by: AnimalRound['by']) => readonly string[]): Sheet[] {
   const animals = rounds.filter((round): round is AnimalRound => round.kind === 'animals');
   if (animals.length > 0) {
-    const things = [...new Map(animals.flatMap((round) => round.things).map(({ id }) => [id, new Set(animals.flatMap((round) => round.things.filter((thing) => thing.id === id).flatMap(({ homes }) => homes)))] as const))];
-    const known = [...new Set(animals.flatMap(({ places }) => places))];
-    return Array.from({ length: Math.ceil(things.length / MOST) }, (_, i) => ({ kind: 'animals' as const, by: animals[0].by, places: known, things: things.slice(i * MOST, (i + 1) * MOST).map(([id, homes]) => ({ id, homes: [...homes] })) }))
-      .filter((sheet, i) => i === 0 || sheet.things.length > 2);
+    const [{ by }] = animals;
+    const places = [...new Set(animals.flatMap((round) => round.places))];
+    const things = [...new Set(animals.flatMap((round) => round.things.map(({ id }) => id)))].map((id): Lodger => ({ id, homes: homesOf(id, by).filter((home) => places.includes(home)) }));
+    return Array.from({ length: Math.ceil(things.length / MOST) }, (_, i) => ({ kind: 'animals' as const, by, places, things: things.slice(i * MOST, (i + 1) * MOST) })).filter((sheet, i) => i === 0 || sheet.things.length > 2);
   }
   const wonders = rounds.filter((round): round is WonderRound => round.kind === 'wonders');
   if (wonders.length > 0) return sheets('world', wonders.flatMap(({ ids }) => ids), (id) => WONDERS[id]).map((ids) => ({ kind: 'wonders', ids, names: wonders[0].names }));

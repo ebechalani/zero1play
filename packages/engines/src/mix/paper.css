@@ -1,0 +1,20 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mix-paper { display: flex; flex: 1; align-items: center; justify-content: center; gap: 3mm; color: #1e2a5a; font-family: var(--font-display); }
+  .mix-paper-name { display: grid; justify-items: center; gap: 1mm; font-size: 5mm; }
+  .mix-paper-name > .mix-sign { width: 9mm; height: 9mm; }
+  .mix-paper-name > b { font-weight: var(--font-weight-semibold); }
+  .mix-paper-circles { display: grid; grid-template-columns: 1fr 74mm 1fr; }
+  .mix-paper-circles > svg { width: 100%; }
+  .mix-paper-circles > .mix-paper-line { display: flex; grid-column: 1 / -1; justify-self: center; width: 74mm; }
+  .mix-paper-part { display: flex; align-items: center; gap: 3mm; }
+  .mix-paper-drops i { font-size: 8mm; font-style: normal; font-weight: var(--font-weight-bold); }
+  .mix-paper-count { display: grid; grid-template-columns: repeat(2, auto); gap: 1mm; }
+  .mix-paper-count > span { position: relative; width: 11mm; height: 13.750mm; }
+  .mix-paper-count > span:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; }
+  .mix-paper-count svg:first-child { width: 100%; height: 100%; }
+  .mix-paper-count .mix-sign { position: absolute; bottom: 2mm; left: 3.100mm; width: 4.800mm; height: 4.800mm; }
+  .mix-paper-made { width: 24mm; height: 30mm; }
+  .mix-paper-drops > .mix-paper-line { display: flex; flex: 1; min-width: 34mm; max-width: 52mm; }
+}

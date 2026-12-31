@@ -120,7 +120,7 @@ const SHOWN = 4;
 
 function InstalledRow({ pack, busy }: { pack: InstalledPack; busy: boolean }) {
   const app = useApp();
-  const { t, n, lang } = useLocale();
+  const { t, n, listOf, lang } = useLocale();
   const toast = useToast();
   const confirm = useConfirm();
   const saving = useSaving();
@@ -133,7 +133,7 @@ function InstalledRow({ pack, busy }: { pack: InstalledPack; busy: boolean }) {
   }, [app, inApp, pack]);
 
   const list = (names: string[]) => {
-    const some = names.slice(0, SHOWN).join(', ');
+    const some = listOf(names.slice(0, SHOWN));
     return names.length > SHOWN ? `${some} ${t(S.andMore, { n: n(names.length - SHOWN) })}` : some;
   };
   const copy = async () => {

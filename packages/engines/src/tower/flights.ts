@@ -46,6 +46,7 @@ export type Flights = ReturnType<typeof createFlights>;
 export function createFlights() {
   const rings = new Map<number, Ring>();
   let calm = false;
+  let isHeld = false;
   let pace = 1;
   let pulled: { ring: number; x: number; y: number } | null = null;
   let frame = 0;
@@ -100,6 +101,12 @@ export function createFlights() {
       calm = isCalm;
       pace = factor;
     },
+    /** While a menu is open, everything stops in the air. */
+    freeze(freezes: boolean) {
+      if (freezes === isHeld) return;
+      isHeld = freezes;
+      for (const { running } of rings.values()) for (const animation of running) animation[freezes ? 'pause' : 'play']();
+    },
     put(id: number, pose: Pose, layer: number) {
       const ring = of(id);
       drop(id);
@@ -133,6 +140,7 @@ export function createFlights() {
         };
         if (calm || leg.ms <= 0 || !ring.front) return arrive();
         ring.running = halves(ring).map((half) => half.animate([{ transform: from }, { transform: css(leg.to) }], { duration: leg.ms * pace, easing: leg.ease ?? 'ease-in-out' }));
+        if (isHeld) for (const animation of ring.running) animation.pause();
         ring.running[0].onfinish = arrive;
       };
       go(0);

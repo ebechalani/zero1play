@@ -280,6 +280,13 @@
     .sm-ten-boxes .sm-frame, .sm-ten-boxes:has(.sm-tens) .sm-frame { --place: min(13cqw, 9.5cqh, 6rem); }
   }
 
+  /* On a phone the coins make room for the picture that helps. Otherwise it would be a thin line. */
+  @container sm-ten (height < 24rem) {
+    .sm-row:has(~ .sm-help) { --coin: min(80cqw / var(--count), 21cqh, 9.5rem); }
+    .sm-ten[data-way='pairs'] > .sm-help { flex: none; width: auto; height: 23cqh; padding: 0.25rem 0.6rem; }
+    .sm-ten[data-way='pairs'] > .sm-help > svg { width: auto; }
+  }
+
   .sm-ten[data-still] * { transition: none; }
   :root[data-motion='reduced'] .sm-ten * { animation: none; }
 }

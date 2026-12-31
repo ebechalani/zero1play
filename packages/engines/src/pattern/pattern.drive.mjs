@@ -195,7 +195,10 @@ check('a reader hears a list, also when a picture is lost', demo('LostPicture'),
 
 /* ---------- Help ---------- */
 
-const says = async (table, words) => truthy(`nobody says "${words}"`, (await table.log()).some((line) => line.includes(words)));
+/** What is said for those who listen comes a moment after it can be seen. */
+const says = ({ page }, words) =>
+  page.waitForFunction((words) => document.querySelector('.z1-harness-log').textContent.includes(words), words, { timeout: 5000 })
+    .catch(() => truthy(`nobody says "${words}"`, false));
 /** Bands around everything that is repeated, and the same in words. */
 async function showsWhatRepeats(table) {
   const beads = await row(table);

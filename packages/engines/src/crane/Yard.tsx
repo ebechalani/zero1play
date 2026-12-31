@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { Drawing, Icon } from '@zero1/art';
-import { FitText, Picture, type StageApi, type StageEnv } from '@zero1/engine-sdk';
+import { FitText, isKeyClick, Picture, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { CAB, MAGNET, POST } from './drawings.ts';
 import type { CraneRound } from './logic.ts';
@@ -153,7 +153,7 @@ export function Yard({ round, env, api, crane, box, cell }: YardProps) {
               data-hint={(advice?.thing === i && i !== held) || undefined}
               style={spot(places[i], { zIndex: i === held ? 40 : y * 2 + 2, '--i': i })}
               onClick={(event) => {
-                if (event.timeStamp - touchedAt.current < ECHO) return;
+                if (!isKeyClick(event) && event.timeStamp - touchedAt.current < ECHO) return;
                 void api.sayResource(resource!);
                 crane.send(i);
               }}

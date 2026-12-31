@@ -22,7 +22,7 @@ const S = defineStrings('saving', {
 /** Saves files and says honestly what became of them. The results are false when somebody changed their mind. */
 export function useSaving() {
   const app = useApp();
-  const { t, lang } = useLocale();
+  const { t, listOf, lang } = useLocale();
   const toast = useToast();
 
   const file = useCallback(
@@ -46,7 +46,7 @@ export function useSaving() {
       try {
         const { bytes, fileName, omitted } = await write();
         const done = await file({ name: fileName, bytes, mime: ZERO1_FILE_TYPES['zero1.activity'].mime });
-        if (done && omitted.length > 0) toast.warning(t(S.omitted, { names: omitted.map((resource) => t(resource.name)).join(', ') }), { duration: null });
+        if (done && omitted.length > 0) toast.warning(t(S.omitted, { names: listOf(omitted.map((resource) => t(resource.name))) }), { duration: null });
         return done;
       } catch (error) {
         console.error('The .zero1 file could not be written.', error);

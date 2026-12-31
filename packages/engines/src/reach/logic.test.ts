@@ -4,9 +4,9 @@ import { edgeOf, numberAt, spotIn } from './board.ts';
 import { planStones, planTarget } from './layout.ts';
 import { reach, type ReachConfig } from './logic.ts';
 import { KNOWN, needs, planGoals, planTwentyFour, withPlus, type StonesRound } from './plan.ts';
-import { arrowToTakeBack, finish, keyOf, planTargets, totalOf, totalsNear, waysTo, type TargetRound } from './rings.ts';
+import { arrowToTakeBack, finish, keyOf, planTargets, stepsToShow, totalOf, totalsNear, waysTo, type TargetRound } from './rings.ts';
 import { melt, SIGNS, solve, type Sign, type Task } from './stones.ts';
-import { advise, begin, canStepBack, isReached, meltBowls, put, stepBack, takeOut, type Table } from './table.ts';
+import { advise, begin, canStepBack, isReached, meltBowls, put, stepBack, stepsToShow as sumsToShow, takeOut, type Table } from './table.ts';
 
 const LEVELS = [1, 2, 3] as const;
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1);
@@ -212,6 +212,35 @@ describe('the target', () => {
         for (const at of [-1, 1]) expect(Math.hypot(x, y - at * numberAt(ring, 4))).toBeGreaterThan(0.08);
       }
     expect(edgeOf(3, 4)).toBeCloseTo(1);
+  });
+});
+
+describe('a solution that shows itself', () => {
+  it('knows how many arrows it needs, also after a wrong beginning', () => {
+    for (const seed of SEEDS) {
+      const rng = createRng(seed);
+      for (const round of plan<TargetRound>('target', 3, seed)) {
+        expect(stepsToShow([], round)).toBe(2 * (round.arrows + 1));
+        const [way] = waysTo(round.goal!, round.arrows, round.rings);
+        expect(stepsToShow([], round, [keyOf(way)])).toBe(round.arrows + 1);
+        const thrown = Array.from({ length: rng.int(1, round.arrows) }, () => rng.pick(round.rings));
+        expect(stepsToShow(thrown, round)).toBeLessThanOrEqual(3 * round.arrows + 2);
+      }
+      for (const round of plan<TargetRound>('target', 1, seed)) expect(stepsToShow([round.rings[0]], round)).toBe(round.arrows - 1);
+    }
+  });
+  it('knows how many sums it needs, also when it has to begin again', () => {
+    for (const mode of ['goal', 'twenty-four'] as const)
+      for (const seed of SEEDS.slice(0, 20))
+        for (const round of plan<StonesRound>(mode, 3, seed)) {
+          const start = begin(round.stones, round.signs);
+          const least = solve(round.stones, taskOf(round))!.length;
+          expect(sumsToShow(start, round.stones, taskOf(round))).toBe(least);
+          // Everything was added up, and that is not the number.
+          let table = start;
+          while (table.stones.length > 1) table = meltBowls({ ...put(put(table, table.stones[0].id, 0), table.stones[1].id, 1), sign: 'plus' }, round.signs) as Table;
+          if (table.stones[0].value !== round.goal) expect(sumsToShow(table, round.stones, taskOf(round))).toBe(least + 1);
+        }
   });
 });
 

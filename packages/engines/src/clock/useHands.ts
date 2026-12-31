@@ -85,5 +85,7 @@ export function useHands({ time, step, isStill, speed, isCalm, api, onTurn, onTa
     },
     onPointerUp: (event: PointerEvent<HTMLElement>) => letGo(event, true),
     onPointerCancel: (event: PointerEvent<HTMLElement>) => letGo(event, false),
+    // For example when a menu comes between. After an ordinary end nothing is held any more.
+    onLostPointerCapture: (event: PointerEvent<HTMLElement>) => letGo(event, false),
   };
 }

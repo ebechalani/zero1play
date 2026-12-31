@@ -5,6 +5,7 @@ export const S = defineStrings('map', {
   whereMany: { en: 'Where are {name}?', fr: 'Où sont {name} ?', ar: 'أَيْنَ {name}؟' },
   isHere: { en: 'Here is {name}.', fr: 'Voici {name}.', ar: 'هُنَا {name}.' },
   thatIs: { en: 'That is {name}.', fr: 'Ça, c’est {name}.', ar: 'هٰذَا الْمَكَانُ اسْمُهُ {name}.' },
+  allShown: { en: 'Here they all are!', fr: 'Les voilà tous à leur place !', ar: 'هَا هِيَ كُلُّهَا فِي مَكَانِهَا!' },
   allFound: { en: 'Everything is found!', fr: 'Tout est trouvé !', ar: 'وَجَدْنَا كُلَّ شَيْء!' },
   /** "Camel: here is the desert!" */
   livesHere: { en: '{animal}: here is {name}!', fr: '{animal} : voici {name} !', ar: '{animal}: هُنَا {name}!' },

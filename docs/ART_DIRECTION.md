@@ -153,6 +153,8 @@ If any answer is no, redraw it.
 - **Fredoka**: headings, buttons, numbers, anything a child reads.
 - **Nunito**: longer text and the teacher and admin tools.
 - **Cairo**: all Arabic, in both roles.
+- **Baloo Bhaijaan 2**: the ten digits ٠ to ٩, and the drawn letters and numbers of the library. Cairo draws ٢
+  without its curve, which is not the sign that children learn to write.
 - **OpenDyslexic**: optional, chosen in accessibility settings (Latin scripts).
 
 Minimum text size is 18 px in child screens and 14 px in teacher and admin tools.

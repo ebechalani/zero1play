@@ -21,7 +21,13 @@ const holds = ({ page }, side, count) => page.waitForFunction(([side, count]) =>
 const lean = ({ page }) => page.evaluate(() => Number(/rotate\((.+)deg\)/.exec(document.querySelector('.scales-beam').style.transform)[1]));
 /** The beam has come to rest. */
 const still = async (table) => {
-  for (let before = NaN, now = await lean(table); before !== now; before = now, now = await lean(table)) await table.page.waitForTimeout(250);
+  // Six times the same: a busy computer may draw nothing for a second.
+  for (let before = NaN, same = 0; same < 6; ) {
+    const now = await lean(table);
+    same = now === before ? same + 1 : 0;
+    before = now;
+    await table.page.waitForTimeout(200);
+  }
 };
 /** Some weights that make this sum. */
 function some(weights, sum) {
@@ -191,6 +197,18 @@ check('a parcel is weighed and gets its label', demo('Weigh', '&level=1&hint=2')
 check('the solution puts everything in its place, also the label', demo('Weigh', '&level=3&reveal=1&speed=2'), async ({ page }) => {
   await page.locator('.scales-labels [data-state=correct]').waitFor();
   truthy('it is not level', await page.locator('.scales-dial[data-level]').count());
+});
+
+check('a long solution is over before the player goes on, also at half speed', demo('Weigh', '&level=2&speed=0.5'), async (table) => {
+  // Small weights first, as many as fit: most of them have to go back.
+  const count = 4;
+  for (const { id } of (await inBox(table)).slice(-count)) await table.piece(id).click({ force: true });
+  await holds(table, 'right', count);
+  const start = Date.now();
+  await tool(table, 'Show answer').click();
+  await table.page.locator('.scales-labels [data-state=correct]').waitFor();
+  const took = Date.now() - start;
+  truthy(`it took ${took} ms`, took < 6800);
 });
 
 check('while a menu is open nothing moves', demo('Numbers'), async (table) => {

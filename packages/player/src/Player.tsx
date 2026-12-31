@@ -4,29 +4,34 @@ import {
   withSnapshots,
   type Activity,
   type Difficulty,
+  type KeptPicture,
   type Lang,
   type Library,
   type LocalizedText,
   type PlayResult,
   type SessionSnapshot,
 } from '@zero1/core';
-import { useAudio, type AudioEngine } from '@zero1/audio';
+import { useAudio } from '@zero1/audio';
 import { ANSWER_TIME, CharacterView, LibraryProvider, SceneBackdrop } from '@zero1/engine-sdk';
 import { LocaleProvider, useLocale } from '@zero1/i18n';
-import { KidDialog, Plate, RingProgress, RoundButton, SpeechBubble, Spinner, ToyButton } from '@zero1/ui';
+import { Plate, RingProgress, RoundButton, SpeechBubble, Spinner, ToyButton } from '@zero1/ui';
 import { useStore } from 'zustand';
 import { createCompanion } from './companion.ts';
-import { HostContext } from './Completion.tsx';
+import { HostContext, KeptContext } from './Completion.tsx';
 import { EffectsContext, EffectsLayer, useEffects } from './effects/Effects.tsx';
-import { instructionOf, openGame } from './game.ts';
+import { openGame } from './game.ts';
 import { GameStage, type PlayerSettings } from './GameStage.tsx';
 import { langFor, sceneFor } from './scene.ts';
 import { isGameOver, type Game } from './session.ts';
 import { LevelButton, LevelDialog, type LevelChoices } from './Levels.tsx';
+import { PauseMenu } from './PauseMenu.tsx';
+import { createAlarm, sleepy } from './quiet.ts';
 import { K, PRAISE, TRY_AGAIN } from './texts.ts';
 import { TimeLeft } from './TimeLeft.tsx';
 import { useGaze } from './useGaze.ts';
+import { useInstruction } from './useInstruction.ts';
 import { useIsTall } from './useIsTall.ts';
+import { useKept } from './useKept.ts';
 import './player.css';
 
 /** Help is offered after this long without a touch. Whoever keeps trying is left alone for longer. */
@@ -58,6 +63,12 @@ export interface PlayerProps {
   onFinish(result: PlayResult): void;
   /** The child leaves. The snapshot is null when there is nothing to continue. */
   onExit(snapshot: SessionSnapshot | null): void;
+  /**
+   * Keeps something that the child has made, and resolves to true once it is in the album. The end
+   * of the game shows it then. Making a file of it takes a moment, and can fail. Left out where there
+   * is no album.
+   */
+  onKeep?(picture: Promise<KeptPicture>): Promise<boolean>;
   /** Takes the place of the game when it is over. */
   outro?: ReactNode;
   /**
@@ -113,23 +124,8 @@ function Opened(props: TableProps) {
   );
 }
 
-/** Up to so many letters the instruction stands beside the button for listening. Longer ones need all the room around it. */
-const FEW_WORDS = 36;
-/** From here on also the friend has to leave some room. */
-const MANY_WORDS = 70;
-
-/** Knows whether somebody plays already. Until then the game is silent and its clock stands still. */
-function createAlarm(isAwake: boolean) {
-  let wokenAt = isAwake ? 0 : null;
-  return {
-    wake: () => void (wokenAt ??= performance.now()),
-    isAwake: () => wokenAt !== null,
-    clock: () => (wokenAt === null ? 0 : performance.now() - wokenAt),
-  };
-}
-
 function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof createAlarm> }) {
-  const { activity, library, difficulty, companion: friend, settings, muted, onMuted, onProgress, onPlayed, onFinish, onExit, outro, game, levels, relaxed = false, controls, quiet = false, alarm, onAnswer } = props;
+  const { activity, library, companion: friend, settings, muted, onMuted, onProgress, onPlayed, onFinish, onExit, outro, game, levels, relaxed = false, controls, quiet = false, alarm, onAnswer, onKeep } = props;
   const { lang, dir, t, spoken } = useLocale();
   const shared = useAudio();
   const [audio] = useState(() => (quiet ? sleepy(shared, alarm.isAwake) : shared));
@@ -143,10 +139,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   const state = useStore(game);
   const { phase, roundIndex, run, hint, paused, roundSolved } = state;
   const scene = useMemo(() => sceneFor(activity, library, friend), [activity, library, friend]);
-  const instruction = useMemo(() => instructionOf(activity, game.config, lang, difficulty), [activity, game, lang, difficulty]);
-  // The layout belongs to the game. It does not change with every remark of the friend.
-  const { length } = t(instruction).replace(/\p{M}/gu, '');
-  const words = length > MANY_WORDS ? 'many' : length > FEW_WORDS ? 'some' : 'few';
+  const { instruction, recording, words, ask } = useInstruction(activity, game);
   const [companion] = useState(() => createCompanion({ audio, lang, spoken, urlOf: (file) => library.fileUrl(file) }));
   const { line, expression, talking } = useStore(companion);
   const { effects, layer } = useEffects(awake && !settings.reducedMotion, scene.colors);
@@ -154,6 +147,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   const [levelsOpen, setLevelsOpen] = useState(false);
   const [offersHelp, setOffersHelp] = useState(false);
   const [luck] = useState(() => Math.floor(Math.random() * 100));
+  const { kept, keep } = useKept(onKeep);
   const root = useRef<HTMLDivElement>(null);
   const tall = useIsTall(root);
   const look = useGaze(root, !settings.reducedMotion && phase === 'playing');
@@ -161,8 +155,8 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   latest.current = { onProgress, onPlayed, onFinish };
 
   const instruct = useCallback(
-    () => void companion.tell({ text: instruction, recording: activity.voice[lang], expression: 'explaining' }),
-    [companion, instruction, activity, lang],
+    () => void companion.tell({ text: instruction, recording, expression: 'explaining' }),
+    [companion, instruction, recording],
   );
   useEffect(() => {
     instruct();
@@ -322,7 +316,9 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
         <EffectsContext value={effects}>
           {isOver ? (
             <section className="zp-outro">
-              <HostContext value={scene.characterId}>{outro}</HostContext>
+              <HostContext value={scene.characterId}>
+                <KeptContext value={kept}>{outro}</KeptContext>
+              </HostContext>
             </section>
           ) : (
             <>
@@ -358,6 +354,8 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
                     settings={settings}
                     theme={scene.theme}
                     friend={scene.friendId}
+                    onAsk={ask}
+                    onKeep={keep}
                     onAnswer={(outcome) => {
                       onAnswer?.(outcome);
                       const { roundMistakes, mistakes } = game.getState();
@@ -384,61 +382,22 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
           {...levels}
         />
       )}
-      <KidDialog
+      <PauseMenu
         open={menu}
-        onClose={() => setMenu(false)}
-        title={t(K.leaveTitle)}
         character={<CharacterView id={scene.characterId} expression="waving" />}
-        actions={
-          <>
-            <ToyButton
-              color="white"
-              icon="back"
-              onClick={() => {
-                setMenu(false);
-                unlessOver(() => onExit(willWait ? game.snapshot() : null))();
-              }}
-            >
-              {t(K.stop)}
-            </ToyButton>
-            <ToyButton color="leaf" icon="play" data-autofocus onClick={() => setMenu(false)}>
-              {t(K.keepPlaying)}
-            </ToyButton>
-          </>
-        }
-      >
-        {willWait && <p>{t(K.leaveText)}</p>}
-        <div className="zp-menu">
-          <RoundButton
-            icon="restart"
-            label={t(K.restart)}
-            color="turquoise"
-            onClick={() => {
-              setMenu(false);
-              onProgress?.(null);
-              game.restart();
-            }}
-          />
-          {/* Not yellow: a yellow one reads something aloud everywhere else. */}
-          <RoundButton icon={muted ? 'sound-off' : 'sound'} label={t(muted ? K.soundOn : K.soundOff)} color="white" onClick={() => onMuted(!muted)} />
-        </div>
-      </KidDialog>
+        willWait={willWait}
+        muted={muted}
+        onMuted={onMuted}
+        onClose={() => setMenu(false)}
+        onLeave={unlessOver(() => onExit(willWait ? game.snapshot() : null))}
+        onRestart={() => {
+          onProgress?.(null);
+          game.restart();
+        }}
+      />
     </div>
   );
 }
-
-/** The same engine, but nothing can be heard of it as long as nobody plays. */
-const sleepy = (audio: AudioEngine, isAwake: () => boolean): AudioEngine =>
-  new Proxy(audio, {
-    get(target, key) {
-      if (key === 'say') return (...line: Parameters<AudioEngine['say']>) => (isAwake() ? target.say(...line) : Promise.resolve('none'));
-      if (key === 'playUrl') return (...sound: Parameters<AudioEngine['playUrl']>) => (isAwake() ? target.playUrl(...sound) : Promise.resolve(false));
-      if (key === 'sfx') return (...sound: Parameters<AudioEngine['sfx']>) => void (isAwake() && target.sfx(...sound));
-      if (key === 'note') return (...sound: Parameters<AudioEngine['note']>) => void (isAwake() && target.note(...sound));
-      const value = Reflect.get(target, key, target);
-      return typeof value === 'function' ? value.bind(target) : value;
-    },
-  });
 
 /** Is there anything worth keeping? */
 function hasBegun(game: Game): boolean {

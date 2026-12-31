@@ -28,6 +28,13 @@ export function isFair(houses: number, gaps: readonly number[]): boolean {
   return Array.from({ length: houses }, (_, i) => i).some((i) => (has(i) && has(i + 1)) || (houses === 3 && has(0) && has(2)));
 }
 
+/** What is read out in the end: the street, or only the number and who lives beside it when the whole street would take too long. */
+export function toldAfter(houses: readonly number[], found: number): number[] {
+  if (houses.at(-1)! <= 100 && houses.length <= 4) return [...houses];
+  const first = Math.min(Math.max(found - 1, 0), houses.length - 2);
+  return houses.slice(first, first + (houses.at(-1)! <= 100 ? 3 : 2));
+}
+
 /** After is easiest, then before, then between. */
 function chooseGaps(rng: Rng, { houses, gaps }: StreetWish, progress: number): number[] {
   const inside = Array.from({ length: houses - 2 }, (_, i) => i + 1);

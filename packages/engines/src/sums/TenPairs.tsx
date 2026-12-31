@@ -33,10 +33,10 @@ export function TenPairs({ round: { numbers, answer }, env, api }: StageProps<Su
   const [isHeard, setHeard] = useState(false);
   useEnding(isSolved, isHeard, env, api);
   useEffect(() => {
-    if (!isSolved) return;
+    if (!isSolved || env.paused) return;
     const timer = setTimeout(() => setHeard(true), LOOK / env.speed);
     return () => clearTimeout(timer);
-  }, [isSolved, env.speed]);
+  }, [isSolved, env.paused, env.speed]);
 
   const isShown = isSolved || env.reveal;
   const isAsking = !isShown && !env.paused;
@@ -107,7 +107,7 @@ export function TenPairs({ round: { numbers, answer }, env, api }: StageProps<Su
             isKnown={false}
           />
         )}
-        <SumPlate id={String(hasTens)} ems={widthOf([...terms, answer], terms.length)} label={`${words}. ${t(S.hear)}`} onHear={() => void api.say(hasTens ? terms.join(' + ') : spoken(S.row))}>
+        <SumPlate id={String(hasTens)} ems={widthOf([...terms, answer], terms.length)} label={`${words}. ${t(S.hear)}`} onHear={() => void api.say(hasTens ? terms.slice(1).reduce((said, value) => spoken(S.plus, { a: said, b: value }), String(terms[0])) : spoken(S.row))}>
           {terms.map((value, i) => (
             <span key={i}>{i > 0 && <i>+ </i>}<b>{n(value)}</b></span>
           ))}

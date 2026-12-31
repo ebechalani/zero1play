@@ -87,6 +87,8 @@ export function NameStage({ config, round, env, api }: StageProps<FractionsConfi
             label={t(S.picture, { n: n(shown.filter((part) => Math.floor(part / parts) === whole).length), count: n(parts) })}
             isOn={(part) => shown.includes(whole * parts + part)}
             mark={(part) => numberOf(whole * parts + part)}
+            // Two cakes could also be read as one amount cut into twice as many parts.
+            sign={wholes > 1 ? `= ${n(1)}` : undefined}
           />
         ))}
       </div>

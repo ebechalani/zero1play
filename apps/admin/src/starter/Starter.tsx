@@ -55,13 +55,13 @@ type StarterProps = { starter: ReturnType<typeof useStarter> };
 
 /** "12 pictures, 3 activities", the most interesting kinds first. */
 function useSummary() {
-  const { tn, lang } = useLocale();
+  const { tn, listOf } = useLocale();
   return (items: readonly SaveInput[], most: number) => {
     const counts = new Map<ItemKind, number>();
     for (const { kind } of items) counts.set(kind, (counts.get(kind) ?? 0) + 1);
     const known = (['resource', 'activity', 'sequence', 'mission', 'world', 'pack', 'reward'] as const).filter((kind) => counts.has(kind)).slice(0, most);
     if (known.length === 0) return tn(P.things, items.length);
-    return known.map((kind) => tn(COUNTED[kind], counts.get(kind)!)).join(lang === 'ar' ? '، ' : ', ');
+    return listOf(known.map((kind) => tn(COUNTED[kind], counts.get(kind)!)));
   };
 }
 

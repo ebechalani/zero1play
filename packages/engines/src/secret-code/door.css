@@ -1,0 +1,291 @@
+@layer theme, base, components, utilities;
+
+/* The strong box and its key. `--s` is a place in the door. */
+@layer components {
+  /* ---------- The strong box ---------- */
+
+  .sc-vault {
+    position: relative;
+    flex: none;
+    padding: calc(var(--s) * 0.17);
+    border-radius: calc(var(--s) * 0.52);
+    background:
+      radial-gradient(120% 90% at 18% 0%, rgb(255 255 255 / 0.75), transparent 46%),
+      linear-gradient(150deg, #e3eafb, #a9b8e4 42%, #7484be);
+    box-shadow:
+      inset 0 calc(var(--s) * 0.03) calc(var(--s) * 0.02) rgb(255 255 255 / 0.9),
+      inset 0 calc(var(--s) * -0.07) calc(var(--s) * 0.06) rgb(62 74 142 / 0.55),
+      0 calc(var(--s) * 0.07) 0 #56639a,
+      0 calc(var(--s) * 0.16) calc(var(--s) * 0.2) rgb(30 42 90 / 0.4);
+    perspective: calc(var(--s) * 16);
+    /* Close to the hinges, so that the open door stays narrow and covers nothing. */
+    perspective-origin: 8% 45%;
+  }
+  .sc-inside {
+    position: absolute;
+    inset: calc(var(--s) * 0.17);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: calc(var(--s) * 0.38);
+    background: radial-gradient(90% 90% at 50% 55%, #6a55d8, #35297f 60%, #221a57);
+    box-shadow: inset 0 calc(var(--s) * 0.12) calc(var(--s) * 0.22) rgb(12 8 45 / 0.85), inset 0 calc(var(--s) * -0.03) 0 rgb(255 255 255 / 0.25);
+  }
+  .sc-glow {
+    position: absolute;
+    inset: -20%;
+    background: radial-gradient(closest-side, rgb(255 236 160 / 0.95), rgb(255 205 92 / 0.45) 42%, transparent 78%);
+    opacity: 0;
+    transition: opacity calc(700ms / var(--z1-speed, 1)) ease-out calc(300ms / var(--z1-speed, 1));
+  }
+  .sc-item {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(74%, calc(var(--s) * 3));
+    height: 82%;
+    opacity: 0;
+    transform: translateY(18%) scale(0.6);
+    transition: transform calc(620ms / var(--z1-speed, 1)) var(--ease-toy) calc(560ms / var(--z1-speed, 1)), opacity 200ms calc(360ms / var(--z1-speed, 1));
+  }
+  .sc-item > * {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+  }
+  .sc-vault[data-open] .sc-glow { opacity: 1; }
+  .sc-vault[data-open] .sc-item { opacity: 1; transform: none; }
+
+  .sc-door {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+    width: 100%;
+    height: 100%;
+    border-radius: calc(var(--s) * 0.38);
+    background:
+      radial-gradient(110% 80% at 14% 0%, rgb(255 255 255 / 0.5), transparent 44%),
+      linear-gradient(155deg, #6f9dff, #2f6bf0 40%, #1d49bd);
+    box-shadow:
+      inset 0 calc(var(--s) * 0.035) calc(var(--s) * 0.02) rgb(255 255 255 / 0.65),
+      inset 0 calc(var(--s) * -0.08) calc(var(--s) * 0.08) rgb(20 34 122 / 0.6),
+      0 calc(var(--s) * 0.03) calc(var(--s) * 0.06) rgb(16 20 70 / 0.6);
+    transform-origin: 0 50%;
+    transition: transform calc(900ms / var(--z1-speed, 1)) cubic-bezier(0.5, 0.05, 0.3, 1);
+  }
+  .sc-vault[data-low] .sc-door {
+    flex-direction: row;
+  }
+  /* It swings around the hinges, which are on the left in every language, like its light. */
+  .sc-vault[data-open] .sc-door {
+    transform: rotateY(-94deg);
+    pointer-events: none;
+  }
+  .sc-hinge {
+    position: absolute;
+    left: calc(var(--s) * -0.13);
+    top: 16%;
+    width: calc(var(--s) * 0.17);
+    height: calc(var(--s) * 0.5);
+    border-radius: 99px;
+    background: linear-gradient(90deg, #fff2bd, #ffc93a 40%, #d07d0c);
+    box-shadow: 0 calc(var(--s) * 0.03) calc(var(--s) * 0.04) rgb(16 20 70 / 0.5);
+  }
+  .sc-hinge + .sc-hinge {
+    top: auto;
+    bottom: 16%;
+  }
+
+  .sc-row {
+    display: grid;
+    gap: calc(var(--s) * 0.16);
+    padding: calc(var(--s) * 0.15) calc(var(--s) * 0.2) calc(var(--s) * 0.1);
+    border-radius: calc(var(--s) * 0.42);
+    background: linear-gradient(170deg, #17307f, #2348ab);
+    box-shadow: inset 0 calc(var(--s) * 0.06) calc(var(--s) * 0.08) rgb(8 14 60 / 0.75), 0 calc(var(--s) * 0.025) 0 rgb(255 255 255 / 0.35);
+  }
+  /* Only numbers. They stand in the middle, so that nobody thinks they belong to the signs above them. */
+  .sc-tally {
+    grid-row: 2;
+    grid-column: 1 / span var(--places);
+    display: flex;
+    justify-content: center;
+    gap: calc(var(--s) * 0.34);
+    height: calc(var(--s) * 0.42);
+  }
+  .sc-tally > span {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--s) * 0.1);
+    opacity: 0.4;
+    transition: opacity calc(200ms / var(--z1-speed, 1));
+  }
+  .sc-tally[data-lit] > span {
+    opacity: 1;
+  }
+  .sc-tally .sc-mark {
+    width: calc(var(--s) * 0.4);
+    height: calc(var(--s) * 0.4);
+  }
+  .sc-tally b {
+    min-width: 0.7em;
+    color: var(--color-white);
+    font-family: var(--font-display);
+    font-size: calc(var(--s) * 0.4);
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+    animation: sc-pop calc(300ms / var(--z1-speed, 1)) var(--ease-toy);
+  }
+  .sc-place {
+    grid-row: 1;
+    display: grid;
+    justify-items: center;
+    gap: calc(var(--s) * 0.08);
+  }
+  .sc-well {
+    --piece-w: calc(var(--s) * 0.94);
+    display: grid;
+    place-items: center;
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+    background: radial-gradient(circle at 60% 70%, #3c56b4, #14215f 62%, #0d1747);
+    box-shadow: inset 0 calc(var(--s) * 0.09) calc(var(--s) * 0.1) rgb(4 8 40 / 0.85), 0 calc(var(--s) * 0.03) 0 rgb(160 190 255 / 0.4);
+  }
+  .sc-well > * {
+    grid-area: 1 / 1;
+  }
+  .sc-choose {
+    width: 100%;
+    height: 100%;
+    border: calc(var(--s) * 0.055) solid transparent;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  /* The next sign goes here. */
+  .sc-place[data-wanted] .sc-choose {
+    border-color: #ffd95a;
+    box-shadow: inset 0 0 calc(var(--s) * 0.18) rgb(255 217 90 / 0.65), 0 0 calc(var(--s) * 0.12) rgb(255 217 90 / 0.55);
+    animation: sc-wait calc(1.6s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  /* The friend is certain about this one. */
+  .sc-place[data-sure] .sc-well {
+    box-shadow: 0 0 0 calc(var(--s) * 0.06) #6ef0a0, 0 0 calc(var(--s) * 0.24) calc(var(--s) * 0.08) rgb(110 240 160 / 0.8);
+  }
+  .sc-well:is([data-view='ready'], [data-view='over']) {
+    box-shadow: inset 0 calc(var(--s) * 0.09) calc(var(--s) * 0.1) rgb(4 8 40 / 0.85), 0 0 0 calc(var(--s) * 0.05) #ffd95a;
+  }
+  .sc-well[data-view='over'] {
+    transform: scale(1.06);
+  }
+  .sc-ghost {
+    opacity: 0.55;
+    box-shadow: none;
+    pointer-events: none;
+    animation: sc-wait calc(1.6s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  @keyframes sc-wait {
+    50% { transform: scale(0.9); }
+  }
+  .sc-lamp {
+    display: grid;
+    place-items: center;
+    width: calc(var(--s) * 0.4);
+    height: calc(var(--s) * 0.4);
+    border-radius: 50%;
+    background: radial-gradient(circle at 62% 70%, #41599f, #1a2763 70%);
+    box-shadow: inset 0 calc(var(--s) * 0.03) calc(var(--s) * 0.04) rgb(4 8 40 / 0.7);
+  }
+  .sc-lamp > svg {
+    width: calc(var(--s) * 0.42);
+    height: calc(var(--s) * 0.42);
+    animation: sc-pop calc(300ms / var(--z1-speed, 1)) var(--ease-toy);
+  }
+  .sc-lamp[data-lit='here'] { box-shadow: 0 0 calc(var(--s) * 0.22) calc(var(--s) * 0.05) rgb(110 240 160 / 0.8); }
+  .sc-lamp[data-lit='near'] { box-shadow: 0 0 calc(var(--s) * 0.2) calc(var(--s) * 0.03) rgb(255 170 80 / 0.7); }
+  @keyframes sc-pop {
+    from { transform: scale(0.2); }
+  }
+
+  /* ---------- The key ---------- */
+
+  .sc-key {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: calc(var(--s) * 1.42);
+    height: calc(var(--s) * 1.42);
+    border: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, #14205c 0 41%, transparent 42%),
+      radial-gradient(circle at 32% 24%, #ffffff, #dbe4fb 34%, #96a5d6 82%, #6f7fb8);
+    box-shadow:
+      inset 0 calc(var(--s) * 0.02) calc(var(--s) * 0.02) #fff,
+      0 calc(var(--s) * 0.06) 0 #1a3a97,
+      0 calc(var(--s) * 0.1) calc(var(--s) * 0.12) rgb(10 16 70 / 0.55);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .sc-key-toy {
+    display: block;
+    width: 74%;
+    height: 74%;
+    transition: transform calc(520ms / var(--z1-speed, 1)) var(--ease-toy);
+  }
+  .sc-key-toy > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .sc-key[data-turning] .sc-key-toy {
+    transform: rotate(90deg);
+  }
+  .sc-key[data-ready]::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--s) * -0.1);
+    border: calc(var(--s) * 0.09) solid #ffd95a;
+    border-radius: 50%;
+    box-shadow: 0 0 calc(var(--s) * 0.3) rgb(255 217 90 / 0.9), inset 0 0 calc(var(--s) * 0.12) rgb(255 217 90 / 0.8);
+    animation: sc-call calc(1.2s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .sc-key[data-ready] .sc-key-toy {
+    animation: sc-jiggle calc(1.2s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .sc-key:active .sc-key-toy {
+    scale: 0.94;
+  }
+  .sc-key-sign {
+    position: absolute;
+    right: calc(var(--s) * -0.22);
+    top: calc(var(--s) * -0.16);
+    width: calc(var(--s) * 0.56);
+    height: calc(var(--s) * 0.56);
+    padding: calc(var(--s) * 0.09);
+    border-radius: 50%;
+    background: #1f9d55;
+    box-shadow: 0 calc(var(--s) * 0.03) calc(var(--s) * 0.06) rgb(10 16 70 / 0.5), inset 0 0 0 calc(var(--s) * 0.035) var(--color-white);
+    color: var(--color-white);
+    --icon-2: var(--color-white);
+  }
+  .sc-key:focus-visible {
+    outline: 0.25rem solid var(--color-white);
+    outline-offset: 0.25rem;
+    box-shadow: 0 0 0 0.25rem var(--color-ink);
+  }
+  @keyframes sc-call {
+    50% { transform: scale(1.06); opacity: 0.65; }
+  }
+  @keyframes sc-jiggle {
+    0%, 60%, 100% { transform: none; }
+    70%, 90% { transform: rotate(14deg); }
+    80% { transform: rotate(-6deg); }
+  }
+}

@@ -27,7 +27,7 @@ function patienceFor(beats: readonly Beat[], taps: readonly number[], pace: numb
 }
 
 export function Drumming({ round: { pattern }, env, api }: StageProps<MusicConfig, RoundOf<'rhythm'>>) {
-  const { t, tn } = useLocale();
+  const { t, tn, listOf } = useLocale();
   const rhythm = useMemo(() => readRhythm(pattern), [pattern]);
   const { beats, units } = rhythm;
   const stage = useRef<HTMLDivElement>(null);
@@ -117,7 +117,7 @@ export function Drumming({ round: { pattern }, env, api }: StageProps<MusicConfi
   useLater(phase === 'done' && !env.paused, LOOK.right / env.speed, () => setEnjoyed(true));
   useEnding(phase === 'done', isEnjoyed, env, api);
 
-  const words = [...pattern].map((sign) => t(sign === 'L' ? S.long : sign === 's' ? S.short : S.pause)).join(', ');
+  const words = listOf([...pattern].map((sign) => t(sign === 'L' ? S.long : sign === 's' ? S.short : S.pause)));
   return (
     <div ref={stage} className="mu-stage mu-rhythm" data-low={width > height * 1.9 || undefined}>
       <div className="mu-sheet">

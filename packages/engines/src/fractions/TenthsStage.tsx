@@ -78,9 +78,9 @@ function Lay({ round: { tenths, asFraction, room }, env, api }: Props) {
   const { width, height } = useStageSize(board);
   const supply = Math.min(130, Math.max(58, height * 0.25));
   const length = barLength(room, { width: width - 40, height: height - supply - 44 });
-  const goal = splitTenths(tenths);
-  const have = splitTenths(laid);
-  const calling: Piece | null = isOver || env.paused ? null : env.hint > 1 ? (have.wholes < goal.wholes ? 'whole' : laid < tenths ? 'slice' : null) : env.difficulty === 1 && laid === 0 ? 'slice' : null;
+  /** What the second hint points at: a whole bar as long as one fits, then slices, and the tray when there is too much on it. */
+  const missing = laid + WORTH.whole <= tenths ? 'whole' : laid < tenths ? 'slice' : laid > tenths ? 'back' : null;
+  const calling = isOver || env.paused ? null : env.hint > 1 ? missing : env.difficulty === 1 && laid === 0 ? 'slice' : null;
   return (
     <DragArea env={env} api={{ sfx: api.sfx, announce: () => {} }} onDrop={({ pieceId }) => lay(pieceId as Piece)} placeFor={() => TRAY} help={t(S.howToLay)} className="fx-area">
       <Table
@@ -100,7 +100,7 @@ function Lay({ round: { tenths, asFraction, room }, env, api }: Props) {
         <div ref={board} className="fx-lay">
           <DropTarget id={TRAY} label={t(S.tray)} className="fx-tray" waitAt={0.9}>
             {length > 0 && (
-              <button type="button" className="fx-pile-button" aria-label={t(S.takeBack)} disabled={isOver || laid === 0} {...takeBack} onPointerDownCapture={({ target }) => (isOnBar.current = (target as Element).closest('[data-whole]') !== null)}>
+              <button type="button" className="fx-pile-button" data-calling={calling === 'back' || undefined} aria-label={t(S.takeBack)} disabled={isOver || laid === 0} {...takeBack} onPointerDownCapture={({ target }) => (isOnBar.current = (target as Element).closest('[data-whole]') !== null)}>
                 <PileView pile={pileOf(shown)} length={length} hasTray={!isOver && shown < room * 10} isCounted={help > 0} />
               </button>
             )}

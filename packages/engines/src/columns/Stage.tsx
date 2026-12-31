@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { heard, NumberPad, PadStage, useEnding, useKeys, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { heard, NumberPad, PadStage, showPace, useEnding, useKeys, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import './columns.css';
 import { isThere, lanesOf, towersOf } from './lanes.ts';
@@ -84,9 +84,13 @@ export function Stage({ round, env, api }: StageProps<ColumnsConfig, ColumnsRoun
 
   // Each hint is for the column that is being worked on when it is given.
   const giveHint = useEffectEvent((hint: number) => {
-    if (!chosen) return;
-    setHelp({ column: chosen.column, isSolved: hint > 1 });
-    if (chosen.kind === 'result' || chosen.kind === 'carry') void api.say(sentence(thoughtOf(round, way, chosen)));
+    if (!chosen || !next) return;
+    // Nothing belongs into some places for notes. Help is then for the next digit that is needed.
+    const isIdle = !chosen.needed && !steps.some(({ id }) => id === chosen.id);
+    const about = isIdle ? next : chosen;
+    if (isIdle) setPicked(null);
+    setHelp({ column: about.column, isSolved: hint > 1 });
+    if (about.kind === 'result' || about.kind === 'carry') void api.say(sentence(thoughtOf(round, way, about)));
   });
   useEffect(() => {
     if (env.hint > 0) giveHint(env.hint);
@@ -99,9 +103,9 @@ export function Stage({ round, env, api }: StageProps<ColumnsConfig, ColumnsRoun
   useEffect(() => {
     if (!env.reveal) return;
     reveal();
-    const timer = setInterval(reveal, BEAT / env.speed);
+    const timer = setInterval(reveal, showPace(steps.length, BEAT / env.speed));
     return () => clearInterval(timer);
-  }, [env.reveal, env.speed]);
+  }, [env.reveal, env.speed, steps]);
 
   const isHinting = help !== null && chosen?.column === help.column;
   const hasBlocks = round.blocks || help !== null;

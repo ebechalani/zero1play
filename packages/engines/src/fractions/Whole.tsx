@@ -18,11 +18,13 @@ export interface WholeProps {
   onPress?(part: number): void;
   /** A number that lies on a part, to count along. */
   mark?(part: number): string | undefined;
+  /** A sign at the lower edge. */
+  sign?: string;
   /** These parts beckon. */
   isCalling?(part: number): boolean;
 }
 
-export function Whole({ look, taste, parts, isOn, label, onPress, mark, isCalling }: WholeProps) {
+export function Whole({ look, taste, parts, isOn, label, onPress, mark, sign, isCalling }: WholeProps) {
   const shapes = useMemo(() => partsOf(look, parts), [look, parts]);
   const [width, height] = VIEW[look];
   const svg = useRef<SVGSVGElement>(null);
@@ -58,6 +60,12 @@ export function Whole({ look, taste, parts, isOn, label, onPress, mark, isCallin
           </g>
         );
       })}
+      {sign && (
+        <g className="fx-sign" transform={`translate(${width / 2} ${height - 6})`}>
+          <rect x="-28" y="-16" width="56" height="32" rx="16" />
+          <text y="9">{sign}</text>
+        </g>
+      )}
     </svg>
   );
 }

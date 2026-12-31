@@ -56,7 +56,7 @@ const THINGS: { kind: ResourceKind; category: string; subcategory: string; rows:
     rows: [
       ['bee', 'Bee', 'Abeille', 'نَحْلَةٌ'],
       ['butterfly', 'Butterfly', 'Papillon', 'فَرَاشَةٌ'],
-      ['ladybug', 'Ladybird', 'Coccinelle', 'دَعْسُوقَةٌ'],
+      ['ladybug', 'Ladybird', 'Coccinelle', 'دُعْسُوقَةٌ'],
       ['snail', 'Snail', 'Escargot', 'حَلَزُونٌ'],
       ['frog', 'Frog', 'Grenouille', 'ضِفْدَعٌ'],
     ],

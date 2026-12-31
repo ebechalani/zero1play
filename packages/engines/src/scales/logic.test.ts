@@ -75,6 +75,17 @@ describe.each(CONFIGS)('tasks with %s', (_, config) => {
       if (round.mode === 'things' && value.size > 1) for (const id of value.keys()) expect(round.facts.some(({ one, of }) => one === id || of === id)).toBe(true);
     }
   });
+  it('never change their mind about what weighs how much', () => {
+    for (const difficulty of LEVELS) {
+      for (let seed = 1; seed <= 40; seed++) {
+        const known = new Map<string, number>();
+        for (const { one, count, of } of scales.plan(config, context(difficulty, seed)).flatMap(({ facts }) => facts)) {
+          expect(known.get(`${one} ${of}`) ?? count).toBe(count);
+          known.set(`${one} ${of}`, count);
+        }
+      }
+    }
+  });
   it('have one right label among three', () => {
     for (const { round } of rounds) {
       if (round.mode !== 'weigh') continue;

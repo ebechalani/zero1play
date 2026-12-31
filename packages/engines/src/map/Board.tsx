@@ -94,10 +94,14 @@ export function Board({ map, frame, look, paint: paintOf, colours = false, isArr
 
 const wave = (x: number, y: number, r: number) => `M${x - 2 * r} ${y}q${r} ${-r} ${2 * r} 0t${2 * r} 0`;
 
-/** A finger that slides over the map does not mean anything. */
-const started = { x: 0, y: 0 };
-const remember = (event: React.PointerEvent) => void Object.assign(started, { x: event.clientX, y: event.clientY });
-const isTap = (event: React.PointerEvent) => event.button === 0 && Math.hypot(event.clientX - started.x, event.clientY - started.y) < 14;
+/** Where every finger came down. One that slides over the map does not mean anything, and two may touch it at the same time. */
+const started = new Map<number, { x: number; y: number }>();
+const remember = (event: React.PointerEvent) => void started.set(event.pointerId, { x: event.clientX, y: event.clientY });
+function isTap(event: React.PointerEvent) {
+  const start = started.get(event.pointerId);
+  started.delete(event.pointerId);
+  return start !== undefined && event.button === 0 && Math.hypot(event.clientX - start.x, event.clientY - start.y) < 14;
+}
 
 /** Where a point of the map is on the board, in pixels. */
 export const onBoard = ({ x, y, scale }: Frame, [a, b]: readonly [number, number]) => ({ x: (a - x) * scale, y: (b - y) * scale });

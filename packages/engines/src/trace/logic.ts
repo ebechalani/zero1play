@@ -87,7 +87,7 @@ const letterOf = (resource: Resource, lang: Lang) => {
 const pairsOf = (items: readonly string[]) => Array.from({ length: Math.floor(items.length / 2) }, (_, i) => items.slice(2 * i, 2 * i + 2));
 
 const options = <T extends string>(signs: readonly T[], label: (sign: T) => string) => signs.map((value) => ({ value, label: text(label(value), label(value), label(value)) }));
-const ALL = text('None chosen means all of them.', 'Sans choix de votre part, tous sont utilisés.', 'إن لم تختر شيئا استعملت كلها.');
+const ALL = text('None chosen means all of them.', 'Sans choix de votre part, tous sont utilisés.', 'إن لم تختر شيئًا استعملت كلها.');
 
 export const trace: EngineLogic<TraceConfig, TraceRound> = {
   id: 'trace',
@@ -119,7 +119,7 @@ export const trace: EngineLogic<TraceConfig, TraceRound> = {
       help: text(
         'On paths: who goes and where to, two by two. With letters: a picture pops up when its name begins with the letter.',
         'Sur les chemins : qui part et où, deux par deux. Avec les lettres : une image apparaît quand son nom commence par la lettre.',
-        'في الطرق: من يذهب وإلى أين، صورتان معا. مع الحروف: تظهر صورة يبدأ اسمها بالحرف.',
+        'في الطرق: من يذهب وإلى أين، صورتان معًا. مع الحروف: تظهر صورة يبدأ اسمها بالحرف.',
       ),
       kinds: ['object', 'animal', 'character', 'flag', 'symbol'],
       min: 0,
@@ -169,7 +169,7 @@ export const trace: EngineLogic<TraceConfig, TraceRound> = {
     {
       id: 'accents',
       type: 'toggle',
-      label: text('Also é, è, à and ç in French', 'Aussi é, è, à et ç', 'أيضا é وè وà وç في الفرنسية'),
+      label: text('Also é, è, à and ç in French', 'Aussi é, è, à et ç', 'أيضًا é وè وà وç في الفرنسية'),
       visible: ({ mode, letterCase }) => mode === 'letters' && letterCase !== 'capitals',
       get: (config) => config.accents,
       set: (config, accents) => ({ ...config, accents }),
@@ -188,7 +188,7 @@ export const trace: EngineLogic<TraceConfig, TraceRound> = {
       id: 'forms',
       type: 'toggle',
       level: true,
-      label: text('Arabic letters also as inside a word', 'Lettres arabes aussi comme dans un mot', 'الحروف العربية أيضا كما في الكلمة'),
+      label: text('Arabic letters also as inside a word', 'Lettres arabes aussi comme dans un mot', 'الحروف العربية أيضًا كما في الكلمة'),
       help: text('At the beginning, in the middle and at the end.', 'Au début, au milieu et à la fin.', 'في أول الكلمة ووسطها وآخرها.'),
       visible: ({ mode }) => mode === 'letters',
       get: (config, level) => config.levels[level].forms,
@@ -208,7 +208,7 @@ export const trace: EngineLogic<TraceConfig, TraceRound> = {
       id: 'shapes',
       type: 'multi',
       label: text('Which shapes', 'Quelles formes', 'الأشكال'),
-      help: text('None chosen means that they fit the level.', 'Sans choix de votre part, elles suivent le niveau.', 'إن لم تختر شيئا ناسبت المستوى.'),
+      help: text('None chosen means that they fit the level.', 'Sans choix de votre part, elles suivent le niveau.', 'إن لم تختر شيئًا ناسبت المستوى.'),
       visible: ({ mode }) => mode === 'shapes',
       options: [
         { value: 'circle', label: text('Circle', 'Cercle', 'دائرة') },
@@ -227,7 +227,7 @@ export const trace: EngineLogic<TraceConfig, TraceRound> = {
       id: 'lines',
       type: 'multi',
       label: text('Which paths', 'Quels chemins', 'الطرق'),
-      help: text('None chosen means that they fit the level.', 'Sans choix de votre part, ils suivent le niveau.', 'إن لم تختر شيئا ناسبت المستوى.'),
+      help: text('None chosen means that they fit the level.', 'Sans choix de votre part, ils suivent le niveau.', 'إن لم تختر شيئًا ناسبت المستوى.'),
       visible: ({ mode }) => mode === 'lines',
       options: [
         { value: 'straight', label: text('Straight', 'Tout droit', 'مستقيم') },

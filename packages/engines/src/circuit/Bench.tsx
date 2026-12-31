@@ -142,7 +142,7 @@ export function Bench(props: BenchProps) {
                   </span>
                 )}
                 {part && (
-                  <DragPiece id={part.id} label={label(part)}>
+                  <DragPiece id={part.id} label={label(part)} everyTap>
                     <span className="ci-held" {...looks(part)}>
                       {view(part)}
                     </span>

@@ -16,6 +16,8 @@ export const K = defineStrings('app.play', {
 
 /** For the grown-up nearby. */
 export const S = defineStrings('app.play.info', {
+  notKept: { en: 'The picture is not in the album', fr: 'L’image n’est pas dans l’album', ar: 'لم تُحفظ الصورة في الألبوم' },
+  notKeptText: { en: 'The storage of this device may be full. All the other pictures are still there.', fr: 'Le stockage de cet appareil est peut-être plein. Toutes les autres images sont toujours là.', ar: 'ربما امتلأت مساحة التخزين على هذا الجهاز. جميع الصور الأخرى ما زالت موجودة.' },
   notSaved: { en: 'Your stars could not be saved', fr: 'Les étoiles n’ont pas pu être enregistrées', ar: 'تعذّر حفظ النجوم' },
   notSavedText: { en: 'The storage of this device is full. Free some space, then play again.', fr: 'Le stockage de cet appareil est plein. Libérez de la place, puis rejouez.', ar: 'مساحة التخزين على هذا الجهاز ممتلئة. وفّر مساحة ثم العب من جديد.' },
 });

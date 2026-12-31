@@ -99,18 +99,18 @@ function misread(rng: Rng, line: Line, value: number, count: number): number[] {
 
 const INSTRUCTIONS = {
   neighbours: text('Which number lives here?', 'Quel nombre habite ici ?', 'أَيُّ عَدَدٍ يَسْكُنُ هُنَا؟'),
-  missing: text('Which numbers live here?', 'Quels nombres habitent ici ?', 'أَيُّ أَعْدَادٍ تَسْكُنُ هُنَا؟'),
+  missing: text('What is missing in this street?', 'Que manque-t-il dans cette rue ?', 'مَاذَا يَنْقُصُ فِي هٰذَا الشَّارِع؟'),
   read: text('Which number is the flag on?', 'Sur quel nombre est le drapeau ?', 'عَلَى أَيِّ عَدَدٍ يَقِفُ الْعَلَم؟'),
   place: text('Where does the flag go?', 'Où va le drapeau ?', 'أَيْنَ مَكَانُ الْعَلَم؟'),
   open: text('Where does this number belong?', 'Où va ce nombre ?', 'أَيْنَ مَكَانُ هٰذَا الْعَدَد؟'),
-  jump: text('How many jumps is it?', 'Combien de sauts faut-il ?', 'كَمْ قَفْزَةً نَحْتَاج؟'),
+  jump: text('How many jumps is it?', 'Combien de sauts faut-il ?', 'إِلَى كَمْ قَفْزَةٍ نَحْتَاج؟'),
   ten: text('First to the ten, then to the end!', 'D’abord la dizaine, puis le bout !', 'أَوَّلًا إِلَى الْعَشَرَة، ثُمَّ إِلَى النِّهَايَة!'),
 } satisfies Record<string, LocalizedText>;
 
 export const numberLine: EngineLogic<NumberLineConfig, NumberLineRound> = {
   id: 'number-line',
   version: '1.0.0',
-  name: text('On the number line', 'Sur la droite des nombres', 'عَلَى خَطِّ الْأَعْدَاد'),
+  name: text('On the number line', 'Sur la droite graduée', 'عَلَى خَطِّ الْأَعْدَاد'),
   description: text(
     'Children find out where numbers live: neighbours in a street, marks on a ruler, a flag to plant, and stones to jump over.',
     'Les enfants découvrent où habitent les nombres : voisins dans une rue, repères sur une règle, drapeau à planter et pierres à sauter.',

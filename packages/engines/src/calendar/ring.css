@@ -1,0 +1,69 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .cal-ring-stage { width: 100%; height: 100%; font-family: var(--font-display); font-weight: var(--font-weight-semibold); }
+  .cal-ring-room { display: flex; align-items: center; justify-content: space-evenly; width: 100%; height: 100%; }
+  .cal-ring-room[data-direction='column'] { flex-direction: column; }
+  .cal-round { position: relative; flex: none; }
+  .cal-track { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .cal-place { position: absolute; display: grid; place-items: center; width: var(--piece-w); height: var(--piece-h); margin: calc(var(--piece-h) / -2) 0 0 calc(var(--piece-w) / -2); }
+  .cal-ring-tray { flex: none; padding: 9px; --piece-round: 0.5; transition: opacity calc(400ms / var(--z1-speed, 1)); }
+  .cal-ring-tray[data-empty] { opacity: 0; }
+
+  /* ---------- A round picture with its name ---------- */
+
+  .cal-piece { position: relative; display: block; width: var(--piece-w); height: var(--piece-h); --cs: var(--piece-h); color: var(--color-ink); user-select: none; }
+  .cal-piece > svg, .cal-piece-back { position: absolute; top: 0; left: 50%; width: calc(var(--piece-h) * 0.84); height: calc(var(--piece-h) * 0.868); margin-left: calc(var(--piece-h) * -0.42); overflow: visible; }
+  .cal-piece-name { position: absolute; z-index: 4; bottom: 0; left: 0; width: 100%; height: calc(var(--piece-h) * 0.31); padding-inline: calc(var(--piece-h) * 0.05); border-radius: 999px; background: linear-gradient(to bottom, #fff, #f3f6ff 60%, #dfe6fa); box-shadow: 0 calc(var(--piece-h) * 0.03) 0 #8f9fd2, 0 calc(var(--piece-h) * 0.06) calc(var(--piece-h) * 0.08) rgb(30 42 90 / 0.25); font-size: calc(var(--piece-h) * 0.215); line-height: 1; }
+  .cal-piece-name:lang(ar) { line-height: 1.35; }
+  .cal-piece-back { height: calc(var(--piece-h) * 0.84); border-radius: 50%; background: radial-gradient(circle at 34% 26%, #fff, #eef2ff 50%, #b9c6ec); box-shadow: 0 calc(var(--piece-h) * 0.05) 0 rgb(30 42 90 / 0.3); top: calc(var(--piece-h) * 0.06); }
+  .cal-piece[data-state='correct'] > .cal-piece-name { background: linear-gradient(to bottom, #5cc45a, #2e9e5b 60%, #23865a); box-shadow: 0 calc(var(--piece-h) * 0.03) 0 #155844; color: #fff; }
+  .cal-piece[data-state='disabled'] { opacity: 0.9; }
+  .cal-piece[data-state='retry'], [data-view='refused'] > .cal-piece { animation: cal-shake calc(450ms / var(--z1-speed, 1)) ease-in-out; }
+  .cal-piece[data-state='retry'] > .cal-piece-name, [data-view='refused'] > .cal-piece > .cal-piece-name { box-shadow: 0 0 0 3px #e66a1f; }
+  .cal-piece[data-state='hint'] { animation: cal-call calc(1.2s / var(--z1-speed, 1)) ease-in-out infinite; }
+  .cal-piece[data-state='hint'] > .cal-piece-name { background: linear-gradient(to bottom, #fff6c8, #ffd84f 60%, #ffc02c); box-shadow: 0 0 0 calc(var(--piece-h) * 0.03) #fff, 0 0 0 calc(var(--piece-h) * 0.06) #f08c1a; }
+  .cal-ring-button { display: block; padding: 0; border: 0; border-radius: calc(var(--piece-h) * 0.4); background: none; touch-action: manipulation; }
+  .cal-ring-button > * { pointer-events: none; }
+  .cal-ring-button:active { transform: scale(0.93); }
+  .cal-piece > .cal-step { top: 0; z-index: 5; inset-inline-start: calc(var(--piece-w) * 0.06); min-width: calc(var(--piece-h) * 0.32); height: calc(var(--piece-h) * 0.32); font-size: calc(var(--piece-h) * 0.22); }
+  .cal-hopper[data-hop] { display: block; animation: cal-hop calc(420ms / var(--z1-speed, 1)) ease-out; }
+  .cal-hopper { display: block; }
+
+  /* ---------- An empty place ---------- */
+
+  .cal-gap { position: relative; width: var(--piece-w); height: var(--piece-h); }
+  .cal-gap > .cal-hopper { position: absolute; inset: 0; }
+  .cal-hollow { position: absolute; top: calc(var(--piece-h) * 0.07); left: 50%; display: grid; place-items: center; width: calc(var(--piece-h) * 0.82); height: calc(var(--piece-h) * 0.82); margin-left: calc(var(--piece-h) * -0.41); border-radius: 50%; background: linear-gradient(to bottom, #2a3a86, #3d50a8); box-shadow: inset 0 calc(var(--piece-h) * 0.05) calc(var(--piece-h) * 0.05) rgb(12 18 47 / 0.55), 0 0 0 calc(var(--piece-h) * 0.035) rgb(255 255 255 / 0.75); color: #fff; font-size: calc(var(--piece-h) * 0.46); line-height: 1; }
+  .cal-hollow[data-next] { background: linear-gradient(to bottom, #f5a21c, #ffcf45); box-shadow: inset 0 calc(var(--piece-h) * 0.04) calc(var(--piece-h) * 0.04) rgb(140 70 0 / 0.4), 0 0 0 calc(var(--piece-h) * 0.05) #fff, 0 0 0 calc(var(--piece-h) * 0.09) #f08c1a; color: #1e2a5a; animation: cal-call calc(1.4s / var(--z1-speed, 1)) ease-in-out infinite; }
+  .cal-hollow[data-view='over'] { box-shadow: inset 0 0 0 calc(var(--piece-h) * 0.06) #fff, 0 0 0 calc(var(--piece-h) * 0.08) #2563eb; }
+
+  /* ---------- The middle ---------- */
+
+  .cal-hub { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+  .cal-hub > * { pointer-events: auto; }
+  .cal-hub-button { position: relative; display: grid; place-items: center; width: calc(var(--hub) * 0.92); height: calc(var(--hub) * 0.92); padding: 0; border: 0; border-radius: 50%; background: radial-gradient(circle at 34% 24%, #a9c6ff, #2f6af0 50%, #1b46b8); box-shadow: 0 calc(var(--hub) * 0.06) 0 #1e2f86, 0 calc(var(--hub) * 0.12) calc(var(--hub) * 0.14) rgb(30 42 90 / 0.35); color: #fff; touch-action: manipulation; }
+  .cal-hub-button > svg { grid-area: 1 / 1; width: 74%; height: 74%; pointer-events: none; }
+  .cal-hub-button > svg:last-child { width: 34%; height: 34%; }
+  .cal-hub-button[data-done] { background: radial-gradient(circle at 34% 24%, #b7e77b, #2e9e5b 50%, #23865a); box-shadow: 0 calc(var(--hub) * 0.06) 0 #155844; }
+  .cal-hub-button:active, .cal-steps-hub:active { transform: translateY(calc(var(--hub) * 0.03)); }
+
+  .cal-steps-hub { position: relative; display: flex; align-items: center; justify-content: center; gap: calc(var(--hub) * 0.1); padding: calc(var(--hub) * 0.08) calc(var(--hub) * 0.34) calc(var(--hub) * 0.08) calc(var(--hub) * 0.12); border: 0; border-radius: calc(var(--hub) * 0.4); background: linear-gradient(170deg, #fff, #faf8ff 55%, #e9e2ff); box-shadow: inset 0 2px 1px #fff, 0 calc(var(--hub) * 0.05) 0 #b9a5ee, 0 calc(var(--hub) * 0.12) calc(var(--hub) * 0.16) rgb(30 42 90 / 0.3); color: var(--color-ink); touch-action: manipulation; }
+  .cal-steps-turn { position: relative; display: grid; flex: none; place-items: center; width: calc(var(--hub) * 0.86); height: calc(var(--hub) * 0.86); }
+  .cal-steps-turn > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cal-steps-turn > b { font-weight: inherit; font-size: calc(var(--hub) * 0.44); line-height: 1; }
+  .cal-steps-text { width: calc(var(--hub) * 1.36); height: calc(var(--hub) * 0.86); font-size: calc(var(--hub) * 0.24); line-height: 1.15; }
+  .cal-steps-text > .z1-fit-text { width: 100%; height: 100%; }
+  .cal-steps-text:lang(ar) { line-height: 1.5; }
+  .cal-steps-hub[data-stacked] { flex-direction: column; gap: 0; padding: calc(var(--hub) * 0.1) calc(var(--hub) * 0.08) calc(var(--hub) * 0.12); }
+  .cal-steps-hub[data-stacked] > .cal-steps-text { height: calc(var(--hub) * 0.8); }
+  .cal-steps-hub > svg { position: absolute; bottom: calc(var(--hub) * 0.09); right: calc(var(--hub) * 0.1); width: calc(var(--hub) * 0.22); height: calc(var(--hub) * 0.22); color: #1b46b8; }
+  /* Below the words there is no room for it, but beside the number. */
+  .cal-steps-hub[data-stacked] > svg { top: calc(var(--hub) * 0.12); bottom: auto; }
+
+  .cal-marker { position: absolute; top: 0; left: 0; z-index: 3; width: 0; height: 0; pointer-events: none; transition: transform calc(260ms / var(--z1-speed, 1)) ease-in-out; }
+  .cal-marker > svg { position: absolute; width: calc(var(--piece-h) * 1.02); height: calc(var(--piece-h) * 1.02); left: calc(var(--piece-h) * -0.51); top: calc(var(--piece-h) * -0.58); }
+  .cal-marker > svg[data-hop] { animation: cal-leap calc(260ms / var(--z1-speed, 1)) ease-in-out; }
+
+  :is(.cal-ring-button, .cal-hub-button, .cal-steps-hub):focus-visible { outline: 4px solid var(--focus, var(--color-ink)); outline-offset: 2px; box-shadow: 0 0 0 3px var(--focus-inside, #fff); }
+}

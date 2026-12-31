@@ -8,6 +8,7 @@ import { toolSvg } from './drawings.ts';
 import { floodFill } from './fill.ts';
 import { INKS, channelsOf } from './inks.ts';
 import { Invitation, MirrorLines } from './Guides.tsx';
+import { pictureOfPaint } from './keep.ts';
 import type { Point } from './line.ts';
 import type { CanvasRound, PaintConfig, PaperKind, ToolId } from './logic.ts';
 import { noteOf } from './notes.ts';
@@ -71,7 +72,7 @@ export function Painting({ round, env, api }: StageProps<PaintConfig, CanvasRoun
     sheet.current.fit(pixels.width, pixels.height);
   };
 
-  const finish = useFinish({ env, api }, !state.isBlank);
+  const finish = useFinish({ env, api }, !state.isBlank, (framed) => pictureOfPaint(framed, { paper: paperKind, isRound: parts === 8 }));
   const isOff = env.paused || finish.isFramed;
 
   /** Pixels of the canvas for a share of the sheet. */

@@ -107,7 +107,7 @@ export const fractions: EngineLogic<FractionsConfig, FractionsRound> = {
     {
       id: 'parts', type: 'number', level: true, min: 2, max: 12, visible: isIn('make', 'name', 'same'),
       label: text('Most parts of a whole', 'Nombre maximal de parts', 'أكبر عدد من الأجزاء'),
-      help: text('12 means: up to twelfths. Comparing always goes up to sixths at least.', '12 signifie : jusqu’aux douzièmes. Pour comparer, on va toujours au moins jusqu’aux sixièmes.', '12 تعني: حتى جزء من اثني عشر. المقارنة تصل دائما إلى الأسداس على الأقل.'),
+      help: text('12 means: up to twelfths. Comparing always goes up to sixths at least.', '12 signifie : jusqu’aux douzièmes. Pour comparer, on va toujours au moins jusqu’aux sixièmes.', '12 تعني: حتى جزء من اثني عشر. المقارنة تصل دائمًا إلى الأسداس على الأقل.'),
       get: ({ levels }, level) => levels[level].parts,
       set: (config, parts, level) => setLevel(config, level, { parts }),
     },

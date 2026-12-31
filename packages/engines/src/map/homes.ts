@@ -13,15 +13,18 @@ const ALSO: Record<string, string[]> = {
   lion: ['asia'], elephant: ['asia'], crocodile: ['asia', 'oceania', 'north-america', 'south-america'], penguin: ['south-america', 'africa', 'oceania'],
 };
 
+/** The same for habitats: tigers hunt in the snowy forests of the north, and elephants also live among the trees of the jungle. */
+const ALSO_IN: Record<string, string[]> = { tiger: ['forest'], elephant: ['jungle'] };
+
 /** Animals that this game brings along, because without them some continents would stay empty. They are drawn in `guests.tsx`. */
 export const GUESTS: Record<string, Record<By, string[]>> = {
   // On the map the savanna is in Africa, where nobody ever met a kangaroo.
   'polar-bear': { habitat: ['arctic'], continent: [] },
   panda: { habitat: ['forest'], continent: ['asia'] },
-  toucan: { habitat: ['jungle'], continent: ['south-america'] },
+  toucan: { habitat: ['jungle'], continent: ['south-america', 'north-america'] },
   kangaroo: { habitat: [], continent: ['oceania'] },
   llama: { habitat: [], continent: ['south-america'] },
-  bison: { habitat: [], continent: ['north-america'] },
+  bison: { habitat: [], continent: ['north-america', 'europe'] },
 };
 
 export function homesOf({ id, attributes, tags }: Pick<Resource, 'id' | 'attributes' | 'tags'>, by: By): string[] {
@@ -34,5 +37,5 @@ export function homesOf({ id, attributes, tags }: Pick<Resource, 'id' | 'attribu
     const poles = [...(tags.includes('Arctic') ? ['arctic'] : []), ...(tags.includes('Antarctica') ? ['antarctica'] : [])];
     return poles.length > 0 ? poles : ['arctic', 'antarctica'];
   }
-  return (HABITATS as readonly string[]).includes(String(habitat)) ? [String(habitat)] : [];
+  return (HABITATS as readonly string[]).includes(String(habitat)) ? [...new Set([String(habitat), ...(ALSO_IN[id] ?? [])])] : [];
 }
