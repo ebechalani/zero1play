@@ -86,6 +86,28 @@ describe('the website', () => {
     expect(heard).toHaveBeenCalledTimes(6);
   });
 
+  it('knows whether it is open in another window as well', async () => {
+    const held = [{ name: 'the lock of somebody else' }];
+    const locks = {
+      async request(name: string, _: LockOptions, stay: () => Promise<void>) {
+        held.push({ name });
+        await stay();
+      },
+      query: async () => ({ held }),
+    };
+    Object.defineProperty(navigator, 'locks', { value: locks, configurable: true });
+    const { isShared } = await (await detectPlatform()).openStorage();
+    expect(await isShared!()).toBe(false);
+    await (await detectPlatform()).openStorage();
+    expect(await isShared!()).toBe(true);
+
+    // In a frame without an address of its own nobody can count the windows, and nobody else can use the storage.
+    locks.request = () => Promise.reject(new DOMException('Not here', 'SecurityError'));
+    expect(await (await (await detectPlatform()).openStorage()).isShared!()).toBe(false);
+    Reflect.deleteProperty(navigator, 'locks');
+    expect(await (await (await detectPlatform()).openStorage()).isShared!()).toBe(false);
+  });
+
   it('works where service workers are forbidden', async () => {
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { container } = installServiceWorker({}, false);

@@ -39,6 +39,42 @@ it('switches between children, each with their own stars', async () => {
   await waitFor(() => expect(heard).toContainEqual({ text: 'Hello Lina!', byStranger: 'Welcome!' }), PATIENT);
 }, 90_000);
 
+it('always shows who has played without a name, and no button can delete what was won', async () => {
+  const { app } = await openApp('/players?from=/worlds', {
+    prepare: async (app) => {
+      const { createdAt } = await app.profiles.playAsGuest(AVATAR);
+      // A game takes a moment. Only a test can finish one in the millisecond in which its player appears.
+      await waitFor(() => expect(new Date().toISOString() > createdAt).toBe(true));
+      await app.progress.finish(result(app.library.activity('farm')!));
+      await app.profiles.select((await app.profiles.create({ name: 'Lina', avatar: AVATAR, companion: 'one', age: 6 })).id);
+    },
+  });
+  await button('Lina');
+  await button('New player');
+  // The portrait is the way back. A second button to play without a name would promise a fresh start.
+  expect(screen.queryByRole('button', { name: 'Just play' })).toBeNull();
+  fireEvent.click(await button('Guest'));
+  await waitFor(() => expect(app.profiles.active()).toMatchObject({ guest: true }), PATIENT);
+  await waitFor(() => expect(app.progress.getState().attempts).toHaveLength(1), PATIENT);
+  expect(app.profiles.getState().profiles).toHaveLength(2);
+}, 90_000);
+
+it('offers to play without a name when nobody does yet', async () => {
+  const { app } = await openApp('/players?from=/worlds', {
+    prepare: async (app) => {
+      // Somebody without a name is there from the start, and nothing was played before Lina came.
+      await app.profiles.playAsGuest(AVATAR);
+      await app.profiles.select((await app.profiles.create({ name: 'Lina', avatar: AVATAR, companion: 'one', age: 6 })).id);
+    },
+  });
+  await button('Lina');
+  expect(screen.queryByRole('button', { name: 'Guest' })).toBeNull();
+  fireEvent.click(await button('Just play'));
+  await waitFor(() => expect(location.hash).toBe('#/worlds'), PATIENT);
+  expect(app.profiles.active()).toMatchObject({ guest: true });
+  expect(app.profiles.getState().profiles).toHaveLength(2);
+}, 90_000);
+
 it('lets a guest stay and keeps the stars', async () => {
   const { app } = await openApp('/players?keep=1&from=/worlds', {
     prepare: async (app) => {

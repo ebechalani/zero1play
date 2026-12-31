@@ -109,7 +109,7 @@ function unfinished(sessions: readonly SavedSession[], open: readonly Activity[]
       // A saved round only fits the version it was made with, and is over once the activity was finished.
       if (activity?.version !== session.activityVersion) return [];
       if (child.plays.some((play) => play.completed && play.activityId === activity.id && timeOf(play.finishedAt) >= timeOf(session.updatedAt))) return [];
-      return [{ activity, kind: 'continue', level: session.difficulty }];
+      return [{ activity, kind: 'continue', level: canChangeLevel(activity, child.profile) ? session.difficulty : undefined }];
     });
 }
 

@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
-import type { Activity } from '@zero1/core';
+import { zCatalog, type Activity } from '@zero1/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { missionsKey, storiesKey } from './profiles.ts';
-import { AVATAR, createWorld, farm as farmPack, game, halfway, noRoom, result } from './test-kit.ts';
+import { AVATAR, CATALOG, createWorld, farm as farmPack, game, halfway, noRoom, result } from './test-kit.ts';
 
 const world = await createWorld();
 
@@ -52,6 +52,16 @@ describe('finishing a game', () => {
     expect(earned).toEqual([['first-game'], [], [], ['three-games'], []]);
     expect(ids(app.profiles.active()!.rewards)).toEqual(['first-game', 'three-games']);
     expect(app.progress.getState().attempts).toHaveLength(5);
+  });
+
+  it('leaves the presents that welcome everybody to the room, unless a game brings one of them', async () => {
+    const hello = (id: string) => ({ id, type: 'furniture' as const, name: { en: id }, description: {}, rule: { kind: 'welcome' as const } });
+    const catalog = zCatalog.parse({ rewards: [hello('rug'), hello('lamp'), ...CATALOG.rewards] });
+    const app = await (await createWorld([await farmPack(undefined, { catalog })])).computer().start();
+    await app.profiles.select((await app.profiles.create({ name: 'Maya', avatar: AVATAR })).id);
+    const { rewards } = (await app.progress.finish(result({ ...app.library.activity('farm')!, rewardId: 'lamp' })))!;
+    expect(ids(rewards).sort()).toEqual(['first-game', 'lamp']);
+    expect(app.profiles.active()!.rewards.map(({ id, seen }) => `${id} ${seen}`).sort()).toEqual(['first-game false', 'lamp false', 'rug false']);
   });
 
   it('gives the present that a teacher has put into the game, once, and only at its end', async () => {

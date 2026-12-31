@@ -2,6 +2,7 @@ import { STORE_NAMES, type StoreName, type ZeroStorage } from '../storage/types.
 import type { Batch } from './batches.ts';
 import { collectHashes, sumBytes } from './files.ts';
 import type { Shelf } from './shelf.ts';
+import type { Cleaned } from './types.ts';
 
 /** Results of games hold no files, and after some years there are far too many of them to read for nothing. */
 export const STORES_WITH_FILES = STORE_NAMES.filter((name) => name !== 'attempts');
@@ -25,12 +26,14 @@ export async function filesOf(batches: Batch[], shelf: Shelf): Promise<Set<strin
 }
 
 /** Deletes the files that nobody needs, either all of them or only those among `candidates`. */
-export async function sweep(shelf: Shelf, candidates?: ReadonlySet<string>): Promise<{ files: number; bytes: number }> {
-  const { storage, starter, inApp, content, protectedFiles } = shelf;
+export async function sweep(shelf: Shelf, candidates?: ReadonlySet<string>): Promise<Cleaned> {
+  const { storage, starter, inApp, content, protectedFiles, isShared } = shelf;
   // The order matters, because people go on working while the documents are read. A file
   // that is stored from now on is not on this list. One that somebody begins to use is
   // protected before, or has got into a document by then.
   const stored = await storage.blobs.list();
+  // Another window can hold a recording that is not saved yet, or still show the pack that has just gone.
+  if (await isShared?.()) return { files: 0, bytes: 0, isShared: true };
   const needed = new Set(await protectedFiles?.());
   for (const hash of await filesUsedBy(storage, STORES_WITH_FILES)) needed.add(hash);
   for (const hash of await filesOf(shelf.batches, shelf)) needed.add(hash);

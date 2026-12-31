@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Profile, Reward, RoomItem } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
 import { useApp } from '@zero1/runtime';
@@ -36,9 +36,14 @@ export function useRoom(player: Profile, rewards: RewardState[]): RoomControls {
   const toast = useToast();
   const [state, setState] = useState(() => ({ room: player.room, past: [] as Room[], step: '' }));
   const newest = useRef(state);
+  /** What is on the screen is not saved yet. */
+  const isAhead = useRef(false);
   const [save] = useState(() =>
     createSaver<Room>(
-      (room) => app.profiles.update(player.id, { room }),
+      async (room) => {
+        await app.profiles.update(player.id, { room });
+        if (newest.current.room === room) isAhead.current = false;
+      },
       (error) => {
         console.error('The room could not be saved.', error);
         toast.error(t(K.notSaved), { message: t(S.notSavedText) });
@@ -54,8 +59,16 @@ export function useRoom(player: Profile, rewards: RewardState[]): RoomControls {
     return inOrder.every((item, index) => item === known[index].item) ? known : piecesOf(inOrder, byId);
   }, [items, byId]);
 
+  // Another window of the app can furnish the same room.
+  useEffect(() => {
+    if (isAhead.current || looksLike(player.room, newest.current.room)) return;
+    newest.current = { room: player.room, past: [], step: '' };
+    setState(newest.current);
+  }, [player.room]);
+
   const show = (next: typeof state) => {
     newest.current = next;
+    isAhead.current = true;
     setState(next);
     save(next.room);
   };
@@ -81,6 +94,12 @@ export function useRoom(player: Profile, rewards: RewardState[]): RoomControls {
     canUndo: state.past.length > 0,
   };
 }
+
+/** Every change of the profile makes a new room, mostly with the same things. */
+const looksLike = (room: Room, other: Room) =>
+  room.wallpaper === other.wallpaper &&
+  room.items.length === other.items.length &&
+  room.items.every((item, index) => (Object.keys(item) as (keyof RoomItem)[]).every((key) => item[key] === other.items[index][key]));
 
 function piecesOf(items: readonly RoomItem[], byId: ReadonlyMap<string, Reward>): Piece[] {
   return items.flatMap((item) => {

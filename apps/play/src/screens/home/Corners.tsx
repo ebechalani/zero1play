@@ -8,7 +8,7 @@ import { useGo, usePanel } from '../../app/navigation.ts';
 import { paths } from '../../app/paths.ts';
 import { K as APP, S as APP_INFO } from '../../app/strings.ts';
 import { dateText } from '../../parts/dates.ts';
-import { useMuted } from '../../parts/players.ts';
+import { playersOf, useMuted } from '../../parts/players.ts';
 import { shareOf } from '../packs/DownloadBar.tsx';
 import { CONTENT_URL } from '../packs/PackBox.tsx';
 import { K as PACKS, S as PACKS_INFO } from '../packs/strings.ts';
@@ -20,7 +20,7 @@ import { K, S } from './strings.ts';
 export function Player({ player }: { player: Profile }) {
   const { t } = useLocale();
   const go = useGo();
-  const others = useProfiles((state) => state.profiles).filter((profile) => !profile.guest && profile.id !== player.id);
+  const others = playersOf(useProfiles((state) => state)).filter((profile) => profile.id !== player.id);
   return (
     <button
       type="button"
@@ -29,7 +29,9 @@ export function Player({ player }: { player: Profile }) {
       onClick={(event) => void go(paths.players, { origin: event })}
     >
       <Avatar {...player.avatar} className="home-face" />
-      <span className="home-player-name">{player.name || t(PLAYERS.title)}</span>
+      <span className="home-player-name" data-asks={!player.name || undefined}>
+        {player.name || t(PLAYERS.title)}
+      </span>
       {others.length > 0 && (
         <span className="home-others">
           {others.slice(0, 2).map((other) => (
@@ -128,8 +130,9 @@ function Status() {
   const go = useGo();
   const online = useSignal(app.platform.online);
   const ready = useSignal(app.platform.offlineReady);
-  const { job, lastCheckedAt } = useContent();
+  const { job, lastCheckedAt, offer } = useContent();
   const isNew = useNewPacks();
+  const hasUpdate = offer?.updates.some((pack) => pack.compatible) ?? false;
   const share = job ? shareOf(job) : 0;
 
   const [icon, short, long] = online
@@ -148,7 +151,7 @@ function Status() {
       label={t(S.status)}
       className="home-status-box"
       trigger={
-        <button type="button" className="home-tag" data-online={online || undefined} data-ready={ready || undefined}>
+        <button type="button" className="home-tag home-status" data-online={online || undefined} data-ready={ready || undefined}>
           <Icon name={icon} />
           {t(short)}
           {job ? <span className="home-tag-news">{job.status === 'downloading' ? percent : <Icon name="pause" title={t(PACKS.statePaused)} />}</span> : isNew ? <Icon name="star" title={t(PACKS.stateNew)} className="home-tag-star" /> : null}
@@ -178,7 +181,7 @@ function Status() {
             <>
               <p>
                 <Icon name={isNew ? 'star' : 'packs'} />
-                {isNew ? t(APP.newAdventures) : !CONTENT_URL ? t(PACKS_INFO.noOnlineText) : lastCheckedAt ? `${t(PACKS_INFO.upToDate)}. ${t(PACKS_INFO.lastLooked, { date: dateText(lastCheckedAt, lang, { dateStyle: 'medium' }) })}` : t(PACKS_INFO.neverLooked)}
+                {hasUpdate ? t(APP.newAdventures) : isNew ? t(PACKS_INFO.more) : !CONTENT_URL ? t(PACKS_INFO.noOnlineText) : lastCheckedAt ? `${t(PACKS_INFO.upToDate)}. ${t(PACKS_INFO.lastLooked, { date: dateText(lastCheckedAt, lang, { dateStyle: 'medium' }) })}` : t(PACKS_INFO.neverLooked)}
               </p>
               <Button
                 variant={isNew ? 'primary' : undefined}
@@ -188,7 +191,7 @@ function Status() {
                   void go(paths.packs, { origin: event });
                 }}
               >
-                {t(isNew ? APP.seePacks : PACKS.title)}
+                {t(PACKS.title)}
               </Button>
             </>
           )}

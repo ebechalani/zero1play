@@ -35,6 +35,8 @@ export const zProfile = z.object({
         id: zId,
         earnedAt: zTimestamp,
         seen: z.boolean().default(false),
+        /** Unwrapped at the end of the game or story that brought it. Then the room does not celebrate it once more. */
+        opened: z.literal(true).optional(),
         /** A present of one activity or story. Then the description of the reward does not tell how it was earned. */
         gift: z.literal(true).optional(),
       }),

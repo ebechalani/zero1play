@@ -72,7 +72,7 @@ describe('taking work to another computer', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     computer.online.set(false);
     const opened = await open(await computer.start(), bytes);
-    expect(opened).toMatchObject({ lesson: null, missing: [], warnings: [] });
+    expect(opened).toMatchObject({ lessons: [], missing: [], warnings: [] });
     const again = await computer.start();
     const { snapshots, updatedAt: _, ...same } = tale;
     expect(again.workshop.story('tale')).toMatchObject({ ...same, origin: 'imported', snapshots: snapshots.map(({ id, version }) => ({ id, version })) });
@@ -81,9 +81,48 @@ describe('taking work to another computer', () => {
     for (const activity of again.workshop.getState().activities) expect(await isWhole(again, activity)).toBe(true);
     // Whoever opens it once more gets a story of its own, with games of its own.
     const twice = await open(again, bytes);
-    expect(twice.story!.id).not.toBe('tale');
-    expect(storyActivityIds(twice.story!)).toEqual([...twice.activities.map(({ id }) => id), 'nowhere']);
+    expect(twice.stories.map(({ id }) => id)).toEqual([expect.not.stringMatching(/^tale$/)]);
+    expect(storyActivityIds(twice.stories[0])).toEqual([...twice.activities.map(({ id }) => id), 'nowhere']);
     expect(again.workshop.getState()).toMatchObject({ activities: { length: 4 }, stories: { length: 2 } });
+  });
+
+  it('brings back everything that a teacher has made, after all was deleted', async () => {
+    const own = await createWorld();
+    await own.server.publish([await farm(), await pack('space', ['rocket'])]);
+    const teacher = await own.computer().start();
+    await teacher.content.check();
+    await teacher.content.install(['space']);
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-05-18T08:00:00.000Z') });
+    const day = () => vi.setSystemTime(Date.now() + 86_400_000);
+    await teacher.workshop.save(made(teacher, 'first'));
+    day();
+    await teacher.workshop.save(made(teacher, 'second', ['cow', 'pig']));
+    // One lesson with a game of the app itself, and one with a game of a pack.
+    await teacher.workshop.saveLesson({ id: 'monday', title: { en: 'Monday' }, steps: [{ activityId: 'farm', note: { en: 'Easy' } }, { activityId: 'first' }] });
+    day();
+    await teacher.workshop.saveLesson({ id: 'tuesday', title: { en: 'Tuesday' }, steps: [{ activityId: 'space-game' }] });
+    await teacher.workshop.saveStory(story('tale', ['second', 'farm']));
+    day();
+    await teacher.workshop.saveStory(story('goodnight', []));
+    const before = teacher.workshop.getState();
+    const { bytes, fileName, omitted } = await teacher.workshop.exportAll({ en: 'My activities 2026-05-21' });
+    expect([fileName, omitted]).toEqual(['My_activities_2026-05-21.zero1', []]);
+    vi.useRealTimers();
+
+    const computer = own.computer({ contentUrl: '' });
+    const opened = await open(await computer.start(), bytes);
+    expect(opened).toMatchObject({ isCopy: true, missing: [], warnings: [] });
+    const app = await computer.start();
+    const after = app.workshop.getState();
+    const known = (list: { id: string; title: object; updatedAt: string }[]) => list.map(({ id, title, updatedAt }) => ({ id, title, updatedAt }));
+    // The game of the app itself is everywhere already. That of the pack came along, because the pack is not here.
+    expect(known(after.activities.filter(({ id }) => id !== 'space-game'))).toEqual(known(before.activities));
+    expect(after.activities.map(({ id }) => id).sort()).toEqual(['first', 'second', 'space-game']);
+    expect(known(after.lessons)).toEqual(known(before.lessons));
+    expect(known(after.stories)).toEqual(known(before.stories));
+    expect(app.workshop.lesson('monday')!.steps).toEqual(before.lessons.find(({ id }) => id === 'monday')!.steps);
+    expect(storyActivityIds(app.workshop.story('tale')!)).toEqual(['second', 'farm']);
+    for (const activity of after.activities) expect(await isWhole(app, activity)).toBe(true);
   });
 
   it('makes a second copy of what is there already, and changes nothing', async () => {
@@ -100,10 +139,10 @@ describe('taking work to another computer', () => {
     const [twice, thrice] = await Promise.all([open(app, bytes), open(app, bytes)]);
     const all = [once, twice, thrice].flatMap(({ activities }) => activities);
     expect(new Set(all.map(({ id }) => id)).size).toBe(6);
-    expect(new Set([once, twice, thrice].map((one) => one.lesson!.id)).size).toBe(3);
+    expect(new Set([once, twice, thrice].map((one) => one.lessons[0].id)).size).toBe(3);
     // An activity of the library keeps its place there, so the copy is another one.
     expect(once.activities.map(({ id }) => id)).toEqual(['mine', expect.not.stringMatching(/^farm$/)]);
-    for (const { lesson: steps, activities } of [once, twice, thrice]) expect(steps!.steps.map(({ activityId }) => activityId)).toEqual(activities.map(({ id }) => id));
+    for (const { lessons, activities } of [once, twice, thrice]) expect(lessons[0].steps.map(({ activityId }) => activityId)).toEqual(activities.map(({ id }) => id));
     expect(app.workshop.activity('mine')!.title.en).toBe('My own name');
     expect((await computer.start()).workshop.getState().activities).toHaveLength(6);
   });

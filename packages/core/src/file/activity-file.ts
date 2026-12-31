@@ -42,8 +42,8 @@ export const ACTIVITY_FILE_LIMITS: Readonly<FileLimits> = { totalBytes: 100 * MB
 const zActivityFileManifest = z.object({
   format: z.literal('zero1.activity'),
   formatVersion: z.literal(FORMAT_VERSION),
-  /** A lesson is several activities in a certain order. A story tells something between its activities, and may have none. */
-  kind: z.enum(['activity', 'lesson', 'story']),
+  /** A lesson is several activities in a certain order. A story tells something between its activities, and may have none. A copy has all that somebody made. */
+  kind: z.enum(['activity', 'lesson', 'story', 'copy']),
   createdAt: zTimestamp,
   /** The app that wrote the file. */
   appVersion: z.string().max(40),
@@ -53,7 +53,7 @@ const zActivityFileManifest = z.object({
   languages: z.array(zLang),
   /** That of the hardest activity. 1 for a story without any. */
   difficulty: zDifficulty,
-  /** Everything from the library that the activities and the story use, as it was when they were saved. */
+  /** Everything from the library that the activities and stories use, as it was when they were saved. */
   resources: z.array(
     z.object({
       id: zId,
@@ -70,23 +70,36 @@ const zActivityFileManifest = z.object({
 });
 export type ActivityFileManifest = z.infer<typeof zActivityFileManifest>;
 
-const zContent = z.object({
-  activities: z.array(zActivity).max(1000),
-  sequence: zSequence.nullable().default(null),
-  mission: zMission.nullable().default(null),
-});
+/** Of each kind in one file. */
+const MOST = 5000;
+const zContent = z
+  .object({
+    activities: z.array(zActivity).max(MOST),
+    sequences: z.array(zSequence).max(MOST).default([]),
+    missions: z.array(zMission).max(MOST).default([]),
+    /** The first trial versions wrote one lesson or one story here. */
+    sequence: zSequence.nullish(),
+    mission: zMission.nullish(),
+  })
+  .transform(({ activities, sequences, missions, sequence, mission }) => ({
+    activities,
+    sequences: sequence ? [...sequences, sequence] : sequences,
+    missions: mission ? [...missions, mission] : missions,
+  }));
 type Content = z.infer<typeof zContent>;
 
-const resourcesOf = ({ activities, mission }: Content): Resource[] => [...activities, ...(mission ? [mission] : [])].flatMap(({ snapshots }) => snapshots);
+const resourcesOf = ({ activities, missions }: Content): Resource[] => [...activities, ...missions].flatMap(({ snapshots }) => snapshots);
 const hashesOf = (resources: Resource[]) => new Set(resources.flatMap(resourceFiles).map((file) => file.hash));
 
 export interface WriteActivityFileInput {
   /** With copies of all their resources, see `freezeActivity`. */
   activities: Activity[];
-  /** The lesson that the activities belong to. */
-  sequence?: Sequence | null;
-  /** The story that the activities belong to, with copies of its resources, see `freezeStory`. */
-  mission?: Mission | null;
+  /** The lessons that the activities belong to. */
+  sequences?: Sequence[];
+  /** The stories that the activities belong to, with copies of their resources, see `freezeStory`. */
+  missions?: Mission[];
+  /** Given for a copy of everything that somebody made. Otherwise the file is called like the story, the lesson or the first activity in it. */
+  title?: LocalizedText;
   readFile: ReadFile;
   appVersion: string;
   /** ISO 8601 time. */
@@ -105,12 +118,12 @@ export interface WrittenActivityFile {
   omitted: Resource[];
 }
 
-/** Puts activities, a lesson or a story into a .zero1 file that works on any other device. */
+/** Puts activities, lessons and stories into a .zero1 file that works on any other device. */
 export async function writeActivityFile(input: WriteActivityFileInput): Promise<WrittenActivityFile> {
-  const { activities, sequence = null, mission = null, readFile, appVersion, now = nowIso(), packOf } = input;
-  if (activities.length === 0 && !mission) throw new Zero1FileError('empty', 'There is no activity to write');
+  const { activities, sequences = [], missions = [], readFile, appVersion, now = nowIso(), packOf } = input;
+  if (activities.length + sequences.length + missions.length === 0) throw new Zero1FileError('empty', 'There is no activity to write');
   // A lesson or a story may use the same activity more than once.
-  const content = zContent.parse({ activities: [...new Map(activities.map((activity) => [activity.id, activity])).values()], sequence, mission });
+  const content = zContent.parse({ activities: [...new Map(activities.map((activity) => [activity.id, activity])).values()], sequences, missions });
   const files = await loadFiles(content, readFile);
 
   const resources = new Map(
@@ -119,15 +132,15 @@ export async function writeActivityFile(input: WriteActivityFileInput): Promise<
       return [`${resource.id} ${resource.version}`, { resource, embedded }];
     }),
   );
-  const { title } = mission ?? sequence ?? content.activities[0];
-  const told = mission ? storyLangs(mission) : [];
+  const title = input.title ?? [...missions, ...sequences, ...content.activities][0].title;
+  const told = missions.flatMap(storyLangs);
   const languages = LANGS.filter((lang) => told.includes(lang) || content.activities.some((activity) => activity.languages.includes(lang)));
   const engines = content.activities.map((activity) => activity.engine).sort((a, b) => compareVersions(a.version, b.version));
   // Parsed like the reader does, so a wrong value is noticed here and not by the receiver.
   const manifest = zActivityFileManifest.parse({
     format: 'zero1.activity',
     formatVersion: FORMAT_VERSION,
-    kind: mission ? 'story' : sequence ? 'lesson' : 'activity',
+    kind: input.title ? 'copy' : missions.length > 0 ? 'story' : sequences.length > 0 ? 'lesson' : 'activity',
     createdAt: now,
     appVersion,
     title,
@@ -211,10 +224,10 @@ const PICTURE_REMOVED: FileText = {
 export interface ActivityFile {
   manifest: ActivityFileManifest;
   activities: Activity[];
-  /** Its steps can also point at activities that are not in the file, such as those of the library. */
-  sequence: Sequence | null;
-  /** Its scenes can point at activities that are not in the file as well. */
-  mission: Mission | null;
+  /** Their steps can also point at activities that are not in the file, such as those of the library. */
+  sequences: Sequence[];
+  /** Their scenes can point at activities that are not in the file as well. */
+  missions: Mission[];
   /** Files to store before the documents, by hash. */
   files: Map<string, StoredBlob>;
   /** Resources with pictures or sounds that are not in the file. A device that has their content pack can show them all the same. */
@@ -239,8 +252,9 @@ export async function readActivityFile(bytes: Uint8Array, { limits, engines }: R
   const manifest = check(zActivityFileManifest, opened.manifest, 'manifest');
   opened.expectFiles(manifest.files);
   const content = check(zContent, parseForeignJson(opened.readContent()), 'content');
-  if (content.activities.length === 0 && !content.mission) throw new Zero1FileError('empty', 'There is no activity inside');
-  if (new Set(content.activities.map(({ id }) => id)).size < content.activities.length) throw new Zero1FileError('damaged', 'Two activities have the same id');
+  const { activities, sequences, missions } = content;
+  if (activities.length + sequences.length + missions.length === 0) throw new Zero1FileError('empty', 'There is no activity inside');
+  if ([activities, sequences, missions].some((list) => new Set(list.map(({ id }) => id)).size < list.length)) throw new Zero1FileError('damaged', 'Two documents have the same id');
 
   const checked = await checkFiles(opened, manifest);
   const settled = markAsImported(settleFiles(content, checked));
@@ -271,7 +285,7 @@ async function checkFiles(opened: OpenedFile, manifest: ActivityFileManifest): P
   return checked;
 }
 
-function markAsImported({ activities, sequence, mission }: Content): Content {
+function markAsImported({ activities, sequences, missions }: Content): Content {
   // Colours end up in styles, where an address instead of a colour would load something.
   const colorOf = (value: string, field: z.ZodType<string>) => (isSafeCss(value) ? value : field.parse(undefined));
   const cleanResource = (resource: Resource): Resource => {
@@ -280,18 +294,16 @@ function markAsImported({ activities, sequence, mission }: Content): Content {
   };
   return {
     activities: activities.map((activity) => ({ ...activity, origin: 'imported', snapshots: activity.snapshots.map(cleanResource) })),
-    sequence: sequence && { ...sequence, origin: 'imported', color: colorOf(sequence.color, zSequence.shape.color) },
-    mission: mission && { ...mission, origin: 'imported', snapshots: mission.snapshots.map(cleanResource) },
+    sequences: sequences.map((sequence) => ({ ...sequence, origin: 'imported', color: colorOf(sequence.color, zSequence.shape.color) })),
+    missions: missions.map((mission) => ({ ...mission, origin: 'imported', snapshots: mission.snapshots.map(cleanResource) })),
   };
 }
 
 function warnAboutPictures(content: Content, checked: CheckedFiles): FileWarning[] {
-  const { activities, sequence, mission } = content;
   const documents = [
     ...resourcesOf(content).map((resource) => ({ subject: resource.name, files: resourceFiles(resource) })),
-    ...activities.map((activity) => ({ subject: activity.title, files: filesIn({ ...activity, snapshots: [] }) })),
-    ...(sequence ? [{ subject: sequence.title, files: filesIn(sequence) }] : []),
-    ...(mission ? [{ subject: mission.title, files: filesIn({ ...mission, snapshots: [] }) }] : []),
+    ...[...content.activities, ...content.missions].map((document) => ({ subject: document.title, files: filesIn({ ...document, snapshots: [] }) })),
+    ...content.sequences.map((sequence) => ({ subject: sequence.title, files: filesIn(sequence) })),
   ];
   const warnings = documents.flatMap(({ subject, files }): FileWarning[] => {
     const found = files.map(({ hash }) => checked.get(hash));
@@ -310,7 +322,7 @@ function warnAboutEngines({ activities }: Content, engines: EngineRegistry): Fil
   });
 }
 
-type Documents = Pick<ActivityFile, 'activities' | 'sequence' | 'mission'>;
+type Documents = Pick<ActivityFile, 'activities' | 'sequences' | 'missions'>;
 
 /**
  * Prepares what was read for storing. Everything whose id is taken gets a new
@@ -318,7 +330,7 @@ type Documents = Pick<ActivityFile, 'activities' | 'sequence' | 'mission'>;
  * copy and never overwrites somebody's work. `existingIds` are those of all
  * activities, lessons and stories on the device, including the ones of the library.
  */
-export function importActivities({ activities, sequence, mission }: Documents, existingIds: Iterable<string>): Documents {
+export function importActivities({ activities, sequences, missions }: Documents, existingIds: Iterable<string>): Documents {
   const taken = new Set(existingIds);
   const renamed = new Map(activities.filter(({ id }) => taken.has(id)).map(({ id }) => [id, newId('act')]));
   const idOf = (id: string) => renamed.get(id) ?? id;
@@ -328,15 +340,15 @@ export function importActivities({ activities, sequence, mission }: Documents, e
       id: idOf(activity.id),
       basedOn: activity.basedOn && { ...activity.basedOn, id: idOf(activity.basedOn.id) },
     })),
-    sequence: sequence && {
+    sequences: sequences.map((sequence) => ({
       ...sequence,
       id: taken.has(sequence.id) ? newId('lesson') : sequence.id,
       steps: sequence.steps.map((step) => ({ ...step, activityId: idOf(step.activityId) })),
-    },
-    mission: mission && {
+    })),
+    missions: missions.map((mission) => ({
       ...mission,
       id: taken.has(mission.id) ? newId('story') : mission.id,
       scenes: mission.scenes.map((scene) => (scene.type === 'activity' ? { ...scene, activityId: idOf(scene.activityId) } : scene)),
-    },
+    })),
   };
 }

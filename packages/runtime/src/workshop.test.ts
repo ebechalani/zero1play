@@ -205,6 +205,32 @@ describe('removing', () => {
     expect(await again.workshop.revisions('mine')).toHaveLength(1);
   });
 
+  it('takes a step out of no lesson when a pack has the same game', async () => {
+    const own = await createWorld();
+    await own.server.publish([await farm(), await pack('space', ['rocket'])]);
+    const teacher = await own.computer().start();
+    await teacher.content.check();
+    await teacher.content.install(['space']);
+    await teacher.workshop.saveLesson({ id: 'monday', title: { en: 'Monday' }, steps: [{ activityId: 'space-game' }, { activityId: 'farm' }] });
+    const { bytes } = await teacher.workshop.exportAll({ en: 'Everything' });
+
+    // On a computer without the pack the copy brings its game along. The pack comes later.
+    const app = await own.computer().start();
+    await app.openFile(bytes);
+    expect(app.workshop.activity('space-game')).toBeDefined();
+    const steps = () => app.workshop.lesson('monday')!.steps.map(({ activityId }) => activityId);
+    const undoEarly = await app.workshop.remove(['space-game']);
+    expect(steps()).toEqual(['farm']);
+    await undoEarly();
+    await app.content.check();
+    await app.content.install(['space']);
+    const undo = await app.workshop.remove(['space-game']);
+    expect(app.workshop.activity('space-game')).toBeUndefined();
+    expect(steps()).toEqual(['space-game', 'farm']);
+    await undo();
+    expect(steps()).toEqual(['space-game', 'farm']);
+  });
+
   it('changes nothing when there is nothing to remove, to show or to mend', async () => {
     const { app } = await withLesson();
     const before = app.workshop.getState();

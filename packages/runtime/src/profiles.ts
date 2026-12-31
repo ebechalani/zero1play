@@ -1,6 +1,6 @@
 import { newId, nowIso, zProfile, type Lang, type Profile, type RoomItem, type WriteOp, type ZeroStorage } from '@zero1/core';
-import { createQueue } from '@zero1/core/storage/queue.ts';
 import { createStore, type StoreApi } from 'zustand/vanilla';
+import { createTurns } from './turns.ts';
 
 const ACTIVE_KEY = 'active-profile';
 export const MAX_PROFILES = 40;
@@ -34,8 +34,9 @@ export interface ProfilesStore extends StoreApi<ProfilesState> {
   /** Deletes the profile and everything it did on this device. */
   remove(id: string): Promise<void>;
   /**
-   * Starts a fresh visit without a name. What the previous guest did is deleted. Never
-   * rejects because of a full device: the guest is then forgotten when the app closes.
+   * Plays without a name. There is one guest at most, who keeps everything until a grown-up
+   * deletes it, so the next visit goes on with it. Never rejects because of a full device:
+   * a new guest is then forgotten when the app closes.
    */
   playAsGuest(avatar: Profile['avatar']): Promise<Profile>;
   placeItem(id: string, item: Omit<RoomItem, 'id'>): Promise<void>;
@@ -43,6 +44,8 @@ export interface ProfilesStore extends StoreApi<ProfilesState> {
   accept(profile: Profile): void;
   /** Runs work that changes something about a child, one piece after the other. Work inside must not call anything here that does the same. */
   inTurn<T>(work: () => Promise<T>): Promise<T>;
+  /** Stores what such work has changed, all of it or nothing. */
+  write(ops: WriteOp[]): Promise<void>;
   /**
    * Prepares something for a child before it becomes the active one. What `prepare`
    * resolves to is called at the moment of the change, so nobody ever sees a mixture.
@@ -51,15 +54,28 @@ export interface ProfilesStore extends StoreApi<ProfilesState> {
 }
 
 export async function createProfiles(storage: ZeroStorage): Promise<ProfilesStore> {
-  const docs = storage.docs('profiles');
-  const profiles = (await docs.getAll()).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const read = async () => (await storage.docs('profiles').getAll()).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  /** Children that a full device has no room for. They are gone when the app closes. */
+  const unsaved = new Set<string>();
+  /** Another window has changed something. A child who was deleted there does not go on playing here. */
+  const reload = async () => {
+    const stored = await read();
+    const { profiles: before, activeId: playing } = store.getState();
+    const all = [...stored, ...before.filter(({ id }) => unsaved.has(id))];
+    await switchTo(all.some(({ id }) => id === playing) ? playing : null, { profiles: all }, true);
+  };
+  const { take: inTurn, write: writeAll } = await createTurns(storage, 'profiles', reload);
+  const write = async (ops: WriteOp[]) => {
+    await writeAll(ops);
+    for (const op of ops) if ('put' in op && op.store === 'profiles') unsaved.delete(op.put.id);
+  };
+
+  const profiles = await read();
   const activeId = (await storage.kv.get<string>(ACTIVE_KEY)) ?? null;
   const store = createStore<ProfilesState>(() => ({
     profiles,
     activeId: profiles.some((profile) => profile.id === activeId) ? activeId : null,
   }));
-  const queue = createQueue();
-  const inTurn = <T>(work: () => Promise<T>): Promise<T> => queue('profiles', work);
   const preparations: ((id: string | null) => Promise<() => void>)[] = [];
 
   const find = (id: string) => {
@@ -77,15 +93,15 @@ export async function createProfiles(storage: ZeroStorage): Promise<ProfilesStor
   };
 
   // The parts that follow run in turn already.
-  const switchTo = async (id: string | null, also: Partial<ProfilesState> = {}) => {
-    const show = id === store.getState().activeId ? [] : await Promise.all(preparations.map((prepare) => prepare(id)));
+  const switchTo = async (id: string | null, also: Partial<ProfilesState> = {}, isNews = id !== store.getState().activeId) => {
+    const show = isNews ? await Promise.all(preparations.map((prepare) => prepare(id))) : [];
     store.setState({ activeId: id, ...also });
     for (const change of show) change();
   };
   /** Playing matters more than remembering who played last, so this never fails. */
-  const remember = async (id: string | null, also: () => Promise<WriteOp[]> = async () => []) => {
+  const remember = async (id: string | null, profile: Profile | null) => {
     try {
-      await storage.atomic([...(await also()), { kv: ACTIVE_KEY, value: id ?? undefined }]);
+      await write([...(profile ? [{ store: 'profiles', put: profile } as const] : []), { kv: ACTIVE_KEY, value: id ?? undefined }]);
     } catch (error) {
       console.error('It could not be saved who is playing.', error);
     }
@@ -109,11 +125,12 @@ export async function createProfiles(storage: ZeroStorage): Promise<ProfilesStor
     active: () => store.getState().profiles.find((profile) => profile.id === store.getState().activeId) ?? null,
     accept,
     inTurn,
+    write,
     beforeSwitch: (prepare) => void preparations.push(prepare),
     create: (input) =>
       inTurn(async () => {
         const profile = newProfile(input);
-        await docs.put(profile);
+        await write([{ store: 'profiles', put: profile }]);
         store.setState((state) => ({ profiles: [...state.profiles, profile] }));
         return profile;
       }),
@@ -124,7 +141,7 @@ export async function createProfiles(storage: ZeroStorage): Promise<ProfilesStor
         // Shown at once and saved behind it; a failed save puts the old state back.
         accept(next);
         try {
-          await docs.put(next);
+          await write([{ store: 'profiles', put: next }]);
         } catch (error) {
           accept(before);
           throw error;
@@ -136,25 +153,23 @@ export async function createProfiles(storage: ZeroStorage): Promise<ProfilesStor
         const profile = id === null ? null : { ...find(id), lastPlayedAt: nowIso() };
         await switchTo(id);
         if (profile) accept(profile);
-        await remember(id, async () => (profile ? [{ store: 'profiles', put: profile }] : []));
+        await remember(id, profile);
       }),
     remove: (id) =>
       inTurn(async () => {
         const { activeId: active } = store.getState();
         const isActive = active === id;
-        await storage.atomic([...(await traces(id)), ...(isActive ? [{ kv: ACTIVE_KEY, value: undefined }] : [])]);
+        await write([...(await traces(id)), ...(isActive ? [{ kv: ACTIVE_KEY, value: undefined }] : [])]);
         await switchTo(isActive ? null : active, { profiles: store.getState().profiles.filter((profile) => profile.id !== id) });
       }),
     playAsGuest: (avatar) =>
       inTurn(async () => {
-        const profile = newProfile({ name: '', avatar, guest: true });
         const { profiles: all } = store.getState();
-        // In one step from guest to guest. A screen without a player would invite one more.
-        await switchTo(profile.id, { profiles: [...all.filter(({ guest }) => !guest), profile] });
-        await remember(profile.id, async () => {
-          const previous = await Promise.all(all.filter(({ guest }) => guest).map(({ id }) => traces(id)));
-          return [...previous.flat(), { store: 'profiles', put: profile }];
-        });
+        const known = all.find(({ guest }) => guest);
+        const profile = known ? { ...known, lastPlayedAt: nowIso() } : newProfile({ name: '', avatar, guest: true });
+        await switchTo(profile.id, { profiles: known ? all.map((one) => (one === known ? profile : one)) : [...all, profile] });
+        if (!known) unsaved.add(profile.id);
+        await remember(profile.id, profile);
         return profile;
       }),
     async placeItem(id, item) {

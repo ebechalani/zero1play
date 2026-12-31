@@ -71,9 +71,9 @@ export const S = defineStrings('app.activities', {
   saveSelected: { en: 'Save as one file', fr: 'Enregistrer dans un seul fichier', ar: 'حفظ في ملف واحد' },
 
   versionsText: {
-    en: 'Every time you change a game, the version before is kept, up to twenty of them.',
-    fr: 'À chaque modification d’un jeu, la version précédente est conservée, jusqu’à vingt versions.',
-    ar: 'عند كل تعديل تُحفظ النسخة السابقة، حتى عشرين نسخة.',
+    en: 'Every time you open a game and change it, the version before is kept, up to twenty of them.',
+    fr: 'Chaque fois que vous ouvrez un jeu et le modifiez, la version précédente est conservée, jusqu’à vingt versions.',
+    ar: 'كلما فُتحت لعبة وعُدّلت تُحفظ نسختها السابقة، حتى عشرين نسخة.',
   },
   noVersions: { en: 'There is only one version so far', fr: 'Il n’y a qu’une seule version pour l’instant', ar: 'لا توجد سوى نسخة واحدة حتى الآن' },
   noVersionsText: { en: 'After your next change you can come back to this one.', fr: 'Après votre prochaine modification, vous pourrez revenir à celle-ci.', ar: 'بعد تعديلك التالي يمكنك العودة إلى هذه النسخة.' },

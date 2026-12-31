@@ -424,6 +424,10 @@ describe('what nobody needs any more', () => {
     vi.setSystemTime(Date.now() + 6 * DAY);
     expect(await afterStart(computer)).toEqual(['cow', 'hen', 'pig']);
     vi.setSystemTime(Date.now() + 2 * DAY);
+    // In another window somebody may still need any of it. The next start makes up for that.
+    computer.isShared = true;
+    expect(await afterStart(computer)).toEqual(['cow', 'hen', 'pig']);
+    computer.isShared = false;
     expect(await afterStart(computer)).toEqual(['cow', 'pig']);
   });
 

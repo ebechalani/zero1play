@@ -6,12 +6,18 @@ export const K = defineStrings('app.kids', {
   back: { en: 'Back', fr: 'Retour', ar: 'رُجُوع' },
   oops: { en: 'Oops, a knot!', fr: 'Oups, un nœud !', ar: 'أُوه، عُقْدَة!' },
   oopsText: { en: 'Something got tangled here. Let us start again from home.', fr: 'Quelque chose s’est emmêlé ici. Repartons de l’accueil.', ar: 'تَشَابَكَتِ الْخُيُوطُ هُنَا. لِنَبْدَأْ مِنْ جَدِيدٍ مِنَ الشَّاشَةِ الرَّئِيسِيَّة.' },
+  notHere: { en: 'This part is not here yet', fr: 'Cette partie n’est pas encore là', ar: 'لَمْ يَصِلْ هٰذَا الْجُزْءُ بَعْد' },
+  notHereText: { en: 'It comes through the internet. Let us try again!', fr: 'Elle arrive par internet. On réessaie !', ar: 'سَيَصِلُ عَبْرَ الْإِنْتِرْنِت. لِنُحَاوِلْ مَرَّةً أُخْرَى!' },
+  tryAgain: { en: 'Try again', fr: 'Réessayer', ar: 'لِنُحَاوِلْ مَرَّةً أُخْرَى' },
   newAdventures: { en: 'New adventures are available!', fr: 'De nouvelles aventures sont disponibles !', ar: 'مُغَامَرَاتٌ جَدِيدَةٌ فِي انْتِظَارِنَا!' },
   downloadNow: { en: 'Download now', fr: 'Télécharger', ar: 'اَلتَّنْزِيلُ الْآن' },
   later: { en: 'Later', fr: 'Plus tard', ar: 'لَاحِقًا' },
-  seePacks: { en: 'See what is new', fr: 'Voir les nouveautés', ar: 'لِنَرَ الْجَدِيد' },
+  seeNew: { en: 'See what is new', fr: 'Voir les nouveautés', ar: 'لِنَرَ الْجَدِيد' },
+  playNew: { en: 'Let us play!', fr: 'On joue !', ar: 'لِنَلْعَبْ!' },
   onTheWay: { en: 'New adventures are on their way', fr: 'De nouvelles aventures arrivent', ar: 'مُغَامَرَاتٌ جَدِيدَةٌ فِي الطَّرِيقِ إِلَيْنَا' },
   arrived: { en: 'New adventures have arrived!', fr: 'De nouvelles aventures sont arrivées !', ar: 'وَصَلَتْ مُغَامَرَاتٌ جَدِيدَة!' },
+  updateReady: { en: 'An update of the games is ready', fr: 'Une mise à jour des jeux est prête', ar: 'تَحْدِيثُ الْأَلْعَابِ جَاهِز' },
+  upToDate: { en: 'Everything is up to date', fr: 'Tout est à jour', ar: 'كُلُّ شَيْءٍ مُحَدَّث' },
   appReady: { en: 'A fresh version of Zero1 Play is ready.', fr: 'Une nouvelle version de Zero1 Play est prête.', ar: 'نُسْخَةٌ جَدِيدَةٌ مِنْ زِيرُو وَنْ بْلَايْ جَاهِزَة.' },
   restart: { en: 'Restart now', fr: 'Redémarrer', ar: 'إِعَادَةُ التَّشْغِيل' },
 });
@@ -58,6 +64,12 @@ export const S = defineStrings('app', {
     fr: 'Tout ce qui est installé fonctionne toujours. Le téléchargement reprendra quand vous serez en ligne.',
     ar: 'كل ما على هذا الجهاز ما زال يعمل. سيُستأنف التنزيل عند الاتصال بالإنترنت.',
   },
+});
+
+export const NEW_PICTURES = definePlural('app.new-pictures', {
+  en: { one: '{count} new picture for your own games', other: '{count} new pictures for your own games' },
+  fr: { one: '{count} nouvelle image pour vos propres jeux', other: '{count} nouvelles images pour vos propres jeux' },
+  ar: { zero: 'لا صور جديدة', one: 'صورة جديدة لألعابك', two: 'صورتان جديدتان لألعابك', few: '{count} صور جديدة لألعابك', many: '{count} صورة جديدة لألعابك', other: '{count} صورة جديدة لألعابك' },
 });
 
 export const WAIT = definePlural('app.wait', {

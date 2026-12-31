@@ -48,6 +48,8 @@ export type Settings = z.infer<typeof zSettings>;
 export interface SettingsStore extends StoreApi<Settings> {
   /** Applies at once and is saved behind it. */
   update(patch: Partial<Settings>): void;
+  /** Applies what another window of the app has saved. */
+  refresh(): Promise<void>;
 }
 
 /** The first of the device's languages that we speak. */
@@ -66,15 +68,32 @@ function readSettings(saved: unknown, defaults: Partial<Settings>): Settings {
   return zSaved.parse({ ...defaults, ...(saved as Partial<Settings> | undefined) });
 }
 
-export async function createSettings(storage: ZeroStorage, defaults: Partial<Settings> = {}): Promise<SettingsStore> {
-  const saved = await storage.kv.get(KEY);
-  const store = createStore<Settings>(() => readSettings(saved, defaults));
+/** `source` is the same storage. When something cannot be read, it says so, and does not answer that nothing was saved. */
+export async function createSettings(storage: ZeroStorage, defaults: Partial<Settings> = {}, source = storage): Promise<SettingsStore> {
+  const first = readSettings(await storage.kv.get(KEY), defaults);
+  const store = createStore<Settings>(() => first);
+  /** On a full device a change lives only here. Then nothing that was stored before may take its place. */
+  let isStored = true;
   return Object.assign(store, {
     update(patch: Partial<Settings>) {
       const settings = store.getState();
       if ((Object.keys(patch) as (keyof Settings)[]).every((key) => Object.is(patch[key], settings[key]))) return;
       store.setState(patch);
-      storage.kv.set(KEY, store.getState()).catch((error: unknown) => console.error('Settings could not be saved.', error));
+      storage.kv.set(KEY, store.getState()).then(
+        () => (isStored = true),
+        (error: unknown) => {
+          isStored = false;
+          console.error('Settings could not be saved.', error);
+        },
+      );
+    },
+    async refresh() {
+      const before = store.getState();
+      // Fails when nothing can be read at the moment: the code of the grown-ups must not go for that.
+      // Nothing there means that the other window has erased everything.
+      const now = readSettings(await source.kv.get(KEY), defaults);
+      // Whoever has changed something here in the meantime is ahead of what was read.
+      if (isStored && store.getState() === before && JSON.stringify(now) !== JSON.stringify(before)) store.setState(now);
     },
   });
 }

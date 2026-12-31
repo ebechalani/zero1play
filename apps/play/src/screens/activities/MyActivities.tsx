@@ -6,7 +6,7 @@ import { useLocale } from '@zero1/i18n';
 import { ENGINE_NAMES } from '@zero1/player';
 import { useApp, useWorkshop } from '@zero1/runtime';
 import { Button, EmptyState, SearchField, SelectField, Tabs, useToast } from '@zero1/ui';
-import { useOpenFiles } from '../../app/importing.ts';
+import { shelfFor, useOpenFiles } from '../../app/importing.ts';
 import { useGo } from '../../app/navigation.ts';
 import { paths } from '../../app/paths.ts';
 import { useSaving } from '../../app/saving.ts';
@@ -45,7 +45,7 @@ export function Screen() {
     const opened = await open(await app.platform.pickFiles({ extensions: ['zero1', 'zero1pack'], multiple: true }));
     const last = opened.at(-1);
     if (last?.kind === 'pack') void go(paths.pack(last.pack.id));
-    else if (last?.kind === 'activities') setParams({ show: last.story ? 'stories' : last.lesson ? 'lessons' : 'games' }, { replace: true });
+    else if (last?.kind === 'activities') setParams({ show: shelfFor(last) }, { replace: true });
   };
   const openButton = (
     <Button icon="folder" size="lg" onClick={() => void openFiles()}>

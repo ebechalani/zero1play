@@ -8,7 +8,7 @@ import { useToast } from '@zero1/ui';
 import { useGoBack } from '../../app/navigation.ts';
 import { paths } from '../../app/paths.ts';
 import { useMusic, useSpeak } from '../../app/sound.ts';
-import { randomAvatar } from '../../parts/players.ts';
+import { playersOf, randomAvatar } from '../../parts/players.ts';
 import { ScreenHead } from '../../parts/ScreenHead.tsx';
 import { NewPlayer } from './NewPlayer.tsx';
 import { K, S } from './strings.ts';
@@ -23,14 +23,13 @@ export function Screen() {
   const goBack = useGoBack(paths.home);
   // `?new` starts with a new player, `?keep` turns the visit of a guest into a player.
   const [params, setParams] = useSearchParams();
-  const profiles = useProfiles((state) => state.profiles);
-  const activeId = useProfiles((state) => state.activeId);
+  const state = useProfiles((state) => state);
+  const { profiles, activeId } = state;
   useMusic('home');
   const active = profiles.find((profile) => profile.id === activeId);
   const guest = params.has('keep') && active?.guest ? active : null;
   const creating = params.has('new') || guest !== null;
-  // Guests are visitors. Only the one who is here right now is shown.
-  const players = profiles.filter((profile) => !profile.guest || profile.id === activeId).sort((a, b) => b.lastPlayedAt.localeCompare(a.lastPlayedAt));
+  const players = playersOf(state);
   // The order is set when the screen opens. Otherwise the chosen portrait would jump to the front while the screen closes.
   const [order] = useState(() => new Map(players.map((player, index) => [player.id, index])));
   players.sort((a, b) => (order.get(a.id) ?? -1) - (order.get(b.id) ?? -1));
@@ -89,14 +88,16 @@ export function Screen() {
               <span className="player-name">{t(K.fresh)}</span>
             </button>
           </li>
-          <li>
-            <button type="button" className="player player-guest" onClick={(event) => void asGuest(event.currentTarget)}>
-              <span className="player-face">
-                <Icon name="play" />
-              </span>
-              <span className="player-name">{t(K.playAsGuest)}</span>
-            </button>
-          </li>
+          {!players.some((player) => player.guest) && (
+            <li>
+              <button type="button" className="player player-guest" onClick={(event) => void asGuest(event.currentTarget)}>
+                <span className="player-face">
+                  <Icon name="play" />
+                </span>
+                <span className="player-name">{t(K.playAsGuest)}</span>
+              </button>
+            </li>
+          )}
         </ul>
         {full && <p className="players-note">{t(S.full)}</p>}
       </div>

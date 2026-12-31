@@ -3,7 +3,7 @@ import { useLocation } from 'react-router';
 import { Icon } from '@zero1/art';
 import { defineStrings, useT } from '@zero1/i18n';
 import { useApp, type OpenedFile } from '@zero1/runtime';
-import { useOpenFiles } from './importing.ts';
+import { shelfFor, useOpenFiles } from './importing.ts';
 import { useGo } from './navigation.ts';
 import { isCalm, paths } from './paths.ts';
 
@@ -30,9 +30,11 @@ export function OpenedFiles() {
     const last = content.at(-1);
     if (!last) return;
     if (last.kind === 'pack') return void go(paths.pack(last.pack.id));
-    if (last.story) return void go(paths.story(last.story.id, paths.shelf('stories')));
-    if (last.lesson) return void go(paths.lesson(last.lesson.id, paths.shelf('lessons')));
-    if (last.activities.length === 1) return void go(paths.play(last.activities[0].id, paths.activities));
+    const { isCopy, activities, lessons, stories } = last;
+    if (isCopy) return void go(paths.shelf(shelfFor(last)));
+    if (stories.length > 0) return void go(paths.story(stories[0].id, paths.shelf('stories')));
+    if (lessons.length > 0) return void go(paths.lesson(lessons[0].id, paths.shelf('lessons')));
+    if (activities.length === 1) return void go(paths.play(activities[0].id, paths.activities));
     void go(paths.activities);
   });
   useEffect(() => platform.onFilesOpened((files) => void receive(files)), [platform]);

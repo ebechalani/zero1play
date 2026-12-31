@@ -135,8 +135,8 @@ it('can begin as a copy of one of ours, which stays as it is', async () => {
   expect(location.hash).toBe(`#/activities/story/${copy.id}`);
   expect(opened.app.library.missions()[0].title).toEqual({ en: 'Repair the rocket' });
 
-  // Among all the games it can be played and copied as well.
-  opened.go('/browse');
+  // Among all the games it can be played, and with the tools of grown-ups copied as well.
+  opened.go('/browse?tools=1');
   await screen.findByText('1 story · 3 games', undefined, PATIENT);
   fireEvent.click(await button('More for Repair the rocket'));
   fireEvent.click(within(await screen.findByRole('menu', undefined, PATIENT)).getByRole('menuitem', { name: 'Make my own version' }));

@@ -4,7 +4,7 @@ import { Mascot } from '@zero1/art';
 import type { Activity, Sequence } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
 import { ActivityCover } from '@zero1/player';
-import { useApp, useWorkshop } from '@zero1/runtime';
+import { useApp, useChangedElsewhere, useWorkshop } from '@zero1/runtime';
 import { ActivityPicker, moved, SortableList, useAutosave, type SaveState } from '@zero1/studio';
 import { Badge, Button, ColorSwatches, EmptyState, IconButton, LocalizedField, Panel, TextArea, Toggle, type Tone } from '@zero1/ui';
 import { useGo, useGoBack } from '../../app/navigation.ts';
@@ -32,6 +32,7 @@ export function Screen() {
   const go = useGo();
   const goBack = useGoBack(SHELF);
   const saved = useWorkshop((state) => state.lessons.find((lesson) => lesson.id === lessonId));
+  const changed = useChangedElsewhere(lessonId);
   useMusic(null);
   if (!saved && !params.has('new')) {
     return (
@@ -44,7 +45,7 @@ export function Screen() {
       </ToolPage>
     );
   }
-  return <Editor key={lessonId} id={lessonId} lesson={saved} />;
+  return <Editor key={`${lessonId} ${changed}`} id={lessonId} lesson={saved} />;
 }
 
 type Draft = Pick<Sequence, 'title' | 'description' | 'steps' | 'color' | 'status'>;

@@ -1,8 +1,8 @@
 // What a teacher adds to the shared library on this device: favourites, own names
 // and facts, own collections. The library itself is never changed.
 import { newId, nowIso, type LocalCollection, type ResourceNote, type ZeroStorage } from '@zero1/core';
-import { createQueue } from '@zero1/core/storage/queue.ts';
 import { createStore, type StoreApi } from 'zustand/vanilla';
+import { createTurns } from './turns.ts';
 
 export interface NotesState {
   notes: ReadonlyMap<string, ResourceNote>;
@@ -17,6 +17,8 @@ export interface NotesStore extends StoreApi<NotesState> {
   touch(resourceIds: string[]): Promise<void>;
   saveCollection(collection: Partial<LocalCollection> & Pick<LocalCollection, 'name' | 'resourceIds'>): Promise<LocalCollection>;
   removeCollection(id: string): Promise<void>;
+  /** Shows what another window of the app has changed. */
+  refresh(): Promise<void>;
 }
 
 /** Does somebody call or describe a picture differently now? Favourites and dates do not count. */
@@ -26,11 +28,14 @@ export function hasOtherFacts(notes: NotesState['notes'], before: NotesState['no
 }
 
 export async function createNotes(storage: ZeroStorage): Promise<NotesStore> {
-  const [notes, collections] = await Promise.all([storage.docs('notes').getAll(), storage.docs('collections').getAll()]);
-  const store = createStore<NotesState>(() => ({ notes: new Map(notes.map((note) => [note.id, note])), collections }));
+  const read = async (): Promise<NotesState> => {
+    const [notes, collections] = await Promise.all([storage.docs('notes').getAll(), storage.docs('collections').getAll()]);
+    return { notes: new Map(notes.map((note) => [note.id, note])), collections };
+  };
   // One change after the other, so each one starts from what the one before has saved.
-  const queue = createQueue();
-  const inTurn = <T>(work: () => Promise<T>): Promise<T> => queue('notes', work);
+  const { take: inTurn, write } = await createTurns(storage, 'notes', async () => store.setState(await read()));
+  const first = await read();
+  const store = createStore<NotesState>(() => first);
 
   const change = (ids: string[], changeOne: (note: ResourceNote) => ResourceNote) =>
     inTurn(async () => {
@@ -40,7 +45,7 @@ export async function createNotes(storage: ZeroStorage): Promise<NotesStore> {
       // Shown at once and saved behind it; a failed save puts the old state back.
       store.setState({ notes: new Map([...before, ...changed.map((note) => [note.id, note] as const)]) });
       try {
-        await storage.docs('notes').putMany(changed);
+        await write(changed.map((note) => ({ store: 'notes', put: note })));
       } catch (error) {
         store.setState({ notes: before });
         throw error;
@@ -65,15 +70,16 @@ export async function createNotes(storage: ZeroStorage): Promise<NotesStore> {
     saveCollection: (input) =>
       inTurn(async () => {
         const collection: LocalCollection = { color: '#14B8A6', ...input, id: input.id ?? newId('set'), name: input.name.trim().slice(0, 60), updatedAt: nowIso() };
-        await storage.docs('collections').put(collection);
+        await write([{ store: 'collections', put: collection }]);
         store.setState((state) => ({ collections: [...state.collections.filter((entry) => entry.id !== collection.id), collection] }));
         return collection;
       }),
     removeCollection: (id) =>
       inTurn(async () => {
-        await storage.docs('collections').delete(id);
+        await write([{ store: 'collections', delete: id }]);
         store.setState((state) => ({ collections: state.collections.filter((entry) => entry.id !== id) }));
       }),
+    refresh: () => inTurn(async () => {}),
   };
   return Object.assign(store, api);
 }

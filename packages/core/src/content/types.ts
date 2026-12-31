@@ -33,6 +33,16 @@ export interface ContentManagerOptions {
    * such as a voice recording in an activity that is still being edited.
    */
   protectedFiles?: () => Iterable<string> | Promise<Iterable<string>>;
+  /** Whether another window of the app uses the same storage right now. Nobody here can tell what it needs, so nothing is deleted until it is closed. */
+  isShared?: () => Promise<boolean>;
+}
+
+/** What a clean-up has deleted. */
+export interface Cleaned {
+  files: number;
+  bytes: number;
+  /** Everything had to stay, because the app is open in another window. */
+  isShared?: boolean;
 }
 
 export interface OfferedPack {
@@ -121,9 +131,9 @@ export interface PackDependents {
 export interface StorageReport {
   /** What only this pack uses, with its previous version. Removing the pack frees this much. */
   packs: { id: string; bytes: number }[];
-  /** Files used by several packs, or by a pack and by saved work. */
+  /** Files used by several packs, and by no saved work. */
   shared: number;
-  /** Pictures and recordings that only saved activities, lessons and stories use. */
+  /** Pictures and recordings in saved activities, lessons and stories, also when a pack has them too. */
   activities: number;
   /** Unfinished downloads and files that nobody uses any more. */
   other: number;
@@ -180,6 +190,6 @@ export interface ContentManager {
    * is running. The best moment is right after the start: files that are stored but
    * not yet mentioned by a saved document have to be named by `protectedFiles`.
    */
-  cleanUp(): Promise<{ files: number; bytes: number }>;
+  cleanUp(): Promise<Cleaned>;
   storageReport(): Promise<StorageReport>;
 }

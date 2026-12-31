@@ -7,7 +7,7 @@ import { SpeechBubble } from '@zero1/ui';
 import { usePanel } from '../../app/navigation.ts';
 import { useMusic } from '../../app/sound.ts';
 import { COMPANIONS } from '../../parts/CompanionPicker.tsx';
-import { usePlayer } from '../../parts/players.ts';
+import { playersOf, usePlayer } from '../../parts/players.ts';
 import { K as PLAYERS } from '../players/strings.ts';
 import { useCarryOn } from './carry-on.ts';
 import { GrownUps, Player, Settings } from './Corners.tsx';
@@ -86,7 +86,7 @@ function Inside({ player, root, isStart, isStill }: InsideProps) {
   const side = dir === 'rtl' ? -1 : 1;
   const moods = useLife(!isStill && !line && !near, side);
   // While Zero asks who is playing, nothing on the screen pretends to know it.
-  const [faces, forget] = useFaces(player, isStart);
+  const [faces, forget] = useFaces(isStart);
 
   const greet = (name: string): Line => (name ? { who: 'zero', text: PLAYERS.hello, to: { name, toStrangers: K.hi } } : { who: 'zero', text: K.hi });
   const greeting: Line = faces ? { who: 'zero', text: PLAYERS.title } : greet(player.name);
@@ -129,11 +129,10 @@ function Inside({ player, root, isStart, isStill }: InsideProps) {
 }
 
 /** Everybody who plays on this device, the last one first. Zero asks once, when the app starts. */
-function useFaces(player: Profile, isStart: boolean): [Profile[] | null, () => void] {
+function useFaces(isStart: boolean): [Profile[] | null, () => void] {
   const [isAsking, setAsking] = useState(isStart);
-  const profiles = useProfiles((state) => state.profiles);
-  const named = profiles.filter((profile) => !profile.guest || profile.id === player.id).sort((a, b) => b.lastPlayedAt.localeCompare(a.lastPlayedAt));
-  return [isAsking && named.length > 1 ? named : null, () => setAsking(false)];
+  const players = playersOf(useProfiles((state) => state));
+  return [isAsking && players.length > 1 ? players : null, () => setAsking(false)];
 }
 
 function useHidden(): boolean {

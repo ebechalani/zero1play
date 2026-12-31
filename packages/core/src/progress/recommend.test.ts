@@ -155,10 +155,13 @@ describe('recommend', () => {
       const result = suggest(list, { catalog: worlds('a', 'b'), attempts: [play(list[1], { right: 4 })] });
       expect(ids(result)).toEqual(['b2', 'teacher', 'a1', 'b1']);
     });
-    it('uses the level of the grown-up everywhere, except in a game that was already started', () => {
+    it('uses the level of the grown-up everywhere, also in a game that was already started', () => {
       const [one, two] = [activity('one'), activity('two')];
       const result = suggest([one, two], { profile: profile({ level: 3 }), sessions: [session(two, { level: 1 })] });
-      expect(result.map((entry) => entry.difficulty)).toEqual([1, 3]);
+      expect(result.map((entry) => [entry.activityId, entry.difficulty])).toEqual([
+        ['two', 3],
+        ['one', 3],
+      ]);
     });
   });
 
@@ -215,7 +218,7 @@ describe('recommend', () => {
         if (index < 2 || engine !== engines[index - 1] || engine !== engines[index - 2]) return;
         expect(new Set(engines.slice(index)).size, 'a third game in a row only when no other kind is left').toBe(1);
       });
-      if (child.level !== 'auto') for (const one of result) if (one.kind !== 'continue') expect(one.difficulty).toBe(child.level);
+      if (child.level !== 'auto') for (const one of result) expect(one.difficulty).toBe(child.level);
     }
   });
 

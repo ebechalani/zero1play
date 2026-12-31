@@ -2,6 +2,7 @@ import { openBestStorage } from '@zero1/core';
 import { browserFullscreen, online, pickWithInput, readFile } from './browser-parts.ts';
 import { createSignal } from './signal.ts';
 import type { AppUpdate, OpenedFile, Platform } from './types.ts';
+import { joinWindows } from './windows.ts';
 
 /** The part of the File Handling API that installed web apps receive files through. */
 interface LaunchQueue {
@@ -70,7 +71,10 @@ export function createWebPlatform(options: { serviceWorker?: string } = {}): Pla
   return {
     kind: 'web',
     installed: matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: window-controls-overlay)').matches,
-    openStorage: openBestStorage,
+    async openStorage() {
+      const isShared = await joinWindows();
+      return { ...(await openBestStorage()), isShared };
+    },
     async saveFile({ name, bytes, mime }) {
       const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
       const link = document.createElement('a');

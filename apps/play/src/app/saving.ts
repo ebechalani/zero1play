@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { ZERO1_FILE_TYPES, type Activity, type Mission, type Resource, type Sequence } from '@zero1/core';
+import { localDay, ZERO1_FILE_TYPES, type Activity, type Mission, type Resource, type Sequence } from '@zero1/core';
 import { defineStrings, useLocale } from '@zero1/i18n';
 import { useApp, type FileToSave } from '@zero1/runtime';
 import { useToast } from '@zero1/ui';
@@ -10,6 +10,8 @@ const S = defineStrings('saving', {
   downloading: { en: '"{name}" is in your downloads', fr: '« {name} » est dans les téléchargements', ar: '"{name}" في مجلد التنزيلات' },
   shared: { en: '"{name}" was handed over', fr: '« {name} » a été transmis', ar: 'تمت مشاركة "{name}"' },
   failed: { en: 'The file could not be saved', fr: 'Le fichier n’a pas pu être enregistré', ar: 'تعذّر حفظ الملف' },
+  /** The name of a file with everything that somebody made. */
+  copy: { en: 'My activities {date}', fr: 'Mes activités {date}', ar: 'أنشطتي {date}' },
   omitted: {
     en: 'These pictures must not be passed on, so they are not in the file: {names}. Another device shows them when it has them.',
     fr: 'Ces images ne peuvent pas être transmises et ne sont pas dans le fichier : {names}. Un autre appareil les affichera s’il les a déjà.',
@@ -20,7 +22,7 @@ const S = defineStrings('saving', {
 /** Saves files and says honestly what became of them. The results are false when somebody changed their mind. */
 export function useSaving() {
   const app = useApp();
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const toast = useToast();
 
   const file = useCallback(
@@ -58,6 +60,8 @@ export function useSaving() {
   const activities = useCallback((chosen: Activity[], lesson?: Sequence) => zero1File(() => app.workshop.exportActivities(chosen, lesson)), [app, zero1File]);
   /** Writes a story with all of its games into one .zero1 file. */
   const story = useCallback((chosen: Mission) => zero1File(() => app.workshop.exportStory(chosen)), [app, zero1File]);
+  /** Writes all activities, lessons and stories of this device into one .zero1 file. */
+  const everything = useCallback(() => zero1File(() => app.workshop.exportAll({ [lang]: t(S.copy, { date: localDay(new Date()) }) })), [app, zero1File, lang, t]);
   /** Writes an installed pack into a .zero1pack file, for a computer without the internet. */
   const pack = useCallback(
     async (packId: string): Promise<boolean> => {
@@ -72,5 +76,5 @@ export function useSaving() {
     },
     [app, file, t, toast],
   );
-  return useMemo(() => ({ file, activities, story, pack }), [file, activities, story, pack]);
+  return useMemo(() => ({ file, activities, story, everything, pack }), [file, activities, story, everything, pack]);
 }

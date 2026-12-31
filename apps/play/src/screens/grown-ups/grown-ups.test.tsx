@@ -3,6 +3,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Zero1App } from '@zero1/runtime';
 import { pack } from '@zero1/core/content/test-kit.ts';
+import { story } from '@zero1/core/file/fixtures.ts';
 import { AVATAR, button, createWorld, farm, game, heading, openApp, PATIENT, result, toast } from '../../test-kit.tsx';
 
 beforeEach(() => {
@@ -145,6 +146,30 @@ it('says which lessons and activities need a pack before it is removed', async (
   const { items } = app.workshop.activity('mine')!.config as { items: string[] };
   expect(items.map((id) => app.library.resource(id)?.id ?? app.workshop.activity('mine')!.snapshots.find((one) => one.id === id)?.id)).toEqual(SPACE);
 }, 120_000);
+
+it('saves everything that a teacher has made, and all of it comes back', async () => {
+  const prepare = async (app: Zero1App) => {
+    await app.workshop.save(game('mine', ['cow', 'pig'], { title: { en: 'My animals' } }));
+    await app.workshop.saveLesson({ title: { en: 'Monday' }, steps: [{ activityId: 'mine' }, { activityId: 'farm' }] });
+    await app.workshop.saveLesson({ title: { en: 'Tuesday' }, steps: [{ activityId: 'farm' }] });
+    await app.workshop.saveStory(story('tale', ['mine']));
+  };
+  const { saved } = await openApp('/grown-ups?part=storage', { prepare });
+  fireEvent.click(await button('Delete everything…'));
+  const question = await dialog();
+  await within(question).findByText('Children: 0 · Games: 1 · Lessons: 2 · Stories: 1', undefined, PATIENT);
+  fireEvent.click(await button('Save my games, lessons and stories first', question));
+  await toast(/^"My_activities_.*" is saved$/);
+  expect(saved.map(({ name }) => name)).toEqual([expect.stringMatching(/^My_activities_\d{4}-\d\d-\d\d\.zero1$/)]);
+
+  const { app, choose: pick } = await openApp('/activities');
+  pick([{ name: saved[0].name, bytes: saved[0].bytes }]);
+  fireEvent.click((await screen.findAllByRole('button', { name: 'Open a file' }, PATIENT))[0]);
+  await toast('Everything from the file was added');
+  await toast('Games: 1 · Lessons: 2 · Stories: 1');
+  const { activities, lessons, stories } = app.workshop.getState();
+  expect([activities, lessons, stories].map((list) => list.map(({ title }) => title.en))).toEqual([['My animals'], ['Tuesday', 'Monday'], ['Story tale']]);
+}, 90_000);
 
 it('deletes everything, but only for somebody who has read what that means', async () => {
   const { app } = await openApp('/grown-ups?part=storage', { prepare: twoChildren });

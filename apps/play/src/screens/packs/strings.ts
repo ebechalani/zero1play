@@ -36,6 +36,7 @@ export const S = defineStrings('app.packs.info', {
     ar: 'كل ما على رفّك يعمل من دون إنترنت. حاول من جديد عند الاتصال.',
   },
   offlineEmpty: { en: 'New packs come with the internet', fr: 'Pour les nouveaux packs, il faut internet', ar: 'تصل الحزم الجديدة عبر الإنترنت' },
+  more: { en: 'There are more packs to discover', fr: 'Il y a d’autres packs à découvrir', ar: 'هناك حزم أخرى لاكتشافها' },
   neverLooked: { en: 'See whether there is something new', fr: 'Voyez s’il y a du nouveau', ar: 'هل من جديد؟' },
   noOnline: { en: 'More packs from a USB stick', fr: 'D’autres packs depuis une clé USB', ar: 'مزيد من الحزم من ذاكرة USB' },
   noOnlineText: {

@@ -1,6 +1,7 @@
 // The teacher's own work: activities, lessons and stories that live on this device.
 import {
   activityFiles,
+  CORE_PACK_ID,
   duplicateActivity,
   freezeActivity,
   freezeStory,
@@ -21,6 +22,7 @@ import {
   type FileWarning,
   type Lang,
   type Library,
+  type LocalizedText,
   type Mime,
   type Mission,
   type Resource,
@@ -30,11 +32,11 @@ import {
   type ZeroStorage,
 } from '@zero1/core';
 import { filesIn } from '@zero1/core/file/file-refs.ts';
-import { createQueue } from '@zero1/core/storage/queue.ts';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { fillGaps, packFinder, type MissingResource, type PackPointer } from './gaps.ts';
 import type { HeldFiles } from './held-files.ts';
 import type { AppLibrary } from './library.ts';
+import { createTurns } from './turns.ts';
 import { createVersions } from './versions.ts';
 import { writeActivities, writePack } from './worker/index.ts';
 
@@ -45,9 +47,11 @@ export interface WorkshopState {
 }
 
 export interface ImportOutcome {
+  /** The file was a copy of everything that somebody has made. */
+  isCopy: boolean;
   activities: Activity[];
-  lesson: Sequence | null;
-  story: Mission | null;
+  lessons: Sequence[];
+  stories: Mission[];
   /** Pictures the file could not include and this device does not have, each with the pack that brings it. */
   missing: MissingResource[];
   /** What was taken out for safety, and what this app cannot play. */
@@ -71,18 +75,18 @@ export interface WorkshopStore extends StoreApi<WorkshopState> {
   /**
    * Saves with copies of every picture and sound, so later library changes cannot break it.
    * The state before becomes a version to come back to, unless it was only a step on the way.
-   * One with a `label` always does.
+   * One with a `label` always does, and so does what was there before a new visit to the studio (`always`).
    */
-  save(activity: Activity, options?: { label?: string }): Promise<Activity>;
+  save(activity: Activity, options?: { label?: string; always?: boolean }): Promise<Activity>;
   /** A copy to change freely. The original, from the library or not, stays as it is. */
   duplicate(activity: Activity): Promise<Activity>;
-  /** Removes activities, also from lessons. Stories go on without them. The result puts everything back. */
+  /** Removes activities, also from lessons, unless a pack has the same one. Stories go on without them. The result puts everything back. */
   remove(ids: string[]): Promise<() => Promise<void>>;
   /** Newest first. */
   revisions(activityId: string): Promise<ActivityRevision[]>;
   /** Brings back a version exactly as it was, pictures included. The current state becomes a version itself. */
   restore(revision: ActivityRevision): Promise<Activity>;
-  /** `published` activities appear in My Classroom for children. */
+  /** An activity or a story. The `published` ones are there for children. */
   setVisible(id: string, visible: boolean): Promise<void>;
   saveLesson(lesson: Partial<Sequence> & Pick<Sequence, 'title' | 'steps'>): Promise<Sequence>;
   removeLesson(id: string): Promise<() => Promise<void>>;
@@ -96,12 +100,18 @@ export interface WorkshopStore extends StoreApi<WorkshopState> {
   exportActivities(activities: Activity[], lesson?: Sequence): Promise<ExportOutcome>;
   /** Writes a story with all of its games that are on this device into a .zero1 file. */
   exportStory(story: Mission): Promise<ExportOutcome>;
+  /** Writes a copy of all activities, lessons and stories of this device into one .zero1 file with this title. */
+  exportAll(title: LocalizedText): Promise<ExportOutcome>;
   /** Writes an installed pack into a .zero1pack file, for a computer without the internet. */
   exportPack(packId: string): Promise<ExportedFile>;
   /** Adds what was read from a .zero1 file. Nothing on this device is ever overwritten. */
   addFromFile(file: ActivityFile): Promise<ImportOutcome>;
   /** Gives activities and stories the pictures they lack, once a pack or a new app has brought them. Runs by itself when the library changes. */
   mend(): Promise<void>;
+  /** Shows what another window of the app has changed. */
+  refresh(): Promise<void>;
+  /** How often another window has changed or deleted something that this one shows, by its id. An editor then has to start again. */
+  changedElsewhere: StoreApi<Readonly<Record<string, number>>>;
 }
 
 export interface WorkshopDeps {
@@ -116,6 +126,8 @@ export interface WorkshopDeps {
 }
 
 type Dated = { id: string; updatedAt: string };
+/** Not every change makes a new version: a lesson loses the step of a deleted game, and a picture that was missing is put in. */
+const isSame = (a: Dated, b: Dated) => a.updatedAt === b.updatedAt && JSON.stringify(a) === JSON.stringify(b);
 const newestFirst = (a: Dated, b: Dated) => b.updatedAt.localeCompare(a.updatedAt);
 
 /** The list with new and changed entries and without those that are gone. Stays the same object when nothing changes. */
@@ -135,8 +147,36 @@ function once(work: () => Promise<void>): () => Promise<void> {
 }
 
 export async function createWorkshop({ storage, library, content, held, engines, appVersion, lang }: WorkshopDeps): Promise<WorkshopStore> {
-  const [activities, lessons, stories] = await Promise.all([storage.docs('activities').getAll(), storage.docs('sequences').getAll(), storage.docs('missions').getAll()]);
-  const store = createStore<WorkshopState>(() => ({ activities: activities.sort(newestFirst), lessons: lessons.sort(newestFirst), stories: stories.sort(newestFirst) }));
+  const readAll = async (): Promise<WorkshopState> => {
+    const [activities, lessons, stories] = await Promise.all([storage.docs('activities').getAll(), storage.docs('sequences').getAll(), storage.docs('missions').getAll()]);
+    return { activities: activities.sort(newestFirst), lessons: lessons.sort(newestFirst), stories: stories.sort(newestFirst) };
+  };
+  /** Activities as another window has left them. That state always becomes a version, because nobody here has seen it. */
+  const foreign = new Set<string>();
+  /** What another window has made, changed or deleted, until the editors here hear of it. */
+  const unheard = new Set<string>();
+  const reload = async () => {
+    const known = new Map<string, Dated>(Object.values(store.getState()).flat().map((item) => [item.id, item]));
+    const news = await readAll();
+    // What nobody has touched stays the same object, so nothing on the screen moves for it.
+    const settle = <T extends Dated>(items: T[]) =>
+      items.map((item) => {
+        const before = known.get(item.id);
+        known.delete(item.id);
+        if (before && isSame(before, item)) return before as T;
+        foreign.add(item.id);
+        unheard.add(item.id);
+        return item;
+      });
+    store.setState({ activities: settle(news.activities), lessons: settle(news.lessons), stories: settle(news.stories) });
+    // The rest is gone.
+    for (const id of known.keys()) unheard.add(id);
+  };
+  /** Changes take turns, so each one builds on what the one before it has saved. */
+  const { take: change, write: writeAll } = await createTurns(storage, 'workshop', reload);
+  const first = await readAll();
+  const store = createStore<WorkshopState>(() => first);
+  const changedElsewhere = createStore<Readonly<Record<string, number>>>(() => ({}));
   const versions = createVersions(storage);
 
   const show = (news: Partial<WorkshopState>, gone: Partial<Record<keyof WorkshopState, readonly string[]>> = {}) =>
@@ -148,10 +188,6 @@ export async function createWorkshop({ storage, library, content, held, engines,
       };
       return next.activities === state.activities && next.lessons === state.lessons && next.stories === state.stories ? state : next;
     });
-
-  /** Changes take turns, so each one builds on what the one before it has saved. */
-  const inTurn = createQueue();
-  const change = <T>(work: () => Promise<T>): Promise<T> => inTurn('workshop', work);
 
   /** Copies files into this device's own storage: those that have just arrived, and those that only the app itself contains. */
   const keepFiles = async (files: FileRef[], arrived?: ReadonlyMap<string, StoredBlob>) => {
@@ -166,7 +202,7 @@ export async function createWorkshop({ storage, library, content, held, engines,
     const release = held.hold(files.map(({ hash }) => hash));
     try {
       await keepFiles(files, arrived);
-      if (ops.length > 0) await storage.atomic(ops);
+      if (ops.length > 0) await writeAll(ops);
     } finally {
       release();
     }
@@ -182,8 +218,10 @@ export async function createWorkshop({ storage, library, content, held, engines,
       createdAt: before?.createdAt ?? now,
       updatedAt: now,
     };
-    const version = before ? await versions.keep(before, now, options) : [];
+    const version = before ? await versions.keep(before, now, foreign.has(input.id) ? { ...options, always: true } : options) : [];
     await saveWithFiles(activityFiles(activity), [{ store: 'activities', put: activity }, ...version]);
+    foreign.delete(input.id);
+    unheard.delete(input.id);
     show({ activities: [activity] });
     return activity;
   };
@@ -197,23 +235,23 @@ export async function createWorkshop({ storage, library, content, held, engines,
       if (!found) return async () => {};
       const docs = where === 'lessons' ? 'sequences' : 'missions';
       held.hold(filesIn(found).map(({ hash }) => hash));
-      await storage.docs(docs).delete(id);
+      await writeAll([{ store: docs, delete: id } as WriteOp]);
       show({}, { [where]: [id] });
       return once(() =>
         change(async () => {
-          await storage.atomic([{ store: docs, put: found } as WriteOp]);
+          await writeAll([{ store: docs, put: found } as WriteOp]);
           show({ [where]: [found] });
         }),
       );
     });
 
   /** Writes documents the way they were saved, with every file that may travel. */
-  const writeFile = async (chosen: readonly Activity[], { sequence = null, mission = null }: { sequence?: Sequence | null; mission?: Mission | null } = {}) => {
-    const frozen = chosen.map((activity) => freezeActivity(activity, asSaved(activity), engines));
-    const story = mission && freezeStory(mission, asSaved(mission));
+  const writeFile = async ({ activities, lessons = [], stories = [], title }: Partial<WorkshopState> & Pick<WorkshopState, 'activities'> & { title?: LocalizedText }) => {
+    const frozen = activities.map((activity) => freezeActivity(activity, asSaved(activity), engines));
+    const told = stories.map((story) => freezeStory(story, asSaved(story)));
     const packOf = packFinder(content.getState().installed);
     const packs = new Map<string, PackPointer>();
-    for (const resource of [...frozen, ...(story ? [story] : [])].flatMap(({ snapshots }) => snapshots)) {
+    for (const resource of [...frozen, ...told].flatMap(({ snapshots }) => snapshots)) {
       const pack = packOf(resource);
       if (pack) packs.set(`${resource.id} ${resource.version}`, pack);
     }
@@ -222,9 +260,10 @@ export async function createWorkshop({ storage, library, content, held, engines,
       const blob = await library.fileBytes(file);
       if (blob) files.set(file.hash, blob);
     };
-    await Promise.all(filesIn([frozen, sequence, story]).map(load));
-    return writeActivities({ activities: frozen, sequence, mission: story, appVersion, lang: lang(), files, packs });
+    await Promise.all(filesIn([frozen, lessons, told]).map(load));
+    return writeActivities({ activities: frozen, sequences: lessons, missions: told, title, appVersion, lang: lang(), files, packs });
   };
+  const findActivities = (ids: readonly string[]) => ids.flatMap((id) => api.activity(id) ?? library.activity(id) ?? []);
 
   const api: Omit<WorkshopStore, keyof StoreApi<WorkshopState>> = {
     activity: (id) => store.getState().activities.find((activity) => activity.id === id),
@@ -235,19 +274,15 @@ export async function createWorkshop({ storage, library, content, held, engines,
     remove: (ids) =>
       change(async () => {
         const { activities: all, lessons: allLessons } = store.getState();
-        const isRemoved = ({ id }: { id: string }) => ids.includes(id);
-        const removed = all.filter(isRemoved);
+        const removed = all.filter(({ id }) => ids.includes(id));
         const revisions = (await Promise.all(removed.map(({ id }) => versions.of(id)))).flat();
-        const shortened = allLessons
-          .filter(({ steps }) => steps.some(({ activityId }) => ids.includes(activityId)))
-          .map((lesson) => ({ ...lesson, steps: lesson.steps.filter(({ activityId }) => !ids.includes(activityId)) }));
-        const lostSteps = shortened.map(({ id }) => ({
-          id,
-          steps: api.lesson(id)!.steps.flatMap((step, index) => (ids.includes(step.activityId) ? [{ step, index }] : [])),
-        }));
+        // A file can bring a game that a pack has as well. Then its step stays, and the pack goes on with it.
+        const isLost = ({ activityId }: Sequence['steps'][number]) => ids.includes(activityId) && !library.activity(activityId);
+        const shortened = allLessons.filter(({ steps }) => steps.some(isLost)).map((lesson) => ({ ...lesson, steps: lesson.steps.filter((step) => !isLost(step)) }));
+        const lostSteps = shortened.map(({ id }) => ({ id, steps: api.lesson(id)!.steps.flatMap((step, index) => (isLost(step) ? [{ step, index }] : [])) }));
         // For as long as this can be undone, the pictures and recordings have to stay.
         held.hold([...removed, ...revisions.map(({ activity }) => activity)].flatMap(activityFiles).map(({ hash }) => hash));
-        await storage.atomic([
+        await writeAll([
           ...removed.map(({ id }): WriteOp => ({ store: 'activities', delete: id })),
           ...revisions.map(({ id }): WriteOp => ({ store: 'revisions', delete: id })),
           ...shortened.map((lesson): WriteOp => ({ store: 'sequences', put: lesson })),
@@ -263,7 +298,7 @@ export async function createWorkshop({ storage, library, content, held, engines,
               for (const { step, index } of steps) whole.splice(index, 0, step);
               return [{ ...lesson, steps: whole }];
             });
-            await storage.atomic([
+            await writeAll([
               ...removed.map((activity): WriteOp => ({ store: 'activities', put: activity })),
               ...revisions.map((revision): WriteOp => ({ store: 'revisions', put: revision })),
               ...repaired.map((lesson): WriteOp => ({ store: 'sequences', put: lesson })),
@@ -276,12 +311,12 @@ export async function createWorkshop({ storage, library, content, held, engines,
     restore: ({ activity }) => change(() => write(activity, asSaved(activity), { always: true })),
     setVisible: (id, visible) =>
       change(async () => {
-        const activity = api.activity(id);
         const status = visible ? 'published' : 'hidden';
-        if (!activity || activity.status === status) return;
-        const next: Activity = { ...activity, status };
-        await storage.docs('activities').put(next);
-        show({ activities: [next] });
+        const next = <T extends Activity | Mission>(item: T | undefined): T[] => (item && item.status !== status ? [{ ...item, status }] : []);
+        const [activities, stories] = [next(api.activity(id)), next(api.story(id))];
+        if (activities.length + stories.length === 0) return;
+        await writeAll([...activities.map((activity): WriteOp => ({ store: 'activities', put: activity })), ...stories.map((story): WriteOp => ({ store: 'missions', put: story }))]);
+        show({ activities, stories });
       }),
     saveLesson: (input) =>
       change(async () => {
@@ -303,6 +338,7 @@ export async function createWorkshop({ storage, library, content, held, engines,
           updatedAt: now,
         };
         await saveWithFiles(lesson.cover ? [lesson.cover] : [], [{ store: 'sequences', put: lesson }]);
+        unheard.delete(lesson.id);
         show({ lessons: [lesson] });
         return lesson;
       }),
@@ -313,6 +349,7 @@ export async function createWorkshop({ storage, library, content, held, engines,
         const now = nowIso();
         const story: Mission = { ...freezeStory(input, library), version: (before?.version ?? 0) + 1, createdAt: before?.createdAt ?? now, updatedAt: now };
         await saveWithFiles(storyFiles(story), [{ store: 'missions', put: story }]);
+        unheard.delete(story.id);
         show({ stories: [story] });
         return story;
       }),
@@ -325,8 +362,15 @@ export async function createWorkshop({ storage, library, content, held, engines,
       await storage.blobs.put(hash, { bytes, mime });
       return { ...details, hash, mime, bytes: bytes.length };
     },
-    exportActivities: (chosen, lesson) => writeFile(chosen, { sequence: lesson }),
-    exportStory: (story) => writeFile(storyActivityIds(story).flatMap((id) => api.activity(id) ?? library.activity(id) ?? []), { mission: story }),
+    exportActivities: (activities, lesson) => writeFile({ activities, lessons: lesson && [lesson] }),
+    exportStory: (story) => writeFile({ activities: findActivities(storyActivityIds(story)), stories: [story] }),
+    exportAll: (title) => {
+      const mine = store.getState();
+      // Lessons and stories may also use activities of packs, which another device can lack. Those of the app itself are everywhere.
+      const used = [...mine.lessons.flatMap(({ steps }) => steps.map(({ activityId }) => activityId)), ...mine.stories.flatMap(storyActivityIds)];
+      const borrowed = used.filter((id) => !library.packsOf(id).includes(CORE_PACK_ID));
+      return writeFile({ ...mine, activities: [...mine.activities, ...findActivities(borrowed)], title });
+    },
     async exportPack(packId) {
       const { summary, manifestBytes, files } = await content.packFiles(packId);
       return writePack({ summary, manifestBytes, files, lang: lang() });
@@ -335,23 +379,23 @@ export async function createWorkshop({ storage, library, content, held, engines,
       change(async () => {
         const mine = store.getState();
         const taken = [...Object.values(mine).flat(), ...library.activities(), ...library.sequences(), ...library.missions()].map(({ id }) => id);
-        const { activities: read, sequence, mission } = importActivities(file, taken);
-        const games = await fillGaps(read, library, file.files);
-        const told = await fillGaps(mission ? [mission] : [], library, file.files);
+        const read = importActivities(file, taken);
+        const games = await fillGaps(read.activities, library, file.files);
+        const told = await fillGaps(read.missions, library, file.files);
         const missing = new Map([...games.missing, ...told.missing].map((resource) => [resource.id, resource]));
-        // What was just added belongs to the top of the list, however old it is.
+        // What was just added belongs to the top of the list, however old it is. A copy of everything keeps the order that somebody knows.
+        const isCopy = file.manifest.kind === 'copy';
         const now = nowIso();
-        const imported = games.items.map((activity) => ({ ...activity, updatedAt: now }));
-        const lesson = sequence && { ...sequence, updatedAt: now };
-        const [story = null] = told.items.map((one) => ({ ...one, updatedAt: now }));
+        const dated = <T extends Dated>(items: T[]): T[] => (isCopy ? items : items.map((item) => ({ ...item, updatedAt: now })));
+        const added: WorkshopState = { activities: dated(games.items), lessons: dated(read.sequences), stories: dated(told.items) };
         const arrived = [...file.files].map(([hash, { bytes, mime }]): FileRef => ({ hash, mime, bytes: bytes.length }));
         try {
           await saveWithFiles(
-            [...arrived, ...imported.flatMap(activityFiles), ...(story ? storyFiles(story) : [])],
+            [...arrived, ...added.activities.flatMap(activityFiles), ...added.stories.flatMap(storyFiles)],
             [
-              ...imported.map((activity): WriteOp => ({ store: 'activities', put: activity })),
-              ...(lesson ? [{ store: 'sequences', put: lesson } satisfies WriteOp] : []),
-              ...(story ? [{ store: 'missions', put: story } satisfies WriteOp] : []),
+              ...added.activities.map((activity): WriteOp => ({ store: 'activities', put: activity })),
+              ...added.lessons.map((lesson): WriteOp => ({ store: 'sequences', put: lesson })),
+              ...added.stories.map((story): WriteOp => ({ store: 'missions', put: story })),
             ],
             file.files,
           );
@@ -360,9 +404,9 @@ export async function createWorkshop({ storage, library, content, held, engines,
           await content.cleanUp().catch(() => {});
           throw error;
         }
-        show({ activities: imported, lessons: lesson ? [lesson] : [], stories: story ? [story] : [] });
+        show(added);
         const packOf = ({ id, version }: Resource) => file.manifest.resources.find((entry) => entry.id === id && entry.version === version)?.pack ?? null;
-        return { activities: imported, lesson, story, missing: [...missing.values()].map((resource) => ({ ...resource, pack: packOf(resource) })), warnings: file.warnings };
+        return { isCopy, ...added, missing: [...missing.values()].map((resource) => ({ ...resource, pack: packOf(resource) })), warnings: file.warnings };
       }),
     mend: () =>
       change(async () => {
@@ -376,6 +420,15 @@ export async function createWorkshop({ storage, library, content, held, engines,
         );
         show({ activities: mended, stories: mendedStories });
       }),
+    refresh: () =>
+      change(async () => {
+        // The editors hear of it only when somebody comes back. While one of them saves, it would
+        // start again with the text of the other window, although its own is what is stored then.
+        if (unheard.size === 0) return;
+        changedElsewhere.setState((times) => Object.fromEntries([...unheard].map((id) => [id, (times[id] ?? 0) + 1])));
+        unheard.clear();
+      }),
+    changedElsewhere,
   };
   library.subscribe(() => {
     api.mend().catch((error: unknown) => console.error('Missing pictures could not be put in.', error));

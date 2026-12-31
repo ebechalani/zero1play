@@ -17,7 +17,7 @@ import { createHeldFiles } from './held-files.ts';
 import { createAppLibrary, type AppLibrary } from './library.ts';
 import { createNotes, hasOtherFacts, type NotesStore } from './notes.ts';
 import { createPinGuard, type PinGuard } from './pin.ts';
-import type { Platform } from './platform/index.ts';
+import type { OpenedStorage, Platform } from './platform/index.ts';
 import { createProfiles, type ProfilesStore } from './profiles.ts';
 import { createProgress, type ProgressStore } from './progress.ts';
 import { withGate, withRepair } from './safe-storage.ts';
@@ -90,15 +90,13 @@ export async function createApp(options: AppOptions): Promise<Zero1App> {
   const { platform, appVersion, engines, contentUrl, trustedKeys, starterUrl = './starter/', audio = createAudioEngine({ speech: platform.speech }) } = options;
   // An address that ends in "?preview=" names no channel, so it opens the normal app.
   const preview = options.preview || null;
-  const [opened, starter] = await Promise.all([
-    preview ? { storage: createMemoryStorage(), durable: true } : platform.openStorage(),
-    loadStarter(starterUrl),
-  ]);
+  const opening: OpenedStorage | Promise<OpenedStorage> = preview ? { storage: createMemoryStorage(), durable: true } : platform.openStorage();
+  const [opened, starter] = await Promise.all([opening, loadStarter(starterUrl)]);
   const lost: LostDocument[] = [];
   const gated = withGate(opened.storage);
   const storage = withRepair(gated, (documents) => lost.push(...documents));
 
-  const settings = await createSettings(storage, { contentUpdates: platform.installed ? 'ask' : 'automatic' });
+  const settings = await createSettings(storage, { contentUpdates: platform.installed ? 'ask' : 'automatic' }, gated);
   applyToDocument(settings.getState());
   settings.subscribe((state) => applyToDocument(state));
 
@@ -123,6 +121,7 @@ export async function createApp(options: AppOptions): Promise<Zero1App> {
       readFile: starter.files.read,
     },
     protectedFiles: held.all,
+    isShared: opened.isShared,
     ...(preview ? { channel: preview } : {}),
   });
   await content.load();
@@ -145,6 +144,16 @@ export async function createApp(options: AppOptions): Promise<Zero1App> {
   const progress = createProgress(storage, profiles, library);
   const workshop = await createWorkshop({ storage, library, content, held, engines, appVersion, lang: () => settings.getState().lang });
   await progress.reload();
+
+  /** A browser can have the app open in several windows. Whoever comes back to this one finds what was done in another. */
+  const catchUp = () => {
+    if (document.hidden) return;
+    Promise.all([settings.refresh(), profiles.inTurn(async () => {}), workshop.refresh(), notes.refresh()]).catch((error: unknown) => {
+      console.error('It could not be read what another window has changed.', error);
+    });
+  };
+  document.addEventListener('visibilitychange', catchUp);
+  addEventListener('focus', catchUp);
 
   const checkContent = async () => {
     await content.check();
@@ -180,8 +189,9 @@ export async function createApp(options: AppOptions): Promise<Zero1App> {
     const cleanedAt = Number(await storage.kv.get(CLEANED_KEY)) || 0;
     // In both directions, because the clock of a device can be wrong and corrected.
     if (Math.abs(Date.now() - cleanedAt) < CLEAN_EVERY_MS) return;
-    await content.cleanUp();
-    await storage.kv.set(CLEANED_KEY, Date.now());
+    const { isShared } = await content.cleanUp();
+    // With another window open nothing was done, so the next start tries again.
+    if (!isShared) await storage.kv.set(CLEANED_KEY, Date.now());
   };
   const forgetHistory = async () => {
     const { keepHistoryDays } = settings.getState();

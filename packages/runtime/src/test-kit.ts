@@ -56,6 +56,8 @@ export interface Computer {
   /** Sees every call to the storage first. It may throw, or let the call wait. */
   gate: Gate | null;
   online: WritableSignal<boolean>;
+  /** The app is open in another window as well, which uses the same storage. */
+  isShared: boolean;
   /** Asks whether there is a newer version of the app itself. */
   lookForApp: () => Promise<void>;
   /** The release that the app was shipped with, or null for none. Another one is there after the app itself was updated. */
@@ -136,13 +138,14 @@ export async function createWorld(packs?: PackDraft[]): Promise<World> {
         storage: createMemoryStorage(),
         gate: null,
         online: createSignal(true),
+        isShared: false,
         lookForApp: async () => {},
         starter,
         start(options) {
           const mine = ++starts;
           const storage = guardStorage(computer.storage, (call, args) => (mine === starts ? computer.gate?.(call, args) : forever));
           return createApp({
-            platform: createPlatform(computer, installed, async () => ({ storage, durable: true })),
+            platform: createPlatform(computer, installed, async () => ({ storage, durable: true, isShared: async () => computer.isShared })),
             appVersion: '1.0.0',
             engines: ENGINES,
             contentUrl: `https://${address}/content/`,

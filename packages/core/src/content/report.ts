@@ -15,8 +15,9 @@ export async function measureStorage({ storage, content, getState }: Shelf): Pro
   const stored = await storage.blobs.list();
   for (const { hash, bytes } of stored) {
     const [id, ...others] = users.get(hash) ?? [];
-    if (id === undefined) report[saved.has(hash) ? 'activities' : 'other'] += bytes;
-    else if (others.length === 0 && !saved.has(hash)) perPack.set(id, perPack.get(id)! + bytes);
+    if (saved.has(hash)) report.activities += bytes;
+    else if (id === undefined) report.other += bytes;
+    else if (others.length === 0) perPack.set(id, perPack.get(id)! + bytes);
     else report.shared += bytes;
   }
   return { packs: [...perPack].map(([id, bytes]) => ({ id, bytes })), ...report, total: sumBytes(stored) };

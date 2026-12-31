@@ -12,19 +12,22 @@ export function StoragePart() {
   const { t, lang } = useLocale();
   const toast = useToast();
   const { installed, job } = useContent();
-  const activities = useWorkshop((state) => state.activities);
+  const saving = useSaving();
+  const mine = useWorkshop((state) => state);
+  const hasWork = Object.values(mine).some((list) => list.length > 0);
   const [report, setReport] = useState<StorageReport | null>(null);
   const [cleaning, setCleaning] = useState(false);
   const [asking, setAsking] = useState(0);
 
   const measure = useCallback(() => app.content.storageReport().then(setReport), [app]);
-  useEffect(() => void measure(), [measure, installed, activities]);
+  useEffect(() => void measure(), [measure, installed, mine]);
   const cleanUp = async () => {
     setCleaning(true);
-    const { files, bytes } = await app.content.cleanUp();
+    const { files, bytes, isShared } = await app.content.cleanUp();
     await measure();
     setCleaning(false);
-    toast[files > 0 ? 'success' : 'info'](files > 0 ? t(S.cleaned, { size: formatBytes(bytes, lang) }) : t(S.nothingToClean));
+    if (files > 0) toast.success(t(S.cleaned, { size: formatBytes(bytes, lang) }));
+    else toast.info(t(isShared ? S.otherWindow : S.nothingToClean));
   };
 
   const parts = report && [
@@ -66,6 +69,13 @@ export function StoragePart() {
           <Skeleton className="h-16" />
         )}
       </Panel>
+      {hasWork && (
+        <Panel title={t(S.copyTitle)} description={t(S.copyText)}>
+          <Button icon="export" onClick={() => void saving.everything()}>
+            {t(S.copySave)}
+          </Button>
+        </Panel>
+      )}
       <Panel title={t(S.privacy)}>
         <div className="settings-text">
           <p>{t(S.privacy1)}</p>
@@ -90,7 +100,7 @@ function EraseDialog() {
   const { t, n } = useLocale();
   const toast = useToast();
   const saving = useSaving();
-  const activities = useWorkshop((state) => state.activities);
+  const { activities, lessons, stories } = useWorkshop((state) => state);
   const children = useProfiles((state) => state.profiles.length);
   const [open, setOpen] = useState(true);
   const [sure, setSure] = useState(false);
@@ -130,11 +140,11 @@ function EraseDialog() {
       <div className="grid gap-4">
         <p>
           <strong>
-            {t(S.children)}: {n(children)} · {t(S.inActivities)}: {n(activities.length)}
+            {t(S.eraseCounted, { children: n(children), games: n(activities.length), lessons: n(lessons.length), stories: n(stories.length) })}
           </strong>
         </p>
-        {activities.length > 0 && (
-          <Button icon="export" className="justify-self-start" onClick={() => void saving.activities(activities)}>
+        {activities.length + lessons.length + stories.length > 0 && (
+          <Button icon="export" className="justify-self-start" onClick={() => void saving.everything()}>
             {t(S.saveFirst)}
           </Button>
         )}

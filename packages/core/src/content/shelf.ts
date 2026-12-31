@@ -20,7 +20,7 @@ import type { ContentManagerOptions, ContentOffer, ContentState } from './types.
  * way and what is on offer. Memory is the truth once `load` is done. Every change
  * of it is written first, in one transaction, and only then shown.
  */
-export interface Shelf extends Pick<ContentManagerOptions, 'storage' | 'client' | 'trustedKeys' | 'starter' | 'channel' | 'protectedFiles'> {
+export interface Shelf extends Pick<ContentManagerOptions, 'storage' | 'client' | 'trustedKeys' | 'starter' | 'channel' | 'protectedFiles' | 'isShared'> {
   readonly versions: AppVersions;
   /** The collection inside the app, seen as an installed pack. */
   readonly inApp: InstalledPack | null;
@@ -58,7 +58,7 @@ export interface Shelf extends Pick<ContentManagerOptions, 'storage' | 'client' 
 }
 
 export function createShelf(options: ContentManagerOptions): Shelf {
-  const { storage, client, trustedKeys, starter, channel, protectedFiles, now = nowIso } = options;
+  const { storage, client, trustedKeys, starter, channel, protectedFiles, isShared, now = nowIso } = options;
   const { blobs } = storage;
   const inOrder = createQueue();
   const listeners = new Set<() => void>();
@@ -99,6 +99,7 @@ export function createShelf(options: ContentManagerOptions): Shelf {
     starter,
     channel,
     protectedFiles,
+    isShared,
     now,
     versions: { app: options.appVersion, engines: options.engineVersions },
     inApp: starter && {

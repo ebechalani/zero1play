@@ -140,30 +140,29 @@ describe('a guest', () => {
     expect(again.progress.getState().attempts).toHaveLength(1);
   });
 
-  it('leaves nothing for the next one, and the children keep everything', async () => {
+  it('finds everything again, whoever has played in the meantime, until a grown-up deletes it', async () => {
     const { computer, app, children, farm, barn } = await classroom('Maya');
     await app.progress.finish(result(farm));
     const first = await app.profiles.playAsGuest(AVATAR);
     await app.progress.finish(result(barn));
     await app.progress.finishMission('rocket');
-    const second = await app.profiles.playAsGuest(AVATAR);
-    expect(second.id).not.toBe(first.id);
-    expect(app.progress.getState()).toEqual({ attempts: [], sessions: [], missionsDone: [] });
-    expect(app.profiles.getState().profiles.map(({ id }) => id)).toEqual([children[0].id, second.id]);
-
+    // The same button once more, and once more after another child.
+    const second = await app.profiles.playAsGuest({ ...AVATAR, color: 'pink' });
+    expect(second).toMatchObject({ id: first.id, avatar: AVATAR });
+    await app.profiles.select(children[0].id);
+    expect(app.progress.getState().missionsDone).toEqual([]);
     const again = await computer.start();
-    expect(again.profiles.getState()).toMatchObject({ activeId: second.id, profiles: [{ id: children[0].id }, { id: second.id }] });
+    await again.profiles.playAsGuest(AVATAR);
+    expect(again.profiles.getState()).toMatchObject({ activeId: first.id, profiles: [{ id: children[0].id }, { id: first.id, rewards: again.profiles.active()!.rewards }] });
+    expect(again.profiles.active()!.rewards.length).toBeGreaterThan(0);
+    expect(again.progress.getState()).toMatchObject({ attempts: [{ activityId: barn.id }], missionsDone: ['rocket'] });
+
+    await again.profiles.remove(first.id);
+    const next = await again.profiles.playAsGuest(AVATAR);
+    expect(next.id).not.toBe(first.id);
+    expect(again.progress.getState()).toEqual({ attempts: [], sessions: [], missionsDone: [] });
     expect((await computer.storage.docs('attempts').getAll()).map(({ profileId }) => profileId)).toEqual([children[0].id]);
     expect(await computer.storage.kv.get(missionsKey(first.id))).toBeUndefined();
-  });
-
-  it('is there without a gap, because a screen without a player would invite another guest', async () => {
-    const { app } = await classroom();
-    await app.profiles.playAsGuest(AVATAR);
-    const players: unknown[] = [];
-    app.profiles.subscribe(({ activeId }) => players.push(activeId));
-    const next = await app.profiles.playAsGuest(AVATAR);
-    expect(new Set(players)).toEqual(new Set([next.id]));
   });
 
   it('can stay with a name, and keeps the stars', async () => {

@@ -49,5 +49,7 @@ export const paths = {
   grownUps: '/grown-ups',
 } as const;
 
-/** Screens where nobody is in the middle of something, so news may appear. */
+/** Screens where nobody is in the middle of something, so a short message may appear. */
 export const isCalm = (pathname: string) => !/^\/(play|lesson|story|present|print|create\/.+|activities\/.+)/.test(pathname);
+/** Where a card with news covers nothing that a child needs. On the map it would lie on an island. */
+export const hasRoomForNews = (pathname: string) => isCalm(pathname) && !/^\/(worlds|me)\b/.test(pathname);

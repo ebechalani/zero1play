@@ -43,6 +43,8 @@ export const useSettings = <T,>(select: (settings: Settings) => T): T => useStor
 export const useProfiles = <T,>(select: (state: ProfilesState) => T): T => useStore(useApp().profiles, select);
 export const useProgress = <T,>(select: (state: ProgressState) => T): T => useStore(useApp().progress, select);
 export const useWorkshop = <T,>(select: (state: WorkshopState) => T): T => useStore(useApp().workshop, select);
+/** Another number each time that another window of the app has changed this. As the key of an editor it makes it start again with the newest state. */
+export const useChangedElsewhere = (id: string): number => useStore(useApp().workshop.changedElsewhere, (times) => times[id] ?? 0);
 export const useNotes = <T,>(select: (state: NotesState) => T): T => useStore(useApp().notes, select);
 
 /** Installed packs, available updates and running downloads. */

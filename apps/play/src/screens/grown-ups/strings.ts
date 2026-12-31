@@ -30,7 +30,7 @@ export const S = defineStrings('app.settings', {
   addChild: { en: 'Add a child', fr: 'Ajouter un enfant', ar: 'إضافة طفل' },
   editChild: { en: 'Change {name}', fr: 'Modifier le profil « {name} »', ar: 'تعديل ملف {name}' },
   guest: { en: 'Guest', fr: 'Sans nom', ar: 'ضيف' },
-  guestText: { en: 'Deleted when the next guest plays', fr: 'Supprimé dès que quelqu’un d’autre joue sans nom', ar: 'يُحذف عندما يلعب ضيف آخر' },
+  guestText: { en: 'For everybody who plays without a name', fr: 'Pour tous ceux qui jouent sans nom', ar: 'لكل من يلعب من دون اسم' },
   noChildren: { en: 'Nobody has played here yet', fr: 'Personne n’a encore joué ici', ar: 'لم يلعب أحد هنا بعد' },
   noChildrenText: {
     en: 'Children can add themselves on the "Who is playing?" screen, or play as a guest.',
@@ -186,6 +186,19 @@ export const S = defineStrings('app.settings', {
   cleanUp: { en: 'Clean up', fr: 'Faire le ménage', ar: 'تنظيف' },
   cleaned: { en: '{size} is free again', fr: 'Espace libéré : {size}', ar: 'تحررت مساحة قدرها {size}' },
   nothingToClean: { en: 'There is nothing to clean up', fr: 'Il n’y a rien à nettoyer', ar: 'لا يوجد ما يحتاج إلى تنظيف' },
+  otherWindow: {
+    en: 'Zero1 Play is open in another window as well. Close it there first.',
+    fr: 'Zero1 Play est aussi ouvert dans une autre fenêtre. Fermez-la d’abord.',
+    ar: 'زيرو ون بلاي مفتوح في نافذة أخرى أيضًا. أغلقها أولًا.',
+  },
+
+  copyTitle: { en: 'A copy of your work', fr: 'Une copie de vos créations', ar: 'نسخة من أعمالك' },
+  copyText: {
+    en: 'All your games, lessons and stories in one file, for another device or to be on the safe side. Open the file in My activities.',
+    fr: 'Tous vos jeux, leçons et histoires dans un seul fichier, pour un autre appareil ou par sécurité. Le fichier s’ouvre dans Mes activités.',
+    ar: 'كل ألعابك ودروسك وقصصك في ملف واحد، لجهاز آخر أو للاطمئنان. افتح الملف من صفحة أنشطتي.',
+  },
+  copySave: { en: 'Save a copy', fr: 'Enregistrer une copie', ar: 'حفظ نسخة' },
 
   privacy: { en: 'What is stored, and where', fr: 'Ce qui est conservé, et où', ar: 'ما الذي يُحفظ وأين' },
   privacy1: {
@@ -211,15 +224,20 @@ export const S = defineStrings('app.settings', {
 
   eraseTitle: { en: 'Delete everything', fr: 'Tout supprimer', ar: 'حذف كل شيء' },
   eraseText: {
-    en: 'All children, results, activities, lessons and downloaded packs on this device. The app starts as if it were new.',
-    fr: 'Tous les profils, résultats, activités, leçons et packs téléchargés sur cet appareil. L’application redémarre comme neuve.',
-    ar: 'كل ملفات الأطفال والنتائج والأنشطة والدروس والحزم المنزّلة على هذا الجهاز. يبدأ التطبيق بعدها كأنه جديد.',
+    en: 'All children and results, your own games, lessons and stories, and all downloaded packs on this device. The app starts as if it were new.',
+    fr: 'Tous les profils et résultats, vos jeux, leçons et histoires, et tous les packs téléchargés sur cet appareil. L’application redémarre comme neuve.',
+    ar: 'كل ملفات الأطفال والنتائج، وألعابك ودروسك وقصصك، وكل الحزم المنزّلة على هذا الجهاز. يبدأ التطبيق بعدها كأنه جديد.',
+  },
+  eraseCounted: {
+    en: 'Children: {children} · Games: {games} · Lessons: {lessons} · Stories: {stories}',
+    fr: 'Enfants : {children} · Jeux : {games} · Leçons : {lessons} · Histoires : {stories}',
+    ar: 'الأطفال: {children} · الألعاب: {games} · الدروس: {lessons} · القصص: {stories}',
   },
   erase: { en: 'Delete everything…', fr: 'Tout supprimer…', ar: 'حذف كل شيء…' },
   eraseAsk: { en: 'Delete everything on this device?', fr: 'Tout supprimer sur cet appareil ?', ar: 'حذف كل شيء على هذا الجهاز؟' },
   eraseSure: { en: 'I know that this cannot be undone', fr: 'Je sais que cette action est définitive', ar: 'أعلم أنه لا يمكن التراجع عن ذلك' },
   eraseNow: { en: 'Delete everything', fr: 'Tout supprimer', ar: 'حذف كل شيء' },
-  saveFirst: { en: 'Save my activities to a file first', fr: 'Enregistrer d’abord mes activités dans un fichier', ar: 'حفظ أنشطتي في ملف أولًا' },
+  saveFirst: { en: 'Save my games, lessons and stories first', fr: 'Enregistrer d’abord mes jeux, leçons et histoires', ar: 'حفظ ألعابي ودروسي وقصصي أولًا' },
 
   // About
   appVersion: { en: 'Version {version}', fr: 'Version {version}', ar: 'الإصدار {version}' },

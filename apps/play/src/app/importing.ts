@@ -1,13 +1,19 @@
 import { useCallback } from 'react';
 import { ContentError, Zero1FileError, type LocalizedText } from '@zero1/core';
 import { definePlural, defineStrings, useLocale } from '@zero1/i18n';
-import { useApp, type OpenedContent, type OpenedFile } from '@zero1/runtime';
+import { useApp, type ImportOutcome, type OpenedContent, type OpenedFile } from '@zero1/runtime';
 import { useToast } from '@zero1/ui';
 import { useGo } from './navigation.ts';
 import { paths } from './paths.ts';
 
 const S = defineStrings('import', {
   added: { en: '"{name}" was added', fr: '« {name} » est dans vos activités', ar: 'أُضيف "{name}"' },
+  copyAdded: { en: 'Everything from the file was added', fr: 'Tout le contenu du fichier est dans vos activités', ar: 'أُضيف كل ما في الملف' },
+  copyCounted: {
+    en: 'Games: {games} · Lessons: {lessons} · Stories: {stories}',
+    fr: 'Jeux : {games} · Leçons : {lessons} · Histoires : {stories}',
+    ar: 'الألعاب: {games} · الدروس: {lessons} · القصص: {stories}',
+  },
   packAdded: { en: 'The pack "{name}" is ready', fr: 'Le pack « {name} » est prêt', ar: 'الحزمة "{name}" جاهزة' },
   packKnown: { en: 'The pack "{name}" was already installed', fr: 'Le pack « {name} » était déjà installé', ar: 'الحزمة "{name}" مثبتة من قبل' },
   packNewer: {
@@ -65,13 +71,19 @@ export function explainFileError(error: unknown): LocalizedText {
   return error instanceof Error && error.name === 'StorageFullError' ? S.full : S.unexpected;
 }
 
+/** The shelf where somebody finds what was added. A lesson and a story bring their games along, a copy of everything begins with the games. */
+export function shelfFor({ isCopy, activities, lessons, stories }: ImportOutcome): 'games' | 'lessons' | 'stories' {
+  if (isCopy && activities.length > 0) return 'games';
+  return stories.length > 0 ? 'stories' : lessons.length > 0 ? 'lessons' : 'games';
+}
+
 /**
  * Opens .zero1 and .zero1pack files and says what happened. Returns what could be
  * opened, so the caller can show it or start it.
  */
 export function useOpenFiles() {
   const app = useApp();
-  const { t, tn } = useLocale();
+  const { t, tn, n } = useLocale();
   const toast = useToast();
   const go = useGo();
   return useCallback(
@@ -86,21 +98,22 @@ export function useOpenFiles() {
             toast.show({ title: t(text, { name: t(content.pack.name) }), tone: content.result === 'installed' ? 'success' : 'info' });
             continue;
           }
-          const { activities, lesson, story, missing, warnings } = content;
+          const { isCopy, activities, lessons, stories, missing, warnings } = content;
           // Often the pictures belong to a pack that is waiting to be downloaded.
           const { offer } = app.content.getState();
           const pack = offer?.available.find(({ summary, compatible }) => compatible && missing.some((resource) => resource.pack?.id === summary.id))?.summary;
           const notes = [
+            ...(isCopy ? [t(S.copyCounted, { games: n(activities.length), lessons: n(lessons.length), stories: n(stories.length) })] : []),
             ...(missing.length > 0 ? [t(S.missing, { names: missing.slice(0, 5).map((resource) => t(resource.name)).join(', ') })] : []),
             ...(pack ? [t(S.inPack, { name: t(pack.name) })] : []),
             ...warnings.slice(0, 3).map((warning) => `${t(warning.subject)}: ${t(warning.message)}`),
           ];
-          const one = story ?? lesson ?? (activities.length === 1 ? activities[0] : null);
-          const title = one ? t(S.added, { name: t(one.title) }) : tn(ADDED, activities.length);
+          // A story and a lesson bring their games along.
+          const one = stories[0] ?? lessons[0] ?? (activities.length === 1 ? activities[0] : null);
           toast.show({
-            title,
+            title: isCopy ? t(S.copyAdded) : one ? t(S.added, { name: t(one.title) }) : tn(ADDED, activities.length),
             message: notes.join(' ') || undefined,
-            tone: notes.length > 0 ? 'warning' : 'success',
+            tone: missing.length + warnings.length > 0 ? 'warning' : 'success',
             action: pack && { label: t(S.seePack), onAction: () => void go(paths.pack(pack.id)) },
           });
         } catch (error) {
@@ -110,6 +123,6 @@ export function useOpenFiles() {
       }
       return opened;
     },
-    [app, t, tn, toast, go],
+    [app, t, tn, n, toast, go],
   );
 }

@@ -153,6 +153,20 @@ describe('cleaning up', () => {
     expect((await visiblePictures(app)).zoo).toEqual(['lion', 'owl', 'pig']);
   });
 
+  it('deletes nothing as long as the app is open in another window, which may need any of it', async () => {
+    let isShared = true;
+    app = await device.open({ isShared: async () => isShared });
+    await store('recording');
+    await app.remove('zoo');
+    expect(app.getState().installed.map(({ id }) => id)).toEqual([CORE_PACK_ID, 'farm']);
+    expect(await app.cleanUp()).toEqual({ files: 0, bytes: 0, isShared: true });
+    expect(await storedPictures(device.storage)).toEqual(['lion', 'owl', 'pig', 'recording']);
+    isShared = false;
+    // Three pictures and the manifest of the zoo.
+    expect(await app.cleanUp()).toMatchObject({ files: 4 });
+    expect(await storedPictures(device.storage)).toEqual(['pig']);
+  });
+
   it('keeps a stored file that somebody begins to use in the meantime', async () => {
     const [recording] = await store('recording');
     const inUse = new Set<string>();
@@ -242,8 +256,8 @@ describe('the storage report', () => {
     const report = await app.storageReport();
     expect(report).toEqual({
       packs: [{ id: CORE_PACK_ID, bytes: 0 }, { id: 'farm', bytes: manifestBytes.farm }, { id: 'zoo', bytes: manifestBytes.zoo + 100 }],
-      shared: 200,
-      activities: 100,
+      shared: 100,
+      activities: 200,
       other: 100,
       total: manifestBytes.farm + manifestBytes.zoo + 500,
     });

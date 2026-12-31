@@ -20,6 +20,14 @@
 .news-title { padding-inline-end: 1.5rem; font: 600 1.25rem/1.25 var(--font-display); }
 :lang(ar) .news-title { line-height: 1.6; }
 .news-text { margin-block-start: 0.15rem; color: var(--color-ink-2); }
+.news-world { display: block; font-weight: 600; }
+.news-things { display: flex; gap: 0.6rem; margin: 0.6rem 0 0.4rem; padding: 0; list-style: none; }
+.news-things button { display: block; width: 4.5rem; padding: 0; overflow: hidden; border: 0; border-radius: 1rem; box-shadow: 0 0.1875rem 0 rgb(30 42 90 / 0.16); touch-action: manipulation; transition: transform 200ms var(--ease-toy); }
+.news-things button:active { transform: scale(0.94); }
+.news-things .z1-cover { aspect-ratio: 1; }
+/* The only one is large. */
+.news-things li:only-child button { width: 9rem; }
+.news-things li:only-child .z1-cover { aspect-ratio: 4 / 3; }
 .news-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-block-start: 0.75rem; }
 .news-size { font-size: 0.85em; font-weight: 500; opacity: 0.85; }
 .news-close { position: absolute; inset-block-start: -0.9rem; inset-inline-end: -0.6rem; scale: 0.72; }

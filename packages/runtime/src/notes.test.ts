@@ -1,4 +1,4 @@
-import { createMemoryStorage, StorageFullError, type ResourceNote } from '@zero1/core';
+import { createMemoryStorage, StorageFullError, type WriteOp } from '@zero1/core';
 import { guardStorage } from '@zero1/core/content/test-kit.ts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createNotes, hasOtherFacts } from './notes.ts';
@@ -64,7 +64,7 @@ describe('notes on pictures', () => {
     const memory = createMemoryStorage();
     const notes = await createNotes(guardStorage(memory, async (call, [changed]) => {
       await Promise.resolve();
-      if (call === 'notes.putMany' && (changed as ResourceNote[])[0].id === 'cow') throw new StorageFullError();
+      if (call === 'atomic' && (changed as WriteOp[]).some((op) => 'put' in op && op.put.id === 'cow')) throw new StorageFullError();
     }));
     const [failed, saved] = await Promise.allSettled([notes.toggleFavorite('cow'), notes.toggleFavorite('pig')]);
     expect([failed.status, saved.status]).toEqual(['rejected', 'fulfilled']);

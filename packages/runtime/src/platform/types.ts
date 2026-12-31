@@ -29,12 +29,20 @@ export interface AppUpdate {
   install(onProgress?: (share: number | null) => void): Promise<void>;
 }
 
+export interface OpenedStorage {
+  storage: ZeroStorage;
+  /** False when everything is forgotten as soon as the app closes. */
+  durable: boolean;
+  /** Whether another window of the app uses the same storage right now. Missing where there is only one. */
+  isShared?(): Promise<boolean>;
+}
+
 /** Everything that differs between a browser, a desktop app and a tablet app. */
 export interface Platform {
   readonly kind: 'web' | 'desktop' | 'mobile';
   /** Installed apps ask before they change content; a website simply shows the newest. */
   readonly installed: boolean;
-  openStorage(): Promise<{ storage: ZeroStorage; durable: boolean }>;
+  openStorage(): Promise<OpenedStorage>;
   saveFile(file: FileToSave): Promise<SaveOutcome>;
   /** Lets somebody choose files. An empty list means they changed their mind. */
   pickFiles(options: { extensions: string[]; multiple?: boolean }): Promise<OpenedFile[]>;

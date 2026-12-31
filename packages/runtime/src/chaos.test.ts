@@ -40,6 +40,12 @@ describe('weeks in which everything happens at once', () => {
     const world = await createWorld();
     const computer = world.computer({ installed: rng.next() < 0.5 });
     const { storage } = computer;
+    // Every other week somebody has the app open in two windows.
+    const second = seed % 2 === 0 ? world.computer() : null;
+    if (second) {
+      second.storage = storage;
+      computer.isShared = second.isShared = true;
+    }
 
     const publish = async () => {
       // A name with a slash is another picture for the same thing.
@@ -59,13 +65,25 @@ describe('weeks in which everything happens at once', () => {
     const isExpected = (error: unknown) =>
       error instanceof StorageFullError || error instanceof ContentError || (error instanceof Error && /disk has a problem|does not exist any more/.test(error.message));
 
+    if (second) second.gate = computer.gate;
+    /** The window that somebody is using, and the one behind it. */
     let app!: Zero1App;
+    let behind: Zero1App | undefined;
     /** Everything that can still be undone. */
     let undos: (() => Promise<void>)[] = [];
     const start = async () => {
       undos = [];
       app = await computer.start();
+      behind = await second?.start();
       if (rng.next() < 0.8) void app.started();
+    };
+    const lookIn = () => Promise.all([app.profiles.inTurn(async () => {}), app.workshop.refresh()]);
+    /** Sometimes the first deed comes before the window has looked for what was done in the other one. */
+    const changeWindow = async () => {
+      if (!behind) return;
+      undos = [];
+      [app, behind] = [behind, app];
+      if (rng.next() < 0.5) await lookIn();
     };
 
     /** Files that somebody has written so far, to be opened again on this computer. */
@@ -221,6 +239,7 @@ describe('weeks in which everything happens at once', () => {
 
     /** The promises, at a moment when nobody is doing anything. */
     const expectInOrder = async () => {
+      await lookIn();
       const { activities, lessons, stories } = app.workshop.getState();
       const stored = await Promise.all([storage.docs('activities').getAll(), storage.docs('sequences').getAll(), storage.docs('revisions').getAll(), storage.docs('missions').getAll()]);
       expect(byId(activities)).toEqual(stored[0]);
@@ -258,6 +277,7 @@ describe('weeks in which everything happens at once', () => {
     await start();
     for (let day = 0; day < DAYS; day++) {
       vi.setSystemTime(Date.now() + rng.int(1, 200) * HOUR * rng.pick([0.001, 0.01, 1]));
+      if (rng.next() < 0.3) await changeWindow();
       const deeds = Array.from({ length: rng.int(1, 4) }, () => rng.pick(rng.pick([teacher, children, content]))());
       const problems: unknown[] = [];
       const done = Promise.all(deeds.map((deed) => deed.catch((error: unknown) => void (isExpected(error) || problems.push(error)))));
@@ -272,9 +292,11 @@ describe('weeks in which everything happens at once', () => {
       await vi.waitFor(expectInOrder, { timeout: 2000, interval: 5 });
     }
 
-    // In the end, everything is there again after a start, and nothing else takes up room.
+    // In the end there is one window. Everything is there again after a start, and nothing else takes up room.
     isCalm = true;
-    await start();
+    computer.isShared = false;
+    if (second) second.gate = () => new Promise(() => {});
+    app = await computer.start();
     await vi.waitFor(expectInOrder, { timeout: 2000, interval: 5 });
     await app.content.cancel();
     await app.workshop.mend();

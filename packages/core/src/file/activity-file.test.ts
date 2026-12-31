@@ -41,7 +41,7 @@ describe('writeActivityFile and readActivityFile', () => {
     const read = await readActivityFile(bytes);
     const measured = { ...original, snapshots: [cow(), hen({ image: { ...henPicture, width: 64, height: 48 } })], thumbnail: { ...cover, width: 300, height: 200 } };
     expect(read.activities).toEqual([{ ...measured, origin: 'imported' }]);
-    expect(read).toMatchObject({ sequence: null, missing: [], warnings: [] });
+    expect(read).toMatchObject({ sequences: [], missing: [], warnings: [] });
     expect([...read.files.keys()].sort()).toEqual([cowPicture, cowSound, henPicture, voice, cover].map(({ hash }) => hash).sort());
     expect(read.files.get(cowPicture.hash)).toEqual({ bytes: svg('<circle r="1"/>'), mime: 'image/svg+xml' });
   });
@@ -74,12 +74,12 @@ describe('writeActivityFile and readActivityFile', () => {
 
   it('bring a lesson with its activities in their order', async () => {
     const plan = lesson('monday', ['farm', 'song', 'farm'], { title: { ar: 'دَرْسُ الاِثْنَيْنِ' }, cover, color: '#ff0000' });
-    const { bytes, fileName } = await write({ activities: [farm(), activity('song'), farm()], sequence: plan, lang: 'ar' });
+    const { bytes, fileName } = await write({ activities: [farm(), activity('song'), farm()], sequences: [plan], lang: 'ar' });
     expect(fileName).toBe('درس_الاثنين.zero1');
     const read = await readActivityFile(bytes);
     expect(read.manifest.kind).toBe('lesson');
     expect(read.activities.map(({ id }) => id)).toEqual(['farm', 'song']);
-    expect(read.sequence).toEqual({ ...plan, cover: { ...cover, width: 300, height: 200 }, origin: 'imported' });
+    expect(read.sequences).toEqual([{ ...plan, cover: { ...cover, width: 300, height: 200 }, origin: 'imported' }]);
     expect(read.files.has(cover.hash)).toBe(true);
   });
 
@@ -87,24 +87,46 @@ describe('writeActivityFile and readActivityFile', () => {
     const barn = resource('barn', { kind: 'background', image: henPicture });
     const tale = story('lost-duck', ['farm', 'song', 'library-song', 'farm'], { title: { fr: 'Le canard perdu' }, cover, snapshots: [barn] });
     tale.scenes.unshift({ id: 'hello', type: 'dialogue', backgroundId: 'barn', propId: null, lines: [{ speaker: 'zero', text: { fr: 'Coucou !' }, expression: 'waving', voice: { fr: voice } }], next: 'game-0' });
-    const { bytes, fileName, omitted } = await write({ activities: [farm({ languages: ['ar'], thumbnail: null, voice: {} }), activity('song', { difficulty: 2 })], mission: tale });
+    const { bytes, fileName, omitted } = await write({ activities: [farm({ languages: ['ar'], thumbnail: null, voice: {} }), activity('song', { difficulty: 2 })], missions: [tale] });
     expect([fileName, omitted]).toEqual(['Le_canard_perdu.zero1', []]);
     const read = await readActivityFile(bytes);
     expect(read.manifest).toMatchObject({ kind: 'story', title: tale.title, languages: ['en', 'fr', 'ar'], difficulty: 2 });
     expect(read.manifest.resources.map(({ id }) => id)).toEqual(['cow', 'hen', 'barn']);
     expect(read.activities.map(({ id }) => id)).toEqual(['farm', 'song']);
-    expect(read.mission).toEqual({ ...tale, cover: { ...cover, width: 300, height: 200 }, snapshots: [{ ...barn, image: { ...henPicture, width: 64, height: 48 } }], origin: 'imported' });
+    expect(read.missions).toEqual([{ ...tale, cover: { ...cover, width: 300, height: 200 }, snapshots: [{ ...barn, image: { ...henPicture, width: 64, height: 48 } }], origin: 'imported' }]);
     for (const file of [cover, voice, henPicture]) expect(read.files.has(file.hash)).toBe(true);
-    expect(read).toMatchObject({ sequence: null, missing: [], warnings: [] });
+    expect(read).toMatchObject({ sequences: [], missing: [], warnings: [] });
   });
 
   it('bring a story that has no games at all', async () => {
-    const { bytes, fileName } = await write({ mission: story('goodnight', [], { title: { ar: 'تُصْبِحُونَ عَلَى خَيْرٍ' } }) });
+    const { bytes, fileName } = await write({ missions: [story('goodnight', [], { title: { ar: 'تُصْبِحُونَ عَلَى خَيْرٍ' } })] });
     expect(fileName).toBe('تصبحون_على_خير.zero1');
     const read = await readActivityFile(bytes);
     expect(read.activities).toEqual([]);
-    expect(read.mission?.id).toBe('goodnight');
+    expect(read.missions.map(({ id }) => id)).toEqual(['goodnight']);
     expect(read.manifest).toMatchObject({ kind: 'story', difficulty: 1, engines: {} });
+  });
+
+  it('bring a copy of everything that somebody made', async () => {
+    const lessons = [lesson('monday', ['farm', 'song']), lesson('tuesday', ['library-song'])];
+    const stories = [story('lost-duck', ['song'], { snapshots: [hen()] }), story('goodnight', [])];
+    const { bytes, fileName } = await write({ activities: [farm(), activity('song'), activity('loose')], sequences: lessons, missions: stories, title: { en: 'My activities 2026-05-20' } });
+    expect(fileName).toBe('My_activities_2026-05-20.zero1');
+    const read = await readActivityFile(bytes);
+    expect(read.manifest).toMatchObject({ kind: 'copy', title: { en: 'My activities 2026-05-20' } });
+    expect([read.activities, read.sequences, read.missions].map((list) => list.map(({ id }) => id))).toEqual([['farm', 'song', 'loose'], ['monday', 'tuesday'], ['lost-duck', 'goodnight']]);
+    expect(read.sequences.map(({ steps }) => steps)).toEqual(lessons.map(({ steps }) => steps));
+    expect(read.missions.map(({ scenes }) => scenes)).toEqual(stories.map(({ scenes }) => scenes));
+    expect(read).toMatchObject({ missing: [], warnings: [] });
+  });
+
+  it('still bring the lesson or the story of a file from the first trial versions', async () => {
+    const plan = lesson('monday', ['farm']);
+    const tale = story('lost-duck', ['farm']);
+    const old = await tamper(edit('content.json', (content) => Object.assign(content, { sequences: undefined, missions: undefined, sequence: plan, mission: tale })));
+    const read = await readActivityFile(old);
+    expect([read.activities, read.sequences, read.missions].map((list) => list.map(({ id }) => id))).toEqual([['farm'], ['monday'], ['lost-duck']]);
+    expect(read).not.toHaveProperty('sequence');
   });
 
   it('give the same file for the same content', async () => {
@@ -181,7 +203,7 @@ describe('writeActivityFile and readActivityFile', () => {
 
 /** Takes a good file apart, lets somebody change it, and closes it again without any checks. */
 async function tamper(change: (items: ZipItem[]) => ZipItem[] | void, input: Partial<WriteActivityFileInput> = {}): Promise<Uint8Array> {
-  const { bytes } = await write({ activities: [farm()], sequence: lesson('monday', ['farm']), ...input });
+  const { bytes } = await write({ activities: [farm()], sequences: [lesson('monday', ['farm'])], ...input });
   const archive = openZip(bytes, ACTIVITY_FILE_LIMITS);
   const items = archive.names.map((name): ZipItem => ({ name, content: archive.read(name) }));
   return zip(change(items) ?? items);
@@ -227,10 +249,11 @@ describe('readActivityFile refuses', () => {
     ['a kind of file from the future', 'newer-format', () => zip([{ name: 'manifest.json', content: '{"format":"zero1.world","formatVersion":1}' }])],
     ['a version that is no number', 'damaged', () => zip([{ name: 'manifest.json', content: '{"format":"zero1.activity","formatVersion":{"valueOf":1,"toString":1}}' }])],
     ['a manifest without details', 'damaged', () => tamper(edit('manifest.json', (manifest) => delete manifest.files))],
-    ['a file without activities', 'empty', () => tamper(edit('content.json', (content) => (content.activities = [])))],
+    ['a file without activities', 'empty', () => tamper(edit('content.json', (content) => (content.activities = content.sequences = [])))],
     ['an activity that is not valid', 'damaged', () => tamper(edit('content.json', (content) => (content.activities[0].rules.rounds = 9999)))],
     ['an activity that is code', 'damaged', () => tamper(edit('content.json', (content) => (content.activities[0].config = 'alert(1)')))],
     ['two activities with the same id', 'damaged', () => tamper(edit('content.json', (content) => content.activities.push(content.activities[0])))],
+    ['two lessons with the same id', 'damaged', () => tamper(edit('content.json', (content) => content.sequences.push(content.sequences[0])))],
     ['a missing document', 'damaged', () => tamper((items) => items.filter(({ name }) => name !== 'content.json'))],
     ['a missing picture', 'damaged', () => tamper((items) => items.filter(({ name }) => name !== `files/${cowPicture.hash}`))],
     ['a picture that is listed twice', 'damaged', () => tamper(edit('manifest.json', (manifest) => manifest.files.push(manifest.files[0])))],
@@ -270,7 +293,7 @@ describe('readActivityFile refuses', () => {
     for (let length = 4; length < bytes.length; length += 13) await expect(readActivityFile(bytes.subarray(0, length))).rejects.toThrow(refused('damaged'));
   });
   it('damaged files with an explanation, and never fails in another way', async () => {
-    const { bytes } = await write({ activities: [farm()], sequence: lesson('monday', ['farm']) });
+    const { bytes } = await write({ activities: [farm()], sequences: [lesson('monday', ['farm'])] });
     const rng = createRng(7);
     for (let round = 0; round < 300; round++) {
       const damaged = bytes.slice();
@@ -319,19 +342,19 @@ describe('readActivityFile makes safe', () => {
     const color = 'url(//evil.example/a.png)';
     const backdrop = { ground: 0.8, dark: true, sky: color };
     const meadow = resource('meadow', { kind: 'background', backdrop });
-    const { bytes } = await write({ activities: [farm({ snapshots: [meadow] })], sequence: lesson('monday', ['farm'], { color }) });
+    const { bytes } = await write({ activities: [farm({ snapshots: [meadow] })], sequences: [lesson('monday', ['farm'], { color })] });
     const read = await readActivityFile(bytes);
-    expect(read.sequence?.color).toBe('#2563EB');
+    expect(read.sequences[0].color).toBe('#2563EB');
     expect(read.activities[0].snapshots[0].backdrop).toEqual({ ...backdrop, sky: '#E0F2FE' });
-    const told = await readActivityFile((await write({ mission: story('trap', [], { snapshots: [meadow] }) })).bytes);
-    expect(told.mission?.snapshots[0].backdrop).toEqual({ ...backdrop, sky: '#E0F2FE' });
+    const told = await readActivityFile((await write({ missions: [story('trap', [], { snapshots: [meadow] })] })).bytes);
+    expect(told.missions[0].snapshots[0].backdrop).toEqual({ ...backdrop, sky: '#E0F2FE' });
   });
   it('the cover of a story', async () => {
     const tale = story('tale', [], { cover: cowPicture });
-    const cleaned = await readActivityFile(await exchange(cowPicture, svg('<script>alert(1)</script>'), undefined, { activities: [], sequence: null, mission: tale }));
+    const cleaned = await readActivityFile(await exchange(cowPicture, svg('<script>alert(1)</script>'), undefined, { activities: [], sequences: [], missions: [tale] }));
     expect(cleaned.warnings).toEqual([expect.objectContaining({ code: 'picture-cleaned', subject: tale.title })]);
-    const removed = await readActivityFile(await exchange(cowPicture, text('<svg xmlns="http://www.w3.org/2000/svg"><g></svg>'), undefined, { activities: [], sequence: null, mission: tale }));
-    expect(removed.mission?.cover).toBeNull();
+    const removed = await readActivityFile(await exchange(cowPicture, text('<svg xmlns="http://www.w3.org/2000/svg"><g></svg>'), undefined, { activities: [], sequences: [], missions: [tale] }));
+    expect(removed.missions[0].cover).toBeNull();
     expect(removed.warnings).toEqual([expect.objectContaining({ code: 'picture-removed', subject: tale.title })]);
   });
   it('by returning only files that the activities use', async () => {
@@ -359,38 +382,43 @@ it('readActivityFile tells which activities this app cannot play', async () => {
 
 describe('importActivities', () => {
   const games = [activity('a'), activity('b', { basedOn: { id: 'a', version: 1 } })];
-  const content = { activities: games, sequence: lesson('monday', ['a', 'b', 'library-song', 'a']), mission: null };
+  const content = { activities: games, sequences: [lesson('monday', ['a', 'b', 'library-song', 'a'])], missions: [] };
   it('keeps ids that are free', () => {
     expect(importActivities(content, ['c', 'tuesday'])).toEqual(content);
   });
   it('gives new ids to everything that would overwrite something, and every mention follows', () => {
-    const { activities, sequence } = importActivities(content, new Set(['a', 'monday', 'library-song']));
+    const { activities, sequences: [sequence] } = importActivities(content, new Set(['a', 'monday', 'library-song']));
     const [first, second] = activities;
     expect(first.id).toMatch(/^act_\w+$/);
     expect(second).toMatchObject({ id: 'b', basedOn: { id: first.id, version: 1 } });
-    expect(sequence?.id).toMatch(/^lesson_\w+$/);
-    expect(sequence?.steps).toEqual([first.id, 'b', 'library-song', first.id].map((activityId) => ({ activityId })));
+    expect(sequence.id).toMatch(/^lesson_\w+$/);
+    expect(sequence.steps).toEqual([first.id, 'b', 'library-song', first.id].map((activityId) => ({ activityId })));
   });
   it('makes a second copy when a file is imported twice', async () => {
-    const { bytes } = await write({ activities: [farm()], sequence: lesson('monday', ['farm']) });
+    const { bytes } = await write({ activities: [farm()], sequences: [lesson('monday', ['farm'])] });
     const stored = new Map<string, unknown>();
     for (let time = 0; time < 3; time++) {
-      const { activities, sequence } = importActivities(await readActivityFile(bytes), stored.keys());
-      for (const document of [...activities, sequence!]) stored.set(document.id, document);
-      expect(sequence?.steps).toEqual([{ activityId: activities[0].id }]);
+      const { activities, sequences } = importActivities(await readActivityFile(bytes), stored.keys());
+      for (const document of [...activities, ...sequences]) stored.set(document.id, document);
+      expect(sequences[0].steps).toEqual([{ activityId: activities[0].id }]);
     }
     expect(stored.size).toBe(6);
   });
   it('does the same for a story', () => {
-    const tale = { activities: games, sequence: null, mission: story('tale', ['a', 'b', 'library-song', 'a']) };
+    const tale = { activities: games, sequences: [], missions: [story('tale', ['a', 'b', 'library-song', 'a'])] };
     expect(importActivities(tale, ['c', 'another'])).toEqual(tale);
-    const { activities, mission } = importActivities(tale, ['a', 'tale', 'library-song']);
-    expect(mission?.id).toMatch(/^story_\w+$/);
-    expect(mission?.scenes.flatMap((scene) => (scene.type === 'activity' ? [scene.activityId] : []))).toEqual([activities[0].id, 'b', 'library-song', activities[0].id]);
+    const { activities, missions: [mission] } = importActivities(tale, ['a', 'tale', 'library-song']);
+    expect(mission.id).toMatch(/^story_\w+$/);
+    expect(mission.scenes.flatMap((scene) => (scene.type === 'activity' ? [scene.activityId] : []))).toEqual([activities[0].id, 'b', 'library-song', activities[0].id]);
     // The ways between its scenes are its own business.
-    expect(mission?.scenes.map(({ id }) => id)).toEqual(tale.mission.scenes.map(({ id }) => id));
+    expect(mission.scenes.map(({ id }) => id)).toEqual(tale.missions[0].scenes.map(({ id }) => id));
   });
-  it('works without a lesson', () => {
-    expect(importActivities({ ...content, sequence: null }, []).sequence).toBeNull();
+  it('gives new ids to several lessons and stories at once', () => {
+    const copy = { activities: games, sequences: [...content.sequences, lesson('tuesday', ['a'])], missions: [story('tale', ['a']), story('dream', ['b'])] };
+    const { activities, sequences, missions } = importActivities(copy, ['a', 'monday', 'dream']);
+    expect(new Set([...sequences, ...missions].map(({ id }) => id)).size).toBe(4);
+    expect([sequences[1].id, missions[0].id]).toEqual(['tuesday', 'tale']);
+    expect(sequences[1].steps).toEqual([{ activityId: activities[0].id }]);
+    expect(missions[0].scenes.flatMap((scene) => (scene.type === 'activity' ? [scene.activityId] : []))).toEqual([activities[0].id]);
   });
 });
