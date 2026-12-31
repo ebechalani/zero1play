@@ -245,6 +245,14 @@ check('Sounds: a wave while it sounds, a sign afterwards, and a touch lets it so
   await untilLogged(table, `attempt ${first}: correct`);
 });
 
+check('Sounds: nothing moves by itself in calm mode', demo('Sounds', '&level=1&reduced=1', 0.25), async (table) => {
+  const [first] = await keysOf(table);
+  await cardAt(table, first).click();
+  await until(table, () => document.querySelectorAll('.mem-sound[data-sounding]').length === 1);
+  const moving = () => document.getAnimations().filter(({ effect, playState }) => playState === 'running' && effect.target.closest('.mem-table') && effect.getTiming().duration > 1).map(({ animationName }) => animationName);
+  equal('movements', await table.page.evaluate(moving), []);
+});
+
 check('Sounds: instruments play their notes', demo('Sounds', '&level=2'), async (table) => {
   await solve(table, async (card) => table.page.evaluate((card) => card.click(), await card.elementHandle()));
   truthy('no note was heard', (await timesOf(table, 'note ')) >= 12);

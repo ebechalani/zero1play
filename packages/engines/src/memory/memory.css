@@ -384,8 +384,18 @@
     width: 100%;
   }
   .mem-duel [data-mode='sides'] .mt-another {
-    padding-inline: calc(var(--seat) * 0.06);
     font-size: calc(var(--seat) * 0.145);
+  }
+  .mem-duel [data-mode='sides'] .mt-another .z1-toy-cap {
+    padding-inline: calc(var(--seat) * 0.04);
+  }
+  .mem-duel [data-mode='sides'] .mt-another .z1-toy-content {
+    flex-direction: column;
+    gap: 0;
+    line-height: 1.1;
+  }
+  .mem-duel [data-mode='stacked'][data-ended] .mt-side-friend > .mt-seat {
+    flex: none;
   }
   .mem-duel .mem-pair {
     overflow: hidden;

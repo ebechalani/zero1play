@@ -556,6 +556,15 @@
     bottom: 10%;
     width: 88%;
     height: 118%;
+    transition: translate calc(var(--time) * 0.3) var(--ease-toy);
+  }
+  /* Beside the treasure that was found, so that both can be seen. */
+  .trs-friend[data-aside] > * {
+    translate: -46% 0;
+  }
+  .trs-map:has(.trs-friend[data-aside]) .trs-dug[data-new] > .trs-loot {
+    left: 24%;
+    width: 92%;
   }
 
   /* Signs at the edges, and on the card that tells the way. */
@@ -820,13 +829,13 @@
   .trs-rose {
     position: relative;
     flex: none;
-    width: calc(var(--s) * 0.92);
-    height: calc(var(--s) * 0.92);
+    --rose: calc(var(--s) * 0.92);
+    width: var(--rose);
+    height: var(--rose);
     font-weight: var(--font-weight-semibold);
   }
   .trs-map-panel:not([data-upright]) > .trs-rose {
-    width: calc(var(--s) * 0.76);
-    height: calc(var(--s) * 0.76);
+    --rose: calc(var(--s) * 0.8);
   }
   .trs-rose > svg {
     width: 100%;
@@ -837,9 +846,10 @@
     left: 50%;
     top: 50%;
     color: var(--color-ink);
-    font-size: calc(var(--s) * 0.17);
+    font-size: calc(var(--rose) * 0.18);
     line-height: 1;
-    --far: calc(var(--s) * 0.345);
+    /* Inside of the disc, so that they can be read on every background. */
+    --far: calc(var(--rose) * 0.355);
     transform: translate(-50%, -50%) translate(calc(var(--dx, 0) * var(--far)), calc(var(--dy, 0) * var(--far)));
   }
   .trs-rose > b[data-to='north'] {

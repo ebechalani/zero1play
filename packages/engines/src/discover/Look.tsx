@@ -31,8 +31,10 @@ export function Look({ config, round: { topic, things, tells }, env, api }: Stag
   const [hintsUsed, setHintsUsed] = useState(0);
   const isDone = useRef(false);
 
-  const next = things.find((id) => !visited.has(id));
-  const isWhole = next === undefined;
+  // The Sun shines anyway, and nobody would see that it glows.
+  const waiting = things.filter((id) => !visited.has(id));
+  const next = waiting.find((id) => id !== 'sun') ?? waiting[0];
+  const isWhole = waiting.length === 0;
   const isActive = !env.paused && !env.reveal;
   const isHelped = env.hint > hintsUsed && !isWhole;
   const nameOf = (id: string) => taleOf(topic, id, tells, env, locale).name;

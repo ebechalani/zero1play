@@ -14,18 +14,22 @@ export interface Room {
 }
 
 const GAP = 12;
-/** Sand around the stones, in stones. */
+/** Sand around the stones, in stones. Where the stones would be too small for a finger there is less of it. */
 export const SHORE = 0.26;
+const NARROW_SHORE = 0.1;
+const SMALL_STONE = 48;
 
 /** The beach lies or stands, whatever makes the stones bigger. */
-export function beachRoom({ width, height }: Size, beach: Beach, scale: number): Room & { turned: boolean } {
+export function beachRoom({ width, height }: Size, beach: Beach, scale: number): Room & { turned: boolean; shore: number } {
   const largest = 132 * scale;
   const choices = [true, false].flatMap((isWide) => {
-    const panel = isWide ? clamp(width * 0.15, 66, 168) : clamp(height * 0.13, 58, 104);
+    const panel = isWide ? clamp(width * 0.15, 60, 168) : clamp(height * 0.13, 58, 104);
     const [w, h] = isWide ? [width - panel - GAP, height] : [width, height - panel - GAP];
     return [false, true].map((turned) => {
       const room = roomOf(beach, turned);
-      return { unit: Math.floor(Math.min(largest, w / (room.width + 2 * SHORE), h / (room.height + 2 * SHORE)) * 2) / 2, isWide, panel, turned };
+      const unitWith = (shore: number) => Math.floor(Math.min(largest, w / (room.width + 2 * shore), h / (room.height + 2 * shore)) * 2) / 2;
+      const shore = unitWith(SHORE) < SMALL_STONE ? NARROW_SHORE : SHORE;
+      return { unit: unitWith(shore), isWide, panel, turned, shore };
     });
   });
   // The first of equals: beside the board, and lying.

@@ -48,7 +48,7 @@ export const TUNES: Record<InstrumentId, Note[]> = {
   'pan-flute': voice('flute', 260, '69 72 74 76 - 79 76 74 72 74 - 69 67 69 - - 76 74 72 69 67 69 - -', { ring: 0.8 }),
   // One note never stops: that is the air in the bag.
   bagpipes: [
-    ...voice('horns', 220, `45+52 ${'- '.repeat(25)}`, { volume: 0.55 }),
+    ...voice('horns', 220, `45+52 ${'- '.repeat(12)}`.repeat(2), { volume: 0.55 }),
     ...voice('trumpet', 220, '69 - 73 76 - 74 73 71 69 - 73 76 81 - 78 76 74 73 71 73 69 - - - . .', { volume: 0.6 }),
   ],
   // Sunny and off the beat.

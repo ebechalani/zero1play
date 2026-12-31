@@ -116,7 +116,7 @@ check('put: keys only', demo('Put', '&level=2&round=1&speed=3'), async (table) =
     // The arrows lead everywhere, as layout.test.ts proves. The tab key needs no map for that.
     await page.keyboard.press('ArrowRight');
     truthy('an arrow stays on the places', (await table.focused()).startsWith('place '));
-    for (let i = 0; i < 20 && (await table.focused()) !== `place ${place}`; i++) await page.keyboard.press(i < 10 ? 'Tab' : 'Shift+Tab');
+    for (let i = 0; i < 36 && (await table.focused()) !== `place ${place}`; i++) await page.keyboard.press(i < 6 ? 'Tab' : 'Shift+Tab');
     equal('the focus', await table.focused(), `place ${place}`);
     await page.keyboard.press('Enter');
   });

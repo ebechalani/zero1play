@@ -54,7 +54,7 @@ export function taleOf(topic: Topic, id: string, tells: readonly string[], env: 
     const about = `${fact}:${value}`;
     const { text } = tellOf(about);
     const known = valueOf(about, env);
-    return [{ key: fact, words: t(text, { colour: colourIn(t, about, env) }), spoken: spoken(text, { colour: colourIn(spoken, about, env) }), iconId: known?.iconId, color: fact === 'color' ? known?.color : undefined }];
+    return [{ key: fact, words: t(text, { colour: colourIn(t, about, env) }), spoken: spoken(text, { colour: colourIn(spoken, about, env) }), iconId: known?.iconId ?? undefined, color: fact === 'color' ? (known?.color ?? undefined) : undefined }];
   });
   return { name, call: thing?.sounds.length ? undefined : CALLS[id], lines: thing?.fact && t(thing.fact) ? [thing.fact] : [], traits };
 }

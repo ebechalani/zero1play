@@ -134,5 +134,11 @@ export const LETTER_NAMES: readonly Phrase[] = Object.values(
 export const PAPER = defineStrings('treasure.paper', {
   symbols: { en: 'Draw a cross where the two signs meet.', fr: 'Dessine une croix là où les deux signes se croisent.', ar: 'نَرْسُمُ عَلَامَةً حَيْثُ يَلْتَقِي الرَّمْزَان.' },
   letters: { en: 'Draw a cross in this square. Then write where the treasures are.', fr: 'Dessine une croix dans cette case. Puis écris où sont les trésors.', ar: 'نَرْسُمُ عَلَامَةً فِي هٰذَا الْمُرَبَّعِ، ثُمَّ نَكْتُبُ أَيْنَ الْكُنُوز.' },
-  ways: { en: 'Draw the way. Put a cross where it ends.', fr: 'Dessine le chemin. Mets une croix à l’arrivée.', ar: 'نَرْسُمُ الطَّرِيقَ، وَنَضَعُ عَلَامَةً عِنْدَ نِهَايَتِه.' },
+  ways: { en: 'Draw every way. Write its number where it ends.', fr: 'Dessine chaque chemin. Écris son numéro à l’arrivée.', ar: 'نَرْسُمُ كُلَّ طَرِيقٍ، وَنَكْتُبُ رَقْمَهُ عِنْدَ نِهَايَتِه.' },
+  /* These ways hang together: each begins where the last one has ended. */
+  chain: {
+    en: 'Draw way 1 from the circle, and go on from there with the next one. Write its number where every way ends.',
+    fr: 'Dessine le chemin 1 à partir du rond, puis continue de là avec le suivant. Écris le numéro de chaque chemin à l’arrivée.',
+    ar: 'نَرْسُمُ الطَّرِيقَ 1 مِنَ الدَّائِرَةِ، وَمِنْ نِهَايَتِهِ نُتَابِعُ الطَّرِيقَ التَّالِي. نَكْتُبُ رَقْمَ كُلِّ طَرِيقٍ عِنْدَ نِهَايَتِه.',
+  },
 });

@@ -1,11 +1,11 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Drawing, Icon } from '@zero1/art';
 import { AnswerBox, ExercisePages, Picture, useWorksheet, type WorksheetProps } from '@zero1/engine-sdk';
-import { useLocale } from '@zero1/i18n';
+import { useLocale, type Phrase } from '@zero1/i18n';
 import { ARROWS, Rose } from './Cards.tsx';
 import { COIN, CROSS, PICTURES } from './drawings.ts';
 import type { MapRound, TreasureConfig, TreasureRound } from './logic.ts';
-import type { Find } from './plan.ts';
+import type { Find, Guide } from './plan.ts';
 import './paper.css';
 import './treasure.css';
 import { PAPER } from './strings.ts';
@@ -19,13 +19,18 @@ const at = ({ x, y }: Square) => ({ '--x': x, '--y': y }) as CSSProperties;
 /** On a map with letters the first place is told, and the others are seen: their names are written down. */
 const isSeen = ({ guide }: MapRound, index: number) => guide === 'letters' && index > 0;
 
+const TASKS: Record<Guide, Phrase> = { symbols: PAPER.symbols, letters: PAPER.letters, compass: PAPER.ways, arrows: PAPER.chain, words: PAPER.chain };
+/** Ways that share a street lie beside each other, and every one is dashed differently. */
+const BESIDE = 0.13;
+const DASHES = ['none', '.02 .2', '.26 .2'];
+
 /** The maps on paper: for crosses, for ways to draw, and for the names of squares. */
 export function Worksheet({ rounds, env }: WorksheetProps<TreasureConfig, TreasureRound>) {
   const { t } = useLocale();
   const maps = rounds.filter((round) => round.kind === 'map');
   const guide = maps[0]?.guide;
   return (
-    <ExercisePages items={maps} perPage={2} instruction={guide && t(guide === 'symbols' || guide === 'letters' ? PAPER[guide] : PAPER.ways)}>
+    <ExercisePages items={maps} perPage={2} instruction={guide && t(TASKS[guide])}>
       {(round) => <Exercise round={round} resource={env.resource} />}
     </ExercisePages>
   );
@@ -43,6 +48,7 @@ function Exercise({ round, resource }: { round: MapRound; resource: WorksheetPro
         {guide === 'compass' && <li><Rose /></li>}
         {finds.map((find, i) => (
           <li key={i}>
+            {find.from && <b className="trs-paper-number">{n(i + 1)}</b>}
             {guide === 'symbols' && (
               <>
                 <span className="trs-paper-sign"><Drawing svg={PICTURES[signs.rows[find.at.y]]} /></span>
@@ -72,6 +78,7 @@ interface PaperMapProps {
 }
 
 function PaperMap({ round, words, picture }: PaperMapProps) {
+  const { n } = useLocale();
   const { answers } = useWorksheet();
   const { cols, rows, guide, signs, landmarks, finds } = round;
   const hasSigns = guide === 'symbols' || guide === 'letters';
@@ -84,12 +91,19 @@ function PaperMap({ round, words, picture }: PaperMapProps) {
       {squaresOf(round).map((square) => <i key={`${square.x} ${square.y}`} style={at(square)} />)}
       {landmarks.map((landmark) => <span key={landmark.id} style={at(landmark.at)}><Drawing svg={PICTURES[landmark.id]} /></span>)}
       {start && <span className="trs-paper-start" style={at(start)} />}
-      {finds.map((find, i) => (isSeen(round, i) ? <span key={i} style={at(find.at)}>{picture(find)}</span> : answers && <span key={i} className="trs-paper-cross" style={at(find.at)}><Drawing svg={CROSS} /></span>))}
       {answers && (
         <svg viewBox={`0 0 ${cols} ${rows}`} aria-hidden="true">
-          {finds.map(({ from, legs }, i) => from && <polyline key={i} points={follow(from, legs).map(({ x, y }) => `${x + 0.5},${y + 0.5}`).join(' ')} />)}
+          {finds.map(({ from, legs }, i) => {
+            const middle = 0.5 + (i - (finds.length - 1) / 2) * BESIDE;
+            return from && <polyline key={i} strokeDasharray={DASHES[i]} points={follow(from, legs).map(({ x, y }) => `${x + middle},${y + middle}`).join(' ')} />;
+          })}
         </svg>
       )}
+      {finds.map((find, i) => {
+        if (isSeen(round, i)) return <span key={i} style={at(find.at)}>{picture(find)}</span>;
+        if (!answers) return null;
+        return <span key={i} className="trs-paper-cross" style={at(find.at)}>{find.from ? <b className="trs-paper-number">{n(i + 1)}</b> : <Drawing svg={CROSS} />}</span>;
+      })}
       {hasSigns && Array.from({ length: cols }, (_, x) => (
         <span key={`x${x}`} className="trs-paper-edge" data-below style={at({ x, y: 0 })}>{guide === 'symbols' ? <Drawing svg={PICTURES[signs.cols[x]]} /> : <b>{words.columnSign(x)}</b>}</span>
       ))}

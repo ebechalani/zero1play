@@ -60,6 +60,8 @@
     width: calc(var(--tall) * 0.73);
     height: var(--tall);
     margin-left: calc(var(--tall) * -0.365);
+    transform-origin: 50% 100%;
+    transition: transform calc(var(--time) * 0.4) var(--ease-toy);
     pointer-events: none;
   }
   .sm-rocket, .sm-rocket-boost, .sm-rocket-body { position: absolute; inset: 0; display: block; }
@@ -134,6 +136,9 @@
   .sm-board > .sm-plate { font-size: min(18cqh, 78cqw / var(--ems)); }
   /* Beside the rocket, which stands on the left. */
   .sm-board > .sm-help { flex: 0 1 38cqh; width: 50cqw; margin-left: 32cqw; }
+  /* The line with jumps is wide and low. */
+  .sm-board > .sm-help[data-kind='jumps'] { flex: none; }
+  .sm-help[data-kind='jumps'] > svg { height: auto; }
   .sm-board > .sm-two { margin-left: 32cqw; }
   .sm-two { display: flex; flex: none; gap: 4cqw; --piece-w: clamp(4rem, 20cqh, 7rem); }
 
@@ -304,8 +309,12 @@
   @container sm-sky (aspect-ratio < 1) {
     .sm-sky > * { --tall: min(50cqh, 80cqw); --x: 40cqw; }
     .sm-board > .sm-plate { font-size: min(13cqh, 78cqw / var(--ems)); }
-    .sm-board > .sm-help { flex-basis: 22cqh; width: 100%; margin: 0; }
-    .sm-board > .sm-two { margin: 0; }
+    .sm-board { gap: 2.5cqh; }
+    .sm-board > .sm-help { flex-basis: 21cqh; width: 100%; margin: 0; }
+    .sm-board > .sm-two { margin: 0; --piece-w: clamp(3.5rem, 13cqh, 6rem); }
+    /* Help lies above the rocket, which makes room for it. */
+    .sm-sky[data-way='pad'][data-help='1'] .sm-pilot { transform: scale(0.8); }
+    .sm-sky[data-way='pad'][data-help='2'] .sm-pilot { transform: scale(0.5); }
     .sm-sky[data-way='balloons'] > * { --x: 43cqw; --tall: min(40cqh, 80cqw); --foot: 8cqh; }
     .sm-sky[data-way='balloons'] .sm-board { inset: 3cqh 15cqw 78cqh 3cqw; }
     .sm-sky[data-way='balloons'] .sm-board > .sm-plate { font-size: min(10cqh, 78cqw / var(--ems)); }

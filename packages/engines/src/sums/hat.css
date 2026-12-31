@@ -148,6 +148,7 @@
   @container sm-hat (aspect-ratio > 1.7) and (height < 24rem) {
     .sm-hat-scene { inset: 0 50cqw 0 0; }
     .sm-hat-place { --hat: min(58cqh, 38cqw); bottom: 4cqh; }
+    .sm-hat[data-shown] .sm-hat-place { transform: rotate(38deg) scale(0.85) translate(-4%, -10%); }
     .sm-ask { inset: 0 0 0 52cqw; }
     .sm-ask > .sm-plate { font-size: 17cqh; }
     .sm-again { right: 0; bottom: auto; top: 0; }

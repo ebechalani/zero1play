@@ -43,9 +43,9 @@ const INSTRUCTIONS: Record<Mode, LocalizedText> = {
   steps: text('Follow the cards to the treasure.', 'Suis les cartes jusqu’au trésor.', 'نَتْبَعُ الْبِطَاقَاتِ إِلَى الْكَنْز.'),
 };
 const TITLES: Record<Mode, LocalizedText> = {
-  warm: text('Warm or cold?', 'Chaud ou froid ?', 'دَافِئٌ أَمْ بَارِد؟'),
-  map: text('Read the map', 'Lire la carte', 'قِرَاءَةُ الْخَرِيطَة'),
-  steps: text('Follow the steps', 'Suivre les pas', 'لِنَتْبَعِ الْخُطُوَات'),
+  warm: text('Warm or cold?', 'Tu chauffes ou tu refroidis ?', 'سَاخِنٌ أَمْ بَارِد؟'),
+  map: text('Read the map', 'Lis la carte', 'لِنَقْرَأِ الْخَرِيطَة'),
+  steps: text('Follow the steps', 'Suis les pas', 'لِنَتْبَعِ الْخُطُوَات'),
 };
 const TEMPLATES: Record<Mode, string> = { warm: 'warm-or-cold', map: 'read-the-map', steps: 'follow-the-steps' };
 
@@ -153,15 +153,15 @@ export const treasure: EngineLogic<TreasureConfig, TreasureRound> = {
   suggest: ({ resources, catalog }) => {
     const pictures = resources.filter(isPicture);
     if (pictures.length === 0) return { ideas: [], missing: [] };
-    const idea = (mode: Mode, reason: LocalizedText, score: number) => ({
+    const idea = (mode: Mode, reason: LocalizedText, score: number, preset = {}) => ({
       id: `treasure:${mode}`, templateId: TEMPLATES[mode], engineId: 'treasure' as const, title: TITLES[mode], reason, score,
-      config: treasure.createConfig({ resources: pictures, catalog, preset: { mode } }),
+      config: treasure.createConfig({ resources: pictures, catalog, preset: { mode, ...preset } }),
     });
     return {
       ideas: [
         idea('warm', text('Your pictures lie under the stones.', 'Vos images se cachent sous les pierres.', 'صورك مخبأة تحت الحجارة.'), 0.45),
         idea('map', text('Your pictures are the treasures on the map.', 'Vos images sont les trésors de la carte.', 'صورك هي كنوز الخريطة.'), 0.35),
-        idea('steps', text('The cards lead to your pictures.', 'Les cartes mènent à vos images.', 'تقود البطاقات إلى صورك.'), 0.3),
+        idea('steps', text('The cards lead to your pictures.', 'Les cartes mènent à vos images.', 'تقود البطاقات إلى صورك.'), 0.3, { levels: { 3: { legs: 4 } } }),
       ],
       missing: [],
     };

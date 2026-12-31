@@ -12,7 +12,9 @@ const templates: TemplateDraft[] = [
     ),
   },
   {
-    id: 'put-it-there', engineId: 'where', group: 'language', preset: { mode: 'put' },
+    id: 'put-it-there', engineId: 'where', group: 'language',
+    // Every round has several things to put away, so there are fewer rounds.
+    preset: { mode: 'put', levels: { 1: { rounds: 4 }, 2: { rounds: 4 }, 3: { rounds: 5 } } },
     name: text('Put it there', 'Mets-le à sa place', 'كُلُّ شَيْءٍ فِي مَكَانِه'),
     description: text(
       'Children listen to where something belongs and drag it there: under the table, behind the tree, on the robot’s left.',

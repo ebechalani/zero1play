@@ -24,7 +24,8 @@ export interface NameRoom {
 export const EDGE = 8;
 const ASK = (height: number, scale: number) => Math.round(clamp(height * 0.115, 46, 78) * Math.min(scale, 1.25));
 
-export function planName({ width: fullWidth, height: fullHeight }: Size, count: number, hasPictures: boolean, scale = 1): NameRoom {
+/** `isLong` is for answers with two conditions: "in the basket, on the robot’s left". */
+export function planName({ width: fullWidth, height: fullHeight }: Size, count: number, hasPictures: boolean, scale = 1, isLong = false): NameRoom {
   const width = Math.max(1, fullWidth - 2 * EDGE);
   const height = Math.max(1, fullHeight - 2 * EDGE);
   const gap = Math.round(clamp(Math.min(width, height) * 0.028, 8, 22));
@@ -46,15 +47,16 @@ export function planName({ width: fullWidth, height: fullHeight }: Size, count: 
   const cols = inLines ? 1 : count === 3 && hasPictures ? 3 : 2;
   const rows = Math.ceil(count / cols);
   const tileWidth = Math.floor((width - gap * (cols - 1)) / cols);
-  const tileHeight = Math.floor(cols === 1 ? line : cols === 3 ? clamp(height * 0.27, 96, tileWidth * 1.12) : clamp(height * 0.17, 64, 150));
+  // Long words need the whole width of a small tile, so the picture goes above them.
+  const isStacked = hasPictures && (cols === 3 || (cols === 2 && isLong));
+  const tileHeight = Math.floor(cols === 1 ? line : cols === 3 ? clamp(height * 0.27, 96, tileWidth * 1.12) : isStacked ? clamp(height * 0.2, 79, 160) : clamp(height * 0.17, 64, 150));
   const tile = { width: tileWidth, height: tileHeight };
-  const isStacked = hasPictures && cols === 3;
   return { isWide, gap, ask, frame, scene: sceneOf(width, height - rows * (tileHeight + gap)), cols, tile, isStacked, mini: miniIn(tile, isStacked) };
 }
 
 /** Room for the words: beside the picture more than half, below it two lines at least. */
 function miniIn({ width, height }: Size, isStacked: boolean): Size {
-  if (isStacked) return { width: Math.floor(width * 0.88), height: Math.floor(Math.min(height * 0.6, height - 54)) };
+  if (isStacked) return { width: Math.floor(width * 0.88), height: Math.floor(Math.min(height * 0.6, height - (height < 96 ? 44 : 54))) };
   const side = Math.floor(Math.min(height * 0.84, width * 0.42));
   return { width: Math.floor(Math.min(side * 1.2, width * 0.42)), height: side };
 }

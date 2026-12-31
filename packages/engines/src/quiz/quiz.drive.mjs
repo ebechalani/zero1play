@@ -2,7 +2,7 @@
 import { check, equal, runChecks, truthy } from '@zero1/engine-sdk/harness/driver.mjs';
 import { SENTENCES } from './sentences.ts';
 
-const demo = (name, more = '') => `demo=engines/quiz/quiz&speed=2&name=${name}${more}`;
+const demo = (name, more = '', speed = 2) => `demo=engines/quiz/quiz&speed=${speed}&name=${name}${more}`;
 const PHONE = { hasTouch: true, viewport: { width: 390, height: 844 } };
 
 /* ---------- What is on the stage ---------- */
@@ -135,7 +135,8 @@ check('Arabic words in a column with a finger', demo('Column', '&level=2&lang=ar
   equal('words', shown.size, 7);
   equal('all answers are right', (await attempts(table)).map((line) => /: (\w+)/.exec(line)[1]), names.map(() => 'correct'));
 }, PHONE);
-check('pause holds the words, and they can be seen again', demo('Spot', '&level=1'), async (table) => {
+// Slow, because the test has to press pause while a word is there.
+check('pause holds the words, and they can be seen again', demo('Spot', '&level=1', 0.25), async (table) => {
   const { page } = table;
   await page.locator('.quiz-start button').click();
   await page.locator('.quiz-window[data-open]').waitFor();
@@ -158,6 +159,7 @@ for (const name of ['AllQuestions', 'AllSentences', 'Longest', 'LongList']) {
   check(`${name} fits every screen`, demo(name, '&level=3&bare=1'), async (table) => {
     const { page } = table;
     const problems = [];
+    page.setDefaultTimeout(120_000);
     for (const lang of name === 'Longest' ? ['en'] : ['en', 'fr', 'ar']) {
       if (lang !== 'en') await page.goto(`http://localhost:5199/?${demo(name, `&level=3&bare=1&lang=${lang}`)}`);
       for (const [width, height] of SIZES) {

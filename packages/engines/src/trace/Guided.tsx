@@ -80,6 +80,7 @@ export function Guided({ name, level, stage, env, api, traveller, goal, lookLeft
         paint={isWay ? 'yellow' : paintOf(name)}
         drawing={drawing}
         reward={reward}
+        isDone={isDone}
         above={!isDone && <Hand ref={hand} size={Math.max(width * 0.55, 13 / unit)} />}
         over={
           isWay && (

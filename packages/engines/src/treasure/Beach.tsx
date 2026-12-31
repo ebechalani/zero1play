@@ -4,7 +4,7 @@ import { walkWithArrows } from '@zero1/engine-sdk/layout/arrows.ts';
 import { pluralForm, useLocale } from '@zero1/i18n';
 import { bestStone, fadedHalf, fewFor, possibleWorlds, readingOf } from './explore.ts';
 import { middleOf, neighboursOf, roomOf, stonesOf, TIP } from './hex.ts';
-import { beachRoom, coldest as coldestOf, SHORE } from './layout.ts';
+import { beachRoom, coldest as coldestOf } from './layout.ts';
 import type { BeachRound, TreasureConfig } from './logic.ts';
 import { Loot } from './Loot.tsx';
 import { Stone, StoneShapes, type StoneProps } from './Stone.tsx';
@@ -87,8 +87,8 @@ export function Beach({ round, env, api }: StageProps<TreasureConfig, BeachRound
       const feeling = before === null ? null : steps < before ? S.warmer : steps > before ? S.colder : S.asWarm;
       api.announce(`${tn(STEPS, steps)}. ${t(feeling)}`);
       if (feeling && env.difficulty === 1) void api.say(feeling);
-      // Kind words, and the light bulb is near.
-      if (now.length === few + 1) api.attempt({ question: 'few', correct: false });
+      // Quietly: this stone was no mistake, and in the end kind words tell how few are enough.
+      if (now.length === few + 1) api.attempt({ question: 'few', correct: false, quiet: true });
       return;
     }
     api.sfx('collect');
@@ -100,7 +100,7 @@ export function Beach({ round, env, api }: StageProps<TreasureConfig, BeachRound
       void sayFound(stone).then(() => api.say(S.second));
       return;
     }
-    if (now.length <= few) api.attempt({ question: 'few', correct: true });
+    if (now.length <= few) api.attempt({ question: 'few', correct: true, quiet: true });
     const ending = async () => {
       await sayFound(stone);
       // The youngest have heard what they found, and that is enough.
@@ -135,7 +135,7 @@ export function Beach({ round, env, api }: StageProps<TreasureConfig, BeachRound
   };
 
   if (size.width === 0) return <div ref={stage} className="trs-stage" />;
-  const { unit, isWide, panel, turned: stands } = beachRoom(size, round, env.scale);
+  const { unit, isWide, panel, turned: stands, shore } = beachRoom(size, round, env.scale);
   const room = roomOf(round, stands);
   const hasColours = tells !== 'numbers';
   const lastSteps = last === undefined ? null : stepsOf(last);
@@ -146,7 +146,7 @@ export function Beach({ round, env, api }: StageProps<TreasureConfig, BeachRound
   return (
     <div ref={stage} className="trs-stage" data-wide={isWide || undefined} style={{ '--u': `${unit}px`, '--panel': `${panel}px` } as CSSProperties}>
       <StoneShapes turned={stands} />
-      <div className="trs-beach" dir="ltr" style={{ width: (room.width + 2 * SHORE) * unit, height: (room.height + 2 * SHORE) * unit }} onKeyDown={walkWithArrows}>
+      <div className="trs-beach" dir="ltr" style={{ width: (room.width + 2 * shore) * unit, height: (room.height + 2 * shore) * unit }} onKeyDown={walkWithArrows}>
         <span className="trs-sand" />
         {stonesOf(round).map((stone) => {
           const { x, y } = middleOf(stone, round, stands);
@@ -165,7 +165,7 @@ export function Beach({ round, env, api }: StageProps<TreasureConfig, BeachRound
               isFaded={faded.includes(stone) && steps === null && !isOver}
               isFocus={stone === focus}
               label={steps === null ? nameOf(stone) : `${nameOf(stone)}, ${steps === 0 ? t(itemAt(stone)?.name ?? S.coin) : tn(STEPS, steps)}`}
-              style={{ left: (x + SHORE - w / 2) * unit, top: (y + SHORE - h / 2) * unit, width: w * unit, height: h * unit }}
+              style={{ left: (x + shore - w / 2) * unit, top: (y + shore - h / 2) * unit, width: w * unit, height: h * unit }}
               onPress={turn}
             />
           );

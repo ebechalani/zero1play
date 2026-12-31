@@ -522,8 +522,11 @@
     line-height: 1.25;
     list-style: none;
   }
-  .quiz-paper ul[data-few] {
+  .quiz-paper ul[data-cols='2'] {
     grid-template-columns: 1fr 1fr;
+  }
+  .quiz-paper ul[data-cols='3'] {
+    grid-template-columns: repeat(3, 1fr);
   }
   .quiz-paper li {
     display: flex;
