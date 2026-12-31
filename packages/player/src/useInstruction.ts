@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
-import type { Activity, Difficulty, LocalizedText } from '@zero1/core';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { Activity, LocalizedText } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
 import { useStore } from 'zustand';
 import { instructionOf } from './game.ts';
@@ -11,9 +11,11 @@ const FEW_WORDS = 36;
 const MANY_WORDS = 70;
 
 /** What the friend asks for now, and how much room the longest instruction of the game takes. */
-export function useInstruction(activity: Activity, game: Game, difficulty: Difficulty) {
+export function useInstruction(activity: Activity, game: Game) {
   const { lang, t } = useLocale();
   const { roundIndex, run } = useStore(game);
+  // Not the level that the child would begin with: a game that was left goes on at its own.
+  const { difficulty } = game;
   // A recorded instruction speaks for the whole game.
   const isOneForAll = Boolean(activity.voice[lang]);
   const instructions = useMemo(
@@ -26,6 +28,8 @@ export function useInstruction(activity: Activity, game: Game, difficulty: Diffi
   // The same words again are nothing new to say.
   if (t(said.current) !== t(wanted)) said.current = wanted;
   const [asked, setAsked] = useState<{ question: LocalizedText; round: string } | null>(null);
+  // Whoever comes back to a round begins it anew, and hears its first question again.
+  useEffect(() => () => setAsked(null), [run, roundIndex]);
   const ask = useCallback(
     (question: LocalizedText) => {
       const now = game.getState();

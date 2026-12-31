@@ -4,7 +4,7 @@ import { act, cleanup, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { KeptPicture } from '@zero1/core';
 import type { StageApi } from '@zero1/engine-sdk';
-import { ANIMALS, AVATAR, createWorld, farm, game, giveRoom, openApp, PATIENT } from '../../test-kit.tsx';
+import { ANIMALS, AVATAR, createWorld, farm, game, giveRoom, openApp, PATIENT, toast } from '../../test-kit.tsx';
 
 const stage = vi.hoisted(() => ({ api: null as unknown }));
 vi.mock('@zero1/engines/views.ts', async (original) => ({
@@ -54,6 +54,34 @@ it('gives a painting to the child who has painted it, also when somebody else pl
   api.keep(drawing('red'));
   await waitFor(async () => expect(await app.storage.docs('pictures').getAll()).toMatchObject([{ profileId: lina.id }]), PATIENT);
   expect(app.pictures.getState().pictures).toEqual([]);
+}, 90_000);
+
+it('says so when a painting cannot be made into a file', async () => {
+  const { app, api } = await start();
+  await act(async () => {
+    api.keep(Promise.reject(new Error('The painting could not be made into a file.')));
+    api.attempt({ question: 'made', correct: true });
+    api.complete();
+  });
+  await toast('The picture is not in the album');
+  await waitFor(() => expect(document.querySelector('.zp-done')).not.toBeNull(), PATIENT);
+  expect(app.pictures.getState().pictures).toEqual([]);
+  expect(document.querySelector('.zp-done .z1-frame')).toBeNull();
+}, 90_000);
+
+it('does not wait for ever when a painting takes too long to become a file', async () => {
+  const { app, api } = await start();
+  let ready: (picture: KeptPicture) => void = () => {};
+  await act(async () => {
+    api.keep(new Promise((resolve) => (ready = resolve)));
+    api.attempt({ question: 'made', correct: true });
+    api.complete();
+  });
+  await waitFor(() => expect(document.querySelector('.zp-done')).not.toBeNull(), PATIENT);
+  expect(document.querySelector('.zp-done .z1-frame')).toBeNull();
+  await act(async () => ready(drawing('red')));
+  await waitFor(() => expect(document.querySelector('.zp-done .z1-frame')).not.toBeNull(), PATIENT);
+  expect(app.pictures.getState().pictures).toHaveLength(1);
 }, 90_000);
 
 it('shows a painting once at the end, also when the game hands it over twice', async () => {

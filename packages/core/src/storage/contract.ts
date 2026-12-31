@@ -401,7 +401,7 @@ const attempt = (id: string, profileId: string, activityId: string) =>
   });
 
 const picture = (id: string, profileId: string): AlbumPicture =>
-  zAlbumPicture.parse({ id, profileId, activityId: 'paint', at: '2026-05-04T09:00:00.000Z', hash: 'a'.repeat(64), mime: 'image/webp', bytes: 5, width: 1400, height: 1000 });
+  zAlbumPicture.parse({ id, profileId, activityId: 'paint', at: '2026-05-04T09:00:00.000Z', order: 1, hash: 'a'.repeat(64), mime: 'image/webp', bytes: 5, width: 1400, height: 1000 });
 const session = (profileId: string, activityId: string) =>
   zSavedSession.parse({
     ...play, id: `${profileId}:${activityId}`, profileId, activityId,

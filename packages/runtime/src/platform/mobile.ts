@@ -36,7 +36,16 @@ async function readUrl(url: string): Promise<OpenedFile> {
 /** The last file that the system handed over. It names it again whenever the page is loaded anew, and that must not add the file twice. */
 const LAST_OPENED = 'zero1-last-opened';
 
+/**
+ * Files on their way to another app. That app may still read one after the share sheet has closed,
+ * so a copy stays until the next one, or until this app starts again.
+ */
+const OUTBOX = 'outbox';
+/** Rejects when there is nothing to empty. */
+const emptyOutbox = () => Filesystem.rmdir({ path: OUTBOX, directory: Directory.Cache, recursive: true }).catch(() => {});
+
 export function createMobilePlatform(): Platform {
+  void emptyOutbox();
   // A new version of the program comes from an app store, or as a file.
   const appUpdate = createSignal<AppUpdate | null>(null);
   return {
@@ -44,7 +53,8 @@ export function createMobilePlatform(): Platform {
     installed: true,
     openStorage: openBestStorage,
     async saveFile({ name, bytes }) {
-      const { uri } = await Filesystem.writeFile({ path: name, data: toBase64(bytes), directory: Directory.Cache });
+      await emptyOutbox();
+      const { uri } = await Filesystem.writeFile({ path: `${OUTBOX}/${name}`, data: toBase64(bytes), directory: Directory.Cache, recursive: true });
       try {
         await Share.share({ title: name, files: [uri] });
         return 'shared';

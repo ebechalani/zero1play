@@ -78,6 +78,12 @@ check('quick taps in the same place all count, also while things fly', demo('Gam
   const { x, y } = await table.at(table.target('plate0'));
   for (let i = 0; i < 3; i++) await table.page.touchscreen.tap(x, y);
   await until(table, 'three taps, three things', onPlates(3));
+  // Slower, so that the finger meets a thing that lies there already.
+  for (let i = 0; i < 3; i++) {
+    await table.page.waitForTimeout(200);
+    await table.page.touchscreen.tap(x, y);
+  }
+  await until(table, 'three more', onPlates(6));
   equal('no wrong words', (await table.log()).filter((line) => line.startsWith('announce')), []);
 }, PHONE);
 

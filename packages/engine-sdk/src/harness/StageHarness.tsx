@@ -208,7 +208,10 @@ function Game({ view, logic, config: raw, seed = Number(query.get('seed')) || 1,
         log(`announce "${text}"`);
         setAnnouncement((before) => (before === text ? `${text}\u00a0` : text));
       },
-      keep: ({ mime, width, height, bytes }) => log(`keep ${mime}, ${width} x ${height}, ${Math.ceil(bytes.length / 1000)} KB`),
+      keep: async (made) => {
+        const { mime, width, height, bytes } = await made;
+        log(`keep ${mime}, ${width} x ${height}, ${Math.ceil(bytes.length / 1000)} KB`);
+      },
     };
   }, [audio, lang, spoken, library, reducedMotion]);
 

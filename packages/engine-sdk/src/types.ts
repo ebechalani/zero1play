@@ -83,9 +83,10 @@ export interface StageApi {
   announce(text: string): void;
   /**
    * Puts something that the child has made into the album: call it before `complete()`, and only
-   * when somebody has really painted. Where nobody plays for themselves, nothing is kept.
+   * when somebody has really painted. Where nobody plays for themselves, nothing is kept. Also takes
+   * a picture that is still made into a file: when that fails, the player says that it is not in the album.
    */
-  keep(picture: KeptPicture): void;
+  keep(picture: KeptPicture | Promise<KeptPicture>): void;
 }
 
 export interface StageProps<Config = any, Round = any> {

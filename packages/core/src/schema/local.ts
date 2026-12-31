@@ -110,7 +110,10 @@ export const zAlbumPicture = z.object({
   profileId: zId,
   /** The game it was painted in. */
   activityId: zId,
+  /** The day it was painted, as far as the device knows. */
   at: zTimestamp,
+  /** Newer pictures have a larger number. The day does not tell, because a clock can be wrong and is put right later. */
+  order: z.number(),
   hash: zHash,
   mime: z.enum(PICTURE_TYPES),
   /** The size of the file, so that it can be handed on like any other. */

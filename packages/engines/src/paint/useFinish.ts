@@ -48,10 +48,11 @@ export function useFinish({ env, api }: Pick<StageProps, 'env' | 'api'>, isMade:
   }, [isFramed, env.speed]);
   useEffect(() => {
     if (!isFramed) return;
+    const made = pictureOf(framed.current!);
     // Whoever leaves in this moment has painted the picture all the same.
-    pictureOf(framed.current!)
-      .then((picture) => api.keep(picture), (error: unknown) => console.error('A painting could not be put into the album.', error))
-      .finally(() => setKept(true));
+    api.keep(made);
+    const goOn = () => setKept(true);
+    made.then(goOn, goOn);
     const timer = setTimeout(() => setKept(true), PATIENCE);
     return () => clearTimeout(timer);
     // Once, when the picture hangs.

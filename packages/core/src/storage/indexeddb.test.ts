@@ -240,7 +240,7 @@ describe('IndexedDB storage, inside', () => {
       expect(await storage.blobs.missing([hash, ...unknown])).toEqual(unknown);
       expect(await storage.blobs.has(hash)).toBe(true);
       expect(await storage.blobs.list()).toEqual([{ hash, bytes: 5 }]);
-      expect(transaction.mock.calls.map(([stores]) => stores)).toEqual([['files'], ['files'], ['files']]);
+      expect(transaction.mock.calls.map(([stores]) => stores)).toEqual([['files'], ['files'], ['files', 'fileData']]);
     });
 
     it('counts a file as missing when the browser has lost its contents', async () => {
@@ -262,6 +262,10 @@ describe('IndexedDB storage, inside', () => {
       expect(await storage.blobs.get(hash)).toBeUndefined();
       expect(await storage.blobs.missing([hash])).toEqual([hash]);
       expect(await storage.blobs.get(hash)).toEqual({ bytes, mime: 'image/png' });
+      // It still takes room, so whoever tidies up has to find it.
+      expect(await storage.blobs.list()).toEqual([{ hash, bytes: 0 }]);
+      await storage.blobs.delete([hash]);
+      expect([await storage.blobs.get(hash), await storage.blobs.list()]).toEqual([undefined, []]);
     });
 
     it('does not mistake a storage that cannot be used for a missing file', async () => {

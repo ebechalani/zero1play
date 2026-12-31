@@ -6,7 +6,9 @@ import type { OpenedFile } from './types.ts';
 /** What the tablet has: files that other apps share, a share sheet, and the address the app was started with. */
 const native = vi.hoisted(() => ({
   files: new Map<string, string | Blob>(),
-  written: [] as { path: string; data: string; directory: string }[],
+  written: [] as { path: string; data: string; directory: string; recursive: boolean }[],
+  /** What lies in the folder for other apps. */
+  outbox: [] as string[],
   share: (async () => {}) as (options: { title: string; files: string[] }) => Promise<void>,
   launchedWith: undefined as { url: string } | undefined,
   system: 'ios',
@@ -31,7 +33,12 @@ vi.mock('@capacitor/filesystem', () => ({
     },
     async writeFile(file: (typeof native.written)[number]) {
       native.written.push(file);
+      native.outbox.push(file.path);
       return { uri: `file:///cache/${file.path}` };
+    },
+    async rmdir({ path }: { path: string }) {
+      if (native.outbox.length === 0) throw new Error('Folder does not exist');
+      native.outbox = native.outbox.filter((file) => !file.startsWith(`${path}/`));
     },
   },
 }));
@@ -66,12 +73,21 @@ describe('the tablet app', () => {
     const shared = vi.spyOn(native, 'share');
     const file = { name: 'Farm.zero1', bytes, mime: 'application/zip' };
     expect(await platform.saveFile(file)).toBe('shared');
-    expect(native.written).toEqual([{ path: 'Farm.zero1', data: Buffer.from(bytes).toString('base64'), directory: 'CACHE' }]);
-    expect(shared).toHaveBeenCalledWith({ title: 'Farm.zero1', files: ['file:///cache/Farm.zero1'] });
+    expect(native.written).toEqual([{ path: 'outbox/Farm.zero1', data: Buffer.from(bytes).toString('base64'), directory: 'CACHE', recursive: true }]);
+    expect(shared).toHaveBeenCalledWith({ title: 'Farm.zero1', files: ['file:///cache/outbox/Farm.zero1'] });
     shared.mockRejectedValueOnce(new Error('Share canceled'));
     expect(await platform.saveFile(file)).toBe('cancelled');
     shared.mockRejectedValueOnce(new Error('Nothing here can share'));
     await expect(platform.saveFile(file)).rejects.toThrow('Nothing here');
+  });
+
+  it('keeps a copy for other apps no longer than until the next one, or until it starts again', async () => {
+    const platform = await detectPlatform();
+    await platform.saveFile({ name: 'Sun.png', bytes, mime: 'image/png' });
+    await platform.saveFile({ name: 'Moon.png', bytes, mime: 'image/png' });
+    expect(native.outbox).toEqual(['outbox/Moon.png']);
+    await detectPlatform();
+    expect(native.outbox).toEqual([]);
   });
 
   it('opens the file it was started with, but only once', async () => {

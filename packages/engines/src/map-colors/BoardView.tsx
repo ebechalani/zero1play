@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type Ref } from 'react';
+import { isKeyClick } from '@zero1/engine-sdk';
 import type { Board, View } from './board.ts';
 import { distance, isInside, toLine, type Point } from './geometry.ts';
 import { Evening, pathOf, Sea, Water } from './Grounds.tsx';
@@ -128,7 +129,7 @@ export function BoardView({ ref, board, view, room, size, label, paints, touch, 
           onBlur={() => setFocused(null)}
           onKeyDown={(event) => onKey(event, i)}
           // Screen readers click without a finger.
-          onClick={(event) => event.timeStamp - touchedAt.current > 1000 && onPaint(i, place.at)}
+          onClick={(event) => (isKeyClick(event) || event.timeStamp - touchedAt.current > 1000) && onPaint(i, place.at)}
         >
           {isMap ? <Region place={place} paint={colour(i)} from={touch?.place === i ? touch.at : place.at} /> : <Lamp place={place} paint={colour(i)} />}
         </g>

@@ -2,6 +2,7 @@
 // React only hears about what is in hand and over which target. Every frame in between
 // goes straight to the elements, so a drag stays smooth on an old school computer.
 import { flushSync } from 'react-dom';
+import { isKeyClick } from '../shared/press.ts';
 import { boxAround, centreOf, clamp, distanceTo, findTarget, isArrow, neighbour, restingPoint, type Box, type Spot } from './geometry.ts';
 import { flight, HOME, perform, shake, transformOf, type Leg, type Pose } from './flight.ts';
 import { AT_REST, step, type DragAction, type DragState, type Finger, type Point } from './machine.ts';
@@ -129,6 +130,9 @@ export function createDragController(options: () => DragOptions) {
   let dragEnd = -Infinity;
   /** The last tap that counted. */
   let lastTap = { x: 0, y: 0, time: -Infinity };
+  const remember = ({ clientX: x, clientY: y, timeStamp: time }: MouseEvent) => void (lastTap = { x, y, time });
+  /** The second tap of a double tap. */
+  const isTwice = ({ clientX, clientY, timeStamp }: MouseEvent) => timeStamp - lastTap.time < TWICE && Math.hypot(clientX - lastTap.x, clientY - lastTap.y) < SAME_SPOT;
   let refused: string | null = null;
   let refusal: ReturnType<typeof setTimeout> | undefined;
   /** The piece that a target has just taken: what it looked like when it was let go. */
@@ -420,7 +424,7 @@ export function createDragController(options: () => DragOptions) {
     if (!piece || piece.now().disabled || !options().active || event.button !== 0 || state.finger) return;
     const { pointerId } = event;
     pointerType = event.pointerType;
-    apply({ type: 'press', pointerId, pieceId: piece.id, at: { x: event.clientX, y: event.clientY }, time: event.timeStamp });
+    apply({ type: 'press', pointerId, pieceId: piece.id, at: { x: event.clientX, y: event.clientY }, time: event.timeStamp, isTwice: isTwice(event) });
 
     // The window hears about this finger wherever it goes, even when the piece disappears below it.
     const done = new AbortController();
@@ -451,6 +455,7 @@ export function createDragController(options: () => DragOptions) {
       stopCarrying();
       pullBack(piece);
       if (options().carry === 'piece') send(piece, [flight(from, HOME)]);
+      remember(event);
       takenWith = 'tap';
       askForPlace(piece);
     });
@@ -458,24 +463,22 @@ export function createDragController(options: () => DragOptions) {
   }
 
   /** What a tap is meant for. A piece on the way to its new place does not catch it: that is for what lies below. */
-  function tapped({ target, detail, clientX, clientY }: MouseEvent): Element {
+  function tapped(event: MouseEvent): Element {
+    const { target, clientX, clientY } = event;
     const isArriving = (element: Element) => arriving.has(pieceAt(element) ?? '');
-    // The click of a key or a screen reader has no place, and means what it says.
-    if (detail === 0 || !isArriving(target as Element)) return target as Element;
+    // The click of a key has no place, and means what it says.
+    if (isKeyClick(event) || !isArriving(target as Element)) return target as Element;
     return document.elementsFromPoint(clientX, clientY).find((element) => area?.contains(element) && !isArriving(element)) ?? area!;
   }
 
   function click(event: MouseEvent) {
-    if (event.timeStamp - dragEnd < CLICK_AFTER_DRAG) return;
+    if (!isKeyClick(event) && event.timeStamp - dragEnd < CLICK_AFTER_DRAG) return;
     const element = tapped(event);
     const [targetId, pieceId] = [placeAt(element), pieceAt(element)];
-    if (event.detail > 0) {
-      const { clientX: x, clientY: y, timeStamp: time } = event;
-      const isTwice = time - lastTap.time < TWICE && Math.hypot(x - lastTap.x, y - lastTap.y) < SAME_SPOT;
-      // A stack is different: every tap brings one more.
-      const isStack = pieceId !== undefined && pieces.get(pieceId)?.home.dataset.copy !== undefined;
-      if (isTwice && !isStack) return;
-      lastTap = { x, y, time };
+    if (!isKeyClick(event)) {
+      const countsAll = pieceId !== undefined && pieces.get(pieceId)?.home.dataset.everyTap !== undefined;
+      if (isTwice(event) && !countsAll) return;
+      remember(event);
     }
     if (targetId !== undefined) return place(targetId);
     if (pieceId !== undefined) return state.inHand === pieceId ? putBack() : take(pieceId, 'tap');

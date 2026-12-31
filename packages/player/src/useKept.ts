@@ -5,10 +5,14 @@ import type { KeptPicture } from '@zero1/core';
 const isSame = (a: KeptPicture, b: KeptPicture) => a.bytes.length === b.bytes.length && a.bytes.every((byte, index) => byte === b.bytes[index]);
 
 /** The pictures of this game that are in the album. The end of the game shows them. */
-export function useKept(onKeep?: (picture: KeptPicture) => Promise<boolean>) {
+export function useKept(onKeep?: (picture: Promise<KeptPicture>) => Promise<boolean>) {
   const [kept, setKept] = useState<KeptPicture[]>([]);
-  const keep = async (picture: KeptPicture) => {
-    if (await onKeep?.(picture)) setKept((before) => (before.some((one) => isSame(one, picture)) ? before : [...before, picture]));
+  const keep = async (made: Promise<KeptPicture>) => {
+    // Without an album nobody misses a picture that could not be made into a file.
+    if (!onKeep) return void made.catch(() => {});
+    if (!(await onKeep(made))) return;
+    const picture = await made;
+    setKept((before) => (before.some((one) => isSame(one, picture)) ? before : [...before, picture]));
   };
-  return { kept, keep: (picture: KeptPicture) => void keep(picture) };
+  return { kept, keep: (picture: KeptPicture | Promise<KeptPicture>) => void keep(Promise.resolve(picture)) };
 }

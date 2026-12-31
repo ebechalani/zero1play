@@ -384,7 +384,7 @@ that nothing changes its size while a child is playing.
 | Part | Props |
 | --- | --- |
 | `DragArea` | `env`, `api`, `onDrop(drop)`, `onPick?(pieceId)`: a good moment to say a name, `onMiss?(pieceId)`. Where a tap or a key is enough because the place is known: `placeFor?(pieceId)` with the id of the target (null: this tap does not count), and `help?` with the words for screen readers. See `pattern` |
-| `DragPiece` | `id`, `label`, `disabled` once it has found its place, `copy` when there are plenty of them, such as commands for a robot |
+| `DragPiece` | `id`, `label`, `disabled` once it has found its place, `copy` when there are plenty of them, such as commands for a robot, `everyTap` when a tap does something with the piece where it lies |
 | `DropZone`, or `DropTarget` without any look | `id`, `label`, `accepts`: true, false or `(pieceId) => boolean`. Targets may lie inside other targets; the inner one wins. `waitAt`: how high a piece floats that is carried with keys, from 0 (upper edge) to 1 (lower edge), so that it does not hide what the place shows |
 | `useTargetView(id)` | `idle`, `ready` or `over`, for a target with its own look |
 
@@ -395,7 +395,8 @@ piece may be an attempt only when it was dropped on a target: one that is droppe
 them simply flies home.
 
 Small hands often tap twice. Two quick taps on the same spot count once, except on a stack
-(`copy`), where every tap brings one more. A piece on the way to its new place does not
+(`copy`), where every tap brings one more, and on a piece with `everyTap`, such as a wire that
+every tap turns a little further. A piece on the way to its new place does not
 catch taps: they are for what lies below it.
 
 ### Ropes

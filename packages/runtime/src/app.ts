@@ -146,11 +146,16 @@ export async function createApp(options: AppOptions): Promise<Zero1App> {
     if (hasOtherFacts(state.notes, before.notes)) library.setContent(content.getState().installed, state.notes);
   });
 
-  const profiles = await createProfiles(storage, content.forget);
+  /** Deletes those of these files that nobody needs any more. */
+  const forget = async (hashes: string[]) => {
+    await content.forget(hashes);
+    await library.letGo(hashes);
+  };
+  const profiles = await createProfiles(storage, forget);
   const progress = createProgress(storage, profiles, library);
   const workshop = await createWorkshop({ storage, library, content, held, engines, appVersion, lang: () => settings.getState().lang });
   await progress.reload();
-  const pictures = await createPictures({ storage, profiles, held, content });
+  const pictures = await createPictures({ storage, profiles, held, forget });
 
   /** A browser can have the app open in several windows. Whoever comes back to this one finds what was done in another. */
   const catchUp = () => {

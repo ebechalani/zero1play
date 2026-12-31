@@ -180,6 +180,8 @@ export function Table({ round, env, plan, laid, isActive, mood, envied, signOf, 
             id={thingId(thing)}
             label={name}
             disabled={!isActive || !give}
+            // On a plate a tap means the plate: one more, please.
+            everyTap={place !== 'platter'}
             className="share-thing"
             style={{ ...placeAt({ x: x - size / 2, y: y - size / 2, width: size, height: size }), '--piece-w': `${size}px`, '--piece-round': 0.5 } as CSSProperties}
           >

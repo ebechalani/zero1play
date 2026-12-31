@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
-import { FitText, Picture, PieceGrid, Tile, useChoices, useStageSize, type Paint, type StageProps } from '@zero1/engine-sdk';
+import { FitText, isKeyClick, Picture, PieceGrid, Tile, useChoices, useStageSize, type Paint, type StageProps } from '@zero1/engine-sdk';
 import { walkWithArrows } from '@zero1/engine-sdk/layout/arrows.ts';
 import { useLocale } from '@zero1/i18n';
 import { RoundButton } from '@zero1/ui';
@@ -161,7 +161,7 @@ export function Choosing({ round, env, api }: Pick<StageProps<CountingConfig, Co
   const lift = (event: PointerEvent) => void (pressedAt.current = event.timeStamp);
   /** Keys and screen readers click without a finger. */
   const click = (event: MouseEvent, index: number) => {
-    if (event.timeStamp - pressedAt.current > SAME_TOUCH) touch(index);
+    if (isKeyClick(event) || event.timeStamp - pressedAt.current > SAME_TOUCH) touch(index);
   };
   const choose = (value: number, tile: HTMLElement) => {
     if (isActive && value !== answer && !isCalm) {

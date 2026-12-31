@@ -61,8 +61,11 @@ it('shows one picture large, and goes to the others with buttons, keys and a fin
   await heading('Clouds');
   await screen.findByText('Painted on 2 May 2026', undefined, PATIENT);
   expect(screen.getByLabelText<HTMLButtonElement>('The picture before').disabled).toBe(true);
+  const told = document.querySelector('[aria-live="polite"].sr-only.no-paper')!;
   fireEvent.click(await button('The next picture'));
   await heading('Dreams');
+  // The very same element, or a screen reader would not say what is new in it.
+  expect(told.isConnected && told.textContent).toBe('Dreams, picture 2 of 2');
   fireEvent.keyDown(document.body, { key: 'ArrowLeft' });
   await heading('Clouds');
   // "Back" of the browser is no arrow.
@@ -98,7 +101,10 @@ it('asks once before a picture is thrown away', async () => {
     return screen.findByRole('dialog', { name: 'Throw this picture away?' }, PATIENT);
   };
   fireEvent.click(await button('Clouds, picture 1 of 2'));
-  fireEvent.click(await button('Keep it', await ask()));
+  const question = await ask();
+  // Everybody knows which one is meant.
+  within(question).getByRole('img', { name: 'Clouds' });
+  fireEvent.click(await button('Keep it', question));
   expect(app.pictures.getState().pictures).toHaveLength(2);
   let walls = 0;
   const watch = new MutationObserver(() => (walls += document.querySelectorAll('.pictures-wall').length));

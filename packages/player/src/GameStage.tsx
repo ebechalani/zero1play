@@ -47,7 +47,7 @@ export interface GameStageProps {
   /** The game has a second question in this round. */
   onAsk(question: LocalizedText): void;
   /** Told about everything the child has made. */
-  onKeep(picture: KeptPicture): void;
+  onKeep(picture: KeptPicture | Promise<KeptPicture>): void;
 }
 
 /** Runs the current round of a game: gives the engine what it needs to know and to do. */

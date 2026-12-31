@@ -11,6 +11,9 @@ import { RewardPicture } from '../../parts/RewardPicture.tsx';
 import { rewardText, useOpened } from '../../parts/rewards.ts';
 import { S } from './strings.ts';
 
+/** Longer than this no end of a game waits for the album. Milliseconds. */
+const PATIENCE = 3000;
+
 /** What the child got for a game. */
 interface Prize {
   level: Difficulty;
@@ -75,8 +78,8 @@ function Run({ activity, back, onBack, next, onDone, player, level, onAgain }: R
   };
   /** What was painted, on its way into the album. */
   const pictures = useRef<Promise<boolean>[]>([]);
-  const keepPicture = (picture: KeptPicture) => {
-    const saved = app.pictures.keep(picture, activity.id, player.id).then(
+  const keepPicture = (made: Promise<KeptPicture>) => {
+    const saved = made.then((picture) => app.pictures.keep(picture, activity.id, player.id)).then(
       (kept) => kept !== null,
       (error: unknown) => {
         // The game goes on, and nothing older was given up for it.
@@ -100,8 +103,8 @@ function Run({ activity, back, onBack, next, onDone, player, level, onAgain }: R
       console.error('A finished game could not be saved.', error);
       toast.error(t(S.notSaved), { message: t(S.notSavedText) });
     }
-    // The frames stand on the end page from its beginning, so no button moves away from a finger.
-    await Promise.all(pictures.current);
+    // The frames stand on the end page from its beginning, so no button moves away from a finger. Only a picture that takes very long comes later.
+    await Promise.race([Promise.all(pictures.current), new Promise((goOn) => setTimeout(goOn, PATIENCE))]);
     if (onDone) onDone(result, rewards);
     else setPrize({ level: result.difficulty, stars: counts ? scoreSession(result, activity.rules).stars : null, rewards, certificate });
   };

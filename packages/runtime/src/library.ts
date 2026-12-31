@@ -22,6 +22,8 @@ export interface AppLibrary extends Library {
   packsOf(activityId: string): string[];
   /** Which of these files are not on this device, by hash. */
   missingFiles(files: readonly FileRef[]): Promise<Set<string>>;
+  /** Gives back the addresses of those files that were deleted. An address keeps its whole file in memory. */
+  letGo(hashes: Iterable<string>): Promise<void>;
 }
 
 type Versioned = { id: string; version: number };
@@ -65,8 +67,8 @@ export function createAppLibrary(storage: ZeroStorage, starter: StarterFiles | n
   let revision = 0;
   const listeners = new Set<() => void>();
 
-  // Addresses of stored files. They stay valid for as long as the app is open,
-  // because content addressed by its hash never changes.
+  // Addresses of stored files. They stay valid until the file is deleted, because content
+  // addressed by its hash never changes.
   const urls = new Map<string, string>();
   const loading = new Map<string, Promise<string>>();
 
@@ -106,6 +108,12 @@ export function createAppLibrary(storage: ZeroStorage, starter: StarterFiles | n
     async missingFiles(files) {
       const missing = await storage.blobs.missing([...new Set(files.map(({ hash }) => hash))]);
       return new Set(missing.filter((hash) => !starter?.has(hash)));
+    },
+    async letGo(hashes) {
+      for (const hash of await storage.blobs.missing([...hashes].filter((hash) => urls.has(hash)))) {
+        URL.revokeObjectURL(urls.get(hash)!);
+        urls.delete(hash);
+      }
     },
     subscribe(listener) {
       listeners.add(listener);

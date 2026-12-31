@@ -65,9 +65,10 @@ export interface PlayerProps {
   onExit(snapshot: SessionSnapshot | null): void;
   /**
    * Keeps something that the child has made, and resolves to true once it is in the album. The end
-   * of the game shows it then. Left out where there is no album.
+   * of the game shows it then. Making a file of it takes a moment, and can fail. Left out where there
+   * is no album.
    */
-  onKeep?(picture: KeptPicture): Promise<boolean>;
+  onKeep?(picture: Promise<KeptPicture>): Promise<boolean>;
   /** Takes the place of the game when it is over. */
   outro?: ReactNode;
   /**
@@ -124,7 +125,7 @@ function Opened(props: TableProps) {
 }
 
 function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof createAlarm> }) {
-  const { activity, library, difficulty, companion: friend, settings, muted, onMuted, onProgress, onPlayed, onFinish, onExit, outro, game, levels, relaxed = false, controls, quiet = false, alarm, onAnswer, onKeep } = props;
+  const { activity, library, companion: friend, settings, muted, onMuted, onProgress, onPlayed, onFinish, onExit, outro, game, levels, relaxed = false, controls, quiet = false, alarm, onAnswer, onKeep } = props;
   const { lang, dir, t, spoken } = useLocale();
   const shared = useAudio();
   const [audio] = useState(() => (quiet ? sleepy(shared, alarm.isAwake) : shared));
@@ -138,7 +139,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   const state = useStore(game);
   const { phase, roundIndex, run, hint, paused, roundSolved } = state;
   const scene = useMemo(() => sceneFor(activity, library, friend), [activity, library, friend]);
-  const { instruction, recording, words, ask } = useInstruction(activity, game, difficulty);
+  const { instruction, recording, words, ask } = useInstruction(activity, game);
   const [companion] = useState(() => createCompanion({ audio, lang, spoken, urlOf: (file) => library.fileUrl(file) }));
   const { line, expression, talking } = useStore(companion);
   const { effects, layer } = useEffects(awake && !settings.reducedMotion, scene.colors);

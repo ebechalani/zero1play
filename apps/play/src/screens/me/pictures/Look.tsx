@@ -156,11 +156,12 @@ export function Look({ player, picture, name, place, count, before, after, frien
 
   const [left, right] = dir === 'rtl' ? [after, before] : [before, after];
   const words = (side: number) => t(side === (dir === 'rtl' ? -1 : 1) ? K.after : K.before);
+  const which = t(K.which, { name: t(name), n: n(place), count: n(count) });
   return (
     <>
       <div className="look-place" dir="ltr">
         <RoundButton icon="chevron-left" size="lg" color="white" className="look-step no-paper" label={words(-1)} disabled={!left} sound={null} onClick={() => step(-1)} data-side="left" />
-        <figure ref={paper} tabIndex={-1} aria-label={t(K.which, { name: t(name), n: n(place), count: n(count) })} className="look-paper paper" data-wide={picture.width >= picture.height || undefined} {...swipe}>
+        <figure ref={paper} tabIndex={-1} aria-label={which} className="look-paper paper" data-wide={picture.width >= picture.height || undefined} {...swipe}>
           <span key={picture.id} className="look-in" style={{ '--from': from } as CSSProperties}>
             <Framed picture={picture} />
           </span>
@@ -171,6 +172,10 @@ export function Look({ player, picture, name, place, count, before, after, frien
         </figure>
         <RoundButton icon="chevron-right" size="lg" color="white" className="look-step no-paper" label={words(1)} disabled={!right} sound={null} onClick={() => step(1)} data-side="right" />
       </div>
+      {/* The focus stays on the arrow, so this says to somebody who listens which picture has come. */}
+      <p className="sr-only no-paper" aria-live="polite">
+        {which}
+      </p>
       <div className="look-actions no-paper">
         <ToyButton color="turquoise" icon="image" loading={busy === 'save'} onClick={() => void save()}>
           {t(K.save)}
@@ -202,7 +207,7 @@ export function Look({ player, picture, name, place, count, before, after, frien
         }
       >
         <div className="look-asked">
-          <Framed picture={picture} />
+          <Framed picture={picture} alt={t(name)} />
         </div>
         <p>{t(K.gone)}</p>
       </KidDialog>

@@ -127,6 +127,18 @@ describe('the album', () => {
   });
 });
 
+describe('a clock that was wrong', () => {
+  it('spoils no day but its own, and no order', async () => {
+    const { app } = await home('Maya');
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2030-01-01T09:00:00Z') });
+    const early = await app.pictures.keep(painting('sun'), 'farm');
+    vi.setSystemTime(new Date('2026-05-04T09:00:00Z'));
+    const [second, third] = [await app.pictures.keep(painting('moon'), 'farm'), await app.pictures.keep(painting('star'), 'farm')];
+    expect(second?.at).toBe('2026-05-04T09:00:00.000Z');
+    expect(album(app)).toEqual([third, second, early]);
+  });
+});
+
 describe('throwing away', () => {
   it('deletes the picture with its file, and takes it off the wall', async () => {
     const { computer, app } = await home('Maya');
@@ -140,6 +152,19 @@ describe('throwing away', () => {
     expect(app.profiles.active()!.room.items).toEqual([]);
     expect(await filesOf(computer)).toEqual(['moon']);
     expect((await computer.start()).profiles.active()!.room.items).toEqual([]);
+  });
+
+  it('gives the memory of the picture back, but not while somebody else has the same one', async () => {
+    const { app, children } = await home('Maya', 'Sami');
+    const revoked = vi.spyOn(URL, 'revokeObjectURL');
+    const sun = (await app.pictures.keep(painting('sun'), 'farm'))!;
+    await app.pictures.keep(painting('sun'), 'farm', children[1].id);
+    const url = await app.library.fileUrl(sun);
+    await app.pictures.remove(sun.id);
+    expect(app.library.fileUrlNow(sun)).toBe(url);
+    await app.profiles.remove(children[1].id);
+    expect(revoked.mock.calls).toEqual([[url]]);
+    expect(app.library.fileUrlNow(sun)).toBeUndefined();
   });
 
   it('leaves the file to another child who has painted the same', async () => {
