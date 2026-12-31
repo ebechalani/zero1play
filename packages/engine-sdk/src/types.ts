@@ -41,7 +41,7 @@ export interface StageEnv {
   hint: number;
   /** Show the right answer and ignore input. The player moves on by itself afterwards. */
   reveal: boolean;
-  /** Ignore input, for example while an instruction plays or a menu is open. */
+  /** Ignore input: a menu is open, the solution is shown or the round is over. A shown solution goes on all the same. */
   paused: boolean;
 }
 

@@ -36,7 +36,7 @@ of game here, too. Only the kinds were compared. The games, pictures, sounds, wo
 own, and nothing was copied.
 
 Version 26.1 of GCompris has 198 activities. **For every one of them there is a game of that kind here.**
-34 kinds of games go beyond that list. [GAMES.md](GAMES.md) shows them all.
+@@BEYOND@@ kinds of games go beyond that list. [GAMES.md](GAMES.md) shows them all.
 
 ## 3. Still planned
 
