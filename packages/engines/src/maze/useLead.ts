@@ -12,7 +12,7 @@ const SWIPE = 24;
 /** The friend presses against a wall when the finger is so far away, in places. */
 const PRESSED = 0.85;
 /** Arrow keys that may be pressed ahead of the friend. */
-const AHEAD = 3;
+const AHEAD = 5;
 
 const KEYS: Record<string, Heading> = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 };
 const KEY_ORDERS: Record<string, Order> = { ArrowUp: 'forward', ArrowRight: 'right', ArrowLeft: 'left' };
