@@ -58,6 +58,7 @@ import lastMarble from './templates/last-marble.ts';
 import letters from './templates/letters.ts';
 import sums from './templates/sums.ts';
 import columns from './templates/columns.ts';
+import memory from './templates/memory.ts';
 
 const templates: TemplateDraft[] = [
   ...first,
@@ -115,6 +116,7 @@ const templates: TemplateDraft[] = [
   ...letters,
   ...sums,
   ...columns,
+  ...memory,
 ];
 
 export default templates.map((template, order): TemplateSeed => ({ ...template, order }));

@@ -54,6 +54,7 @@ import lastMarble from './last-marble.ts';
 import letters from './letters.ts';
 import sums from './sums.ts';
 import columns from './columns.ts';
+import memory from './memory.ts';
 
 export const GAMES: ActivitySeed[] = [
   ...lineUp,
@@ -110,4 +111,5 @@ export const GAMES: ActivitySeed[] = [
   ...letters,
   ...sums,
   ...columns,
+  ...memory,
 ];

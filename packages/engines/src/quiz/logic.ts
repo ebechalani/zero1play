@@ -86,7 +86,7 @@ export const quiz: EngineLogic<QuizConfig, QuizRound> = {
 
   createConfig: ({ resources, catalog, preset }) => zQuizConfig.parse({ ...startingConfig('quiz', catalog, preset), items: resources.filter(isPicture).map(({ id }) => id) }),
   instructions: ({ mode }) => INSTRUCTIONS[mode],
-  resourceIds: ({ mode, items }) => (mode === 'spot' ? items : []),
+  resourceIds: ({ items }) => items,
 
   slots: [
     {

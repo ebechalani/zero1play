@@ -35,10 +35,22 @@ export const ENGINE_WORDS = dictionary<EngineId>({
   'robot-grid': 'robot robots code coding programming coder codage programmer programmation روبوت روبوتات برمجة',
   'drag-drop':
     'drag match matching shadow shadows associate glisser glisse glissent associer associent relier relient apparier ombre ombres سحب مطابقة طابق توصيل وصل ظل ظلال',
+  jigsaw: 'puzzle puzzles jigsaw jigsaws casse_tête أحجية أحاجي بازل',
+  differences: 'difference differences différence différences فرق فروق اختلاف اختلافات',
+  maze: 'maze mazes labyrinth labyrinths labyrinthe labyrinthes متاهة متاهات',
+  trace: 'trace tracing handwriting tracer tracé tracés tracent graphisme تتبع',
+  typing: 'typing keyboarding taper tapent dactylographie لوحة_المفاتيح',
+  pointer: 'click clicks clicking clic clics cliquer cliquent نقر',
+  crane: 'crane cranes grue grues رافعة رافعات',
+  treasure: 'treasure treasures trésor trésors كنز كنوز',
+  where: 'preposition prepositions préposition prépositions حروف_الجر',
+  codes: 'braille morse برايل بريل مورس',
 });
 
 /** These name a game, but also something to see. They describe the pictures when nothing else does. */
-export const ALSO_TOPICS = wordSet('number numbers nombre nombres chiffre chiffres أعداد رقم أرقام robot robots روبوت روبوتات');
+export const ALSO_TOPICS = wordSet(
+  'number numbers nombre nombres chiffre chiffres أعداد رقم أرقام robot robots روبوت روبوتات crane cranes grue grues رافعة رافعات treasure treasures trésor trésors كنز كنوز',
+);
 
 export const THEME_WORDS = {
   farm: 'farm barn ferme مزرعة',

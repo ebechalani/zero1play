@@ -12,8 +12,12 @@ import { lineOf, useYears } from './tell.ts';
 
 /** Millimetres: the room beside the number of an exercise. */
 const WIDTH = 164;
-/** Exercises that share a page. Words to write and long stories need two rows, and so more room. */
-const perPage = (rounds: readonly OrderRound[]) => (rounds.some((round) => round.mode === 'words') ? 3 : rounds.some((round) => round.mode === 'story' && picturesOf(round.id, round.count).length > 4) ? 2 : rounds[0]?.mode === 'story' ? 3 : 5);
+/** Exercises that share a page. Words to write, long stories and the longest trains need more room. */
+function perPage(rounds: readonly OrderRound[]) {
+  if (rounds.some((round) => round.mode === 'words')) return 3;
+  if (rounds[0]?.mode === 'story') return rounds.some((round) => round.mode === 'story' && picturesOf(round.id, round.count).length > 4) ? 2 : 3;
+  return rounds.some((round) => round.mode === 'numbers' && round.values.length > 7) ? 4 : 5;
+}
 
 export function Worksheet({ config, rounds, env }: WorksheetProps<OrderConfig, OrderRound>) {
   const { t } = useLocale();
