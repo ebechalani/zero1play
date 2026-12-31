@@ -25,7 +25,11 @@ import pilot from './pilot.ts';
 import shop from './shop.ts';
 import fractions from './fractions.ts';
 import sudoku from './sudoku.ts';
+import tower from './tower.ts';
+import scales from './scales.ts';
+import compare from './compare.ts';
 import numberLine from './number-line.ts';
+import map from './map.ts';
 import discover from './discover.ts';
 import quiz from './quiz.ts';
 import numberHunt from './number-hunt.ts';
@@ -34,6 +38,7 @@ import letters from './letters.ts';
 import sums from './sums.ts';
 import columns from './columns.ts';
 import memory from './memory.ts';
+import robotGrid from './robot-grid.ts';
 
 export const GAMES: ActivitySeed[] = [
   ...lineUp,
@@ -61,7 +66,11 @@ export const GAMES: ActivitySeed[] = [
   ...shop,
   ...fractions,
   ...sudoku,
+  ...tower,
+  ...scales,
+  ...compare,
   ...numberLine,
+  ...map,
   ...discover,
   ...quiz,
   ...numberHunt,
@@ -70,4 +79,5 @@ export const GAMES: ActivitySeed[] = [
   ...sums,
   ...columns,
   ...memory,
+  ...robotGrid,
 ];

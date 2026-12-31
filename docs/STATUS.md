@@ -21,7 +21,7 @@ a phone, in English, French and Arabic.
 
 | Part | How it was checked |
 | --- | --- |
-| 145 kinds of games on three levels, made by 41 engines ([GAMES.md](GAMES.md)): 224 games on 12 islands, 5 in a story, and 74 more in 13 packs | Tests. A program plays the games of every engine with mouse, finger and keys. Seen, on every kind of screen and also with large letters |
+| 161 kinds of games on three levels, made by 45 engines ([GAMES.md](GAMES.md)): 242 games on 12 islands, 5 in a story, and 74 more in 13 packs | Tests. A program plays the games of every engine with mouse, finger and keys. Seen, on every kind of screen and also with large letters |
 | Home, map, worlds, "All the games" with islands and packs, choosing the level | Tests, seen |
 | What the friend says in a game, the end with its presents, and the windows for children: words in the bubble and every button in sight on 16 screens, also with large letters. Fingers that swipe lead nowhere by accident | Test in a browser |
 | My World: room, own look, trophies, passport, progress report, certificates | Tests, seen, also as printed pages |

@@ -2,7 +2,7 @@
 
 <!-- Made by `npm run games` from the catalogue and the engines. Do not write here: a test compares. -->
 
-**145 kinds of games on 41 engines**, as teachers see them under "Choose a game to begin".
+**161 kinds of games on 45 engines**, as teachers see them under "Choose a game to begin".
 Each has three levels, three languages, and works with a finger, a mouse or keys. What all of them have in
 common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 
@@ -41,6 +41,12 @@ common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 | **The same amount** | Children find two fractions that are the same amount, such as 1/2 and 2/4, and the one that is the most. With pictures or with numbers only. | `fractions` |
 | **Ten slices** | Ten slices make one whole bar. Children lay decimal numbers with bars and slices, and read them. | `fractions` |
 | **Add and take away slices** | Children add and subtract decimal numbers with real slices: ten of them jump together to a whole bar, and a bar is cut again when slices are missing. | `fractions` |
+| **Keep the balance** | Children fill the empty pan until the scales are in balance. First the same things lie on both sides, later one thing weighs as much as two, three or four others. | `scales` |
+| **Balance the numbers** | Two weights lie on one side: which ones make the same on the other? Children meet the equals sign, add up to 10, 20 or 100, and subtract with weights on both pans. | `scales` |
+| **How heavy is it?** | Children weigh a parcel with real weights and choose the right label. In whole kilograms, in grams, or both: 1 kg 250 g = 1250 g. Ounces and pounds are possible, too. | `scales` |
+| **Where are there more?** | Children compare two groups and tap the one with more, or the one with fewer. Big things and small things make sure that only counting helps, and above ten everything lies in tens. After a mistake, lines show who has no partner. | `compare` |
+| **Bigger, smaller or equal?** | Children put <, = or > between two numbers. The sign is a hungry mouth that opens towards the bigger one. First up to 10 with dots, then up to 100 and 1000, and with sums on both sides. Decimal numbers are possible, too. | `compare` |
+| **Even or odd?** | Everybody goes through a door, two by two: through one door when all have a partner, through the other when one is left alone. Later there are only numbers up to 1000, and children discover that the last digit is enough. | `compare` |
 | **Neighbours in the number street** | Every house has a number, and one is missing. Children find the number before, after or between, up to 1000 and also in steps of 2, 5 and 10. | `number-line` |
 | **Read the ruler** | A flag stands on a long ruler. Children read which number it marks. Fewer and fewer numbers are written, and in the end each mark counts 2, 5, 25 or 50. Tenths are possible, too. | `number-line` |
 | **Plant the flag** | A number is on the flag, and children plant it where it belongs: first on a mark, later on an empty line where a good estimate is enough. | `number-line` |
@@ -116,6 +122,8 @@ common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 | **Picture sudoku** | Every picture comes once in each row, column and block. Boards of 4 or 6 rows, with your own pictures or with simple shapes. Also a worksheet. | `sudoku` |
 | **Number sudoku** | The classic with numbers, from 4 × 4 to 9 × 9. Every puzzle has one solution, which children find by thinking and never by guessing. Also a worksheet. | `sudoku` |
 | **Secret sums** | Coloured groups of squares tell only their result. Children find out which numbers make it, with no number twice in a row or a column. Plus first, then minus and times. | `sudoku` |
+| **The same tower** | Children move coloured rings from pole to pole, always only the top one, until their tower looks like the one under the glass. You choose the number of rings: from 2 to 7. | `tower` |
+| **The moving tower** | The famous old puzzle, known as the Tower of Hanoi: children move a tower to another pole, one ring at a time, and never lay a big ring on a small one. With a page to cut out and play on paper. | `tower` |
 
 ## Board games and skill
 
@@ -138,6 +146,11 @@ common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 | **Land softly** | Children brake a falling spaceship with its engine and land it on the Moon, on Mars and on the Earth. | `pilot` |
 | **Past the planets** | Children steer a spaceship past planets that pull it, all the way to the space station. | `pilot` |
 | **Dive with the submarine** | Children let water into the tanks to sink and press it out with air to rise. Later they work the propeller and the rudder as well. | `pilot` |
+| **The big puzzle of the world** | Children put the continents, and later the oceans, in their place on a map of the world, and then find them by their names. | `map` |
+| **Find the country** | Children put countries into the map like pieces of a puzzle and find them by their names. Choose the part of the world. The first round begins with Lebanon wherever it is on the map. Only members of the United Nations are asked for. | `map` |
+| **My Lebanon** | Children put together the map of Lebanon from eight governorates and later find their capitals. The borders are simplified, and Keserwan-Jbeil, a governorate of its own since 2017, is still shown as a part of Mount Lebanon. | `map` |
+| **Where do they live?** | Children bring animals to the forest, the savanna, the desert, the sea or the ice, and at the highest level to their continent. | `map` |
+| **Famous places** | Children take twelve famous places, from the temples of Baalbek to Machu Picchu, to their countries. Every one of them has something true to tell. | `map` |
 | **Look and listen** | Every picture comes close when it is touched, says its name and tells something surprising. Then come questions about what was seen. | `discover` |
 | **The solar system** | Children fly to the Sun and its planets, compare them with the Earth, answer questions and put the planets in order. | `discover` |
 | **Questions about the world** | Ready-made questions about animals, nature, the body, the Earth and everyday life. After each answer, children learn one surprising thing more. You choose the topics. | `quiz` |
@@ -175,6 +188,9 @@ common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 | **A maze at night** | Only the places around the friend can be seen. A lantern shows the whole maze for a moment, and children remember the way. | `maze` |
 | **Build like the plan** | A plan shows where everything belongs. Children steer a crane with arrows or a finger and carry each thing to its place, later around posts and without lines to count. | `crane` |
 | **Follow the steps** | Cards tell the way to the treasure, such as 2 to the right and 3 up. First they show arrows, later words, and children follow them in their head. | `treasure` |
+| **Follow the arrows** | A row of arrows is given, and children find out where it leads: step by step with the robot, tile by tile, or at one glance. | `robot-grid` |
+| **Forward, left, right** | The orders are forward, turn left and turn right, seen from the robot. Children follow them and learn to take its place. | `robot-grid` |
+| **The wheel that repeats** | A wheel with very few places repeats its orders until the robot is at the goal. Later there are orders with a condition: if there is a stone in front, turn. | `robot-grid` |
 
 ## Computers and safety
 
@@ -210,7 +226,7 @@ default, so a game is ready as soon as it has been chosen.
 | `sorting` | Pictures to sort: 2 to 60 | Pictures in each round ●, Rounds ● |
 | `pattern` | Pictures: 2 to 40 | What children do, Kinds of patterns ●, Empty places ●, Rounds ●, Pictures to choose from ● |
 | `listen-select` | Pictures: 2 to 60 | The child hears, Pictures to choose from ●, Rounds ●, Also show the word |
-| `robot-grid` | Who walks: none or up to 1; The goal: none or up to 1; Obstacles: none or up to 6; Things to pick up: none or up to 1 | What children do, Commands ●, Repeat block ●, Rounds ●, Width of the map ●, Height of the map ●, Number of obstacles ●, Number of things to pick up ● |
+| `robot-grid` | Who walks: none or up to 1; The goal: none or up to 1; Obstacles: none or up to 6; Things to pick up: none or up to 1 | What children do, Commands ●, Repeat block ●, What children show ●, How often the wheel turns ●, Longest row of orders ●, Places on the wheel ●, Rounds ●, Width of the map ●, Height of the map ●, Number of obstacles ●, Number of things to pick up ● |
 | `line-up` | none | Game, How the friend plays ●, Matches ●, Columns ● |
 | `typing` | Pictures: none or up to 120 | What children do, Different letters ●, Shapes of the letters ●, They come down ●, At the same time ●, Largest number ●, Help with the word ●, Letters of the longest word ●, The right key glows ●, Accents and hamza count, How many come down in a round ●, Rounds ●, Order of the keys |
 | `music` | none | What children do, Most notes in a round ●, Help for the eyes ●, Clef ●, Songs, Rounds ● |
@@ -236,7 +252,11 @@ default, so a game is ready as soon as it has been chosen.
 | `shop` | Goods in the shop: 1 to 60 | What children do, Money ●, Prices with cents ●, Largest amount ●, Show the sum so far ●, Questions ●, Rounds ●, A star for few coins ●, Coins and notes in the purse ●, Things on the shelf ● |
 | `fractions` | none | Game, What is divided, Questions, Most parts of a whole ●, Other names of the same amount ●, More than one whole ●, Cards to choose from ●, Numbers without pictures ●, Numbers up to ●, Rounds ● |
 | `sudoku` | Pictures: 4 to 12 | Calculate as well, Signs, Size of the board ●, Empty squares ●, Size of the board ●, Calculations ●, Puzzles ● |
+| `tower` | none | Rings in the first round ●, Rings in the last round ●, Towers ● |
+| `scales` | Things for the pans: 3 to 60 | What lies on the scales, Units, Weight of the parcels ●, Choose the label of the parcel at the end ●, Things in one task ●, Things to put on a pan, at most ●, Largest sum ●, Weights on both pans ●, Show how much lies on each pan ●, Rounds ●, Weights to choose from ● |
+| `compare` | Things to compare: none or up to 40 | Game, Question ●, Things in a group at most ●, Sometimes both have the same ●, What is compared ●, Largest number ●, Also show how many that is ●, Signs in the sums, Numbers in a round ●, Rounds ● |
 | `number-line` | What waits at the end of the jumps: none or up to 40 | Game, Largest number ●, From house to house ●, Houses in the street ●, Missing numbers at most ●, A line without marks ●, Numbers on the ruler ●, Tenths, How far it is ●, Largest number ●, Also jump back ●, How children answer ●, Rounds ● |
+| `map` | Animals: none or up to 60 | What the map is about, Part of the world, What children do, Also the animals of this game, Pieces in one round ●, Countries: 1 well known, 2 more, 3 many ●, Animals go to ●, Pieces show the shape of the land ●, Places show the colour of their piece ●, Also oceans ●, Also the capitals of the governorates ●, Rounds ● |
 | `discover` | Pictures: none or up to 60 | What there is to discover, Second language, Things to visit ●, Answers to choose from ●, Answers are ● |
 | `quiz` | Words from pictures: none or up to 120 | What the game asks, Topics, Word classes, Read questions and answers aloud, Where the words appear, Answers to choose from ●, Words in a list ●, Pace of the words ●, Questions after each list ●, Rounds ● |
 | `number-hunt` | none | What children look for, Kinds of sums ●, Number on the sign ●, Largest number ●, Multiples of ●, Numbers to divide ●, Largest number ●, Size of the garden ●, A sleepy snail ●, Gardens ● |

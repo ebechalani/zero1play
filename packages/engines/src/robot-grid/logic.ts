@@ -2,6 +2,9 @@ import { forLevel, zId, type Difficulty, type EngineLogic, type Resource } from 
 import { z } from 'zod';
 import { setLevel, startingConfig, zIds, zLevels } from '../kit/config.ts';
 import { isPicture, text } from '../kit/pictures.ts';
+import { ANSWERS, ordersFor, type Answer } from './orders.ts';
+import { isPossibleWheel, planOrders, planWheels, wheelControl } from './plans.ts';
+import { TURNINGS, type Turning, type WheelAnswer, type WheelOrder } from './wheel.ts';
 import { ARROW_COMMANDS, breakProgram, countBlocks, DIRECTIONS, inventMap, runProgram, solve, solveWithRepeats, TURN_COMMANDS, type Block, type Command, type Control, type RobotMap } from './world.ts';
 
 export const MAP_LIMITS = { cols: [2, 8], rows: [2, 6] } as const;
@@ -20,8 +23,12 @@ export const zRobotMap = z
 export type DrawnMap = z.output<typeof zRobotMap>;
 
 export const zRobotConfig = z.object({
-  /** Write a program, or repair one that has a mistake. */
-  mode: z.enum(['program', 'debug']).default('program'),
+  /**
+   * Write a program, or repair one that has a mistake. The other way round, the orders are given and the child
+   * shows where they lead: with arrows (`read`), or seen from the robot (`read-turns`). `loop`: a few orders on
+   * a wheel that goes round again and again.
+   */
+  mode: z.enum(['program', 'debug', 'read', 'read-turns', 'loop']).default('program'),
   /** Null: `env.friend` walks, the mascot who does not explain the game. */
   robotId: zId.nullable().default(null),
   /** Null: a flag marks the goal. */
@@ -39,11 +46,17 @@ export const zRobotConfig = z.object({
       walls: z.number().int().min(0).max(16),
       items: z.number().int().min(0).max(3),
       rounds: z.number().int().min(1).max(12),
+      /** What the child shows when the orders are given, and the longest row of them. */
+      answer: z.enum(ANSWERS),
+      orders: z.number().int().min(2).max(14),
+      /** Places on the wheel, and how often it goes round. */
+      slots: z.number().int().min(1).max(4),
+      turning: z.enum(TURNINGS),
     },
     {
-      1: { control: 'arrows', repeat: false, cols: 4, rows: 3, walls: 2, items: 0, rounds: 4 },
-      2: { control: 'turns', repeat: false, cols: 5, rows: 4, walls: 4, items: 1, rounds: 4 },
-      3: { control: 'turns', repeat: true, cols: 6, rows: 5, walls: 6, items: 1, rounds: 4 },
+      1: { control: 'arrows', repeat: false, cols: 4, rows: 3, walls: 2, items: 0, rounds: 4, answer: 'steps', orders: 5, slots: 2, turning: 'given' },
+      2: { control: 'turns', repeat: false, cols: 5, rows: 4, walls: 4, items: 1, rounds: 4, answer: 'path', orders: 8, slots: 4, turning: 'set' },
+      3: { control: 'turns', repeat: true, cols: 6, rows: 5, walls: 6, items: 1, rounds: 4, answer: 'end', orders: 11, slots: 3, turning: 'until' },
     },
   ),
 });
@@ -64,6 +77,25 @@ export interface RobotRound {
   goalId: string | null;
   itemId: string | null;
   wallIds: string[];
+  /** The orders are given (`solution`), and this is what the child shows. */
+  answer?: Answer;
+  /** A wheel to fill. It has `maxBlocks` places, and one answer is known. */
+  wheel?: WheelAnswer & { turning: Turning; orders: WheelOrder[] };
+}
+
+const isWriting = ({ mode }: RobotConfig) => mode === 'program' || mode === 'debug';
+const isReading = ({ mode }: RobotConfig) => mode === 'read' || mode === 'read-turns';
+/** How the robot is told where to go. Some games decide that themselves. */
+export function controlOf(config: RobotConfig, difficulty: Difficulty): Control {
+  if (isReading(config)) return config.mode === 'read' ? 'arrows' : 'turns';
+  const level = forLevel(config.levels, difficulty);
+  return config.mode === 'loop' ? wheelControl(level) : level.control;
+}
+/** The robot can do what the game wants on this map. */
+export function isPossible(config: RobotConfig, difficulty: Difficulty, map: RobotMap): boolean {
+  if (config.mode === 'loop') return isPossibleWheel(forLevel(config.levels, difficulty), map);
+  const control = controlOf(config, difficulty);
+  return (isReading(config) ? ordersFor(map, control) : solve(map, control)) !== null;
 }
 
 type Task = Pick<RobotRound, 'map' | 'solution'>;
@@ -87,17 +119,29 @@ function roomFor({ map, solution }: Task, needsRing: boolean): number {
   return needsRing && blocks < steps ? Math.min(plenty, steps - 1) : plenty;
 }
 
-const levelNumber = (id: 'cols' | 'rows' | 'walls' | 'items' | 'rounds', label: ReturnType<typeof text>, min: number, max: number, advanced = true) => ({
+type LevelNumber = 'cols' | 'rows' | 'walls' | 'items' | 'rounds' | 'orders' | 'slots';
+const levelNumber = (id: LevelNumber, label: ReturnType<typeof text>, min: number, max: number, advanced = true, visible: (config: RobotConfig) => boolean = () => true) => ({
   id,
   type: 'number' as const,
   level: true,
   advanced,
+  visible,
   label,
   min,
   max,
   get: (config: RobotConfig, level: Difficulty) => config.levels[level][id],
   set: (config: RobotConfig, value: number, level: Difficulty) => setLevel(config, level, { [id]: value }),
 });
+/** Short, like all sentences of the friend. */
+const ASK: Record<Answer, ReturnType<typeof text>> = {
+  steps: text('Follow the orders, one by one.', 'Suis les ordres, un par un.', 'نَتْبَعُ الْأَوَامِرَ وَاحِدًا وَاحِدًا.'),
+  path: text('Touch every tile of the way.', 'Touche toutes les cases du chemin.', 'نَلْمِسُ كُلَّ مُرَبَّعَاتِ الطَّرِيق.'),
+  end: text('Where does the way end?', 'Où finit le chemin ?', 'أَيْنَ يَنْتَهِي الطَّرِيق؟'),
+};
+const FILL = {
+  given: text('Fill the wheel, then press play.', 'Remplis la roue, puis touche le bouton vert.', 'نَمْلَأُ الْعَجَلَةَ، ثُمَّ نَضْغَطُ زِرَّ التَّشْغِيل.'),
+  until: text('Fill the wheel. It turns until we are there.', 'Remplis la roue. Elle tourne jusqu’au but.', 'نَمْلَأُ الْعَجَلَة، فَتَدُورُ حَتَّى نَصِل.'),
+};
 const single = (id: 'robotId' | 'goalId' | 'itemId') => ({
   min: 0,
   max: 1,
@@ -107,7 +151,7 @@ const single = (id: 'robotId' | 'goalId' | 'itemId') => ({
 
 export const robotGrid: EngineLogic<RobotConfig, RobotRound> = {
   id: 'robot-grid',
-  version: '1.0.0',
+  version: '1.1.0',
   name: text('Robot coding', 'Programmer un robot', 'بَرْمَجَةُ الرُّوبُوت'),
   description: text('Give a robot commands so that it reaches its goal.', 'Guider un robot jusqu’à son but avec des commandes.', 'أعطِ الروبوت أوامر ليصل إلى هدفه.'),
   schema: zRobotConfig,
@@ -125,10 +169,13 @@ export const robotGrid: EngineLogic<RobotConfig, RobotRound> = {
     });
   },
   // Short, because on a phone the companion says it in a narrow bubble. It does not say who walks: that may also be a tractor or a rocket.
-  instructions: ({ mode }) =>
-    mode === 'debug'
+  instructions: (config, difficulty) => {
+    if (isReading(config)) return ASK[forLevel(config.levels, difficulty).answer];
+    if (config.mode === 'loop') return forLevel(config.levels, difficulty).turning === 'until' ? FILL.until : FILL.given;
+    return config.mode === 'debug'
       ? text('Find the mistake and repair it.', 'Trouve l’erreur et corrige-la.', 'نَبْحَثُ عَنِ الْخَطَأِ وَنُصْلِحُه.')
-      : text('Show the way, then press play.', 'Montre le chemin, puis touche le bouton vert.', 'نَدُلُّ عَلَى الطَّرِيقِ، ثُمَّ نَضْغَطُ زِرَّ التَّشْغِيل.'),
+      : text('Show the way, then press play.', 'Montre le chemin, puis touche le bouton vert.', 'نَدُلُّ عَلَى الطَّرِيقِ، ثُمَّ نَضْغَطُ زِرَّ التَّشْغِيل.');
+  },
   resourceIds: ({ robotId, goalId, itemId, wallIds }) => [...new Set([robotId, goalId, itemId, ...wallIds].filter((id) => id !== null))],
 
   slots: [
@@ -154,6 +201,9 @@ export const robotGrid: EngineLogic<RobotConfig, RobotRound> = {
       options: [
         { value: 'program', label: text('Write a program', 'Écrire un programme', 'كتابة برنامج') },
         { value: 'debug', label: text('Repair a program', 'Réparer un programme', 'إصلاح برنامج') },
+        { value: 'read', label: text('Follow arrows', 'Suivre des flèches', 'اتباع الأسهم') },
+        { value: 'read-turns', label: text('Follow turns', 'Suivre des virages', 'اتباع الانعطافات') },
+        { value: 'loop', label: text('Fill a wheel that repeats', 'Remplir une roue qui répète', 'ملء عجلة تكرر الأوامر') },
       ],
       get: (config) => config.mode,
       set: (config, value) => ({ ...config, mode: value as RobotConfig['mode'] }),
@@ -162,6 +212,7 @@ export const robotGrid: EngineLogic<RobotConfig, RobotRound> = {
       id: 'control',
       type: 'choice',
       level: true,
+      visible: (config) => !isReading(config),
       label: text('Commands', 'Commandes', 'الأوامر'),
       help: text('Arrows are easier. Turning teaches children to think from the point of view of the robot.', "Les flèches sont plus faciles. Tourner apprend à se mettre à la place du robot.", 'الأسهم أسهل. أما الدوران فيعلّم الطفل التفكير من منظور الروبوت.'),
       options: [
@@ -175,28 +226,70 @@ export const robotGrid: EngineLogic<RobotConfig, RobotRound> = {
       id: 'repeat',
       type: 'toggle',
       level: true,
+      visible: isWriting,
       label: text('Repeat block', 'Bloc « répéter »', 'كتلة التكرار'),
       get: (config, level) => config.levels[level].repeat,
       set: (config, repeat, level) => setLevel(config, level, { repeat }),
     },
+    {
+      id: 'answer',
+      type: 'choice',
+      level: true,
+      visible: isReading,
+      label: text('What children show', 'Ce que les enfants montrent', 'ما يدل عليه الأطفال'),
+      options: [
+        { value: 'steps', label: text('Every step with the robot', 'Chaque pas avec le robot', 'كل خطوة مع الروبوت') },
+        { value: 'path', label: text('Every tile of the way', 'Chaque case du chemin', 'كل مربع في الطريق') },
+        { value: 'end', label: text('Only the last tile', 'Seulement la dernière case', 'المربع الأخير فقط') },
+      ],
+      get: (config, level) => config.levels[level].answer,
+      set: (config, value, level) => setLevel(config, level, { answer: value as Answer }),
+    },
+    {
+      id: 'turning',
+      type: 'choice',
+      level: true,
+      visible: ({ mode }) => mode === 'loop',
+      label: text('How often the wheel turns', 'Nombre de tours de la roue', 'عدد دورات العجلة'),
+      help: text(
+        'Until the goal is reached there are also orders with a condition: turn if there is a stone in front.',
+        'Jusqu’au but, il y a aussi des ordres avec une condition : tourner s’il y a une pierre devant.',
+        'حتى بلوغ الهدف توجد أيضًا أوامر مشروطة: الانعطاف إذا كان أمام الروبوت حجر.',
+      ),
+      options: [
+        { value: 'given', label: text('The number is given', 'Le nombre est donné', 'العدد معطى') },
+        { value: 'set', label: text('Children set the number', 'Les enfants règlent le nombre', 'يضبط الأطفال العدد') },
+        { value: 'until', label: text('Until the goal is reached', 'Jusqu’au but', 'حتى بلوغ الهدف') },
+      ],
+      get: (config, level) => config.levels[level].turning,
+      set: (config, value, level) => setLevel(config, level, { turning: value as Turning }),
+    },
+    levelNumber('orders', text('Longest row of orders', 'Plus longue suite d’ordres', 'أطول صف من الأوامر'), 2, 14, false, isReading),
+    levelNumber('slots', text('Places on the wheel', 'Places sur la roue', 'عدد الأماكن على العجلة'), 1, 4, false, ({ mode }) => mode === 'loop'),
     levelNumber('rounds', text('Rounds', 'Manches', 'الجولات'), 1, 12, false),
     levelNumber('cols', text('Width of the map', 'Largeur de la carte', 'عرض الخريطة'), 3, 8),
     levelNumber('rows', text('Height of the map', 'Hauteur de la carte', 'ارتفاع الخريطة'), 2, 6),
     levelNumber('walls', text('Number of obstacles', 'Nombre d’obstacles', 'عدد العوائق'), 0, 16),
-    levelNumber('items', text('Number of things to pick up', 'Nombre d’objets à ramasser', 'عدد الأشياء للالتقاط'), 0, 3),
+    levelNumber('items', text('Number of things to pick up', 'Nombre d’objets à ramasser', 'عدد الأشياء للالتقاط'), 0, 3, true, ({ mode }) => mode !== 'loop'),
   ],
 
   validate: (config, ctx) =>
     config.maps
       .map((map, index) => ({ map, index }))
-      .filter(({ map }) => map.level === ctx.difficulty && solve(map, forLevel(config.levels, map.level).control) === null)
+      .filter(({ map }) => map.level === ctx.difficulty && !isPossible(config, map.level, map))
       .map(({ index }) => ({
         level: 'error' as const,
         slotId: 'maps',
-        message: text(`On map ${index + 1} the robot cannot reach the goal.`, `Sur la carte ${index + 1}, le robot ne peut pas atteindre le but.`, `في الخريطة ${index + 1} لا يستطيع الروبوت الوصول إلى الهدف.`),
+        message: config.mode === 'loop'
+          ? text(`On map ${index + 1} no wheel with so few places leads to the goal.`, `Sur la carte ${index + 1}, aucune roue avec si peu de places ne mène au but.`, `في الخريطة ${index + 1} لا توجد عجلة بهذا العدد القليل من الأماكن توصل إلى الهدف.`)
+          : text(`On map ${index + 1} the robot cannot reach the goal.`, `Sur la carte ${index + 1}, le robot ne peut pas atteindre le but.`, `في الخريطة ${index + 1} لا يستطيع الروبوت الوصول إلى الهدف.`),
       })),
   plan: (config, ctx) => {
     const { rng, rules, difficulty } = ctx;
+    const known = (id: string | null) => (id && ctx.resource(id) ? id : null);
+    const look = { robotId: known(config.robotId), goalId: known(config.goalId), itemId: known(config.itemId), wallIds: config.wallIds.filter((id) => known(id)) };
+    if (isReading(config)) return planOrders(config, ctx, look);
+    if (config.mode === 'loop') return planWheels(config, ctx, look);
     const level = forLevel(config.levels, difficulty);
     const task = (map: RobotMap): Task | null => {
       const solution = level.repeat ? solveWithRepeats(map, level.control) : solve(map, level.control)?.map((type): Block => ({ type }));
@@ -220,10 +313,10 @@ export const robotGrid: EngineLogic<RobotConfig, RobotRound> = {
         ? drawn.slice(0, rules.rounds ?? drawn.length)
         : // The easiest comes first.
           Array.from({ length: rules.rounds ?? level.rounds }, invent).sort((a, b) => countBlocks(a.solution) - countBlocks(b.solution));
-    const known = (id: string | null) => (id && ctx.resource(id) ? id : null);
     const isLoop = level.repeat && config.mode === 'program';
     return tasks.map(
       ({ map, solution }, index): RobotRound => ({
+        ...look,
         map,
         control: level.control,
         commands: [...(level.control === 'arrows' ? ARROW_COMMANDS : TURN_COMMANDS)],
@@ -231,10 +324,6 @@ export const robotGrid: EngineLogic<RobotConfig, RobotRound> = {
         starter: config.mode === 'debug' ? breakProgram(rng, map, solution) : isLoop && index === 0 ? firstRing(solution) : [],
         solution,
         maxBlocks: roomFor({ map, solution }, isLoop && index >= tasks.length / 2),
-        robotId: known(config.robotId),
-        goalId: known(config.goalId),
-        itemId: known(config.itemId),
-        wallIds: config.wallIds.filter((id) => known(id)),
       }),
     );
   },
@@ -247,6 +336,7 @@ export const robotGrid: EngineLogic<RobotConfig, RobotRound> = {
     return {
       ideas: [
         { id: 'robot-grid:program', templateId: 'robot-first-steps', engineId: 'robot-grid', title: text('Show the way', 'Montre le chemin', 'لِنُرِ الرُّوبُوتَ الطَّرِيق'), reason, config: config({ mode: 'program' }), score: 0.35 },
+        { id: 'robot-grid:read', templateId: 'follow-the-arrows', engineId: 'robot-grid', title: text('Follow the arrows', 'Suis les flèches', 'لِنَتْبَعِ الْأَسْهُم'), reason: text('One picture waits at the end of the way.', 'Une image attend au bout du chemin.', 'تنتظر صورة في نهاية الطريق.'), config: config({ mode: 'read' }), score: 0.3 },
         { id: 'robot-grid:debug', templateId: 'robot-debug', engineId: 'robot-grid', title: text('Repair the program', 'Répare le programme', 'لِنُصْلِحِ الْبَرْنَامَج'), reason, config: config({ mode: 'debug' }), score: 0.25 },
       ],
       missing: [],

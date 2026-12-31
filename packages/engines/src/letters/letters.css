@@ -223,10 +223,6 @@
     line-height: 1;
     margin-top: -0.1em;
   }
-  /* Some paints have white letters. Without the paint nobody could read them. */
-  .le-tile[data-state='disabled'] b {
-    color: var(--color-ink);
-  }
   .le-tile b:lang(ar),
   .le-tile:lang(ar) b {
     margin-top: -0.38em;

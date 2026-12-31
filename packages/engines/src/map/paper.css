@@ -1,0 +1,107 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mp-paper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5mm;
+    height: 100%;
+    color: #1e2a5a;
+    font-family: var(--font-display);
+  }
+  .mp-paper-map {
+    flex: none;
+    border: 0.4mm solid #5c6a99;
+    border-radius: 4mm;
+  }
+  .mp-paper-words {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2mm 5mm;
+    margin: 0;
+    font-size: 5mm;
+  }
+  .mp-paper-words small {
+    flex-basis: 100%;
+    font-size: 4.2mm;
+    text-align: center;
+  }
+  .mp-paper-words b {
+    font-weight: 600;
+  }
+  .mp-paper-words i {
+    display: inline-grid;
+    place-items: center;
+    width: 6.6mm;
+    height: 6.6mm;
+    border: 0.4mm solid #1e2a5a;
+    border-radius: 50%;
+    font-size: 4.4mm;
+    font-style: normal;
+    font-weight: 700;
+  }
+  .mp-paper-lines {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm 10mm;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mp-paper-lines[data-wide] {
+    grid-template-columns: 1fr;
+    gap: 1.5mm;
+  }
+  .mp-paper-lines li {
+    display: flex;
+    align-items: center;
+    gap: 3mm;
+  }
+  .mp-paper-lines li > b {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 8mm;
+    height: 8mm;
+    border: 0.45mm solid #1e2a5a;
+    border-radius: 50%;
+    font-size: 5mm;
+  }
+  .mp-paper-things {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4mm 6mm;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mp-paper-things li {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 1mm;
+  }
+  .mp-paper-picture {
+    width: 25mm;
+    height: 25mm;
+  }
+  .mp-paper-picture > * {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .mp-paper-things .z1-print-answer small {
+    font-size: 3.6mm;
+    line-height: 1.1;
+  }
+  .mp-paper-things li > small {
+    font-size: 4mm;
+    line-height: 1.25;
+    text-align: center;
+  }
+}

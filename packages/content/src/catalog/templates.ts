@@ -29,7 +29,11 @@ import pilot from './templates/pilot.ts';
 import shop from './templates/shop.ts';
 import fractions from './templates/fractions.ts';
 import sudoku from './templates/sudoku.ts';
+import tower from './templates/tower.ts';
+import scales from './templates/scales.ts';
+import compare from './templates/compare.ts';
 import numberLine from './templates/number-line.ts';
+import map from './templates/map.ts';
 import discover from './templates/discover.ts';
 import quiz from './templates/quiz.ts';
 import numberHunt from './templates/number-hunt.ts';
@@ -38,6 +42,7 @@ import letters from './templates/letters.ts';
 import sums from './templates/sums.ts';
 import columns from './templates/columns.ts';
 import memory from './templates/memory.ts';
+import robotGrid from './templates/robot-grid.ts';
 
 const templates: TemplateDraft[] = [
   ...first,
@@ -66,7 +71,11 @@ const templates: TemplateDraft[] = [
   ...shop,
   ...fractions,
   ...sudoku,
+  ...tower,
+  ...scales,
+  ...compare,
   ...numberLine,
+  ...map,
   ...discover,
   ...quiz,
   ...numberHunt,
@@ -75,6 +84,7 @@ const templates: TemplateDraft[] = [
   ...sums,
   ...columns,
   ...memory,
+  ...robotGrid,
 ];
 
 export default templates.map((template, order): TemplateSeed => ({ ...template, order }));

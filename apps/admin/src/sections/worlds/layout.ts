@@ -47,16 +47,18 @@ export interface Layout {
   /** The arrows to the other parts of a long path, and the row with a dot for each part. */
   back: Point | null;
   on: Point | null;
-  hasDots: boolean;
+  dots: number | null;
   buttons: Obstacle[];
   names: Obstacle[];
 }
 
 export const pagesOn = (screen: Size, games: number) => {
-  const { path } = frameOf(screen, false);
-  return partsOf(games, roomOf(path, false)).pages;
+  return partsOf(games, roomOf(frameOf(screen, false), false)).pages;
 };
-const roomOf = ({ left, width, height }: Box, rtl: boolean): TrailRoom => ({ width, height, before: left, after: left, rtl });
+const roomOf = ({ path: { left, top, width, height }, friend, inset }: Pick<Layout, 'path' | 'friend' | 'inset'>, rtl: boolean): TrailRoom => {
+  const reach = friend.top < top + height ? Math.max(0, inset + friend.width - left) : 0;
+  return { width, height, before: left, after: left, rtl, friend: reach };
+};
 
 /** The parts of the screen: the same sums as in world.css and screen-head.css of the app. */
 function frameOf(screen: Size, rtl: boolean) {
@@ -80,7 +82,7 @@ function frameOf(screen: Size, rtl: boolean) {
 export function layoutOf(screen: Size, games: number, page: number, rtl: boolean): Layout {
   const frame = frameOf(screen, rtl);
   const { left, top } = frame.path;
-  const { points, size, ...part } = layPage(games, page, roomOf(frame.path, rtl));
+  const { points, size, ...part } = layPage(games, page, roomOf(frame, rtl));
   return { ...frame, ...part, stop: size, points: points.map(({ x, y }) => ({ x: x + left, y: y + top })) };
 }
 

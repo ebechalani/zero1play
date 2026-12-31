@@ -89,7 +89,11 @@ export function WorldScene({ world, games, layout, hidden }: WorldSceneProps) {
           <div className="world-scene-path" data-tall={path.width < path.height || undefined} style={{ left: path.left, top: path.top, width: path.width, height: path.height }}>
             {back && <RoundButton icon="previous" label="" color="white" size="lg" className="world-turn" style={{ left: back.x, top: back.y }} onClick={() => {}} />}
             {on && <RoundButton icon="next" label="" color="white" size="lg" className="world-turn" style={{ left: on.x, top: on.y }} onClick={() => {}} />}
-            {layout.hasDots && <PagerDots count={layout.pages} index={layout.page} onChange={() => {}} className="world-dots" />}
+            {layout.dots !== null && (
+              <div className="world-dots" style={{ left: layout.dots }}>
+                <PagerDots count={layout.pages} index={layout.page} onChange={() => {}} />
+              </div>
+            )}
           </div>
         </>
       )}

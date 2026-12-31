@@ -34,7 +34,11 @@ import { cover as pilot } from './pilot.tsx';
 import { cover as shop } from './shop.tsx';
 import { cover as fractions } from './fractions.tsx';
 import { cover as sudoku } from './sudoku.tsx';
+import { cover as tower } from './tower.tsx';
+import { cover as scales } from './scales.tsx';
+import { cover as compare } from './compare.tsx';
 import { cover as numberLine } from './number-line.tsx';
+import { cover as map } from './map.tsx';
 import { cover as discover } from './discover.tsx';
 import { cover as quiz } from './quiz.tsx';
 import { cover as numberHunt } from './number-hunt.tsx';
@@ -77,7 +81,11 @@ export const COVERS: Readonly<Record<EngineId, EngineCover>> = {
   shop,
   fractions,
   sudoku,
+  tower,
+  scales,
+  compare,
   'number-line': numberLine,
+  map,
   discover,
   quiz,
   'number-hunt': numberHunt,

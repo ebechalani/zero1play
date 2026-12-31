@@ -35,8 +35,8 @@ went through the list of its activities and asked for each one whether a child f
 of game here, too. Only the kinds were compared. The games, pictures, sounds, words and rules of play are our
 own, and nothing was copied.
 
-Version 26.1 of GCompris has 198 activities. **For 156 of them there is a game of that kind here**, and the other 42 are being built (section 3).
-20 kinds of games go beyond that list. [GAMES.md](GAMES.md) shows them all.
+Version 26.1 of GCompris has 198 activities. **For 170 of them there is a game of that kind here**, and the other 28 are being built (section 3).
+21 kinds of games go beyond that list. [GAMES.md](GAMES.md) shows them all.
 
 ## 3. Still planned
 
@@ -48,15 +48,11 @@ These come next, so that no kind of game from the comparison is missing:
 | `lab` | The water cycle, a canal lock, energy for a town |
 | `clock` | Read and set a clock |
 | `traffic` | Free the way for the taxi |
-| `tower` | Build the same tower, and move a tower ring by ring |
-| `scales` | Balance two pans with things or weights |
 | `share` | Share fairly between friends |
-| `compare` | More, less or equal; even or odd |
 | `lights` | Switch off every window of a house |
 | `map-colors` | Neighbours need different colours |
 | `train` | Remember a train and build it again |
 | `odd-one-out` | Which one does not belong? |
-| `map` | Continents, countries, animals and famous buildings; the regions of Lebanon |
 | `calendar` | Find a day, and count days |
 | `family` | Who is who in a family tree |
 | `secret-code` | Open a lock by clever trying, and guess a number |
@@ -65,7 +61,6 @@ These come next, so that no kind of game from the comparison is missing:
 | `mill` | Nine men’s morris |
 | `mancala` | The old seed game of Africa |
 | `last-marble` | Take marbles, but not the last one |
-| `robot-grid` | A robot that reads turns, repeats and repairs a program |
 
 And these are ideas for later.
 

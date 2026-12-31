@@ -3,6 +3,11 @@
 <!-- The page with the installers shows the part of its version (tools/release.ts). It is written for teachers and
 parents: what is possible now, and not how it was built. The newest version stands first. -->
 
+## 0.5.0
+
+- **161 kinds of games**, and 242 games on the islands. There are maps of the world and of Lebanon,
+  scales and weights, towers with three sticks, numbers and groups to compare, and new tasks for the robot.
+
 ## 0.4.0
 
 - **145 kinds of games**, and 224 games on the islands. There are a toy crane, a ball on a tilting board,

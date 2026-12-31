@@ -1,8 +1,8 @@
-import { useEffect, useRef, type CSSProperties, type RefObject } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { Drawing } from '@zero1/art';
 import type { Expression } from '@zero1/core';
 import { CharacterView, Picture, type StageEnv } from '@zero1/engine-sdk';
-import { FLAG, ROCK, STAR, wallAt } from './drawings.ts';
+import { FLAG, GIFT, ROCK, STAR, wallAt } from './drawings.ts';
 import { RIM, type Box } from './layout.ts';
 import type { RobotRound } from './logic.ts';
 import { DIRECTIONS, same, type Cell, type Direction, type Step } from './world.ts';
@@ -27,17 +27,23 @@ interface BoardProps {
   /** Counts the steps. When the last one was a bump, the robot leans against what is in the way. */
   bump: { key: number; dir: Direction } | null;
   taken: ReadonlySet<number>;
+  /** Counts how often the robot shook its head. */
+  shake?: number;
   /** The things to pick up ask for attention. */
   calling: boolean;
   /** Where the robot has been: it leaves prints on these tiles. */
   trail: readonly Cell[];
   /** The last step of a walk that did not arrive. The place stays marked, so that one can see what to change. */
-  stopped: Step | undefined;
+  stopped: Pick<Step, 'x' | 'y' | 'dir' | 'bump'> | undefined;
   /** Dots on the next tiles. */
   way: readonly Cell[];
   /** The robot has arrived, and its whole world is happy. */
   won: boolean;
   goal: RefObject<HTMLDivElement | null>;
+  /** Nobody knows the goal yet: something is hidden there. Later it comes out, and then the robot holds it up. */
+  prize?: 'hidden' | 'found' | 'held';
+  /** Something to touch, above everything. It is as big as all the tiles together. */
+  children?: ReactNode;
 }
 
 const TOWARDS: Record<Direction, [number, number]> = { up: [0, -1], right: [1, 0], down: [0, 1], left: [-1, 0] };
@@ -46,14 +52,15 @@ const at = ({ x, y }: Cell, more?: CSSProperties) => ({ '--x': x, '--y': y, ...m
 const layer = (y: number, over = 0) => y * 4 + 2 + over;
 
 /** A floating toy world, seen from above. It looks the same in every language: right stays right. */
-export function Board({ round, env, room, cell, label, pose, face, pace, bump, taken, calling, trail, stopped, way, won, goal }: BoardProps) {
+export function Board({ round, env, room, cell, label, pose, face, pace, bump, shake = 0, taken, calling, trail, stopped, way, won, goal, prize, children }: BoardProps) {
   const { map, control } = round;
   const [width, height] = [(map.cols + RIM.side * 2) * cell, (map.rows + RIM.top + RIM.bottom) * cell];
   const body = useRef<HTMLDivElement>(null);
   const picture = (id: string | null, fallback: string, className: string) =>
     id ? <Picture resource={env.resource(id)} alt="" className={className} /> : <Drawing svg={fallback} className={className} />;
-  /** Everything comes down around the goal when the round begins, and a wave runs from there when it is solved. */
-  const far = ({ x, y }: Cell) => ({ '--far': Math.hypot(x - map.goal.x, y - map.goal.y).toFixed(1) }) as CSSProperties;
+  /** Everything comes down around the goal when the round begins, and a wave runs from there when it is solved. A hidden goal must not be given away. */
+  const centre = prize === 'hidden' ? map.start : map.goal;
+  const far = ({ x, y }: Cell) => ({ '--far': Math.hypot(x - centre.x, y - centre.y).toFixed(1) }) as CSSProperties;
 
   useEffect(() => {
     if (!bump || env.reducedMotion) return;
@@ -66,6 +73,13 @@ export function Board({ round, env, room, cell, label, pose, face, pace, bump, t
     return () => animation.cancel();
   }, [bump, pace, env.reducedMotion]);
 
+  useEffect(() => {
+    if (shake === 0 || env.reducedMotion) return;
+    const lean = (degrees: number) => ({ transform: `rotate(${degrees}deg)` });
+    const animation = body.current!.animate([lean(0), lean(-13), lean(11), lean(-7), lean(0)], { duration: 460 / env.speed, easing: 'ease-in-out' });
+    return () => animation.cancel();
+  }, [shake, env.reducedMotion, env.speed]);
+
   const tiles = Array.from({ length: map.rows * map.cols }, (_, i): Cell => ({ x: i % map.cols, y: Math.floor(i / map.cols) }));
   const walls = map.walls.map((wall) => ({ ...wall, picture: wallAt(round.wallIds, wall) }));
   const [dx, dy] = TOWARDS[pose.dir];
@@ -73,7 +87,7 @@ export function Board({ round, env, room, cell, label, pose, face, pace, bump, t
   return (
     <div
       className="rg-board"
-      role="img"
+      role={children ? 'group' : 'img'}
       aria-label={label}
       data-won={won || undefined}
       style={
@@ -90,7 +104,7 @@ export function Board({ round, env, room, cell, label, pose, face, pace, bump, t
       <div className="rg-island" />
       <div className="rg-land" style={{ left: RIM.side * cell, top: RIM.top * cell }}>
         {tiles.map((tile) => (
-          <i key={`${tile.x},${tile.y}`} className="rg-tile" data-dark={(tile.x + tile.y) % 2 === 1 || undefined} data-goal={same(tile, map.goal) || undefined} style={at(tile, far(tile))} />
+          <i key={`${tile.x},${tile.y}`} className="rg-tile" data-dark={(tile.x + tile.y) % 2 === 1 || undefined} data-goal={(prize !== 'hidden' && same(tile, map.goal)) || undefined} style={at(tile, far(tile))} />
         ))}
         {trail
           .filter((tile, i) => trail.findIndex((other) => same(other, tile)) === i)
@@ -123,16 +137,23 @@ export function Board({ round, env, room, cell, label, pose, face, pace, bump, t
             {picture(round.itemId, STAR, 'rg-picture')}
           </div>
         ))}
-        <div ref={goal} className="rg-thing rg-goal" style={at(map.goal, { zIndex: layer(map.goal.y), ...far(map.goal) })}>
-          {/* The goal and the things to pick up may both be stars. Only the goal has a flag. */}
-          {round.goalId && <Drawing svg={FLAG} className="rg-flag" />}
-          {picture(round.goalId, FLAG, 'rg-picture')}
-        </div>
+        {prize ? (
+          <div ref={goal} className="rg-thing rg-prize" data-prize={prize} style={at(map.goal, { zIndex: layer(map.goal.y, prize === 'held' ? 2 : 0) })}>
+            {prize !== 'hidden' && picture(round.goalId, GIFT, 'rg-picture')}
+          </div>
+        ) : (
+          <div ref={goal} className="rg-thing rg-goal" style={at(map.goal, { zIndex: layer(map.goal.y), ...far(map.goal) })}>
+            {/* The goal and the things to pick up may both be stars. Only the goal has a flag. */}
+            {round.goalId && <Drawing svg={FLAG} className="rg-flag" />}
+            {picture(round.goalId, FLAG, 'rg-picture')}
+          </div>
+        )}
         <div className="rg-thing rg-robot" style={at(pose, { zIndex: layer(pose.y, 1) })}>
           <div ref={body} className="rg-robot-body">
             <CharacterView id={round.robotId ?? env.friend} expression={face} look={TOWARDS[pose.dir]} still={env.reducedMotion} className="rg-robot-figure" />
           </div>
         </div>
+        {children}
       </div>
     </div>
   );

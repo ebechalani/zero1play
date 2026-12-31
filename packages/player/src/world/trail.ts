@@ -16,6 +16,8 @@ export interface TrailRoom {
   rtl?: boolean;
   /** Size of letters and buttons: more than 1 for somebody who wants them larger. */
   scale?: number;
+  /** How far the companion, who stands below, reaches into the lower corner where lines of text begin. */
+  friend?: number;
 }
 
 /** What is seen of a path at one time. */
@@ -35,8 +37,8 @@ export interface TrailPage {
   /** Middle of the arrow that leads back, and of the one that leads on. */
   back: Point | null;
   on: Point | null;
-  /** Whether there is room for a row with a dot for every part. Without it, the arrows are enough. */
-  hasDots: boolean;
+  /** Middle of the row with a dot for every part, or null where it has no room: then the arrows are enough. */
+  dots: number | null;
   /** Buttons that nothing may hide behind. */
   buttons: Obstacle[];
   /** The names of the stops, in two lines. */
@@ -61,7 +63,7 @@ const isWide = ({ width, height }: TrailRoom) => width >= height;
 
 /** How many stops fit on one screen and are still easy to touch. */
 export function partsOf(count: number, room: TrailRoom): { perPage: number; pages: number; foot: number } {
-  const { width, height, scale = 1 } = room;
+  const { width, height, scale = 1, friend = 0 } = room;
   const fit = (foot: number) => {
     if (isWide(room)) return clamp(Math.floor(width / (165 * scale)), width < 260 * scale ? 1 : 2, 8);
     const along = (height - foot) / scale;
@@ -71,12 +73,12 @@ export function partsOf(count: number, room: TrailRoom): { perPage: number; page
   if (count <= fit(0)) return { perPage: fit(0), pages: 1, foot: 0 };
   const withDots = partsWith(DOTS * scale);
   // A low window has room for the arrows only, and so has a narrow one when the path is very long.
-  return height < 340 * scale || withDots.pages * DOT * scale > width ? partsWith(0) : withDots;
+  return height < 340 * scale || withDots.pages * DOT * scale > width - friend ? partsWith(0) : withDots;
 }
 
 /** A winding trail through a box: from start to end when it is wide, from top to bottom when it is tall. */
 export function layPage(count: number, wantedPage: number, room: TrailRoom): TrailPage {
-  const { width, height, before, after, rtl = false, scale = 1 } = room;
+  const { width, height, before, after, rtl = false, scale = 1, friend = 0 } = room;
   const wide = isWide(room);
   const { perPage, pages, foot } = partsOf(count, room);
   const page = clamp(wantedPage, 0, pages - 1);
@@ -134,10 +136,13 @@ export function layPage(count: number, wantedPage: number, room: TrailRoom): Tra
   const line = curveThrough([...(hasBack ? [beyond(from, -400)] : []), ...points, ...(hasOn ? [beyond(to, 400)] : [])]);
 
   const buttons = [back, on].flatMap((at) => (at ? [{ left: at.x - half, top: at.y - half - 5, right: at.x + half, bottom: at.y + half + 5 }] : []));
-  const dots = (pages * DOT * scale) / 2;
-  if (foot > 0) buttons.push({ left: width / 2 - dots, top: height - foot, right: width / 2 + dots, bottom: height });
+  // The dots stand in the middle, or beside the companion where it would hide the first of them.
+  const reach = (pages * DOT * scale) / 2;
+  const besideFriend = Math.max(width / 2, friend + reach);
+  const dots = foot === 0 ? null : rtl ? width - besideFriend : besideFriend;
+  if (dots !== null) buttons.push({ left: dots - reach, top: height - foot, right: dots + reach, bottom: height });
   const names = points.map(({ x, y }): Obstacle => ({ left: x - label / 2, top: y + size / 2, right: x + label / 2, bottom: y + size / 2 + words, gap: FINGER }));
-  return { page, pages, first, points, size, label, line, back, on, hasDots: foot > 0, buttons, names };
+  return { page, pages, first, points, size, label, line, back, on, dots, buttons, names };
 }
 
 /** A smooth curve through all points, for the `d` of an SVG path. */

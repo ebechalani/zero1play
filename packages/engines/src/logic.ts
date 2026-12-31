@@ -33,7 +33,11 @@ import { pilot } from './pilot/logic.ts';
 import { shop } from './shop/logic.ts';
 import { fractions } from './fractions/logic.ts';
 import { sudoku } from './sudoku/logic.ts';
+import { tower } from './tower/logic.ts';
+import { scales } from './scales/logic.ts';
+import { compare } from './compare/logic.ts';
 import { numberLine } from './number-line/logic.ts';
+import { map } from './map/logic.ts';
 import { discover } from './discover/logic.ts';
 import { quiz } from './quiz/logic.ts';
 import { numberHunt } from './number-hunt/logic.ts';
@@ -77,7 +81,11 @@ export const ENGINES: Readonly<Record<EngineId, EngineLogic>> = {
   shop,
   fractions,
   sudoku,
+  tower,
+  scales,
+  compare,
   'number-line': numberLine,
+  map,
   discover,
   quiz,
   'number-hunt': numberHunt,

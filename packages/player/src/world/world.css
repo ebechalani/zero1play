@@ -39,7 +39,7 @@ li[data-mastery] .world-sign { background: var(--color-purple); color: var(--col
 
 .world-turn { position: absolute; z-index: 2; translate: -50% -50%; }
 [data-tall] > .world-turn svg { rotate: calc(var(--dir) * 90deg); }
-.world-dots { position: absolute; bottom: -0.5rem; left: 50%; translate: -50% 0; }
+.world-dots { position: absolute; bottom: -0.5rem; translate: -50% 0; }
 
 /* The companion stands on the ground of the scene. */
 .world-guide { position: relative; display: flex; align-items: flex-end; height: clamp(6.5rem, 17cqh, 10rem); padding-inline: clamp(0.75rem, 3cqw, 2.5rem); pointer-events: none; }
