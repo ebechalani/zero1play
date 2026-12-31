@@ -1,0 +1,35 @@
+@layer theme, base, components, utilities;
+
+/* Comparing on paper, in millimetres. */
+@layer components {
+  .cmp-paper { --z1-detail: 3; display: flex; flex: 1; gap: 4mm; align-items: center; justify-content: center; min-width: 0; min-height: 0; font-family: var(--font-display); font-weight: var(--font-weight-semibold); }
+  .cmp-paper b { font-weight: inherit; }
+  .cmp-paper > em { flex: none; width: 19mm; font-size: 5mm; font-style: normal; text-align: center; }
+  .cmp-paper-group { display: grid; gap: 1.5mm; justify-items: center; }
+  .cmp-paper-group > b { font-size: 11mm; line-height: 1; }
+  .cmp-paper-group > div { position: relative; padding: 2mm; border: 0.5mm solid var(--color-ink); border-radius: 5mm; }
+  .cmp-paper-group > div > div { position: relative; }
+  .cmp-paper-group span:not(.z1-print-tick, .z1-picture), .cmp-paper-things > span { position: absolute; }
+  .cmp-paper :is(.cmp-paper-group, .cmp-paper-things) :is(i, .z1-picture) { display: block; width: 100%; height: 100%; }
+  .cmp-paper :is(.cmp-paper-group, .cmp-paper-things) i { border: 0.5mm solid var(--color-ink); border-radius: 50%; }
+  .cmp-paper u { position: absolute; border: 0.35mm solid var(--color-slate-shade); border-radius: 2mm; }
+
+  .cmp-paper-pair { gap: 8mm; }
+  .cmp-paper-pair > span:not(.z1-print-box) { display: grid; gap: 1.5mm; justify-items: center; width: 52mm; }
+  .cmp-paper-pair b { font-size: 10mm; line-height: 1; white-space: nowrap; }
+  .cmp-paper-dots { display: grid; grid-template-columns: repeat(5, 3.6mm); gap: 1mm; }
+  .cmp-paper-dots > i { width: 3.6mm; height: 3.6mm; border: 0.4mm solid var(--color-ink); border-radius: 50%; }
+
+  .cmp-paper-crowd > b { flex: none; width: 14mm; font-size: 10mm; text-align: center; }
+  .cmp-paper-things { position: relative; flex: none; }
+  .cmp-paper-things > s { position: absolute; border: 0.6mm solid #b52a55; border-radius: 99mm; }
+  .cmp-paper-door { display: grid; justify-items: center; width: 18mm; }
+  .cmp-paper-door > svg { width: 13mm; height: 15mm; }
+  .cmp-paper-door path { fill: none; stroke: var(--color-ink); stroke-width: 1.4; stroke-linejoin: round; }
+  .cmp-paper-door circle { fill: var(--color-ink); }
+  .cmp-paper-door > small { font-size: 3.6mm; line-height: 1.5; }
+
+  .cmp-paper-numbers { justify-content: space-evenly; }
+  .cmp-paper-numbers > b { display: grid; place-items: center; width: calc(150mm / var(--count)); max-width: 24mm; height: 17mm; font-size: 8mm; }
+  .cmp-paper-numbers > b[data-circled] { border: 0.7mm solid #b52a55; border-radius: 50%; }
+}
