@@ -45,9 +45,10 @@ export function PlanetsGame({ round, env, api }: StageProps<PilotConfig, Planets
     size: `${room.width} ${room.height}`,
     start: () => newCraft(scene),
     step(now) {
-      const { up, down, left, right } = hands.held.current;
+      const held = hands.read();
+      const { up, down, left, right } = held;
       puff(now.phase !== 'arrived' && Boolean(up || down || left || right), 0.7);
-      return stepCraft(scene, now, hands.held.current);
+      return stepCraft(scene, now, held);
     },
     draw(now) {
       const { x, y } = pixels(now.along, now.across);

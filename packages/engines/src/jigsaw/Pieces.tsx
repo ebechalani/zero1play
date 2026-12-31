@@ -21,6 +21,9 @@ const idOf = (piece: number) => `piece-${piece}`;
 const placeOf = (piece: number) => `place-${piece}`;
 const numberIn = (id: string) => Number(id.split('-')[1]);
 
+/** Five notes that sound well together in any order: the picture is a small instrument. */
+const TUNE = [0, 2, 4, 7, 9];
+
 /** The room on the table. Its edge is part of the stage. */
 const inside = ({ width, height }: Room): Room => ({ width: width - 12, height: height - 12 });
 
@@ -108,6 +111,15 @@ export function Pieces({ config, round, isFirst, env, api }: PiecesProps) {
     }
   };
 
+  /** A piece that lies in its place answers a touch, too. */
+  const play = (touched: Element) => {
+    const [place, body] = [touched.closest<HTMLElement>('[data-target]'), touched.closest('[data-target]')?.querySelector('.jig-piece')];
+    if (!place || !body || inHand !== null || env.paused || reveal) return;
+    const piece = numberIn(place.dataset.target!);
+    api.note(60 + TUNE[piece % cols % TUNE.length] + 12 * ((rows - 1 - Math.floor(piece / cols)) % 2), { instrument: 'marimba' });
+    if (!env.reducedMotion) body.animate([{ transform: 'none' }, { transform: 'scale(1.08)' }, { transform: 'none' }], { duration: 260 / env.speed, easing: 'ease-out' });
+  };
+
   const drop = ({ pieceId, targetId, target }: Drop) => {
     const piece = numberIn(pieceId);
     const correct = targetId === placeOf(piece) || isClose(piece, target);
@@ -141,6 +153,7 @@ export function Pieces({ config, round, isFirst, env, api }: PiecesProps) {
           data-whole={isWhole || reveal || undefined}
           data-look={isLooking || undefined}
           data-guide={showsPicture ? 'picture' : guide}
+          onPointerDown={({ target }) => play(target as Element)}
           style={{ left: picture.x, top: picture.y, width: cell.width * cols, height: cell.height * rows, ...show } as CSSProperties}
         >
           <span className="jig-wood" />

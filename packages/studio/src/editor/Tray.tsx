@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '@zero1/art';
 import { useAudio } from '@zero1/audio';
-import { hasText, type ConfigIssue, type Resource, type SlotSpec } from '@zero1/core';
+import { hasText, slotsIn, type ConfigIssue, type Resource, type SlotSpec } from '@zero1/core';
 import { Picture } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { Button, Menu, Tooltip, type MenuEntry } from '@zero1/ui';
@@ -14,13 +14,14 @@ import { S } from './strings.ts';
 
 /** The pictures of the game, in their slots. Drag them in, out and around, or use the keys. */
 export function Tray({ drag, wide }: { drag: PictureDrag; wide: boolean }) {
-  const { engine } = useEditor();
+  const { engine, config } = useEditor();
   const { t } = useLocale();
   const [message, setMessage] = useState('');
+  const slots = slotsIn(engine, config);
   return (
-    <section className="ed-tray" aria-label={t(S.tray)} data-many={engine.slots.length > 1 || undefined}>
-      {engine.slots.map((slot) => (
-        <Slot key={slot.id} slot={slot} drag={drag} wide={wide} tell={setMessage} />
+    <section className="ed-tray" aria-label={t(S.tray)} data-many={slots.length > 1 || undefined}>
+      {slots.map((slot) => (
+        <Slot key={slot.id} slot={slot} alone={slots.length === 1} drag={drag} wide={wide} tell={setMessage} />
       ))}
       <span className="sr-only" role="status">
         {message}
@@ -38,12 +39,12 @@ export function accepts(slot: SlotSpec<any>, ids: readonly string[], { resource,
   return from?.slotId === slot.id || slot.max === 1 || ids.includes(resource.id) || ids.length < slot.max;
 }
 
-function Slot({ slot, drag: { flight, start }, wide, tell }: { slot: SlotSpec<any>; drag: PictureDrag; wide: boolean; tell(message: string): void }) {
-  const { engine, config, library, issues, slotId, setSlotId, setPictures, pick } = useEditor();
+function Slot({ slot, alone, drag: { flight, start }, wide, tell }: { slot: SlotSpec<any>; alone: boolean; drag: PictureDrag; wide: boolean; tell(message: string): void }) {
+  const { config, library, issues, slotId, setSlotId, setPictures, pick } = useEditor();
   const { t, tn, n } = useLocale();
   const ids = slot.get(config);
   const single = slot.max === 1;
-  const active = slot.id === slotId && engine.slots.length > 1;
+  const active = slot.id === slotId && !alone;
   const over = flight?.over && flight.over !== 'stage' && flight.over.slotId === slot.id ? (flight.over as Place) : null;
   const fits = flight ? accepts(slot, ids, flight) : false;
   const list = useRef<HTMLUListElement>(null);
@@ -126,7 +127,7 @@ function Slot({ slot, drag: { flight, start }, wide, tell }: { slot: SlotSpec<an
           <li className="ed-add">
             <button type="button" data-id={ADD} onClick={() => void add()} aria-label={t(S.addPictures)}>
               <Icon name="plus" />
-              {ids.length === 0 && engine.slots.length === 1 && <span>{t(wide ? S.touchToAdd : S.addPictures)}</span>}
+              {ids.length === 0 && alone && <span>{t(wide ? S.touchToAdd : S.addPictures)}</span>}
             </button>
           </li>
         )}

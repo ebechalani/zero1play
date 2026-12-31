@@ -188,9 +188,10 @@ export const discover: EngineLogic<DiscoverConfig, DiscoverRound> = {
       label: text('Pictures', 'Images', 'الصور'),
       help: text('For your own pictures and for the picture dictionary: at least four.', 'Pour vos propres images et pour l’imagier : au moins quatre.', 'لصورك الخاصة وللقاموس المصور: أربع صور على الأقل.'),
       kinds: ['object', 'animal', 'shape', 'number', 'letter'],
-      // The planets, instruments and colours are there already, and nobody should have to choose pictures for them.
       min: 0,
       max: 60,
+      // The planets, instruments and colours are there already, and nobody should have to choose pictures for them.
+      needs: ({ topic }) => (usesPictures(topic) ? FEWEST : null),
       get: (config) => config.items,
       set: (config, items) => ({ ...config, items }),
     },

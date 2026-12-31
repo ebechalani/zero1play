@@ -96,6 +96,7 @@ export const quiz: EngineLogic<QuizConfig, QuizRound> = {
       kinds: ['object', 'animal'],
       min: 0,
       max: 120,
+      needs: ({ mode }) => (mode === 'spot' ? WORDS : null),
       get: ({ items }) => items,
       set: (config, items) => ({ ...config, items }),
     },

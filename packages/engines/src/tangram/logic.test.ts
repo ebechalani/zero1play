@@ -59,6 +59,19 @@ describe('the figures', () => {
     expect(paintsOf(id)).toHaveLength(7);
     expect(faceOf(id).on).toBeLessThan(7);
   });
+  it('look out of the picture with both eyes', () => {
+    for (const id of figures) {
+      const { on, x = 0, y = 0, size = 1, side } = faceOf(id);
+      const pieces = figure(id);
+      const middle = { x: pieces[on].x + x, y: pieces[on].y + y };
+      const eyes = side ? [middle] : [-0.27, 0.27].map((aside) => ({ x: middle.x + aside * size, y: middle.y }));
+      // A tiny square around each eye lies in the figure.
+      for (const eye of eyes) {
+        const around = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => ({ x: eye.x + a * 0.05, y: eye.y + b * 0.05 }));
+        expect([id, pieces.reduce((sum, piece) => sum + sharedArea(around, polygonOf(piece)), 0) > 0.0099]).toEqual([id, true]);
+      }
+    }
+  });
   it('can be cut out of one square', () => {
     expectWhole(square());
     const corners = square().flatMap(cornersOf);
@@ -252,6 +265,12 @@ describe('pieces with places of their own', () => {
   it('knows the area of every kind', () => {
     for (const kind of SET) expect(areaOf(polygonOf({ kind, x: 3, y: 4, turn: 3, flip: true }))).toBeCloseTo(AREA[kind], 9);
   });
+});
+
+it('says what is asked for on each level', () => {
+  const said = (preset: object) => ([1, 2, 3] as const).map((level) => tangram.instructions(tangram.schema.parse(preset), level).en);
+  expect(new Set(said({})).size).toBe(2);
+  expect(said({ mode: 'first' }).map((sentence) => sentence.includes('left over'))).toEqual([false, false, true]);
 });
 
 it('gives as many hints as somebody wants, except for the simple pictures', () => {

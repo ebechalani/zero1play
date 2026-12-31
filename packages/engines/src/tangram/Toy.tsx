@@ -24,7 +24,6 @@ export const Toy = memo(function Toy({ form: { path, box, gleam }, paint, unit, 
       width={width * unit}
       height={height * unit}
       viewBox={`${left} ${top} ${width} ${height}`}
-     
       aria-hidden="true"
     >
       <defs>

@@ -100,6 +100,7 @@ export const memory: EngineLogic<MemoryConfig, MemoryRound> = {
       kinds: ['object', 'animal', 'character', 'shape', 'number', 'letter', 'flag', 'symbol'],
       min: 2,
       max: 60,
+      needs: ({ pairing }) => (pairing === 'sum' ? null : needsPictures(pairing) ? 2 : 0),
       get: (config) => config.items,
       set: (config, items) => ({ ...config, items }),
     },

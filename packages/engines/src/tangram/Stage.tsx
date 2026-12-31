@@ -5,8 +5,8 @@ import { Board, Glow, Hollow } from './Board.tsx';
 import { Invitation, Ring } from './Extras.tsx';
 import { Face } from './Face.tsx';
 import { formOf } from './forms.ts';
-import type { Kind, Point } from './geometry.ts';
-import { planStage } from './layout.ts';
+import type { Point } from './geometry.ts';
+import { besideMiddle, planStage, roomToTurn } from './layout.ts';
 import type { TangramConfig, TangramRound } from './logic.ts';
 import { Piece } from './Piece.tsx';
 import { matches, puzzleOf, type Part, type Puzzle } from './puzzle.ts';
@@ -15,8 +15,6 @@ import { openPlaces } from './table.ts';
 import './tangram.css';
 import { useTangram } from './useTangram.ts';
 
-/** Pieces that will be turned need room for that in the tray. Neighbours may come close, but not on top of each other. */
-const TURNING: Record<Kind, number> = { big: 2.45, medium: 1.75, small: 1.25, square: 1.3, slant: 1.85 };
 /** Children can hit whatever is that big, in pixels. */
 const TOUCHABLE = 52;
 /** One step of a piece that is held by keys, in sides of the small square. */
@@ -24,7 +22,7 @@ const STEP = 0.5;
 const ARROWS: Record<string, Point> = { ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 }, ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 } };
 
 const sizeInTray = ({ piece, start }: Part, isFree: boolean) =>
-  isFree && piece.kind ? { width: TURNING[piece.kind], height: TURNING[piece.kind] } : formOf(piece, start).box;
+  isFree && piece.kind ? roomToTurn(piece.kind) : formOf(piece, start).box;
 
 export function Stage({ round, roundIndex, env, api }: StageProps<TangramConfig, TangramRound>) {
   const { t, n } = useLocale();
@@ -53,7 +51,8 @@ export function Stage({ round, roundIndex, env, api }: StageProps<TangramConfig,
     const home = plan!.homes[parts.indexOf(part)];
     const size = plan!.unit * plan!.shrink;
     // The middle of a triangle is not the middle of its box.
-    return { x: home.x - (left + width / 2) * size, y: home.y - (top + height / 2) * size };
+    const aside = isFree && part.piece.kind ? besideMiddle(part.piece.kind) : 0;
+    return { x: home.x + (aside - left - width / 2) * size, y: home.y - (top + height / 2) * size };
   };
   const placeOf = (part: Part): Point => (carried?.id === part.id ? pixels(carried) : table[part.id].on === 'tray' ? homeOf(part) : pixels(table[part.id]));
   const isOverTray = ({ x, y }: Point) => plan !== null && x > plan.tray.left && x < plan.tray.left + plan.tray.width && y > plan.tray.top && y < plan.tray.top + plan.tray.height;
@@ -155,7 +154,7 @@ export function Stage({ round, roundIndex, env, api }: StageProps<TangramConfig,
           {isWaiting && !isFree && first && !env.reducedMotion && (
             <Invitation part={first} place={places.find((place) => matches(first.piece, first.start, place))!} plan={plan} from={homeOf(first)} />
           )}
-          {ringed && <Ring {...ringAround(ringed)} isCalling={!game.hasTurned} flip={ringed.piece.kind === 'slant' ? { label: t(S.flip), onFlip: () => game.flip(ringed.id) } : null} width={width} height={height} />}
+          {ringed && <Ring {...ringAround(ringed)} isCalling={!game.hasTurned} flip={ringed.piece.kind === 'slant' ? { label: t(S.flip), onFlip: () => game.flip(ringed.id) } : null} side={table[ringed.id].on === 'tray' ? 'left' : 'right'} width={width} height={height} />}
           {isDone && (
             <div className="tg-name" style={{ left: plan.tray.left, top: plan.tray.top, width: plan.tray.width, height: plan.tray.height }} dir={env.dir}>
               <Caption size="lg">{t(puzzle.name)}</Caption>

@@ -99,6 +99,7 @@ export const sums: EngineLogic<SumsConfig, SumsRound> = {
       kinds: ['object', 'animal', 'shape'],
       min: 0,
       max: 40,
+      needs: ({ mode }) => (mode === 'hat' ? 0 : null),
       get: ({ items }) => items,
       set: (config, items) => ({ ...config, items }),
     },

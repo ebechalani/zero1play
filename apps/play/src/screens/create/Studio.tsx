@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 import { Mascot } from '@zero1/art';
-import { createActivity, newId, nowIso, type Activity, type Template } from '@zero1/core';
+import { createActivity, newId, nowIso, slotToFill, type Activity, type Template } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
 import { useApp, useChangedElsewhere, usePlayLang } from '@zero1/runtime';
 import { ActivityEditor, ResourcePicker, useStudio, type EditorState } from '@zero1/studio';
@@ -50,7 +50,7 @@ function Begin({ templateId }: { templateId: string }) {
   const lang = usePlayLang();
   const template = library.catalog.templates.find(({ id }) => id === templateId);
   const engine = template && engines[template.engineId];
-  const slot = engine?.slots.find(({ min }) => min > 0);
+  const slot = engine && slotToFill({ engine, template, catalog: library.catalog });
   const begun = useRef(false);
 
   const begin = (from: Template, ids: string[]) => {

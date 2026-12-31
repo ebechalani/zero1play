@@ -29,7 +29,7 @@ export function DiveGame({ round, env, api }: StageProps<PilotConfig, DiveRound>
   const { root, room, plan } = parts;
   const [ship, body, near, front, far] = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)];
   /** Pixels of the bubble that shows what lies out of sight. */
-  const bubble = plan.unit * 1.15;
+  const bubble = plan.unit * 1.35;
   const compass = useRef<HTMLDivElement>(null);
   const { sight, see } = useSight();
   const [belly, tank] = [useRef<SVGRectElement>(null), useRef<SVGRectElement>(null)];
@@ -65,9 +65,10 @@ export function DiveGame({ round, env, api }: StageProps<PilotConfig, DiveRound>
     step(before) {
       let now = before;
       for (const press of presses.current.splice(0)) if (now.phase !== 'arrived') now = press === 'rudder' ? turnRudder(now) : shift(now, press === 'right' ? 1 : -1);
-      const { up, down } = hands.held.current;
+      const held = hands.read();
+      const { up, down } = held;
       puff(now.phase !== 'arrived' && Boolean(up || down), 0.6);
-      return stepSubmarine(scene, now, hands.held.current);
+      return stepSubmarine(scene, now, held);
     },
     onStep(before, now) {
       if (now.taken === before.taken || now.taken.every((isTaken, i) => isTaken === before.taken[i])) return;

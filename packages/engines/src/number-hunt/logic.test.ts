@@ -131,9 +131,6 @@ describe('sums', () => {
             for (const round of plan({ rule, levels: { 1: wish, 2: wish, 3: wish } }, 2, upTo + target)) {
               const right = round.stones.filter((stone) => fits(round, stone)).length;
               if (target) expect(round.number).toBe(target);
-              // Times alone cannot make 13. Every other wish comes true.
-              const isPossible = signs.some((sign) => sumsMaking(round.number, sign as never, Math.max(upTo, target)).length > 0);
-              if (!isPossible) continue;
               expect(round.stones, `${rule} ${signs} ${upTo} ${target}`).toHaveLength(42);
               expect(right).toBeGreaterThanOrEqual(5);
               expect(right).toBeLessThanOrEqual(9);
@@ -143,6 +140,11 @@ describe('sums', () => {
       }
     }
   });
+});
+
+it('tells teachers when a number cannot be made', () => {
+  const issues = (signs: string[], target: number) => numberHunt.validate(numberHunt.schema.parse({ levels: { 2: { signs, target } } }), context(2, 1)).length;
+  expect([issues(['times'], 13), issues(['times'], 12), issues(['times', 'minus'], 13), issues(['times'], 0)]).toEqual([1, 0, 0, 0]);
 });
 
 describe('numbers', () => {

@@ -1,4 +1,4 @@
-import type { EngineLogic } from '../engine.ts';
+import { slotsIn, type EngineLogic, type SlotSpec } from '../engine.ts';
 import { hasText, LANGS, type Lang, type LocalizedText } from '../lang.ts';
 import type { Library } from '../library.ts';
 import {
@@ -30,6 +30,11 @@ export interface CreateActivityInput {
   title?: string | LocalizedText;
   now: string;
   id: string;
+}
+
+/** The pictures that somebody has to choose before a new game of this kind can begin. Many games need none. */
+export function slotToFill({ engine, template, catalog }: Pick<CreateActivityInput, 'engine' | 'template' | 'catalog'>): SlotSpec<any> | undefined {
+  return slotsIn(engine, engine.createConfig({ resources: [], catalog, preset: template?.preset })).find(({ min }) => min > 0);
 }
 
 /** A complete, valid activity made from a few pictures. */

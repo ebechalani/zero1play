@@ -15,6 +15,8 @@
 The workbench (`npx vite --config apps/workbench/vite.config.ts`, port 5199) shows
 every exported component of any `*.demo.tsx` file under `packages/*/src` and
 `apps/*/src`. Write a demo for each visual component: it is how you check your work.
+It sends a demo as a few files, put together anew after every change, so that pictures are quick. With
+`&modules` in the address every module comes by itself, which is easier to read in the browser's tools.
 
 ## Rules
 

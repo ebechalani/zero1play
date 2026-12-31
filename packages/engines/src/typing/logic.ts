@@ -265,6 +265,7 @@ export const typing: EngineLogic<TypingConfig, TypingRound> = {
       kinds: ['object', 'animal', 'character'],
       min: 0,
       max: 120,
+      needs: ({ mode }) => (mode === 'words' ? 1 : mode === 'free' ? 0 : null),
       get: ({ items }) => items,
       set: (config, items) => ({ ...config, items }),
     },

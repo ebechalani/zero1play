@@ -65,7 +65,7 @@ const games: ActivitySeed[] = [
     resources: WORDS,
   },
   {
-    id: 'quiz-of-the-class', world: 'my-classroom', template: 'my-own-questions', ages: [6, 12], skills: ['school-things'],
+    id: 'quiz-of-the-class', world: 'discovery-world', template: 'my-own-questions', ages: [6, 12], skills: ['school-things'],
     title: text('The quiz of our class', 'Le quiz de la classe', 'أَسْئِلَةُ صَفِّنَا'),
     preset: { own: QUESTIONS }, resources: [],
   },

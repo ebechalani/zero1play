@@ -111,6 +111,7 @@ export const where: EngineLogic<WhereConfig, WhereRound> = {
       kinds: ['object', 'animal', 'character', 'shape'],
       min: 0,
       max: 40,
+      needs: ({ mode }) => (mode === 'hands' ? null : 1),
       get: (config) => config.items,
       set: (config, items) => ({ ...config, items }),
     },

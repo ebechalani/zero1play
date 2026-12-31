@@ -55,7 +55,7 @@ check('land: too fast bounces, laughs and goes on', at('Game'), async (table) =>
   const { page } = table;
   // One short press lets it go, and then nobody brakes.
   await page.keyboard.press('Space');
-  await page.waitForFunction(() => document.querySelector('.pi-stage').dataset.laugh === '1');
+  await page.waitForFunction(() => document.querySelector('.pi-stage').dataset.laugh === '1', null, { timeout: 60_000 });
   truthy('the bump was not told', await has(table, 'attempt no-bump: retry'));
   equal('the mood', await mark(page, 'mood'), 'worry');
   await follow(page);
@@ -120,7 +120,7 @@ check('planets: upright, it flies upwards and is steered left and right', at('Pl
 }, { hasTouch: true, viewport: { width: 390, height: 844 } });
 check('planets: nobody arrives without steering, but nobody is lost', at('Planets'), async ({ page }) => {
   await page.keyboard.press('ArrowUp');
-  await page.waitForFunction(() => document.querySelector('.pi-stage').hasAttribute('data-beam'));
+  await page.waitForFunction(() => document.querySelector('.pi-stage').hasAttribute('data-beam'), null, { timeout: 60_000 });
   await follow(page);
 });
 

@@ -1,6 +1,6 @@
 // Where the board and the tray lie on the stage, and how big everything can be. Pixels, from the upper
 // left corner of the stage.
-import type { Box, Point } from './geometry.ts';
+import type { Box, Kind, Point } from './geometry.ts';
 
 export interface Plan {
   /** Pixels for one side of the small square. */
@@ -66,6 +66,16 @@ export function rowsIn(sizes: Room['sizes'], width: number, height: number, air:
   }
   return { unit: low, spots };
 }
+
+/** Pieces that will be turned need room for that in the tray. Neighbours may come close, but not on top of each other. */
+const TURNING: Record<Kind, number> = { big: 2.45, medium: 1.75, small: 1.25, square: 1.3, slant: 1.85 };
+/** To the left of the slanted piece stands the button that flips it, and no other piece may lie below that. */
+const FLIP_ROOM = 1.5;
+
+/** What a piece needs in the tray when it can be turned there. */
+export const roomToTurn = (kind: Kind) => ({ width: TURNING[kind] + (kind === 'slant' ? FLIP_ROOM : 0), height: TURNING[kind] });
+/** How far beside the middle of that room the piece itself lies. */
+export const besideMiddle = (kind: Kind) => (kind === 'slant' ? FLIP_ROOM / 2 : 0);
 
 /** Beside each other or one above the other, whatever makes the pieces bigger. */
 export function planStage({ width, height, scale, figure, sizes }: Room): Plan {

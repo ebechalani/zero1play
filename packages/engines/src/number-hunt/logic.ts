@@ -2,7 +2,7 @@ import { forLevel, type Difficulty, type EngineLogic, type LocalizedText } from 
 import { z } from 'zod';
 import { setLevel, startingConfig, zLevels } from '../kit/config.ts';
 import { text } from '../kit/pictures.ts';
-import { planGardens, type GardenRound } from './plan.ts';
+import { canMake, planGardens, type GardenRound } from './plan.ts';
 import { RULES, SIGNS, type Rule, type Sign } from './stones.ts';
 
 export type { GardenRound } from './plan.ts';
@@ -155,7 +155,21 @@ export const numberHunt: EngineLogic<NumberHuntConfig, GardenRound> = {
     },
   ],
 
-  validate: () => [],
+  validate: (config, { difficulty }) => {
+    const level = forLevel(config.levels, difficulty);
+    if (!isSum(config) || canMake(level)) return [];
+    const { target } = level;
+    return [
+      {
+        level: 'warning',
+        message: text(
+          `These kinds of sums never make ${target}, so there will be plus sums as well. Choose another number, or more kinds of sums.`,
+          `Ces opérations ne font jamais ${target} : des additions s’y ajouteront. Choisissez un autre nombre ou d’autres opérations.`,
+          `هذه العمليات لا تعطي ${target} أبدًا، لذلك ستظهر مسائل جمع أيضًا. اختر عددًا آخر أو عمليات أخرى.`,
+        ),
+      },
+    ];
+  },
   plan: ({ rule, levels }, { difficulty, rules, rng }) => {
     const { size, snail, rounds, ...level } = forLevel(levels, difficulty);
     const [cols, rows] = size.split('x').map(Number);

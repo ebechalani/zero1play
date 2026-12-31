@@ -83,9 +83,19 @@ export interface SlotSpec<Config> {
   kinds: ResourceKind[];
   min: number;
   max: number;
+  /** For games whose settings decide about pictures: how many they need now, or `null` when they use none at all. */
+  needs?(config: Config): number | null;
   get(config: Config): string[];
   /** `resource` finds a picture, for engines that want to know where a new one belongs. */
   set(config: Config, ids: string[], resource: (id: string) => Resource | undefined): Config;
+}
+
+/** The places for pictures that a game really has with its settings, each with the number of pictures it needs. */
+export function slotsIn<Config>({ slots }: { slots: readonly SlotSpec<Config>[] }, config: Config): SlotSpec<Config>[] {
+  return slots.flatMap((slot) => {
+    const min = slot.needs ? slot.needs(config) : slot.min;
+    return min === null ? [] : [{ ...slot, min }];
+  });
 }
 
 /** `level` settings are stored per difficulty; the others are shared by all levels. */

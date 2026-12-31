@@ -5,7 +5,7 @@ const STARTS = {
   children: {
     home: ['app.home', 'app.head', 'app.kids'],
     worlds: ['app.worlds'],
-    playing: ['player', 'app.play', 'stage', 'rope', 'ui.kids'],
+    playing: ['player', 'app.play', 'stage', 'rope', 'match', 'pads', 'ui.kids'],
     looks: ['app.players', 'app.avatar', 'avatar', 'companion'],
     room: ['app.room', 'app.reward', 'app.gift'],
     earning: ['app.earn'],
@@ -13,7 +13,7 @@ const STARTS = {
   },
   grownUps: {
     browse: ['app.browse'],
-    create: ['app.create', 'app.finish'],
+    create: ['app.create', 'app.finish', 'studio.kinds'],
     activities: ['app.activities', 'import'],
     studio: ['studio.editor', 'studio.activities', 'studio.sortable'],
     stories: ['studio.story'],
@@ -51,7 +51,8 @@ export function createLocator(games: readonly string[]): (id: string) => Spot {
   const all = [...places('children'), ...games.map((id): [Place, readonly string[]] => [{ id, group: 'games' }, [`engine.${id}`, id]]), ...places('grownUps'), ...places('everywhere')];
   const spots = new Map(all.flatMap(([place, starts]) => starts.map((start) => ({ place, start }))).map((spot, rank) => [spot.start, { ...spot, rank }]));
   return (id) => {
-    for (let start = id; start; start = start.slice(0, Math.max(0, start.lastIndexOf('.')))) {
+    // `discover-sky.moon` belongs to the game `discover`, too.
+    for (let start = id; start; start = start.slice(0, Math.max(0, start.lastIndexOf('.'), start.lastIndexOf('-')))) {
       const spot = spots.get(start);
       if (spot) return spot;
     }

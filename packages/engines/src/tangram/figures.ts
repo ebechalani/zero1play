@@ -85,11 +85,11 @@ const LOOKS: Record<FigureId, Look> = {
   plane: { paints: 'blue blue coral coral white white white', face: { on: 5, side: true } },
   teapot: { paints: 'purple purple pink yellow yellow yellow pink', face: { on: 1, x: -0.33, y: -0.33, size: 1.3 } },
   house: { paints: 'coral yellow yellow yellow yellow leaf purple', face: { on: 1 } },
-  crown: { paints: 'yellow yellow orange orange orange coral orange', face: { on: 2 } },
+  crown: { paints: 'yellow yellow orange orange orange coral orange', face: { on: 2, x: -0.5, y: -0.17, size: 1.1 } },
   acrobat: { paints: 'blue blue coral coral coral yellow yellow', face: { on: 5 } },
-  tree: { paints: 'leaf leaf turquoise turquoise turquoise wood turquoise', face: { on: 1, x: -0.67, y: 0.1, size: 1.3 } },
+  tree: { paints: 'leaf leaf turquoise turquoise turquoise wood turquoise', face: { on: 1, x: 0.67, y: 0.1, size: 1.3 } },
   shirt: { paints: 'turquoise turquoise yellow yellow yellow yellow yellow', face: { on: 1, x: -0.33, y: -0.33, size: 1.3 } },
-  arrow: { paints: 'coral coral yellow yellow yellow yellow yellow', face: { on: 1, x: -0.67, y: 0.1, size: 1.3 } },
+  arrow: { paints: 'coral coral yellow yellow yellow yellow yellow', face: { on: 1, x: 0.67, y: 0.1, size: 1.3 } },
   heart: { paints: 'coral coral pink pink coral pink pink', face: { on: 1, x: -0.75, y: -0.45, size: 1.5 } },
 };
 

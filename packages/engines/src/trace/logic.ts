@@ -124,6 +124,7 @@ export const trace: EngineLogic<TraceConfig, TraceRound> = {
       kinds: ['object', 'animal', 'character', 'flag', 'symbol'],
       min: 0,
       max: 80,
+      needs: ({ mode }) => (mode === 'lines' || mode === 'letters' ? 0 : null),
       get: (config) => config.items,
       set: (config, items) => ({ ...config, items }),
     },

@@ -46,9 +46,10 @@ export function LandGame({ round, env, api }: StageProps<PilotConfig, LandRound>
     size: `${room.width} ${room.height}`,
     start: () => newLander(scene, room.width > 0 ? free : undefined),
     step(now) {
-      const { up, left, right } = hands.held.current;
+      const held = hands.read();
+      const { up, left, right } = held;
       puff(now.phase !== 'arrived' && Boolean(up || left || right), up ? 1 : 0.5);
-      return stepLander(scene, now, hands.held.current, free);
+      return stepLander(scene, now, held, free);
     },
     draw(now) {
       const at = (x: number, y: number) => `translate(${((x - view.left) * view.scale).toFixed(2)}px, ${((y - view.top) * view.scale).toFixed(2)}px)`;

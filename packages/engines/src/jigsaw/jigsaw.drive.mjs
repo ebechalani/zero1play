@@ -156,6 +156,10 @@ check('tiles with arrow keys, and a tile that is stuck', `${GAME}Slide&level=1`,
   const stuck = board.find((n) => n > 0 && pushed(board, cols, n).length === 0);
   await page.mouse.click(...Object.values(await table.at(tile(page, stuck))));
   equal('the board', (await read(page)).board, board);
+  // Pulled away from the empty place, it shakes its head, too.
+  const from = await table.at(tile(page, stuck));
+  await table.mouse(from, { x: from.x, y: from.y + 60 });
+  equal('the board after pulling', (await read(page)).board, board);
   equal('a stuck tile is no mistake', (await reports(table)).length, 0);
   await page.locator('.jig-tile[tabindex="0"]').first().focus();
   await solve(page, async (n, { x, y }) => page.keyboard.press(x > 0 ? 'ArrowRight' : x < 0 ? 'ArrowLeft' : y > 0 ? 'ArrowDown' : 'ArrowUp'));

@@ -74,6 +74,7 @@ export const codes: EngineLogic<CodesConfig, CodesRound> = {
       kinds: ['object', 'animal'],
       min: 0,
       max: 60,
+      needs: (config) => (usesLetters(config) ? 0 : null),
       get: (config) => config.items,
       set: (config, items) => ({ ...config, items }),
     },

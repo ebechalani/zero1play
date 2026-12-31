@@ -36,6 +36,8 @@ export interface TenthsRound {
   tenths: number;
   /** Asks for fourteen tenths instead of 1.4. */
   asFraction: boolean;
+  /** The tray holds so many whole bars. */
+  room: number;
 }
 export interface SumRound {
   mode: 'sum';
@@ -215,7 +217,7 @@ export function planTenths(rng: Rng, { rounds, wholes }: Limits): TenthsRound[] 
   // Two rounds of each kind, and the bigger number is always the harder one.
   return numbers.map((tenths, i) => {
     const way = i % 2 === 0 ? 'lay' : 'read';
-    return { mode: 'tenths', way, tenths, asFraction: way === 'lay' && wholes > 3 && i % 4 === 2 };
+    return { mode: 'tenths', way, tenths, asFraction: way === 'lay' && wholes > 3 && i % 4 === 2, room: wholes };
   });
 }
 

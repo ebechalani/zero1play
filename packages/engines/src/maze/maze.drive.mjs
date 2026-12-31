@@ -44,6 +44,24 @@ async function finished(table, items, kind = 'correct') {
   const log = (await table.log()).filter((line) => /^(attempt|complete|ignored)/.test(line));
   equal('answers', log.map((line) => line.replace(/ \(.*/, '')).toSorted(), [...Array.from({ length: items }, (_, i) => `attempt item-${i}: ${kind}`), `attempt goal: ${kind}`, `attempt way: ${kind}`, 'complete'].toSorted());
 }
+const angleOf = (page) => page.evaluate(() => Number(/rotate\((-?[\d.]+)/.exec(document.querySelector('.mz-car').style.transform)[1]));
+const looks = (page, angle) => page.waitForFunction((wanted) => document.querySelector('.mz-car').style.transform === `rotate(${wanted}deg)`, angle);
+/** Gives the orders of the shortest way, each one when the one before is done. */
+async function drive(table, maze, view, give) {
+  let now = { place: maze.start, heading: maze.heading };
+  let angle = await angleOf(table.page);
+  for (const order of ordersTo(maze, { place: maze.start })) {
+    await give(order);
+    if (order === 'forward') {
+      now = { ...now, place: stepFrom(maze, now.place, now.heading, true) };
+      if (now.place !== maze.goal) await arrives(table, view, now.place);
+    } else {
+      const by = order === 'left' ? -1 : 1;
+      now = { ...now, heading: turn(now.heading, by) };
+      await looks(table.page, (angle += by * 90));
+    }
+  }
+}
 const press = (page, name) => page.locator('.z1-harness-bar').getByRole('button', { name, exact: true }).dispatchEvent('click');
 
 check('the mouse takes the friend along', `${GAME}Garden&level=2&round=1`, async (table) => {
@@ -159,36 +177,22 @@ check('the gate waits until everything is collected', `${GAME}Garden&level=2&rou
 
 check('three orders with the mouse', `${GAME}Turns&level=2&round=1&speed=2`, async (table) => {
   const { maze, view } = await mazeOf(table);
-  let now = { place: maze.start, heading: maze.heading, taken: new Set() };
-  for (const order of ordersTo(maze, now)) {
-    await table.page.locator(`[data-order="${order}"]`).click();
-    if (order === 'forward') {
-      now = { ...now, place: stepFrom(maze, now.place, now.heading, true) };
-      if (now.place !== maze.goal) await arrives(table, view, now.place);
-    } else {
-      now = { ...now, heading: turn(now.heading, order === 'left' ? -1 : 1) };
-      await table.page.waitForTimeout(260);
-    }
-  }
+  await drive(table, maze, view, (order) => table.page.locator(`[data-order="${order}"]`).click());
   await finished(table, maze.items.length);
 });
 
 check('three orders with keys only', `${GAME}Turns&level=1&lang=fr`, async (table) => {
-  const { maze } = await mazeOf(table);
+  const { maze, view } = await mazeOf(table);
   const keys = { forward: 'ArrowUp', left: 'ArrowLeft', right: 'ArrowRight' };
-  for (const order of ordersTo(maze, { place: maze.start })) {
-    await table.page.keyboard.press(keys[order]);
-    await table.page.waitForTimeout(420);
-  }
+  await drive(table, maze, view, (order) => table.page.keyboard.press(keys[order]));
   await finished(table, 0);
 });
 
 check('four quick orders are all remembered, and a tap on the board shows the buttons', `${GAME}Turns&level=1`, async (table) => {
   const { maze } = await mazeOf(table);
-  const angle = () => table.page.evaluate(() => Number(/rotate\((-?[\d.]+)/.exec(document.querySelector('.mz-car').style.transform)[1]));
-  const before = await angle();
+  const before = await angleOf(table.page);
   for (let i = 0; i < 4; i++) await table.page.locator('[data-order="right"]').dispatchEvent('click');
-  await table.page.waitForFunction((wanted) => document.querySelector('.mz-car').style.transform === `rotate(${wanted}deg)`, before + 360);
+  await looks(table.page, before + 360);
   equal('no button glows', await table.page.locator('[data-order][data-glow]').count(), 0);
   const { x, y } = await friendAt(table);
   await table.page.mouse.click(x, y);

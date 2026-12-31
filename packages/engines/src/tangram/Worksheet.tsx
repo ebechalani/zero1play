@@ -84,8 +84,9 @@ const PICTURE_WIDTH = 78;
 function CutAndGlue({ puzzles }: { puzzles: Puzzle[] }) {
   const { t } = useLocale();
   const { answers } = useWorksheet();
+  const hasStrangers = puzzles.some(({ parts, places }) => parts.length > places.length);
   return (
-    <ExercisePages items={puzzles} perPage={2} instruction={t(PAPER.glue)}>
+    <ExercisePages items={puzzles} perPage={2} instruction={t(hasStrangers ? PAPER.glueSome : PAPER.glue)}>
       {({ box, places, parts }) => {
         const sizes = parts.map((part) => formOf(part.piece, part.start).box);
         const [width, height] = [ROOM.width - PICTURE_WIDTH - 6, ROOM.height];
