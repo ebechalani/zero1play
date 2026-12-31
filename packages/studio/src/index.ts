@@ -15,6 +15,7 @@ export { moved, SortableList, type SortableListProps } from './SortableList.tsx'
 /* Editing without fear. */
 export { useHistory, type History } from './history.ts';
 export { useAutosave, type Autosave, type SaveState } from './autosave.ts';
+export { arrivals, useIsArriving } from './arrivals.ts';
 
 /* The studio itself. */
 export { ActivityEditor, type ActivityEditorProps, type EditorPanel, type EditorState } from './editor/ActivityEditor.tsx';

@@ -54,14 +54,14 @@ export interface FilePlayer {
 export function createFilePlayer(context: BaseAudioContext, output: AudioNode): FilePlayer {
   const clips = new Map<string, Clip>();
 
-  /** Keeps the most recent clips, up to a minute of sound. */
+  /** Keeps the most recent clips, up to a minute of sound. The newest one stays in any case: it is about to be played. */
   function remember(url: string, clip: Clip): void {
     clips.delete(url);
     clips.set(url, clip);
     let seconds = 0;
     for (const [key, { buffer }] of [...clips].reverse()) {
       seconds += buffer.duration;
-      if (seconds > CACHE_SECONDS) clips.delete(key);
+      if (seconds > CACHE_SECONDS && key !== url) clips.delete(key);
     }
   }
 

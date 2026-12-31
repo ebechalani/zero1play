@@ -3,7 +3,7 @@ import type { Autosave } from '../autosave.ts';
 import type { History } from '../history.ts';
 
 /** Save, undo and redo from the keyboard. Text fields undo letters by themselves. `paused` while something else fills the screen. */
-export function useKeys(history: Pick<History<unknown>, 'undo' | 'redo'>, save: Pick<Autosave, 'flush'>, paused: boolean): void {
+export function useKeys(history: Pick<History<unknown>, 'undo' | 'redo'>, save: Pick<Autosave<unknown>, 'flush'>, paused: boolean): void {
   useEffect(() => {
     if (paused) return;
     const press = (event: KeyboardEvent) => {

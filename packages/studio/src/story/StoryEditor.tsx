@@ -22,12 +22,12 @@ import { useLocale } from '@zero1/i18n';
 import { storyLang } from '@zero1/player';
 import { Button, Segmented } from '@zero1/ui';
 import { ActivityPicker, type ActivityGroup } from '../ActivityPicker.tsx';
-import { useAutosave } from '../autosave.ts';
+import { arrivals } from '../arrivals.ts';
 import { Bar, type BarIssue } from '../editor/Bar.tsx';
 import { useKeys } from '../editor/useKeys.ts';
 import { useRoom } from '../editor/useRoom.ts';
-import { useHistory } from '../history.ts';
 import { useResourcePicker } from '../library/ResourcePicker.tsx';
+import { useWork } from '../work.ts';
 import { Board } from './Board.tsx';
 import { StoryContext, useSceneName, useStory, type Focus, type Telling } from './context.ts';
 import { Desk } from './Desk.tsx';
@@ -46,7 +46,7 @@ export interface StoryEditorState {
   issues: readonly StoryIssue[];
   /** It has an end, and nothing on the way there is missing. */
   ready: boolean;
-  /** Saves at once. False when that did not work. */
+  /** Saves at once, and ends a recording that is still going on. False when that did not work. */
   flush(): Promise<boolean>;
   /** Draft, published or hidden. Not a part of undo. */
   setStatus(status: Status): void;
@@ -87,11 +87,9 @@ function Workshop({ story: initial, openAt = null, onSave, onBack, groups, actio
   const { t, lang: ownLang } = useLocale();
   const library = useLibrary();
   const room = useRoom();
-  const history = useHistory(initial);
-  const { change, value } = history;
-  const [status, setStatus] = useState(initial.status);
-  const story = useMemo(() => (value === initial && status === initial.status ? initial : { ...value, status }), [value, status, initial]);
-  const save = useAutosave(story, onSave);
+  const work = useWork(initial, onSave);
+  const { value: story, history, flush, setStatus } = work;
+  const { change } = history;
   const [lang, setLang] = useState<Lang>(() => storyLang(initial, ownLang));
   const [opened, setOpened] = useState<{ id: string | null; line: number; isDesk: boolean }>({ id: openAt, line: 0, isDesk: openAt !== null });
   const [trying, setTrying] = useState<{ startAt: string | null } | null>(null);
@@ -119,10 +117,12 @@ function Workshop({ story: initial, openAt = null, onSave, onBack, groups, actio
     focus.current = null;
     return true;
   }, []);
-  const telling: Telling = { story, change, lang, setLang, map, issues, selected, select, line: opened.line, setLine, takeFocus, activityOf, pick, pickGames: games.pick, tryFrom: (startAt) => setTrying({ startAt }) };
-  useKeys(history, save, trying !== null);
+  // The story would be heard in a recording that goes on.
+  const tryFrom = (startAt: string | null) => arrivals.finishThen(() => setTrying({ startAt }));
+  const telling: Telling = { story, change, lang, setLang, map, issues, selected, select, line: opened.line, setLine, takeFocus, activityOf, pick, pickGames: games.pick, tryFrom };
+  useKeys(history, work, trying !== null);
 
-  const state: StoryEditorState = { story, sceneId: selected, issues, ready: !issues.some(({ level }) => level === 'error'), flush: save.flush, setStatus };
+  const state: StoryEditorState = { story, sceneId: selected, issues, ready: !issues.some(({ level }) => level === 'error'), flush, setStatus };
   const isNarrow = room === 'narrow';
   return (
     <StoryContext value={telling}>
@@ -145,9 +145,9 @@ function Workshop({ story: initial, openAt = null, onSave, onBack, groups, actio
             ready={t(S.ready)}
             notReady={t(S.notReady)}
             history={history}
-            save={save.state}
-            onSaveAgain={() => void save.flush()}
-            onTry={() => setTrying({ startAt: null })}
+            save={work.state}
+            onSaveAgain={() => void flush()}
+            onTry={() => tryFrom(null)}
             onBack={onBack}
           >
             {actions?.(state)}

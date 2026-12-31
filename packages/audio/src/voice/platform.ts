@@ -33,6 +33,8 @@ export interface UtteranceEvents {
 export interface SpeechPlatform {
   /** The voices that can be used right now. */
   voices(): readonly DeviceVoice[];
+  /** True where a voice that asks the internet looks like all the others. Then none of them learns anything about a child. */
+  mixesStrangers?: boolean;
   onVoicesChanged(listener: () => void): void;
   speak(utterance: Utterance, events: UtteranceEvents): void;
   /** Stops the current text and forgets the waiting ones. */
@@ -40,6 +42,9 @@ export interface SpeechPlatform {
   /** Called with every touch, for devices that only speak after one. */
   unlock?(): void;
 }
+
+/** Chrome on Android calls every voice local, whatever the tablet does to speak with it. On large tablets it calls itself a Linux computer. */
+const isAndroid = () => /Android/i.test(navigator.userAgent) || (/Linux/i.test(navigator.userAgent) && navigator.maxTouchPoints > 0);
 
 export function browserSpeech(): SpeechPlatform | null {
   if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return null;
@@ -53,6 +58,7 @@ export function browserSpeech(): SpeechPlatform | null {
 
   return {
     voices: () => synth.getVoices().filter((voice) => voice.localService || navigator.onLine),
+    mixesStrangers: isAndroid(),
     onVoicesChanged(listener) {
       // Missing in older versions of Safari.
       synth.addEventListener?.('voiceschanged', listener);

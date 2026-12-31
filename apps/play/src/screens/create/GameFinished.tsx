@@ -1,4 +1,5 @@
 import { ActivityCover } from '@zero1/player';
+import { useApp } from '@zero1/runtime';
 import type { EditorState } from '@zero1/studio';
 import { useGo } from '../../app/navigation.ts';
 import { paths } from '../../app/paths.ts';
@@ -8,6 +9,7 @@ import { S } from './strings.ts';
 
 /** The game is done: play it, show it, print it, or make more of it. */
 export function GameFinished({ open, state, onClose }: { open: boolean; state: EditorState; onClose(): void }) {
+  const app = useApp();
   const go = useGo();
   const saving = useSaving();
   const { activity, setStatus, flush } = state;
@@ -25,7 +27,7 @@ export function GameFinished({ open, state, onClose }: { open: boolean; state: E
         { icon: 'play', label: S.play, onSelect: (origin) => void leave(paths.play(activity.id, here), origin) },
         { icon: 'present', label: S.present, onSelect: (origin) => void leave(paths.present(activity.id, here), origin) },
         { icon: 'print', label: S.print, onSelect: (origin) => void leave(paths.worksheet(activity.id, here), origin) },
-        { icon: 'export', label: S.export, onSelect: () => void flush().then((saved) => saved && saving.activities([activity])) },
+        { icon: 'export', label: S.export, onSelect: () => void flush().then((saved) => saved && saving.activities([app.workshop.activity(activity.id) ?? activity])) },
         { icon: 'magic', label: S.more, onSelect: (origin) => void leave(`${paths.magic}?with=${encodeURIComponent(activity.id)}&from=${encodeURIComponent(here)}`, origin) },
       ]}
       isShown={activity.status === 'published'}

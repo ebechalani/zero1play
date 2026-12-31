@@ -3,17 +3,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 /** `waiting`: changed and not saved yet. `failed`: the last try did not work; the next change tries again. */
 export type SaveState = 'saved' | 'waiting' | 'saving' | 'failed';
 
-export interface Autosave {
+export interface Autosave<T> {
   state: SaveState;
   /** Saves now, for example before leaving. Resolves to false when that did not work. */
   flush(): Promise<boolean>;
+  /** Changes and saves what a closed screen has left behind, for something that arrives too late. False as long as it is open. */
+  late(change: (value: T) => T): boolean;
 }
 
 /**
  * Saves a value a moment after its last change, one save at a time, and once more
  * when the screen closes. The first value counts as saved.
  */
-export function useAutosave<T>(value: T, save: (value: T) => Promise<unknown>, delay = 800): Autosave {
+export function useAutosave<T>(value: T, save: (value: T) => Promise<unknown>, delay = 800): Autosave<T> {
   const [state, setState] = useState<SaveState>('saved');
   const work = useRef({ value, saved: value, save, busy: null as Promise<boolean> | null, timer: 0, open: true });
   work.current.value = value;
@@ -72,5 +74,16 @@ export function useAutosave<T>(value: T, save: (value: T) => Promise<unknown>, d
     };
   }, [flush]);
 
-  return { state, flush };
+  const late = useCallback(
+    (change: (value: T) => T) => {
+      const now = work.current;
+      if (now.open) return false;
+      now.value = change(now.value);
+      void flush();
+      return true;
+    },
+    [flush],
+  );
+
+  return { state, flush, late };
 }

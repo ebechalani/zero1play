@@ -108,7 +108,7 @@ export function createDeviceSpeaker(platform: SpeechPlatform): DeviceSpeaker {
     async speak(text, lang, options) {
       const { rate, volume, signal, toStrangers } = options;
       if (watching && !available()) await wait(PATIENCE_MS, signal, changed.on);
-      const onDevice = () => platform.voices().filter((voice) => voice.localService);
+      const onDevice = () => (platform.mixesStrangers ? [] : platform.voices().filter((voice) => voice.localService));
       // Decided once for the whole text: when a voice of this device fails halfway, no stranger takes over.
       const isPrivate = toStrangers !== undefined && chooseVoice(onDevice(), lang) !== null;
       const words = isPrivate ? text : (toStrangers ?? text);

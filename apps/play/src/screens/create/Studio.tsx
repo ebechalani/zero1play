@@ -3,7 +3,7 @@ import { useParams } from 'react-router';
 import { Mascot } from '@zero1/art';
 import { createActivity, newId, nowIso, type Activity, type Template } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
-import { useApp, usePlayLang } from '@zero1/runtime';
+import { useApp, useChangedElsewhere, usePlayLang } from '@zero1/runtime';
 import { ActivityEditor, ResourcePicker, useStudio, type EditorState } from '@zero1/studio';
 import { Button, EmptyState, useToast } from '@zero1/ui';
 import { useGo, useGoBack } from '../../app/navigation.ts';
@@ -18,8 +18,9 @@ import './create.css';
 /** The studio, for an activity of this device or for a new one that begins with a template. */
 export function Screen() {
   const { templateId, activityId = '' } = useParams();
+  const changed = useChangedElsewhere(activityId);
   useMusic(null);
-  return templateId ? <Begin key={templateId} templateId={templateId} /> : <Open key={activityId} activityId={activityId} />;
+  return templateId ? <Begin key={templateId} templateId={templateId} /> : <Open key={`${activityId} ${changed}`} activityId={activityId} />;
 }
 
 /** Keeps a new activity and opens it. */
@@ -87,6 +88,12 @@ function Open({ activityId }: { activityId: string }) {
   // Only the state at the beginning. From then on the editor knows better.
   const [activity] = useState(() => app.workshop.activity(activityId));
   const [finished, setFinished] = useState(false);
+  // What somebody finds here stays as a version, however soon they come back to change it.
+  const isKept = useRef(false);
+  const save = async (next: Activity) => {
+    await app.workshop.save(next, { always: !isKept.current });
+    isKept.current = true;
+  };
 
   if (!activity) {
     return (
@@ -110,6 +117,8 @@ function Open({ activityId }: { activityId: string }) {
           // The teacher has looked at it. A game that was hidden on purpose stays hidden.
           if (state.activity.status === 'draft') state.setStatus('published');
           setFinished(true);
+          // The question covers the button that ends a recording.
+          void state.flush();
         }}
       >
         {t(S.finish)}
@@ -119,7 +128,7 @@ function Open({ activityId }: { activityId: string }) {
   );
   return (
     <main className="create-studio">
-      <ActivityEditor activity={activity} onSave={(next) => app.workshop.save(next)} onBack={(origin) => void goBack(origin)} onAnother={(another) => void open(another, false)} actions={actions} />
+      <ActivityEditor activity={activity} onSave={save} onBack={(origin) => void goBack(origin)} onAnother={(another) => void open(another, false)} actions={actions} />
     </main>
   );
 }

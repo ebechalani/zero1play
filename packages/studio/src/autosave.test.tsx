@@ -76,6 +76,17 @@ describe('autosave', () => {
     expect(save.mock.calls).toEqual([['b']]);
   });
 
+  it('takes what arrives after the screen has closed', async () => {
+    const save = vi.fn(async (_value: string) => {});
+    const { result, unmount } = renderHook(({ value }) => useAutosave(value, save, 5000), { initialProps: { value: 'a' } });
+    // As long as it is open, a change goes the usual way.
+    expect(result.current.late((value) => `${value}!`)).toBe(false);
+    unmount();
+    expect(result.current.late((value) => `${value}?`)).toBe(true);
+    await pass(0);
+    expect(save.mock.calls).toEqual([['a?']]);
+  });
+
   it('can be asked to save now', async () => {
     const save = vi.fn(async (_value: string) => {});
     const { result, rerender } = renderHook(({ value }) => useAutosave(value, save, 5000), { initialProps: { value: 'a' } });

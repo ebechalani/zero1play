@@ -17,7 +17,7 @@ class FakeUtterance {
 const local: DeviceVoice = { name: 'Kate', lang: 'en_GB', voiceURI: 'kate', localService: true, default: true };
 const online: DeviceVoice = { ...local, name: 'Google', voiceURI: 'google', localService: false };
 const synth = { getVoices: () => [local, online], speak: vi.fn<(utterance: FakeUtterance) => void>(), cancel: vi.fn(), resume: vi.fn(), addEventListener: vi.fn() };
-const network = { onLine: true };
+const network = { onLine: true, userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/143.0.0.0', maxTouchPoints: 10 };
 
 beforeEach(() => {
   vi.stubGlobal('speechSynthesis', synth);
@@ -41,6 +41,17 @@ describe('the voices of the browser', () => {
     expect(speech.voices()).toEqual([local, online]);
     network.onLine = false;
     expect(speech.voices()).toEqual([local]);
+  });
+  it('cannot be told from strangers on Android, where all of them claim to be local', () => {
+    expect(browserSpeech()!.mixesStrangers).toBe(false);
+    vi.stubGlobal('navigator', { ...network, userAgent: 'Mozilla/5.0 (Linux; Android 10; K) Chrome/143.0.0.0' });
+    expect(browserSpeech()!.mixesStrangers).toBe(true);
+    // A large tablet asks for the pages that computers get, and then only its touches give it away.
+    const computer = { ...network, userAgent: 'Mozilla/5.0 (X11; Linux x86_64) Chrome/143.0.0.0' };
+    vi.stubGlobal('navigator', computer);
+    expect(browserSpeech()!.mixesStrangers).toBe(true);
+    vi.stubGlobal('navigator', { ...computer, maxTouchPoints: 0 });
+    expect(browserSpeech()!.mixesStrangers).toBe(false);
   });
   it('get a tidy language tag, the speed and the volume, and report back', () => {
     const report = events();

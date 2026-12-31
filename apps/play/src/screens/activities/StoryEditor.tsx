@@ -4,7 +4,7 @@ import { Mascot } from '@zero1/art';
 import { newStory, nowIso } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
 import { StoryCover } from '@zero1/player';
-import { useApp } from '@zero1/runtime';
+import { useApp, useChangedElsewhere } from '@zero1/runtime';
 import { StoryEditor, type StoryEditorState } from '@zero1/studio';
 import { Button, EmptyState } from '@zero1/ui';
 import { useGo, useGoBack } from '../../app/navigation.ts';
@@ -22,8 +22,9 @@ const SHELF = paths.shelf('stories');
 /** A story of this device, or a new one. Saves by itself. */
 export function Screen() {
   const { storyId = '' } = useParams();
+  const changed = useChangedElsewhere(storyId);
   useMusic(null);
-  return <Open key={storyId} storyId={storyId} />;
+  return <Open key={`${storyId} ${changed}`} storyId={storyId} />;
 }
 
 function Open({ storyId }: { storyId: string }) {
@@ -69,6 +70,8 @@ function Open({ storyId }: { storyId: string }) {
                 // The teacher has looked at it. A story that was hidden on purpose stays hidden.
                 if (state.story.status === 'draft') state.setStatus('published');
                 setIsFinished(true);
+                // The question covers the button that ends a recording.
+                void state.flush();
               }}
             >
               {t(S.finish)}
@@ -89,6 +92,7 @@ function Open({ storyId }: { storyId: string }) {
 }
 
 function Finished({ open, state, onClose, onLeave }: { open: boolean; state: StoryEditorState; onClose(): void; onLeave(to: string, origin: Element): void }) {
+  const app = useApp();
   const saving = useSaving();
   const { story, flush, setStatus } = state;
   return (
@@ -99,7 +103,7 @@ function Finished({ open, state, onClose, onLeave }: { open: boolean; state: Sto
       cover={<StoryCover story={story} plain />}
       ways={[
         { icon: 'play', label: S.play, onSelect: (origin) => onLeave(paths.story(story.id, paths.storyEditor(story.id)), origin) },
-        { icon: 'export', label: S.export, onSelect: () => void flush().then((saved) => saved && saving.story(story)) },
+        { icon: 'export', label: S.export, onSelect: () => void flush().then((saved) => saved && saving.story(app.workshop.story(story.id) ?? story)) },
       ]}
       isShown={story.status === 'published'}
       onShow={(on) => setStatus(on ? 'published' : 'hidden')}

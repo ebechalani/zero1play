@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { act, cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import type { Recorder } from '@zero1/audio';
 import { checkStory, duplicateStory, newStory, scenesInOrder, type DialogueScene, type GameScene, type Mission, type PlayResult } from '@zero1/core';
 import type { DemoLibrary } from '@zero1/engine-sdk/harness.ts';
 import type { PlayerProps } from '@zero1/player';
@@ -29,6 +30,26 @@ vi.mock('@zero1/player', async (original) => ({
         </button>
       </div>
     );
+  },
+}));
+// A microphone that always hears something.
+vi.mock('@zero1/audio', async (original) => ({
+  ...(await original<typeof import('@zero1/audio')>()),
+  createRecorder(): Recorder {
+    let recording = false;
+    return {
+      start: async () => void (recording = true),
+      async stop() {
+        recording = false;
+        return { bytes: new Uint8Array([1, 2, 3]), mime: 'audio/webm', durationMs: 1500 };
+      },
+      cancel: () => void (recording = false),
+      get recording() {
+        return recording;
+      },
+      level: 0.5,
+      elapsedMs: 1500,
+    };
   },
 }));
 // Looking for hidden things as well is much faster, because nobody has to find out what is hidden.
@@ -214,6 +235,88 @@ describe('the lines of a conversation', () => {
     press('One');
     expect(lines(story())[0]).toMatchObject({ speaker: 'one', expression: 'thinking' });
     expect(button(/^One speaks: Thinking/)).toBeTruthy();
+  });
+});
+
+describe('a recording that is still going on', () => {
+  const lines = (story: Mission) => (scenesInOrder(story)[0] as DialogueScene).lines;
+  const voices = (story: Mission) => lines(story).map(({ text, voice }) => [text.en, voice.en?.durationMs]);
+  /** Zero says something, One answers, and somebody records what Zero says. */
+  async function record(more: Partial<StoryEditorProps> = {}) {
+    const editor = write(empty(), more);
+    fireEvent.click(cards()[1]);
+    const fields = () => within(desk()).getAllByRole('textbox');
+    type(fields()[0], 'Hello!');
+    fields()[0].focus();
+    key('Enter');
+    type(fields()[1], 'Hi!');
+    fireEvent.click(within(desk()).getAllByRole('button', { name: 'Your voice' })[0]);
+    press('Record');
+    await waitFor(() => button('Stop'));
+    return editor;
+  }
+
+  it('stays with its line, wherever the line goes', async () => {
+    const { story } = await record();
+    const handle = desk().querySelector<HTMLElement>('.sortable-handle')!;
+    fireEvent.keyDown(handle, { key: 'ArrowDown' });
+    expect(voices(story())).toEqual([
+      ['Hi!', undefined],
+      ['Hello!', undefined],
+    ]);
+    press('Stop');
+    await waitFor(() => button('Record again'));
+    expect(voices(story())).toEqual([
+      ['Hi!', undefined],
+      ['Hello!', 1500],
+    ]);
+  });
+
+  it('is kept when somebody goes on with another scene', async () => {
+    const { story } = await record();
+    fireEvent.click(cards()[0]);
+    await waitFor(() => expect(voices(story())[0]).toEqual(['Hello!', 1500]));
+  });
+
+  it('is a part of what is saved, before leaving and after it', async () => {
+    const before = await record();
+    expect(await act(() => before.state().flush())).toBe(true);
+    expect(voices(before.onSave.mock.lastCall![0])[0]).toEqual(['Hello!', 1500]);
+    cleanup();
+
+    const after = await record();
+    cleanup();
+    await waitFor(() => expect(voices(after.onSave.mock.lastCall![0])[0]).toEqual(['Hello!', 1500]));
+  });
+
+  it('is dropped when its line is taken back meanwhile, and the line can come again', async () => {
+    const { story } = await record();
+    fireEvent.click(within(desk()).getAllByRole('button', { name: 'Your voice' }).at(-1)!);
+    press('Record');
+    await waitFor(() => button('Record again'));
+    const before = voices(story());
+    expect(before).toEqual([
+      ['Hello!', 1500],
+      ['Hi!', undefined],
+    ]);
+    // The voice of the first line, the words of the second one, and the second line itself.
+    for (let step = 0; step < 3; step++) press('Undo');
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(voices(story())).toEqual([['Hello!', undefined]]);
+    for (let step = 0; step < 3; step++) press('Redo');
+    expect(voices(story())).toEqual(before);
+  });
+
+  it('ends when somebody records something else', async () => {
+    const { story } = await record();
+    fireEvent.click(within(desk()).getAllByRole('button', { name: 'Your voice' }).at(-1)!);
+    press('Record');
+    await waitFor(() => button('Record again'));
+    press('Stop');
+    await waitFor(() => expect(voices(story())).toEqual([
+      ['Hello!', 1500],
+      ['Hi!', 1500],
+    ]));
   });
 });
 

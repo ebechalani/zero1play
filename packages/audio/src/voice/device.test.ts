@@ -79,6 +79,11 @@ describe('the voice of the device', () => {
       expect((await greet(platform)).result).toBe(true);
       expect(platform.said).toMatchObject([{ text: 'Hello!', voice: ONLINE }]);
     });
+    it('gives every voice other words where strangers cannot be told apart', async () => {
+      const platform = createPlatform(talk, [ENGLISH]);
+      expect((await greet({ ...platform, mixesStrangers: true })).result).toBe(true);
+      expect(platform.said).toMatchObject([{ text: 'Hello!', voice: ENGLISH }]);
+    });
     it('rather stays silent than asks a voice from the internet for help', async () => {
       const platform = createPlatform((utterance, events) => (utterance.voice === ONLINE ? talk(utterance, events) : setTimeout(events.error, 20)), [ONLINE, ENGLISH, OTHER]);
       expect((await greet(platform)).result).toBe(false);

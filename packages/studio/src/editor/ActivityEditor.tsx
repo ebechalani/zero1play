@@ -6,13 +6,13 @@ import { useAudio } from '@zero1/audio';
 import { useLocale } from '@zero1/i18n';
 import { langFor } from '@zero1/player';
 import { Button, Dialog, EmptyState, IconButton, Tabs, useToast, type Tab } from '@zero1/ui';
-import { useAutosave } from '../autosave.ts';
-import { useHistory } from '../history.ts';
+import { arrivals } from '../arrivals.ts';
 import { useStudio, useStudioNotes } from '../host.tsx';
 import { ResourceBrowser } from '../library/ResourceBrowser.tsx';
 import { ResourceDetails } from '../library/ResourceDetails.tsx';
 import { useResourcePicker } from '../library/ResourcePicker.tsx';
 import { useLibrarySearch } from '../library/useLibrarySearch.ts';
+import { useWork, type Work } from '../work.ts';
 import { Bar } from './Bar.tsx';
 import { EditorContext, useEditor, type Editing } from './context.ts';
 import { openDraft, placeAt, slotFor, slotOf, withContent, withPictures } from './draft.ts';
@@ -39,7 +39,7 @@ export interface EditorState {
   issues: readonly ConfigIssue[];
   /** Nothing keeps children from playing it. */
   ready: boolean;
-  /** Saves at once. False when that did not work. */
+  /** Saves at once, and ends a recording that is still going on. False when that did not work. */
   flush(): Promise<boolean>;
   /** Draft, published or hidden. Not a part of undo. */
   setStatus(status: Status): void;
@@ -72,10 +72,8 @@ export function ActivityEditor(props: ActivityEditorProps) {
   const { t, lang: ownLang } = useLocale();
   const shared = useLibrary();
   const { revision } = shared;
-  const history = useHistory(initial);
-  const [status, setStatus] = useState(initial.status);
-  const activity = useMemo(() => ({ ...history.value, status }), [history.value, status]);
-  const save = useAutosave(activity === initial || (history.value === initial && status === initial.status) ? initial : activity, onSave);
+  const work = useWork(initial, onSave);
+  const activity = work.value;
   const opened = useMemo(() => openDraft(activity, engines), [activity, engines]);
   // Pictures that the library no longer has live on inside the activity.
   const library = useMemo(() => withSnapshots(shared, initial.snapshots.filter(({ id }) => !shared.resource(id))), [shared, revision, initial]);
@@ -95,7 +93,7 @@ export function ActivityEditor(props: ActivityEditorProps) {
   }
   return (
     <LibraryProvider library={library}>
-      <Desk {...props} draft={opened.draft} library={library} history={history} save={save} status={status} setStatus={setStatus} ownLang={ownLang} />
+      <Desk {...props} draft={opened.draft} library={library} work={work} ownLang={ownLang} />
     </LibraryProvider>
   );
 }
@@ -103,14 +101,12 @@ export function ActivityEditor(props: ActivityEditorProps) {
 interface DeskProps extends ActivityEditorProps {
   draft: NonNullable<ReturnType<typeof openDraft>['draft']>;
   library: Editing['library'];
-  history: ReturnType<typeof useHistory<Activity>>;
-  save: ReturnType<typeof useAutosave>;
-  status: Status;
-  setStatus(status: Status): void;
+  work: Work<Activity>;
   ownLang: Lang;
 }
 
-function Desk({ draft, library, history, save, setStatus, ownLang, onBack, onAnother, actions, panels = [] }: DeskProps) {
+function Desk({ draft, library, work, ownLang, onBack, onAnother, actions, panels = [] }: DeskProps) {
+  const { history, flush, setStatus } = work;
   const { engines, notes } = useStudio();
   const { t } = useLocale();
   const toast = useToast();
@@ -190,10 +186,10 @@ function Desk({ draft, library, history, save, setStatus, ownLang, onBack, onAno
   };
   const drag = usePictureDrag(root, drop);
 
-  useKeys(history, save, trying);
+  useKeys(history, work, trying);
 
   const ready = !issues.some((issue) => issue.level === 'error');
-  const state: EditorState = { activity, issues, ready, flush: save.flush, setStatus };
+  const state: EditorState = { activity, issues, ready, flush, setStatus };
   const overStage = drag.flight?.over === 'stage' && !drag.flight.from;
   const target = !overStage ? null : ['background', 'character'].includes(drag.flight!.resource.kind) ? 'scene' : 'game';
   const table = (
@@ -216,9 +212,10 @@ function Desk({ draft, library, history, save, setStatus, ownLang, onBack, onAno
           notReady={t(S.toFixText)}
           canTry={ready}
           history={history}
-          save={save.state}
-          onSaveAgain={() => void save.flush()}
-          onTry={() => setTrying(true)}
+          save={work.state}
+          onSaveAgain={() => void flush()}
+          // The game would be heard in a recording that goes on.
+          onTry={() => arrivals.finishThen(() => setTrying(true))}
           onBack={onBack}
         >
           {actions?.(state)}

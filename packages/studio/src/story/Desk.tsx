@@ -179,7 +179,7 @@ function Ending({ scene }: { scene: EndingScene }) {
           value={scene.text[lang] ?? ''}
           onChange={(text) => set({ text: withText(scene.text, lang, text) }, `end:${scene.id}:${lang}`)}
         />
-        {(hasText(scene.text, lang) || scene.voice[lang]) && <VoiceRecorder key={lang} value={scene.voice[lang]} onChange={(file) => set({ voice: { ...scene.voice, [lang]: file } })} />}
+        {(hasText(scene.text, lang) || scene.voice[lang]) && <VoiceRecorder key={lang} value={scene.voice[lang]} onChange={(file) => change((now) => changeScene(now, scene.id, (one) => (one.type === 'ending' ? { ...one, voice: { ...one.voice, [lang]: file } } : one)))} />}
       </div>
       <PresentField help={t(S.presentHelp)} value={scene.rewardId} onChange={(rewardId) => set({ rewardId })} />
     </>
