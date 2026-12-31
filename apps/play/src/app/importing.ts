@@ -23,9 +23,9 @@ const S = defineStrings('import', {
   },
   failed: { en: '"{name}" could not be opened', fr: '« {name} » n’a pas pu être ouvert', ar: 'تعذّر فتح "{name}"' },
   untrusted: {
-    en: 'This pack does not come from Zero1 Education, so it was not installed.',
-    fr: 'Ce pack ne vient pas de Zero1 Education. Il n’a pas été installé.',
-    ar: 'هذه الحزمة ليست من Zero1 Education، لذلك لم تُثبَّت.',
+    en: 'This app does not know who made this pack, so it was not installed.',
+    fr: 'Cette application ne sait pas qui a créé ce pack. Il n’a pas été installé.',
+    ar: 'لا يعرف هذا التطبيق من صنع هذه الحزمة، لذلك لم تُثبَّت.',
   },
   incompatible: {
     en: 'This pack needs a newer version of the app.',

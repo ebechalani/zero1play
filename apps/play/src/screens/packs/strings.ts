@@ -44,6 +44,11 @@ export const S = defineStrings('app.packs.info', {
     fr: 'Cette copie de Zero1 Play n’est reliée à aucune bibliothèque en ligne. Vous pouvez ajouter des packs à partir de fichiers.',
     ar: 'هذه النسخة من زيرو ون بلاي غير متصلة بمكتبة على الإنترنت. يمكن إضافة الحزم من ملفات.',
   },
+  withNewVersion: {
+    en: 'New packs come with a new version of the app.',
+    fr: 'Les nouveaux packs arrivent avec une nouvelle version de l’application.',
+    ar: 'تصل الحزم الجديدة مع إصدار جديد من التطبيق.',
+  },
   lastLooked: { en: 'Last checked: {date}', fr: 'Dernière vérification : {date}', ar: 'آخر تحقق: {date}' },
 
   downloading: { en: 'Downloading {names}', fr: 'Téléchargement : {names}', ar: 'جارٍ تنزيل {names}' },

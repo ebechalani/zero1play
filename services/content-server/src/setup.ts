@@ -12,7 +12,7 @@ import { ITEM_SCHEMAS, type SaveInput } from '@zero1/core';
 import { starterItems } from '@zero1/content';
 import { loadMedia } from '../../../packages/content/scripts/media.ts';
 import { ENGINES } from '@zero1/engines/logic.ts';
-import { buildStarter } from '../../../tools/starter.ts';
+import { buildStarter, describeStarter } from '../../../tools/starter.ts';
 import { hashPassword } from './auth.ts';
 import type { ContentDatabase } from './database.ts';
 import type { ContentFiles } from './files.ts';
@@ -100,7 +100,7 @@ async function setUp() {
     }
 
     const starter = await buildStarter({ source: join(folder, 'public'), trustedKeys: { [key.keyId]: key.publicKey } });
-    console.log(`The app ships with release ${starter.release}: ${starter.files} files, ${(starter.bytes / 1e6).toFixed(1)} MB.`);
+    console.log(describeStarter(starter));
     console.log(await configureApp(key));
   } finally {
     database.close();

@@ -10,7 +10,7 @@ import { check } from '@tauri-apps/plugin-updater';
 import { createSqliteStorage, type FileDriver, type SqlDriver } from '@zero1/core';
 import { online } from './browser-parts.ts';
 import { createSignal } from './signal.ts';
-import type { AppUpdate, OpenedFile, Platform } from './types.ts';
+import type { AppUpdate, OpenedFile, Platform, PlatformOptions } from './types.ts';
 
 const FOLDER = 'files';
 /** Ends the name of a file that is still being written. */
@@ -50,7 +50,7 @@ async function openSql(): Promise<SqlDriver> {
   };
 }
 
-export function createDesktopPlatform(): Platform {
+export function createDesktopPlatform(options: PlatformOptions = {}): Platform {
   const appUpdate = createSignal<AppUpdate | null>(null);
   const fullscreen = createSignal(false);
   const always = createSignal(true);
@@ -113,6 +113,7 @@ export function createDesktopPlatform(): Platform {
     appInstall: createSignal(null),
     appUpdate: {
       ...appUpdate,
+      supported: Boolean(options.appUpdates),
       async check() {
         const update = await check();
         appUpdate.set(

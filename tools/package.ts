@@ -11,7 +11,7 @@ import { cp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { setting } from './starter.ts';
+import { onlineLibrary } from './starter.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const APP = join(ROOT, 'apps', 'play');
@@ -97,12 +97,14 @@ async function listInstallers(folder: string) {
 async function buildDesktop() {
   const config = JSON.parse(await readFile(join(APP, 'src-tauri', 'tauri.conf.json'), 'utf8')) as TauriConfig;
   const extra = desktopSettings(config, {
-    contentUrl: await setting('VITE_CONTENT_URL'),
+    contentUrl: process.env.VITE_CONTENT_URL,
     updateUrl: process.env.ZERO1_UPDATE_URL,
     updateKey: process.env.ZERO1_UPDATE_KEY,
   });
   // GitHub hands on a secret that nobody has set as an empty one. Tauri would take that for a certificate and stop.
   for (const [name, value] of Object.entries(process.env)) if (name.startsWith('APPLE_') && value === '') delete process.env[name];
+  // Without a certificate, a Mac app has to carry at least a signature of nobody. Otherwise a Mac that has downloaded it says "damaged".
+  if (process.platform === 'darwin' && !process.env.APPLE_CERTIFICATE) process.env.APPLE_SIGNING_IDENTITY ??= '-';
   // Something like `--target aarch64-apple-darwin` is passed on as it is.
   const more = process.argv.slice(3);
   // Tauri builds the files of the app itself, with `npm run build:app`.
@@ -158,11 +160,15 @@ if (import.meta.main) {
     process.exit(1);
   }
   const missing = missingTools(target);
-  if (!existsSync(join(APP, 'public', 'starter', 'index.json'))) missing.push('The collection inside the app: npm run starter, or npm run setup for the demo content.');
+  const inside = JSON.parse(await readFile(join(APP, 'public', 'starter', 'index.json'), 'utf8').catch(() => '{}')) as { packs?: unknown[] };
+  if (!inside.packs) missing.push('All packs inside the app: npm run starter -- --packs. Without a library on the internet, npm run setup comes first.');
   if (missing.length > 0) {
     console.error(`This computer still needs:\n${missing.map((text) => `  - ${text}`).join('\n')}`);
     process.exit(1);
   }
+  // Vite would take the address of the demo as well, which means nothing to any other computer.
+  const { address, keys } = await onlineLibrary();
+  Object.assign(process.env, { VITE_CONTENT_URL: address, VITE_CONTENT_KEYS: keys });
   if (onlyCheck) console.log('Everything is here.');
   else if (target === 'desktop') await buildDesktop();
   else if (target === 'android') await buildAndroid(second === 'release');

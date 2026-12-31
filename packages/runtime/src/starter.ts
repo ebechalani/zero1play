@@ -1,4 +1,5 @@
-// The collection that ships inside the app, so that it works from the very first start.
+// What ships inside the app, so that it works from the very first start: the collection, and in the
+// apps that people install every pack as well, because many of their computers have no internet.
 import {
   MIME_EXTENSIONS,
   sha256,
@@ -20,10 +21,15 @@ export interface StarterFiles {
   read(hash: string): Promise<StoredBlob | undefined>;
 }
 
-export interface Starter {
-  release: ReleaseManifest;
+interface StarterPack {
   summary: PackSummary;
   manifest: PackManifest;
+}
+
+export interface Starter extends StarterPack {
+  release: ReleaseManifest;
+  /** Themed packs that are inside the app as well. */
+  packs: StarterPack[];
   files: StarterFiles;
 }
 
@@ -34,18 +40,31 @@ export const starterFileName = (file: Pick<FileRef, 'hash' | 'mime'>) => `${file
 export async function loadStarter(baseUrl: string): Promise<Starter | null> {
   const at = (path: string) => new URL(path, new URL(baseUrl, document.baseURI)).href;
   const atFile = (file: Pick<FileRef, 'hash' | 'mime'>) => at(`files/${starterFileName(file)}`);
+  const open = async (described: unknown): Promise<StarterPack> => {
+    const summary = zPackSummary.parse(described);
+    const response = await fetch(atFile({ hash: summary.manifest.hash, mime: 'application/json' }));
+    return { summary, manifest: zPackManifest.parse(await response.json()) };
+  };
   try {
     const response = await fetch(at('index.json'));
     if (!response.ok) return null;
-    const index = (await response.json()) as { release: unknown; summary: unknown };
-    const summary = zPackSummary.parse(index.summary);
-    const manifestResponse = await fetch(atFile({ hash: summary.manifest.hash, mime: 'application/json' }));
-    const manifest = zPackManifest.parse(await manifestResponse.json());
-    const files = new Map(manifest.files.map((file) => [file.hash, file]));
+    const index = (await response.json()) as { release: unknown; summary: unknown; packs?: unknown[] };
+    const [collection, ...packs] = await Promise.all([
+      open(index.summary),
+      // The app is worth starting without one of its packs.
+      ...(index.packs ?? []).map((pack) =>
+        open(pack).catch((error: unknown) => {
+          console.error('A pack inside the app could not be read.', error);
+          return null;
+        }),
+      ),
+    ]);
+    const readable = packs.filter((pack) => pack !== null);
+    const files = new Map([collection, ...readable].flatMap(({ manifest }) => manifest.files).map((file) => [file.hash, file]));
     return {
       release: zReleaseManifest.parse(index.release),
-      summary,
-      manifest,
+      ...collection,
+      packs: readable,
       files: {
         has: (hash) => files.has(hash),
         url: (hash) => atFile(files.get(hash)!),

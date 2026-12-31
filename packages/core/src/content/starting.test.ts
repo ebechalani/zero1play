@@ -73,6 +73,56 @@ describe('starting', () => {
     expect(await visiblePictures(newest)).toEqual({ [CORE_PACK_ID]: ['cow', 'fox', 'hen', 'pig'] });
   });
 
+  describe('with packs inside the app', () => {
+    const themed = (...extra: string[]) => Promise.all([core(['cow', 'hen']), pack('sea', ['whale', 'cow', ...extra]), pack('zoo', ['lion'])]);
+
+    it('has them from the start, without copying them', async () => {
+      const device = createDevice(server, { starter: starterOf(await server.publish(await themed()), 'sea', 'zoo') });
+      const app = await device.open();
+      expect(app.getState().installed.map(({ id, source }) => [id, source])).toEqual([[CORE_PACK_ID, 'starter'], ['sea', 'starter'], ['zoo', 'starter']]);
+      expect(await visiblePictures(app)).toEqual({ [CORE_PACK_ID]: ['cow', 'hen'], sea: ['cow', 'whale'], zoo: ['lion'] });
+      expect((await app.packFiles('sea')).files.size).toBe(2);
+      expect(await app.check()).toMatchObject({ updates: [], available: [] });
+      await app.cleanUp();
+      expect(await device.storage.docs('packs').getAll()).toEqual([]);
+      expect(await device.storage.blobs.list()).toEqual([]);
+    });
+
+    it('updates them and goes back, but never loses them', async () => {
+      const device = createDevice(server, { starter: starterOf(await server.publish(await themed()), 'sea', 'zoo') });
+      const app = await device.open();
+      await server.publish(await themed('fish'));
+      expect((await app.check())!.updates.map(({ summary }) => summary.id)).toEqual(['sea']);
+      await app.install(['sea']);
+      expect((await visiblePictures(await device.open())).sea).toEqual(['cow', 'fish', 'whale']);
+      const next = await device.open();
+      expect([next.isInApp(CORE_PACK_ID), next.isInApp('sea'), next.isInApp('moon')]).toEqual([true, true, false]);
+      await expect(next.remove('sea')).rejects.toThrow(/part of the app/);
+      expect(await next.rollback()).toBe(true);
+      expect(await visiblePictures(next)).toEqual({ [CORE_PACK_ID]: ['cow', 'hen'], sea: ['cow', 'whale'], zoo: ['lion'] });
+      await next.cleanUp();
+      expect(await device.storage.docs('packs').getAll()).toEqual([]);
+      expect(await storedPictures(device.storage)).toEqual([]);
+    });
+
+    it('lets go of the downloaded ones when a new version of the app brings them along', async () => {
+      const first = await server.publish(await themed());
+      const device = createDevice(server, { starter: starterOf(first) });
+      await (await device.open()).install(['sea', 'zoo']);
+      const app = await device.open({ starter: starterOf(await server.publish(await themed('fish')), 'sea') });
+      expect(app.getState().installed.map(({ id, source }) => [id, source])).toEqual([[CORE_PACK_ID, 'starter'], ['sea', 'starter'], ['zoo', 'online']]);
+      await app.cleanUp();
+      expect(await storedPictures(device.storage)).toEqual(['lion']);
+      expect((await visiblePictures(app)).sea).toEqual(['cow', 'fish', 'whale']);
+    });
+
+    it('leaves out what this version of the app cannot play', async () => {
+      const release = await server.publish([await core(['cow']), await pack('sea', ['whale'], { requires: { app: '2.0.0' } }), await pack('zoo', ['lion'])]);
+      const app = await createDevice(server, { starter: starterOf(release, 'sea', 'zoo') }).open();
+      expect(app.getState().installed.map(({ id }) => id)).toEqual([CORE_PACK_ID, 'zoo']);
+    });
+  });
+
   it('lists the core pack first', async () => {
     await server.publish([await pack('a-farm', ['pig']), await pack('zoo', ['lion']), await core(['cow'])]);
     const app = await createDevice(server).open();

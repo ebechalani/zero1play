@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { contentPaths, createMemoryStorage, type LostDocument, type WriteOp, type ZeroStorage } from '@zero1/core';
-import { pack, picture, resource, storedPictures } from '@zero1/core/content/test-kit.ts';
+import { bytesOf, pack, picture, resource, storedPictures } from '@zero1/core/content/test-kit.ts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Zero1App } from './app.ts';
+import type { AppOptions, Zero1App } from './app.ts';
 import { createPin } from './pin.ts';
 import { ANIMALS, AVATAR, createWorld, farm, game, halfway, noRoom, result, type Computer } from './test-kit.ts';
 
@@ -90,6 +90,31 @@ describe('starting the app', () => {
     const damaged = await world.computer().start({ starterUrl: 'https://nobody.test/' });
     expect(activityIds(damaged)).toEqual([]);
     expect(errors).toHaveBeenCalledOnce();
+  });
+
+  it('has every pack from the start when they are inside the app, and plays them without the internet', async () => {
+    const own = await createWorld([await farm(), await pack('sea', ['fish', 'cow'], { activities: [game('sea-game', ['fish', 'cow'])] })]);
+    const computer = own.computer({ installed: true, allInside: true, contentUrl: '', trustedKeys: {} });
+    computer.online.set(false);
+    const app = await computer.start();
+    await app.started();
+    expect(app.newPacks).toBe('new-version');
+    expect(app.content.getState().installed.map(({ id }) => id)).toEqual(['zero1-core', 'sea']);
+    expect(app.library.activity('sea-game')).toBeDefined();
+    const fish = app.library.resource('fish')!.image!;
+    expect(app.library.fileUrlNow(fish)).toMatch(/\/starter\/files\/\w{64}\.webp$/);
+    expect((await app.library.fileBytes(fish))!.bytes).toEqual(bytesOf(await picture('fish')));
+    expect(await storedPictures(computer.storage)).toEqual([]);
+
+    // The next version of the app comes with more, and nobody has to do anything.
+    computer.starter = await own.server.publish([await farm(), await pack('sea', ['fish', 'cow', 'crab'], { activities: [game('sea-game', ['fish', 'crab'])] })]);
+    const newer = await computer.start();
+    expect(newer.library.resource('crab')).toBeDefined();
+  });
+
+  it('knows how new packs can get here', async () => {
+    const start = async (options: Partial<AppOptions>) => (await world.computer(options).start()).newPacks;
+    expect([await start({}), await start({ contentUrl: '' }), await start({ contentUrl: '', trustedKeys: {} })]).toEqual(['library', 'files', 'new-version']);
   });
 
   it('gets along without one document that the browser has lost, and says which', async () => {

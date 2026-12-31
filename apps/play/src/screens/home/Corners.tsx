@@ -10,7 +10,6 @@ import { K as APP, S as APP_INFO } from '../../app/strings.ts';
 import { dateText } from '../../parts/dates.ts';
 import { playersOf, useMuted } from '../../parts/players.ts';
 import { shareOf } from '../packs/DownloadBar.tsx';
-import { CONTENT_URL } from '../packs/PackBox.tsx';
 import { K as PACKS, S as PACKS_INFO } from '../packs/strings.ts';
 import { K as PLAYERS } from '../players/strings.ts';
 import { useNewPacks } from './Place.tsx';
@@ -143,6 +142,12 @@ function Status() {
       ? (['offline', S.offline, S.offlineText] as const)
       : (['offline', S.offline, S.lostText] as const);
   const percent = `${n(Math.round(share * 100))}%`;
+  /** What to say about packs while none is waiting. */
+  const calm = {
+    library: lastCheckedAt ? `${t(PACKS_INFO.upToDate)}. ${t(PACKS_INFO.lastLooked, { date: dateText(lastCheckedAt, lang, { dateStyle: 'medium' }) })}` : t(PACKS_INFO.neverLooked),
+    files: t(PACKS_INFO.noOnlineText),
+    'new-version': `${t(PACKS_INFO.upToDate)}. ${t(PACKS_INFO.withNewVersion)}`,
+  }[app.newPacks];
 
   return (
     <Popover
@@ -181,7 +186,7 @@ function Status() {
             <>
               <p>
                 <Icon name={isNew ? 'star' : 'packs'} />
-                {hasUpdate ? t(APP.newAdventures) : isNew ? t(PACKS_INFO.more) : !CONTENT_URL ? t(PACKS_INFO.noOnlineText) : lastCheckedAt ? `${t(PACKS_INFO.upToDate)}. ${t(PACKS_INFO.lastLooked, { date: dateText(lastCheckedAt, lang, { dateStyle: 'medium' }) })}` : t(PACKS_INFO.neverLooked)}
+                {hasUpdate ? t(APP.newAdventures) : isNew ? t(PACKS_INFO.more) : calm}
               </p>
               <Button
                 variant={isNew ? 'primary' : undefined}

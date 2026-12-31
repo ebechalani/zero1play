@@ -39,7 +39,7 @@ export interface AppOptions {
   /** Where content is published. Empty in an app that only uses what it was shipped with. */
   contentUrl: string;
   trustedKeys: TrustedKeys;
-  /** Folder with the collection that ships inside the app. */
+  /** Folder with the collection that ships inside the app, and sometimes with packs. */
   starterUrl?: string;
   /** Shows an unpublished channel in a separate, temporary space. Used by the admin portal. */
   preview?: string | null;
@@ -56,6 +56,8 @@ export interface Zero1App {
   preview: boolean;
   /** False when the browser does not let us keep anything, for example in a private window. */
   durable: boolean;
+  /** How new packs get here: from the library on the internet or from files, from files alone, or only with a new version of the app. */
+  newPacks: 'library' | 'files' | 'new-version';
   /** Documents this device could no longer read. They were removed so that the app could start. */
   lost: LostDocument[];
   storage: ZeroStorage;
@@ -117,6 +119,7 @@ export async function createApp(options: AppOptions): Promise<Zero1App> {
       release: starter.release,
       summary: starter.summary,
       manifest: starter.manifest,
+      packs: starter.packs,
       hasFile: starter.files.has,
       readFile: starter.files.read,
     },
@@ -180,7 +183,7 @@ export async function createApp(options: AppOptions): Promise<Zero1App> {
     if (!platform.online.now() || settings.getState().contentUpdates === 'off') return;
     const report = (error: unknown) => console.warn('Looking for something new failed.', error);
     await Promise.all([
-      platform.appUpdate.check().catch(report),
+      platform.appUpdate.supported && platform.appUpdate.check().catch(report),
       contentUrl && continueDownload(isFirstLook).then(checkContent).catch(report),
     ]);
   };
@@ -210,6 +213,8 @@ export async function createApp(options: AppOptions): Promise<Zero1App> {
     version: appVersion,
     preview: preview !== null,
     durable: opened.durable,
+    // Without a key, no pack from a file can be checked.
+    newPacks: contentUrl ? 'library' : Object.keys(trustedKeys).length > 0 ? 'files' : 'new-version',
     lost,
     storage,
     engines,

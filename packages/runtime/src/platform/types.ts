@@ -37,6 +37,14 @@ export interface OpenedStorage {
   isShared?(): Promise<boolean>;
 }
 
+/** What only the build of the app can know. */
+export interface PlatformOptions {
+  /** The address of the service worker. Only a website needs one. */
+  serviceWorker?: string;
+  /** Whether the desktop app was built with an address where it finds newer versions of itself. */
+  appUpdates?: boolean;
+}
+
 /** Everything that differs between a browser, a desktop app and a tablet app. */
 export interface Platform {
   readonly kind: 'web' | 'desktop' | 'mobile';
@@ -52,7 +60,8 @@ export interface Platform {
   readonly online: Signal<boolean>;
   /** True when the app would start without a network. */
   readonly offlineReady: Signal<boolean>;
-  readonly appUpdate: Signal<AppUpdate | null> & { check(): Promise<void> };
+  /** A newer version of the app itself. Not supported where nobody could tell the app about one. */
+  readonly appUpdate: Signal<AppUpdate | null> & { readonly supported: boolean; check(): Promise<void> };
   /** Asks the browser to install the website as an app, and says whether it was. Null where that is not on offer. */
   readonly appInstall: Signal<(() => Promise<boolean>) | null>;
   /** What reads aloud where the web view cannot do it by itself. */

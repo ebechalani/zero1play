@@ -37,10 +37,10 @@ export async function sweep(shelf: Shelf, candidates?: ReadonlySet<string>): Pro
   const needed = new Set(await protectedFiles?.());
   for (const hash of await filesUsedBy(storage, STORES_WITH_FILES)) needed.add(hash);
   for (const hash of await filesOf(shelf.batches, shelf)) needed.add(hash);
-  // Not every pack has a document: the collection inside the app never does, and a browser may have lost one.
+  // Not every pack has a document: those inside the app never do, and a browser may have lost one.
   for (const pack of [...content.packs.values(), ...content.previous.values()]) {
     for (const { hash } of pack.manifest.files) if (!starter?.hasFile(hash)) needed.add(hash);
-    if (pack !== inApp) needed.add(pack.summary.manifest.hash);
+    if (!inApp.includes(pack)) needed.add(pack.summary.manifest.hash);
   }
   for (const hash of (await protectedFiles?.()) ?? []) needed.add(hash);
   const unused = stored.filter(({ hash }) => !needed.has(hash) && (!candidates || candidates.has(hash)));

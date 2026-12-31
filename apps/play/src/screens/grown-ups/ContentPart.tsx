@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ContentError, CORE_PACK_ID, type InstalledPack } from '@zero1/core';
+import { ContentError, type InstalledPack } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
 import { useApp, useContent, useSettings, type Settings } from '@zero1/runtime';
 import { Badge, Button, formatBytes, IconButton, Panel, RadioCards, Tooltip, useConfirm, useToast } from '@zero1/ui';
@@ -9,7 +9,8 @@ import { paths } from '../../app/paths.ts';
 import { useSaving } from '../../app/saving.ts';
 import { dateText } from '../../parts/dates.ts';
 import { DownloadBar } from '../packs/DownloadBar.tsx';
-import { CONTENT_URL, PackCover } from '../packs/PackBox.tsx';
+import { PackCover } from '../packs/PackBox.tsx';
+import { S as PACKS } from '../packs/strings.ts';
 import { S } from './strings.ts';
 
 type Policy = NonNullable<Settings['contentUpdates']>;
@@ -21,6 +22,7 @@ export function ContentPart() {
   const go = useGo();
   const toast = useToast();
   const { installed, offer, job, lastCheckedAt, canRollback } = useContent();
+  const { newPacks } = app;
   const policy = useSettings((settings) => settings.contentUpdates) ?? 'ask';
   const [looking, setLooking] = useState(false);
   const [goingBack, setGoingBack] = useState(false);
@@ -51,9 +53,9 @@ export function ContentPart() {
     <>
       <Panel
         title={t(S.updates)}
-        description={t(CONTENT_URL ? S.updatesText : S.noLibrary)}
+        description={{ library: t(S.updatesText), files: t(PACKS.noOnlineText), 'new-version': `${t(PACKS.upToDate)}. ${t(PACKS.withNewVersion)}` }[newPacks]}
         footer={
-          CONTENT_URL && (
+          newPacks === 'library' && (
             <div className="settings-foot">
               <span>{lastCheckedAt ? t(S.lastChecked, { date: dateText(lastCheckedAt, lang, { dateStyle: 'medium', timeStyle: 'short' }) }) : t(S.neverChecked)}</span>
               <span className="settings-row">
@@ -70,7 +72,7 @@ export function ContentPart() {
           )
         }
       >
-        {CONTENT_URL ? (
+        {newPacks === 'library' ? (
           <>
             {job && <DownloadBar job={job} names={names} />}
             <RadioCards<Policy>
@@ -90,7 +92,7 @@ export function ContentPart() {
       </Panel>
       <Panel
         title={t(S.installed)}
-        description={t(S.installedText)}
+        description={t(newPacks === 'new-version' ? S.insideText : S.installedText)}
         actions={
           <Button icon="packs" onClick={(event) => void go(paths.packs, { origin: event })}>
             {t(S.allPacks)}
@@ -103,11 +105,13 @@ export function ContentPart() {
           ))}
         </ul>
       </Panel>
-      <Panel title={t(S.rollbackTitle)} description={t(S.rollbackText)}>
-        <Button icon="history" loading={goingBack} disabled={!canRollback || job !== null} onClick={() => void goBack()}>
-          {t(canRollback ? S.rollback : S.nothingToRollBack)}
-        </Button>
-      </Panel>
+      {(newPacks !== 'new-version' || canRollback) && (
+        <Panel title={t(S.rollbackTitle)} description={t(S.rollbackText)}>
+          <Button icon="history" loading={goingBack} disabled={!canRollback || job !== null} onClick={() => void goBack()}>
+            {t(canRollback ? S.rollback : S.nothingToRollBack)}
+          </Button>
+        </Panel>
+      )}
     </>
   );
 }
@@ -122,11 +126,11 @@ function InstalledRow({ pack, busy }: { pack: InstalledPack; busy: boolean }) {
   const saving = useSaving();
   const [copying, setCopying] = useState(false);
   const [size, setSize] = useState<number | null>(null);
-  const core = pack.id === CORE_PACK_ID;
+  const inApp = app.content.isInApp(pack.id);
   const name = t(pack.summary.name);
   useEffect(() => {
-    if (!core) void app.content.storageReport().then((report) => setSize(report.packs.find((entry) => entry.id === pack.id)?.bytes ?? null));
-  }, [app, core, pack]);
+    if (!inApp) void app.content.storageReport().then((report) => setSize(report.packs.find((entry) => entry.id === pack.id)?.bytes ?? null));
+  }, [app, inApp, pack]);
 
   const list = (names: string[]) => {
     const some = names.slice(0, SHOWN).join(', ');
@@ -162,14 +166,16 @@ function InstalledRow({ pack, busy }: { pack: InstalledPack; busy: boolean }) {
       <div className="child-facts">
         <strong>{name}</strong>
         <span>
-          {t(S.version, { n: n(pack.summary.version) })} · {formatBytes(core ? pack.summary.bytes : (size ?? pack.summary.bytes), lang)}
+          {t(S.version, { n: n(pack.summary.version) })} · {formatBytes(size ?? pack.summary.bytes, lang)}
         </span>
       </div>
-      {core && <Badge>{t(S.partOfApp)}</Badge>}
-      <Button icon="usb" loading={copying} onClick={() => void copy()}>
-        {t(copying ? S.copying : S.copyPack)}
-      </Button>
-      {!core && (
+      {inApp && <Badge>{t(S.partOfApp)}</Badge>}
+      {app.newPacks !== 'new-version' && (
+        <Button icon="usb" loading={copying} onClick={() => void copy()}>
+          {t(copying ? S.copying : S.copyPack)}
+        </Button>
+      )}
+      {!inApp && (
         <Tooltip label={t(S.removePack)}>
           <IconButton icon="trash" label={t(S.removePack)} disabled={busy} onClick={() => void remove()} />
         </Tooltip>

@@ -53,24 +53,29 @@ export function About() {
           <Mascot who="one" expression="happy" />
         </p>
       </section>
-      <Panel title={t(S.appUpdate)} description={t(S.appUpdateText)}>
-        {share !== undefined ? (
-          <ProgressBar label={t(S.appUpdate)} value={share} />
-        ) : (
-          <div className="settings-row">
-            {update ? (
-              <Button variant="primary" icon="update" onClick={() => void install()}>
-                {t(S.installApp)}
-                {update.version && ` (${update.version})`}
-              </Button>
-            ) : (
-              <Button icon="refresh" loading={looking} onClick={() => void look()}>
-                {t(S.lookForApp)}
-              </Button>
-            )}
-          </div>
-        )}
-      </Panel>
+      {appUpdate.supported ? (
+        <Panel title={t(S.appUpdate)} description={t(S.appUpdateText)}>
+          {share !== undefined ? (
+            <ProgressBar label={t(S.appUpdate)} value={share} />
+          ) : (
+            <div className="settings-row">
+              {update ? (
+                <Button variant="primary" icon="update" onClick={() => void install()}>
+                  {t(S.installApp)}
+                  {update.version && ` (${update.version})`}
+                </Button>
+              ) : (
+                <Button icon="refresh" loading={looking} onClick={() => void look()}>
+                  {t(S.lookForApp)}
+                </Button>
+              )}
+            </div>
+          )}
+        </Panel>
+      ) : (
+        // A website is always the newest one.
+        app.platform.kind !== 'web' && <Panel title={t(S.appUpdate)} description={t(S.updateByHand)} />
+      )}
       <InstallAsApp />
       <Panel
         title={

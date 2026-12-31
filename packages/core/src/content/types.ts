@@ -11,9 +11,11 @@ export interface StarterPack {
   release: ReleaseManifest;
   summary: PackSummary;
   manifest: PackManifest;
+  /** Themed packs that ship inside the app as well, so that a computer without the internet has them too. */
+  packs?: readonly { summary: PackSummary; manifest: PackManifest }[];
   /** Is this file part of the app? Such files are never downloaded or stored. */
   hasFile(hash: string): boolean;
-  /** Only needed to write the starter collection itself into a .zero1pack file. */
+  /** Only needed to write a pack that is inside the app into a .zero1pack file. */
   readFile?(hash: string): Promise<StoredBlob | undefined>;
 }
 
@@ -175,7 +177,9 @@ export interface ContentManager {
   packFiles(packId: string): Promise<PackContents>;
   /** Saved activities and lessons that lose something when the pack is removed. The activities keep working, thanks to their copies. */
   dependents(packId: string): Promise<PackDependents>;
-  /** Removes a pack and the files nobody else needs. The core pack always stays. */
+  /** Does the app itself bring this pack along? Such a pack always stays. */
+  isInApp(packId: string): boolean;
+  /** Removes a pack and the files nobody else needs. Not for the core pack and others that are inside the app. */
   remove(packId: string): Promise<void>;
   /**
    * Takes back the last update: every pack that came with it returns to its version

@@ -27,7 +27,7 @@ export function Panel({ title, description, actions, children, footer, flush = f
           {actions && <div className="z1-panel-actions">{actions}</div>}
         </header>
       )}
-      {children !== undefined && <div className="z1-panel-body">{children}</div>}
+      {children !== undefined && children !== null && children !== false && <div className="z1-panel-body">{children}</div>}
       {footer && <footer className="z1-panel-foot">{footer}</footer>}
     </section>
   );

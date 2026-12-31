@@ -10,7 +10,7 @@ import { useMusic } from '../../app/sound.ts';
 import { usePlayer } from '../../parts/players.ts';
 import { ScreenHead } from '../../parts/ScreenHead.tsx';
 import { DownloadBar, shareOf } from './DownloadBar.tsx';
-import { CONTENT_URL, PackBox } from './PackBox.tsx';
+import { PackBox } from './PackBox.tsx';
 import { arrange, type ShelfPack } from './shelf.ts';
 import { GAMES, K, S } from './strings.ts';
 import './packs.css';
@@ -29,6 +29,7 @@ export function Screen() {
   const [looking, setLooking] = useState(false);
   const { ready, available } = arrange(state, lang);
   const { job, offer, lastCheckedAt } = state;
+  const { newPacks } = app;
 
   const look = async () => {
     setLooking(true);
@@ -56,9 +57,9 @@ export function Screen() {
       </li>
     );
   };
-  const tools = (
-    <>
-      {CONTENT_URL && (
+  const tools = newPacks !== 'new-version' && (
+    <div className="packs-tools">
+      {newPacks === 'library' && (
         <Button size="lg" icon="refresh" loading={looking} onClick={() => void look()}>
           {t(S.look)}
         </Button>
@@ -66,8 +67,14 @@ export function Screen() {
       <Button size="lg" icon="usb" onClick={() => void fromFile()}>
         {t(S.fromFile)}
       </Button>
-    </>
+    </div>
   );
+  /** What the shelf for new packs says while it is empty. */
+  const nothing = {
+    library: offer ? [S.upToDate, S.upToDateText] : [online ? S.neverLooked : S.offlineEmpty, S.notReachedText],
+    files: [S.noOnline, S.noOnlineText],
+    'new-version': [S.upToDate, S.withNewVersion],
+  }[newPacks];
   const names = (job?.packIds ?? []).flatMap((id) => [...ready, ...available].find((pack) => pack.id === id)?.summary.name ?? []).map((name) => t(name));
 
   return (
@@ -81,15 +88,15 @@ export function Screen() {
         {available.length > 0 ? (
           <>
             <ul className="packs-shelf">{available.map(box)}</ul>
-            <div className="packs-tools">{tools}</div>
+            {tools}
           </>
         ) : (
           <EmptyState
             className="packs-empty"
-            illustration={<Mascot who="one" expression={offer ? 'happy' : 'explaining'} />}
-            title={t(!CONTENT_URL ? S.noOnline : offer ? S.upToDate : online ? S.neverLooked : S.offlineEmpty)}
-            text={t(!CONTENT_URL ? S.noOnlineText : offer ? S.upToDateText : S.notReachedText)}
-            action={<div className="packs-tools">{tools}</div>}
+            illustration={<Mascot who="one" expression={nothing[0] === S.upToDate ? 'happy' : 'explaining'} />}
+            title={t(nothing[0])}
+            text={t(nothing[1])}
+            action={tools || undefined}
           />
         )}
         {lastCheckedAt && (

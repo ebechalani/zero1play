@@ -34,7 +34,11 @@ export const playConfig = (packaged: boolean) => defineConfig(({ mode, command }
     root: here,
     // Relative addresses, so the same files work on any web address, inside Tauri and inside Capacitor.
     base: './',
-    define: { __APP_VERSION__: JSON.stringify(version), 'import.meta.env.VITE_PACKAGED': JSON.stringify(packaged) },
+    define: {
+      __APP_VERSION__: JSON.stringify(version),
+      'import.meta.env.VITE_PACKAGED': JSON.stringify(packaged),
+      'import.meta.env.VITE_APP_UPDATES': JSON.stringify(Boolean(process.env.ZERO1_UPDATE_URL)),
+    },
     plugins: [
       react(),
       tailwindcss(),

@@ -1,7 +1,7 @@
 import { openBestStorage } from '@zero1/core';
 import { browserFullscreen, online, pickWithInput, readFile } from './browser-parts.ts';
 import { createSignal } from './signal.ts';
-import type { AppUpdate, OpenedFile, Platform } from './types.ts';
+import type { AppUpdate, OpenedFile, Platform, PlatformOptions } from './types.ts';
 import { joinWindows } from './windows.ts';
 
 /** The part of the File Handling API that installed web apps receive files through. */
@@ -15,7 +15,7 @@ interface InstallPrompt extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-export function createWebPlatform(options: { serviceWorker?: string } = {}): Platform {
+export function createWebPlatform(options: PlatformOptions = {}): Platform {
   const appUpdate = createSignal<AppUpdate | null>(null);
   const offlineReady = createSignal(false);
   const appInstall = createSignal<(() => Promise<boolean>) | null>(null);
@@ -105,6 +105,7 @@ export function createWebPlatform(options: { serviceWorker?: string } = {}): Pla
     offlineReady,
     appUpdate: {
       ...appUpdate,
+      supported: Boolean(options.serviceWorker),
       async check() {
         await registration?.update();
       },

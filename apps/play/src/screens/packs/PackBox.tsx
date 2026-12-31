@@ -7,8 +7,8 @@ import { cx, ProgressBar } from '@zero1/ui';
 import type { PackState, ShelfPack } from './shelf.ts';
 import { K } from './strings.ts';
 
-/** Where new content comes from. Empty in a copy that only uses files. */
-export const CONTENT_URL: string = (import.meta.env.VITE_CONTENT_URL ?? '').replace(/\/+$/, '');
+/** Where new content comes from. Empty in a copy without a library on the internet. */
+const CONTENT_URL: string = (import.meta.env.VITE_CONTENT_URL ?? '').replace(/\/+$/, '');
 
 export const STATES: Record<PackState, { icon: IconName; label: (typeof K)[keyof typeof K] }> = {
   ready: { icon: 'check', label: K.stateReady },

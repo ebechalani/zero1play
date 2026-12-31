@@ -1,9 +1,11 @@
 import { readFile } from 'node:fs/promises';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { desktopSettings, isInstaller, missingTools } from './package.ts';
+import { onlineLibrary } from './starter.ts';
 
 const read = (path: string) => readFile(new URL(`../apps/play/${path}`, import.meta.url), 'utf8');
 const tauri = JSON.parse(await read('src-tauri/tauri.conf.json'));
+afterEach(() => vi.unstubAllEnvs());
 
 describe('the desktop app', () => {
   it('may only load content from the one address it was built for', () => {
@@ -16,6 +18,18 @@ describe('the desktop app', () => {
   it('asks for no address at all when there is none', () => {
     expect(desktopSettings(tauri, {})).toEqual({});
     expect(JSON.stringify(tauri.app.security.csp)).not.toMatch(/https:|localhost:/);
+  });
+
+  it('never takes along the address of the demo, which means nothing to any other computer', async () => {
+    vi.stubEnv('VITE_CONTENT_KEYS', '{"a":"b"}');
+    for (const address of ['http://localhost:4010/content', 'http://127.0.0.1:4010/content', '']) {
+      vi.stubEnv('VITE_CONTENT_URL', address);
+      expect((await onlineLibrary()).address).toBe('');
+    }
+    vi.stubEnv('VITE_CONTENT_URL', 'http://localhost:4010/content');
+    expect(await onlineLibrary()).toEqual({ address: '', keys: '' });
+    vi.stubEnv('VITE_CONTENT_URL', 'https://content.example.org');
+    expect(await onlineLibrary()).toEqual({ address: 'https://content.example.org', keys: '{"a":"b"}' });
   });
 
   it('updates itself only with an address and a key', () => {

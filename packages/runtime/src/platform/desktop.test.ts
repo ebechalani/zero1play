@@ -164,7 +164,9 @@ describe('the desktop app', () => {
   });
 
   it('finds, loads and starts a newer version', async () => {
-    const { appUpdate } = await detectPlatform();
+    expect((await detectPlatform()).appUpdate.supported).toBe(false);
+    const { appUpdate } = await detectPlatform({ appUpdates: true });
+    expect(appUpdate.supported).toBe(true);
     await appUpdate.check();
     expect(appUpdate.now()).toBeNull();
     native.update = {
