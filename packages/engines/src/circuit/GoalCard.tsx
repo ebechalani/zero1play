@@ -4,8 +4,8 @@ import { Icon } from '@zero1/art';
 import { FitText, usePress, type StageProps } from '@zero1/engine-sdk';
 import { useLocale, type Phrase } from '@zero1/i18n';
 import { Cables } from './Cables.tsx';
-import { Body, Mark } from './Drawings.tsx';
-import { GOAL, type Plan } from './layout.ts';
+import { Body, Finger, Mark } from './Drawings.tsx';
+import { GOAL, goalText, type Plan } from './layout.ts';
 import { isSwitch, type Part } from './parts.ts';
 import { S } from './strings.ts';
 import type { Case, Task, Want } from './tasks.ts';
@@ -33,17 +33,18 @@ interface GoalCardProps {
 }
 
 export function GoalCard({ task, text, box, done, current, api }: GoalCardProps) {
-  const { t, spoken } = useLocale();
+  const { t, spoken, dir } = useLocale();
   const { switches, results } = thingsOf(task);
   return (
     <button
       type="button"
       className="ci-goal"
       aria-label={`${t(S.goal)}: ${t(text)}`}
-      style={{ left: box.x, top: box.y, width: box.width, height: box.height, '--i': `${box.icon}px`, '--pad': `${box.icon * GOAL.pad}px`, '--line': `${box.icon * GOAL.height}px`, '--text': `${box.icon * GOAL.text}px` } as CSSProperties}
+      style={{ left: box.x, top: box.y, width: box.width, height: box.height, '--i': `${box.icon}px`, '--pad': `${box.icon * GOAL.pad}px`, '--line': `${box.icon * GOAL.height}px`, '--text': `${goalText(box.icon)}px` } as CSSProperties}
       {...usePress(() => void api.say(spoken(text)))}
     >
-      <FitText className="ci-goal-text">{t(text)}</FitText>
+      {/* The table is never mirrored, but a sentence keeps its direction. */}
+      <FitText className="ci-goal-text" dir={dir}>{t(text)}</FitText>
       <span className="ci-cases" data-stacked={box.stacked || undefined}>
         {task.cases.map((each, i) => (
           <CasePicture key={i} each={each} switches={switches} results={results} isDone={done[i]} isCurrent={current === i} />
@@ -76,6 +77,7 @@ const Thing = ({ part, isClosed, isOut, power, halo = 0 }: { part: Part; isClose
     <svg viewBox="0 0 100 100" aria-hidden="true">
       {isSwitch(part.kind) && <Cables part={{ kind: part.kind, rot: 0 }} tone="blue" />}
       <Body kind={part.kind} rot={0} power={power} isClosed={isClosed} />
+      {part.kind === 'push' && isClosed && <Finger />}
       {part.mark !== undefined && <Mark mark={part.mark} />}
     </svg>
   </span>

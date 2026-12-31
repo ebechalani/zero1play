@@ -55,6 +55,15 @@ check('a finger writes a capital in two strokes', `${GAME}Capitals&level=2&signs
   equal('reports', await reports(table), [...right('stroke-0', 'stroke-1'), 'complete']);
 }, PHONE);
 
+check('two strokes that begin in the same place', `${GAME}Digits&level=1&signs=5`, async (table) => {
+  for (const stroke of await strokesOf(table, { alphabet: 'digits', sign: '5' })) {
+    await drawWithFinger(table, stroke);
+    await table.page.waitForTimeout(REST);
+  }
+  await completed(table);
+  equal('reports', await reports(table), [...right('stroke-0', 'stroke-1'), 'complete']);
+}, PHONE);
+
 check('a tap makes the dots of an Arabic letter', `${GAME}Game&level=1&lang=ar&signs=ba`, async (table) => {
   const [bowl, dot] = await strokesOf(table, { alphabet: 'arabic', sign: 'ba' });
   await table.page.touchscreen.tap(bowl[0].x, bowl[0].y);

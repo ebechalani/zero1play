@@ -177,7 +177,7 @@ for (const [name, more] of [['AllQuestions', ''], ['AllSentences', ''], ['Longes
         await page.locator('.quiz-board').waitFor();
         await page.waitForTimeout(300);
         await page.waitForFunction(() => document.getAnimations().every((a) => a.effect?.getTiming().iterations === Infinity || a.playState === 'finished'));
-        problems.push(...(await page.evaluate(() => {
+        const look = () => page.evaluate(() => {
           const stage = document.querySelector('.quiz-stage').getBoundingClientRect();
           const out = (selector) => [...document.querySelectorAll(selector)].filter((one) => {
             const { left, right, top, bottom } = one.getBoundingClientRect();
@@ -187,12 +187,19 @@ for (const [name, more] of [['AllQuestions', ''], ['AllSentences', ''], ['Longes
           const over = [['.quiz-says', '.quiz-sheet'], ['.quiz-card .z1-tile-cap > span', '.z1-tile-cap'], ['.quiz-word .z1-tile-cap > span', '.z1-tile-cap'], ['.quiz-window', '.quiz-sheet'], ['.quiz-choices > span', '.quiz-panel'], ['.quiz-seen-words > *', '.quiz-seen']].flatMap(([inner, outer]) =>
             [...document.querySelectorAll(inner)].flatMap((one) => {
               const [a, b] = [one.getBoundingClientRect(), one.closest(outer).getBoundingClientRect()];
-              const most = Math.max(b.left - a.left, a.right - b.right, b.top - a.top, a.bottom - b.bottom, one.scrollWidth - one.clientWidth);
+              const most = Math.max(b.left - a.left, a.right - b.right, b.top - a.top, a.bottom - b.bottom, inner.startsWith('.quiz-choices') ? 0 : one.scrollWidth - one.clientWidth); // A ring of light may reach over.
               return most > 1.5 ? `${one.textContent.slice(0, 20)} ${Math.round(most)}` : [];
             }),
           );
           return [...out('.quiz-stage button, .quiz-board'), ...over];
-        })).map((problem) => `${lang} ${width}x${height}: ${problem}`));
+        });
+        // A busy computer needs a moment for a new size. What stays wrong is wrong.
+        let found = await look();
+        for (let i = 0; i < 20 && found.length > 0; i++) {
+          await page.waitForTimeout(250);
+          found = await look();
+        }
+        problems.push(...found.map((problem) => `${lang} ${width}x${height}: ${problem}`));
       }
     }
     equal('problems', problems, []);

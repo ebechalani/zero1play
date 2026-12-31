@@ -34,15 +34,17 @@ export const RIM = 0.26;
 const GAP = 0.16;
 /** Of a tile on the shelf: the space to its neighbours. */
 export const TILE_GAP = 0.12;
-export const GOAL = { arrow: 0.8, tick: 0.8, height: 1.22, pad: 0.24, text: 1.05, ends: 0.24 } as const;
+export const GOAL = { arrow: 0.8, tick: 0.8, height: 1.22, pad: 0.24, ends: 0.24 } as const;
+/** Two lines that can still be read, however small the pictures below them are. */
+export const goalText = (icon: number) => Math.max(1.05 * icon, 42);
 const [SMALLEST, BIGGEST] = [30, 150];
 
 function goalSize({ cases, switches, results }: Room, icon: number, stacked: boolean): Size {
   const [each, line] = [(switches + (switches > 0 ? GOAL.arrow : 0) + results + GOAL.tick + GOAL.ends) * icon, GOAL.height * icon];
   const pad = GOAL.pad * icon;
   return {
-    width: Math.max(icon * 4.6, stacked ? each : cases * each + (cases - 1) * pad) + 2 * pad,
-    height: (stacked ? cases : 1) * line + 1.8 * pad + GOAL.text * icon,
+    width: Math.max(icon * 4.6, 160, stacked ? each : cases * each + (cases - 1) * pad) + 2 * pad,
+    height: (stacked ? cases : 1) * line + 1.8 * pad + goalText(icon),
   };
 }
 const shelfSize = (parts: number, tile: number, cols: number): Size => {
