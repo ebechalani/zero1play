@@ -171,7 +171,7 @@
   .sm-coin[data-state='chosen'] > span::after { border-color: var(--color-blue); box-shadow: 0 0 0 3px #fff; }
   .sm-coin[data-state='no'] > span { animation: sm-no calc(var(--time) * 0.5) ease-in-out; }
   .sm-coin[data-state='no'] > span::after { border-color: var(--color-orange); border-style: dashed; }
-  .sm-coin[data-state='glow'] > span { animation: sm-ask calc(var(--time) * 1.4) ease-in-out infinite; }
+  .sm-coin[data-state='glow'] > span { animation: sm-beckon calc(var(--time) * 1.4) ease-in-out infinite; }
   .sm-coin:focus-visible { outline: none; box-shadow: none; }
   .sm-coin:focus-visible > span::after { border-color: var(--color-ink); box-shadow: 0 0 0 3px #fff; opacity: 1; }
   /* The case around two friends, with their ten above it. */
@@ -208,13 +208,14 @@
     text-align: center;
   }
   .sm-ten[data-way='pairs'] > .sm-plate { font-size: min(15cqh, 94cqw / var(--ems), 5rem); }
-  .sm-ten[data-way='pairs'] .sm-plate-sum span { display: contents; }
-  .sm-ten[data-way='pairs'] > .sm-help { flex: 0 1 min(24cqh, 9rem); }
+  .sm-ten[data-way='pairs'] .sm-plate-sum > span:not(.sm-slot) { display: contents; }
+  .sm-ten[data-way='pairs'] > .sm-help { flex: 0 1 min(24cqh, 9rem); width: min(70cqw, 24rem); }
 
   /* ---------- Stop at ten ---------- */
 
   .sm-ten-boxes { display: flex; flex: none; align-items: center; justify-content: center; gap: 2.5cqw; }
-  .sm-ten-boxes .sm-frame { --place: min(7.4cqw, 12cqh, 6rem); }
+  .sm-ten-boxes .sm-frame { --place: min(8.2cqw, 13cqh, 6rem); }
+  .sm-ten-boxes:has(.sm-tens) .sm-frame { --place: min(7.2cqw, 13cqh, 6rem); }
   .sm-tens { display: grid; gap: 0.6cqh; }
   .sm-tens > i {
     padding: 0.08em 0.45em;
@@ -233,12 +234,14 @@
     display: grid;
     flex: none;
     justify-items: center;
-    font-size: min(15cqh, 9.4cqw, 5.5rem);
+    font-size: min(16cqh, 84cqw / var(--ems), 5.5rem);
   }
   .sm-bond > .sm-plate { font-size: 1em; }
-  .sm-bond .sm-split > b { color: #b45309; }
+  .sm-bond .sm-split { color: #b45309; }
+  /* Right below the number that falls apart. */
   .sm-branches {
     position: relative;
+    left: var(--under);
     display: flex;
     align-items: center;
     gap: 0.18em;
@@ -266,14 +269,15 @@
   }
   .sm-branch {
     padding: 0.12em;
+    display: grid;
     border-radius: 0.52em;
     background: #fff;
     box-shadow: 0 0.1em 0 #b9c7ee, 0 0.16em 0.3em rgb(30 42 90 / 0.26);
   }
 
-  @container sm-ten (aspect-ratio < 0.95) {
+  @container sm-ten (aspect-ratio < 1.1) {
     .sm-ten-boxes { flex-wrap: wrap; }
-    .sm-ten-boxes .sm-frame { --place: min(14cqw, 10cqh, 6rem); }
+    .sm-ten-boxes .sm-frame, .sm-ten-boxes:has(.sm-tens) .sm-frame { --place: min(13cqw, 9.5cqh, 6rem); }
   }
 
   .sm-ten[data-still] * { transition: none; }
@@ -297,6 +301,9 @@
   }
 }
 
+@keyframes sm-beckon {
+  50% { transform: translateY(-9%); }
+}
 @keyframes sm-fall {
   from { opacity: 0; transform: translateY(-160%); }
 }

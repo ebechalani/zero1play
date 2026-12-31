@@ -31,7 +31,7 @@ export function Board({ size, isGlad = false, isDark = false, className, childre
   const { width, height } = size;
   const frame = frameOf(size);
   const round = Math.min(44, Math.min(width, height) * 0.2);
-  const lamp = frame * 0.25;
+  const lamp = frame * 0.3;
   return (
     <div className={cx('quiz-board', className)} data-glad={isGlad || undefined} data-glass={isDark || undefined} style={{ width, height, padding: frame, '--frame': `${frame}px` } as CSSProperties}>
       <svg viewBox={`0 0 ${width} ${height}`} aria-hidden>

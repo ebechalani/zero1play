@@ -45,7 +45,7 @@ const ANSWER = text('Listen to the question and touch the right answer.', 'Écou
 const INSTRUCTIONS: Record<QuizConfig['mode'], LocalizedText> = {
   own: ANSWER,
   world: ANSWER,
-  grammar: text('Which words are we looking for? Touch them.', 'Quels mots cherche-t-on ? Touche-les.', 'عَنْ أَيِّ كَلِمَاتٍ نَبْحَثُ؟ نَلْمِسُهَا.'),
+  grammar: text('Find the right words and touch them.', 'Trouve les bons mots et touche-les.', 'نَبْحَثُ عَنِ الْكَلِمَاتِ الصَّحِيحَةِ وَنَلْمِسُهَا.'),
   spot: text('Read the words quickly. Which ones did you see?', 'Lis vite les mots. Lesquels as-tu vus ?', 'نَقْرَأُ الْكَلِمَاتِ بِسُرْعَةٍ. مَاذَا رَأَيْنَا؟'),
 };
 

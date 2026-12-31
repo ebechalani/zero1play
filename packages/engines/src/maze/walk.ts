@@ -1,6 +1,6 @@
 // The friend on the way: the clock of the game moves it, and it says what happens. No screen, so a test can play too.
 import { headingTo, placeAt, stepFrom, turn, type Heading, type Maze, type Order, type Point } from './maze.ts';
-import { follow } from './steer.ts';
+import { follow, type Lead } from './steer.ts';
 
 export interface Walk {
   place: number;
@@ -33,6 +33,9 @@ export const startWalk = (maze: Maze): Walk => ({
   place: maze.start, heading: maze.heading, to: null, spin: 0, part: 0, way: [], orders: [], finger: null, trail: [], taken: new Set(), count: 0,
 });
 export const isGateOpen = (maze: Maze, { taken }: Pick<Walk, 'taken'>) => taken.size === maze.items.length;
+export const leadOf = (maze: Maze, walk: Walk, finger: Point): Lead => ({
+  finger, isGateOpen: isGateOpen(maze, walk), trail: walk.trail, missing: maze.items.filter((_, i) => !walk.taken.has(i)),
+});
 export const isMoving = ({ to, spin }: Walk) => to !== null || spin !== 0;
 export const isBusy = (walk: Walk) => isMoving(walk) || walk.way.length > 0 || walk.orders.length > 0 || walk.finger !== null;
 
@@ -48,7 +51,11 @@ function begin(maze: Maze, walk: Walk): News | null {
       return { type: 'bumped', heading: walk.heading };
     }
   } else {
-    if (walk.finger) walk.way = follow(maze, walk.place, walk.finger, open, walk.trail);
+    if (walk.finger) {
+      // What lies behind the friend is done.
+      walk.trail = walk.trail.slice(Math.max(0, walk.trail.indexOf(walk.place)));
+      walk.way = follow(maze, walk.place, leadOf(maze, walk, walk.finger));
+    }
     const next = walk.way.shift();
     if (next === undefined) return null;
     walk.to = next;

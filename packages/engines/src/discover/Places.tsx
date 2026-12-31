@@ -9,7 +9,8 @@ import { HOMES } from './orchestra.ts';
 import { COLOURS, type ColourId, type InstrumentId, type SkyId, type Topic } from './pools.ts';
 import { Sign } from './Sign.tsx';
 import { S } from './strings.ts';
-import { Thing, wordOf } from './Thing.tsx';
+import { wordOf } from './tales.ts';
+import { Thing } from './Thing.tsx';
 
 export interface PlaceProps {
   topic: Topic;
@@ -26,38 +27,47 @@ export interface PlaceProps {
   onOpen(id: string, button: HTMLElement): void;
 }
 
-/** Names need so much room to be read. */
+/** Pixels: names need so much room to be read. */
 const READABLE = 82;
 
-function useSpots({ topic, visited, next, isHelped, env, onOpen, isBehind }: PlaceProps) {
+interface SpottedProps {
+  /** Where it stands and what is known about everything there. */
+  place: PlaceProps;
+  id: string;
+  spot: Spot;
+  className?: string;
+  style?: CSSProperties;
+  hasName?: boolean;
+  children: ReactNode;
+}
+
+/** One thing to touch, with its name when it is known. */
+function Spotted({ place: { topic, visited, next, isHelped, env, onOpen, isBehind }, id, spot, className, style, hasName = true, children }: SpottedProps) {
   const t = useT();
-  /** One thing to touch, with its name when it is known. */
-  return function Spotted({ id, spot, className, style, children, hasName = true }: { id: string; spot: Spot; className?: string; style?: CSSProperties; children: ReactNode; hasName?: boolean }) {
-    const press = usePress<HTMLButtonElement>((button) => onOpen(id, button));
-    const name = t(wordOf(topic, id, env.resource));
-    const isKnown = visited.has(id) || env.reveal || env.showWords;
-    return (
-      <button
-        type="button"
-        data-thing={id}
-        data-visited={visited.has(id) || undefined}
-        data-next={(id === next && !isBehind && !env.reveal) || undefined}
-        data-helped={(id === next && isHelped) || undefined}
-        tabIndex={isBehind ? -1 : undefined}
-        aria-label={visited.has(id) ? t(S.visited, { name }) : name}
-        className={cx('di-thing', className)}
-        style={{ '--size': `${spot.size}px`, left: spot.x, top: spot.y, ...style } as CSSProperties}
-        {...press}
-      >
-        {children}
-        {hasName && isKnown && spot.size >= READABLE && (
-          <span className="di-name" aria-hidden="true">
-            <Caption style={{ fontSize: 'inherit' }}>{name}</Caption>
-          </span>
-        )}
-      </button>
-    );
-  };
+  const press = usePress<HTMLButtonElement>((button) => onOpen(id, button));
+  const name = t(wordOf(topic, id, env.resource));
+  const isKnown = visited.has(id) || env.reveal || env.showWords;
+  return (
+    <button
+      type="button"
+      data-thing={id}
+      data-visited={visited.has(id) || undefined}
+      data-next={(id === next && !isBehind && !env.reveal) || undefined}
+      data-helped={(id === next && isHelped) || undefined}
+      tabIndex={isBehind ? -1 : undefined}
+      aria-label={visited.has(id) ? t(S.visited, { name }) : name}
+      className={cx('di-thing', className)}
+      style={{ '--size': `${spot.size}px`, left: spot.x, top: spot.y, ...style } as CSSProperties}
+      {...press}
+    >
+      {children}
+      {hasName && isKnown && spot.size >= READABLE && (
+        <span className="di-name" aria-hidden="true">
+          <Caption style={{ fontSize: 'inherit' }}>{name}</Caption>
+        </span>
+      )}
+    </button>
+  );
 }
 
 /* ---------- Pictures stand on little stages ---------- */
@@ -65,20 +75,15 @@ function useSpots({ topic, visited, next, isHelped, env, onOpen, isBehind }: Pla
 export function Meadow(props: PlaceProps) {
   const { things, room, env } = props;
   const spots = useMemo(() => meadow(things.length, room, env.scale), [things.length, room, env.scale]);
-  const spotted = useSpots(props);
   return things.map((id, i) => (
-    <Item key={id} as={spotted} id={id} spot={spots[i]} className="di-stand">
+    <Spotted key={id} place={props} id={id} spot={spots[i]} className="di-stand">
       <span className="di-base" />
       <span className="di-figure">
         <Thing topic={props.topic} id={id} resource={env.resource} />
       </span>
-    </Item>
+    </Spotted>
   ));
 }
-
-type Spotted = ReturnType<typeof useSpots>;
-/** Calls the drawing of a place as an ordinary function, so that a new render never begins it afresh. */
-const Item = ({ as: Draw, ...rest }: { as: Spotted } & Parameters<Spotted>[0]) => Draw(rest);
 
 /* ---------- The solar system ---------- */
 
@@ -91,7 +96,6 @@ export function SolarSystem(props: PlaceProps) {
   const box = useRef<HTMLDivElement>(null);
   const plan = useMemo(() => sky(room, things.includes('pluto')), [room, things]);
   const time = useRef(0);
-  const spotted = useSpots(props);
 
   useGameLoop({
     runs: !env.reducedMotion && !isBehind && !env.paused,
@@ -120,9 +124,9 @@ export function SolarSystem(props: PlaceProps) {
   const earth = plan.planets.find(({ id }) => id === 'earth')!;
   const moonSpot = plan.moon && { size: plan.moon.size, x: earth.x + Math.cos(-0.6) * plan.moon.orbit, y: earth.y + Math.sin(-0.6) * plan.moon.orbit };
   const draw = (id: SkyId, spot: Spot, className?: string) => (
-    <Item key={id} as={spotted} id={id} spot={spot} className={cx('di-ball', className)} hasName={id !== 'moon'}>
+    <Spotted key={id} place={props} id={id} spot={spot} className={cx('di-ball', className)} hasName={id !== 'moon'}>
       <Thing topic="planets" id={id} resource={env.resource} turns={!env.reducedMotion && !isBehind} />
-    </Item>
+    </Spotted>
   );
   return (
     <div ref={box} className="di-sky" data-panel={!dark || undefined}>
@@ -147,7 +151,6 @@ const STARS = Array.from({ length: 46 }, (_, i) => [((i * 37.7) % 100).toFixed(1
 export function WorldMap(props: PlaceProps) {
   const { things, room, env } = props;
   const plan = useMemo(() => atlas(things.map((id) => HOMES[id as InstrumentId]), room, env.scale), [things, room, env.scale]);
-  const spotted = useSpots(props);
   const { map, homes, spots } = plan;
   return (
     <div className="di-map">
@@ -161,17 +164,17 @@ export function WorldMap(props: PlaceProps) {
         ))}
       </svg>
       {things.map((id, i) => (
-        <Item key={id} as={spotted} id={id} spot={spots[i]} className="di-pin">
+        <Spotted key={id} place={props} id={id} spot={spots[i]} className="di-pin">
           <span className="di-disc">
             <Thing topic="music" id={id} resource={env.resource} />
           </span>
-        </Item>
+        </Spotted>
       ))}
     </div>
   );
 }
 
-function Lands({ x, y, width, height, room }: { x: number; y: number; width: number; height: number; room: Size }) {
+export function Lands({ x, y, width, height, room }: { x: number; y: number; width: number; height: number; room: Size }) {
   return (
     <svg className="di-lands" width={room.width} height={room.height} aria-hidden="true">
       <g transform={`translate(${x} ${y}) scale(${width / MAP.width} ${height / MAP.height})`}>
@@ -189,7 +192,6 @@ function Lands({ x, y, width, height, room }: { x: number; y: number; width: num
 export function PaintedFence(props: PlaceProps) {
   const { things, room, env, visited } = props;
   const { cols, rows, plank } = useMemo(() => fence(things.length, room), [things.length, room]);
-  const spotted = useSpots(props);
   const t = useT();
   return (
     <div className="di-fence" style={{ '--plank-w': `${plank.width}px`, '--plank-h': `${plank.height}px` } as CSSProperties}>
@@ -203,14 +205,14 @@ export function PaintedFence(props: PlaceProps) {
             {boards.map((id) => {
               const isPainted = visited.has(id) || env.reveal;
               return (
-                <Item key={id} as={spotted} id={id} spot={{ x: 0, y: 0, size: plank.width }} hasName={false} className="di-plank" style={{ '--paint': COLOURS[id as ColourId] } as CSSProperties}>
+                <Spotted key={id} place={props} id={id} spot={{ x: 0, y: 0, size: plank.width }} hasName={false} className="di-plank" style={{ '--paint': COLOURS[id as ColourId] } as CSSProperties}>
                   <span className="di-wood" />
                   <span className="di-coat" data-on={isPainted || undefined} />
                   <span className="di-pot">
                     <Sign id={id as ColourId} />
                   </span>
                   {isPainted && wide && <FitText className="di-label">{t(wordOf('colours', id, env.resource))}</FitText>}
-                </Item>
+                </Spotted>
               );
             })}
           </div>

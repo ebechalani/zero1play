@@ -1,8 +1,8 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Caption, heard, Keyboard, PadStage, Picture, useEnding, useKeys, usePress, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
-import { clamp } from '../kit/pictures.ts';
 import type { TypingConfig, WordRound } from './logic.ts';
+import { wordPlan } from './room.ts';
 import { formsOf, isWritten, startOf, type } from './spell.ts';
 import { S } from './strings.ts';
 import { lettersIn } from './words.ts';
@@ -46,7 +46,7 @@ export function Words({ config, round, env, api }: StageProps<TypingConfig, Word
     const timer = setTimeout(() => setHiddenAt(env.hint), lookTime(lettersIn(word)) / env.speed);
     return () => clearTimeout(timer);
   }, [sight, isHiding, env.paused, env.hint, env.speed, word]);
-  const isWordShown = env.reveal || isDone || (sight === 'letters' ? env.hint > 0 : sight === 'word' || !isHiding);
+  const isWordShown = env.reveal || isDone || sight === 'word' || !isHiding;
 
   const press = (key: string): void | false => {
     if (isPaused) return;
@@ -75,9 +75,9 @@ export function Words({ config, round, env, api }: StageProps<TypingConfig, Word
 
   const stage = useRef<HTMLDivElement>(null);
   const { width, height } = useStageSize(stage);
-  const isWide = width > height * 1.7;
-  const half = isWide ? width * 0.58 : width;
-  const slot = clamp(Math.min((half - 16) / (signs.length * 1.12), isWide ? height * 0.42 : height * 0.26), 20, 84 * Math.max(1, env.scale));
+  // Where the letters stand in their boxes already, the word beside them would say the same twice.
+  const hasModel = sight !== 'letters';
+  const { layout, picture, slot } = wordPlan({ width, height }, signs.length, hasModel, env.scale);
   const touch = usePress(() => void speak());
 
   return (
@@ -85,29 +85,29 @@ export function Words({ config, round, env, api }: StageProps<TypingConfig, Word
       kind="keyboard"
       pad={<Keyboard layout={config.layout} accents={lang === 'ar' || config.accents || /[^a-z ’'-]/.test(word)} paused={isPaused} glow={isGlowing ? glow : undefined} onKey={press} />}
     >
-      <div ref={stage} className="ty-words" data-wide={isWide || undefined} data-done={isDone || undefined} style={{ '--slot': `${slot}px` } as CSSProperties}>
+      <div ref={stage} className="ty-words" data-layout={layout} data-done={isDone || undefined} style={{ '--slot': `${slot}px`, '--picture': `${picture}px` } as CSSProperties}>
         <button type="button" className="ty-picture" onMouseDown={(event) => event.preventDefault()} {...touch}>
           <Picture resource={resource} />
         </button>
-        <div className="ty-writing">
+        {hasModel && (
           <span className="ty-model" data-shown={isWordShown || undefined} aria-hidden={!isWordShown}>
-            {sight !== 'letters' || env.hint > 0 ? <Caption size="lg">{word}</Caption> : null}
+            <Caption size="lg">{word}</Caption>
           </span>
-          <span className="ty-word" dir={dir} role="img" aria-label={t(S.progress, { done: n(lettersIn(signs.slice(0, progress.at).join(''))), count: n(lettersIn(word)) })}>
-            {signs.map((sign, i) => {
-              const isThere = i < progress.at || env.reveal;
-              const isNext = i === progress.at && !env.reveal;
-              if (/[ ’'-]/.test(sign)) return <b key={i} className="ty-given" data-space={sign === ' ' || undefined}>{sign}</b>;
-              return (
-                <span key={i} className="ty-slot" data-there={isThere || undefined} data-next={isNext || undefined}>
-                  <b key={isNext ? shake : 'still'} data-shake={(isNext && shake > 0) || undefined}>
-                    {isThere || sight === 'letters' ? forms[i] : null}
-                  </b>
-                </span>
-              );
-            })}
-          </span>
-        </div>
+        )}
+        <span className="ty-word" dir={dir} role="img" aria-label={t(S.progress, { done: n(lettersIn(signs.slice(0, progress.at).join(''))), count: n(lettersIn(word)) })}>
+          {signs.map((sign, i) => {
+            const isThere = i < progress.at || env.reveal;
+            const isNext = i === progress.at && !env.reveal;
+            if (/[ ’'-]/.test(sign)) return <b key={i} className="ty-given" data-space={sign === ' ' || undefined}>{sign}</b>;
+            return (
+              <span key={i} className="ty-slot" data-there={isThere || undefined} data-next={isNext || undefined}>
+                <b key={isNext ? shake : 'still'} data-shake={(isNext && shake > 0) || undefined}>
+                  {isThere || sight === 'letters' ? forms[i] : null}
+                </b>
+              </span>
+            );
+          })}
+        </span>
       </div>
     </PadStage>
   );

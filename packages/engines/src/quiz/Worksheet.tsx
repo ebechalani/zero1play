@@ -64,13 +64,11 @@ function Question({ round, env, hasAnswers }: { round: OwnRound | WorldRound; en
 function Sentence({ round, hasAnswers }: { round: GrammarRound; hasAnswers: boolean }) {
   const { t } = useLocale();
   const words = wordsOf(round);
-  const { one, all } = CLASS_WORDS[round.ask];
-  const count = words.filter(({ kind }) => kind === round.ask).length;
   return (
     <div className="quiz-paper">
       <div className="quiz-paper-class">
         <ClassSign kind={round.ask} size={34} />
-        <span>{PAPER(t(count > 1 ? all : one))}</span>
+        <span>{t(CLASS_WORDS[round.ask].name)}</span>
       </div>
       <p className="quiz-paper-sentence">
         {words.map(({ text, after, kind }, i) => (

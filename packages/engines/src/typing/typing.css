@@ -10,13 +10,23 @@
   }
   .ty-grass {
     position: absolute;
-    inset: auto -1rem -0.5rem;
-    height: calc(var(--grass) + 0.5rem);
-    border-radius: 45% 55% 1.5rem 1.5rem / 38% 30% 1.5rem 1.5rem;
+    inset: auto 0 -0.25rem;
+    height: calc(var(--grass) + 0.25rem);
+    border-radius: 45% 55% 1.5rem 1.5rem / 42% 34% 60% 60%;
     background:
-      radial-gradient(60% 90% at 24% 0, var(--color-leaf-light), transparent),
-      linear-gradient(to bottom, #86d96f, var(--color-leaf) 60%, var(--color-leaf-deep));
-    box-shadow: inset 0 0.25rem 0 rgb(255 255 255 / 0.35);
+      radial-gradient(60% 80% at 24% 0, var(--color-leaf-light), transparent),
+      linear-gradient(to bottom, #86d96f, var(--color-leaf) 60%, #4fae55);
+    /* It floats like a small island: light above, earth below. */
+    box-shadow:
+      inset 0 0.25rem 0 rgb(255 255 255 / 0.35),
+      inset 0 -0.5rem 0 -0.05rem #b87d4b,
+      0 0.25rem 0 #8e5a34;
+  }
+  .ty-grass > svg {
+    position: absolute;
+    aspect-ratio: 1;
+    transform: translate(-50%, -78%);
+    overflow: visible;
   }
   /* The point below the feet of a thing. The game loop moves it. */
   .ty-falling {

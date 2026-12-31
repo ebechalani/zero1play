@@ -25,10 +25,12 @@ export const S = defineStrings('quiz', {
   nowhere: { en: '“{word}” was not there.', fr: '« {word} » n’y était pas.', ar: 'كَلِمَةُ «{word}» لَمْ تَكُنْ هُنَا.' },
 
   tick: { en: 'Read each question and tick the right answer.', fr: 'Lis chaque question et coche la bonne réponse.', ar: 'نَقْرَأُ كُلَّ سُؤَالٍ، ثُمَّ نَضَعُ عَلَامَةً عِنْدَ الْجَوَابِ الصَّحِيح.' },
-  circle: { en: 'Read each sentence and circle the right words.', fr: 'Lis chaque phrase et entoure les bons mots.', ar: 'نَقْرَأُ كُلَّ جُمْلَةٍ، ثُمَّ نُحِيطُ الْكَلِمَاتِ الصَّحِيحَةَ بِدَائِرَة.' },
+  circle: { en: 'Read each sentence and circle the words that are asked for.', fr: 'Lis chaque phrase et entoure les mots demandés.', ar: 'نَقْرَأُ كُلَّ جُمْلَةٍ، ثُمَّ نُحِيطُ الْكَلِمَاتِ الْمَطْلُوبَةَ بِدَائِرَة.' },
 });
 
 interface ClassWords {
+  /** The heading on paper. */
+  name: LocalizedText;
   /** Exactly one of them is in the sentence. */
   one: LocalizedText;
   all: LocalizedText;
@@ -41,42 +43,49 @@ const words = (en: string, fr: string, ar: string): LocalizedText => ({ en, fr, 
 
 export const CLASS_WORDS: Record<WordClass, ClassWords> = {
   noun: {
+    name: words('Nouns', 'Les noms', 'الْأَسْمَاء'),
     one: words('Touch the noun.', 'Touche le nom.', 'نَلْمِسُ الِاسْم.'),
     all: words('Touch all the nouns.', 'Touche tous les noms.', 'نَلْمِسُ كُلَّ الْأَسْمَاء.'),
     is: words('“{word}” is a noun.', '« {word} » est un nom.', '«{word}» اِسْم.'),
     about: words('A noun names a person, an animal, a place or a thing.', 'Un nom désigne une personne, un animal, un lieu ou une chose.', 'الِاسْمُ يُسَمِّي إِنْسَانًا أَوْ حَيَوَانًا أَوْ مَكَانًا أَوْ شَيْئًا.'),
   },
   verb: {
+    name: words('Verbs', 'Les verbes', 'الْأَفْعَال'),
     one: words('Touch the verb.', 'Touche le verbe.', 'نَلْمِسُ الْفِعْل.'),
     all: words('Touch all the verbs.', 'Touche tous les verbes.', 'نَلْمِسُ كُلَّ الْأَفْعَال.'),
     is: words('“{word}” is a verb.', '« {word} » est un verbe.', '«{word}» فِعْل.'),
     about: words('A verb tells what somebody does.', 'Un verbe dit ce que quelqu’un fait.', 'الْفِعْلُ يُخْبِرُنَا مَاذَا يَحْدُثُ وَمَتَى.'),
   },
   adjective: {
+    name: words('Adjectives', 'Les adjectifs', 'الصِّفَات'),
     one: words('Touch the adjective.', 'Touche l’adjectif.', 'نَلْمِسُ الصِّفَة.'),
     all: words('Touch all the adjectives.', 'Touche tous les adjectifs.', 'نَلْمِسُ كُلَّ الصِّفَات.'),
     is: words('“{word}” is an adjective.', '« {word} » est un adjectif.', '«{word}» صِفَة.'),
     about: words('An adjective tells what somebody or something is like.', 'Un adjectif dit comment est quelqu’un ou quelque chose.', 'الصِّفَةُ تُخْبِرُنَا كَيْفَ يَكُونُ الشَّيْء.'),
   },
   pronoun: {
+    name: words('Pronouns', 'Les pronoms', 'الضَّمَائِر'),
     one: words('Touch the pronoun.', 'Touche le pronom.', 'نَلْمِسُ الضَّمِير.'),
     all: words('Touch all the pronouns.', 'Touche tous les pronoms.', 'نَلْمِسُ كُلَّ الضَّمَائِر.'),
     is: words('“{word}” is a pronoun.', '« {word} » est un pronom.', '«{word}» ضَمِير.'),
     about: words('A pronoun is a short word that stands for a name.', 'Un pronom est un petit mot qui remplace un nom.', 'الضَّمِيرُ كَلِمَةٌ قَصِيرَةٌ تَحُلُّ مَحَلَّ الِاسْم.'),
   },
   article: {
+    name: words('Articles', 'Les articles', 'أَدَوَاتُ التَّعْرِيف'),
     one: words('Touch the article.', 'Touche l’article.', 'نَلْمِسُ أَدَاةَ التَّعْرِيف.'),
     all: words('Touch all the articles.', 'Touche tous les articles.', 'نَلْمِسُ كُلَّ أَدَوَاتِ التَّعْرِيف.'),
     is: words('“{word}” is an article.', '« {word} » est un article.', '«{word}» أَدَاةُ تَعْرِيف.'),
     about: words('An article is a tiny word that comes before a noun.', 'Un article est un tout petit mot placé avant un nom.', 'أَدَاةُ التَّعْرِيفِ تَأْتِي قَبْلَ الِاسْم.'),
   },
   adverb: {
+    name: words('Adverbs', 'Les adverbes', 'الظُّرُوف'),
     one: words('Touch the adverb.', 'Touche l’adverbe.', 'نَلْمِسُ الظَّرْف.'),
     all: words('Touch all the adverbs.', 'Touche tous les adverbes.', 'نَلْمِسُ كُلَّ الظُّرُوف.'),
     is: words('“{word}” is an adverb.', '« {word} » est un adverbe.', '«{word}» ظَرْف.'),
     about: words('An adverb tells how or when something happens.', 'Un adverbe dit comment ou quand cela se passe.', 'الظَّرْفُ يُخْبِرُنَا مَتَى يَحْدُثُ الشَّيْءُ وَأَيْن.'),
   },
   particle: {
+    name: words('Particles', 'Les particules', 'الْحُرُوف'),
     one: words('Touch the particle.', 'Touche la particule.', 'نَلْمِسُ الْحَرْف.'),
     all: words('Touch all the particles.', 'Touche toutes les particules.', 'نَلْمِسُ كُلَّ الْحُرُوف.'),
     is: words('“{word}” is a particle.', '« {word} » est une particule.', '«{word}» حَرْف.'),

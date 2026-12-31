@@ -43,23 +43,37 @@ function placeUnder({ cols, rows }: Maze, { x, y }: Point): number {
   return clamp(y, rows) * cols + clamp(x, cols);
 }
 
-/** Where the finger went, as long as it kept to the corridors. So a quick finger does not lose its friend. What it takes back is forgotten. */
-export function traceOn(maze: Maze, trail: readonly number[], finger: Point, isGateOpen: boolean): number[] {
+/** What the friend knows about the finger that leads it. */
+export interface Lead {
+  finger: Point;
+  isGateOpen: boolean;
+  /** The places where the finger went. */
+  trail: readonly number[];
+  /** Places of things that are still to be collected. */
+  missing: readonly number[];
+}
+
+/** The trail with the place where the finger is now, as long as it keeps to the corridors. So a quick finger does not lose its friend. What it takes back is forgotten, but never a thing that it has shown. */
+export function traceOn(maze: Maze, { finger, isGateOpen, trail, missing }: Lead): number[] {
   const under = placeUnder(maze, finger);
-  const back = trail.indexOf(under);
-  if (back >= 0) return trail.slice(0, back + 1);
-  const more = trail.length > 0 ? shortWay(maze, trail.at(-1)!, under, isGateOpen) : null;
-  // Around a loop it may cross its own way.
-  const on = more?.findLast((place) => trail.includes(place));
-  return on === undefined ? [...trail, ...(more ?? [])] : [...trail.slice(0, trail.indexOf(on) + 1), ...more!.slice(more!.indexOf(on) + 1)];
+  const last = trail.lastIndexOf(under);
+  if (last >= 0 && !trail.slice(last + 1).some((place) => missing.includes(place))) return trail.slice(0, last + 1);
+  let on = [...trail];
+  for (const place of trail.length > 0 ? (shortWay(maze, trail.at(-1)!, under, isGateOpen) ?? []) : []) {
+    const back = on.lastIndexOf(place);
+    if (back < 0 || on.slice(back + 1).some((place) => missing.includes(place))) on.push(place);
+    else on = on.slice(0, back + 1);
+  }
+  return on;
 }
 
 /** The next steps of a friend who is pulled by a finger: around the next corners, then where the finger went, and otherwise as near as one step can bring it. */
-export function follow(maze: Maze, from: number, finger: Point, isGateOpen: boolean, trail: readonly number[] = []): number[] {
+export function follow(maze: Maze, from: number, { finger, isGateOpen, trail, missing }: Lead): number[] {
+  const on = trail.includes(from) ? trail.slice(trail.indexOf(from) + 1) : [];
+  if (on.some((place) => missing.includes(place))) return on;
   const way = shortWay(maze, from, placeUnder(maze, finger), isGateOpen);
   if (way) return way;
-  const on = trail.indexOf(from);
-  if (on >= 0 && on < trail.length - 1) return trail.slice(on + 1);
+  if (on.length > 0) return on;
   let best = { to: -1, far: away(maze, from, finger) - GAIN };
   for (const heading of exits(maze, from)) {
     const to = stepFrom(maze, from, heading, isGateOpen);
@@ -78,7 +92,7 @@ export function walkTo(maze: Maze, from: number, to: number, isGateOpen: boolean
   }
   const way: number[] = [];
   for (let here = from; here !== to && way.length < maze.ways.length; here = way.at(-1)!) {
-    const steps = follow(maze, here, { x: x + 0.5, y: y + 0.5 }, isGateOpen);
+    const steps = follow(maze, here, { finger: { x: x + 0.5, y: y + 0.5 }, isGateOpen, trail: [], missing: [] });
     if (steps.length === 0) break;
     way.push(...steps);
   }

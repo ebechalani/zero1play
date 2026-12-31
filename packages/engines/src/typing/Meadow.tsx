@@ -3,7 +3,7 @@ import { STEP, useGameLoop, usePress, useStageSize, type StageApi, type StageEnv
 import { arrive, lowest, newWorld, resettle, step, takeAway, type Sky, type World } from './fall.ts';
 import type { Falling } from './logic.ts';
 import { meadowPlan } from './room.ts';
-import { Carrier, paintOf } from './toys.tsx';
+import { Carrier, Grass, paintOf } from './toys.tsx';
 
 /** What a game can do with the things that are on the screen. */
 export interface MeadowHandle {
@@ -115,7 +115,7 @@ export function Meadow({ ref, round, env, api, aspect = 1, marked, onShown, onTo
 
   return (
     <div ref={field} className="ty-meadow" style={{ '--thing': `${plan.thing}px`, '--aspect': aspect, '--grass': `${plan.grass}px`, '--fast': 1 / env.speed } as CSSProperties} dir="ltr">
-      <span className="ty-grass" aria-hidden />
+      <Grass width={size.width} height={plan.grass} />
       {isReady &&
         shown.map(({ index, isDown, isGone }) => (
           <Falling

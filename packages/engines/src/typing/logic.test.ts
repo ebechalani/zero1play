@@ -1,8 +1,10 @@
 import { createRng, EMPTY_CATALOG, LANGS, zResource, type Difficulty, type Lang, type PlanContext, type Resource } from '@zero1/core';
 import { ACCENTS, ALPHABET } from '@zero1/engine-sdk/pads/layouts.ts';
+import { plainSign } from '@zero1/engine-sdk/pads/match.ts';
 import { describe, expect, it } from 'vitest';
 import { arrive, current, lowest, newWorld, readNumber, step, takeAway, type Sky } from './fall.ts';
 import { typing, type DiceRound, type LettersRound, type TypingRound, type WordRound } from './logic.ts';
+import { nameOfSign } from './names.ts';
 import { formsOf, isWritten, startOf, type } from './spell.ts';
 import { alphabetOf, isGiven, wordOf } from './words.ts';
 
@@ -37,7 +39,10 @@ describe('letters', () => {
     for (const lang of LANGS) for (const level of LEVELS) for (const seed of SEEDS) {
       for (const { signs, spots } of rounds<LettersRound>({ mode: 'letters' }, level, seed, lang)) {
         expect(spots).toHaveLength(signs.length);
-        for (const sign of signs) expect(ALPHABET[lang]).toContain(sign.toLowerCase());
+        for (const sign of signs) {
+          expect(ALPHABET[lang]).toContain(plainSign(sign));
+          expect(nameOfSign(sign, lang)).not.toContain('ـ');
+        }
         if (level > 1) for (const sign of signs) expect(['I', 'l']).not.toContain(sign);
       }
     }
@@ -48,6 +53,13 @@ describe('letters', () => {
     expect(seen(1).size).toBeLessThanOrEqual(8);
     expect([...seen(3)].some((sign) => sign === sign.toLowerCase())).toBe(true);
     expect(new Set([...seen(3)].map((sign) => sign.toLowerCase())).size).toBe(26);
+  });
+  it('also look as at the beginning of a word in Arabic, but only where a letter is joined to the next', () => {
+    const signs = (level: Difficulty) => SEEDS.flatMap((seed) => rounds<LettersRound>({ mode: 'letters' }, level, seed, 'ar')).flatMap(({ signs }) => signs);
+    expect(signs(1).some((sign) => sign.length > 1)).toBe(false);
+    const seen = new Set(signs(3));
+    expect(['ب', 'بـ', 'هـ', 'عـ', 'ا', 'و'].filter((sign) => !seen.has(sign))).toEqual([]);
+    expect(['اـ', 'دـ', 'رـ', 'وـ'].filter((sign) => seen.has(sign))).toEqual([]);
   });
   it('come in their order when nothing may be mixed', () => {
     expect(rounds<LettersRound>({ mode: 'letters' }, 1, 5, 'en', false)[0].signs.join('')).toBe('ABCDE');

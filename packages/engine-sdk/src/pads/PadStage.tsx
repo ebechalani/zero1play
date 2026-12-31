@@ -20,6 +20,9 @@ export interface PadStageProps {
   children: ReactNode;
 }
 
+/** Pixels that the case is thicker than its keys need. The style sheet leaves them free below the pad. */
+const EDGE = 8;
+
 /** A game with a pad: below it, or beside it where the stage is low. */
 export function PadStage({ pad, kind, share, canFold = true, children }: PadStageProps) {
   const t = useT();
@@ -27,7 +30,7 @@ export function PadStage({ pad, kind, share, canFold = true, children }: PadStag
   const { width, height } = useStageSize(ref);
   const [isFoldable] = useState(mayFold);
   const isAway = useFolded() && kind === 'keyboard' && canFold && isFoldable;
-  const { side, room } = useMemo(() => placePad({ width, height }, kind, share), [width, height, kind, share]);
+  const { side, room } = useMemo(() => placePad({ width, height: Math.max(0, height - EDGE) }, kind, share), [width, height, kind, share]);
   const fold = kind === 'keyboard' && canFold && isFoldable ? () => setFolded(true) : null;
   return (
     <div ref={ref} className="z1-pad-stage" data-side={side}>

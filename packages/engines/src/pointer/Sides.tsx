@@ -35,9 +35,12 @@ export function Sides({ round, roundIndex, env, api }: Omit<StageProps<PointerCo
   const [isHeard, setIsHeard] = useState(false);
   /** Something is on its way, and a further click would hit the wrong thing. */
   const isBusy = useRef(false);
-  const isInviting = useInvite(env, roundIndex === 0, deeds) || misses > 1;
+  /** Somebody clicked on the right basket with the left button. The hand shows them the other button. */
+  const [isAsking, setIsAsking] = useState(false);
+  const isInviting = useInvite(env, roundIndex === 0, deeds) || misses > 1 || isAsking;
 
   const now = round.things.at(index);
+  const shown: Side | undefined = isAsking ? 'right' : now?.side;
   const isDone = index >= round.things.length;
   const isSwapped = round.swapAt !== null && index >= round.swapAt;
   const pause = 1 / env.speed;
@@ -64,6 +67,7 @@ export function Sides({ round, roundIndex, env, api }: Omit<StageProps<PointerCo
   const send = async (side: Side) => {
     if (env.paused || isBusy.current || !now) return;
     setDown(side);
+    setIsAsking(false);
     setDeeds(deeds + 1);
     const isRight = side === now.side;
     api.attempt({ question: `thing-${index}`, correct: isRight, resourceId: now.id });
@@ -95,20 +99,25 @@ export function Sides({ round, roundIndex, env, api }: Omit<StageProps<PointerCo
     setIndex(index + 1);
   };
 
+  const hop = () => {
+    if (env.paused || isBusy.current) return;
+    api.sfx('tap');
+    if (!env.reducedMotion) thing.current?.animate([{ transform: 'none' }, { transform: 'translateY(-14%)' }, { transform: 'none' }], { duration: 320 * pause, easing: 'ease-out' });
+  };
   /** The whole stage is the mouse pad. A finger has no buttons, so it presses the drawn mouse or a basket. */
   const click = (event: PointerEvent<HTMLElement>) => {
     const target = event.target as Element;
     const half = target.closest<HTMLElement>('[data-half]')?.dataset.half as Side | undefined;
+    const tub = target.closest<HTMLElement>('[data-tub]')?.dataset.tub as Side | undefined;
     if (event.pointerType !== 'mouse') {
-      const tub = target.closest<HTMLElement>('[data-tub]')?.dataset.tub as Side | undefined;
-      if (half ?? tub) return void send((half ?? tub)!);
-      if (env.paused) return;
-      api.sfx('tap');
-      if (!env.reducedMotion) thing.current?.animate([{ transform: 'none' }, { transform: 'translateY(-14%)' }, { transform: 'none' }], { duration: 320 * pause, easing: 'ease-out' });
-      return;
-    }
-    if (event.button === 2 || (event.button === 0 && event.ctrlKey)) void send('right');
-    else if (event.button === 0) void send(half ?? 'left');
+      if (half ?? tub) void send((half ?? tub)!);
+      else hop();
+    } else if (event.button === 2 || (event.button === 0 && event.ctrlKey)) void send('right');
+    else if (event.button === 0 && !half && tub === 'right') {
+      // The right basket with the wrong button: that is no wrong answer.
+      if (now && !env.paused) setIsAsking(true);
+      hop();
+    } else if (event.button === 0) void send(half ?? 'left');
   };
   useEffect(() => {
     // Also beside the stage: a menu would frighten everybody who practises the right button.
@@ -180,7 +189,7 @@ export function Sides({ round, roundIndex, env, api }: Omit<StageProps<PointerCo
                 data-half={side}
                 data-choice
                 data-down={down === side || undefined}
-                data-glow={(isInviting && now?.side === side) || undefined}
+                data-glow={(isInviting && shown === side) || undefined}
                 aria-label={t(side === 'left' ? S.left : S.right)}
                 onClick={(event) => event.detail === 0 && void send(side)}
               >
@@ -189,7 +198,7 @@ export function Sides({ round, roundIndex, env, api }: Omit<StageProps<PointerCo
               </button>
             ))}
             <Drawing className="ptr-wheel" svg={MOUSE.wheel} />
-            {isInviting && now && <Invite gesture="tap" size={plan.mouse.width * 0.56} style={{ left: now.side === 'left' ? '27%' : '73%', top: '38%' }} />}
+            {isInviting && now && <Invite gesture="tap" size={plan.mouse.width * 0.56} style={{ left: shown === 'left' ? '27%' : '73%', top: '38%' }} />}
           </div>
         </>
       )}

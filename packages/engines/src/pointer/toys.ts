@@ -68,6 +68,15 @@ const pad = (name: string, paint: 'coral' | 'turquoise') => ({
 });
 export const PAD = { left: pad('ptr-pad-l', 'coral'), right: pad('ptr-pad-r', 'turquoise') };
 
+/** The arrow keys, for the pads of those who play with a keyboard. */
+const key = (name: string, arrow: string) =>
+  draw(name, (a) => {
+    a.solid(roundRect(8, 16, 104, 100, 24), { light: '#BCC8F0', base: '#8E9CCF', deep: '#6E7CB4', shade: '#56639A' }, { shade: 0 });
+    a.solid(roundRect(8, 6, 104, 92, 24), 'snow', { shade: 0.06 });
+    a.line(arrow, RAMPS.ink.base, 13);
+  }, 120, 120);
+export const ARROWS = { left: key('ptr-key-l', 'M84 52H38M56 32L36 52L56 72'), right: key('ptr-key-r', 'M36 52H82M64 32L84 52L64 72') };
+
 /* ---------- Balls ---------- */
 
 export const BALLS = [

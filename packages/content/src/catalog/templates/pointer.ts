@@ -22,7 +22,7 @@ const templates: TemplateDraft[] = [
   },
   {
     id: 'one-click-each', engineId: 'pointer', group: 'digital', preset: { mode: 'tap', blanket: 'snow' },
-    name: text('One click each', 'Un clic chacun', 'نَقْرَةٌ لِكُلِّ قِطْعَة'),
+    name: text('One click each', 'Un clic par morceau', 'نَقْرَةٌ لِكُلِّ قِطْعَة'),
     description: text(
       'Each piece that covers the picture goes away with one click. The higher the level, the smaller the pieces.',
       'Chaque morceau qui cache l’image s’en va d’un clic. Plus le niveau est élevé, plus les morceaux sont petits.',
@@ -62,7 +62,7 @@ const templates: TemplateDraft[] = [
     description: text(
       'Two hands act at the same moment: two Shift keys, two arrow keys or two thumbs throw the ball to a friend. This prepares for typing with both hands.',
       'Les deux mains agissent au même moment : deux touches Maj, deux flèches ou deux pouces lancent la balle à un ami. Une bonne préparation à la frappe à deux mains.',
-      'تعمل اليدان في اللحظة نفسها: مفتاحا Shift أو سهمان أو إبهامان يرمون الكرة إلى صديق. وهذا تمهيد للكتابة باليدين.',
+      'تعمل اليدان في اللحظة نفسها: تُرمى الكرة إلى صديق بمفتاحي Shift أو بمفتاحي السهمين أو بالإبهامين. وهذا تمهيد للكتابة باليدين.',
     ),
   },
 ];

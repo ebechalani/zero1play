@@ -14,6 +14,28 @@ export interface MeadowPlan {
   grass: number;
 }
 
+export interface WordPlan {
+  /** `wide`: the picture beside the word. `stack`: one below the other. `row`: the word to copy beside a small picture. */
+  layout: 'wide' | 'stack' | 'row';
+  picture: number;
+  /** Width of a box for one letter. */
+  slot: number;
+}
+
+/** A picture, the word to copy when there is one, and the boxes for its letters. Nothing covers anything. */
+export function wordPlan({ width, height }: Size, signs: number, hasModel: boolean, scale = 1): WordPlan {
+  const slotIn = (room: number, most: number) => clamp(Math.min(room / (signs * 1.12 + 0.2), most), 20, 84 * Math.max(1, scale));
+  if (width > height * 1.7) {
+    const picture = Math.max(40, Math.min(height - 14, width * 0.4, 380));
+    return { layout: 'wide', picture, slot: slotIn(width - picture - 52, height * 0.42) };
+  }
+  const slot = slotIn(width - 20, height * 0.26);
+  const left = height - slot * 1.4 - 26;
+  const stacked = left - (hasModel ? 52 : 0);
+  if (stacked >= 120 || !hasModel) return { layout: 'stack', picture: Math.max(40, Math.min(stacked, width * 0.8)), slot };
+  return { layout: 'row', picture: Math.max(40, Math.min(left, width * 0.42)), slot };
+}
+
 export function meadowPlan({ width, height }: Size, together: number, aspect: number, scale = 1): MeadowPlan {
   const grass = clamp(height * 0.14, 20, 72);
   // A thing with what carries it is twice as high, and it needs some way to come down.

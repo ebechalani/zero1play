@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { layBlanket, mayStay } from './blanket.ts';
 import { FAR, hidingPlaces, moved, sightOf, toWindow, towards, toWorld, WORLD, zoomAt } from './camera.ts';
 import { BLANKETS, pointer, type PointerConfig } from './logic.ts';
-import { MOST, type HandsRound, type PointerRound, type SidesRound, type TouchRound, type ZoomRound } from './plan.ts';
+import { gaitOf, MOST, type HandsRound, type PointerRound, type SidesRound, type TouchRound, type ZoomRound } from './plan.ts';
 import { landscape } from './scenes.ts';
 import { alongSlide, planSlides } from './slides.ts';
 import { kindTime, meet, press } from './together.ts';
-import { enter, meant, poseOf, walk, type Walker } from './wander.ts';
+import { call, enter, meant, poseOf, walk, type Walker } from './wander.ts';
 
 const LEVELS: Difficulty[] = [1, 2, 3];
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1);
@@ -67,6 +67,19 @@ describe('friends to touch', () => {
     expect(sizes).toEqual([[3, 4, 5], [5, 6, 7], [7, 8, 9]]);
     const [round] = plan<TouchRound>({ mode: 'touch' }, 1, 5);
     expect(new Set(round.friends.map(({ id }) => id)).size).toBe(3);
+  });
+  it('sends nobody up into the sky who has no wings', () => {
+    const gait = (kind: Resource['kind'], subcategory: string, attributes = {}) => gaitOf({ ...picture('one', subcategory), kind, attributes });
+    expect(gait('animal', 'small', { movement: 'hop' })).toBe('hop');
+    expect(gait('animal', 'pets')).toBe('walk');
+    expect(gait('animal', 'insects')).toBe('fly');
+    expect(gait('object', 'toys')).toBe('float');
+    const room = { width: 900, height: 420, size: 120 };
+    const cat = enter('walk', [], room, createRng(4));
+    // Somebody taps on a cloud: the cat comes, but stays on the meadow.
+    call(cat, room, 700, 20);
+    expect(cat.toX * (room.width - room.size) + room.size / 2).toBeCloseTo(700);
+    expect(cat.toY).toBeGreaterThanOrEqual(0.6);
   });
   it('nobody ever leaves the stage or stands still for good', () => {
     const room = { width: 700, height: 420, size: 120 };

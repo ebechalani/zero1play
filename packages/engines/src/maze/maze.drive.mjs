@@ -119,12 +119,12 @@ check('arrow keys that are pressed quicker than the friend walks', `${GAME}Garde
   await arrives(table, view, way.at(-1));
 });
 
-check('a quick finger draws the way, and the friend walks it', `${GAME}Garden&level=1&round=3`, async (table) => {
+check('a quick finger draws the way, and the friend walks it and gets everything', `${GAME}Garden&level=2&round=3`, async (table) => {
   const { maze, view } = await mazeOf(table);
   await table.touch('touchStart', await middleOf(table, view, maze.start));
   for (const place of wayTo(maze, { place: maze.start })) await table.touch('touchMove', await middleOf(table, view, place));
+  await finished(table, maze.items.length);
   await table.touch('touchEnd');
-  await finished(table, 0);
 }, PHONE);
 
 check('in Arabic nothing lies on top of the maze', `${GAME}Night&level=3&lang=ar`, async (table) => {

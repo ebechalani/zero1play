@@ -2,7 +2,6 @@
 import { blob, draw, ellipse, polygon, RAMPS, roundRect, scenery, star, type Art, type Paint } from '@zero1/art';
 import { WORLD } from './camera.ts';
 
-
 export interface Landscape {
   svg: string;
   /** Good places to hide: where the feet of a small thing stand. */

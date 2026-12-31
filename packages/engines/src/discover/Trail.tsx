@@ -19,21 +19,23 @@ export interface TrailProps {
   things: readonly string[];
   visited: ReadonlySet<string>;
   isWhole: boolean;
+  /** Somebody asked for help, so the way on glows. */
+  isHelped?: boolean;
   /** In the book, the arrows turn the pages. */
   pages?: { onBack(): void; isFirst: boolean; isLast: boolean };
   onNext(): void;
 }
 
-export function Trail({ things, visited, isWhole, pages, onNext }: TrailProps) {
-  const { t, n } = useLocale();
+export function Trail({ things, visited, isWhole, isHelped, pages, onNext }: TrailProps) {
+  const { t, n, dir } = useLocale();
   const done = things.filter((id) => visited.has(id)).length;
   const goesOn = isWhole && (!pages || pages.isLast);
   return (
-    <div className="di-trail" data-whole={goesOn || undefined}>
+    <div className="di-trail" data-whole={goesOn || undefined} data-helped={isHelped || undefined}>
       {pages && <RoundButton icon="back" color="white" size="lg" sound={null} label={t(S.previous)} className="di-turn" aria-disabled={pages.isFirst || undefined} onClick={pages.onBack} />}
       <span className="di-prints" role="img" aria-label={t(S.trail, { n: n(done), count: n(things.length) })}>
         {things.map((id, i) => (
-          <Foot key={id} isDone={visited.has(id)} turn={(document.documentElement.dir === 'rtl' ? -90 : 90) + (i % 2 ? 10 : -10)} />
+          <Foot key={id} isDone={visited.has(id)} turn={(dir === 'rtl' ? -90 : 90) + (i % 2 ? 10 : -10)} />
         ))}
       </span>
       <RoundButton

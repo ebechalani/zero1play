@@ -5,27 +5,44 @@
   /* ---------- A picture and its word ---------- */
 
   .ty-words {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: min(0.75rem, 2vh);
+    display: grid;
+    place-content: center;
+    place-items: center;
+    gap: 0.5rem;
     width: 100%;
     height: 100%;
-    padding: 0.25rem 0.5rem;
   }
-  .ty-words[data-wide] {
-    flex-direction: row;
-    gap: 1.5rem;
+  .ty-words[data-layout='wide'] {
+    grid-template: 'picture model' auto 'picture word' auto / auto auto;
+    column-gap: 1.5rem;
+  }
+  .ty-words[data-layout='wide']:not(:has(.ty-model)) {
+    grid-template: 'picture word' / auto auto;
+  }
+  .ty-words[data-layout='row'] {
+    grid-template: 'picture model' auto 'word word' auto / auto auto;
+  }
+  .ty-words[data-layout='wide'] > .ty-model {
+    align-self: end;
+  }
+  .ty-words[data-layout='wide'] > .ty-model + .ty-word {
+    align-self: start;
+  }
+  .ty-words:not([data-layout='stack']) > .ty-picture {
+    grid-area: picture;
+  }
+  .ty-words:not([data-layout='stack']) > .ty-model {
+    grid-area: model;
+  }
+  .ty-words:not([data-layout='stack']) > .ty-word {
+    grid-area: word;
   }
   .ty-picture {
-    flex: 1 1 0;
     display: grid;
     place-items: center;
-    min-height: 0;
-    max-width: 100%;
-    aspect-ratio: 1;
-    padding: 2%;
+    width: var(--picture);
+    height: var(--picture);
+    padding: calc(var(--picture) * 0.05);
     border: 0;
     border-radius: 24%;
     background: linear-gradient(to bottom, #fff, var(--color-snow));
@@ -35,10 +52,6 @@
     touch-action: manipulation;
     transition: transform 180ms var(--ease-toy);
   }
-  .ty-words[data-wide] > .ty-picture {
-    flex: none;
-    height: min(100%, 40cqw, 22rem);
-  }
   .ty-picture:active {
     transform: scale(0.95);
   }
@@ -46,31 +59,15 @@
     width: 100%;
     height: 100%;
   }
-  .ty-writing {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: calc(var(--slot) * 0.16);
-  }
   .ty-model {
     min-height: 1rem;
     transition:
       opacity 300ms,
       transform 300ms var(--ease-toy);
   }
-  /* Below a picture the word lies on its edge, so that it takes no room from the picture. */
-  .ty-words:not([data-wide]) .ty-model {
-    position: absolute;
-    bottom: 100%;
-    z-index: 1;
-  }
   .ty-model:not([data-shown]) {
     opacity: 0;
     transform: scale(0.7);
-  }
-  .ty-model:empty {
-    display: none;
   }
   .ty-word {
     display: flex;
@@ -178,12 +175,11 @@
   }
   .ty-things {
     display: grid;
-    grid-template-columns: repeat(var(--cols), 1fr);
-    gap: 4%;
-    width: calc(var(--room) * 0.72);
+    grid-template-columns: repeat(var(--cols), var(--cell));
   }
   .ty-things > span {
-    aspect-ratio: 1;
+    height: var(--cell);
+    padding: 4%;
     animation: ty-boing calc(480ms / var(--z1-speed, 1)) var(--ease-toy) backwards;
     animation-delay: calc((140ms + var(--i) * 90ms) / var(--z1-speed, 1));
   }
@@ -195,6 +191,10 @@
   .ty-things i {
     border-radius: 50%;
     background: radial-gradient(circle at 34% 26%, var(--light), var(--base) 60%, var(--deep));
+  }
+  /* Before the first key: a key that presses itself, so that nobody has to read what to do. */
+  .ty-huge[data-inviting] .ty-sign {
+    animation: ty-press calc(1.5s / var(--z1-speed, 1)) ease-in-out infinite;
   }
   .ty-below {
     flex: none;
@@ -217,6 +217,9 @@
     border-radius: 99px;
     background: linear-gradient(to bottom, var(--color-wood-light), var(--color-wood));
     box-shadow: 0 0.3rem 0 var(--color-wood-deep);
+  }
+  .ty-shelf[data-empty] {
+    visibility: hidden;
   }
   .ty-shelf > b {
     display: grid;
@@ -264,18 +267,22 @@
     outline: 0.25rem solid var(--focus);
   }
   .ty-paper {
+    --line: 1.3em;
     width: 100%;
     height: 100%;
     overflow: hidden;
     outline: none;
-    color: var(--color-ink);
+    /* The lines of an exercise book grow with the letters. */
+    background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--line) - 2px), #d8e2fb 0 var(--line)) local;
+    color: var(--ink);
     font-family: var(--font-display);
-    line-height: 1.3;
+    line-height: var(--line);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+    transition: color 200ms;
   }
   .ty-paper:lang(ar) {
-    line-height: 1.6;
+    --line: 1.6em;
   }
   .ty-caret {
     display: inline-block;
@@ -292,7 +299,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+    gap: var(--between);
+  }
+  .ty-tools .z1-toy {
+    --cap: calc(var(--tool) - 0.5rem);
+    width: var(--tool);
   }
   .ty-write[data-tools='column'] > .ty-tools,
   .ty-write[data-tools='block'] > .ty-tools {
@@ -302,16 +313,24 @@
   .ty-write[data-tools='block'] > .ty-tools {
     grid-template-columns: auto auto;
   }
-  .ty-size {
-    width: 4rem;
+  .ty-write[data-tools='block'] > .ty-tools > :last-child {
+    grid-column: span 2;
+    width: 100%;
   }
-  .ty-size > * {
-    padding-inline: 0;
+  .ty-write[data-tools='block'] > .ty-tools > :last-child > * {
+    width: 100%;
   }
-  .ty-size small {
+  .ty-tool > * {
+    padding: 0;
+  }
+  .ty-tool svg {
+    width: calc(var(--tool) * 0.5);
+    height: calc(var(--tool) * 0.5);
+  }
+  .ty-tool small {
     font-size: 1rem;
   }
-  .ty-size big {
+  .ty-tool big {
     font-size: 2rem;
     line-height: 1;
   }
@@ -372,6 +391,19 @@
     }
     78% {
       transform: scale(0.95, 1.06);
+    }
+  }
+  @keyframes ty-press {
+    0%,
+    60%,
+    100% {
+      transform: none;
+    }
+    20% {
+      transform: translateY(-7%) scale(1.04);
+    }
+    38% {
+      transform: translateY(3%) scale(1.04, 0.92);
     }
   }
   @keyframes ty-caret {

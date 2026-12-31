@@ -69,6 +69,12 @@
   .ptr-pad > span { position: absolute; inset: 0; transition: transform calc(110ms / var(--speed)) ease-out; }
   .ptr-pad[data-down] > span { transform: translateY(8%) scale(1, 0.9); }
   .ptr-pad .ptr-paw { inset: 22% auto auto 35%; width: 30%; height: auto; opacity: 0.92; transform: scale(1, 0.72); }
+  /* Nobody can press two pads with one mouse. Where there is a mouse there is a keyboard, and the pads show its keys. */
+  .ptr-pad .ptr-key { display: none; }
+  @media (any-hover: hover) {
+    .ptr-pad .ptr-paw { display: none; }
+    .ptr-pad .ptr-key { display: block; inset: 12% auto auto 34%; width: 32%; height: auto; transform: scale(1, 0.8); }
+  }
   .ptr-pad:focus-visible { outline: none; }
   .ptr-pad:focus-visible::before {
     content: '';

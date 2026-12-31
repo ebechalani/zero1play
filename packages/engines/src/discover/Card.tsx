@@ -4,11 +4,11 @@ import { Picture, usePress, type StageEnv } from '@zero1/engine-sdk';
 import { Icon } from '@zero1/art';
 import { useLocale } from '@zero1/i18n';
 import { RoundButton } from '@zero1/ui';
-import type { Tale } from './tales.ts';
-import { BALL, Planet } from './Planet.tsx';
+import { ballOf, Planet } from './Planet.tsx';
 import type { SkyId, Topic } from './pools.ts';
-import { WIDTHS, SKY_WORDS } from './sky.ts';
+import { SKY_WORDS, WIDTHS } from './sky.ts';
 import { S } from './strings.ts';
+import type { Tale } from './tales.ts';
 import { Thing } from './Thing.tsx';
 
 export interface CardProps {
@@ -68,14 +68,11 @@ export function Card({ topic, id, tale, from, env, isTelling, onAgain, onClose }
           <h2>{t(tale.name)}</h2>
           {tale.place && (
             <p className="di-where">
-              <Icon name="pin" />
+              <Icon name="map" />
               {t(tale.place)}
             </p>
           )}
           {topic === 'planets' && id !== 'earth' && <Compare id={id as SkyId} />}
-          {tale.lines.map((line, i) => (
-            <p key={i}>{line}</p>
-          ))}
           {tale.traits.length > 0 && (
             <ul className="di-traits">
               {tale.traits.map(({ key, words, iconId, color }) => (
@@ -86,6 +83,9 @@ export function Card({ topic, id, tale, from, env, isTelling, onAgain, onClose }
               ))}
             </ul>
           )}
+          {tale.lines.map((line, i) => (
+            <p key={i}>{t(line)}</p>
+          ))}
         </div>
         <RoundButton icon="check" color="leaf" size="lg" sound={null} label={t(S.close)} className="di-done" onClick={onClose} />
       </div>
@@ -93,38 +93,33 @@ export function Card({ topic, id, tale, from, env, isTelling, onAgain, onClose }
   );
 }
 
+/** Height and biggest width of the picture that compares two balls. */
+const VIEW = { height: 100, sun: 300 };
+
 /** The Earth beside another ball, both in their true sizes. Only a part of the Sun fits into the picture. */
-export function Compare({ id }: { id: SkyId }) {
+function Compare({ id }: { id: SkyId }) {
   const { t } = useLocale();
-  const [high, long] = [100, 300];
-  const width = WIDTHS[id];
   const isSun = id === 'sun';
-  const unit = isSun ? 3 : high / Math.max(1, width);
-  const [ball, earth] = [isSun ? 109 * unit : width * unit, unit];
-  // Tiny balls would touch the words, so everything stands on one line.
-  const at = (which: SkyId, size: number, x: number) => {
-    const box = size / BALL[which];
-    return { size: box, x: x - box / 2, y: high / 2 - box / 2 };
+  const earth = isSun ? 4 : VIEW.height / Math.max(1, WIDTHS[id]);
+  const ball = WIDTHS[id] * earth;
+  // The edge of the Sun reaches into the picture, and the tiny Earth stands beside it.
+  const [ballAt, earthAt] = isSun ? [190 - ball / 2, 246] : [ball / 2 + 4, ball + Math.max(26, earth / 2) + 22];
+  const width = isSun ? VIEW.sun : earthAt + Math.max(26, earth / 2) + 4;
+  const show = (which: SkyId, size: number, x: number) => {
+    const box = size / ballOf(which);
+    return (
+      <svg x={x - box / 2} y={VIEW.height / 2 + 2 - box / 2} width={box} height={box} viewBox="0 0 100 100">
+        <Planet id={which} />
+      </svg>
+    );
   };
-  const [one, other] = [at('earth', earth, isSun ? 246 : Math.max(26, earth / 2)), at(id, ball, isSun ? 40 : Math.max(26, earth / 2) + Math.max(30, earth / 2 + 14) + ball / 2)];
   return (
-    <svg className="di-compare" viewBox={`0 0 ${isSun ? long : Math.max(190, other.x + other.size)} ${high + 26}`} role="img" aria-label={t(SKY_WORDS[`${id}Size`])}>
-      <defs>
-        <clipPath id="di-frame">
-          <rect width={long} height={high + 26} rx="16" />
-        </clipPath>
-      </defs>
-      <g clipPath="url(#di-frame)">
-        <foreignPlanet />
-      </g>
-      <Ball id={id} {...other} />
-      <Ball id="earth" {...one} />
-      <text x={isSun ? 246 : Math.max(26, earth / 2)} y={high + 20} textAnchor="middle">{t(SKY_WORDS.earth)}</text>
+    <svg className="di-compare" viewBox={`0 0 ${width} ${VIEW.height + 26}`} style={{ aspectRatio: width / (VIEW.height + 26) }} role="img" aria-label={t(SKY_WORDS[`${id}Size`])}>
+      {show(id, ball, ballAt)}
+      {show('earth', earth, earthAt)}
+      <text x={earthAt} y={Math.min(VIEW.height / 2 + earth / 2 + 20, VIEW.height + 20)} textAnchor="middle">
+        {t(SKY_WORDS.earth)}
+      </text>
     </svg>
   );
 }
-const Ball = ({ id, x, y, size }: { id: SkyId; x: number; y: number; size: number }) => (
-  <svg x={x} y={y} width={size} height={size} viewBox="0 0 100 100">
-    <Planet id={id} />
-  </svg>
-);

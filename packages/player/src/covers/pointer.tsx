@@ -37,8 +37,8 @@ const Pile = ({ of }: { of: string[] }) => (
 function Touch({ pictures: [a, b = a, c = a], show }: CoverProps) {
   return (
     <>
-      <Pic x={5} y={28} size={25} turn={-8}>{show(b)}</Pic>
-      <Pic x={70} y={7} size={23} turn={8}>{show(c)}</Pic>
+      <Pic x={70} y={7} size={23} turn={8}>{show(b)}</Pic>
+      <Pic x={5} y={33} size={25} turn={-8}>{show(c)}</Pic>
       <Pic x={29} y={10} size={42}>{show(a)}</Pic>
       <At x={52} y={34} size={24}><Toy svg={POINTING} /></At>
     </>

@@ -92,8 +92,9 @@ function grammarRounds(config: QuizConfig, { rng, lang, difficulty, rules }: Pla
   const findable = config.classes.filter((ask) => placesOf(ask, lang, difficulty).length > 0);
   const kinds = mix(findable.length > 0 ? findable : usualClasses(lang, difficulty));
   const used = new Map<string, number>();
-  const rounds = Array.from({ length: total }, (_, i) => {
-    const ask = kinds[i % kinds.length];
+  // Classes that only few sentences have choose first. Otherwise others would take those sentences away.
+  const asks = Array.from({ length: total }, (_, i) => kinds[i % kinds.length]).sort((a, b) => placesOf(a, lang, difficulty).length - placesOf(b, lang, difficulty).length);
+  const rounds = asks.map((ask) => {
     const places = mix(placesOf(ask, lang, difficulty));
     const times = ({ level, index }: { level: number; index: number }) => used.get(`${level}-${index}`) ?? 0;
     // Every sentence comes once before one comes again.

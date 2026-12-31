@@ -45,6 +45,34 @@ export function Carrier({ kind }: { kind: Falling['carrier'] }) {
   );
 }
 
+/** A long piece of meadow. Tufts and flowers grow along its edge, as many as fit. */
+export function Grass({ width, height }: { width: number; height: number }) {
+  const size = height * 0.9;
+  const count = Math.max(0, Math.floor(width / (size * 1.5)));
+  return (
+    <span className="ty-grass" aria-hidden>
+      {Array.from({ length: count }, (_, i) => {
+        // Not in rank and file, but always in the same places.
+        const x = ((i + 0.5 + Math.sin(i * 5.3) * 0.28) / count) * 100;
+        const middle = Math.abs(x - 50) / 50;
+        return (
+          <svg key={i} viewBox="0 0 60 60" style={{ left: `${x}%`, width: size, top: `${8 + middle ** 3 * 26 + (i % 3) * 7}%` }}>
+            <path d="M12 60C10 46 6 40 1 34c11 2 17 9 20 17 0-13 2-22 8-31 5 10 6 20 5 31 4-8 10-14 20-16-6 7-9 14-10 25Z" fill="var(--color-leaf-deep)" />
+            <path d="M20 60c-2-9-5-15-10-20 8 3 12 9 14 15 0-10 1-17 5-25 3 9 3 16 2 25 3-7 7-11 13-14-4 6-6 11-7 19Z" fill="var(--color-leaf)" />
+            {i % 2 === 0 && (
+              <g className="z1-paint" data-paint={PAINTS[(i * 3) % PAINTS.length]} transform={`translate(${i % 4 === 0 ? 42 : 16} 22)`}>
+                <path d="M0 4c-1 12 0 22-2 34" stroke="var(--color-leaf-deep)" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+                {[0, 72, 144, 216, 288].map((turn) => <circle key={turn} cy="-7" r="6.2" fill={turn > 200 ? 'var(--light)' : 'var(--base)'} transform={`rotate(${turn})`} />)}
+                <circle r="4.6" fill="#fff6cf" />
+              </g>
+            )}
+          </svg>
+        );
+      })}
+    </span>
+  );
+}
+
 /** A letter on a round toy. */
 export const LetterCoin = ({ sign }: { sign: string }) => (
   <span className="ty-coin">

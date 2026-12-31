@@ -1,6 +1,6 @@
 // Writing a word, one letter after the other.
 import { matches } from '@zero1/engine-sdk/pads/match.ts';
-import { isGiven } from './words.ts';
+import { ALONE, isGiven } from './words.ts';
 
 export interface Progress {
   /** How many signs of the word stand already. */
@@ -37,8 +37,6 @@ export function type(word: readonly string[], progress: Progress, key: string, o
   return next;
 }
 
-/** Arabic letters that are not joined to the one after them. */
-const ALONE = 'اأإآٱدذرزوؤةىء';
 const JOINER = '\u200D';
 
 /** How each letter looks inside of its word: Arabic letters change their form when they join their neighbours. */

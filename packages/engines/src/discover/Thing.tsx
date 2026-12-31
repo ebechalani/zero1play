@@ -1,21 +1,10 @@
-// One picture of everything that can be discovered, whatever it is, and its name.
+// One picture of everything that can be discovered, whatever it is.
 import type { CSSProperties } from 'react';
 import { Picture, type StageEnv } from '@zero1/engine-sdk';
-import type { Translatable } from '@zero1/i18n';
 import { Instrument } from './Instrument.tsx';
-import { MUSIC_WORDS } from './orchestra.ts';
-import { PAINT_WORDS } from './paints.ts';
 import { Planet } from './Planet.tsx';
 import { COLOURS, type ColourId, type InstrumentId, type SkyId, type Topic } from './pools.ts';
 import { Sign } from './Sign.tsx';
-import { SKY_WORDS } from './sky.ts';
-
-export function wordOf(topic: Topic, id: string, resource: StageEnv['resource']): Translatable {
-  if (topic === 'planets') return SKY_WORDS[id as SkyId];
-  if (topic === 'music') return MUSIC_WORDS[id as InstrumentId];
-  if (topic === 'colours') return PAINT_WORDS[id as ColourId];
-  return resource(id)?.name;
-}
 
 export interface ThingProps {
   topic: Topic;
@@ -23,19 +12,17 @@ export interface ThingProps {
   resource: StageEnv['resource'];
   /** Planets turn. */
   turns?: boolean;
-  /** A colour without the thing that it is named after. */
-  plain?: boolean;
 }
 
-export function Thing({ topic, id, resource, turns, plain }: ThingProps) {
+export function Thing({ topic, id, resource, turns }: ThingProps) {
   if (topic === 'planets') return <Planet id={id as SkyId} turns={turns} className="di-drawing" />;
   if (topic === 'music') return <Instrument id={id as InstrumentId} className="di-drawing" />;
-  if (topic === 'colours') return <Splash id={id as ColourId} plain={plain} />;
+  if (topic === 'colours') return <Splash id={id as ColourId} />;
   return <Picture resource={resource(id)} alt="" />;
 }
 
 /** A big blot of paint, with the thing that the colour is named after. */
-export function Splash({ id, plain = false }: { id: ColourId; plain?: boolean }) {
+export function Splash({ id }: { id: ColourId }) {
   return (
     <span className="di-splash" style={{ '--paint': COLOURS[id] } as CSSProperties}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -45,11 +32,9 @@ export function Splash({ id, plain = false }: { id: ColourId; plain?: boolean })
         <circle cx="93" cy="16" r="4.5" fill="var(--paint)" />
         <circle cx="8" cy="86" r="5.5" fill="var(--paint)" />
       </svg>
-      {!plain && (
-        <span className="di-badge">
-          <Sign id={id} />
-        </span>
-      )}
+      <span className="di-badge">
+        <Sign id={id} />
+      </span>
     </span>
   );
 }

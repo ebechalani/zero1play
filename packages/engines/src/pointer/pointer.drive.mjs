@@ -62,6 +62,18 @@ check('wipe: a finger wipes', demo('Foam'), async (table) => {
   await table.touch('touchEnd');
   await complete(table);
 }, PHONE);
+check('wipe: two hands wipe at the same time, and nothing between them', demo('Foam', '&level=3'), async (table) => {
+  const { x, y, width, height } = await table.page.locator('.ptr-board').boundingBox();
+  const at = (share) => [{ x: x + width * 0.08, y: y + height * share, id: 0 }, { x: x + width * 0.92, y: y + height * share, id: 1 }];
+  await table.touch('touchStart', ...at(0.1));
+  for (let share = 0.2; share < 0.95; share += 0.1) await table.touch('touchMove', ...at(share));
+  await table.touch('touchEnd');
+  truthy('both sides are wiped', await table.page.evaluate(() => {
+    const board = document.querySelector('.ptr-board').getBoundingClientRect();
+    const gone = [...document.querySelectorAll('.ptr-patch')].filter((patch) => patch.querySelector('[data-gone]')).map((patch) => (patch.getBoundingClientRect().x + patch.getBoundingClientRect().width / 2 - board.x) / board.width);
+    return gone.some((at) => at < 0.3) && gone.some((at) => at > 0.7) && !gone.some((at) => at > 0.4 && at < 0.6);
+  }));
+}, PHONE);
 check('tap: one click takes one patch', demo('Tap'), async (table) => {
   const patches = table.page.locator('.ptr-patch button:not(:disabled)');
   const all = await patches.count();
@@ -121,6 +133,14 @@ check('sides: both buttons of a real mouse, and no menu opens', demo('Sides'), a
   equal('a menu', await page.evaluate(() => document.body.dataset.menu), 'false');
   equal('first answers', await count(table, /^attempt thing-0: retry/), 1);
 });
+check('sides: the left button on the right basket is no wrong answer, it shows the other button', demo('Sides'), async (table) => {
+  const { x, y } = await boxOf(table, '[data-tub="right"]');
+  await table.page.mouse.click(x, y);
+  await table.page.waitForSelector('[data-half="right"][data-glow]');
+  equal('answers', await count(table, /^attempt/), 0);
+  await all(table, (side) => table.page.mouse.click(x, y, { button: side === 'right' ? 'right' : 'middle' }).then(() => side === 'left' && table.page.locator('[data-half="left"]').click()));
+  await complete(table);
+});
 check('sides: fingers press the drawn mouse', demo('Sides', '&lang=ar'), async (table) => {
   const [left, right] = [await boxOf(table, '[data-half="left"]'), await boxOf(table, '[data-half="right"]')];
   truthy('left is left, also in Arabic', left.x < right.x);
@@ -150,12 +170,14 @@ check('zoom: the wheel goes in, a click takes, the wheel goes out', demo('Zoom')
       await page.mouse.wheel(0, -120);
       await page.waitForTimeout(120);
     }
-    await page.waitForTimeout(700);
+    // However busy the computer is: the landscape has come to rest first.
+    await page.waitForFunction(() => !document.querySelector('.ptr-land[data-moving]'));
     const { x, y } = await boxOf(table, TINY);
     await page.mouse.click(x, y);
     await reported(table, `attempt thing-${i}: correct`);
     for (let step = 0; step < 14; step++) await page.mouse.wheel(0, 200);
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(200);
+    await page.waitForFunction(() => !document.querySelector('.ptr-land[data-moving]'));
   }
   await complete(table);
 });

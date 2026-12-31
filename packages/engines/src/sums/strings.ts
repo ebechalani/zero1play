@@ -28,6 +28,7 @@ export const S = defineStrings('sums', {
   again: { en: 'Watch again', fr: 'Revoir', ar: 'نُشَاهِدُ مِنْ جَدِيد' },
   goIn: { en: 'In: {n}', fr: 'Entrées : {n}', ar: 'دَخَلَ: {n}' },
   goOut: { en: 'Out: {n}', fr: 'Sorties : {n}', ar: 'خَرَجَ: {n}' },
+  inside: { en: 'How many are in the hat now?', fr: 'Combien y en a-t-il dans le chapeau, maintenant ?', ar: 'كَمْ يُوجَدُ فِي الْقُبَّعَةِ الْآن؟' },
   star: { en: 'Star', fr: 'Étoile', ar: 'نَجْمَة' },
   numbers: { en: 'Numbers', fr: 'Nombres', ar: 'الْأَعْدَاد' },
 });

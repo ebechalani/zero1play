@@ -3,6 +3,7 @@
 /* A window onto a wide landscape, and beside it a panel: closer, what is looked for, further away. */
 @layer components {
   .ptr-zoom {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: clamp(0.75rem, 2cqw, 1.5rem);
@@ -78,6 +79,8 @@
     from { opacity: 0.45; transform: scale(0.6) rotate(-15deg); }
     to { opacity: 1; transform: scale(1.1) rotate(15deg); }
   }
+  .ptr-fetched { position: absolute; z-index: 6; left: 0; top: 0; width: 7rem; height: 7rem; pointer-events: none; }
+  .ptr-fetched .z1-picture { width: 100%; height: 100%; }
   .ptr-zoom .ptr-ripple { --friend: 5rem; }
 
   .ptr-compass { position: absolute; left: -1.5rem; top: -1.5rem; width: 3rem; height: 3rem; opacity: 0; transition: opacity 200ms; pointer-events: none; }
