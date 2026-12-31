@@ -71,6 +71,9 @@ describe('the rounds of the crane', () => {
       for (const seed of SEEDS) for (const round of plan(difficulty, seed)) expect(solve(round, startsOf(round), goalsOf(round))).toHaveLength(round.things.length);
     }
   });
+  it('let things step aside twice at the most on level 3', () => {
+    for (const seed of SEEDS) for (const round of plan(3, seed)) expect(solve(round, startsOf(round), goalsOf(round))!.length - round.things.length).toBeLessThanOrEqual(2);
+  });
   it('can be solved whatever a teacher wishes for', () => {
     for (const [cols, rows, things, posts] of [[3, 2, 8, 6], [3, 3, 8, 6], [6, 2, 8, 6], [6, 4, 8, 6], [4, 2, 1, 6], [6, 4, 8, 0]]) {
       for (const seed of SEEDS.slice(0, 12)) {
