@@ -1,5 +1,5 @@
 // Every person has a computer of their own: a browser with its own, lasting profile.
-import { chromium, expect, type BrowserContext, type Page } from '@playwright/test';
+import { chromium, expect, firefox, webkit, type BrowserContext, type Page } from '@playwright/test';
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { COMPUTERS, PLAY_URL } from './places.ts';
@@ -30,6 +30,27 @@ export interface ComputerOptions {
   site?: string;
 }
 
+/**
+ * Usually the Chrome of this computer. E2E_BROWSER=webkit uses the engine of Safari, which is also the one of the Mac app
+ * and of every iPad, E2E_BROWSER=firefox that of Firefox. These two cannot open a window like an installed app.
+ */
+export const BROWSER = (process.env.E2E_BROWSER ?? 'chrome') as 'chrome' | 'webkit' | 'firefox';
+/** How a browser complains about an internet that is not there. */
+const NO_INTERNET = BROWSER === 'chrome' ? /net::ERR_|Failed to fetch/ : /Failed to load resource: (?!the server responded)|Load failed|NetworkError|due to access control checks/;
+const launch = (folder: string, options: Parameters<typeof chromium.launchPersistentContext>[1] & object, installed: string | false) => {
+  if (BROWSER === 'webkit') return webkit.launchPersistentContext(folder, options);
+  if (BROWSER === 'firefox') {
+    // Firefox does not know "mobile", only fingers.
+    const { isMobile: _, ...rest } = options;
+    return firefox.launchPersistentContext(folder, { ...rest, firefoxUserPrefs: { 'media.autoplay.default': 0, 'media.volume_scale': '0' } });
+  }
+  return chromium.launchPersistentContext(folder, {
+    ...options,
+    channel: 'chrome',
+    args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio', ...(installed ? [`--app=${installed}`] : [])],
+  });
+};
+
 /** Turns on a new computer that has never seen Zero1 Play. */
 export async function newComputer(name: string, options: ComputerOptions = {}): Promise<Computer> {
   const { installed = false, lang = 'en', size = { width: 1366, height: 768 }, calm = false, touch = false, site = PLAY_URL } = options;
@@ -38,16 +59,18 @@ export async function newComputer(name: string, options: ComputerOptions = {}): 
   let context: BrowserContext;
   const start = async (path: string) => {
     const address = `${site}/${path}`;
-    context = await chromium.launchPersistentContext(folder, {
-      channel: 'chrome',
-      viewport: size,
-      reducedMotion: calm ? 'reduce' : 'no-preference',
-      hasTouch: touch,
-      isMobile: touch,
-      locale: { en: 'en-GB', fr: 'fr-FR', ar: 'ar-LB' }[lang],
-      acceptDownloads: true,
-      args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio', ...(installed ? [`--app=${address}`] : [])],
-    });
+    context = await launch(
+      folder,
+      {
+        viewport: size,
+        reducedMotion: calm ? 'reduce' : 'no-preference',
+        hasTouch: touch,
+        isMobile: touch,
+        locale: { en: 'en-GB', fr: 'fr-FR', ar: 'ar-LB' }[lang],
+        acceptDownloads: true,
+      },
+      installed && address,
+    );
     context.on('request', (request) => {
       if (!/^(http:\/\/localhost:\d+\/|data:|blob:)/.test(request.url())) computer.strangers.push(request.url());
     });
@@ -56,7 +79,7 @@ export async function newComputer(name: string, options: ComputerOptions = {}): 
     const page = context.pages()[0] ?? (await context.newPage());
     page.on('pageerror', (error) => computer.errors.push(String(error)));
     page.on('console', (message) => {
-      if (message.type() === 'error' && !/net::ERR_|Failed to fetch/.test(message.text())) computer.errors.push(message.text());
+      if (message.type() === 'error' && !NO_INTERNET.test(message.text())) computer.errors.push(message.text());
     });
     if (!installed || !page.url().startsWith(site)) await page.goto(address);
     computer.page = page;
