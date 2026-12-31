@@ -47,14 +47,18 @@ function spotsIn(grid: Grid, count: number, box: Box, scale: number): Spot[] {
 export function planRoom({ width, height, count, scale, least }: { width: number; height: number; count: number; scale: number; least: number }): Room {
   const short = Math.min(width, height);
   const gap = clamp(short * 0.03, 8, 30);
-  const band = clamp(short * 0.15, least, 118);
+  const slim = clamp(short * 0.15, least, 118);
   const max = Math.max(300, short * 0.46) * scale;
   const [above, beside] = [
-    { x: gap / 2, y: band + gap, width: width - gap, height: height - band - 1.5 * gap },
-    { x: band + gap, y: gap / 2, width: width - band - 1.5 * gap, height: height - gap },
+    { x: gap / 2, y: slim + gap, width: width - gap, height: height - slim - 1.5 * gap },
+    { x: slim + gap, y: gap / 2, width: width - slim - 1.5 * gap, height: height - gap },
   ].map((box) => ({ box, grid: fitGrid({ count, ...box, gap, max }) }));
   const isUpright = beside.grid.width > above.grid.width * 1.12;
-  const { box, grid } = isUpright ? beside : above;
+  const grid = isUpright ? beside.grid : above.grid;
+  // On a tall screen there is room left over: half of it is for the strip, which can be seen better then.
+  const spare = above.box.height - grid.rows * grid.width - (grid.rows - 1) * grid.gap;
+  const band = isUpright ? slim : clamp(slim + spare * 0.5, slim, Math.max(slim, Math.min(118, width / 3)));
+  const box = isUpright ? beside.box : { ...above.box, y: band + gap, height: height - band - 1.5 * gap };
   const long = Math.min(band * 2.7, isUpright ? height : width);
 
   // Upright the strip stands next to the things, not at the far edge.

@@ -25,9 +25,9 @@ const SOUNDS: Record<string, SfxName | Tune> = {
   filling: up('xylophone', 90), giving: up('xylophone', 90), evening: { notes: [67, 64, 60], instrument: 'harp', gap: 240 }, night: { notes: [64, 60, 55], instrument: 'harp', gap: 280 }, morning: up('harp', 160),
 };
 
-/** Plays what belongs to a step. `later` is a timer that ends with the stage. */
+/** Plays what belongs to a step, softly, because the friend speaks at the same time. `later` is a timer that stands still in a pause and ends with the stage. */
 export function playStep(news: string, answer: 'did' | 'same' | 'no', api: StageApi, later: (run: () => void, ms: number) => void) {
   const sound = SOUNDS[news] ?? (answer === 'did' ? 'flip' : answer === 'same' ? 'tap' : 'bump');
   if (typeof sound === 'string') return api.sfx(sound);
-  sound.notes.forEach((note, i) => later(() => api.note(note, { instrument: sound.instrument, seconds: 0.4, volume: 0.7 }), i * sound.gap));
+  sound.notes.forEach((note, i) => later(() => api.note(note, { instrument: sound.instrument, seconds: 0.4, volume: 0.45 }), i * sound.gap));
 }

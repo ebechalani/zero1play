@@ -150,6 +150,15 @@
     min-width: 0;
     height: min(98%, var(--stall-w) * 0.7);
   }
+  /* In a low stall, as on a phone, a price below the thing would leave no room for it. */
+  .shop-stage[data-task='pay'] .shop-stall[data-low] .shop-good {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+  }
+  .shop-stage[data-task='pay'] .shop-stall[data-low] .shop-good > .z1-picture { flex: none; width: auto; height: 100%; }
+  .shop-stage[data-task='pay'] .shop-stall[data-low] .shop-tag { margin: 0; margin-inline-start: -0.4em; --room: 125; }
+  .shop-stage[data-task='change'] .shop-stall[data-low] .shop-good { --tag: clamp(1.125rem, calc(var(--stall-h) * 0.14), 2rem); }
   .shop-paid {
     flex: 1 1 50%;
     height: 70%;

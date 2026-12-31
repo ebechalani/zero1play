@@ -159,6 +159,17 @@
 .mc-pot[aria-pressed='false'] > svg {
   transform: scale(0.9);
 }
+/* A hint: these go well there, and the others step back. */
+.mc-pot[data-fits='true'] > svg {
+  animation: mc-fits calc(0.9s / var(--z1-speed)) ease-in-out infinite;
+}
+.mc-pot[data-fits='false'] > svg {
+  opacity: 0.35;
+}
+@keyframes mc-fits {
+  0%, 55%, 100% { transform: none; }
+  25% { transform: translateY(-9%) scale(1.06); }
+}
 .mc-pot:active > svg {
   transform: scale(1.02, 0.86);
 }

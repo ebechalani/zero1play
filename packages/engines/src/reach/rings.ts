@@ -45,6 +45,25 @@ export function arrowToTakeBack(thrown: readonly number[], round: TargetRound, f
   return thrown.length - 1;
 }
 
+/** How many steps it takes to show everything from here: arrows to take back, arrows to throw, and a look at every way. */
+export function stepsToShow(thrown: readonly number[], round: TargetRound, found: readonly string[] = []): number {
+  const { goal, arrows, way } = round;
+  if (goal === null) return arrows - thrown.length;
+  const known = [...found];
+  let values = [...thrown];
+  let steps = 0;
+  for (; known.length < (way === 'two' ? 2 : 1) && steps < 40; steps++) {
+    const next = finish(values, round, known);
+    if (next === null) values.splice(arrowToTakeBack(values, round, known), 1);
+    else if (next.length > 0) values.push(next[0]);
+    else {
+      known.push(keyOf(values));
+      values = [];
+    }
+  }
+  return steps;
+}
+
 /** More would be too narrow for a finger on a phone. */
 const RINGS = 4;
 

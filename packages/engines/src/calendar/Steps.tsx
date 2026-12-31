@@ -9,7 +9,7 @@ import { RingBoard, RingButton, RingPiece } from './Ring.tsx';
 import { around, endOf, RING_SIZE, type StepsRound } from './rounds.ts';
 import { S } from './strings.ts';
 import { useHops } from './useHops.ts';
-import { useVoice } from './useVoice.ts';
+import { useSpokenSolution, useVoice } from './useVoice.ts';
 import { useWords } from './useWords.ts';
 
 const SCALE = [0, 2, 4, 5, 7, 9, 11];
@@ -32,7 +32,8 @@ export function Steps({ round, config, env, api }: StageProps<CalendarConfig, St
   const [isFound, setFound] = useState(false);
   const name = (item: number) => words.itemName(ring, item);
   const voice = useVoice(env, api, words.askSteps(round));
-  const finish = () => voice.end(words.spoken(S.found, { name: name(answer) }));
+  const saying = words.spoken(S.found, { name: name(answer) });
+  const finish = () => voice.end(saying);
   const choices = useChoices({
     env, api, ids: (isBlind ? names : order).map(String), answerId: String(answer), question: 'steps',
     onRight() {
@@ -54,6 +55,7 @@ export function Steps({ round, config, env, api }: StageProps<CalendarConfig, St
   // Whoever goes around more than once sees the last number that a place got.
   const stepsOn = new Map(Array.from({ length: counted }, (_, i) => [around(start + way * (i + 1), order.length), i + 1]));
   const isDone = isOver && hops === steps;
+  useSpokenSolution(env.reveal && isDone, () => voice.say(saying), steps);
   const touch = (item: number, element: HTMLElement) => {
     if (isOver || env.paused) return;
     if (item !== start && !isBlind) choices.choose(String(item), element);

@@ -9,7 +9,7 @@ import type { CountRound } from './rounds.ts';
 import { S } from './strings.ts';
 import { Table, units } from './Table.tsx';
 import { useHops } from './useHops.ts';
-import { useVoice } from './useVoice.ts';
+import { useSpokenSolution, useVoice } from './useVoice.ts';
 import { useWords } from './useWords.ts';
 
 const CARD: Panel[] = [
@@ -45,8 +45,9 @@ export function Count({ round, config, env, api }: StageProps<CalendarConfig, Co
   const choices = useChoices({ env, api, ids: numbers.map(String), answerId: String(days), question: 'days', onRight: () => setFound(true) });
 
   const isOver = isFound || env.reveal;
-  const finish = () =>
-    voice.end(ask === 'until' ? words.event(S.eventIn, round, days) : words.about(isAgo ? S.eventWasOn : S.eventOn, goal, { isFull, event: words.capital(words.eventName(round)) }));
+  const answer = () =>
+    ask === 'until' ? words.event(S.eventIn, round, days) : words.about(isAgo ? S.eventWasOn : S.eventOn, goal, { isFull, event: words.capital(words.eventName(round)) });
+  const finish = () => voice.end(answer());
   const hops = useHops({
     steps: days, isGoing: isOver, env,
     onStep(step) {
@@ -91,6 +92,7 @@ export function Count({ round, config, env, api }: StageProps<CalendarConfig, Co
   const counted = isOver ? hops : env.hint > 1 ? days : env.hint > 0 ? Math.max(1, Math.floor(days * SHARE)) : 0;
   const stepsOn = new Map(Array.from({ length: counted }, (_, i) => [`${plus(today, way * (i + 1)).page} ${plus(today, way * (i + 1)).day}`, i + 1]));
   const isDone = isOver && hops === days;
+  useSpokenSolution(env.reveal && isDone, () => voice.say(answer()), days);
   const dayLook = (number: number): DayLook => {
     const day = { page: open, day: number };
     const key = `${open} ${number}`;

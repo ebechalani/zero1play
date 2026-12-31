@@ -153,12 +153,15 @@ export function useLaying({ round, env, api, words, things, tray }: LayingOption
     ring(thing.value);
     put([...laid, isTill ? { id: `${next}-${count.current++}`, value: thing.value } : thing]);
   });
-  /** All steps have the pace of the first one. A long way, also at a slow speed, is over before the player goes on. */
-  const pace = useRef(0);
-  const paceOf = useEffectEvent(() => (pace.current ||= showPace(steps.length, TELLING / speed)));
+  /** When the answer began, how long the way was, and the time for each step. Measured from the beginning, a slow computer catches up. */
+  const tour = useRef<{ begin: number; length: number; every: number } | null>(null);
+  const waitFor = useEffectEvent(() => {
+    const { begin, length, every } = (tour.current ??= { begin: performance.now(), length: steps.length, every: showPace(steps.length, TELLING / speed) });
+    return begin + (length - steps.length + 1) * every - performance.now();
+  });
   useEffect(() => {
     if (!reveal || valueOf(laid) === goal) return;
-    const timer = setTimeout(showNext, paceOf());
+    const timer = setTimeout(showNext, waitFor());
     return () => clearTimeout(timer);
   }, [reveal, laid, goal, speed]);
 

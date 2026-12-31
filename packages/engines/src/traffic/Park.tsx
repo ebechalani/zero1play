@@ -43,7 +43,7 @@ export function Park({ jam, best, seed, count, around, isFirst, table, env, api 
   const looks = useMemo(() => dress(jam, seed), [jam, seed]);
   const gate = jam.vehicles[TAXI].lane;
   const ground = useMemo(() => groundPicture(table, gate, around), [table, gate, around]);
-  const honk = useHorn(api);
+  const honk = useHorn(api, env.paused);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const sign = useRef<HTMLSpanElement>(null);
   const [selected, setSelected] = useState<number | null>(null);
@@ -146,17 +146,18 @@ export function Park({ jam, best, seed, count, around, isFirst, table, env, api 
     return () => clearTimeout(timer);
   }, [env.paused, env.reducedMotion]);
 
-  // At the gate: a happy honk, and away.
+  // At the gate: a happy honk, and away. A shown solution has to be over in time, also for those who play slowly.
+  const pace = env.reveal ? Math.max(1, env.speed) : env.speed;
   const leave = useEffectEvent(() => {
     setPhase('away');
     honk(HAPPY_HORN);
     if (game.moves <= best && count && !env.reveal) api.sparkle(sign.current);
   });
   useEffect(() => {
-    if (!atGate) return;
-    const timers = [setTimeout(() => leave(), AT_GATE / env.speed), setTimeout(() => setPhase('gone'), (AT_GATE + LEAVING) / env.speed)];
-    return () => timers.forEach(clearTimeout);
-  }, [atGate, env.speed]);
+    if (!atGate || env.paused || phase === 'gone') return;
+    const timer = phase === 'here' ? setTimeout(() => leave(), AT_GATE / pace) : setTimeout(() => setPhase('gone'), LEAVING / pace);
+    return () => clearTimeout(timer);
+  }, [atGate, env.paused, phase, pace]);
 
   const tellHelp = useEffectEvent(() => {
     if (help && env.hint > 0) api.announce(t(S.helpMove, { name: labelOf(help.move.vehicle) }));
@@ -191,7 +192,7 @@ export function Park({ jam, best, seed, count, around, isFirst, table, env, api 
               range={ranges[i]}
               isFree={i === TAXI && isOpen}
               label={labelOf(i)}
-              pace={i === TAXI && phase !== 'here' ? 1100 / env.speed : (game.pace ?? (130 + 55 * stride) / env.speed)}
+              pace={i === TAXI && phase !== 'here' ? 1100 / pace : (game.pace ?? (130 + 55 * stride) / env.speed)}
               canPlay={canPlay}
               marks={{ help: helped === i, ready: i === TAXI && isOpen && canPlay, away: i === TAXI && phase !== 'here', cheer: i !== TAXI && phase !== 'here' ? i % 5 : undefined, quiet: env.reducedMotion }}
               onSelect={() => setSelected(i)}

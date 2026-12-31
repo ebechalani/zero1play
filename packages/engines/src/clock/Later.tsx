@@ -15,7 +15,7 @@ import { S } from './strings.ts';
 import { Tiles, TRAYS } from './Tiles.tsx';
 import { useBell } from './useBell.ts';
 import { useCheck } from './useCheck.ts';
-import { useGreeting, useVoice } from './useVoice.ts';
+import { useGreeting, useHintWord, useVoice } from './useVoice.ts';
 
 type Props = StageProps<ClockConfig, LaterRound>;
 
@@ -41,6 +41,7 @@ function Choose({ round, config, env, api }: Props) {
   useEnding(choices.isSolved, voice.isHeard, env, api);
   const ask = () => voice.ask(time, add);
   useGreeting(env, ask);
+  useHintWord(env, ask);
   const isOver = choices.isSolved || env.reveal;
   return (
     <Table
@@ -79,6 +80,7 @@ function SetDigits({ round, config, env, api }: Props) {
   useEnding(checking.isSolved, voice.isHeard, env, api);
   const ask = () => voice.ask(time, add);
   useGreeting(env, ask);
+  useHintWord(env, ask);
   const { isOver, help } = checking;
   const bubble = <Bubble minutes={add} text={voice.writeLater(add)} onListen={ask} />;
   return (

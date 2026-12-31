@@ -6,10 +6,10 @@ import { COLOURS, VARIANTS } from './shapes.tsx';
 import { equationOf, type Equation, type Stone } from './stones.ts';
 
 /** Written from left to right in every language. */
-export function Label({ equation, className }: { equation: Equation; className?: string }) {
+export function Label({ equation, className, isStacked }: { equation: Equation; className?: string; isStacked?: boolean }) {
   const { n } = useLocale();
   return (
-    <b className={className ?? 'nh-label'} dir="ltr">
+    <b className={className ?? 'nh-label'} data-stacked={isStacked || undefined} dir="ltr">
       {equation.map((part, i) => (typeof part === 'number' ? <span key={i}>{n(part)}</span> : <i key={i}>{part}</i>))}
     </b>
   );
@@ -30,6 +30,7 @@ interface StoneButtonProps {
   isTried: boolean;
   /** `glow`: the light bulb points here. `invite`: begin here. */
   call?: 'glow' | 'invite';
+  isStacked: boolean;
   /** Counts how often it shook its head. */
   shakes: number;
   isFocus: boolean;
@@ -37,7 +38,7 @@ interface StoneButtonProps {
   onPress(stone: number): void;
 }
 
-export const StoneButton = memo(function StoneButton({ id, stone, x, y, flower, isHeld, isTried, call, shakes, isFocus, label, onPress }: StoneButtonProps) {
+export const StoneButton = memo(function StoneButton({ id, stone, x, y, flower, isHeld, isTried, call, isStacked, shakes, isFocus, label, onPress }: StoneButtonProps) {
   const press = usePress<HTMLButtonElement>(() => onPress(id));
   const isFlower = flower !== null;
   return (
@@ -64,7 +65,7 @@ export const StoneButton = memo(function StoneButton({ id, stone, x, y, flower, 
         ) : (
           <svg className="nh-stone" aria-hidden="true"><use href={`#nh-stone-${(id * 5 + (id >> 2)) % VARIANTS}`} /></svg>
         )}
-        <Label equation={equationOf(stone)} />
+        <Label equation={equationOf(stone)} isStacked={isStacked && stone.sign !== undefined} />
       </span>
     </button>
   );

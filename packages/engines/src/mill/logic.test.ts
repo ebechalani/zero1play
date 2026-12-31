@@ -269,7 +269,7 @@ describe('the table', () => {
 });
 
 it('speaks to every child in Arabic, with all vowel marks', () => {
-  const phrases = [...Object.values(S), ...(['mill', 'few', 'stuck', 'long', null] as const).flatMap((reason) => Object.values(wordsFor(reason, true)))];
+  const phrases = [...Object.values(S), ...(['mill', 'few', 'stuck', 'long', null] as const).flatMap((reason) => Object.values(wordsFor(reason)))];
   expect(phrases.flatMap(({ id, ar }) => [...unvowelledWords(ar), ...ordersIn(ar)].map((word) => `${id}: ${word}`))).toEqual([]);
   for (const { id, en, fr, ar } of phrases) for (const text of [fr, ar]) expect((text.match(/{\w+}/g) ?? []).sort(), id).toEqual((en.match(/{\w+}/g) ?? []).sort());
 });

@@ -56,11 +56,11 @@
     height: 34%;
   }
   .sg-tries {
-    top: 0.625rem;
-    left: 0.625rem;
+    top: calc(0.625rem * var(--k));
+    left: calc(0.625rem * var(--k));
     right: 0.625rem;
     display: flex;
-    gap: 0.375rem;
+    gap: calc(0.375rem * var(--k));
     margin: 0;
     padding: 0;
     list-style: none;
@@ -68,27 +68,27 @@
   .sg-tries > li > span {
     display: flex;
     align-items: center;
-    gap: 0.1875rem;
-    height: 2.125rem;
-    padding-inline: 0.625rem 0.375rem;
+    gap: calc(0.1875rem * var(--k));
+    height: calc(2.125rem * var(--k));
+    padding-inline: calc(0.625rem * var(--k)) calc(0.375rem * var(--k));
     border-radius: 99px;
     background: rgb(255 255 255 / 0.92);
     box-shadow: 0 0.125rem 0 rgb(120 160 214 / 0.8);
     color: var(--color-ink);
     font-family: var(--font-display);
-    font-size: 1.1875rem;
+    font-size: calc(1.1875rem * var(--k));
     font-weight: var(--font-weight-semibold);
   }
   .sg-tries > li { --mark: #7a4be0; }
   .sg-tries > li[data-answer='higher'] { --mark: #d9480f; }
   .sg-tries > li[data-answer='found'] { --mark: #1f9d55; }
   .sg-tries svg {
-    padding: 0.125rem;
+    padding: calc(0.125rem * var(--k));
     border-radius: 50%;
     background: var(--mark);
     color: var(--color-white);
     --icon-2: var(--color-white);
-    font-size: 1.375rem;
+    font-size: calc(1.375rem * var(--k));
   }
 
   .sg-fly {
@@ -274,8 +274,8 @@
   .sg-rope {
     position: absolute;
     top: 30%;
-    height: 0.875rem;
-    margin-top: -0.4375rem;
+    height: calc(0.875rem * var(--k));
+    margin-top: calc(-0.4375rem * var(--k));
     border-radius: 99px;
     background: linear-gradient(180deg, #ffffff, #dbe4fb 55%, #a9b7e2);
     box-shadow: 0 0.1875rem 0.25rem rgb(12 74 58 / 0.45);
@@ -291,31 +291,31 @@
     transition: transform calc(520ms / var(--z1-speed, 1)) var(--ease-glide);
   }
   .sg-tick {
-    width: 0.1875rem;
-    height: 0.5rem;
-    margin: -0.25rem 0 0 -0.09375rem;
+    width: calc(0.1875rem * var(--k));
+    height: calc(0.5rem * var(--k));
+    margin: calc(-0.25rem * var(--k)) 0 0 calc(-0.09375rem * var(--k));
     border-radius: 9px;
     background: #6f80bb;
   }
   .sg-label > i {
     position: absolute;
-    left: -0.1875rem;
-    top: -0.5625rem;
-    width: 0.375rem;
-    height: 1.125rem;
+    left: calc(-0.1875rem * var(--k));
+    top: calc(-0.5625rem * var(--k));
+    width: calc(0.375rem * var(--k));
+    height: calc(1.125rem * var(--k));
     border-radius: 9px;
     background: #3b4a86;
   }
   .sg-label > b {
     position: absolute;
-    top: 0.875rem;
+    top: calc(0.875rem * var(--k));
     left: 0;
-    padding-inline: 0.4375rem;
+    padding-inline: calc(0.4375rem * var(--k));
     border-radius: 99px;
     background: rgb(255 255 255 / 0.85);
     color: var(--color-ink);
     font-family: var(--font-display);
-    font-size: 1.125rem;
+    font-size: calc(1.125rem * var(--k));
     font-weight: var(--font-weight-semibold);
     line-height: 1.5;
     translate: -50% 0;
@@ -323,12 +323,12 @@
   .sg-label[data-end] > b {
     background: var(--color-ink);
     color: var(--color-white);
-    font-size: 1.375rem;
+    font-size: calc(1.375rem * var(--k));
   }
   .sg-knob {
-    width: 2.125rem;
-    height: 2.125rem;
-    margin: -1.0625rem 0 0 -1.0625rem;
+    width: calc(2.125rem * var(--k));
+    height: calc(2.125rem * var(--k));
+    margin: calc(-1.0625rem * var(--k)) 0 0 calc(-1.0625rem * var(--k));
     border-radius: 50%;
     background: radial-gradient(circle at 32% 25%, #ffc9c0, #ff6b6b 45%, #d63a52);
     box-shadow: inset 0 0 0 0.1875rem #fff, 0 0.1875rem 0.375rem rgb(12 74 58 / 0.6);
@@ -350,21 +350,21 @@
     width: 0;
     color: #ffd021;
     --icon-2: #ffd021;
-    font-size: 2.75rem;
+    font-size: calc(2.75rem * var(--k));
   }
   .sg-star > svg {
     flex: none;
-    margin-top: -1.5rem;
+    margin-top: calc(-1.5rem * var(--k));
     filter: drop-shadow(0 0 2px #7a4a00);
     animation: sg-pop calc(500ms / var(--z1-speed, 1)) var(--ease-toy);
   }
   .sg-star > b {
-    padding-inline: 0.625rem;
+    padding-inline: calc(0.625rem * var(--k));
     border-radius: 99px;
     background: #ffe08a;
     color: var(--color-ink);
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: calc(1.5rem * var(--k));
     line-height: 1.4;
   }
   .sg-meadow:focus-visible {

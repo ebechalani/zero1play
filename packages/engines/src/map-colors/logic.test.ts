@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { boardOf, viewOf } from './board.ts';
 import { coloursNeeded, isFinished, nearestSolution, nextStep, possible, twins, type Neighbours } from './colouring.ts';
 import { distance, isInside, lengthOf, toLine, turn, type Point } from './geometry.ts';
-import { CLEAR, ROOM } from './island.ts';
+import { CLEAR, TIGHT } from './island.ts';
 import { neighbourTowards, planRoom } from './layout.ts';
 import { FEWEST, mapColors, MOST, type Form, type MapColorsRound } from './logic.ts';
 import { CLEAR_ANGLE, ropeLine } from './net.ts';
@@ -142,7 +142,7 @@ describe('islands', () => {
     for (const { island: { regions }, name } of islands) {
       regions.forEach(({ at, room, outline }, a) => {
         expect(isInside(at, outline), name).toBe(true);
-        expect(room, name).toBeGreaterThanOrEqual(ROOM);
+        expect(room, name).toBeGreaterThanOrEqual(TIGHT);
         regions.forEach((other, b) => a !== b && expect(isInside(at, other.outline), name).toBe(false));
       });
     }

@@ -32,11 +32,10 @@ export interface Room {
   lamp: number;
 }
 
-/** The sign in the sky says what to do. Pixels: its letters, and the room it takes from the train. */
-export function planSign(width: number, scale: number): { letters: number; high: number } {
-  const letters = Math.round(Math.min(24, Math.max(15, width * 0.024)) * Math.min(1.3, scale));
-  // The longest sentence has less than sixty letters.
-  const lines = Math.ceil((60 * 0.52 * letters) / (width - 80));
+/** The sign in the sky says what to do. `longest` counts the letters of the longest sentence it will show. Pixels: its letters, and the room it takes from the train. */
+export function planSign({ width, height }: Size, scale: number, longest: number): { letters: number; high: number } {
+  const letters = Math.round(Math.min(30, Math.max(16, Math.sqrt(width * height) * 0.04)) * Math.min(1.3, scale));
+  const lines = Math.ceil((longest * 0.53 * letters) / (width - 80));
   return { letters, high: Math.round(lines * letters * 1.35 + 14) };
 }
 

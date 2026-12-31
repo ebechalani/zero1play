@@ -28,8 +28,8 @@
     display: grid;
     justify-items: center;
     align-content: center;
-    min-width: calc(var(--size) * 1.12);
-    height: calc(var(--size) * 1.12);
+    min-width: calc(var(--size) * 1.14);
+    height: calc(var(--size) * 1.2);
     border-radius: calc(var(--size) * 0.34);
     background: linear-gradient(160deg, #6fa0ff, #2563eb 55%, #1b46b8);
     box-shadow:
@@ -40,16 +40,26 @@
     font-family: var(--font-display);
     line-height: 1;
   }
+  /* Below the park there is room to the side, so both numbers are large. */
+  .tf-tools:not([data-column]) > .tf-sign {
+    grid-auto-flow: column;
+    align-items: center;
+    gap: calc(var(--size) * 0.2);
+    height: calc(var(--size) * 1.06);
+    padding-inline: calc(var(--size) * 0.28);
+  }
+  .tf-tools:not([data-column]) > .tf-sign > span {
+    font-size: calc(var(--size) * 0.44);
+  }
   .tf-sign > b {
-    font-size: calc(var(--size) * 0.5);
+    font-size: calc(var(--size) * 0.56);
     font-weight: 600;
   }
   .tf-sign > span {
     display: flex;
     align-items: center;
     gap: 0.15em;
-    margin-top: 0.1em;
-    font-size: calc(var(--size) * 0.27);
+    font-size: calc(var(--size) * 0.38);
     font-weight: 600;
     color: #ffe08a;
   }

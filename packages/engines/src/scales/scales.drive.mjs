@@ -193,6 +193,18 @@ check('the solution puts everything in its place, also the label', demo('Weigh',
   truthy('it is not level', await page.locator('.scales-dial[data-level]').count());
 });
 
+check('a long solution is over before the player goes on, also at half speed', demo('Weigh', '&level=2&speed=0.5'), async (table) => {
+  // Small weights first, as many as fit: most of them have to go back.
+  const count = 4;
+  for (const { id } of (await inBox(table)).slice(-count)) await table.piece(id).click({ force: true });
+  await holds(table, 'right', count);
+  const start = Date.now();
+  await tool(table, 'Show answer').click();
+  await table.page.locator('.scales-labels [data-state=correct]').waitFor();
+  const took = Date.now() - start;
+  truthy(`it took ${took} ms`, took < 6800);
+});
+
 check('while a menu is open nothing moves', demo('Numbers'), async (table) => {
   await tool(table, 'Pause').click();
   const [first] = await inBox(table);

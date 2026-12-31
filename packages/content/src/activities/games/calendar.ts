@@ -9,12 +9,12 @@ const games: ActivitySeed[] = [
   },
   {
     id: 'nine-more-sleeps', world: 'life-city', template: 'count-the-days', ages: [7, 12], skills: ['calendar'],
-    title: text('Nine more sleeps', 'Encore neuf dodos', 'بَعْدَ تِسْعِ لَيَالٍ'),
+    title: text('How many more sleeps?', 'Encore combien de dodos ?', 'كَمْ لَيْلَةً بَقِيَت؟'),
     resources: [],
   },
   {
     id: 'days-months-seasons', world: 'life-city', template: 'the-round-year', ages: [5, 9], skills: ['calendar'],
-    title: text('Days, months and seasons', 'Jours, mois et saisons', 'أَيَّامٌ وَأَشْهُرٌ وَفُصُول'),
+    title: text('The merry-go-round of days', 'Le manège des jours', 'دَائِرَةُ الْأَيَّام'),
     resources: [],
   },
 ];

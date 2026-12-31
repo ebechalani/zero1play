@@ -13,10 +13,13 @@ import './mill.css';
 import { Rack } from './Rack.tsx';
 import { millRules, startOf, type MillMove, type MillState } from './rules.ts';
 import { S, wordsFor } from './strings.ts';
+import { useHistory } from './useHistory.ts';
 import { timeOf } from './useTravel.ts';
 
 /** Three notes together, for a mill. */
 const CHORD = [72, 76, 79];
+/** Milliseconds after a move until its chord has rung out. Then there is room for a voice. */
+const RINGS = 850;
 
 export function Stage({ config, round, roundIndex, roundCount, env, api }: StageProps<MillConfig, MillRound>) {
   const { t, n, spoken } = useLocale();
@@ -27,19 +30,27 @@ export function Stage({ config, round, roundIndex, roundCount, env, api }: Stage
   // Zero always has the rings, also when it is the friend.
   const child: Side = env.friend === 'zero' ? 1 : 0;
   const [reason, setReason] = useState<ReturnType<typeof rules.reason>>(null);
-  const tellsHistory = config.history && roundIndex === roundCount - 1;
+  const history = useHistory(config.history && roundIndex === roundCount - 1 ? spoken(S.history) : null, env, api);
 
   const placeName = (at: number) => t(S.place, { row: n(board.places[at]!.y + 1), col: n(board.places[at]!.x + 1) });
   const describe = (move: MillMove) => {
     if ('take' in move) return t(S.took, { place: placeName(move.take) });
     return move.from === undefined ? placeName(move.to) : t(S.slid, { from: placeName(move.from), to: placeName(move.to) });
   };
+  const landing = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(landing.current), []);
   const onMove = (move: MillMove, _: Side, state: MillState) => {
     const next = rules.play(state, move);
     setReason(rules.reason(next));
-    if ('take' in move) api.sfx('whoosh');
-    else api.sfx(move.from === undefined ? 'drop' : rules.canFly(state, state.turn) ? 'whoosh' : 'step');
-    if (next.isMill) for (const pitch of CHORD) api.note(pitch, { instrument: 'marimba', volume: 0.7 });
+    const flies = 'to' in move && rules.canFly(state, state.turn);
+    if ('take' in move || flies) api.sfx('whoosh');
+    else if (move.from !== undefined) api.sfx('step');
+    // The rest is heard when the piece has arrived.
+    clearTimeout(landing.current);
+    landing.current = setTimeout(() => {
+      if ('to' in move && move.from === undefined) api.sfx('drop');
+      if (next.isMill) for (const pitch of CHORD) api.note(pitch, { instrument: 'marimba', volume: 0.7 });
+    }, env.reducedMotion ? 0 : timeOf(move, flies) / env.speed);
   };
   const match = useMatch({
     rules,
@@ -50,11 +61,11 @@ export function Stage({ config, round, roundIndex, roundCount, env, api }: Stage
     describe,
     takes: (move, state) => timeOf(move, 'to' in move && rules.canFly(state, state.turn)),
     onMove,
-    words: wordsFor(reason, tellsHistory),
+    words: wordsFor(reason),
     env,
-    api,
+    api: history.api,
   });
-  const { state, moves, ending } = match;
+  const { state, moves } = match;
 
   /* Whoever cannot read hears once what is new: taking, sliding, flying. */
   const phase = moves.length === 0 ? null : state.isMill ? 'take' : state.hand[state.turn] > 0 ? 'put' : rules.canFly(state, state.turn) ? 'fly' : 'slide';
@@ -67,20 +78,20 @@ export function Stage({ config, round, roundIndex, roundCount, env, api }: Stage
     api.announce(t(S[phase]));
     void api.say(spoken(S[phase]));
   });
-  useEffect(() => tell(), [phase]);
+  useEffect(() => {
+    const timer = setTimeout(tell, phase === 'take' ? RINGS / env.speed : 0);
+    return () => clearTimeout(timer);
+  }, [phase, env.speed]);
 
   const racks = chooseRacks(stage, board);
   const units = unitsOf(board, racks);
-  const showsHistory = tellsHistory && ending !== null && !ending.isChoice;
-  // The board tells about the past. Beside it there is only room for how the match went.
-  const table = showsHistory ? { ...match, ending: { ...ending, text: ending.text.replace(t(S.history), '').trim() } } : match;
   const rack = (side: Side) => <Rack side={side} board={board} state={state} name={match.names[side]} isNext={moves.length > 0 && state.turn === side && phase === 'put'} />;
   return (
     <div ref={root} className="ml-stage">
-      <MatchTable match={table} env={env} aspect={units.width / units.height} extra={racks === 'plates' ? rack : undefined}>
+      <MatchTable match={match} env={history.isTelling ? { ...env, paused: true } : env} aspect={units.width / units.height} extra={racks === 'plates' ? rack : undefined}>
         {(size) => (
           <Board match={match} rules={rules} round={round} racks={racks} rack={rack} unit={size.width / units.width} isMirrored={env.dir === 'rtl'} placeName={placeName} env={env} api={api}>
-            {showsHistory && (
+            {history.isTelling && (
               <p className="ml-history" lang={env.lang} dir={env.dir}>
                 {t(S.history)}
               </p>

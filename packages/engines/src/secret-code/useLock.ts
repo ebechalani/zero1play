@@ -1,5 +1,5 @@
 // What happens at the lock: pegs go in and out, the key turns, the lock answers sign by sign, and the door opens.
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { createRng } from '@zero1/core';
 import { heard, useEnding, type Drop, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
@@ -45,6 +45,8 @@ export function useLock({ round, roundIndex, env, api }: StageProps<SecretCodeCo
   /** Goes up when the key does not turn. `twin` is the try that was the same. */
   const [refusal, setRefusal] = useState<{ count: number; twin: number | null }>({ count: 0, twin: null });
   const [tips, setTips] = useState<{ told: Tip[]; out: number[]; answered: number }>({ told: [], out: [], answered: 0 });
+
+  const explained = useRef(new Set<Mark>());
 
   const isStill = env.paused || env.reveal;
   const mayPlay = !isStill && !answer && !isUnlocked;
@@ -107,12 +109,13 @@ export function useLock({ round, roundIndex, env, api }: StageProps<SecretCodeCo
   const lampsOf = ({ marks }: Attempt) => (tells === 'count' ? [...marks].sort((a, b) => RANK[a] - RANK[b]) : marks);
 
   const learn = (attempt: Attempt) => {
-    // The very first answers are explained.
-    if (roundIndex > 0 || tries.length > 1) return;
-    const has = (mark: Mark) => attempt.marks.includes(mark) && !tries.some(({ marks }) => marks.includes(mark));
+    // Each kind of answer is explained once in the first round, one after a try.
+    if (roundIndex > 0) return;
     if (tells === 'count') return tries.length === 0 && void api.say(spoken(S.learnCount));
-    if (has('near')) void api.say(spoken(S.learnNear));
-    else if (has('out')) void api.say(spoken(S.learnOut));
+    const mark = (['near', 'out'] as const).find((mark) => attempt.marks.includes(mark) && !explained.current.has(mark));
+    if (!mark) return;
+    explained.current.add(mark);
+    void api.say(spoken(mark === 'near' ? S.learnNear : S.learnOut));
   };
   const words = ({ row: signs, marks }: Attempt) =>
     tells === 'count'
@@ -169,10 +172,10 @@ export function useLock({ round, roundIndex, env, api }: StageProps<SecretCodeCo
   });
   const isSwinging = isUnlocked && !isTold;
   useEffect(() => {
-    if (!isSwinging) return;
+    if (!isSwinging || env.paused) return;
     const timer = setTimeout(() => void greet(), (env.reducedMotion ? 200 : SWING) / env.speed);
     return () => clearTimeout(timer);
-  }, [isSwinging, env.reducedMotion, env.speed]);
+  }, [isSwinging, env.paused, env.reducedMotion, env.speed]);
   useEnding(isUnlocked, isTold, env, api);
 
   /* ---------- Tips ---------- */
@@ -180,7 +183,8 @@ export function useLock({ round, roundIndex, env, api }: StageProps<SecretCodeCo
   const advise = useEffectEvent(() => {
     const next = tipFor(lock, tries, tips.told, createRng(round.seed + tries.length * 100 + tips.told.length));
     setTips({ told: [...tips.told, next], out: next.kind === 'out' ? [...tips.out, next.sign] : tips.out, answered: env.hint });
-    // The places have to be free, or nobody could see what is meant.
+    // The places have to be free, or nobody could see what is meant. A sign that cannot be goes home to fall asleep.
+    if (next.kind === 'out' && row.some((peg) => peg?.sign === next.sign)) change(row.map((peg) => (peg?.sign === next.sign ? null : peg)), 0);
     if (next.kind === 'row') change(row.map((peg, i) => (peg?.sign === next.row[i] ? peg : null)), 0);
     if (next.kind === 'sure' && row[next.place]?.sign !== next.sign) change(row.map((peg, i) => (i === next.place ? null : peg)), next.place);
     const why = next.kind === 'out' ? S.tipOut : next.kind === 'sure' ? S.tipSure : tries.length === 0 ? S.tipFirst : S.tipRow;

@@ -20,7 +20,7 @@ const zMapColorsConfig = z.object({
       colours: z.enum(SUPPLIES),
       rounds: z.number().int().min(1).max(20),
     },
-    { 1: { places: 6, colours: 'mixed', rounds: 3 }, 2: { places: 10, colours: 'mixed', rounds: 3 }, 3: { places: 16, colours: 'exact', rounds: 3 } },
+    { 1: { places: 6, colours: 'mixed', rounds: 3 }, 2: { places: 10, colours: 'mixed', rounds: 3 }, 3: { places: 15, colours: 'exact', rounds: 3 } },
   ),
 });
 export type MapColorsConfig = z.output<typeof zMapColorsConfig>;
@@ -53,8 +53,8 @@ export const mapColors: EngineLogic<MapColorsConfig, MapColorsRound> = {
   createConfig: ({ catalog, preset }) => zMapColorsConfig.parse(startingConfig('map-colors', catalog, preset)),
   instructions: ({ form }) =>
     form === 'map'
-      ? text('Side by side: two colours!', 'Côte à côte : deux couleurs !', 'كُلُّ جَارَيْنِ بِلَوْنَيْن!')
-      : text('One rope, two colours!', 'Une corde, deux couleurs !', 'كُلُّ حَبْلٍ بِلَوْنَيْن!'),
+      ? text('Colour the island! Neighbours never match.', 'Colorie l’île ! Côte à côte, jamais la même couleur.', 'لِنُلَوِّنِ الْجَزِيرَة! لِكُلِّ جَارَيْنِ لَوْنَانِ مُخْتَلِفَان.')
+      : text('Colour the lamps! Every rope joins two colours.', 'Colorie les lampes ! Chaque corde relie deux couleurs.', 'لِنُلَوِّنِ الْمَصَابِيح! كُلُّ حَبْلٍ يَجْمَعُ لَوْنَيْن.'),
   resourceIds: () => [],
   slots: [],
   settings: [

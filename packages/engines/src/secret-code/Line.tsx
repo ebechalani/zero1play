@@ -41,8 +41,8 @@ export function Rope({ game, room, canSlide }: { game: GuessGame; room: SkyRoom;
   const { t, n } = useLocale();
   const box = useRef<HTMLDivElement>(null);
   const isHeld = useRef(false);
-  const { span, at, tip, mayPlay, tries, answer } = game;
-  const labels = labelsFor(span, Math.max(2, Math.floor((room.sky.width - room.edge * 2) / 74)));
+  const { span, at, tip, mayPlay, tries, answer, phase } = game;
+  const labels = labelsFor(span, Math.max(2, Math.floor((room.sky.width - room.edge * 2) / (74 * room.zoom))));
   const length = span.high - span.low;
   const xOf = (value: number) => spotOf(value, span, room, 'rope');
   const slide = (event: PointerEvent) => {
@@ -55,7 +55,7 @@ export function Rope({ game, room, canSlide }: { game: GuessGame; room: SkyRoom;
     const jump = JUMP[event.key];
     if (jump === undefined) return;
     event.preventDefault();
-    game.move(Math.min(span.high, Math.max(span.low, (at ?? span.low) + jump)));
+    game.move((at ?? span.low) + jump);
   };
   const handle = canSlide && {
     role: 'slider', tabIndex: 0, 'aria-label': t(S.line), 'aria-valuemin': span.low, 'aria-valuemax': span.high, 'aria-valuenow': at ?? span.low, 'aria-valuetext': n(at ?? span.low), onKeyDown: keyDown,
@@ -63,7 +63,9 @@ export function Rope({ game, room, canSlide }: { game: GuessGame; room: SkyRoom;
       if (event.button !== 0 || !mayPlay) return;
       isHeld.current = true;
       box.current!.setPointerCapture(event.pointerId);
-      slide(event);
+      // The line gets shorter first, and then its numbers are at other places.
+      if (phase === 'look') game.goOn();
+      else slide(event);
     },
     onPointerMove: (event: PointerEvent) => isHeld.current && slide(event),
     onPointerUp: () => (isHeld.current = false),
@@ -71,7 +73,7 @@ export function Rope({ game, room, canSlide }: { game: GuessGame; room: SkyRoom;
   };
   return (
     <div ref={box} className="sg-strip sg-meadow" style={{ height: room.strip }} data-slides={canSlide || undefined} data-new={(canSlide && tries.length === 0 && at === null && mayPlay) || undefined} {...handle}>
-      <span className="sg-rope" style={{ left: room.edge - 14, right: room.edge - 14 }} />
+      <span className="sg-rope" style={{ left: room.edge - 14 * room.zoom, right: room.edge - 14 * room.zoom }} />
       {/* A tick for every number, as soon as they are far enough apart. */}
       {length <= 60 && length > 0 && Array.from({ length: length + 1 }, (_, i) => span.low + i).map((value) => <i key={value} className="sg-tick" style={{ transform: `translateX(${xOf(value)}px)` }} />)}
       {labels.map((value) => (

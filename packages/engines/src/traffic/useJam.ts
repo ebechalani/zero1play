@@ -19,8 +19,9 @@ export function after({ places, way }: Position, move: Move): Position {
 
 /** The second hint leads for so many moves, and then the child goes on alone. */
 const LED = 4;
-/** Milliseconds for a move of the shown solution. */
+/** Milliseconds for a move of the shown solution, and the shortest time in which places can change in calm mode. */
 const SHOWN = 800;
+const CALM = 450;
 
 export type Help = { move: Move; isExact: boolean } | null;
 
@@ -35,7 +36,7 @@ export function useJam(jam: Jam, env: StageEnv, isFirst: boolean) {
     setSeenHint(env.hint);
     setLed(env.hint > 1 ? LED : 1);
   }
-  const { reveal, reducedMotion, speed } = env;
+  const { reveal, reducedMotion, speed, paused } = env;
   const isSolved = isOut(now.places);
   const isLed = !reveal && !isSolved && led > 0;
   const isInvited = isFirst && past.length === 0 && !reveal;
@@ -45,11 +46,11 @@ export function useJam(jam: Jam, env: StageEnv, isFirst: boolean) {
   const [shown, setShown] = useState(0);
   const pace = showPace(way.length, SHOWN / speed);
   useEffect(() => {
-    if (!reveal || shown >= way.length) return;
-    // In calm mode only the end is shown: the taxi at the open gate.
-    const timer = setTimeout(() => setShown(reducedMotion ? way.length : shown + 1), shown === 0 ? Math.max(pace, 500) : pace);
+    if (!reveal || paused || shown >= way.length) return;
+    // A long way would flicker in calm mode, so only its end is shown: the taxi at the open gate.
+    const timer = setTimeout(() => setShown(reducedMotion && pace < CALM ? way.length : shown + 1), shown === 0 ? Math.max(pace, 500) : pace);
     return () => clearTimeout(timer);
-  }, [reveal, shown, way, pace, reducedMotion]);
+  }, [reveal, paused, shown, way, pace, reducedMotion]);
   const places = reveal ? way.slice(0, shown).reduce(moved, now.places) : now.places;
 
   return {

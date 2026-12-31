@@ -1,5 +1,5 @@
 // A number is looked for: the balloon flies to it, rises or sinks, and the line gets shorter.
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { heard, useEnding, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { answerTo, cut, goalsFor, middleOf, type Answer, type Span } from './halves.ts';
@@ -31,23 +31,42 @@ export function useGuess({ round, env, api }: StageProps<SecretCodeConfig, Numbe
   const [tip, setTip] = useState({ answered: 0, count: 0 });
 
   const isStill = env.paused || env.reveal;
-  const mayPlay = phase === 'choose' && !isStill;
+  const isLooking = phase === 'look';
+  /** Whoever knows the next number already need not look until the end. */
+  const mayPlay = (phase === 'choose' || isLooking) && !isStill;
   const last = tries.at(-1);
   const isPossible = (value: number) => value >= span.low && value <= span.high;
+  /** What is left after the last answer. The line shows it a moment later. */
+  const left = isLooking ? cut(span, last!.guess, last!.answer) : span;
+  const within = (value: number) => Math.min(left.high, Math.max(left.low, value));
 
-  const move = (value: number) => mayPlay && setAt(value);
+  const goOn = () => {
+    if (!mayPlay || !isLooking) return;
+    setSpan(left);
+    // The balloon stays where it is, at the end of what is left. On stones it rests at the last number.
+    setAt(within(at!));
+    setPhase('choose');
+  };
+  const move = (value: number) => {
+    if (!mayPlay) return;
+    goOn();
+    setAt(within(value));
+  };
   const refuse = () => {
     setRefusal(refusal + 1);
     api.sfx('bump');
-    const values = { low: n(span.low), high: n(span.high) };
-    const [say, words] = span.low === span.high ? [S.tipNumber, { n: n(span.low) }] : [S.between, values];
+    const values = { low: n(left.low), high: n(left.high) };
+    const [say, words] = left.low === left.high ? [S.tipNumber, { n: n(left.low) }] : [S.between, values];
     api.announce(t(say, words));
     void api.say(spoken(say, words));
   };
   /** False when the number cannot be. That is no try. */
   const ask = (value: number): boolean => {
     if (!mayPlay) return true;
-    if (!isPossible(value)) {
+    goOn();
+    // Somebody tapped twice.
+    if (isLooking && value === last!.guess) return true;
+    if (value !== within(value)) {
       refuse();
       return false;
     }
@@ -75,13 +94,7 @@ export function useGuess({ round, env, api }: StageProps<SecretCodeConfig, Numbe
     [true, all.length <= good, all.length <= great].forEach((correct, i) => api.attempt({ question: ['found', 'good', 'great'][i]!, correct, quiet: true }));
     void heard(api.say(spoken(S.found, { n: n(secret) })), env.speed).then(() => setTold(true));
   });
-  const shorten = useEffectEvent(() => {
-    const next = cut(span, last!.guess, last!.answer);
-    setSpan(next);
-    // The balloon stays where it is, at the end of what is left. On stones it rests at the last number.
-    setAt(Math.min(next.high, Math.max(next.low, at!)));
-    setPhase('choose');
-  });
+  const shorten = useEffectEvent(goOn);
   useEffect(() => {
     if (isStill || phase === 'choose' || phase === 'found') return;
     const timer = setTimeout(phase === 'fly' ? land : shorten, (phase === 'fly' ? (env.reducedMotion ? 250 : FLIGHT) : LOOK) / env.speed);
@@ -91,11 +104,17 @@ export function useGuess({ round, env, api }: StageProps<SecretCodeConfig, Numbe
 
   const tune = last && (phase === 'look' || phase === 'found') ? last.answer : null;
   const note = useEffectEvent((pitch: number) => api.note(pitch, { instrument: tune === 'found' ? 'marimba' : 'flute', seconds: 0.22, volume: 0.7 }));
+  // Goes on where it was when somebody came back from a menu.
+  const played = useRef({ tries: 0, notes: 0 });
   useEffect(() => {
-    if (!tune) return;
-    const timers = TUNES[tune].map((pitch, i) => setTimeout(() => note(pitch), i * 130));
+    if (!tune || isStill) return;
+    if (played.current.tries !== tries.length) played.current = { tries: tries.length, notes: 0 };
+    const timers = TUNES[tune].slice(played.current.notes).map((pitch, i) => setTimeout(() => {
+      played.current.notes++;
+      note(pitch);
+    }, (i * 130) / env.speed));
     return () => timers.forEach(clearTimeout);
-  }, [tune, tries.length]);
+  }, [tune, tries.length, isStill, env.speed]);
 
   const middle = middleOf(span);
   const advise = useEffectEvent(() => {
@@ -107,18 +126,18 @@ export function useGuess({ round, env, api }: StageProps<SecretCodeConfig, Numbe
     api.announce(t(isTrick ? S.tipMiddle : S.tipNumber, words));
     void api.say(spoken(isTrick ? S.tipMiddle : S.tipNumber, words));
   });
-  const wantsTip = env.hint > tip.answered && mayPlay;
+  const wantsTip = env.hint > tip.answered && mayPlay && !isLooking;
   useEffect(() => {
     if (wantsTip) advise();
   }, [wantsTip]);
 
   return {
-    span, tries, phase, mayPlay, refusal, isPossible, move, ask,
+    span, tries, phase, mayPlay, refusal, isPossible, move, ask, goOn,
     at: env.reveal ? secret : at,
     /** What the balloon does. */
     answer: env.reveal ? ('found' as const) : tune,
     /** A star in the middle of the line, and later its number. */
-    tip: tip.count === 0 || !mayPlay ? null : { value: middle, isNamed: tip.count > 1 || span.low === span.high },
+    tip: tip.count === 0 || !mayPlay || isLooking ? null : { value: middle, isNamed: tip.count > 1 || span.low === span.high },
   };
 }
 export type GuessGame = ReturnType<typeof useGuess>;

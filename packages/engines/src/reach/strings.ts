@@ -43,6 +43,7 @@ export const S = defineStrings('reach', {
   tooMany: { en: 'That makes {n}: {m} too many.', fr: 'Ça fait {n} : {m} de trop.', ar: 'الْمَجْمُوعُ {n}: يَزِيدُ {m}.' },
   sameWay: { en: 'We have this way already. Let’s find another one!', fr: 'On a déjà cette façon. On en cherche une autre !', ar: 'وَجَدْنَا هٰذِهِ الطَّرِيقَةَ مِنْ قَبْل. لِنَبْحَثْ عَنْ أُخْرَى!' },
   another: { en: 'Right! And now another way.', fr: 'Bravo ! Et maintenant, une autre façon.', ar: 'صَحِيح! وَالْآنَ طَرِيقَةٌ أُخْرَى.' },
+  throwAll: { en: 'Throw all your arrows. They hit where you tap!', fr: 'Lance toutes tes flèches. Elles arrivent là où tu touches !', ar: 'نَرْمِي كُلَّ السِّهَام. إِنَّهَا تُصِيبُ الْمَكَانَ الَّذِي نَلْمَسُهُ!' },
   missing: { en: 'Still missing: {n}', fr: 'Il manque encore : {n}', ar: 'مَا زَالَ يَنْقُصُ: {n}' },
   unknown: { en: '?', fr: '?', ar: '؟' },
 });

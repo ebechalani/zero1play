@@ -19,7 +19,7 @@ const games: ActivitySeed[] = [
   },
   {
     id: 'three-can-fly', world: 'science-valley', template: 'odd-one-out', ages: [5, 9], skills: ['animal-features', 'animal-habitats', 'reasoning'],
-    title: text('Three can fly', 'Trois savent voler', 'ثَلَاثَةٌ تَطِير'),
+    title: text('One animal is different', 'Un animal pas comme les autres', 'حَيَوَانٌ لَا يُشْبِهُ الْبَقِيَّة'),
     resources: [
       'owl', 'parrot', 'bee', 'butterfly', 'fish', 'whale', 'dolphin', 'octopus', 'cow', 'horse', 'sheep', 'goat', 'hen', 'chick', 'duck', 'dog', 'cat', 'lion', 'tiger', 'elephant', 'giraffe', 'zebra',
       'bear', 'fox', 'camel', 'monkey', 'penguin', 'rabbit', 'frog', 'snail', 'snake', 'crab', 'turtle', 'crocodile', 'ladybug',

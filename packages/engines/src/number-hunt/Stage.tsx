@@ -17,10 +17,10 @@ import { useWords } from './useWords.ts';
 /** Milliseconds. */
 const REMARK_TIME = { right: 1700, wrong: 3600 };
 const FACE_TIME = 1200;
-const BLOOM_TIME = 2100;
 /** After the second hint another stone glows when nothing was found for so long. */
 const NEXT_GLOW = 9000;
-/** While the garden blooms. */
+/** While the garden blooms: a moment for the last flower, the notes, and a look at everything. */
+const BLOOM = { first: 450, note: 130, look: 1000 };
 const TUNE = [60, 64, 67, 72, 76, 79, 84];
 
 export function Stage({ round, roundIndex, env, api }: StageProps<NumberHuntConfig, GardenRound>) {
@@ -100,17 +100,19 @@ export function Stage({ round, roundIndex, env, api }: StageProps<NumberHuntConf
     return () => clearTimeout(timer);
   }, [face, pours]);
 
+  const [played, setPlayed] = useState(0);
+  const blooms = isWon && !env.reveal && !hasBloomed && !paused;
   const bloom = useEffectEvent(() => {
-    api.sfx('collect');
-    api.announce(t(S.done));
+    if (played === 0) api.announce(t(S.done));
+    if (played === TUNE.length) return setBloomed(true);
+    api.note(TUNE[played], { instrument: 'harp', volume: 0.6 });
+    setPlayed(played + 1);
   });
   useEffect(() => {
-    if (!isWon || env.reveal) return;
-    bloom();
-    const notes = TUNE.map((pitch, i) => setTimeout(() => api.note(pitch, { instrument: 'harp', volume: 0.6 }), ((300 + i * 130) / speed)));
-    const timer = setTimeout(() => setBloomed(true), BLOOM_TIME / speed);
-    return () => [...notes, timer].forEach(clearTimeout);
-  }, [isWon, env.reveal, speed, api]);
+    if (!blooms) return;
+    const timer = setTimeout(() => bloom(), (played === 0 ? BLOOM.first : played === TUNE.length ? BLOOM.look : BLOOM.note) / speed);
+    return () => clearTimeout(timer);
+  }, [blooms, played, speed]);
 
   /* ---------- What is said, and hints ---------- */
 

@@ -81,11 +81,14 @@ function planThings(level: Level, count: number, items: Resource[], { rng, rules
   if (sorts === 0) return [];
   const ids = items.map(({ id }) => id);
   const most = clamp(level.most, 2, MOST_THINGS);
+  // A pineapple that weighs two apples now must not weigh three of them in the next round.
+  const worths = ids.map(() => rng.int(2, sorts === 2 ? Math.min(4, most) : 3));
   const firsts = targetsFor(rng, ids.slice(0, ids.length - sorts + 1), count, rules.shuffle);
   return firsts.map((first, i) => {
     // Neighbours in the list, because a suitcase and two cherries would make a strange pair.
-    const [second = first, third = second] = ids.slice(ids.indexOf(first) + 1);
-    const recipes = sorts === 1 ? same(first, most) : sorts === 2 ? two(first, second, most) : three(first, second, third, most);
+    const at = ids.indexOf(first);
+    const [second = first, third = second] = ids.slice(at + 1);
+    const recipes = sorts === 1 ? same(first, most) : sorts === 2 ? two(first, second, most, worths[at]) : three(first, second, third, most, [worths[at], worths[at + 1]]);
     const fair = recipes.filter((recipe) => fewestPieces({ ...recipe, both: false }) >= leastFor(difficulty));
     const goal = grow(i, count, Math.min(...fair.map(({ effort }) => effort)), Math.max(...fair.map(({ effort }) => effort)));
     const nearest = Math.min(...fair.map(({ effort }) => Math.abs(effort - goal)));
@@ -99,44 +102,38 @@ const same = (id: string, most: number): Recipe[] =>
   Array.from({ length: most - 1 }, (_, i) => ({ left: things(id, i + 2, 1), supply: things(id, Math.min(MOST_THINGS, i + 4), 1), facts: [], effort: i + 2 }));
 
 /** Heavy things on one side, light ones on the other, and later the other way round. */
-function two(heavy: string, light: string, most: number): Recipe[] {
+function two(heavy: string, light: string, most: number, worth: number): Recipe[] {
   const recipes: Recipe[] = [];
-  for (let worth = 2; worth <= Math.min(4, most); worth++) {
-    const facts = [{ one: heavy, count: worth, of: light }];
-    for (let many = 1; many * worth <= most; many++) {
-      for (let few = 0; few <= 1 && many * worth + few <= most; few++) {
-        const need = many * worth + few;
-        recipes.push({ left: [...things(heavy, many, worth), ...things(light, few, 1)], supply: things(light, Math.min(MOST_THINGS, need + 2), 1), facts, effort: need });
-      }
-      if (many > 1 && many + 3 <= MOST_THINGS) recipes.push({ left: things(light, many * worth, 1), supply: [...things(heavy, many, worth), ...things(light, 2, 1)], facts, effort: many * worth });
+  const facts = [{ one: heavy, count: worth, of: light }];
+  for (let many = 1; many * worth <= most; many++) {
+    for (let few = 0; few <= 1 && many * worth + few <= most; few++) {
+      const need = many * worth + few;
+      recipes.push({ left: [...things(heavy, many, worth), ...things(light, few, 1)], supply: things(light, Math.min(MOST_THINGS, need + 2), 1), facts, effort: need });
     }
+    if (many > 1 && many + 3 <= MOST_THINGS) recipes.push({ left: things(light, many * worth, 1), supply: [...things(heavy, many, worth), ...things(light, 2, 1)], facts, effort: many * worth });
   }
   return recipes;
 }
 
 /** Three sorts: what the heavy one weighs in light ones has to be found out in two steps. */
-function three(heavy: string, middle: string, light: string, most: number): Recipe[] {
+function three(heavy: string, middle: string, light: string, most: number, [worth, small]: number[]): Recipe[] {
   const recipes: Recipe[] = [];
-  for (const worth of [2, 3]) {
-    for (const small of [2, 3]) {
-      const facts = [{ one: heavy, count: worth, of: middle }, { one: middle, count: small, of: light }];
-      for (const [many, some, few] of [[1, 0, 0], [1, 0, 1], [1, 1, 0], [1, 1, 1], [2, 0, 0], [2, 0, 1]]) {
-        const total = many * worth * small + some * small + few;
-        // So few middle ones that some of the light ones are needed, too.
-        for (let middles = 0; middles * small < total; middles++) {
-          const lights = total - middles * small;
-          if (middles + lights > most) continue;
-          recipes.push({
-            left: [...things(heavy, many, worth * small), ...things(middle, some, small), ...things(light, few, 1)],
-            supply: [...things(middle, middles, small), ...things(light, Math.min(lights + 1, MOST_THINGS - middles), 1)],
-            facts, effort: total,
-          });
-        }
-      }
+  const facts = [{ one: heavy, count: worth, of: middle }, { one: middle, count: small, of: light }];
+  for (const [many, some, few] of [[1, 0, 0], [1, 0, 1], [1, 1, 0], [1, 1, 1], [2, 0, 0], [2, 0, 1]]) {
+    const total = many * worth * small + some * small + few;
+    // So few middle ones that some of the light ones are needed, too.
+    for (let middles = 0; middles * small < total; middles++) {
+      const lights = total - middles * small;
+      if (middles + lights > most) continue;
+      recipes.push({
+        left: [...things(heavy, many, worth * small), ...things(middle, some, small), ...things(light, few, 1)],
+        supply: [...things(middle, middles, small), ...things(light, Math.min(lights + 1, MOST_THINGS - middles), 1)],
+        facts, effort: total,
+      });
     }
   }
   // With very few pieces there is no room for two steps.
-  return recipes.length > 0 ? recipes : two(heavy, light, most);
+  return recipes.length > 0 ? recipes : two(heavy, middle, most, worth);
 }
 
 /* ---------- Numbers ---------- */

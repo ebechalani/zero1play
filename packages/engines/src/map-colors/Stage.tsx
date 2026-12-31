@@ -3,7 +3,7 @@ import { heard, showPace, useEnding, useStageSize, type StageProps } from '@zero
 import { useLocale } from '@zero1/i18n';
 import { boardOf, viewOf } from './board.ts';
 import { BoardView, placeAt } from './BoardView.tsx';
-import { isFinished, nearestSolution, nextStep, twins } from './colouring.ts';
+import { isFinished, lasting, nearestSolution, nextStep, twins } from './colouring.ts';
 import type { Point } from './geometry.ts';
 import { planRoom } from './layout.ts';
 import type { MapColorsConfig, MapColorsRound } from './logic.ts';
@@ -48,7 +48,8 @@ export function Stage({ round, roundIndex, env, api }: StageProps<MapColorsConfi
   /** Where the sea or the sky was touched. */
   const [ripple, setRipple] = useState<{ at: Point; count: number } | null>(null);
   const [isTouched, setIsTouched] = useState(false);
-  const [hinted, setHinted] = useState<number | null>(null);
+  /** The place that the first hint shows, and the colours that go well there. */
+  const [hinted, setHinted] = useState<{ place: number; fits: number[] } | null>(null);
   const [isRight, setIsRight] = useState(false);
   const [isHeard, setIsHeard] = useState(false);
   const locked = env.paused || env.reveal || isRight;
@@ -71,15 +72,15 @@ export function Stage({ round, roundIndex, env, api }: StageProps<MapColorsConfi
       return colour ? ring(colour, 0.4) : api.sfx('tap');
     }
     fill([[place, colour]]);
-    if (place === hinted) setHinted(null);
+    if (place === hinted?.place) setHinted(null);
     if (colour === 0) return api.sfx('whoosh');
-    ring(colour);
     const twin = neighbours[place]!.find((other) => now.current[other] === colour);
     if (twin !== undefined) {
       api.attempt({ question: `part-${(place % questions) + 1}`, correct: false, quiet: true });
       api.sfx('bump');
       api.announce(t(S.same, { a: n(place + 1), b: n(twin + 1) }));
     } else if (isFinished(neighbours, now.current)) finish();
+    else ring(colour);
   };
   const splash = (at: Point) => {
     if (env.paused || env.reveal) return;
@@ -104,13 +105,18 @@ export function Stage({ round, roundIndex, env, api }: StageProps<MapColorsConfi
   const onHint = useEffectEvent(() => {
     const step = nextStep(neighbours, now.current, colours);
     if (!step || isRight || env.reveal) return;
-    if (env.hint === 1) return setHinted(step.place);
+    if (env.hint === 1) {
+      api.announce(nameOfPlace(step.place));
+      const fits = lasting(neighbours, now.current, step.place, colours);
+      return setHinted({ place: step.place, fits: fits.length > 0 ? fits : [step.colour] });
+    }
     setHinted(null);
     setTouch(null);
     fill([[step.place, step.colour], ...step.wipe.map((place): [number, number] => [place, 0])]);
-    ring(step.colour);
     api.sparkle(picture.current?.querySelector(`[data-place="${step.place}"]`) ?? null);
+    api.announce(nameOfPlace(step.place));
     if (isFinished(neighbours, now.current)) finish();
+    else ring(step.colour);
   });
   useEffect(() => {
     if (env.hint > 0) onHint();
@@ -155,6 +161,10 @@ export function Stage({ round, roundIndex, env, api }: StageProps<MapColorsConfi
   const view = useMemo(() => viewOf(board, room.frame), [board, room]);
   const nameOfColour = (colour: number) => (colour ? t(COLOUR_NAMES[board.paints[colour - 1]!]) : t(S.sponge));
   const listed = (list: readonly number[]) => list.map((i) => n(i + 1)).join(lang === 'ar' ? '، ' : ', ');
+  const nameOfPlace = (place: number) => {
+    const colour = now.current[place]!;
+    return t(board.form === 'map' ? S.region : S.lamp, { n: n(place + 1), colour: colour ? nameOfColour(colour) : t(S.empty), others: listed(neighbours[place]!) });
+  };
   const invites = !isTouched && roundIndex === 0 && env.hint === 0 && !env.reveal ? start.invites : null;
 
   return (
@@ -168,8 +178,8 @@ export function Stage({ round, roundIndex, env, api }: StageProps<MapColorsConfi
             size={{ width, height }}
             label={t(board.form === 'map' ? S.island : S.lamps)}
             trouble={env.reveal ? [] : twins(neighbours, paints)}
-            glow={hinted ?? invites}
-            nameOf={(place) => t(board.form === 'map' ? S.region : S.lamp, { n: n(place + 1), colour: paints[place] ? nameOfColour(paints[place]) : t(S.empty), others: listed(neighbours[place]!) })}
+            glow={hinted?.place ?? invites}
+            nameOf={nameOfPlace}
             onPaint={(place, at) => paint(place, chosen, at)}
             onMiss={splash}
           />
@@ -179,6 +189,7 @@ export function Stage({ round, roundIndex, env, api }: StageProps<MapColorsConfi
             paints={board.paints}
             hasSponge={!isSmall}
             chosen={chosen}
+            fits={hinted?.fits ?? null}
             nameOf={nameOfColour}
             onChoose={choose}
             onDrop={(colour, x, y) => {

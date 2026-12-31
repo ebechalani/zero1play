@@ -9,7 +9,7 @@ import { PER_SIZE, SIZES, traffic } from './logic.ts';
 import { spotsOf } from './Marks.tsx';
 import { after } from './useJam.ts';
 
-const STEPS = { small: [2, 6], middle: [7, 12], great: [13, 24] } as const;
+const STEPS = { small: [2, 6], middle: [7, 12], great: [13, 22] } as const;
 const sizeOf = (index: number) => SIZES[Math.floor(index / PER_SIZE)];
 /** Drives one place after the other, as with the keys: nobody may be in the way. */
 function drive(jam: Jam, places: Places, { vehicle, to }: Move): Places {
@@ -167,6 +167,16 @@ it('plans car parks that get harder and never come twice', () => {
         expect(jams).toEqual(jams.toSorted((a, b) => a - b));
         for (const jam of jams) expect(sizeOf(jam)).toBe(SIZES[difficulty - 1]);
       }
+});
+
+it('has a size with the greatest jams only, and gives none of them twice', () => {
+  const config = traffic.schema.parse({ levels: { 1: { size: 'greatest' } } });
+  for (const rounds of [1, 3, 12, 20])
+    for (let seed = 1; seed <= 30; seed++) {
+      const jams = traffic.plan(config, { difficulty: 1, rng: createRng(seed), rules: { rounds }, catalog: EMPTY_CATALOG } as PlanContext).map(({ jam }) => jam);
+      expect(new Set(jams).size).toBe(rounds);
+      for (const jam of jams) expect(JAMS[jam][0]).toBeGreaterThanOrEqual(rounds > 12 ? 13 : 16);
+    }
 });
 
 it('fits every stage, with places as large as a finger wherever that is possible', () => {

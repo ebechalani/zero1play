@@ -70,7 +70,7 @@ export interface StallProps {
 export function Stall({ box, friend, expression, sign, children }: StallProps) {
   const roof = Math.round(Math.min(box.height * 0.2, box.width * 0.24, 110));
   return (
-    <section className="shop-stall" data-tall={box.height > box.width * 1.35 || undefined} style={{ ...placeAt(box), '--roof': `${roof}px`, '--stall-w': `${box.width}px`, '--stall-h': `${box.height}px` } as CSSProperties}>
+    <section className="shop-stall" data-tall={box.height > box.width * 1.35 || undefined} data-low={box.height < box.width * 0.5 || undefined} style={{ ...placeAt(box), '--roof': `${roof}px`, '--stall-w': `${box.width}px`, '--stall-h': `${box.height}px` } as CSSProperties}>
       <span className="shop-wall" aria-hidden />
       <span className="shop-inside">
         <span className="shop-things">{children}</span>

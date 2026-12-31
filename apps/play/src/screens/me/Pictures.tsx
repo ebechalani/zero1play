@@ -111,12 +111,15 @@ function Empty({ friend }: { friend: string }) {
   const game = usePaintingGame();
   const { talking, say } = useGuide();
   const tell = () => void say(spoken(K.room));
+  const page = useRef<HTMLDivElement>(null);
   useEffect(() => {
     tell();
+    // Whoever has just thrown away the last picture with a key goes on from here.
+    if (document.activeElement === document.body) page.current!.querySelector<HTMLElement>('.z1-toy:not(.z1-toy-round)')?.focus({ preventScroll: true });
     // Said once, when the album opens.
   }, []);
   return (
-    <div className="pictures-empty">
+    <div ref={page} className="pictures-empty">
       <div className="pictures-free">
         <span className="pictures-string" aria-hidden />
         <PictureFrame width={4} height={3} tone={1} />

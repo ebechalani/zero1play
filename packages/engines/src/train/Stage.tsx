@@ -35,7 +35,7 @@ export function Stage({ config, round, env, api }: StageProps<TrainConfig, Train
   const isCounted = task === 'backwards';
 
   const hasSign = isMixed || task !== 'same';
-  const { letters, high } = planSign(size.width, env.scale);
+  const { letters, high } = planSign(size, env.scale, game.longestSign);
   const room = size.width > 0 ? planRoom(size, { wagons: train.length, shed: shed.length, scale: env.scale, sign: hasSign ? high : 0 }) : null;
   const style = room && ({ '--u': `${room.unit}px`, '--tall': TALL, '--gap': GAP, '--bed': BED, '--air': AIR, '--way': `${size.width}px`, '--edge': `${EDGE}px`, '--speed': env.speed } as CSSProperties);
   const loco = (isWaving: boolean) => <Locomotive friend={env.friend} isWaving={isWaving} onTouch={game.greet} />;

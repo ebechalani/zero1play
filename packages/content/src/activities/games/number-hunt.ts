@@ -24,7 +24,7 @@ const games: ActivitySeed[] = [
     resources: [],
   },
   {
-    id: 'the-lonely-numbers', world: 'number-kingdom', template: 'hunt-for-primes', ages: [10, 12], skills: ['multiples'],
+    id: 'the-lonely-numbers', world: 'number-kingdom', template: 'hunt-for-primes', ages: [10, 12], skills: ['primes', 'multiples'],
     title: text('The lonely numbers', 'Les nombres solitaires', 'الْأَعْدَادُ الْوَحِيدَة'),
     resources: [],
   },

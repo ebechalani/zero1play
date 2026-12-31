@@ -4,9 +4,12 @@ import { setLevel, startingConfig, zLevels } from '../kit/config.ts';
 import { text } from '../kit/pictures.ts';
 
 export const SIZES = ['small', 'middle', 'great'] as const;
-type JamSize = (typeof SIZES)[number];
+/** `greatest`: only the harder half of the great ones. */
+const CHOICES = [...SIZES, 'greatest'] as const;
+type JamSize = (typeof CHOICES)[number];
 /** So many car parks there are of each size, from the easiest to the hardest. They are in `jams.ts`, which only the stage reads. */
 export const PER_SIZE = 24;
+const TOTAL = SIZES.length * PER_SIZE;
 
 /** Where the car park is. It only looks different. */
 const AROUND = ['garden', 'beach', 'city'] as const;
@@ -17,8 +20,8 @@ const zTrafficConfig = z.object({
   levels: zLevels(
     {
       rounds: z.number().int().min(1).max(10),
-      /** Moves of the shortest way: 2 to 6, 7 to 12, or 13 to 22. */
-      size: z.enum(SIZES),
+      /** Moves of the shortest way: 2 to 6, 7 to 12, 13 to 22, or 16 to 22. */
+      size: z.enum(CHOICES),
       /** Shows how many moves were made, and how few are enough. */
       count: z.boolean(),
     },
@@ -75,6 +78,7 @@ export const traffic: EngineLogic<TrafficConfig, TrafficRound> = {
         { value: 'small', label: text('A few cars: 2 to 6 moves', 'Quelques voitures : 2 à 6 coups', 'سيارات قليلة: من 2 إلى 6 حركات') },
         { value: 'middle', label: text('Quite full: 7 to 12 moves', 'Bien rempli : 7 à 12 coups', 'موقف مزدحم: من 7 إلى 12 حركة') },
         { value: 'great', label: text('A great jam: 13 to 22 moves', 'Grand embouteillage : 13 à 22 coups', 'زحمة كبيرة: من 13 إلى 22 حركة') },
+        { value: 'greatest', label: text('Only the greatest jams: 16 to 22 moves', 'Seulement les plus grands : 16 à 22 coups', 'أكبر الزحمات فقط: من 16 إلى 22 حركة') },
       ],
       get: (config, level) => config.levels[level].size,
       set: (config, size, level) => setLevel(config, level, { size: size as JamSize }),
@@ -98,7 +102,10 @@ export const traffic: EngineLogic<TrafficConfig, TrafficRound> = {
     const { rounds, size, count } = forLevel(levels, difficulty);
     const total = rules.rounds ?? rounds;
     // Every round takes one of the next few, so the car parks get harder and never come twice.
-    const at = (round: number) => SIZES.indexOf(size) * PER_SIZE + Math.floor((round * PER_SIZE) / total);
+    // Whoever wants many of the greatest gets a few that are a little smaller, instead of one twice.
+    const choice = size === 'greatest' ? Math.max(PER_SIZE / 2, total) : PER_SIZE;
+    const first = size === 'greatest' ? TOTAL - choice : SIZES.indexOf(size) * PER_SIZE;
+    const at = (round: number) => first + Math.floor((round * choice) / total);
     return Array.from({ length: total }, (_, round) => ({ jam: rng.int(at(round), at(round + 1) - 1), isMirrored: rng.int(0, 1) === 1, count }));
   },
   suggest: () => ({ ideas: [], missing: [] }),

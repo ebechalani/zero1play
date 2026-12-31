@@ -71,6 +71,11 @@ describe('paying', () => {
     });
     expect(several.length / rounds.length).toBeGreaterThan(0.9);
   });
+  it('is never done with one or two pieces at the third level', () => {
+    for (const mode of ['pay', 'change']) {
+      for (const seed of SEEDS) for (const { fewest } of plan({ mode }, 3, seed) as LayRound[]) expect(fewest, `${mode} ${seed}`).toBeGreaterThanOrEqual(3);
+    }
+  });
   it('uses cents only where somebody wants them, and never makes one that is no coin', () => {
     everyRound<LayRound>('pay', ({ goal, money }, difficulty, wish) => {
       const { cents } = shop.schema.parse(wish).levels[difficulty];

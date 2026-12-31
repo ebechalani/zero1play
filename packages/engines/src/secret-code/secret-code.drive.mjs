@@ -101,6 +101,7 @@ check('lock that only counts: the same row is no new try, tips lead to the code'
     for (let ask = 0; ask < 2; ask++) {
       await page.getByRole('button', { name: 'Hint' }).first().click({ force: true });
       await page.waitForTimeout(250);
+      truthy('a tip that nobody can see', (await page.locator('.sc-ghost, [data-sure], .sc-home[data-meant] [data-piece], .sc-key[data-ready]').count()) > 0);
     }
     await table.settled();
     for (let place = 0; place < 4; place++) {
@@ -125,6 +126,19 @@ check('nothing happens while the lock is paused', demo('Game', '&paused=1'), asy
   await sign(table, 0).click({ force: true });
   await key(table).click({ force: true });
   equal('the row', await inDoor(table), [null, null, null]);
+});
+
+check('the treasure waits while the game is paused', demo('Game', '&speed=0.5'), async (table) => {
+  const { page } = table;
+  for (const one of lock.code) await sign(table, one).click().then(() => table.settled());
+  await key(table).click({ force: true });
+  await page.locator('.sc-vault[data-open]').waitFor();
+  const pause = page.locator('.z1-harness-bar button').last();
+  await pause.click();
+  await page.waitForTimeout(2500);
+  truthy('something goes on in the pause', !(await table.log()).some((line) => /collect|^complete/.test(line)));
+  await pause.click();
+  await reported(table, 'complete');
 });
 
 const stone = ({ page }, value) => page.locator(`.sg-stone[data-value="${value}"]`);
@@ -194,6 +208,20 @@ check('number written with keys: halving finds it, and a number outside is no tr
   }
   await reported(table, 'complete');
   equal('the reports', await reports(table), ['attempt found: correct', 'attempt good: correct', 'attempt great: correct', 'complete']);
+});
+
+check('whoever knows the next number does not wait for the balloon', demo('NumberGame', '&level=3&speed=0.5'), async (table) => {
+  const { page } = table;
+  const { secret, max } = roundsOf({ mode: 'number' }, 3)[0];
+  const next = secret > max / 2 ? [1, 2] : [max, max - 1];
+  await page.keyboard.type(String(next[0]));
+  await page.keyboard.press('Enter');
+  await page.locator('.sg-way').waitFor();
+  await page.keyboard.type(String(next[1]));
+  equal('what is written during the answer', await page.locator('.sg-number').textContent(), String(next[1]));
+  await page.keyboard.press('Enter');
+  await choosing(table, next[1]);
+  equal('tries', await page.locator('.sg-tries li').count(), 2);
 });
 
 await runChecks();

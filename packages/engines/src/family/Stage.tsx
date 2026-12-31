@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { stripTashkeel } from '@zero1/core';
 import { FitText, heard, showPace, Tile, useEnding, useMarks, useStageSize, type PieceState, type StageProps } from '@zero1/engine-sdk';
 import { walkWithArrows } from '@zero1/engine-sdk/layout/arrows.ts';
 import { useLocale } from '@zero1/i18n';
@@ -21,6 +22,9 @@ const TOLD = 2600;
 
 /** "grand-mère" stays on one line. A longer word may break at its hyphens. */
 const whole = (words: string) => words.replace(/\S+/g, (one) => (one.length > 12 ? one : one.replaceAll('-', '\u2060-\u2060')));
+
+/** All words of a question are written in one size. This is how many letters the longest piece has that stays on one line. */
+const longestPiece = (texts: readonly string[]) => Math.max(...texts.flatMap((text) => stripTashkeel(whole(text)).split(/[\s-](?!\u2060)/).map((piece) => piece.replaceAll('\u2060', '').length)));
 
 /** Somebody plays with keys. Every round is a new stage, so this is remembered outside of it. */
 let hasKeys = false;
@@ -208,7 +212,7 @@ export function Stage({ round, roundIndex, roundCount, env, api }: StageProps<Fa
             onPress={touch}
           />
           {mode === 'name' && (
-            <div role="group" aria-label={t(S.answers)} className="fam-words" style={{ gap: room.gap, gridTemplateColumns: `repeat(${room.cols}, ${room.word.width}px)` }}>
+            <div role="group" aria-label={t(S.answers)} className="fam-words" style={{ gap: room.gap, gridTemplateColumns: `repeat(${room.cols}, ${room.word.width}px)`, '--letters': longestPiece(choices.map((one) => words.choice(from, one))) } as CSSProperties}>
               {choices.map((one, i) => (
                 <span key={one} data-word={one} data-spoken={reader.at === i + 1 || undefined}>
                   <Tile state={stateOf(one, i)} size={room.word} onPress={(tile) => choose(one, tile)} className="fam-choice">

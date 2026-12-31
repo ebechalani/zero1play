@@ -4,7 +4,7 @@ import { around, isWritten, lengthOf, marksOf, readTyped, showsNumber, typedAs }
 import { isRightPlace, numberLine, type PlaceRound, type ReadRound } from './logic.ts';
 import { MOST_STONES, type JumpRound } from './pond.ts';
 import { pondOf, shapeOf, valueAt, xOf } from './shape.ts';
-import { isFair, type StreetRound } from './street.ts';
+import { isFair, toldAfter, type StreetRound } from './street.ts';
 
 const LEVELS = [1, 2, 3] as const;
 const SEEDS = Array.from({ length: 80 }, (_, i) => i + 1);
@@ -45,6 +45,16 @@ describe('the street', () => {
       expect(choices.length).toBeGreaterThan(gaps.length);
       expect(Math.min(...choices)).toBeGreaterThanOrEqual(0);
     }
+  });
+  it('is read out with the number that was found, and never takes long', () => {
+    for (const { round: { houses, gaps } } of all)
+      for (const gap of gaps) {
+        const told = toldAfter(houses, gap);
+        expect(told).toContain(houses[gap]);
+        expect(told).toEqual(houses.slice(houses.indexOf(told[0]), houses.indexOf(told[0]) + told.length));
+        expect(told.length).toBeLessThanOrEqual(houses.at(-1)! > 100 ? 2 : 4);
+        expect(told.length).toBeGreaterThanOrEqual(2);
+      }
   });
   it('asks for the number after, before and between, and at level 3 in steps', () => {
     const kinds = new Set(streets().filter(({ level }) => level === 1).map(({ round: { gaps: [gap] } }) => gap));

@@ -163,6 +163,38 @@ check('a pause while the train is away: nothing can be placed, and afterwards it
   equal('placed after it', await stay(table), 1);
 });
 
+check('a pause while the train leaves and while it drives home: it waits, is silent, and goes on afterwards', demo('Game', '&level=1'), async (table) => {
+  const { page } = table;
+  const pause = page.getByRole('button', { name: 'Pause' });
+  const names = await namesOf(table);
+  const ids = await shedOf(table);
+  await signal(table).click();
+  await pause.click();
+  const { length } = await table.log();
+  await page.waitForTimeout(1800);
+  equal('the shed is still closed', await page.locator('.train-shed[data-open]').count(), 0);
+  equal('what is heard meanwhile', (await table.log()).length, length);
+  await pause.click();
+  await isOpen(table);
+  for (const name of names) {
+    await table.piece(ids[name]).click();
+    await table.settled();
+  }
+  await pause.click();
+  await page.waitForTimeout(2500);
+  equal('complete during the pause', (await reports(table)).filter((line) => line === 'complete').length, 0);
+  await pause.click();
+  await reported(table, 'complete');
+});
+
+check('a hint while the train leaves brings it back at once', demo('Game', '&level=2'), async (table) => {
+  const { page } = table;
+  await signal(table).click();
+  await page.getByRole('button', { name: 'Hint' }).first().click();
+  await page.waitForSelector('[data-layer="model"][data-move="in"]');
+  await isOpen(table);
+});
+
 check('a window that turns keeps everything where it is', demo('Pictures', '&level=3'), async (table) => {
   const { page } = table;
   const { order } = await remember(table);

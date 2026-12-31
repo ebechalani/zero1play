@@ -220,7 +220,7 @@
     animation: fam-spoken calc(var(--time) * 0.5) ease-out;
   }
   .fam-choice {
-    font-size: min(calc(var(--h) * 0.42), 2.25rem);
+    font-size: min(calc(var(--h) * 0.42), 2.25rem, calc((var(--w) - 1rem) * 1.7 / var(--letters)));
   }
   .fam-choice > .z1-tile-cap {
     grid-template-columns: minmax(0, 1fr);

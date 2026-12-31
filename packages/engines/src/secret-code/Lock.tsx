@@ -32,7 +32,7 @@ export function Lock(props: StageProps<SecretCodeConfig, LockRound>) {
     return () => clearTimeout(timer);
   }, [next, tries.length]);
 
-  const room = size.width > 0 ? lockRoom(size, round.places, round.signs, env.scale) : null;
+  const room = size.width > 0 ? lockRoom(size, round.places, round.signs, round.tells === 'count', env.scale) : null;
   const inDoor = new Set(row.map((peg) => peg?.sign));
   return (
     // What a `DragArea` announces is meant for two steps. Here one is enough.

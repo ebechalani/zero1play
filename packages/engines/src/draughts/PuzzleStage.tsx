@@ -30,8 +30,8 @@ interface Now {
 }
 /** Milliseconds before the other side answers, and before everything goes back. */
 const [PAUSE, LOOK] = [450, 2300];
-/** Hops and pauses of the longest solution. */
-const LONGEST = 11;
+/** Hops and pauses of the longest solution, also when a wrong first move has to be taken back before. */
+const LONGEST = 14;
 
 const timeOf = ({ path, took }: DraughtsMove) => (took.length > 0 ? path.length * HOP + FLIGHT / 2 : WALK);
 const traceOf = (state: DraughtsState, move: DraughtsMove): Trace => ({ path: [move.from, ...move.path], took: move.took, gone: state.gone, isCrowned: state.isCrowned });
@@ -49,11 +49,14 @@ export function PuzzleStage({ round, env, api }: StageProps<DraughtsConfig, Puzz
     return { state, trace: null, count: 0, left: total, phase: 'child', from: state };
   });
   const [isHeard, setIsHeard] = useState(false);
+  /** The move whose last hop was seen. Only then anybody says how it went. */
+  const [seen, setSeen] = useState(-1);
   const [inHand, setInHand] = useState(0);
   const { state, trace, count, left, phase } = now;
   const all = countOf(cells, 1);
+  const wrongWords = left > 1 ? S.another : S.left;
   const solution = useMemo(() => (phase === 'child' ? solutionOf(rules, state, left) : null), [rules, state, left, phase]);
-  const pace = env.reveal ? showPace(LONGEST, HOP) : Infinity;
+  const pace = env.reveal ? showPace(LONGEST, HOP / env.speed) : Infinity;
 
   const go = (move: DraughtsMove, change: Partial<Now>) => {
     const next = rules.play(state, move);
@@ -69,13 +72,11 @@ export function PuzzleStage({ round, env, api }: StageProps<DraughtsConfig, Puzz
     if (left > 1) {
       const isRight = move.from === solution?.from && move.path[0] === solution.path[0];
       go(move, { phase: isRight ? 'answer' : 'tried', left: isRight ? 1 : left });
-      return api.attempt({ question: 'first', correct: isRight });
+      return api.attempt({ question: 'first', correct: isRight, quiet: true });
     }
     const isAll = move.took.length === countOf(state.cells, other(child));
     go(move, isAll ? { left: 0, phase: 'done' } : { phase: 'back' });
-    api.attempt({ question: 'all', correct: isAll });
-    if (isAll) void heard(api.say(spoken(S.all)), env.speed).then(() => setIsHeard(true));
-    else api.announce(t(S.left));
+    api.attempt({ question: 'all', correct: isAll, quiet: true });
   };
 
   /* The board plays on by itself: the other side answers, and what did not work is taken back. */
@@ -88,14 +89,33 @@ export function PuzzleStage({ round, env, api }: StageProps<DraughtsConfig, Puzz
     const next = rules.play(state, answer);
     go(answer, phase === 'tried' ? { phase: 'back' } : { phase: 'child', from: next });
   });
-  const lastTime = trace && !trace.returns ? timeOf({ from: trace.path[0]!, path: trace.path.slice(1), took: [...trace.took] }) : 0;
+  const lastTime = trace && !trace.returns && !env.reducedMotion ? timeOf({ from: trace.path[0]!, path: trace.path.slice(1), took: [...trace.took] }) : 0;
   const isStill = env.paused || env.reveal;
   const isWaiting = phase === 'answer' || phase === 'tried' || phase === 'back';
   useEffect(() => {
     if (isStill || !isWaiting) return;
-    const timer = setTimeout(goOn, ((env.reducedMotion ? 0 : lastTime) + (phase === 'back' ? LOOK : PAUSE)) / env.speed);
+    const timer = setTimeout(goOn, (lastTime + (phase === 'back' ? LOOK : PAUSE)) / env.speed);
     return () => clearTimeout(timer);
-  }, [phase, isStill, isWaiting, lastTime, env.speed, env.reducedMotion]);
+  }, [phase, isStill, isWaiting, lastTime, env.speed]);
+
+  /* How it went is heard after the last hop, and not before. */
+  const judge = useEffectEvent(() => {
+    setSeen(count);
+    const isWrong = phase === 'back';
+    api.sfx(isWrong ? 'retry' : 'correct');
+    api.mascot(isWrong ? 'encouraging' : 'happy', 1300);
+    if (phase === 'answer') return;
+    const words = isWrong ? wrongWords : S.all;
+    api.announce(t(words));
+    const saying = api.say(spoken(words));
+    if (!isWrong) void heard(saying, env.speed).then(() => setIsHeard(true));
+  });
+  const isJudged = phase === 'answer' || phase === 'back' || phase === 'done';
+  useEffect(() => {
+    if (isStill || !isJudged || seen === count) return;
+    const timer = setTimeout(judge, lastTime / env.speed);
+    return () => clearTimeout(timer);
+  }, [isStill, isJudged, seen, count, lastTime, env.speed]);
 
   /* The solution, one move after the other. */
   const show = useEffectEvent(() => {
@@ -116,6 +136,7 @@ export function PuzzleStage({ round, env, api }: StageProps<DraughtsConfig, Puzz
   useEnding(phase === 'done', isHeard, env, api);
 
   const isHelped = solution !== null && env.hint > 0 && !env.reveal;
+  const isSeen = seen === count || env.reveal;
   const inPlay = countOf(state.cells, other(child));
   return (
     <PuzzleTable env={env} aspect={boardAspect(size)} victims={other(child)} all={all} taken={all - inPlay + inHand} isGiven={total === 1 ? null : left < 2}>
@@ -134,13 +155,13 @@ export function PuzzleStage({ round, env, api }: StageProps<DraughtsConfig, Puzz
           isTipShort={env.hint < 2}
           isShowing={env.reveal}
           pace={pace}
-          dances={phase === 'back' ? other(child) : phase === 'done' ? child : null}
+          dances={!isSeen ? null : phase === 'back' ? other(child) : phase === 'done' ? child : null}
           onMove={play}
           onHand={setInHand}
           env={env}
           api={api}
         >
-          {phase === 'back' && <Says where="top">{t(left > 1 ? S.another : S.left)}</Says>}
+          {phase === 'back' && isSeen && <Says where="top">{t(wrongWords)}</Says>}
         </Board>
       )}
     </PuzzleTable>

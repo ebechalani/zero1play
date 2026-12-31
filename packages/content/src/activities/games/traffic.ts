@@ -13,9 +13,18 @@ const games: ActivitySeed[] = [
     resources: [],
   },
   {
-    id: 'the-great-jam', world: 'life-city', template: 'let-the-taxi-out', ages: [9, 12], level: 3, skills: ['planning', 'reasoning'], preset: { around: 'city' },
+    id: 'the-great-jam', world: 'life-city', template: 'let-the-taxi-out', ages: [9, 12], level: 3, skills: ['planning', 'reasoning'],
     title: text('The great jam', 'Le grand embouteillage', 'الزَّحْمَةُ الْكُبْرَى'),
     resources: [],
+    // For older children, and full on every level, as the title promises.
+    preset: {
+      around: 'city',
+      levels: {
+        1: { rounds: 3, size: 'middle', count: true },
+        2: { rounds: 3, size: 'great', count: true },
+        3: { rounds: 3, size: 'greatest', count: true },
+      },
+    },
   },
 ];
 

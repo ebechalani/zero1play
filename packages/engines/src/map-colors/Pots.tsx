@@ -53,6 +53,8 @@ interface PotsProps {
   hasSponge: boolean;
   /** Number of a colour, or 0 for the sponge. */
   chosen: number;
+  /** The colours that go well at the place of a hint. The others step back. */
+  fits: readonly number[] | null;
   nameOf(colour: number): string;
   onChoose(colour: number): void;
   /** Something was carried from here to a place of the window. */
@@ -61,15 +63,17 @@ interface PotsProps {
 }
 
 /** Pots of paint, and the sponge. A tap chooses, and a pull carries a drop straight to a place. */
-export function Pots({ room: { pots }, label, paints, hasSponge, chosen, nameOf, onChoose, onDrop, locked }: PotsProps) {
+export function Pots({ room: { pots }, label, paints, hasSponge, chosen, fits, nameOf, onChoose, onDrop, locked }: PotsProps) {
   const box = useRef<HTMLDivElement>(null);
   const ghost = useRef<HTMLSpanElement>(null);
   const hold = useRef<{ id: number; colour: number; x: number; y: number; isLifted: boolean } | null>(null);
   const [carried, setCarried] = useState<number | null>(null);
 
   const take = (event: PointerEvent, colour: number) => {
-    if (locked || event.button !== 0 || hold.current) return;
+    if (locked || event.button !== 0) return;
     onChoose(colour);
+    // Only one finger at a time carries something. A second one can still choose.
+    if (hold.current) return;
     box.current!.setPointerCapture(event.pointerId);
     hold.current = { id: event.pointerId, colour, x: event.clientX, y: event.clientY, isLifted: false };
   };
@@ -107,6 +111,7 @@ export function Pots({ room: { pots }, label, paints, hasSponge, chosen, nameOf,
           type="button"
           className="mc-pot"
           data-pot={colour}
+          data-fits={fits?.includes(colour)}
           aria-pressed={chosen === colour}
           aria-label={nameOf(colour)}
           aria-keyshortcuts={String(colour)}

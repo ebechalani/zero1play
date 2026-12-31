@@ -48,7 +48,8 @@ function wide({ width, height }: Size, scale: number): Table {
 
 /** The park above, the buttons below. */
 function upright({ width, height }: Size, scale: number): Table {
-  const cap = clamp(width * 0.15 * scale, 56, 92);
+  // Three things stand there side by side, and the sign is as wide as two.
+  const cap = clamp(Math.min(width * 0.15 * scale, width / 5.2), 56, 92);
   const row = cap * 1.26;
   const unit = Math.min((width - 2 * AIR) / (PARK + 2 * GREEN), (height - 2 * AIR - row) / (PARK + GREEN));
   const side = clamp(((width - 2 * AIR) / unit - PARK) / 2, GREEN, 1.6);

@@ -1,11 +1,11 @@
 // What happens at the table with the stones, step by step.
-import { useEffect, useEffectEvent, useMemo, useState } from 'react';
-import { useEnding, type StageApi, type StageEnv } from '@zero1/engine-sdk';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { showPace, useEnding, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { StonesRound } from './plan.ts';
 import { HEAVIEST, type Sign, type Task } from './stones.ts';
 import { S } from './strings.ts';
-import { advise, begin, bowlOf, canStepBack, isFull, isReached, meltBowls, put, stepBack, stoneOf, takeOut } from './table.ts';
+import { advise, begin, bowlOf, canStepBack, isFull, isReached, meltBowls, put, stepBack, stepsToShow, stoneOf, takeOut } from './table.ts';
 
 /** - `open`: the child plays  - `melting`: two stones run together  - `made`: the new stone lies in the machine  - `reached`: it is where it belongs */
 export type Phase = 'open' | 'melting' | 'made' | 'reached';
@@ -13,6 +13,8 @@ export type Phase = 'open' | 'melting' | 'made' | 'reached';
 /** Milliseconds. */
 const LASTS: Record<Exclude<Phase, 'open'>, number> = { melting: 520, made: 620, reached: 1500 };
 const REVEAL = 800;
+/** One sum of the solution, from the first look to the new stone. */
+const WHOLE = REVEAL + LASTS.melting + LASTS.made;
 const SHAKE = 700;
 const NOTE = 6000;
 
@@ -47,10 +49,10 @@ export function useMelting({ stones, goal, signs, mode }: StonesRound, env: Stag
 
   // A note lies over the sums. Only the one about a dead end stays until somebody goes back.
   useEffect(() => {
-    if (note === null || isStuck) return;
-    const timer = setTimeout(() => setNote(null), NOTE);
+    if (note === null || isStuck || env.paused) return;
+    const timer = setTimeout(() => setNote(null), NOTE / env.speed);
     return () => clearTimeout(timer);
-  }, [note, isStuck]);
+  }, [note, isStuck, env.paused, env.speed]);
 
   /** Both stones and a sign are there. */
   const tryToMelt = (next: typeof table) => {
@@ -129,6 +131,7 @@ export function useMelting({ stones, goal, signs, mode }: StonesRound, env: Stag
 
   const next = useEffectEvent(() => {
     if (phase === 'open') {
+      setNote(null);
       // The solution goes on from where the child is, when it can.
       const { next: step } = advise({ ...table, bowls: [null, null] }, task);
       if (!step) return setTable(begin(stones, signs));
@@ -153,6 +156,7 @@ export function useMelting({ stones, goal, signs, mode }: StonesRound, env: Stag
         return api.announce(t(S.happy, { n: n(goal) }));
       }
       setPhase('open');
+      if (env.reveal) return;
       const result = table.steps.at(-1)!.result;
       if (table.stones.length === 1) {
         api.attempt({ question: 'goal', correct: false });
@@ -162,15 +166,19 @@ export function useMelting({ stones, goal, signs, mode }: StonesRound, env: Stag
     }
     setHeard(true);
   });
+  /** The solution is never slower than the player allows, however many sums it takes. */
+  const sums = useRef<number | null>(null);
+  if (env.reveal) sums.current ??= stepsToShow(table, stones, task);
+  const speed = env.reveal ? WHOLE / showPace(sums.current ?? 1, WHOLE / env.speed) : env.speed;
   const waits = env.reveal || !env.paused;
   useEffect(() => {
     if (!waits || (phase === 'open' && !env.reveal)) return;
-    const timer = setTimeout(() => next(), (phase === 'open' ? REVEAL : LASTS[phase]) / env.speed);
+    const timer = setTimeout(() => next(), (phase === 'open' ? REVEAL : LASTS[phase]) / speed);
     return () => clearTimeout(timer);
-  }, [phase, waits, env.reveal, env.speed, table]);
+  }, [phase, waits, env.reveal, speed, table]);
 
   return {
-    table, phase, note, refused, mayPlay, advice, isStuck, task,
+    table, phase, note, refused, mayPlay, advice, isStuck, speed,
     canGoBack: canStepBack(table),
     drop, placeFor, chooseSign, goBack, goToStart, nudge, ask,
   };

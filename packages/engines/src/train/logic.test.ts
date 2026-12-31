@@ -111,7 +111,7 @@ it('fits every stage, with wagons that a finger can hit', () => {
   const stages = [[340, 380], [360, 420], [370, 600], [560, 250], [640, 300], [744, 760], [1000, 620], [1200, 620], [1500, 900]];
   for (const [width, height] of stages)
     for (const [wagons, shed, isSigned] of [[2, 3], [2, 4], [3, 4], [4, 6], [5, 8], [6, 8], [7, 10], [6, 8, 1]]) {
-      const sign = isSigned ? planSign(width, 1).high : 0;
+      const sign = isSigned ? planSign({ width, height }, 1, 56).high : 0;
       const { unit, choice, rows, cols, lines, roof, lamp } = planRoom({ width, height }, { wagons, shed, scale: 1, sign });
       const name = `${wagons} of ${shed} on ${width} × ${height}`;
       expect(rows.flat(), name).toEqual(Array.from({ length: wagons }, (_, i) => i));

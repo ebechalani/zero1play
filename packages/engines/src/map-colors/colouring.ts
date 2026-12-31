@@ -61,6 +61,13 @@ export function coloursNeeded(neighbours: Neighbours): number {
   return colours;
 }
 
+/** The colours that can stay at a place while everything else that is painted stays, too. Others lead into a dead end. */
+export const lasting = (neighbours: Neighbours, paints: Paints, place: number, colours: number): number[] =>
+  possible(neighbours, paints, place, colours).filter((colour) => {
+    const tried = paints.map((paint, i) => (i === place ? colour : paint));
+    return nearestSolution(neighbours, tried, colours)?.every((goal, i) => !tried[i] || goal === tried[i]);
+  });
+
 export interface Help {
   place: number;
   colour: number;

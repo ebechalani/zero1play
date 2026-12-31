@@ -36,6 +36,8 @@ const [COLS, ROWS, MARGIN] = [20, 16, 160];
 export const CLEAR = 62;
 /** So much room every region has around its heart: enough for a finger on the smallest phone. */
 export const ROOM = 60;
+/** The longer the search, the less room is enough, down to this. Otherwise an island of 16 regions may take a slow tablet some seconds. */
+export const TIGHT = 56;
 
 const isDefined = <T>(value: T | undefined): value is T => value !== undefined;
 
@@ -216,7 +218,7 @@ export function makeIsland(seed: number, count: number, need: number): Island {
     const regions: Region[] = [];
     for (const outline of found.outlines) {
       const heart = heartOf(outline);
-      if (heart.room < ROOM) break;
+      if (heart.room < Math.max(TIGHT, ROOM - i / 10)) break;
       regions.push({ outline, ...heart });
     }
     if (regions.length < count) continue;

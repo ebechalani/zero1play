@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 interface Plan {
   what(): void;
@@ -30,12 +30,20 @@ export function useLater(holds: boolean) {
       }
     };
   }, [holds, start]);
-  return useCallback(
-    (what: () => void, ms: number) => {
-      const plan: Plan = { what, rest: ms, since: 0 };
-      plans.current.add(plan);
-      if (!isHeld.current) start(plan);
-    },
-    [start],
-  );
+  return useMemo(() => {
+    const forget = (plan: Plan) => {
+      clearTimeout(plan.timer);
+      plans.current.delete(plan);
+    };
+    return {
+      /** Returns what calls it off. */
+      later(what: () => void, ms: number) {
+        const plan: Plan = { what, rest: ms, since: 0 };
+        plans.current.add(plan);
+        if (!isHeld.current) start(plan);
+        return () => forget(plan);
+      },
+      forgetAll: () => plans.current.forEach(forget),
+    };
+  }, [start]);
 }

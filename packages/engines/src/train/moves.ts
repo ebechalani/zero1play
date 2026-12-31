@@ -39,10 +39,10 @@ type Note = StageApi['note'];
 export const whistle = (note: Note) => [81, 85].forEach((pitch) => note(pitch, { instrument: 'flute', seconds: 0.5, volume: 0.55 }));
 /** Two wagons click together. */
 export const click = (note: Note) => note(64, { instrument: 'woodblock', seconds: 0.1, volume: 0.9 });
-/** Milliseconds from one puff to the next, faster and faster. */
-const PUFFS = [0, 300, 560, 780, 970, 1130, 1270];
+/** Milliseconds from one puff to the next, faster and faster, until the train is out of sight. */
+const PUFFS = [0, 300, 560, 780, 970, 1130];
 /** Returns what stops it. */
-export function chuff(note: Note, speed: number, count = PUFFS.length): () => void {
-  const timers = PUFFS.slice(0, count).map((at) => setTimeout(() => note(60, { instrument: 'shaker', seconds: 0.12, volume: 0.5 }), at / speed));
+export function chuff(note: Note, speed: number): () => void {
+  const timers = PUFFS.map((at) => setTimeout(() => note(60, { instrument: 'shaker', seconds: 0.12, volume: 0.5 }), at / speed));
   return () => timers.forEach(clearTimeout);
 }

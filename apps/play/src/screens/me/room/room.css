@@ -399,3 +399,8 @@ html[data-motion='reduced'] .room-puffs { display: none; }
   .room-bubble-go { font-size: min(1.125rem, 6cqh); }
   .awaited ~ .room-bubble-go .z1-toy-content > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+/* The smallest phones on their side: the button in the bubble needs the room for its words. */
+@container me (height < 375px) and (orientation: landscape) {
+  .room-bubble { width: calc(100cqw - 6rem); }
+  .room-bubble-go { white-space: nowrap; }
+}

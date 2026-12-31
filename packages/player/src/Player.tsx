@@ -149,9 +149,20 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   const state = useStore(game);
   const { phase, roundIndex, run, hint, paused, roundSolved } = state;
   const scene = useMemo(() => sceneFor(activity, library, friend), [activity, library, friend]);
-  const instruction = useMemo(() => instructionOf(activity, game.config, lang, difficulty), [activity, game, lang, difficulty]);
+  // A recorded instruction speaks for the whole game.
+  const isOneForAll = Boolean(activity.voice[lang]);
+  const instructions = useMemo(
+    () => game.rounds().map((round) => instructionOf(activity, game.config, lang, difficulty, isOneForAll ? undefined : round)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- every new run has new rounds
+    [activity, game, lang, difficulty, isOneForAll, run],
+  );
+  const wanted = instructions[Math.min(roundIndex, instructions.length - 1)];
+  const said = useRef(wanted);
+  // The same words again are nothing new to say.
+  if (t(said.current) !== t(wanted)) said.current = wanted;
+  const instruction = said.current;
   // The layout belongs to the game. It does not change with every remark of the friend.
-  const { length } = t(instruction).replace(/\p{M}/gu, '');
+  const length = Math.max(...instructions.map((one) => t(one).replace(/\p{M}/gu, '').length));
   const words = length > MANY_WORDS ? 'many' : length > FEW_WORDS ? 'some' : 'few';
   const [companion] = useState(() => createCompanion({ audio, lang, spoken, urlOf: (file) => library.fileUrl(file) }));
   const { line, expression, talking } = useStore(companion);

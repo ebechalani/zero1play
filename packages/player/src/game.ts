@@ -16,8 +16,8 @@ export function openGame(options: Omit<GameOptions, 'engines'>): OpenedGame {
   }
 }
 
-/** What the child is asked to do: the author's words, otherwise those of the engine. */
-export function instructionOf(activity: Activity, config: unknown, lang: Lang, difficulty: Difficulty): LocalizedText {
+/** What the child is asked to do: the author's words, otherwise those of the engine. In some games they follow the round. */
+export function instructionOf(activity: Activity, config: unknown, lang: Lang, difficulty: Difficulty, round?: unknown): LocalizedText {
   if (hasText(activity.instructions, lang)) return activity.instructions;
-  return ENGINES[activity.engine.id as keyof typeof ENGINES].instructions(config, difficulty);
+  return ENGINES[activity.engine.id as keyof typeof ENGINES].instructions(config, difficulty, round as never);
 }

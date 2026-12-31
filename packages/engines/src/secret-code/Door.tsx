@@ -43,7 +43,7 @@ const SHAKE: Keyframe[] = [0, -7, 6, -4, 3, 0].map((x) => ({ transform: `transla
 export function Door({ game, room, item, env }: DoorProps) {
   const { t, n } = useLocale();
   const door = useRef<HTMLDivElement>(null);
-  const { row, wanted, refusal, isFull, isUnlocked, isTurning, mayPlay, lampAt, counts, ghostAt, nameOf } = game;
+  const { row, wanted, refusal, isFull, isUnlocked, isTurning, mayPlay, lampAt, counts, ghostAt, nameOf, tip } = game;
   const press = usePress<HTMLButtonElement>(() => game.turn());
 
   // The key cannot turn: it shakes its head, and so do the places that are still empty.
@@ -67,7 +67,7 @@ export function Door({ game, room, item, env }: DoorProps) {
             const lamp = lampAt(place);
             const ghost = ghostAt(place);
             return (
-              <div key={place} className="sc-place" data-wanted={place === wanted || undefined}>
+              <div key={place} className="sc-place" data-wanted={place === wanted || undefined} data-sure={(tip?.kind === 'sure' && tip.place === place) || undefined}>
                 <DropTarget id={placeId(place)} label={t(S.place, { n: n(place + 1) })} accepts={(id) => peg?.id !== id} className="sc-well">
                   {!peg && ghost !== undefined && <Peg sign={ghost} className="sc-ghost" />}
                   {peg ? (

@@ -9,7 +9,7 @@ import { RingBoard, RingButton, RingPiece } from './Ring.tsx';
 import { RING_SIZE, trayAfter, type OrderRound } from './rounds.ts';
 import { S, WHOLE } from './strings.ts';
 import { useHops } from './useHops.ts';
-import { useVoice } from './useVoice.ts';
+import { useSpokenSolution, useVoice } from './useVoice.ts';
 import { useWords } from './useWords.ts';
 
 /** So many names are said before the gap. */
@@ -52,6 +52,7 @@ export function Order({ round, config, env, api }: StageProps<CalendarConfig, Or
     },
   });
   useEnding(isFull, voice.isHeard, env, api);
+  useSpokenSolution(env.reveal, () => voice.say(words.spoken(WHOLE[ring])));
 
   const slots = trayAfter(round, placed);
 

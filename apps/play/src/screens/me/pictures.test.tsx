@@ -112,6 +112,9 @@ it('asks once before a picture is thrown away', async () => {
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), PATIENT);
   fireEvent.click(await button('Throw away', await ask()));
   await screen.findByText('Here is room for your pictures.', undefined, PATIENT);
+  // The button that was pressed is gone, so the keys go on from the only one that is left.
+  const paint = await button('Let’s paint!');
+  await waitFor(() => expect(document.activeElement).toBe(paint), PATIENT);
 }, 90_000);
 
 it('goes on with the next picture when another window throws the open one away', async () => {

@@ -81,8 +81,49 @@ check('nothing happens while the game is paused', at('Lock', '&paused=1'), async
   equal('the gate', await spot(table.page, 'gate-0').getAttribute('data-open'), 'false');
   truthy('something was counted', !(await table.log()).some((line) => line.includes('attempt')));
 });
+check('energy: four quick taps on the plus open the dam as far as it goes', at('Energy', '&level=3&round=0&lang=en'), async (table) => {
+  const { page } = table;
+  await page.evaluate(() => { for (let i = 0; i < 4; i++) document.querySelector('[data-spot="more"]').click(); });
+  await page.waitForFunction(() => document.querySelector('.lab-words').textContent.includes('all the way'), null, { timeout: 9000 });
+  equal('steps', (await table.log()).filter((line) => line.includes('Falling water turns')).length >= 3, true);
+});
+check('water: a menu stops the drop, the notes and the last ride', at('Game', '&round=2&level=1'), async (table) => {
+  const { page } = table;
+  const pause = () => page.getByRole('button', { name: 'Pause' }).click();
+  const still = async (what) => {
+    await pause();
+    // A busy computer needs a moment until it really stands still.
+    await page.waitForTimeout(400);
+    const look = () => page.evaluate(() => [[...document.querySelectorAll('.lab-thing, .lab-spot')].map((one) => getComputedStyle(one).transform).join(), document.querySelectorAll('.z1-harness-log li').length]);
+    const before = await look();
+    await page.waitForTimeout(1500);
+    equal(what, await look(), before);
+    await pause();
+  };
+  const next = await page.waitForSelector(GLOW);
+  await next.click();
+  await page.waitForTimeout(300);
+  await still('during a step');
+  for (let i = 0; i < 40 && !(await words(page)).includes('round and round'); i++) {
+    await page.waitForFunction(([glow]) => document.querySelector(glow) || document.querySelector('.lab-words').textContent.includes('round and round'), [GLOW], { timeout: 20_000 });
+    await page.evaluate((glow) => document.querySelector(glow)?.click(), GLOW);
+    await page.waitForTimeout(150);
+  }
+  await page.waitForTimeout(1200);
+  await still('during the last ride');
+  await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent === 'complete'), null, { timeout: 25_000 });
+});
+check('a first hint shows the hand at level 1 and says the task again', at('Energy', '&lang=en&speed=0.2'), async (table) => {
+  const { page } = table;
+  await withMouse(table)(page.locator(GLOW));
+  await page.waitForSelector(GLOW);
+  // The game goes so slowly that the hand does not come by itself.
+  await page.locator('.z1-harness-top button').click();
+  await page.waitForSelector('.lab-hand', { timeout: 6000 });
+  truthy('the task', (await words(page)).includes('light up the houses'));
+});
 for (const name of ['Game', 'Lock', 'Energy']) {
-  check(`${name}: the solution runs by itself in less than seven seconds`, at(name, '&level=3&round=3&reveal=1'), async (table) => {
+  for (const speed of [1, 0.5]) check(`${name}: the solution runs by itself in less than seven seconds, at speed ${speed}`, at(name, `&level=3&round=3&reveal=1&speed=${speed}`), async (table) => {
     await table.page.waitForTimeout(6600);
     equal('glowing', await table.page.locator(GLOW).count(), 0);
     if (name === 'Lock') equal('boats that still have to go', await table.page.locator('[data-spot^="boat"]').count(), 0);

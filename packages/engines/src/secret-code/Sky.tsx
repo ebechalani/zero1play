@@ -64,7 +64,7 @@ export function Sky({ game, room, spot, typed, isStones, env }: SkyProps) {
   const x = Math.min(sky.width - half, Math.max(half, spot));
   const isWaiting = phase === 'choose' && !answer && (isStones || typed === '');
   const text = typed ? n(Number(typed)) : at === null || isWaiting ? '?' : n(at);
-  const shown = tries.slice(-Math.max(3, Math.floor((sky.width - 16) / 84)));
+  const shown = tries.slice(-Math.max(3, Math.floor((sky.width - 16) / (84 * room.zoom))));
   return (
     <div className="sg-sky" style={{ height: sky.height, '--w': `${balloon}px` } as CSSProperties}>
       <Drawing svg={SUN} className="sg-sun" style={{ width: balloon * 0.7 }} />

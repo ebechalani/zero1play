@@ -5,7 +5,7 @@ import { useLocale } from '@zero1/i18n';
 import type { LabConfig } from './logic.ts';
 import type { Point } from './screen.ts';
 import { S, WORDS } from './strings.ts';
-import { useLab } from './useLab.ts';
+import { useLab, type Lab } from './useLab.ts';
 import { isCloud, waterMachine, type DropPlace, type WaterRound, type WaterState } from './water.ts';
 import { RiverAndLake, WaterLand } from './WaterLand.tsx';
 import { restOf, TALL_WATER, WIDE_WATER, wayOf, type WaterPlaces } from './waterPlaces.ts';
@@ -33,14 +33,13 @@ export function WaterScene({ round, roundIndex, roundCount, env, api }: StagePro
 }
 
 /** Where the drop comes from, for as long as it is on its way. */
-function useTrip(drop: DropPlace, pace: number, calm: boolean) {
+function useTrip(drop: DropPlace, { pace, later }: Pick<Lab<unknown>, 'pace' | 'later'>, calm: boolean) {
   const [trip, setTrip] = useState({ from: drop, to: drop, isOn: false });
   if (trip.to !== drop) setTrip({ from: trip.to, to: drop, isOn: true });
   useLayoutEffect(() => {
     if (!trip.isOn) return;
-    const timer = setTimeout(() => setTrip((now) => ({ ...now, isOn: false })), calm ? 500 : tripMs(trip.from, trip.to) * pace);
-    return () => clearTimeout(timer);
-  }, [trip, pace, calm]);
+    return later(() => setTrip((now) => ({ ...now, isOn: false })), calm ? 500 : tripMs(trip.from, trip.to) * pace);
+  }, [trip, pace, calm, later]);
   return trip;
 }
 
@@ -48,7 +47,7 @@ function Journey({ round, state, places, calm }: { round: WaterRound; state: Wat
   const { t } = useLocale();
   const { lab } = useRoom();
   const { drop, sun, got } = state;
-  const trip = useTrip(drop, lab.pace, calm);
+  const trip = useTrip(drop, lab, calm);
   const names = WORDS.water.names;
   const goes = (from: DropPlace, to: DropPlace) => trip.isOn && trip.from === from && trip.to === to;
   const isWashing = goes('tower', 'drain');

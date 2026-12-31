@@ -46,7 +46,7 @@ export function useTower({ round, plan, shapes, env, api, onSolved, onCheered }:
   const [glad, setGlad] = useState<{ rings: readonly number[]; count: number }>({ rings: [], count: 0 });
   const [flights] = useState(createFlights);
   const isFrozen = env.paused && !env.reveal;
-  const later = useLater(isFrozen);
+  const { later } = useLater(isFrozen);
   /** A solution keeps to its own time. */
   const pace = env.reveal ? 1 : 1 / env.speed;
 

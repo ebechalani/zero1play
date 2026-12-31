@@ -98,6 +98,18 @@ check('start again brings the first lights back, and a pause ignores every tap',
   equal('the lights in the pause', (await house(table)).lit, start.lit);
 });
 
+check('a pause at the end stops the tune and the words, and then they go on', demo('Game', '&level=2'), async (table) => {
+  const start = await house(table);
+  for (const cell of cellsOf(shortest(start, start.lit, 0))) await place(table, cell).click();
+  await tool(table, 'Pause').click();
+  await table.page.waitForTimeout(300);
+  const before = await table.log();
+  await table.page.waitForTimeout(2500);
+  equal('what is heard in the pause', await table.log(), before);
+  await tool(table, 'Pause').click();
+  await logged(table, 'complete');
+});
+
 check('two taps in the same moment both count', demo('Game', '&level=3'), async (table) => {
   const start = await house(table);
   await table.page.evaluate(() => [2, 16].forEach((cell) => document.querySelector(`.lo-window[data-place="${cell}"]`).click()));

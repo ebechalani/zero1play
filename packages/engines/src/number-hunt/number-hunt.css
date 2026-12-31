@@ -124,6 +124,18 @@
     font-style: normal;
     color: var(--color-purple-deep);
   }
+  /* As in a written sum: the numbers below each other, the sign before the lower one. */
+  .nh-label[data-stacked] {
+    display: block;
+    line-height: 0.98;
+    text-align: right;
+  }
+  .nh-label[data-stacked] > :first-child {
+    display: block;
+  }
+  .nh-label[data-stacked] > i {
+    margin-inline: 0 0.12em;
+  }
   .nh-place:active .nh-body {
     transform: translateY(calc(var(--h) * 0.03)) scale(0.95);
   }
@@ -223,7 +235,7 @@
       0 0.13em 0 var(--color-purple-deep),
       0 0 0 max(2px, 0.09em) var(--color-purple),
       0 0.3em 0.4em rgb(30 42 90 / 0.35);
-    font-size: calc(var(--letters) * 1.1);
+    font-size: var(--plate);
     animation: nh-swell calc(var(--time) * 0.24) var(--ease-toy);
   }
   .nh-plate .nh-label {

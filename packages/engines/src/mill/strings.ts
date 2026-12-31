@@ -1,4 +1,4 @@
-import { defineStrings, type Phrase } from '@zero1/i18n';
+import { defineStrings } from '@zero1/i18n';
 import type { EndingWords } from '../kit/match/strings.ts';
 import type { MillRules } from './rules.ts';
 
@@ -21,7 +21,7 @@ export const S = defineStrings('mill', {
   lineWon: { en: 'Three in a line! Well done!', fr: 'Trois pions alignés ! Bravo !', ar: 'ثَلَاثُ قِطَعٍ عَلَى خَطٍّ وَاحِد! أَحْسَنَّا!' },
   lineLost: { en: 'This time {name} has the line. Another match?', fr: 'Cette fois, la ligne est pour {name}. On refait une partie ?', ar: 'الْخَطُّ هٰذِهِ الْمَرَّةَ مَعَ {name}. هَلْ نَلْعَبُ مَرَّةً أُخْرَى؟' },
   lineBeside: { en: '{name} has the line! Well played, both of you.', fr: '{name} a la ligne ! Bien joué, tous les deux.', ar: '{name} مَعَهُ الْخَطّ! لَعِبْنَا مَعًا لَعِبًا جَمِيلًا.' },
-  fewWon: { en: 'The other side has only two pieces left. You win!', fr: 'En face, il ne reste que deux pions. Tu as gagné !', ar: 'لَمْ يَبْقَ أَمَامَنَا إِلَّا قِطْعَتَان. فُزْنَا!' },
+  fewWon: { en: 'Only two left over there. You win!', fr: 'Plus que deux pions en face. Tu as gagné !', ar: 'لَمْ يَبْقَ أَمَامَنَا إِلَّا قِطْعَتَان. فُزْنَا!' },
   fewLost: { en: 'You have two pieces left, so {name} wins this time. Another match?', fr: 'Il te reste deux pions : cette fois, {name} gagne. On refait une partie ?', ar: 'بَقِيَتْ لَنَا قِطْعَتَان، وَالْفَائِزُ {name}. هَلْ نَلْعَبُ مَرَّةً أُخْرَى؟' },
   stuckWon: { en: 'The other pieces cannot move any more. You win!', fr: 'En face, plus aucun pion ne peut bouger. Tu as gagné !', ar: 'لَا حَرَكَةَ لِلْقِطَعِ الْأُخْرَى. فُزْنَا!' },
   stuckLost: { en: 'Your pieces cannot move any more, so {name} wins. Another match?', fr: 'Tes pions ne peuvent plus bouger : {name} gagne. On refait une partie ?', ar: 'لَا حَرَكَةَ لِقِطَعِنَا، وَالْفَائِزُ {name}. هَلْ نَلْعَبُ مَرَّةً أُخْرَى؟' },
@@ -39,18 +39,12 @@ export const S = defineStrings('mill', {
   paperFind: { en: 'Where does the next ring make three in a line? Draw it there.', fr: 'Où poser le prochain anneau pour en aligner trois ? Dessine-le.', ar: 'أَيْنَ نَضَعُ الْحَلْقَةَ التَّالِيَةَ لِنَصُفَّ ثَلَاثَ حَلَقَات؟ نَرْسُمُهَا هُنَاك.' },
 });
 
-/** One text after the other. */
-const joined = (one: Phrase, two: Phrase): Phrase => ({ id: `${one.id}+${two.id}`, en: `${one.en} ${two.en}`, fr: `${one.fr} ${two.fr}`, ar: `${one.ar} ${two.ar}` });
-
 /** What is said at the end, by the reason for it. */
-export function wordsFor(reason: ReturnType<MillRules['reason']>, history: boolean): Partial<EndingWords> {
+export function wordsFor(reason: ReturnType<MillRules['reason']>): Partial<EndingWords> {
   const words: Partial<EndingWords> =
     reason === 'mill' ? { won: S.lineWon, lost: S.lineLost, beside: S.lineBeside }
     : reason === 'few' ? { won: S.fewWon, lost: S.fewLost }
     : reason === 'stuck' ? { won: S.stuckWon, lost: S.stuckLost, beside: S.stuckBeside }
     : {};
-  const all: Partial<EndingWords> = { draw: reason === 'long' ? S.long : S.again, ...words };
-  if (!history) return all;
-  // After a lost match somebody first has to choose what comes next.
-  return Object.fromEntries(Object.entries(all).map(([kind, phrase]) => [kind, kind === 'lost' ? phrase : joined(phrase, S.history)]));
+  return { draw: reason === 'long' ? S.long : S.again, ...words };
 }

@@ -120,6 +120,16 @@ check('a hint shows a good move until somebody moves, and taking back takes the 
   equal('the reports', await reports(table), []);
 });
 
+check('the past is told after the last match, before the round is complete', demo('Past'), async (table) => {
+  await beside(table);
+  await tap(table, [0, 3, 1, 4, 5, 8, 5, 2]);
+  await table.page.locator('.ml-history').waitFor();
+  equal('the reports', await reports(table), WON.slice(0, 3));
+  await reported(table, 'complete');
+  equal('told', (await table.log()).filter((line) => line.startsWith('say') && line.includes('Romans')).length, 1);
+  equal('the reports', await reports(table), WON);
+});
+
 check('nobody moves while the game is paused', demo('Nine', '&paused=1'), async (table) => {
   await tap(table, [0, 4]);
   await table.page.waitForTimeout(1500);

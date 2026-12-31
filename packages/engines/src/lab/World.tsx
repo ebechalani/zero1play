@@ -1,5 +1,5 @@
 // The window into a small world: everything has its place in the units of the drawing, on every screen.
-import { createContext, use, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { createContext, use, useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { FitText, usePress, useStageSize, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale, type Phrase } from '@zero1/i18n';
 import { cx } from '@zero1/ui';
@@ -35,6 +35,12 @@ export function World({ id, lab, env, label, children }: WorldProps) {
     box.getBoundingClientRect();
     delete box.dataset.still;
   }, [size.width, size.height]);
+  useEffect(() => {
+    if (!lab.isFrozen) return;
+    const moving = glass.current!.getAnimations({ subtree: true }).filter((one) => one.playState === 'running');
+    for (const one of moving) one.pause();
+    return () => moving.forEach((one) => one.playState === 'paused' && one.play());
+  }, [lab.isFrozen]);
   return (
     <section
       className="lab-stage"
@@ -58,7 +64,7 @@ export function World({ id, lab, env, label, children }: WorldProps) {
 }
 
 /** Nothing happens on paper. */
-const STILL: AnyLab = { state: null, happening: null, words: S.waterScene, touch() {}, glow: [], finger: null, pace: 1, isOver: true, skip() {} };
+const STILL: AnyLab = { state: null, happening: null, words: S.waterScene, touch() {}, glow: [], finger: null, pace: 1, isOver: true, skip() {}, isFrozen: false, later: () => () => {} };
 
 /** The lying drawing of a scene as a picture in a book, so many millimetres wide. */
 export function PaperWorld({ width, children }: { width: number; children(room: Room): ReactNode }) {

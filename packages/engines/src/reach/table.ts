@@ -81,6 +81,12 @@ export function isReached({ stones, steps }: Table, { goal, all }: Task): boolea
   return steps.at(-1)?.result === goal && (!all || stones.length === 1);
 }
 
+/** How many sums it takes to show everything from here. Starting again counts as one, too. */
+export function stepsToShow(table: Table, values: readonly number[], task: Task): number {
+  const way = solve(table.stones.map(({ value }) => value), task);
+  return way ? way.length : 1 + (solve(values, task)?.length ?? 0);
+}
+
 export interface Advice {
   /** The two stones to melt next, and the sign between them. Null when a step back helps. */
   next: { ids: [string, string]; sign: Sign } | null;

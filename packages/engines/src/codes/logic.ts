@@ -53,9 +53,9 @@ export const codes: EngineLogic<CodesConfig, CodesRound> = {
 
   createConfig: ({ resources, catalog, preset }) =>
     zCodesConfig.parse({ ...startingConfig('codes', catalog, preset), items: resources.filter(isPicture).map(({ id }) => id) }),
-  instructions: (config, difficulty) => {
+  instructions: (config, difficulty, round) => {
     const { words } = forLevel(config.levels, difficulty);
-    const task = taskOf(config, difficulty);
+    const task = !round ? taskOf(config, difficulty) : round.kind.startsWith('read') ? 'read' : 'write';
     if (config.mode === 'roman' || config.mode === 'binary') return SENTENCES[config.mode][task];
     return SENTENCES[`${config.mode}${words ? 'Words' : 'Letters'}`][task];
   },

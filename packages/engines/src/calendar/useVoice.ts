@@ -22,3 +22,14 @@ export function useVoice({ paused, reveal, speed }: StageEnv, api: StageApi, que
     },
   };
 }
+
+/** So many hops leave time for a sentence, before the shown solution is gone. */
+const HOPS_BEFORE_A_SENTENCE = 9;
+/** Whoever is shown the solution hears it, too, as soon as it stands there. */
+export function useSpokenSolution(isThere: boolean, say: () => void, hops = 0) {
+  const tell = useEffectEvent(say);
+  const isDue = isThere && hops <= HOPS_BEFORE_A_SENTENCE;
+  useEffect(() => {
+    if (isDue) tell();
+  }, [isDue]);
+}

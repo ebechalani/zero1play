@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useState } from 'react';
 import { useEnding, useMarks, type StageProps } from '@zero1/engine-sdk';
 import { columnOf, isSameDay, monthOf, mostRows, placeOf, seasonOf, weekdayOf, type Day } from './dates.ts';
 import { Leaf, Unknown } from './Leaf.tsx';
@@ -8,7 +8,7 @@ import type { Panel } from './room.ts';
 import type { FindRound } from './rounds.ts';
 import { S } from './strings.ts';
 import { Table } from './Table.tsx';
-import { useVoice } from './useVoice.ts';
+import { useSpokenSolution, useVoice } from './useVoice.ts';
 import { useWords } from './useWords.ts';
 import { rankSign } from './words.ts';
 
@@ -45,11 +45,7 @@ export function Find({ round, config, env, api }: StageProps<CalendarConfig, Fin
     setFound(day);
     voice.end(words.about(S.itIs, day, { isFull }));
   };
-  /** Whoever is shown the solution hears it, too. */
-  const tell = useEffectEvent(() => voice.say(words.about(S.itIs, goal, { isFull })));
-  useEffect(() => {
-    if (env.reveal) tell();
-  }, [env.reveal]);
+  useSpokenSolution(env.reveal, () => voice.say(words.about(S.itIs, goal, { isFull })));
   const miss = (what: string, saying: string) => {
     api.attempt({ question: 'day', correct: false });
     shaking.flash(what, 'retry');

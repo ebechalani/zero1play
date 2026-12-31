@@ -229,7 +229,7 @@ function Game({ view, logic, config: raw, seed = Number(query.get('seed')) || 1,
 
   const { Stage, Worksheet } = view;
   const scene = query.get('scene') ?? background;
-  const instruction = logic.instructions ? t(logic.instructions(config, difficulty)) : '';
+  const instruction = logic.instructions ? t(logic.instructions(config, difficulty, bench.page === 'stage' ? rounds[index] : undefined)) : '';
   const isPaper = bench.page !== 'stage' && Worksheet !== undefined;
   return (
     <div className="z1-harness">

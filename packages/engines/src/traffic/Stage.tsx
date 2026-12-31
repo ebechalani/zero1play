@@ -16,7 +16,7 @@ export function Stage({ config, round, roundIndex, env, api }: StageProps<Traffi
   const table = useMemo(() => (size.width > 0 ? layTable(size, env.scale) : null), [size, env.scale]);
   return (
     <div ref={box} className="tf-stage" dir="ltr">
-      {table && <Park jam={jam} best={best} seed={round.jam} count={round.count} around={config.around} isFirst={env.difficulty === 1 && roundIndex === 0} table={table} env={env} api={api} />}
+      {table && <Park jam={jam} best={best} seed={round.jam} count={round.count} around={config.around} isFirst={env.difficulty === 1 && roundIndex === 0 && !round.count} table={table} env={env} api={api} />}
     </div>
   );
 }

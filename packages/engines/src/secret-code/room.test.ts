@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lockRoom, MOST_NOTES, noteFor, notesPlan } from './room.ts';
+import { CLIP, EDGE, lockRoom, LEAST_NOTES, notesPlan } from './room.ts';
 import { kindFor, liftFor, skyRoom, spotOf, valueAt } from './skyRoom.ts';
 
 const STAGES = [[340, 380], [340, 520], [375, 600], [560, 250], [600, 300], [700, 560], [900, 560], [1050, 640], [1500, 900]].map(([width, height]) => ({ width: width!, height: height! }));
@@ -10,7 +10,7 @@ describe('the lock', () => {
       for (const scale of [1, 1.4]) {
         for (let places = 2; places <= 5; places++) {
           for (let signs = 3; signs <= 8; signs++) {
-            const { isWide, gap, door, tray, notes, spot, peg } = lockRoom(stage, places, signs, scale);
+            const { isWide, gap, door, tray, notes, spot, peg } = lockRoom(stage, places, signs, signs % 2 === 0, scale);
             const name = `${stage.width}x${stage.height}, ${places} of ${signs}`;
             const width = Math.max(door.width, tray.width) + (isWide ? notes.width + gap : 0);
             const height = door.height + tray.height + gap + (isWide ? 0 : notes.height + gap);
@@ -25,18 +25,18 @@ describe('the lock', () => {
     }
   });
 
-  it('keeps every try in sight', () => {
+  it('keeps the tries in sight, as long as they can be read', () => {
     for (const stage of STAGES) {
       for (const isCount of [false, true]) {
-        const { notes } = lockRoom(stage, 4, 6);
-        const box = { width: notes.width - 24, height: notes.height - 38 };
+        const { notes, spot } = lockRoom(stage, 4, 6, isCount);
+        const box = { width: notes.width - EDGE * 2, height: notes.height - EDGE * 2 - CLIP };
         for (let tries = 0; tries <= 40; tries++) {
-          const { cols, rows, mini } = notesPlan(box, tries, 4, isCount);
-          const note = noteFor(4, isCount);
-          expect(cols * rows).toBeGreaterThanOrEqual(Math.min(MOST_NOTES, tries + 1));
+          const { cols, rows, mini, note } = notesPlan(notes, tries, 4, isCount, spot);
+          expect(cols * rows).toBeGreaterThanOrEqual(Math.min(LEAST_NOTES, tries + 1));
+          if (tries > LEAST_NOTES && cols * rows <= tries) expect(mini).toBeLessThan(16);
           expect(cols * note.width * mini).toBeLessThanOrEqual(box.width + 0.01);
           expect(rows * note.height * mini).toBeLessThanOrEqual(box.height + 0.01);
-          if (tries < 8) expect(mini, `${stage.width}x${stage.height}, ${tries} tries`).toBeGreaterThanOrEqual(11);
+          expect(mini, `${stage.width}x${stage.height}, ${tries} tries`).toBeGreaterThanOrEqual(tries < 4 ? 16 : 12);
         }
       }
     }

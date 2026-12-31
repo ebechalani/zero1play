@@ -52,7 +52,15 @@
 .look-paper > figcaption { display: flex; gap: 0.5rem; align-items: baseline; padding: 0.125rem 1rem; border-radius: 1.25rem; background: rgb(255 255 255 / 0.9); font-size: 1.125rem; line-height: 1.75rem; white-space: nowrap; }
 .look-paper b { display: none; }
 .look-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem; padding: 0.75rem 1.25rem max(1.25rem, env(safe-area-inset-bottom)); }
+/* What is said about a saved file stands above the buttons: whoever has saved a picture may want to hang it up as well. */
+body:has(.look-actions) .z1-toasts { inset-block-end: 6.5rem; }
+@media (width < 640px) { body:has(.look-actions) .z1-toasts { inset-block-end: 10.5rem; } }
+@media (height < 480px) and (orientation: landscape) { body:has(.look-actions) .z1-toasts { inset: auto auto 0; inset-inline-start: 0; width: min(26rem, 100% - 12rem); } }
 .look-asked { --room-w: 14rem; --room-h: 8rem; --frame: 0.625rem; display: grid; justify-items: center; margin-bottom: 0.75rem; }
+
+/* ---------- the big screen of a classroom ---------- */
+
+@container me (width >= 1700px) { .pictures-wall > ul:not([data-few='3']) { --column: 24rem; --room-h: 16rem; --frame: 1rem; max-width: 108rem; } }
 
 /* ---------- smaller windows ---------- */
 
@@ -104,9 +112,14 @@
   .look-actions > .z1-toy-round { align-self: center; }
   .look-actions:dir(rtl) { padding: 4.25rem 0 0.5rem max(0.75rem, env(safe-area-inset-left)); }
 }
+/* The number has a corner of its own beside the frames. */
+@container me (height < 480px) and (width >= 700px) and (orientation: landscape) { .pictures-wall { padding-inline: max(5.5rem, env(safe-area-inset-left)) max(7.5rem, env(safe-area-inset-right)); } }
 /* The smallest phones: the buttons need the whole height. */
 @container me (height < 375px) and (orientation: landscape) {
-  .pictures-page[data-look] .screen-head-end { display: none; }
+  .pictures-page .screen-head-end { display: none; }
+  .pictures-empty { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem; }
+  .pictures-guide > .z1-bubble, .pictures-guide .z1-toy { font-size: 1.125rem; }
+  .pictures-guide .z1-toy-cap { padding-inline: 0.7em; }
   .look-actions, .look-actions:dir(rtl) { justify-content: center; padding-top: 0.5rem; }
   .look-actions .z1-toy, .look-step { --cap: min(56px, 16cqh); --lip: 6px; }
 }

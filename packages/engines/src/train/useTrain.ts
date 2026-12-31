@@ -15,8 +15,8 @@ export type Phase = 'look' | 'leaving' | 'build' | 'peek';
 /** Milliseconds. As in train.css: how long a train needs to come and to go. */
 const COME = 800;
 const GO = 1150;
-/** So long the train stands there again. */
-const PEEK = 3000;
+/** So long the train stands there again: a long one needs more time than a short one. */
+const PEEK = { least: 3000, wagon: 700 };
 /** Until the first wagon is shown in the answer, and from one to the next. */
 const REVEAL = { before: 500, step: 800 };
 /** The whole train hops from the front to the end, and then it leaves. */
@@ -64,8 +64,9 @@ export function useTrain({ round, hasPictures, table, nameOf, sayName, env, api 
 
   /* ---------- Coming and going ---------- */
 
+  /** Stops what sounds one after the other: puffs, or the tones of the wagons. Only one of them is heard at a time. */
   const sounds = useRef<() => void>(undefined);
-  useEffect(() => () => sounds.current?.(), []);
+  useEffect(() => () => sounds.current?.(), [paused]);
   const depart = () => {
     whistle(api.note);
     sounds.current?.();
@@ -96,17 +97,17 @@ export function useTrain({ round, hasPictures, table, nameOf, sayName, env, api 
   });
   const leaveNow = useEffectEvent(leave);
   useEffect(() => {
-    if (reveal) return;
+    // Nobody can look while a menu lies above the game, so then the time does not run.
+    if (reveal || paused) return;
     if (phase === 'leaving') {
       const timer = setTimeout(() => arrive(), (reducedMotion ? 150 : GO) / speed);
       return () => clearTimeout(timer);
     }
-    // Nobody can look while a menu lies above the game, so then the time does not run.
-    if (phase === 'peek' && !paused) {
-      const timer = setTimeout(() => leaveNow(), ((reducedMotion ? 0 : COME) + PEEK) / speed);
+    if (phase === 'peek') {
+      const timer = setTimeout(() => leaveNow(), ((reducedMotion ? 0 : COME) + Math.max(PEEK.least, PEEK.wagon * train.length)) / speed);
       return () => clearTimeout(timer);
     }
-  }, [phase, reveal, paused, reducedMotion, speed]);
+  }, [phase, reveal, paused, reducedMotion, speed, train.length]);
 
   /* ---------- What is said ---------- */
 
@@ -126,10 +127,10 @@ export function useTrain({ round, hasPictures, table, nameOf, sayName, env, api 
   const askNext = useEffectEvent(ask);
   const asksAgain = task === 'neighbours' && filled.length > 0 && !isWhole && !reveal;
   useEffect(() => {
-    if (!asksAgain) return;
+    if (!asksAgain || paused) return;
     const timer = setTimeout(() => askNext(), NEXT_QUESTION / speed);
     return () => clearTimeout(timer);
-  }, [asksAgain, filled.length, speed]);
+  }, [asksAgain, paused, filled.length, speed]);
 
   /* ---------- Building ---------- */
 
@@ -166,20 +167,23 @@ export function useTrain({ round, hasPictures, table, nameOf, sayName, env, api 
 
   /* ---------- Help ---------- */
 
-  const parade = (layer: 'model' | 'ours', count: number) =>
-    Array.from({ length: count }, (_, place) =>
+  const parade = (layer: 'model' | 'ours') => {
+    sounds.current?.();
+    const timers = train.map((_, place) =>
       setTimeout(() => {
         hop(wagonAt(layer, place), env);
         api.note(SCALE[place], { instrument: 'marimba', seconds: 0.5, volume: 0.7 });
       }, (place * PARADE.step) / speed),
     );
+    sounds.current = () => timers.forEach(clearTimeout);
+  };
   const assist = useEffectEvent(() => {
     if (phase === 'look') {
       if (hint > 1) return leave();
-      parade('model', train.length);
-      return;
+      return parade('model');
     }
-    if (hint === 1 && phase === 'build') peek();
+    // Also when it has only just left. A train that is back already shows where to look.
+    if (hint === 1) return phase === 'peek' ? parade('model') : peek();
     if (hint > 1 && waiting !== undefined) api.announce(t(S.next, { n: n(waiting + 1), name: nameOf(order[waiting]) }));
   });
   useEffect(() => {
@@ -194,10 +198,10 @@ export function useTrain({ round, hasPictures, table, nameOf, sayName, env, api 
     put(waiting);
   });
   useEffect(() => {
-    if (!reveal || isWhole) return;
+    if (!reveal || paused || isWhole) return;
     const timer = setTimeout(() => showNext(), filled.length === 0 ? REVEAL.before : pace);
     return () => clearTimeout(timer);
-  }, [reveal, isWhole, filled.length, pace]);
+  }, [reveal, paused, isWhole, filled.length, pace]);
   const land = useEffectEvent(() => {
     if (!flight.current) return;
     fly(flight.current.from, wagonAt('ours', flight.current.place) ?? null, { ...env, speed: 1 }, pace * 0.75);
@@ -207,26 +211,18 @@ export function useTrain({ round, hasPictures, table, nameOf, sayName, env, api 
 
   /* ---------- The end ---------- */
 
-  const celebrate = useEffectEvent(() => {
-    const timers = parade('ours', train.length);
-    timers.push(
-      setTimeout(() => {
-        depart();
-        setIsDriving(true);
-      }, ((train.length + 1) * PARADE.step) / speed),
-      setTimeout(() => setIsGone(true), ((train.length + 1) * PARADE.step + (reducedMotion ? 900 : GO)) / speed),
-    );
-    return timers;
+  const celebrate = useEffectEvent(() => parade('ours'));
+  const driveOff = useEffectEvent(() => {
+    depart();
+    setIsDriving(true);
   });
   useEffect(() => {
-    if (!isWhole || reveal) return;
-    let timers: ReturnType<typeof setTimeout>[] = [];
-    const start = setTimeout(() => (timers = celebrate()), PARADE.before / speed);
-    return () => {
-      clearTimeout(start);
-      timers.forEach(clearTimeout);
-    };
-  }, [isWhole, reveal, speed]);
+    if (!isWhole || reveal || paused || isGone) return;
+    const timers = isDriving
+      ? [setTimeout(() => setIsGone(true), (reducedMotion ? 900 : GO) / speed)]
+      : [setTimeout(() => celebrate(), PARADE.before / speed), setTimeout(() => driveOff(), (PARADE.before + (train.length + 1) * PARADE.step) / speed)];
+    return () => timers.forEach(clearTimeout);
+  }, [isWhole, reveal, paused, isDriving, isGone, reducedMotion, speed, train.length]);
   useEnding(isWhole, isGone, env, api);
 
   /** Which wagon stands at a place of our train: its id, `covered`, or nothing yet. */
@@ -245,9 +241,12 @@ export function useTrain({ round, hasPictures, table, nameOf, sayName, env, api 
     return round.isMixed ? t(THEN[task]) : null;
   };
 
+  /** Letters of the longest sentence that the sign shows in this round. Arabic vowel marks take no room. */
+  const longestSign = Math.max(...[THEN[task], ...(task === 'backwards' ? [S.backwards] : []), ...steps.map(({ place, clue }) => (place > clue ? S.behind : S.before))].map((text) => t(text).replace(/\p{M}/gu, '').length));
+
   return {
     phase: reveal ? ('build' as const) : phase,
-    order, filled, waiting, isWhole, isDriving, isBuilding, step, sign: signText(), standsAt, signal, drop, touch, greet,
+    order, filled, waiting, isWhole, isDriving, isBuilding, step, sign: signText(), longestSign, standsAt, signal, drop, touch, greet,
     /** Screen readers hear what is asked, those who look see the glow. */
     accepts: (place: number) => (task === 'neighbours' ? place === waiting : open.includes(place)),
     placeFor: () => (waiting === undefined ? null : placeId(waiting)),
