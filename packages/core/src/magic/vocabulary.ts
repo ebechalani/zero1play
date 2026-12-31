@@ -35,6 +35,9 @@ export const ENGINE_WORDS = dictionary<EngineId>({
   'robot-grid': 'robot robots code coding programming coder codage programmer programmation روبوت روبوتات برمجة',
   'drag-drop':
     'drag match matching shadow shadows associate glisser glisse glissent associer associent relier relient apparier ombre ombres سحب مطابقة طابق توصيل وصل ظل ظلال',
+  jigsaw: 'puzzle puzzles jigsaw jigsaws casse_tête أحجية أحاجي بازل',
+  differences: 'difference differences différence différences فرق فروق اختلاف اختلافات',
+  maze: 'maze mazes labyrinth labyrinths labyrinthe labyrinthes متاهة متاهات',
   trace: 'trace tracing handwriting tracer tracé tracés tracent graphisme تتبع',
   typing: 'typing keyboarding taper tapent dactylographie لوحة_المفاتيح',
   pointer: 'click clicks clicking clic clics cliquer cliquent نقر',

@@ -1,0 +1,525 @@
+@layer theme, base, components, utilities;
+
+/* A table where painters work: a white sheet, colours that stand in a wooden box, tools on a tray.
+   Everything around the sheet steps back when the picture gets its frame. */
+@layer components {
+  .pt-stage {
+    position: relative;
+    height: 100%;
+  }
+  .pt-stage > * {
+    position: absolute;
+  }
+
+  /* ---------- The sheet ---------- */
+
+  .pt-sheet {
+    --round: 1.25rem;
+    border-radius: var(--round);
+    transition: transform calc(480ms / var(--z1-speed, 1)) var(--ease-toy);
+  }
+  .pt-sheet[data-round] {
+    --round: 50%;
+  }
+  .pt-paper {
+    container-type: size;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: var(--round);
+    background: linear-gradient(155deg, #ffffff 35%, #f7f5fb);
+    box-shadow:
+      0 0 0 0.25rem rgb(255 255 255 / 0.65),
+      0 0.4375rem 0 0.125rem #d9cdf0,
+      0 1.25rem 2.25rem -0.375rem rgb(30 42 90 / 0.38);
+  }
+  .pt-paper[data-paper='night'] {
+    background: radial-gradient(circle at 34% 22%, #34437f, #1e2a5a 62%, #182148);
+  }
+  .pt-paper > * {
+    position: absolute;
+    inset: 0;
+  }
+  .pt-paper > .pt-scene {
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .pt-scene > img {
+    object-fit: cover;
+  }
+  .pt-canvases {
+    border-radius: inherit;
+    cursor: crosshair;
+    touch-action: none;
+    outline: none;
+  }
+  .pt-canvases > canvas {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  /* The ring of the focus lies on the paper: the paint would hide one around it. */
+  .pt-canvases:focus-visible::after,
+  .pt-turn:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 0.25rem;
+    border: 0.25rem solid var(--focus);
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 0.1875rem var(--focus-inside);
+    pointer-events: none;
+  }
+
+  /* The brush of those who paint with keys. The whole layer moves, so shares of it are shares of the sheet. */
+  .pt-cursor {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+    transform: translate(50%, 50%);
+    pointer-events: none;
+  }
+  .pt-canvases:focus-visible > .pt-cursor {
+    visibility: visible;
+  }
+  .pt-cursor > img {
+    position: absolute;
+    /* Not `start`: the sheet is not mirrored in Arabic. */
+    inset: 0 auto auto 0;
+    width: 3.5rem;
+    height: 3.5rem;
+    /* The tip of a tool is at its lower left. */
+    transform: translate(-22%, -88%);
+  }
+
+  /* ---------- The mirror ---------- */
+
+  .pt-mirrors {
+    pointer-events: none;
+  }
+  .pt-mirrors > i {
+    position: absolute;
+    inset: 0 calc(50% - 0.3125rem);
+    border-radius: 999px;
+    background: linear-gradient(to right, rgb(125 200 255 / 0.12), rgb(125 200 255 / 0.5) 40%, rgb(255 255 255 / 0.95) 50%, rgb(125 160 255 / 0.5) 60%, rgb(125 160 255 / 0.12));
+    opacity: 0.8;
+    transition: opacity 300ms ease-out;
+  }
+  /* From corner to corner. */
+  .pt-mirrors > i[data-slant] {
+    inset-block: -21%;
+  }
+  /* Across, a line is as long as the sheet is wide. */
+  .pt-mirrors > i:nth-child(n + 2):not([data-slant]) {
+    inset-block: calc(50% - 50cqw);
+  }
+
+  /* ---------- An invitation ---------- */
+
+  .pt-invite {
+    --side: min(88cqw, 92cqh);
+    inset: calc(50% - var(--side) / 2) auto auto calc(50% - var(--side) / 2);
+    width: var(--side);
+    height: var(--side);
+    pointer-events: none;
+  }
+  .pt-invite > svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .pt-invite path {
+    fill: none;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 0.1 10;
+  }
+  .pt-finger {
+    position: absolute;
+    inset: 0;
+    transform: translate(var(--x0), var(--y0));
+    animation: pt-show calc(4.2s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .pt-finger > svg {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: max(3rem, 13%);
+    margin: -3% 0 0 -3%;
+    overflow: visible;
+  }
+  .pt-finger path {
+    stroke-dasharray: none;
+    stroke-width: 3.5;
+    fill: #fff;
+  }
+  @keyframes pt-show {
+    0% { opacity: 0; transform: translate(var(--x0), var(--y0)) scale(1.02); }
+    8% { opacity: 1; transform: translate(var(--x0), var(--y0)); }
+    24% { transform: translate(var(--x1), var(--y1)); }
+    38% { transform: translate(var(--x2), var(--y2)); }
+    52% { transform: translate(var(--x3), var(--y3)); }
+    66% { transform: translate(var(--x4), var(--y4)); }
+    80% { opacity: 1; transform: translate(var(--x5), var(--y5)); }
+    90%, 100% { opacity: 0; transform: translate(var(--x5), var(--y5)); }
+  }
+
+  /* ---------- Colouring in ---------- */
+
+  .pt-board,
+  .pt-picture {
+    direction: ltr;
+  }
+  .pt-picture {
+    position: absolute;
+    inset: 0;
+    touch-action: none;
+  }
+  .pt-picture > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .pt-picture [data-field] {
+    cursor: pointer;
+    outline: none;
+  }
+  .pt-field-ring {
+    fill: none;
+    stroke-linejoin: round;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .pt-picture:has(:focus-visible) .pt-field-ring {
+    opacity: 1;
+  }
+  .pt-flood {
+    animation: pt-flood calc(420ms / var(--z1-speed, 1)) cubic-bezier(0.3, 0.1, 0.5, 1) both;
+  }
+  @keyframes pt-flood {
+    from { transform: scale(0.04); }
+  }
+  .pt-drops {
+    pointer-events: none;
+  }
+  .pt-drops > circle {
+    animation: pt-drop calc(400ms / var(--z1-speed, 1)) ease-out both;
+  }
+  @keyframes pt-drop {
+    from { transform: scale(0.6); }
+    55% { opacity: 1; }
+    to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.8); }
+  }
+  /* As large as the sheet, so shares of it are shares of the sheet. */
+  .pt-tip {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .pt-tap {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: 0 0;
+    animation: pt-tap calc(1.5s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .pt-tap > svg {
+    position: absolute;
+    width: max(3rem, 13%);
+    margin: -3% 0 0 -3%;
+    overflow: visible;
+  }
+  @keyframes pt-tap {
+    0%, 100% { transform: translate(2%, 3%); }
+    45%, 60% { transform: none; }
+  }
+
+  /* ---------- Wheels ---------- */
+
+  .pt-flowers {
+    width: 100%;
+    height: 100%;
+  }
+  .pt-machine {
+    pointer-events: none;
+    transition: opacity 400ms ease-out;
+  }
+  .pt-stage[data-framed] .pt-machine {
+    opacity: 0;
+  }
+  .pt-machine > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* Layers of their own: the paper below does not have to be painted again for every step. */
+  .pt-machine > :is(.pt-gear, .pt-pen) {
+    will-change: transform;
+  }
+  .pt-machine > .pt-pen > img {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: max(2.25rem, 13%);
+    /* Its tip lies at the lower left of the drawing. */
+    transform: translate(-19%, -87%);
+  }
+  .pt-turn {
+    border-radius: 50%;
+    cursor: grab;
+    touch-action: none;
+    outline: none;
+  }
+  .pt-turn:active {
+    cursor: grabbing;
+  }
+  .pt-hole-look {
+    width: 1.5em;
+    height: 1.5em;
+  }
+
+  /* Small pictures to choose from. */
+  .pt-choice {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    background: linear-gradient(160deg, #e9f2ff, #dfd3ff);
+    animation: pt-appear 200ms ease-out;
+  }
+  @keyframes pt-appear {
+    from { opacity: 0; }
+  }
+  .pt-card {
+    display: grid;
+    width: var(--card);
+    height: var(--card);
+    padding: 5%;
+    border: 0;
+    border-radius: 0.875rem;
+    background: #fff;
+    box-shadow: 0 0.1875rem 0 #bccaf0;
+    cursor: pointer;
+    transition: transform calc(300ms / var(--z1-speed, 1)) var(--ease-toy);
+  }
+  .pt-card > svg {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+  .pt-card[aria-pressed='true'] {
+    box-shadow: 0 0 0 0.25rem var(--color-yellow);
+  }
+  .pt-card:active {
+    transform: scale(0.94);
+  }
+  .pt-card:focus-visible {
+    outline: 0.25rem solid var(--focus);
+    outline-offset: 0.125rem;
+  }
+
+  /* ---------- Colours, tools and stamps ---------- */
+
+  .pt-shelf,
+  .pt-buttons {
+    display: grid;
+    place-content: center;
+    transition: opacity 260ms ease-out;
+  }
+  .pt-shelf {
+    border-radius: 1.25rem;
+    background: rgb(255 255 255 / 0.78);
+    box-shadow:
+      inset 0 0.125rem 0 rgb(255 255 255 / 0.9),
+      0 0.25rem 0 rgb(188 202 240 / 0.8),
+      0 0.75rem 1.5rem -0.375rem rgb(30 42 90 / 0.28);
+  }
+  /* A box of wood. The crayons stand in it. */
+  .pt-shelf:is([data-kind='crayons'], [data-kind='pots']) {
+    background: linear-gradient(to bottom, #b47a45, #d59a5b 30%, #c98a4b);
+    box-shadow:
+      inset 0 0.375rem 0.5rem rgb(110 58 30 / 0.55),
+      inset 0 0 0 0.1875rem #f2c078,
+      0 0.3125rem 0 #a8693f,
+      0 0.875rem 1.5rem -0.25rem rgb(86 44 30 / 0.45);
+  }
+  .pt-thing {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 0.875rem;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pt-thing:focus-visible {
+    z-index: 2;
+    outline: 0.25rem solid var(--focus);
+    outline-offset: -0.125rem;
+    box-shadow: inset 0 0 0 0.25rem var(--focus-inside);
+  }
+  .pt-look {
+    display: grid;
+    width: calc(var(--thing) * 0.86);
+    height: calc(var(--thing) * 0.86);
+    transition: transform calc(300ms / var(--z1-speed, 1)) var(--ease-toy);
+  }
+  .pt-look > * {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    object-fit: contain;
+  }
+  /* What was taken lies on a bright Zero, a little higher than the rest. */
+  .pt-shelf:is([data-kind='tools'], [data-kind='stamps'], [data-kind='wheels']) > .pt-thing::before {
+    content: '';
+    position: absolute;
+    width: calc(var(--thing) * 0.94);
+    height: calc(var(--thing) * 0.94);
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 28%, #fff7dd, var(--color-yellow-light) 60%, var(--color-yellow));
+    box-shadow:
+      inset 0 0 0 0.1875rem #fff,
+      0 0.1875rem 0.375rem rgb(201 98 15 / 0.4);
+    opacity: 0;
+    transform: scale(0.7);
+    transition: opacity 160ms ease-out, transform calc(300ms / var(--z1-speed, 1)) var(--ease-toy);
+  }
+  .pt-shelf[data-kind] > .pt-thing[aria-pressed='true']::before {
+    opacity: 1;
+    transform: none;
+  }
+  .pt-thing[aria-pressed='true'] > .pt-look {
+    transform: translateY(-4%) scale(1.06);
+  }
+  .pt-thing:active:enabled > .pt-look {
+    transform: scale(0.92);
+    transition-duration: 60ms;
+  }
+
+  /* Crayons: only their upper half looks out of its hole. */
+  .pt-shelf[data-kind='crayons'] > .pt-thing {
+    overflow: clip;
+    overflow-clip-margin: content-box;
+    clip-path: inset(-60% 0 0 0 round 0 0 0.75rem 0.75rem);
+    align-items: end;
+  }
+  .pt-shelf[data-kind='crayons'] .pt-look {
+    width: calc(var(--thing) * 0.72);
+    height: calc(var(--thing) * 1.28);
+    margin-bottom: calc(var(--thing) * -0.46);
+  }
+  .pt-shelf[data-kind='crayons'] .pt-thing::after {
+    content: '';
+    position: absolute;
+    inset: auto 6% 0;
+    height: 14%;
+    background: linear-gradient(to top, rgb(110 58 30 / 0.6), transparent);
+    pointer-events: none;
+  }
+  .pt-shelf[data-kind='crayons'] > .pt-thing[aria-pressed='true'] > .pt-look {
+    transform: translateY(-19%) scale(1.04);
+  }
+
+  /* The pot that was taken stands on a bright ring. */
+  .pt-shelf[data-kind='pots'] > .pt-thing::before {
+    content: '';
+    position: absolute;
+    width: calc(var(--thing) * 0.98);
+    height: calc(var(--thing) * 0.98);
+    border-radius: 50%;
+    background: var(--color-yellow);
+    box-shadow: inset 0 0 0 0.125rem #fff6d6, 0 0.25rem 0.5rem rgb(86 44 30 / 0.55);
+    opacity: 0;
+  }
+
+  /* ---------- Buttons ---------- */
+
+  .pt-buttons {
+    place-items: center;
+  }
+  .pt-buttons .pt-button {
+    --cap: calc(var(--thing) * 0.86);
+    --lip: calc(var(--thing) * 0.1);
+    font-size: calc(var(--thing) * 0.4);
+  }
+  .pt-button[data-glow]::after {
+    z-index: -2;
+    inset: calc(var(--cap) * -0.09);
+    border-radius: 999px;
+    background: var(--color-yellow);
+    box-shadow: 0 0 0 calc(var(--cap) * 0.035) var(--color-white), 0 0 calc(var(--cap) * 0.3) var(--color-yellow);
+  }
+  .pt-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7%;
+    width: var(--cap);
+  }
+  .pt-dots > i {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-slate);
+  }
+
+  /* ---------- The frame ---------- */
+
+  .pt-frame {
+    --bar: clamp(0.75rem, 2.4cqmin, 1.5rem);
+    position: absolute;
+    inset: calc(var(--bar) * -1);
+    border-radius: calc(var(--round) + var(--bar));
+    background: linear-gradient(135deg, #ffeeb8, #fbc648 30%, #f09a24 68%, #d97a16);
+    box-shadow:
+      inset 0 0.1875rem 0.125rem rgb(255 255 255 / 0.85),
+      inset 0 -0.25rem 0.375rem rgb(168 74 8 / 0.5),
+      inset 0 0 0 calc(var(--bar) * 0.42) rgb(255 224 138 / 0.4),
+      0 1.5rem 3rem -0.5rem rgb(30 42 90 / 0.5);
+    opacity: 0;
+    transform: scale(1.12);
+    transition: opacity 260ms ease-out, transform calc(480ms / var(--z1-speed, 1)) var(--ease-toy);
+    pointer-events: none;
+  }
+  .pt-sheet[data-round] > .pt-frame {
+    border-radius: 50%;
+  }
+  .pt-stage[data-framed] .pt-frame {
+    opacity: 1;
+    transform: none;
+  }
+  .pt-stage[data-framed] .pt-sheet {
+    transform: scale(0.94) rotate(-1.2deg);
+  }
+  .pt-stage[data-framed] :is(.pt-shelf, .pt-buttons, .pt-mirrors > i) {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ---------- On paper ---------- */
+
+  .pt-print {
+    display: block;
+    width: 100%;
+    height: 205mm;
+  }
+  .pt-squared {
+    display: block;
+    margin: auto;
+    fill: none;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  html[data-motion='reduced'] .pt-stage :is(.pt-sheet, .pt-frame, .pt-look, .pt-thing::before, .pt-finger, .pt-tap, .pt-choice, .pt-card) {
+    animation: none;
+    transition: none;
+  }
+  html[data-motion='reduced'] .pt-stage[data-framed] .pt-sheet {
+    transform: scale(0.94);
+  }
+}

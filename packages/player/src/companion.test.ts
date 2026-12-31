@@ -34,6 +34,15 @@ describe('companion', () => {
     expect(audio.say).toHaveBeenCalledExactlyOnceWith('Find the pairs!', 'en', { recording: null });
   });
 
+  it('knows whether the game has spoken for itself', () => {
+    const { companion } = make();
+    const before = companion.wishes();
+    void companion.tell({ text: HELLO });
+    expect(companion.wishes()).toBe(before);
+    void companion.say('Brake with the flame!');
+    expect(companion.wishes()).toBe(before + 1);
+  });
+
   it('keeps a text in view when there is no voice for it', async () => {
     const { companion } = make(fakeAudio(0));
     void companion.tell({ text: HELLO });

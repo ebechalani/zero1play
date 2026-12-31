@@ -33,6 +33,8 @@ export interface Companion extends StoreApi<CompanionState> {
   say(text: string, recording?: FileRef | null): Promise<SpokenBy>;
   /** A sound of the game itself, such as an animal. It waits like words. False when nothing could be heard. */
   play(sound: FileRef): Promise<boolean>;
+  /** How often the game itself has wanted to say or play something until now. */
+  wishes(): number;
   /** Stops talking and forgets the line, for example when a round ends early. */
   quiet(): void;
 }
@@ -97,6 +99,7 @@ export function createCompanion({ audio, lang, spoken, urlOf }: CompanionOptions
     },
     say: (text: string, recording?: FileRef | null) => inTurn<SpokenBy>(recording, (url) => audio.say(text, lang, { recording: url }), 'none'),
     play: (sound: FileRef) => inTurn(sound, async (url) => url !== null && audio.playUrl(url), false),
+    wishes: () => wish,
     quiet() {
       newest++;
       wish++;

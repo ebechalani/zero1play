@@ -1,0 +1,125 @@
+@layer theme, base, components, utilities;
+
+/* The light comes from the upper left in every language, so shadows and highlights use left and right on purpose. */
+@layer components {
+  .shop-piece {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--m);
+    height: var(--m);
+  }
+  .shop-piece[data-kind='note'] { width: calc(var(--m) * 1.62); }
+  .shop-piece-face {
+    --s: calc(var(--m) * var(--grow));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--s) * 0.96);
+    height: calc(var(--s) * 0.96);
+    margin-top: calc(var(--s) * -0.05);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 34% 28%, var(--light), var(--base) 68%);
+    box-shadow:
+      0 calc(var(--s) * 0.055) 0 var(--deep),
+      0 calc(var(--s) * 0.075) calc(var(--s) * 0.03) var(--shade),
+      calc(var(--s) * 0.03) calc(var(--s) * 0.12) calc(var(--s) * 0.09) rgb(30 42 90 / 0.3),
+      inset calc(var(--s) * -0.02) calc(var(--s) * -0.03) calc(var(--s) * 0.04) var(--deep),
+      inset calc(var(--s) * 0.02) calc(var(--s) * 0.025) calc(var(--s) * 0.02) rgb(255 255 255 / 0.75);
+    color: var(--color-ink);
+    line-height: 1;
+  }
+  /* The hollow in the middle of a coin. */
+  .shop-piece[data-kind='coin'] > .shop-piece-face::before {
+    content: '';
+    position: absolute;
+    inset: 13%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 66% 74%, #fff, color-mix(in oklab, var(--light) 72%, #fff) 60%, color-mix(in oklab, var(--base) 55%, #fff));
+    box-shadow:
+      inset calc(var(--s) * 0.018) calc(var(--s) * 0.026) calc(var(--s) * 0.03) color-mix(in srgb, var(--deep) 75%, transparent),
+      0 calc(var(--s) * 0.014) 0 rgb(255 255 255 / 0.65);
+  }
+  /* The highlight on the rim. */
+  .shop-piece-face::after {
+    content: '';
+    position: absolute;
+    top: 8.5%;
+    left: 15%;
+    width: 20%;
+    height: 8%;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.85);
+    transform: rotate(-38deg);
+  }
+  .shop-piece b {
+    position: relative;
+    font-size: calc(var(--s) * min(0.52, 0.86 / var(--digits)));
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .shop-piece small {
+    position: relative;
+    margin-top: calc(var(--s) * -0.035);
+    font-size: calc(var(--s) * 0.17);
+    font-weight: 600;
+    line-height: 1;
+    opacity: 0.85;
+  }
+  .shop-piece small:lang(ar) { margin-top: calc(var(--s) * -0.02); }
+
+  .shop-piece[data-kind='note'] > .shop-piece-face {
+    width: calc(var(--m) * 1.58);
+    height: calc(var(--m) * 0.9);
+    margin-top: calc(var(--m) * -0.04);
+    border-radius: calc(var(--m) * 0.13);
+    background: linear-gradient(155deg, var(--light), color-mix(in oklab, var(--light) 45%, var(--base)) 45%, var(--base));
+    box-shadow:
+      0 calc(var(--m) * 0.035) 0 var(--deep),
+      calc(var(--m) * 0.03) calc(var(--m) * 0.1) calc(var(--m) * 0.08) rgb(30 42 90 / 0.28),
+      inset calc(var(--m) * 0.015) calc(var(--m) * 0.02) 0 rgb(255 255 255 / 0.7);
+  }
+  /* A pale oval for the number, inside a frame. */
+  .shop-piece[data-kind='note'] > .shop-piece-face::before {
+    content: '';
+    position: absolute;
+    inset: 9% 6%;
+    border: calc(var(--m) * 0.022) solid color-mix(in srgb, var(--deep) 60%, transparent);
+    border-radius: calc(var(--m) * 0.08);
+    background: radial-gradient(ellipse 56% 74% at 50% 50%, rgb(255 255 255 / 0.95) 60%, transparent 62%);
+  }
+  .shop-piece[data-kind='note'][data-long] > .shop-piece-face::before { background: radial-gradient(ellipse 74% 66% at 50% 50%, rgb(255 255 255 / 0.95) 60%, transparent 62%); }
+  .shop-piece[data-kind='note'] > .shop-piece-face::after { top: 6%; left: 7%; width: 11%; height: 7%; transform: rotate(-20deg); }
+  /* A Zero and a One in two corners. */
+  .shop-piece i {
+    position: absolute;
+    border-radius: 99px;
+  }
+  .shop-piece i:first-child {
+    bottom: 17%;
+    left: 10.5%;
+    width: calc(var(--m) * 0.14);
+    height: calc(var(--m) * 0.14);
+    border: calc(var(--m) * 0.045) solid var(--deep);
+  }
+  .shop-piece i:nth-child(2) {
+    top: 17%;
+    right: 11.5%;
+    width: calc(var(--m) * 0.055);
+    height: calc(var(--m) * 0.15);
+    background: var(--deep);
+  }
+  .shop-piece[data-kind='note'] b { font-size: calc(var(--m) * min(0.5, 1.72 / var(--digits))); }
+  .shop-piece[data-kind='note'] small { font-size: calc(var(--m) * 0.16); }
+
+  .shop-pile {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .shop-pile > span { position: absolute; }
+}

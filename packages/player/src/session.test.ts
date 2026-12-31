@@ -71,6 +71,11 @@ describe('a game', () => {
     expect(game.getState()).toMatchObject({ phase: 'playing', roundIndex: 1, hint: 0 });
     expect(game.result().rounds).toBe(0);
   });
+  it('knows whether there is an answer, also without hints', () => {
+    const skill = { ...engine, help: () => 'tips' } as unknown as EngineLogic;
+    const kinds = [engine, skill].flatMap((one) => [true, false].map((hints) => play({ activity: activity({ hints }), engines: { memory: one } }).game));
+    expect(kinds.map(({ helps, asks }) => [helps, asks])).toEqual([['answer', true], ['none', true], ['tips', false], ['none', false]]);
+  });
   it('gives no hints when the teacher switched them off', () => {
     expect(play({ activity: activity({ hints: false }) }).game.help()).toBeNull();
   });

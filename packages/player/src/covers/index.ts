@@ -14,14 +14,24 @@ import { cover as typing } from './typing.tsx';
 import { cover as music } from './music.tsx';
 import { cover as pointer } from './pointer.tsx';
 import { cover as trace } from './trace.tsx';
+import { cover as maze } from './maze.tsx';
 import { cover as dots } from './dots.tsx';
+import { cover as jigsaw } from './jigsaw.tsx';
+import { cover as tangram } from './tangram.tsx';
+import { cover as differences } from './differences.tsx';
+import { cover as paint } from './paint.tsx';
 import { cover as where } from './where.tsx';
+import { cover as football } from './football.tsx';
 import { cover as order } from './order.tsx';
 import { cover as treasure } from './treasure.tsx';
 import { cover as circuit } from './circuit.tsx';
 import { cover as pilot } from './pilot.tsx';
+import { cover as shop } from './shop.tsx';
+import { cover as fractions } from './fractions.tsx';
+import { cover as numberLine } from './number-line.tsx';
 import { cover as discover } from './discover.tsx';
 import { cover as quiz } from './quiz.tsx';
+import { cover as numberHunt } from './number-hunt.tsx';
 import { cover as sums } from './sums.tsx';
 
 export const COVERS: Readonly<Record<EngineId, EngineCover>> = {
@@ -38,14 +48,24 @@ export const COVERS: Readonly<Record<EngineId, EngineCover>> = {
   music,
   pointer,
   trace,
+  maze,
   dots,
+  jigsaw,
+  tangram,
+  differences,
+  paint,
   where,
+  football,
   order,
   treasure,
   circuit,
   pilot,
+  shop,
+  fractions,
+  'number-line': numberLine,
   discover,
   quiz,
+  'number-hunt': numberHunt,
   sums,
 };
 

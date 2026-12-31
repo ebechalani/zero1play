@@ -13,14 +13,24 @@ import { typing } from './typing/logic.ts';
 import { music } from './music/logic.ts';
 import { pointer } from './pointer/logic.ts';
 import { trace } from './trace/logic.ts';
+import { maze } from './maze/logic.ts';
 import { dots } from './dots/logic.ts';
+import { jigsaw } from './jigsaw/logic.ts';
+import { tangram } from './tangram/logic.ts';
+import { differences } from './differences/logic.ts';
+import { paint } from './paint/logic.ts';
 import { where } from './where/logic.ts';
+import { football } from './football/logic.ts';
 import { order } from './order/logic.ts';
 import { treasure } from './treasure/logic.ts';
 import { circuit } from './circuit/logic.ts';
 import { pilot } from './pilot/logic.ts';
+import { shop } from './shop/logic.ts';
+import { fractions } from './fractions/logic.ts';
+import { numberLine } from './number-line/logic.ts';
 import { discover } from './discover/logic.ts';
 import { quiz } from './quiz/logic.ts';
+import { numberHunt } from './number-hunt/logic.ts';
 import { sums } from './sums/logic.ts';
 
 /** Every engine this version of the app can run. Adding an engine means adding a line here and in `views.ts`. */
@@ -38,14 +48,24 @@ export const ENGINES: Readonly<Record<EngineId, EngineLogic>> = {
   music,
   pointer,
   trace,
+  maze,
   dots,
+  jigsaw,
+  tangram,
+  differences,
+  paint,
   where,
+  football,
   order,
   treasure,
   circuit,
   pilot,
+  shop,
+  fractions,
+  'number-line': numberLine,
   discover,
   quiz,
+  'number-hunt': numberHunt,
   sums,
 };
 

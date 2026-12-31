@@ -1,0 +1,91 @@
+@layer theme, base, components, utilities;
+
+/* Millimetres on paper. Everything can be read without colours. */
+@layer components {
+  .shop-paper {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8mm;
+    min-width: 0;
+    height: 100%;
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-semibold);
+  }
+  .shop-paper[data-row] { justify-content: center; gap: 4mm; font-size: 9mm; }
+  .shop-paper[data-task='shelf'] { flex-direction: column; justify-content: center; gap: 4mm; }
+  .shop-paper-part { display: flex; align-items: center; gap: 4mm; }
+  .shop-paper-thing {
+    position: relative;
+    display: grid;
+    flex: none;
+    justify-items: center;
+    width: 27mm;
+  }
+  .shop-paper-thing > .z1-picture { width: 23mm; height: 23mm; }
+  .shop-paper-thing > b {
+    padding: 0.4mm 3mm 0.7mm;
+    border: 0.5mm solid var(--color-ink);
+    border-radius: 3mm;
+    background: #fff;
+    font-size: 4.8mm;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .shop-paper-thing[data-right]::after,
+  .shop-paper-piece[data-right]::after {
+    content: '';
+    position: absolute;
+    inset: -1.6mm;
+    border: 0.9mm solid var(--color-leaf-deep);
+    border-radius: 99mm;
+  }
+  .shop-paper-thing[data-right]::after { border-radius: 8mm; }
+  .shop-paper-pieces {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 3.6mm;
+  }
+  .shop-paper-pieces[data-wide] { flex: 1; }
+  .shop-paper-piece {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 15.500mm;
+    height: 15.500mm;
+    border: 0.6mm solid var(--color-ink);
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: inset 0 0 0 0.9mm #fff, inset 0 0 0 1.2mm var(--color-ink-3);
+    line-height: 1;
+  }
+  .shop-paper-piece > b { font-size: 6.2mm; }
+  .shop-paper-piece > small { font-size: 2.6mm; }
+  .shop-paper-piece[data-kind='note'] { width: 27mm; height: 14.500mm; border-radius: 2mm; }
+  .shop-paper-piece[data-long] > b { font-size: 5mm; }
+  .shop-paper-sum {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2.5mm;
+    font-size: 6.5mm;
+    white-space: nowrap;
+  }
+  .shop-paper-amount { white-space: nowrap; }
+  .shop-paper .z1-print-answer { font-size: 6mm; }
+  .shop-paper-ask {
+    display: flex;
+    align-items: center;
+    gap: 4mm;
+    font-size: 5mm;
+  }
+  .shop-paper-ask > .shop-paper-amount { padding: 0.5mm 3mm; border-radius: 3mm; background: #eceffa; font-size: 6mm; }
+  .shop-paper-ask .shop-paper-piece { zoom: 0.72; }
+  .shop-paper-shelf { display: flex; gap: 5mm; }
+}

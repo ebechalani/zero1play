@@ -76,6 +76,8 @@ export interface Game extends StoreApi<GameState> {
   readonly difficulty: Difficulty;
   /** How this game can help. */
   readonly helps: Help;
+  /** Does it ask something that has an answer? A goal or a painted picture has none, and gets other praise. */
+  readonly asks: boolean;
   /** What the stage reports. Returns whether it counted, so the player only reacts to answers that did. */
   attempt(report: AttemptReport): 'first-try' | 'correct' | 'retry' | 'ignored';
   /** Everything in the round is right. From here on nothing can be lost any more, and no help is needed. */
@@ -120,7 +122,8 @@ export function createGame(options: GameOptions): Game {
   let seed = saved?.seed ?? options.seed ?? newSeed();
   const plan = () => planActivity(activity, engines, library, { lang, numerals, difficulty, seed });
   const first = plan();
-  const helps = rules.hints ? (first.engine.help?.(first.config) ?? 'answer') : 'none';
+  const canHelp = first.engine.help?.(first.config) ?? 'answer';
+  const helps = rules.hints ? canHelp : 'none';
   let rounds = first.rounds;
   let startedAt = saved?.startedAt ?? nowIso();
   /** Questions of this round that were answered already. */
@@ -169,6 +172,7 @@ export function createGame(options: GameOptions): Game {
     config: first.config,
     difficulty,
     helps,
+    asks: canHelp === 'answer',
     rounds: () => rounds,
     attempt({ question, correct, resourceId }) {
       const state = get();

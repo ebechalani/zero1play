@@ -1,0 +1,194 @@
+@layer theme, base, components, utilities;
+
+/* The stall, what is sold there, and its prices. */
+@layer components {
+  .shop-good {
+    container-type: inline-size;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+  .shop-good > .z1-picture {
+    flex: 0 1 auto;
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 1;
+  }
+  .shop-tag {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.3em;
+    margin-top: -0.28em;
+    padding: 0.08em 0.55em 0.12em 0.38em;
+    border-radius: 0.7em;
+    background: linear-gradient(to bottom, #fff0b8, var(--color-yellow-light) 40%, var(--color-yellow));
+    box-shadow:
+      inset 0 0.06em 0.03em rgb(255 255 255 / 0.8),
+      0 0.1em 0 var(--color-yellow-deep),
+      0 0.18em 0.22em rgb(30 42 90 / 0.3);
+    font-size: min(var(--tag, 1.5rem), calc(var(--room, 185) * 1cqw / var(--digits)));
+    line-height: 1.12;
+    white-space: nowrap;
+  }
+  .shop-tag b { font-weight: 700; }
+  .shop-tag small { font-size: 0.55em; }
+  /* The hole for the string. */
+  .shop-tag > i {
+    width: 0.3em;
+    height: 0.3em;
+    border-radius: 50%;
+    background: #fffcf5;
+    box-shadow: inset 0.04em 0.06em 0.08em rgb(163 74 8 / 0.75), 0 0 0 0.06em var(--color-yellow-deep);
+  }
+  .shop-sold > .shop-tag { background: linear-gradient(to bottom, #dff7c4, var(--color-leaf-light) 45%, var(--color-leaf)); box-shadow: inset 0 0.06em 0.03em rgb(255 255 255 / 0.8), 0 0.1em 0 var(--color-leaf-deep), 0 0.18em 0.22em rgb(30 42 90 / 0.3); }
+  .shop-sold > .shop-tag > i { box-shadow: inset 0.04em 0.06em 0.08em rgb(27 114 86 / 0.75), 0 0 0 0.06em var(--color-leaf-deep); }
+  .shop-sold > .z1-picture { animation: shop-hop calc(var(--time) * 0.6) ease-in-out 2; }
+
+  /* A thing that can be carried. */
+  .shop-good-card {
+    --tag: calc(var(--m) * 0.21);
+    width: calc(var(--m) * 0.84);
+    height: var(--m);
+    padding: calc(var(--m) * 0.05) calc(var(--m) * 0.05) calc(var(--m) * 0.09);
+    border-radius: calc(var(--m) * 0.2);
+    background: linear-gradient(160deg, #fff 40%, #eaf0ff);
+    box-shadow:
+      inset 0 0.125rem 0 #fff,
+      0 calc(var(--m) * 0.04) 0 #b9c7ee,
+      0 calc(var(--m) * 0.09) calc(var(--m) * 0.08) rgb(30 42 90 / 0.28);
+  }
+  .shop-good-card > .shop-tag { padding-inline: 0.35em; }
+  .shop-good-card > .shop-tag > i { display: none; }
+  .shop-choices .z1-tile-cap {
+    --tag: calc(var(--s) * 0.2);
+    padding: calc(var(--s) * 0.06) calc(var(--s) * 0.06) calc(var(--s) * 0.09);
+  }
+  .shop-sum b { font-size: min(calc(var(--h) * 0.5), calc(var(--w) * 1.4 / var(--digits))); }
+
+  /* ---------- The stall ---------- */
+
+  .shop-stall { position: absolute; }
+  .shop-stall > .shop-awning {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: visible;
+  }
+  .shop-wall {
+    position: absolute;
+    inset: calc(var(--roof) * 0.5) 3.5% 0;
+    border-inline: clamp(6px, calc(var(--stall-w) * 0.03), 16px) solid;
+    border-color: #d59a5c #b97b41;
+    border-radius: 0 0 14px 14px;
+    background: linear-gradient(to bottom, #b9e2fb, #e6f6ff 34%, #fff6df);
+  }
+  .shop-wall::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(var(--roof) * 0.85);
+    background: linear-gradient(to bottom, rgb(30 42 90 / 0.34), transparent);
+  }
+  .shop-inside {
+    position: absolute;
+    inset: calc(var(--roof) * 1.08) 8% calc(var(--stall-h) * 0.17);
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: flex-end;
+    gap: 3%;
+  }
+  .shop-friend {
+    flex: none;
+    height: min(100%, 15rem, calc(var(--stall-w) * 0.42));
+  }
+  /* A narrow stall has a shelf for the goods, and the friend stands below it. */
+  .shop-stall[data-tall] > .shop-inside {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .shop-stall[data-tall] .shop-things {
+    position: relative;
+    width: 100%;
+    height: auto;
+    padding-bottom: calc(var(--stall-h) * 0.035);
+  }
+  .shop-stall[data-tall] .shop-things::after {
+    content: '';
+    position: absolute;
+    right: -8%;
+    bottom: 0;
+    left: -8%;
+    height: calc(var(--stall-h) * 0.03);
+    border-radius: 99px;
+    background: linear-gradient(to bottom, #ffe3b4 30%, var(--color-wood) 30%, var(--color-wood-deep));
+    box-shadow: 0 0.25rem 0.375rem rgb(94 52 24 / 0.35);
+  }
+  .shop-stall[data-tall] .shop-friend { height: 44%; }
+  .shop-things {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    justify-content: space-evenly;
+    gap: 3%;
+    min-width: 0;
+    height: 100%;
+  }
+  .shop-things > .shop-good,
+  .shop-good-place {
+    --tag: clamp(1.125rem, min(var(--stall-w) * 0.075, var(--stall-h) * 0.13), 2.5rem);
+    --room: 215;
+    flex: 1 1 50%;
+    min-width: 0;
+    height: min(98%, var(--stall-w) * 0.7);
+  }
+  .shop-paid {
+    flex: 1 1 50%;
+    height: 70%;
+  }
+  /* The goods and their prices are the question. Where there is only one row, they get all of it. */
+  .shop-stage[data-task='total'] .shop-stall:not([data-tall]) .shop-friend { display: none; }
+  .shop-stage[data-task='total'] .shop-good-place { height: 98%; }
+  .shop-stage[data-task='total'] .shop-things { gap: 1%; }
+  .shop-stage[data-task='change'] .shop-friend { height: min(88%, 15rem, calc(var(--stall-w) * 0.34)); }
+  .shop-board {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: calc(var(--stall-h) * 0.18);
+    border-radius: clamp(8px, calc(var(--stall-h) * 0.05), 20px);
+    background:
+      linear-gradient(to bottom, #ffe3b4 0 16%, transparent 16%),
+      repeating-linear-gradient(90deg, transparent 0 3.2rem, rgb(142 90 52 / 0.28) 3.2rem 3.3rem),
+      linear-gradient(to bottom, var(--color-wood) 16%, #e3a861 60%, var(--color-wood-deep));
+    box-shadow: 0 0.25rem 0 var(--color-wood-shade), 0 0.625rem 0.75rem rgb(94 52 24 / 0.35);
+  }
+  .shop-board > .z1-fit-text {
+    position: absolute;
+    inset: 18% 4% 4%;
+    color: #6b3a17;
+    font-size: clamp(1rem, calc(var(--stall-h) * 0.1), 2rem);
+    line-height: 1.1;
+  }
+  .shop-board > .z1-fit-text:lang(ar) { line-height: 1.5; }
+  .shop-plus {
+    flex: none;
+    align-self: center;
+    color: var(--color-purple-deep);
+    font-size: clamp(1.5rem, calc(var(--stall-w) * 0.1), 4rem);
+    line-height: 1;
+  }
+}
+
+@keyframes shop-hop {
+  50% { transform: translateY(-9%) scale(1.03); }
+}

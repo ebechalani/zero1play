@@ -35,8 +35,8 @@ went through the list of its activities and asked for each one whether a child f
 of game here, too. Only the kinds were compared. The games, pictures, sounds, words and rules of play are our
 own, and nothing was copied.
 
-Version 26.1 of GCompris has 198 activities. **For 100 of them there is a game of that kind here**, and the other 98 are being built (section 3).
-11 kinds of games go beyond that list. [GAMES.md](GAMES.md) shows them all.
+Version 26.1 of GCompris has 198 activities. **For 132 of them there is a game of that kind here**, and the other 66 are being built (section 3).
+16 kinds of games go beyond that list. [GAMES.md](GAMES.md) shows them all.
 
 ## 3. Still planned
 
@@ -44,29 +44,20 @@ These come next, so that no kind of game from the comparison is missing:
 
 | Engine | What children will do |
 | --- | --- |
-| `maze` | Find the way through a maze, also at night or with turns |
-| `jigsaw` | Jigsaws from pictures, and a sliding puzzle |
-| `tangram` | Fill a shape with seven pieces |
-| `differences` | Find what is different between two pictures |
-| `paint` | Colour a picture, paint freely, draw with a wheel |
 | `grid-paint` | Paint squares, also mirrored |
 | `crane` | Lift and place things as in a model |
-| `football` | Shoot and save penalties |
 | `balance` | Roll a ball by tilting the board |
 | `codes` | Braille, morse and Roman numerals |
 | `flight` | Fly through numbers and letters in order |
 | `mix` | Mix paint and light |
 | `lab` | The water cycle, a canal lock, energy for a town |
 | `clock` | Read and set a clock |
-| `shop` | Pay exactly, and give change |
-| `fractions` | Colour, name and compare parts of a whole |
 | `sudoku` | Sudoku with pictures, shapes or numbers |
 | `traffic` | Free the way for the taxi |
 | `tower` | Build the same tower, and move a tower ring by ring |
 | `scales` | Balance two pans with things or weights |
 | `share` | Share fairly between friends |
 | `compare` | More, less or equal; even or odd |
-| `number-line` | Neighbours of a number, jumps, places on a line |
 | `lights` | Switch off every window of a house |
 | `map-colors` | Neighbours need different colours |
 | `train` | Remember a train and build it again |
@@ -75,7 +66,6 @@ These come next, so that no kind of game from the comparison is missing:
 | `calendar` | Find a day, and count days |
 | `family` | Who is who in a family tree |
 | `secret-code` | Open a lock by clever trying, and guess a number |
-| `number-hunt` | Collect every number or sum that fits a rule |
 | `reach` | Combine numbers until a goal is reached |
 | `chess` | From the first piece to a whole match |
 | `draughts` | Draughts against a friend |

@@ -9,14 +9,24 @@ import typing from './templates/typing.ts';
 import music from './templates/music.ts';
 import pointer from './templates/pointer.ts';
 import trace from './templates/trace.ts';
+import maze from './templates/maze.ts';
 import dots from './templates/dots.ts';
+import jigsaw from './templates/jigsaw.ts';
+import tangram from './templates/tangram.ts';
+import differences from './templates/differences.ts';
+import paint from './templates/paint.ts';
 import where from './templates/where.ts';
+import football from './templates/football.ts';
 import order from './templates/order.ts';
 import treasure from './templates/treasure.ts';
 import circuit from './templates/circuit.ts';
 import pilot from './templates/pilot.ts';
+import shop from './templates/shop.ts';
+import fractions from './templates/fractions.ts';
+import numberLine from './templates/number-line.ts';
 import discover from './templates/discover.ts';
 import quiz from './templates/quiz.ts';
+import numberHunt from './templates/number-hunt.ts';
 import sums from './templates/sums.ts';
 import memory from './templates/memory.ts';
 
@@ -27,14 +37,24 @@ const templates: TemplateDraft[] = [
   ...music,
   ...pointer,
   ...trace,
+  ...maze,
   ...dots,
+  ...jigsaw,
+  ...tangram,
+  ...differences,
+  ...paint,
   ...where,
+  ...football,
   ...order,
   ...treasure,
   ...circuit,
   ...pilot,
+  ...shop,
+  ...fractions,
+  ...numberLine,
   ...discover,
   ...quiz,
+  ...numberHunt,
   ...sums,
   ...memory,
 ];
