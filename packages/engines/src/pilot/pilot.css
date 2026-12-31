@@ -46,7 +46,7 @@
     grid-template: 'window window' minmax(0, 1fr) 'left right' auto / minmax(0, 1fr) auto;
     padding-bottom: calc(var(--f) * 1.5);
   }
-  .pi-stage[data-side='below']:has(.pi-engine[data-rudder]) {
+  .pi-stage[data-side='below']:not([data-roomy]):has(.pi-engine[data-rudder]) {
     justify-content: space-evenly;
   }
   .pi-stage[data-side='below']:not(:has(> .pi-left)) {
@@ -290,6 +290,7 @@
   .pi-stage[data-side='below']:has(.pi-gauge + .pi-pair) .pi-button[data-size='big'] {
     --size: calc(var(--u) * 1.2);
   }
+  .pi-stage[data-roomy] .pi-gauge,
   .pi-stage[data-side='below'] .pi-left:not(:has(.pi-pair)) .pi-gauge {
     width: calc(var(--u) * 2.3);
   }
@@ -383,7 +384,7 @@
   .pi-arrow[data-to='down'] { transform: translate(-50%, -50%) translateY(150%); }
   .pi-arrow[data-to='left'] { transform: translate(-50%, -50%) translateX(-150%); }
   .pi-arrow[data-to='right'] { transform: translate(-50%, -50%) translateX(150%); }
-  .pi-arrow[data-to='rest'] { transform: translate(-50%, -50%) translateY(-135%); }
+  .pi-arrow[data-to='rest'] { transform: translate(-50%, -50%) translateX(165%); }
   .pi-stage[data-advice='up'] .pi-arrow[data-to='up'],
   .pi-stage[data-advice='down'] .pi-arrow[data-to='down'],
   .pi-stage[data-advice='left'] .pi-arrow[data-to='left'],
@@ -468,24 +469,39 @@
     gap: calc(var(--f) * 0.8);
   }
   /* Below the window there is only room for the buttons. The belly of the submarine shows the water, too. */
-  .pi-stage[data-side='below'] .pi-left:has(.pi-engine) .pi-tank {
+  .pi-stage[data-side='below']:not([data-roomy]) .pi-left:has(.pi-engine) .pi-tank {
     display: none;
   }
-  .pi-stage[data-side='below'] .pi-engine[data-rudder] {
+  .pi-stage[data-side='below']:not([data-roomy]) .pi-engine[data-rudder] {
     grid-template-columns: auto auto;
     align-items: center;
   }
-  .pi-stage[data-side='below'] .pi-engine[data-rudder] .pi-speed {
+  .pi-stage[data-side='below']:not([data-roomy]) .pi-engine[data-rudder] .pi-speed {
     width: var(--u);
   }
-  .pi-stage[data-side='below'] .pi-engine[data-rudder] .pi-pair {
+  .pi-stage[data-side='below']:not([data-roomy]) .pi-engine[data-rudder] .pi-pair {
     grid-column: 1 / -1;
   }
-  .pi-stage[data-side='below']:has(.pi-engine[data-rudder]) > .pi-right {
+  /* On a tablet there is: lamps and propeller one above the other, and the rudder beside them. */
+  .pi-stage[data-roomy] .pi-engine[data-rudder] {
+    grid-template: 'speed rudder' auto 'pair rudder' auto / auto auto;
+    align-items: center;
+    column-gap: calc(var(--f) * 1.2);
+  }
+  .pi-stage[data-roomy] .pi-engine[data-rudder] > .pi-speed {
+    grid-area: speed;
+  }
+  .pi-stage[data-roomy] .pi-engine[data-rudder] > .pi-pair {
+    grid-area: pair;
+  }
+  .pi-stage[data-roomy] .pi-engine[data-rudder] > .pi-button {
+    grid-area: rudder;
+  }
+  .pi-stage[data-side='below']:not([data-roomy]):has(.pi-engine[data-rudder]) > .pi-right {
     flex-direction: column;
     gap: calc(var(--f) * 0.8);
   }
-  .pi-stage[data-side='below']:has(.pi-engine[data-rudder]) .pi-button[data-size='tall'] {
+  .pi-stage[data-side='below']:not([data-roomy]):has(.pi-engine[data-rudder]) .pi-button[data-size='tall'] {
     --size: calc(var(--u) * 1.06);
   }
   .pi-speed {
@@ -563,6 +579,26 @@
   }
   .pi-bubbles circle:nth-child(3) {
     animation-delay: -340ms;
+  }
+  .pi-compass {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(var(--u) * 1.15);
+    height: calc(var(--u) * 1.15);
+    pointer-events: none;
+  }
+  .pi-compass svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .pi-stage:not([data-calm]) .pi-compass-nudge {
+    animation: pi-point-right calc(900ms / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .pi-stage:not([data-calm]) .pi-compass[data-to='left'] .pi-compass-nudge {
+    animation-name: pi-point-left;
   }
   .pi-lamplight {
     opacity: 0;
@@ -670,6 +706,11 @@
     top: 0.625rem;
     font-size: clamp(1.125rem, calc(var(--u) * 0.27), 1.75rem);
   }
+  /* There the station is at the top, and the way it came is free. */
+  .pi-stage[data-look='planets'][data-upright] .pi-fact {
+    top: auto;
+    bottom: 0.625rem;
+  }
   .pi-fact > span {
     animation: pi-pop calc(320ms / var(--z1-speed, 1)) var(--ease-toy, ease-out) backwards;
   }
@@ -689,6 +730,12 @@
   }
   @keyframes pi-invite {
     50% { transform: translateY(calc(var(--size) * 0.06)); }
+  }
+  @keyframes pi-point-right {
+    50% { transform: translateX(-1.4px); }
+  }
+  @keyframes pi-point-left {
+    50% { transform: translateX(1.4px); }
   }
   @keyframes pi-boing {
     0% { transform: scale(1.22, 0.7); }

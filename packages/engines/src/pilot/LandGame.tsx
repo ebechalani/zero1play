@@ -4,7 +4,7 @@ import { useLocale } from '@zero1/i18n';
 import { clamp } from '../kit/pictures.ts';
 import { Arrows, Console, Grille, HoldButton, useConsole } from './Console.tsx';
 import { Gauge, needleAt } from './Gauge.tsx';
-import { dangerOf, LAND, landPilot, landScene, moodOf, newLander, padAt, stepLander, type Lander, type LandRound, type Room } from './land.ts';
+import { dangerOf, LAND, landPilot, landScene, moodOf, newLander, padAt, SHIP, stepLander, type Lander, type LandRound, type Room } from './land.ts';
 import { FarHills, Ground, Pad, PAD_BOX, PullSign, Sky, type View } from './LandScene.tsx';
 import type { PilotConfig } from './logic.ts';
 import { LANDER_BOX, LanderDrawing } from './Ship.tsx';
@@ -16,9 +16,12 @@ import { useHands } from './useHeld.ts';
 /** More ground than this would only take away sky. */
 const DEEPEST = 12;
 
+/** Straight down, nobody needs the land at the sides. Without it everything is bigger in a narrow window. */
+const NARROW = 76;
+
 /** The whole scene fits in, and what is left shows more sky, more ground and more land to the sides. */
-function viewOf(width: number, height: number): View {
-  const scale = Math.min(width / LAND.width, height / LAND.height);
+function viewOf(width: number, height: number, sideways: boolean): View {
+  const scale = Math.min(width / (sideways ? LAND.width : NARROW), height / LAND.height);
   const [w, h] = [width / scale, height / scale];
   const bottom = LAND.height + Math.min(DEEPEST, (h - LAND.height) * 0.3);
   return { left: (LAND.width - w) / 2, top: bottom - h, width: w, height: h, scale };
@@ -31,7 +34,7 @@ export function LandGame({ round, env, api }: StageProps<PilotConfig, LandRound>
   const [ship, body, pad, far] = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)];
   const needle = useRef<SVGGElement>(null);
   const scene = useMemo(() => landScene(round), [round]);
-  const view = useMemo(() => viewOf(room.width, room.height), [room]);
+  const view = useMemo(() => viewOf(room.width, room.height, round.sideways), [room, round]);
   const free: Room = { left: view.left, right: view.left + view.width, top: view.top };
   const hands = useHands({ root, controls: round.sideways ? ['up', 'left', 'right'] : ['up'], space: 'up', disabled: env.paused || env.reveal, onDown: () => api.sfx('tap') });
   const puff = usePuffs(api);
@@ -61,9 +64,12 @@ export function LandGame({ round, env, api }: StageProps<PilotConfig, LandRound>
       if (now.phase === 'waiting') return { press: 'up', words: S.tipFlame };
       const { up, left, right } = landPilot(scene, now);
       if (up) return { press: 'up', words: S.tipFlame };
+      if (hands.held.current.up) return { press: null, words: S.tipSink };
       return left || right ? { press: left ? 'left' : 'right', words: S.tipArrow } : { press: null, words: S.tipSink };
     },
     isGentle: ({ isSoft }) => isSoft,
+    // Whoever never lets go of the flame hangs under the edge of the sky.
+    isStuck: (now) => now.y < free.top + SHIP.height + 2,
   });
 
   const size = (width: number, height: number) => ({ width: width * view.scale, height: height * view.scale });

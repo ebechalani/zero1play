@@ -59,15 +59,21 @@ const Cable = ({ d, tone = 'blue', isLive = true }: { d: string; tone?: 'blue' |
   </g>
 );
 
-const Lamp = ({ x, y, size = 1 }: { x: number; y: number; size?: number }) => (
+const Lamp = ({ x, y, size = 1, isAsleep = false }: { x: number; y: number; size?: number; isAsleep?: boolean }) => (
   <g transform={`translate(${x} ${y}) scale(${size})`}>
-    <circle cy="-1" r="25" fill="url(#circuit-cover-glow)" />
-    <path d="M-4 9V6Q-10 2 -10 -5a10 10 0 0 1 20 0Q10 2 4 6V9Z" fill="url(#circuit-cover-glass)" />
+    {!isAsleep && <circle cy="-1" r="25" fill="url(#circuit-cover-glow)" />}
+    <path d="M-4 9V6Q-10 2 -10 -5a10 10 0 0 1 20 0Q10 2 4 6V9Z" fill={isAsleep ? 'url(#circuit-cover-snow)' : 'url(#circuit-cover-glass)'} />
     <path d="M-4 8H4V12Q4 14 0 14T-4 12Z" fill="#8b99c9" />
     <path d="M-4 10.5H4" stroke="#5b699f" strokeWidth="1.2" />
-    <circle cx="-3.4" cy="-4.5" r="1.3" fill="#1e2a5a" />
-    <circle cx="3.4" cy="-4.5" r="1.3" fill="#1e2a5a" />
-    <path d="M-2.4 -1.6Q0 0.8 2.4 -1.6" fill="none" stroke="#1e2a5a" strokeWidth="1.2" strokeLinecap="round" />
+    {isAsleep ? (
+      <path d="M-5.4 -4.6q1.9 1.7 3.8 0M1.6 -4.6q1.9 1.7 3.8 0M-1.6 -0.4h3.2" fill="none" stroke="#1e2a5a" strokeWidth="1.2" strokeLinecap="round" />
+    ) : (
+      <>
+        <circle cx="-3.4" cy="-4.5" r="1.3" fill="#1e2a5a" />
+        <circle cx="3.4" cy="-4.5" r="1.3" fill="#1e2a5a" />
+        <path d="M-2.4 -1.6Q0 0.8 2.4 -1.6" fill="none" stroke="#1e2a5a" strokeWidth="1.2" strokeLinecap="round" />
+      </>
+    )}
   </g>
 );
 
@@ -103,13 +109,25 @@ const Fan = ({ x, y }: { x: number; y: number }) => (
   </g>
 );
 
-/** A loop with one gap that is just being closed. */
+/** The lamp sleeps, because one piece is missing. Here it comes. */
 const Loop = () => (
   <Board x={16} y={9} width={88} height={60} studs={[[60, 39], [38, 39], [82, 39]]}>
-    <Cable d="M48 60H28V20H60M60 20H92V29M92 51V60H74" />
-    <Cable d="M97 33L88 47" tone="orange" isLive={false} />
-    <Lamp x={60} y={22} size={1.05} />
+    <Cable d="M48 60H28V20H60M60 20H92V29M92 51V60H74" isLive={false} />
+    <rect x="83" y="31" width="18" height="18" rx="6" fill="#fbbf24" fillOpacity="0.25" stroke="#fbbf24" strokeWidth="2" strokeDasharray="4 2.6" />
+    <Cable d="M96 33L87 46" tone="orange" isLive={false} />
+    <Lamp x={60} y={22} size={1.2} isAsleep />
     <Battery x={60} y={60} />
+  </Board>
+);
+
+/** One switch for two lamps side by side. */
+const Lamps = () => (
+  <Board x={12} y={8} width={96} height={62}>
+    <Cable d="M28 40V18H92V60H28V40M61 18V60" />
+    <Battery x={28} y={38} tilt={-90} />
+    <Lamp x={61} y={37} size={1.05} />
+    <Lamp x={92} y={37} size={1.05} />
+    <Switch x={45} y={60} isOn />
   </Board>
 );
 
@@ -135,24 +153,25 @@ const Doors = () => (
   </Board>
 );
 
-/** Two ways for the current, and more parts beside the board. */
+/** Two ways for the current, with orange cables, like everything that children lay themselves. */
 const Workshop = () => (
-  <Board x={12} y={7} width={96} height={64} studs={[[24, 20], [96, 58], [78, 58]]}>
-    <Cable d="M24 58V39H96V20H42V39M24 58H60V39" />
-    <Lamp x={42} y={21} size={0.85} />
-    <Fan x={74} y={20} />
+  <Board x={12} y={7} width={96} height={64} studs={[[42, 20], [78, 20]]}>
+    <Cable d="M24 58V20H96V58H24M24 39H96" tone="orange" />
+    <Lamp x={60} y={18} size={0.85} />
+    <Fan x={60} y={41} />
     <Battery x={42} y={58} />
-    <Switch x={80} y={39} isOn />
-    <Cable d="M80 60L94 55" tone="orange" isLive={false} />
+    <Switch x={78} y={58} isOn />
   </Board>
 );
 
 function Cover({ config }: CoverProps) {
-  const { mode } = config as { mode?: string };
+  const { mode, levels } = config as { mode?: string; levels?: Record<number, { tasks?: string[] }> };
+  /** A game that begins with a switch shows one. */
+  const light = levels?.[1]?.tasks?.includes('switch') ? <Lamps /> : <Loop />;
   return (
     <Scene>
       <Paints />
-      {mode === 'gates' ? <Doors /> : mode === 'free' ? <Workshop /> : <Loop />}
+      {mode === 'gates' ? <Doors /> : mode === 'free' ? <Workshop /> : light}
     </Scene>
   );
 }

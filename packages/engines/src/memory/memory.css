@@ -314,7 +314,6 @@
     height: var(--high);
     border-radius: 99px;
     background: linear-gradient(100deg, var(--color-blue-light), var(--color-blue) 55%, var(--color-blue-deep));
-    animation: mem-wave calc(0.56s / var(--z1-speed)) calc(var(--turn) * -0.13s / var(--z1-speed)) ease-in-out infinite alternate paused;
   }
   .mem-wave > i:nth-child(1) { --high: 30%; --turn: 1; }
   .mem-wave > i:nth-child(2) { --high: 56%; --turn: 4; }
@@ -339,7 +338,7 @@
     opacity: 1;
   }
   .mem-sound[data-sounding] > .mem-wave > i {
-    animation-play-state: running;
+    animation: mem-wave calc(0.56s / var(--z1-speed)) calc(var(--turn) * -0.13s / var(--z1-speed)) ease-in-out infinite alternate;
   }
   .mem-sound[data-sounding] > .mem-what {
     scale: 0.7;

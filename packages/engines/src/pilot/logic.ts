@@ -110,7 +110,7 @@ export const pilot: EngineLogic<PilotConfig, PilotRound> = {
   createConfig: ({ catalog, preset }) => zPilotConfig.parse(startingConfig('pilot', catalog, preset)),
   instructions: ({ mode }) =>
     ({
-      land: text('Hold the flame button and land softly!', 'Garde le bouton flamme appuyé et pose-toi en douceur !', 'نَضْغَطُ زِرَّ اللَّهَبِ وَنَهْبِطُ بِلُطْفٍ!'),
+      land: text('Brake with the flame and land softly!', 'Freine avec la flamme et pose-toi en douceur !', 'نُبْطِئُ بِاللَّهَبِ وَنَهْبِطُ بِلُطْفٍ!'),
       planets: text('Fly past the planets to the station!', 'Vole entre les planètes jusqu’à la station !', 'لِنَطِرْ بَيْنَ الْكَوَاكِبِ إِلَى الْمَحَطَّةِ!'),
       submarine: text('Collect everything and dive to the round gate!', 'Ramasse tout et plonge jusqu’à la porte ronde !', 'لِنَجْمَعْ كُلَّ شَيْءٍ وَنَغُصْ إِلَى الْبَوَّابَةِ الْمُسْتَدِيرَةِ!'),
     })[mode],

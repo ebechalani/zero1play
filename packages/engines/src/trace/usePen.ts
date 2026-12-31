@@ -2,7 +2,7 @@
 // the finger is drawn without rendering: one path that grows.
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { STEP, useGameLoop } from '@zero1/engine-sdk';
-import { distance, drawn, isDot, pointAt, type Point, type Track } from './track.ts';
+import { distance, drawn, isDot, pointAt, softened, type Point, type Track } from './track.ts';
 
 /** Units a second that a key writes, and the rest between two strokes. */
 const PACE = 70;
@@ -27,7 +27,7 @@ export function usePen({ tracks, isActive, speed, toUnits, onDown, onLine }: Pen
   const wet = useRef<SVGGElement>(null);
   const pen = useRef({ pointer: null as number | null, line: [] as Point[], key: { stroke: 0, at: 0, rest: 0 }, hasKey: false });
 
-  const show = (line: Point[]) => wet.current?.querySelectorAll('path').forEach((path) => path.setAttribute('d', line.length > 0 ? drawn(line) : ''));
+  const show = (line: Point[]) => wet.current?.querySelectorAll('path').forEach((path) => path.setAttribute('d', line.length > 0 ? drawn(softened(line)) : ''));
   const finish = (line: Point[]) => {
     const next = [...ink, line];
     pen.current.line = [];

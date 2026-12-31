@@ -5,8 +5,9 @@ import { Paints, paint, Shine, VINYL } from './paint.tsx';
 import type { SeaScene } from './sea.ts';
 
 const P = 'pi-things';
+export const SHELLS = ['pink', 'yellow', 'purple'] as const;
 
-const Shell = ({ color }: { color: 'pink' | 'yellow' | 'purple' }) => (
+export const Shell = ({ color }: { color: (typeof SHELLS)[number] }) => (
   <g>
     <path d="M-1.6 3 L-2.6 4.6 H2.6 L1.6 3 Z" fill={VINYL[color][2]} />
     <path d="M0 4 C-5.4 3.4 -5.8 -1.4 -4.4 -2.6 C-4 -4.4 -2.4 -4.8 -1.7 -4.2 C-0.9 -5.4 0.9 -5.4 1.7 -4.2 C2.4 -4.8 4 -4.4 4.4 -2.6 C5.8 -1.4 5.4 3.4 0 4 Z" fill={paint(P, color)} />
@@ -15,7 +16,7 @@ const Shell = ({ color }: { color: 'pink' | 'yellow' | 'purple' }) => (
   </g>
 );
 
-const Weed = () => (
+export const Weed = () => (
   <g fill="none" strokeLinecap="round">
     <path d="M-4.6 9 Q-7 3 -2.6 0 T-3 -7.6" stroke={VINYL.leaf[2]} strokeWidth="2.2" />
     <path d="M4 9.6 Q6.8 3.6 2.4 0.4 T3.4 -7" stroke={VINYL.leaf[1]} strokeWidth="2.2" />
@@ -66,7 +67,7 @@ export const Things = memo(function Things({ scene, view, taken }: { scene: SeaS
               <>
                 <circle r="6.6" fill="#fff" opacity="0.2" />
                 <circle r="6.6" fill="none" stroke="#fff" strokeWidth="0.6" opacity="0.7" />
-                <Shell color={(['pink', 'yellow', 'purple'] as const)[i % 3]} />
+                <Shell color={SHELLS[i % SHELLS.length]} />
                 <Shine x={-4} y={-4} rx={1.3} />
               </>
             )}

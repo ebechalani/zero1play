@@ -1,8 +1,12 @@
+import { useState } from 'react';
 import { CATALOG } from '@zero1/content/catalog/index.ts';
 import { CORE_RESOURCES, toResource } from '@zero1/content/resources/index.ts';
-import { zCatalog, type FileRef } from '@zero1/core';
+import { zCatalog, type FileRef, type Lang } from '@zero1/core';
 import { StageHarness, createDemoLibrary, demoFile } from '@zero1/engine-sdk/harness.ts';
-import { quiz } from './logic.ts';
+import { LocaleProvider } from '@zero1/i18n';
+import { UiProvider } from '@zero1/ui';
+import { Editor } from './Editor.tsx';
+import { quiz, zQuizConfig } from './logic.ts';
 import { view } from './view.ts';
 
 /** Any picture that the build could have made. */
@@ -39,3 +43,18 @@ const LONG = 'Here is a long question that a teacher has written on a rainy afte
 export const Longest = game({ mode: 'own', own: { en: [`${LONG} = Write a shorter question / Use even more complicated words / Go home / Ask for a bigger screen / Nothing / Paint the classroom orange`] }, levels: levels({ answers: 6 }) }, 'bg-classroom');
 /** Lines that cannot be used, and only in one language. */
 export const Broken = game({ mode: 'own', own: { fr: ['Pas de réponse', 'Une seule ? = oui', 'Bonne ? = oui / non'] } }, 'bg-classroom');
+
+/** Where teachers write: a broken line is explained at once. */
+export function Writing() {
+  const [config, setConfig] = useState(() => zQuizConfig.parse({ mode: 'own', own: { ...OWN, en: [...OWN.en, 'Which day comes after Monday?'] } }));
+  const lang = (document.documentElement.lang || 'en') as Lang;
+  return (
+    <LocaleProvider lang={lang}>
+      <UiProvider>
+        <div style={{ width: '26rem', maxWidth: '100%', padding: '1rem' }}>
+          <Editor config={config} onChange={setConfig} library={library} lang={lang} difficulty={1} contentLang={lang} pick={() => Promise.resolve([])} />
+        </div>
+      </UiProvider>
+    </LocaleProvider>
+  );
+}

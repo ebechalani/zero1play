@@ -355,8 +355,21 @@
     height: min(100%, 9rem);
     aspect-ratio: 1;
   }
+  .quiz-panel-slim > .quiz-seen {
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem 0.75rem;
+  }
+  .quiz-panel-slim > .quiz-seen > .z1-picture {
+    height: 42%;
+  }
+  .quiz-panel-slim > .quiz-choices {
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
   .quiz-seen-words {
     flex: 1;
+    min-width: 0;
     align-self: stretch;
     font-size: clamp(1.25rem, calc(var(--size) * 0.46), 2.25rem);
     line-height: 1.22;

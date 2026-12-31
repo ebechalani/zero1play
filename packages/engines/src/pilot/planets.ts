@@ -161,9 +161,9 @@ export function planetsScene(round: PlanetsRound): PlanetsScene {
   for (let tries = 0; ; tries++) {
     const count = Math.max(0, round.planets - Math.floor(tries / 60));
     const start = { along: 9, across: between(28, 62) };
-    const station = { along: SPACE.along - 1.5 * round.station, across: between(20, 70), radius: round.station };
+    const station = { along: SPACE.along - 1.7 * round.station, across: between(20, 70), radius: round.station };
     const looks = rng.shuffle(Array.from({ length: LOOKS }, (_, i) => i));
-    const [from, to] = [34, station.along - 1.5 * round.station - 18];
+    const [from, to] = [34, SPACE.along - 3 * round.station - 18];
     const planets = Array.from({ length: count }, (_, i): Planet => {
       const share = count === 1 ? 0.5 : i / (count - 1);
       const line = start.across + (station.across - start.across) * (0.2 + 0.6 * share);

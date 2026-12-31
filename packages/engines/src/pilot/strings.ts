@@ -35,6 +35,7 @@ export const S = defineStrings('pilot', {
   tipAir: { en: 'Hold the air button, and it rises.', fr: 'Garde le bouton air appuyé, et il monte.', ar: 'نَضْغَطُ زِرَّ الْهَوَاءِ فَتَصْعَد.' },
   tipWater: { en: 'Hold the water button, and it sinks.', fr: 'Garde le bouton eau appuyé, et il descend.', ar: 'نَضْغَطُ زِرَّ الْمَاءِ فَتَنْزِل.' },
   tipFaster: { en: 'Turn the propeller faster.', fr: 'Fais tourner l’hélice plus vite.', ar: 'نَجْعَلُ الْمِرْوَحَةَ أَسْرَع.' },
+  tipBack: { en: 'Something is still back there. Let’s fetch it!', fr: 'Il reste quelque chose derrière. Allons le chercher !', ar: 'بَقِيَ شَيْءٌ خَلْفَنَا. لِنَعُدْ إِلَيْهِ!' },
   tipSlower: { en: 'Slow the propeller down.', fr: 'Ralentis l’hélice.', ar: 'نُبْطِئُ الْمِرْوَحَة.' },
 });
 

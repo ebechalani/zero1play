@@ -104,6 +104,7 @@ function MapSquare({ square, round, words, look, isFocus, onPress }: SquareProps
       data-square={`${square.x} ${square.y}`}
       data-dark={(square.x + square.y) % 2 === 1 || undefined}
       data-call={call}
+      data-landmark={landmark?.id}
       data-dug={treasure?.isNew || undefined}
       tabIndex={isFocus ? 0 : -1}
       aria-label={parts.filter(Boolean).join(', ')}

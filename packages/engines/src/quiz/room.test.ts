@@ -65,6 +65,15 @@ describe('the room', () => {
       }
     }
   });
+  it('is never too small to be drawn', () => {
+    for (const { width, height } of [{ width: 300, height: 220 }, { width: 200, height: 90 }, { width: 40, height: 700 }, { width: 1, height: 1 }]) {
+      const words = wordsOf({ lang: 'en', level: 3, index: 7 }).map(({ text }) => text);
+      expect(planSentence({ width, height, sayings: ['Touch all the adjectives.'], words, line: 1.22, scale: 1.4, measure }).rows.flat()).toHaveLength(words.length);
+      const answers = ['one', 'two', 'three', 'four', 'five', 'six'];
+      expect(planQuestion({ width, height, question: 'A very long question about counting?', answers, hasPicture: true, arePictures: false, line: 1.6, scale: 1.4, measure }).cols).toBeGreaterThan(0);
+      expect(planWindows({ width, height, words: answers, direction: 'line', line: 1.6, scale: 1, measure }).cols).toBeGreaterThan(0);
+    }
+  });
   it('is enough for the longest list of words', () => {
     const words = ['elephant', 'strawberry', 'pineapple', 'helicopter', 'cow', 'fox', 'sun', 'moon', 'star', 'tree', 'book', 'ball'];
     for (const { width, height } of STAGES) {

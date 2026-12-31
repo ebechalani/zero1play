@@ -74,13 +74,18 @@ export async function tell(api: Pick<StageApi, 'say'>, text: string, speed: numb
 /** Somebody plays with keys. Every round is a new stage, so this is remembered outside of it. */
 let hasKeys = false;
 
-/** For the outermost element of a stage. Whoever plays with keys finds the focus on the first piece of every round. */
-export function useKeyFocus(isReady: boolean) {
-  const stage = useRef<HTMLDivElement>(null);
+/** For the outermost element of a stage: notices whether somebody plays with keys. */
+export function useKeys() {
+  const ref = useRef<HTMLDivElement>(null);
+  return { ref, onKeyDownCapture: () => void (hasKeys = true), onPointerDownCapture: () => void (hasKeys = false) };
+}
+
+/** Whoever plays with keys finds the focus on the first piece, whenever there are new ones. */
+export function useFirstFocus(stage: { current: HTMLElement | null }, moment: unknown) {
   useEffect(() => {
-    if (isReady && hasKeys && document.activeElement === document.body) stage.current?.querySelector<HTMLElement>('[data-first]')?.focus({ preventScroll: true });
-  }, [isReady]);
-  return { ref: stage, onKeyDownCapture: () => void (hasKeys = true), onPointerDownCapture: () => void (hasKeys = false) };
+    if (!moment || !hasKeys || document.activeElement !== document.body) return;
+    stage.current?.querySelector<HTMLElement>('[data-first], [data-answer] button, [data-word] button')?.focus({ preventScroll: true });
+  }, [stage, moment]);
 }
 
 /** Pieces pop up one after the other. Nobody can touch what is not to be seen yet. */

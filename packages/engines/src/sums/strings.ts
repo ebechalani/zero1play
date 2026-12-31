@@ -12,7 +12,7 @@ export const S = defineStrings('sums', {
   height: { en: 'The rocket: {n} of {all}', fr: 'La fusée : {n} sur {all}', ar: 'الصَّارُوخ: {n} مِنْ {all}' },
   landed: { en: 'The rocket has landed.', fr: 'La fusée est arrivée.', ar: 'وَصَلَ الصَّارُوخ.' },
   thisTime: { en: 'This flight', fr: 'Ce vol', ar: 'هٰذِهِ الرِّحْلَة' },
-  bestTime: { en: 'Best flight', fr: 'Meilleur vol', ar: 'أَفْضَلُ رِحْلَة' },
+  bestTime: { en: 'Best one before', fr: 'Meilleur vol d’avant', ar: 'أَفْضَلُ رِحْلَةٍ سَابِقَة' },
   seconds: { en: '{n} s', fr: '{n} s', ar: '{n} ث' },
 
   frame: { en: 'Ten places, {n} are full', fr: 'Dix places, dont {n} pleines', ar: 'عَشَرَةُ أَمَاكِن، الْمُمْتَلِئَةُ {n}' },

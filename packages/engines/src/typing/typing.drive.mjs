@@ -61,15 +61,19 @@ check('letters find a new place when the phone is turned, and stand still while 
   const { page } = table;
   await aThing(table, 1);
   await page.setViewportSize({ width: 844, height: 390 });
-  await page.waitForTimeout(400);
-  const outside = await page.evaluate(() => {
+  const outside = () => page.evaluate(() => {
     const field = document.querySelector('.ty-meadow').getBoundingClientRect();
     return [...document.querySelectorAll('.ty-thing')]
       .map((thing) => thing.getBoundingClientRect())
       .map(({ left, right }) => Math.round(Math.max(field.left - left, right - field.right)))
       .filter((pixels) => pixels > 4);
   });
-  equal('pixels outside of the sky', outside, []);
+  let pixels = [1];
+  for (let i = 0; i < 15 && pixels.length > 0; i++) {
+    await page.waitForTimeout(200);
+    pixels = await outside();
+  }
+  equal('pixels outside of the sky', pixels, []);
   await page.locator('.z1-harness-bar').getByRole('button', { name: 'Pause' }).first().click();
   const places = () => page.evaluate(() => [...document.querySelectorAll('.ty-falling')].map((thing) => thing.style.transform).join());
   await page.waitForTimeout(150);
@@ -100,6 +104,8 @@ check('letters in calm mode stand in a row', demo('Letters', '&level=2'), async 
   await page.locator('.z1-harness-bar').getByRole('button', { name: 'Start again', exact: true }).click();
   await page.waitForFunction(() => document.querySelectorAll('.ty-arriving[data-down]').length === 3);
   const boxes = () => page.evaluate(() => [...document.querySelectorAll('.ty-falling')].map((thing) => thing.style.transform));
+  // The keyboard comes a moment after the game and takes its share of the room.
+  await page.waitForTimeout(700);
   const before = await boxes();
   await page.waitForTimeout(600);
   equal('places', await boxes(), before);
@@ -138,7 +144,7 @@ check('words: accents are welcome but not needed, and one slip is forgiven', dem
   await page.keyboard.press(word[0] === 'w' ? 'k' : 'w');
   await page.keyboard.type(word.normalize('NFD').replace(/\p{M}/gu, '').replace(/œ/g, 'oe').replace(/[^a-z]/g, ''));
   await until(table, 1, 'complete');
-  truthy('the word was right first time', /^attempt word: correct/.test((await reports(table))[0]));
+  truthy('the word was right first time', (await reports(table))[0].startsWith('attempt word: correct'));
   equal('number of reports', (await reports(table)).length, 3);
 });
 

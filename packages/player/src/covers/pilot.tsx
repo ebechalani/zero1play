@@ -106,7 +106,7 @@ const Planets = () => (
       {[45, 135, 225, 315].map((turn) => (
         <rect key={turn} x="13" y="-3.4" width="7.6" height="6.8" rx="1.8" fill={fill('blue')} transform={`rotate(${turn})`} />
       ))}
-      <circle r="9" fill="#FFE08A" opacity="0.7" />
+      <circle r="9" fill="#FFEFB8" />
       <circle r="10.6" fill="none" stroke={fill('snow')} strokeWidth="4.6" />
       <circle r="8.4" fill="none" stroke="#14B8A6" strokeWidth="1.2" />
     </g>

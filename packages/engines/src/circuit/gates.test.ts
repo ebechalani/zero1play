@@ -50,6 +50,15 @@ describe('rounds with doors', () => {
       }
     }
   });
+  it('begin with an easy door, and are not the same every day', () => {
+    const doors = (level: Difficulty, seed: number, rules = {}) => (plan({ mode: 'gates' }, level, seed, rules) as GatesRound[]).map(({ nodes }) => nodes[0].gate);
+    for (const level of [1, 2] as const) {
+      const games = SEEDS.map((seed) => doors(level, seed));
+      for (const [first, second] of games) expect([first, second].sort()).toEqual(['and', 'or']);
+      expect(new Set(games.map((game) => game.join())).size).toBeGreaterThanOrEqual(4);
+    }
+    expect(doors(1, 1, { shuffle: false, rounds: 5 })).toEqual([...GATES]);
+  });
   it('work with any doors that a teacher leaves', () => {
     for (const gate of GATES) {
       for (const ask of ['switches', 'doors', 'rows']) {

@@ -10,6 +10,9 @@ import { factOf, S } from './strings.ts';
 const TIP = 9;
 /** Seconds between two looks at what is best now. An arrow that changes faster cannot be read. */
 const LOOK = 0.25;
+/** So many seconds somebody may be stuck before the help comes by itself, and then it rests for a while. */
+const PATIENCE = 4;
+const REST = 15;
 /** Seconds between the three good sounds of a landing. */
 const CHIME = 0.45;
 
@@ -34,20 +37,22 @@ interface FlightOptions<F extends Flight> {
   onStep?(before: F, after: F): void;
   /** False when the arrival was a bit rough. */
   isGentle?(flight: F): boolean;
+  /** Nothing goes on like this, for example with a finger that never lets go. */
+  isStuck?(flight: F): boolean;
   /** What is special here. It is said with the first touch, when the task itself has been told. */
   news?: Phrase | null;
   /** The picture has changed its size: everything is drawn again. */
   size: string;
 }
 
-export function useFlight<F extends Flight>({ env, api, round, root, start, step, draw, advise, onStep, isGentle, news, size }: FlightOptions<F>) {
+export function useFlight<F extends Flight>({ env, api, round, root, start, step, draw, advise, onStep, isGentle, isStuck, news, size }: FlightOptions<F>) {
   const { t } = useLocale();
   const flight = useRef<F>(null as unknown as F);
   flight.current ??= start();
   const [isThere, setThere] = useState(false);
   const [isHeard, setHeard] = useState(false);
-  /** Seconds that are left of the help, until the next look, and since the arrival. */
-  const clock = useRef({ tip: 0, look: 0, there: 0, chimes: 0 });
+  /** Seconds that are left of the help, until the next look, of being stuck, and since the arrival. */
+  const clock = useRef({ tip: 0, look: 0, stuck: 0, there: 0, chimes: 0 });
   /** The questions that were not right the first time. */
   const missed = useRef(new Set<string>());
   const fact = factOf(round);
@@ -81,6 +86,14 @@ export function useFlight<F extends Flight>({ env, api, round, root, start, step
     setHeard(true);
   };
 
+  const help = () => {
+    clock.current.tip = TIP;
+    clock.current.look = 0;
+    const { press, words } = advise(flight.current);
+    tell('advice', press ?? 'rest');
+    void api.say(words);
+  };
+
   useGameLoop({
     runs: !env.paused && !env.reveal,
     // In calm mode everything takes twice as long.
@@ -105,6 +118,11 @@ export function useFlight<F extends Flight>({ env, api, round, root, start, step
         if (time.there > time.chimes * CHIME) chime();
       }
       if (now.phase !== 'waiting') time.tip = Math.max(0, time.tip - DT);
+      if (now.phase === 'flying') time.stuck = isStuck?.(now) ? time.stuck + DT : Math.min(0, time.stuck + DT);
+      if (time.stuck > PATIENCE) {
+        time.stuck = -REST;
+        help();
+      }
       time.look -= DT;
       if (time.look <= 0) {
         time.look = LOOK;
@@ -128,15 +146,9 @@ export function useFlight<F extends Flight>({ env, api, round, root, start, step
   });
   useLayoutEffect(() => show(), [size]);
 
-  const help = useEffectEvent(() => {
-    clock.current.tip = TIP;
-    clock.current.look = 0;
-    const { press, words } = advise(flight.current);
-    tell('advice', press ?? 'rest');
-    void api.say(words);
-  });
+  const helpNow = useEffectEvent(help);
   useEffect(() => {
-    if (env.hint > 0) help();
+    if (env.hint > 0) helpNow();
   }, [env.hint]);
 
   useEnding(isThere, isHeard, env, api);

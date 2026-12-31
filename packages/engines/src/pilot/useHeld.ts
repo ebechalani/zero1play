@@ -97,6 +97,8 @@ export function useHands({ root, controls, space, disabled, onDown }: HandsOptio
         event.preventDefault();
         if (!event.repeat) grab(event.code, control);
       },
+      // Some browsers make a click of it when Space is let go. That would be a second press.
+      onKeyUp: (event: KeyboardEvent) => event.key === ' ' && event.preventDefault(),
     }),
   };
 }

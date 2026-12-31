@@ -13,7 +13,7 @@ import type { GrammarRound } from './plan.ts';
 import { fontFor, gapOf, planSentence, signOf, textRoom } from './room.ts';
 import { ClassSign, TONES } from './Sign.tsx';
 import { CLASS_WORDS, S } from './strings.ts';
-import { tell, useEntrance, useKeyFocus, useReader } from './talk.ts';
+import { tell, useEntrance, useFirstFocus, useKeys, useReader } from './talk.ts';
 
 const EDGE = 10;
 /** Milliseconds for which the board tells what another word is. */
@@ -104,7 +104,7 @@ export function GrammarStage({ config, round, env, api }: StageProps<QuizConfig,
 
   const measure = useMeasure();
   const line = lineHeightOf(lang);
-  const keys = useKeyFocus(true);
+  const keys = useKeys();
   const { width, height } = useStageSize(keys.ref);
   const asks = t(question);
   const plan = useMemo(() => {
@@ -112,6 +112,7 @@ export function GrammarStage({ config, round, env, api }: StageProps<QuizConfig,
     return planSentence({ width: width - 2 * EDGE, height: height - 2 * EDGE, sayings: [asks], words: words.map(({ text, after }) => text + after), line, scale: env.scale, measure });
   }, [width, height, asks, words, line, env.scale, measure]);
   useEntrance(keys.ref, plan !== null, env);
+  useFirstFocus(keys.ref, plan !== null);
   if (!plan) return <div className="quiz-stage" {...keys} />;
 
   const { board } = plan;

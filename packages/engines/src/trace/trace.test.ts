@@ -5,7 +5,7 @@ import { canGrab, follow, grab, hasArrived, hasLost } from './follow.ts';
 import { isWritten, type Ink } from './judge.ts';
 import { lineOf, rivalsOf, signOf, type Sign, type SignName } from './sign.ts';
 import { ACCENTS, ARABIC, DIGITS, FORMS, formsOf, LETTERS, LINES, SHAPES } from './signs.ts';
-import { boxOf, distance, isDot, pointAt, type Point, type Track } from './track.ts';
+import { boxOf, distance, evenly, isDot, pointAt, softened, type Point, type Track } from './track.ts';
 import { toleranceOf } from './size.ts';
 
 const named = (alphabet: SignName['alphabet'], signs: readonly string[]): SignName[] => signs.map((sign) => ({ alphabet, sign }));
@@ -67,6 +67,17 @@ describe('the strokes', () => {
   });
   it('of a form differ from the letter alone', () => {
     for (const letter of ARABIC) for (const form of formsOf(letter)) expect(signOf({ alphabet: 'arabic', sign: letter, form })).not.toEqual(signOf({ alphabet: 'arabic', sign: letter }));
+  });
+});
+
+describe('the line of a quick finger', () => {
+  it('becomes rounder, and keeps its ends and its place', () => {
+    const corner = [{ x: 0, y: 0 }, { x: 40, y: 0 }, { x: 40, y: 40 }];
+    const soft = softened(corner);
+    expect([soft[0], soft.at(-1)]).toEqual([corner[0], corner[2]]);
+    expect(soft.length).toBeGreaterThan(corner.length);
+    for (const point of soft) expect(Math.min(...evenly(corner).points.map((other) => distance(point, other)))).toBeLessThan(4);
+    expect(softened(corner.slice(0, 1))).toEqual(corner.slice(0, 1));
   });
 });
 

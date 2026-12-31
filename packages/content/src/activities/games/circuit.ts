@@ -10,6 +10,14 @@ const games: ActivitySeed[] = [
   {
     id: 'switches-and-lamps', world: 'robotics-factory', template: 'light-the-lamp', ages: [8, 12], level: 2, skills: ['circuits'],
     title: text('Switches and lamps', 'Interrupteurs et lampes', 'مَفَاتِيحُ وَمَصَابِيح'),
+    // Goes on where `the-lamp-is-dark` ends, so that each level is a new one for those who play both.
+    preset: {
+      levels: {
+        1: { rounds: 4, tasks: ['switch', 'bell', 'row', 'flip'] },
+        2: { rounds: 5, tasks: ['side', 'arrow', 'both', 'fan', 'main'] },
+        3: { rounds: 5, tasks: ['either', 'own', 'stays', 'equal', 'soft'] },
+      },
+    },
     resources: [],
   },
   {

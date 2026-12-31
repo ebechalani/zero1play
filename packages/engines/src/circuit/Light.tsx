@@ -88,9 +88,15 @@ export function Light({ round, env, api }: StageProps<CircuitConfig, LightRound>
     const needed = loose.filter(({ id }) => solution.some((part) => part.id === id)).length;
     const laid = next.filter(({ id }) => loose.some((part) => part.id === id));
     if (laid.length < needed || needed === 0) return;
+    const known = misses.current.size;
     misses.current.add(laid.map(({ id, x, y, rot }) => `${id}${x}${y}${rot}`).sort().join());
-    if (misses.current.size === (places ? TRIES.few : TRIES.many) + 1) api.attempt({ question: 'circuit', correct: false });
-    if (shorted.length === 0) queueMicrotask(() => api.announce(t(S.notYet)));
+    const count = misses.current.size;
+    const isMistake = count > known && count === (places ? TRIES.few : TRIES.many) + 1;
+    if (isMistake) api.attempt({ question: 'circuit', correct: false });
+    if (shorted.length > 0) return;
+    // The voice says it the first time, and when it counts. In between it would only be a nuisance.
+    if (count > known && (known === 0 || isMistake)) tell(S.notYet);
+    else queueMicrotask(() => api.announce(t(S.notYet)));
   };
   const takeBack = useEffectEvent(() => {
     setParts(parts.filter(({ id }) => id !== trying));
@@ -144,10 +150,10 @@ export function Light({ round, env, api }: StageProps<CircuitConfig, LightRound>
 
   const advice = useMemo(() => (env.hint > 0 && !isShowing ? advise(task, parts, loose) : null), [env.hint, isShowing, task, parts, loose]);
   const isShown = env.hint > 1;
-  /** With one gap, the first hint puts one thing aside that does not help. */
-  const aside = isSimple && env.hint > 0 && !isShowing ? loose.find((part) => !solution.some(({ id }) => id === part.id))?.id : undefined;
   const wanted = advice?.kind === 'turn' || (advice?.kind === 'put' && isShown) ? advice.piece : null;
   const free = places?.filter((cell) => !at(parts, cell)) ?? [];
+  /** Of many gaps the first hint shows one. Of the last one everybody knows, so something that does not help is put aside. */
+  const aside = places && free.length < 2 && env.hint > 0 && !isShowing ? loose.find(({ id }) => ![...solution, ...parts].some((part) => part.id === id))?.id : undefined;
   const glowing = isShowing ? [] : advice?.kind === 'put' ? [advice.cell] : advice?.kind === 'turn' ? [advice.cell] : free;
 
   /** A dark lamp alone is no success yet: ticks begin with the first picture that is true and has something working. */

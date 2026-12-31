@@ -22,6 +22,17 @@ const reported = (table, report) =>
     });
 const label = (locator) => locator.getAttribute('aria-label');
 
+/** A gap between two straight ends: not at a corner of the board. */
+async function straightGap({ page }) {
+  const studs = await page.locator('.ci-stud').evaluateAll((all) => all.map((stud) => [stud.offsetLeft, stud.offsetTop]));
+  const isEdge = (value, i) => [Math.min, Math.max].some((end) => Math.abs(value - end(...studs.map((stud) => stud[i]))) < 2);
+  for (const place of await page.locator('.ci-place[data-glow]').all()) {
+    const spot = await place.evaluate((element) => [element.offsetLeft, element.offsetTop]);
+    if (!spot.every(isEdge)) return place;
+  }
+  throw new Error('every gap is at a corner');
+}
+
 /* ---------- A circuit with something missing ---------- */
 
 check('a wire is pulled into the gap, and the lamp shines', demo('Known'), async (table) => {
@@ -57,7 +68,7 @@ check('keys alone repair a circuit', demo('Known'), async (table) => {
 check('a switch is built in with two taps, and it works before the round is finished', demo('Known', '&level=2&speed=0.5'), async (table) => {
   const { page } = table;
   await table.tap(page.locator(`${SHELF}[data-piece="S"]`));
-  await table.tap(gap(table));
+  await table.tap(await straightGap(table));
   await table.settled();
   const part = page.locator('.ci-board [data-piece="S"]');
   equal('the switch', await label(part), 'Switch: off');
@@ -131,6 +142,11 @@ check('of the doors a wrong one shows what it does and goes home, and the right 
   await table.piece('and').press('Enter');
   await reported(table, 'complete');
   equal('the reports', await reports(table), ['attempt door: retry', 'attempt door: correct', 'complete']);
+});
+
+check('the first hint for two doors shows the row that tells them apart', demo('Doors', '&level=2&hint=1'), async ({ page }) => {
+  equal('the rows', await page.locator('.ci-row[data-clue]').count(), 1);
+  equal('doors that are put aside', await page.locator('.ci-choice[data-look="aside"]').count(), 0);
 });
 
 /* ---------- Building freely ---------- */

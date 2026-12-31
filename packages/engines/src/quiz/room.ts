@@ -101,7 +101,11 @@ interface QuestionWishes extends Box {
 
 const BIGGEST = { question: 50, answer: 38, name: 30 };
 
-export function planQuestion({ width, height, question, answers, hasPicture, arePictures, line, scale, measure }: QuestionWishes): QuestionPlan {
+/** No stage may be too small to draw. What does not fit reaches over the edge a little. */
+const larger = <Wishes extends Box>(wishes: Wishes): Wishes => ({ ...wishes, width: Math.max(80, wishes.width * 1.2), height: Math.max(80, wishes.height * 1.2) });
+
+export function planQuestion(wishes: QuestionWishes): QuestionPlan {
+  const { width, height, question, answers, hasPicture, arePictures, line, scale, measure } = wishes;
   let best: QuestionPlan | null = null;
   let mark = -Infinity;
   const gap = gapOf({ width, height });
@@ -126,7 +130,7 @@ export function planQuestion({ width, height, question, answers, hasPicture, are
       best = { isBeside, board, gap, picture, font, cols, card, answerFont, answerPicture };
     }
   }
-  return trim(best!, question, line, measure);
+  return best ? trim(best, question, line, measure) : planQuestion(larger(wishes));
 }
 
 /** Upright cards for pictures, never much wider than high. */
@@ -171,9 +175,12 @@ interface SentenceWishes extends Box {
   line: number;
   scale: number;
   measure: Measure;
+  /** On a stage that is far too small, cards become lower than fingers like them. */
+  touch?: number;
 }
 
-export function planSentence({ width, height, sayings, words, line, scale, measure }: SentenceWishes): SentencePlan {
+export function planSentence(wishes: SentenceWishes): SentencePlan {
+  const { width, height, sayings, words, line, scale, measure, touch = TOUCH.height } = wishes;
   const ems = words.map(measure);
   let best: SentencePlan | null = null;
   let mark = -Infinity;
@@ -184,7 +191,7 @@ export function planSentence({ width, height, sayings, words, line, scale, measu
     let fewest = Infinity;
     for (let wordFont = 80 * scale; wordFont > SMALLEST; wordFont *= STEP) {
       const widths = ems.map((em) => Math.max(TOUCH.width, em * wordFont * SPARE + 1.1 * wordFont));
-      const cardHeight = Math.max(TOUCH.height, wordFont * (line + 0.75));
+      const cardHeight = Math.max(touch, wordFont * (line + 0.75));
       const gap = Math.max(8, wordFont * 0.32);
       const rows = rowsOf(widths, gap, rest.width);
       if (!rows || rows.length * cardHeight + (rows.length - 1) * gap > rest.height) continue;
@@ -195,7 +202,8 @@ export function planSentence({ width, height, sayings, words, line, scale, measu
       if (next > mark) [mark, best] = [next, { isBeside, board, font, wordFont, gap, rows, widths, cardHeight }];
     }
   }
-  return { ...best!, board: trimSentence(best!, sayings, line, measure) };
+  if (!best) return planSentence(touch > 30 ? { ...wishes, touch: 30 } : larger(wishes));
+  return { ...best, board: trimSentence(best, sayings, line, measure) };
 }
 
 /** The sign of a class of words. */
