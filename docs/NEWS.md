@@ -5,7 +5,7 @@ parents: what is possible now, and not how it was built. The newest version stan
 
 ## 0.7.0
 
-- **@@KINDS@@ kinds of games**, and @@GAMES@@ games on the islands. There are more board games against Zero, One
+- **198 kinds of games**, and 296 games on the islands. There are more board games against Zero, One
   or a friend: draughts, nine men's morris, the old seed game of Africa, and marbles of which nobody wants the
   last one. Children build a train from memory, let a taxi out of a full car park, put a whole house to bed, mix
   paint and coloured light, colour an island, open a lock with a secret code, share a cake fairly, and find
