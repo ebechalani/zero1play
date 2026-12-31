@@ -33,6 +33,7 @@ import { cover as circuit } from './circuit.tsx';
 import { cover as pilot } from './pilot.tsx';
 import { cover as shop } from './shop.tsx';
 import { cover as fractions } from './fractions.tsx';
+import { cover as sudoku } from './sudoku.tsx';
 import { cover as numberLine } from './number-line.tsx';
 import { cover as discover } from './discover.tsx';
 import { cover as quiz } from './quiz.tsx';
@@ -75,6 +76,7 @@ export const COVERS: Readonly<Record<EngineId, EngineCover>> = {
   pilot,
   shop,
   fractions,
+  sudoku,
   'number-line': numberLine,
   discover,
   quiz,

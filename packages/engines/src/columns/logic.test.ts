@@ -2,7 +2,7 @@ import { createRng, EMPTY_CATALOG, type Difficulty, type PlanContext } from '@ze
 import { describe, expect, it } from 'vitest';
 import { isThere, lanesOf } from './lanes.ts';
 import { columns, moreSums, type ColumnsRound } from './logic.ts';
-import { columnsOf, digitAt, freeCells, lengthOf, readSum, resultOf, stepsOf, thoughtOf, WAYS, type Cell, type Sum, type Way } from './sum.ts';
+import { columnsOf, digitAt, freeCells, lengthOf, readSum, resultOf, signsOf, stepsOf, thoughtOf, WAYS, type Cell, type Sum, type Way } from './sum.ts';
 
 const LEVELS = [1, 2, 3] as const;
 const SEEDS = Array.from({ length: 150 }, (_, i) => i + 1);
@@ -135,9 +135,11 @@ describe('the steps', () => {
     for (const sum of some) {
       for (const way of WAYS) {
         for (const step of stepsOf(sum, way)) {
-          const { sign, parts, total } = thoughtOf(sum, way, step);
-          const [first, second, third = 0] = parts;
-          expect(sign === 'plus' ? parts.reduce((a, b) => a + b) : sign === 'minus' ? first - second : first * second + third).toBe(total);
+          const thought = thoughtOf(sum, way, step);
+          const { parts, total } = thought;
+          // As it is shown and spoken: one part after the other, each with the sign in front of it.
+          const signs = signsOf(thought);
+          expect(parts.reduce((sum, part, i) => (signs[i] === 'plus' ? sum + part : signs[i] === 'minus' ? sum - part : sum * part))).toBe(total);
           if (step.kind === 'result') expect(step.place === step.column ? total % 10 : Math.floor(total / 10)).toBe(step.value);
           if (step.kind === 'carry') expect(Math.floor(total / 10)).toBe(step.value);
           if (step.kind === 'over') expect(total).toBe(step.value);

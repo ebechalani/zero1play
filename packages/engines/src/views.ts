@@ -35,6 +35,7 @@ const LOADERS: Readonly<Record<EngineId, () => Promise<{ view: EngineView }>>> =
   pilot: () => import('./pilot/view.ts'),
   shop: () => import('./shop/view.ts'),
   fractions: () => import('./fractions/view.ts'),
+  sudoku: () => import('./sudoku/view.ts'),
   'number-line': () => import('./number-line/view.ts'),
   discover: () => import('./discover/view.ts'),
   quiz: () => import('./quiz/view.ts'),

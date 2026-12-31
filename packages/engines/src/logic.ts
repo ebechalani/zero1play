@@ -32,6 +32,7 @@ import { circuit } from './circuit/logic.ts';
 import { pilot } from './pilot/logic.ts';
 import { shop } from './shop/logic.ts';
 import { fractions } from './fractions/logic.ts';
+import { sudoku } from './sudoku/logic.ts';
 import { numberLine } from './number-line/logic.ts';
 import { discover } from './discover/logic.ts';
 import { quiz } from './quiz/logic.ts';
@@ -75,6 +76,7 @@ export const ENGINES: Readonly<Record<EngineId, EngineLogic>> = {
   pilot,
   shop,
   fractions,
+  sudoku,
   'number-line': numberLine,
   discover,
   quiz,

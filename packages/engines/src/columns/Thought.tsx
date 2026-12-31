@@ -1,17 +1,19 @@
 import { Fragment } from 'react';
 import { useLocale } from '@zero1/i18n';
-import type { Thought } from './sum.ts';
+import { signsOf, type Thought } from './sum.ts';
 
 export const MARK = { plus: '+', minus: '−', times: '×' };
 
 /** A note with what there is to calculate in this column. */
-export function ThoughtNote({ thought: { sign, parts, total }, isSolved }: { thought: Thought; isSolved: boolean }) {
+export function ThoughtNote({ thought, isSolved }: { thought: Thought; isSolved: boolean }) {
   const { n } = useLocale();
+  const { parts, total } = thought;
+  const signs = signsOf(thought);
   return (
     <span className="cs-thought" dir="ltr">
       {parts.map((part, i) => (
         <Fragment key={i}>
-          {i > 0 && <i>{sign === 'times' && i === 2 ? MARK.plus : MARK[sign]}</i>}
+          {signs[i] && <i>{MARK[signs[i]]}</i>}
           <b>{n(part)}</b>
         </Fragment>
       ))}

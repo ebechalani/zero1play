@@ -2,7 +2,7 @@
 
 <!-- Made by `npm run games` from the catalogue and the engines. Do not write here: a test compares. -->
 
-**142 kinds of games on 40 engines**, as teachers see them under "Choose a game to begin".
+**145 kinds of games on 41 engines**, as teachers see them under "Choose a game to begin".
 Each has three levels, three languages, and works with a finger, a mouse or keys. What all of them have in
 common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 
@@ -113,6 +113,9 @@ common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 | **Tell the story** | Children put the pictures of a small story in the order of time. Then the story plays as a film. | `order` |
 | **Warm or cold?** | A treasure lies under one of many stones. Every stone that is turned over tells how far away it is, by a colour, footprints or a number. Children who think need few stones. | `treasure` |
 | **Read the map** | Children find a square on a treasure map: where two signs meet, by a letter and a number such as C4, or by the four directions of the compass. | `treasure` |
+| **Picture sudoku** | Every picture comes once in each row, column and block. Boards of 4 or 6 rows, with your own pictures or with simple shapes. Also a worksheet. | `sudoku` |
+| **Number sudoku** | The classic with numbers, from 4 × 4 to 9 × 9. Every puzzle has one solution, which children find by thinking and never by guessing. Also a worksheet. | `sudoku` |
+| **Secret sums** | Coloured groups of squares tell only their result. Children find out which numbers make it, with no number twice in a row or a column. Plus first, then minus and times. | `sudoku` |
 
 ## Board games and skill
 
@@ -232,6 +235,7 @@ default, so a game is ready as soon as it has been chosen.
 | `pilot` | none | What children steer, Rounds ●, Where the ship lands ●, Steer sideways too ●, Size of the landing place ●, Hills around it ●, The landing place moves ●, Planets on the way ●, What children work ●, Shells to collect ●, A cave on the way ● |
 | `shop` | Goods in the shop: 1 to 60 | What children do, Money ●, Prices with cents ●, Largest amount ●, Show the sum so far ●, Questions ●, Rounds ●, A star for few coins ●, Coins and notes in the purse ●, Things on the shelf ● |
 | `fractions` | none | Game, What is divided, Questions, Most parts of a whole ●, Other names of the same amount ●, More than one whole ●, Cards to choose from ●, Numbers without pictures ●, Numbers up to ●, Rounds ● |
+| `sudoku` | Pictures: 4 to 12 | Calculate as well, Signs, Size of the board ●, Empty squares ●, Size of the board ●, Calculations ●, Puzzles ● |
 | `number-line` | What waits at the end of the jumps: none or up to 40 | Game, Largest number ●, From house to house ●, Houses in the street ●, Missing numbers at most ●, A line without marks ●, Numbers on the ruler ●, Tenths, How far it is ●, Largest number ●, Also jump back ●, How children answer ●, Rounds ● |
 | `discover` | Pictures: none or up to 60 | What there is to discover, Second language, Things to visit ●, Answers to choose from ●, Answers are ● |
 | `quiz` | Words from pictures: none or up to 120 | What the game asks, Topics, Word classes, Read questions and answers aloud, Where the words appear, Answers to choose from ●, Words in a list ●, Pace of the words ●, Questions after each list ●, Rounds ● |

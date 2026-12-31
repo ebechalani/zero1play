@@ -28,6 +28,7 @@ import circuit from './templates/circuit.ts';
 import pilot from './templates/pilot.ts';
 import shop from './templates/shop.ts';
 import fractions from './templates/fractions.ts';
+import sudoku from './templates/sudoku.ts';
 import numberLine from './templates/number-line.ts';
 import discover from './templates/discover.ts';
 import quiz from './templates/quiz.ts';
@@ -64,6 +65,7 @@ const templates: TemplateDraft[] = [
   ...pilot,
   ...shop,
   ...fractions,
+  ...sudoku,
   ...numberLine,
   ...discover,
   ...quiz,

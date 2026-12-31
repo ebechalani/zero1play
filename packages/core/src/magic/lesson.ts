@@ -44,6 +44,7 @@ const STAGE_OF: Record<EngineId, LearningStage> = {
   pilot: 'match',
   shop: 'count',
   fractions: 'count',
+  sudoku: 'sort',
   'number-line': 'count',
   discover: 'discover',
   quiz: 'write',

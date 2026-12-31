@@ -8,7 +8,7 @@ import { Mat } from './Mat.tsx';
 import { Paper } from './Paper.tsx';
 import { paperSize, pitchOf, planRoom } from './room.ts';
 import { S } from './strings.ts';
-import { freeCells, lengthOf, resultOf, stepsOf, thoughtOf } from './sum.ts';
+import { freeCells, lengthOf, resultOf, signsOf, stepsOf, thoughtOf, type Thought } from './sum.ts';
 import { ThoughtNote } from './Thought.tsx';
 import { useDragDigit } from './useDragDigit.ts';
 
@@ -41,8 +41,11 @@ export function Stage({ round, env, api }: StageProps<ColumnsConfig, ColumnsRoun
   const chosen = cells.find((cell) => cell.id === picked && !done.has(cell.id) && (!guided || cell.column === next?.column)) ?? next;
   useEnding(isDone && !env.reveal, isHeard, env, api);
 
-  const sentence = (parts: number[], total?: number) =>
-    [parts.map(n).join(` ${spoken(S[mode])} `), ...(total === undefined ? [] : [spoken(S.equals), n(total)])].join(' ');
+  const sentence = (thought: Pick<Thought, 'sign' | 'parts'>, total?: number) => {
+    const signs = signsOf(thought);
+    const words = thought.parts.flatMap((part, i) => [...(signs[i] ? [spoken(S[signs[i]])] : []), n(part)]);
+    return [...words, ...(total === undefined ? [] : [spoken(S.equals), n(total)])].join(' ');
+  };
 
   /** Puts a digit into a cell. False when it does not belong there. */
   const write = (digit: string, cellId?: string): void | false => {
@@ -68,7 +71,7 @@ export function Stage({ round, env, api }: StageProps<ColumnsConfig, ColumnsRoun
     api.attempt({ question, correct: true });
     if (!cells.every(({ id, needed }) => !needed || after.has(id))) return;
     api.sparkle(table.current?.querySelector('.cs-paper .cs-line') ?? null);
-    void heard(api.say(sentence(numbers, resultOf(round))), env.speed).then(() => setHeard(true));
+    void heard(api.say(sentence({ sign: mode, parts: numbers }, resultOf(round))), env.speed).then(() => setHeard(true));
   };
   useKeys({ lang, paused: isPaused, signs: 'digits', onSign: (sign) => write(sign) });
   const drag = useDragDigit(root, ghost, isPaused, (digit, cell) => void write(digit, cell));
@@ -83,7 +86,7 @@ export function Stage({ round, env, api }: StageProps<ColumnsConfig, ColumnsRoun
   const giveHint = useEffectEvent((hint: number) => {
     if (!chosen) return;
     setHelp({ column: chosen.column, isSolved: hint > 1 });
-    if (chosen.kind === 'result' || chosen.kind === 'carry') void api.say(sentence(thoughtOf(round, way, chosen).parts));
+    if (chosen.kind === 'result' || chosen.kind === 'carry') void api.say(sentence(thoughtOf(round, way, chosen)));
   });
   useEffect(() => {
     if (env.hint > 0) giveHint(env.hint);

@@ -5,9 +5,9 @@ parents: what is possible now, and not how it was built. The newest version stan
 
 ## 0.4.0
 
-- **142 kinds of games**, and 220 games on the islands. There are a toy crane, a ball on a tilting board,
+- **145 kinds of games**, and 224 games on the islands. There are a toy crane, a ball on a tilting board,
   flights in a balloon and a plane, pictures made of squares, sums in columns with a pencil, Braille, Morse and
-  Roman numbers, and games with letters and words.
+  Roman numbers, sudoku with pictures and numbers, and games with letters and words.
 
 ## 0.3.0
 

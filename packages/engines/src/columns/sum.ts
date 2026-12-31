@@ -142,6 +142,10 @@ export function thoughtOf(sum: Sum, way: Way, { kind, place, column: worksOn }: 
   return { sign: 'minus', parts: way === 'regroup' ? [above - extra, digits[1] ?? 0] : [above, (digits[1] ?? 0) + extra], total };
 }
 
+/** The sign in front of each part. 3 × 2 + 1: what was carried is added, also when the others are multiplied. */
+export const signsOf = ({ sign, parts }: Pick<Thought, 'sign' | 'parts'>): (ColumnMode | null)[] =>
+  parts.map((_, i) => (i === 0 ? null : sign === 'times' && i > 1 ? 'plus' : sign));
+
 /** Reads what a teacher wrote: "345 + 278", "52-17", "24 × 3". Null when it cannot be written in columns. */
 export function readSum(line: string): Sum | null {
   const plain = line.replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))).replace(/\s/g, '').replace(/[−–]/g, '-').replace(/[*xX·]/g, '×').replace(/=$/, '');

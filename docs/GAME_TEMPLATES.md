@@ -35,7 +35,7 @@ went through the list of its activities and asked for each one whether a child f
 of game here, too. Only the kinds were compared. The games, pictures, sounds, words and rules of play are our
 own, and nothing was copied.
 
-Version 26.1 of GCompris has 198 activities. **For 154 of them there is a game of that kind here**, and the other 44 are being built (section 3).
+Version 26.1 of GCompris has 198 activities. **For 156 of them there is a game of that kind here**, and the other 42 are being built (section 3).
 20 kinds of games go beyond that list. [GAMES.md](GAMES.md) shows them all.
 
 ## 3. Still planned
@@ -47,7 +47,6 @@ These come next, so that no kind of game from the comparison is missing:
 | `mix` | Mix paint and light |
 | `lab` | The water cycle, a canal lock, energy for a town |
 | `clock` | Read and set a clock |
-| `sudoku` | Sudoku with pictures, shapes or numbers |
 | `traffic` | Free the way for the taxi |
 | `tower` | Build the same tower, and move a tower ring by ring |
 | `scales` | Balance two pans with things or weights |

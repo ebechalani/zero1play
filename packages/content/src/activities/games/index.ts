@@ -24,6 +24,7 @@ import circuit from './circuit.ts';
 import pilot from './pilot.ts';
 import shop from './shop.ts';
 import fractions from './fractions.ts';
+import sudoku from './sudoku.ts';
 import numberLine from './number-line.ts';
 import discover from './discover.ts';
 import quiz from './quiz.ts';
@@ -59,6 +60,7 @@ export const GAMES: ActivitySeed[] = [
   ...pilot,
   ...shop,
   ...fractions,
+  ...sudoku,
   ...numberLine,
   ...discover,
   ...quiz,

@@ -36,6 +36,7 @@ export const ENGINE_IDS = [
   'pilot',
   'shop',
   'fractions',
+  'sudoku',
   'number-line',
   'discover',
   'quiz',
