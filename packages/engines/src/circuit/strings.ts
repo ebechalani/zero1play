@@ -66,7 +66,7 @@ export const GOALS: Record<Exclude<TaskId, 'gap' | 'thing' | 'corner' | 'source'
   own: { en: 'Each lamp has its own switch.', fr: 'Chaque lampe a son interrupteur.', ar: 'لِكُلِّ مِصْبَاحٍ مِفْتَاحُه.' },
   stays: { en: 'Without one lamp, the other still shines.', fr: 'Sans l’une, l’autre lampe brille encore.', ar: 'نُزِيلُ مِصْبَاحًا فَيَبْقَى الْآخَرُ مُضِيئًا.' },
   equal: { en: 'Three lamps, all equally bright.', fr: 'Trois lampes qui brillent autant.', ar: 'ثَلَاثَةُ مَصَابِيحَ بِالضَّوْءِ نَفْسِه.' },
-  soft: { en: 'Each lamp shines softly, also alone.', fr: 'Chaque lampe brille doucement, même seule.', ar: 'كُلُّ مِصْبَاحٍ ضَوْؤُهُ خَافِتٌ، حَتَّى وَحْدَه.' },
+  soft: { en: 'Each lamp shines softly, also alone.', fr: 'Chaque lampe brille doucement, même seule.', ar: 'كُلُّ مِصْبَاحٍ ضَوْءُهُ خَافِتٌ، حَتَّى وَحْدَه.' },
 });
 
 export const PARTS: Record<Kind, Phrase> = defineStrings('circuit.part', {

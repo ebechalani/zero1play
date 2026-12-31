@@ -73,7 +73,7 @@ export function Cards({ round: { guide, landmarks, signs, rows }, find: { at, fr
       )}
       {legs.length > 0 && (
         <span className="trs-legs" data-count={legs.length + (start ? 1 : 0)}>
-          {start && <span className="trs-card trs-card-start"><Drawing svg={PICTURES[start.id]} /></span>}
+          {start && <span className="trs-card trs-card-start" data-landmark={start.id}><Drawing svg={PICTURES[start.id]} /></span>}
           {legs.map(({ to, count }, i) => (
             <span key={i} className="trs-card" data-to={to} data-now={i === current || undefined} data-done={(!isOver && ends[i] <= walked) || undefined}>
               {isLittle ? (

@@ -13,7 +13,7 @@ export const S = defineStrings('discover', {
   allSeen: { en: 'Everything is discovered!', fr: 'Tout est découvert !', ar: 'اِكْتَشَفْنَا كُلَّ شَيْء!' },
   answers: { en: 'Answers', fr: 'Réponses', ar: 'الْإِجَابَات' },
 
-  whereIs: { en: 'Can you find it? {name}!', fr: 'Cherche bien : {name} !', ar: 'أَيْنَ {name}؟' },
+  whereIs: { en: 'Look for this one: {name}', fr: 'Cherche bien : {name} !', ar: 'أَيْنَ {name}؟' },
   whoSays: { en: 'Who says “{call}”?', fr: 'Qui fait « {call} » ?', ar: 'مَنْ يَقُولُ «{call}»؟' },
   whoSounds: { en: 'Who sounds like this?', fr: 'Qui fait ce bruit ?', ar: 'مَنْ صَاحِبُ هٰذَا الصَّوْت؟' },
   whatSounds: { en: 'What sounds like this?', fr: 'Qu’est-ce qui fait ce bruit ?', ar: 'مَا الَّذِي يُصْدِرُ هٰذَا الصَّوْت؟' },

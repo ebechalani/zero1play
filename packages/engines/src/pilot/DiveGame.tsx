@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import type { StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { clamp } from '../kit/pictures.ts';
+import { Compass, levelOf, sightOf, useSight } from './Compass.tsx';
 import { Arrows, Console, Grille, HoldButton, useConsole } from './Console.tsx';
 import { divePilot, isOpen, newSubmarine, shift, stepSubmarine, turnRudder, type Submarine } from './dive.ts';
 import type { Control } from './flight.ts';
@@ -25,8 +26,12 @@ const AHEAD = 1.1;
 export function DiveGame({ round, env, api }: StageProps<PilotConfig, DiveRound>) {
   const { t, n } = useLocale();
   const parts = useConsole(env.scale);
-  const { root, room } = parts;
+  const { root, room, plan } = parts;
   const [ship, body, near, front, far] = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)];
+  /** Pixels of the bubble that shows what lies out of sight. */
+  const bubble = plan.unit * 1.15;
+  const compass = useRef<HTMLDivElement>(null);
+  const { sight, see } = useSight();
   const [belly, tank] = [useRef<SVGRectElement>(null), useRef<SVGRectElement>(null)];
   const scene = useMemo(() => seaScene(round), [round]);
   const [taken, setTaken] = useState<readonly boolean[]>(() => scene.things.map(() => false));
@@ -84,6 +89,12 @@ export function DiveGame({ round, env, api }: StageProps<PilotConfig, DiveRound>
       move(far, shiftBy(env.reducedMotion ? 1 : FAR));
       move(ship, `translate(${((now.x - camera + SUB_BOX.x) * scale).toFixed(2)}px, ${((now.y - top + SUB_BOX.y) * scale).toFixed(2)}px)`);
       move(body, `rotate(${clamp(now.vy * 1.5 + now.rudder * Math.max(0, now.vx) * 0.5, -20, 20).toFixed(1)}deg)`);
+      const next = sightOf(scene, now, camera, camera + seen);
+      see(next);
+      if (next) {
+        const { y } = scene.things[next.goal] ?? scene.gate;
+        move(compass, `translate(${next.side === 'left' ? 6 : room.width - bubble - 6}px, ${levelOf((y - top) * scale, bubble, room.height).toFixed(1)}px)`);
+      }
       const level = `translateY(${((1 - now.water) * 100).toFixed(1)}%)`;
       move(belly, level);
       move(tank, level);
@@ -98,9 +109,10 @@ export function DiveGame({ round, env, api }: StageProps<PilotConfig, DiveRound>
       const { up, down, speed } = divePilot(scene, now);
       const deep: Advice | null = up ? { press: 'up', words: S.tipAir } : down ? { press: 'down', words: S.tipWater } : null;
       // First the way ahead, then the depth: otherwise the arrows would jump from one to the other.
-      if (isDriving && speed !== now.speed && (!deep || Math.abs(speed - now.speed) > 1 || speed === 0)) return speed > now.speed ? { press: 'right', words: S.tipFaster } : { press: 'left', words: S.tipSlower };
+      if (isDriving && speed !== now.speed && (!deep || Math.abs(speed - now.speed) > 1 || speed === 0)) return speed > now.speed ? { press: 'right', words: S.tipFaster } : { press: 'left', words: speed < 0 ? S.tipBack : S.tipSlower };
       return deep ?? { press: null, words: S.tipCoast };
     },
+    isStuck: ({ x }) => x > scene.gate.x - 8,
   });
 
   const first = useMemo(() => {
@@ -155,6 +167,7 @@ export function DiveGame({ round, env, api }: StageProps<PilotConfig, DiveRound>
       <div ref={front} className="pi-thing" style={wide}>
         <GateFront scene={scene} view={view} open={taken} />
       </div>
+      <Compass ref={compass} sight={sight} isWhale={scene.whale !== null} />
       {news && (
         <p className="pi-note" dir={env.dir}>
           <span>{t(news)}</span>

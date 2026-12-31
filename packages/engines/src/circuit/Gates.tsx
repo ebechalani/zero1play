@@ -34,6 +34,8 @@ export function Gates({ round, env, api }: StageProps<CircuitConfig, GatesRound>
   /** Which row the machine shows when everything is right, one after the other. */
   const [showing, setShowing] = useState(0);
   const flips = useRef(0);
+  /** Until the first touch one switch invites. */
+  const [isTouched, setTouched] = useState(false);
 
   const all = useMemo(() => settings(round.switches), [round]);
   const goals = useMemo(() => ways(nodes, round.switches), [nodes, round]);
@@ -72,6 +74,7 @@ export function Gates({ round, env, api }: StageProps<CircuitConfig, GatesRound>
     if (!isActive) return;
     const next = switches.map((isOn, i) => (i === index ? !isOn : isOn));
     setSwitches(next);
+    setTouched(true);
     api.sfx('flip');
     const lights = gap === null && shines(nodes, next);
     const name = t(S.state, { part: t(S.marked, { part: t(PARTS.switch), mark: n(index + 1) }), state: t(next[index] ? S.on : S.off) });
@@ -97,13 +100,9 @@ export function Gates({ round, env, api }: StageProps<CircuitConfig, GatesRound>
     setDoor(gate);
     api.sparkle(lamp.current);
   };
-  const takeBack = useEffectEvent(() => {
-    // The switches stay as they were shown, so that everybody can go on trying.
-    setTrying(null);
-  });
   useEffect(() => {
     if (trying === null) return;
-    const timer = setTimeout(takeBack, LOOK / env.speed);
+    const timer = setTimeout(() => setTrying(null), LOOK / env.speed);
     return () => clearTimeout(timer);
   }, [trying, env.speed]);
   useEffect(() => {
@@ -118,11 +117,14 @@ export function Gates({ round, env, api }: StageProps<CircuitConfig, GatesRound>
   const next = ask === 'switches' && hint > 0 ? goals.findIndex((_, i) => !found.includes(i)) : -1;
   const wanted = hint > 1 && next >= 0 ? goals[next].flatMap((isOn, i) => (isOn === switches[i] ? [] : i)) : [];
   const right = gap === null ? null : nodes[gap].gate;
-  const aside = hint > 0 && choices.length > 2 ? choices.find((gate) => gate !== right) : undefined;
+  const other = choices.find((gate) => gate !== right);
+  const aside = hint > 0 && choices.length > 2 ? other : undefined;
+  /** Of two doors none is put aside. The first hint shows the row of the table that tells them apart. */
+  const clue = hint > 0 && gap !== null && choices.length === 2 && other ? all.find((setting) => shines(fill(nodes, [gap], [other]), setting) !== shines(nodes, setting)) : undefined;
 
   const rows: TableRow[] =
     ask === 'door'
-      ? all.map((setting) => ({ switches: setting, isLit: shines(nodes, setting), look: odd === setting ? 'odd' : same(setting, now) ? 'now' : undefined }))
+      ? all.map((setting) => ({ switches: setting, isLit: shines(nodes, setting), look: odd === setting ? 'odd' : same(setting, now) ? 'now' : undefined, isClue: setting === clue }))
       : goals.map((goal, i) => {
           const isKnown = found.includes(i) || env.reveal;
           // The first hint tells one switch of the next way, the second one all of them.
@@ -150,7 +152,7 @@ export function Gates({ round, env, api }: StageProps<CircuitConfig, GatesRound>
           {/* Signals run from left to right in every language. */}
           <div className="ci-table" dir="ltr">
             <MachineView
-              machine={machine} plan={plan} nodes={nodes} gap={gap} switches={now} open={open} wanted={wanted}
+              machine={machine} plan={plan} nodes={nodes} gap={gap} switches={now} open={open} wanted={wanted} invites={ask === 'switches' && !isTouched && isActive && wanted.length === 0}
               isActive={isActive} onSwitch={flip} lampRef={lamp}
               place={
                 <DropTarget id={GAP} label={t(S.gap)} accepts={hung === null} className="ci-gap">

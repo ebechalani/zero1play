@@ -122,6 +122,8 @@ export function usePlay({ dealt, peek, begins, child, listen = 0, env, api, look
     if (looking !== null) return begin(card);
     if (!canTurn(table, card)) {
       const isOpen = table.open.includes(card);
+      // Whoever comes next wants this card: both go back at once, and the next tap takes it. Not this one, because it may be the second tap of the other child.
+      if (isOpen && table.isCompared && by !== null) return go({ table: closeCards(table), isClose: false });
       // Whoever has seen enough of two different cards sends them back to their places.
       if (isOpen && isClose && table.isCompared) return go({ isClose: false });
       // A second tap of the same finger is no question. Only sounds are asked for again and again.

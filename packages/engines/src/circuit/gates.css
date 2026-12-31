@@ -65,6 +65,15 @@
     border-radius: inherit;
     animation: ci-invite calc(1.2s / var(--z1-speed, 1)) ease-in-out infinite;
   }
+  /* The same dashes as around a gap: here is something to do. */
+  .ci-toggle[data-invites]::after {
+    content: '';
+    position: absolute;
+    inset: -7% -5%;
+    border: calc(var(--u) * 5) dashed var(--color-yellow);
+    border-radius: calc(var(--u) * 42);
+    animation: ci-invite calc(1.5s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
   .ci-track {
     opacity: 0;
     transition: opacity calc(160ms / var(--z1-speed, 1));
@@ -230,8 +239,16 @@
     background: rgb(255 107 107 / 0.4);
     box-shadow: 0 0 0 0.1875rem var(--color-coral-light);
   }
+  .ci-row[data-clue]::after {
+    content: '';
+    position: absolute;
+    inset: -2% calc(var(--pad) * -0.8);
+    border: 0.25rem dashed var(--color-yellow-light);
+    border-radius: calc(var(--row) / 2);
+    animation: ci-breathe calc(1.2s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
 
-  .ci-stage[data-calm] :is(.ci-stream, .ci-toggle::after, .ci-choice::after, .ci-hung) {
+  .ci-stage[data-calm] :is(.ci-stream, .ci-toggle::after, .ci-choice::after, .ci-row::after, .ci-hung) {
     animation: none;
   }
   .ci-stage[data-calm] :is(.ci-track, .ci-knob, .ci-leaf, .ci-shine) {

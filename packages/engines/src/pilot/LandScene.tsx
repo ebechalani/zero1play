@@ -1,6 +1,6 @@
 // The Moon, Mars and the Earth, as wide and as high as the window wants them.
 import { createRng } from '@zero1/core';
-import type { LandScene, Place } from './land.ts';
+import { LAND, type LandScene, type Place } from './land.ts';
 import type { Point } from './flight.ts';
 import { Layer, Paints, paint, Shine, VINYL, Watcher, type Vinyl } from './paint.tsx';
 
@@ -28,6 +28,8 @@ export function Sky({ scene, view }: { scene: LandScene; view: View }) {
   const rng = createRng(seed + 1);
   const spots = (count: number, bottom: number) => Array.from({ length: count }, () => ({ x: view.left + rng.next() * view.width, y: view.top + rng.next() * (bottom - view.top), size: rng.next() }));
   const right = view.left + view.width;
+  // Never behind the waiting ship, and not in the corner where the sign of the pull hangs.
+  const sun = view.left + view.width * (scene.start.x > LAND.width / 2 ? 0.32 : 0.64);
   return (
     <Layer box={boxOf(view)}>
       <Paints prefix="pi-sky" colors={['blue', 'leaf', 'yellow', 'snow', 'slate']} />
@@ -42,7 +44,7 @@ export function Sky({ scene, view }: { scene: LandScene; view: View }) {
             <circle key={i} cx={x} cy={y} r={0.25 + size * 0.5} fill={size > 0.8 ? '#FFE08A' : '#fff'} opacity={0.45 + size * 0.5} />
           ))}
           {/* From the Moon one sees the Earth. */}
-          <g transform={`translate(${right - 20} ${view.top + 19})`}>
+          <g transform={`translate(${right - Math.min(20, view.width * 0.18)} ${view.top + 19})`}>
             <circle r="13.5" fill="#7DE8DA" opacity="0.1" />
             <circle r="10" fill={paint('pi-sky', 'blue')} />
             <path d="M-7.6 -3.4 Q-6 -8 -1.6 -8.2 Q1.4 -6.8 -0.8 -4.6 Q-3.2 -3.8 -3.6 -1.2 Q-6 1 -7.6 -3.4 Z M1.8 0.4 Q5.6 -2 7.6 0.6 Q6.6 5.6 3.2 7.2 Q0.8 4.4 1.8 0.4 Z M-5 5.4 Q-2.4 4 -1.4 6.4 Q-3 8.4 -5 5.4 Z" fill={paint('pi-sky', 'leaf')} />
@@ -53,19 +55,19 @@ export function Sky({ scene, view }: { scene: LandScene; view: View }) {
       )}
       {place === 'mars' && (
         <>
-          <circle cx={view.left + 22} cy={view.top + 16} r="9" fill="#FFF3D6" opacity="0.35" />
-          <circle cx={view.left + 22} cy={view.top + 16} r="5" fill="#FFF9E8" />
+          <circle cx={sun} cy={view.top + 16} r="9" fill="#FFF3D6" opacity="0.35" />
+          <circle cx={sun} cy={view.top + 16} r="5" fill="#FFF9E8" />
           {/* Its two small moons are no round balls. */}
-          <ellipse cx={right - 26} cy={view.top + 13} rx="3.6" ry="2.9" fill={paint('pi-sky', 'slate')} transform={`rotate(20 ${right - 26} ${view.top + 13})`} />
-          <ellipse cx={right - 13} cy={view.top + 22} rx="2.1" ry="1.7" fill={paint('pi-sky', 'slate')} />
+          <ellipse cx={right - 20} cy={view.top + 13} rx="3.6" ry="2.9" fill={paint('pi-sky', 'slate')} transform={`rotate(20 ${right - 20} ${view.top + 13})`} />
+          <ellipse cx={right - 9} cy={view.top + 22} rx="2.1" ry="1.7" fill={paint('pi-sky', 'slate')} />
         </>
       )}
       {place === 'earth' && (
         <>
-          <circle cx={view.left + 18} cy={view.top + 16} r="12" fill="#FFF3C4" opacity="0.5" />
-          <circle cx={view.left + 18} cy={view.top + 16} r="7.5" fill={paint('pi-sky', 'yellow')} />
-          <Shine x={view.left + 15} y={view.top + 12} rx={2} />
-          {[0.36, 0.63, 0.88].map((share, i) => (
+          <circle cx={sun} cy={view.top + 16} r="12" fill="#FFF3C4" opacity="0.5" />
+          <circle cx={sun} cy={view.top + 16} r="7.5" fill={paint('pi-sky', 'yellow')} />
+          <Shine x={sun - 3} y={view.top + 12} rx={2} />
+          {[0.52, 0.72, 0.9].map((share, i) => (
             <g key={share} transform={`translate(${view.left + view.width * share} ${view.top + 12 + ((i * 13) % 20)}) scale(${1 - i * 0.12})`} fill={paint('pi-sky', 'snow')}>
               <circle cx="-7" cy="1.6" r="4.2" />
               <circle cx="7.4" cy="1.8" r="4" />

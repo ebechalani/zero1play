@@ -138,7 +138,7 @@ check('after two tries in vain comes the groove', `${GAME}Game&level=3&signs=c`,
   const wrong = [stroke[0], { x: stroke[0].x - 60, y: stroke[0].y + 200 }];
   const ready = page.locator('.tr-buttons button').nth(1);
   await drawWithMouse(table, wrong);
-  truthy('nothing shows what to do next', await page.locator('.tr-asks').count());
+  truthy('nothing shows what to do next', await page.locator('.tr-ready[data-asks]').count());
   await ready.click();
   await page.waitForSelector('.tr-touch .tr-start');
   await drawWithMouse(table, wrong);

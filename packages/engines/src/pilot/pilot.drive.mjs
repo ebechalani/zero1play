@@ -80,6 +80,11 @@ check('land: two fingers hold two buttons at once, and no menu opens', at('Game'
   await button(page, 'up').dispatchEvent('contextmenu', { bubbles: true, cancelable: true });
   equal('menus', await page.evaluate(() => window.menus), 0);
 }, { hasTouch: true, viewport: { width: 844, height: 390 } });
+check('land: whoever never lets go of the flame is told to let go', at('Game'), async ({ page }) => {
+  await page.keyboard.down('ArrowUp');
+  await page.waitForFunction(() => document.querySelector('.pi-stage').dataset.advice === 'rest', null, { timeout: 40_000 });
+  await page.keyboard.up('ArrowUp');
+});
 check('land: a mouse holds and lets go, and Tab with Enter does the same', at('Game'), async ({ page, at }) => {
   const { x, y } = await at(button(page, 'up'));
   await page.mouse.move(x, y);
@@ -122,7 +127,17 @@ check('planets: nobody arrives without steering, but nobody is lost', at('Planet
 check('submarine: up and down are enough at level 1', at('Submarine'), async (table) => {
   await follow(table.page, { startWith: 'down' });
   await won(table.page);
-  equal('found', await table.page.locator('.pi-find[data-taken]').count().then((count) => count >= 0), true);
+  equal('left behind', await table.page.locator('.pi-find:not([data-taken])').count(), 0);
+});
+check('submarine: a bubble shows what was missed, and at the closed gate the help comes by itself', at('Submarine', '&level=2'), async ({ page }) => {
+  // High up and at full speed it passes everything that lies below.
+  await page.keyboard.down('ArrowUp');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+  await page.waitForSelector('.pi-compass[data-to="left"]', { timeout: 30_000 });
+  await page.waitForFunction(() => document.querySelector('.pi-stage').dataset.advice === 'left', null, { timeout: 40_000 });
+  await page.keyboard.up('ArrowUp');
+  await follow(page, { presses: ['left', 'right'], startWith: 'right' });
+  await won(page);
 });
 check('submarine: propeller, cave and whale at level 3', at('Submarine', '&level=3&round=1'), async ({ page }) => {
   await follow(page, { presses: ['left', 'right'], startWith: 'right' });

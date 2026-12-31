@@ -164,7 +164,9 @@ const TINY = '.ptr-tiny[data-target]';
 const things = ({ page }) => page.locator('.ptr-panel li').count();
 check('zoom: the wheel goes in, a click takes, the wheel goes out', demo('Zoom'), async (table) => {
   const { page } = table;
-  for (let i = 0; i < (await things(table)); i++) {
+  // Counted once: the next round has more of them.
+  const count = await things(table);
+  for (let i = 0; i < count; i++) {
     for (let step = 0; step < 14; step++) {
       const { x, y } = await boxOf(table, TINY);
       await page.mouse.move(x, y);

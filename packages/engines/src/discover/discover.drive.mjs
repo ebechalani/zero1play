@@ -101,7 +101,8 @@ for (const [name, more, options] of [['Game', '&level=2&round=1'], ['Planets', '
     await says(page, 'attempt');
     equal('not over yet', await linesOf(table, 'complete'), []);
     await page.waitForFunction(() => !document.querySelector('.di-answers [data-state="retry"]'));
-    await right(page).click();
+    // It glows without end, so nobody waits until it holds still.
+    await right(page).click({ force: true });
     await once(table);
     equal('answers', (await linesOf(table, 'attempt')).map((line) => line.split(': ')[1].split(' ')[0]), ['retry', 'correct']);
   }, options);

@@ -272,11 +272,11 @@ const scores = ({ page }) => page.evaluate(() => ['0', '1'].map((side) => Number
 const untilTurn = (table, side) => until(table, (side) => document.querySelector('.mt-seat[data-turn]')?.dataset.side === side, side);
 
 check('two children: a pair gives another turn, two different cards do not', demo('WithFriend', '&level=2&tap=1'), async (table) => {
-  const [first, second, third, ...others] = await idsOf(table);
+  const [first, second, third, fourth, ...others] = await idsOf(table);
   const pair = async (id) => {
     await cardAt(table, `${id}:a`).click();
     await cardAt(table, `${id}:b`).click();
-    await untilLogged(table, 'A pair!', others.length + 3 - (await closedPairs()));
+    await untilLogged(table, 'A pair!', others.length + 4 - (await closedPairs()));
   };
   const closedPairs = async () => new Set((await keysOf(table, '.mem-card:not([data-open])')).map((key) => key.split(':')[0])).size;
   equal('who begins', await turnOf(table), '0');
@@ -286,13 +286,15 @@ check('two children: a pair gives another turn, two different cards do not', dem
   await cardAt(table, `${second}:a`).click();
   await cardAt(table, `${third}:a`).click();
   await untilTurn(table, '1');
-  // Nobody has to wait until the cards are closed again.
-  await pair(second);
+  // Whoever touches an open card sends both back.
+  await cardAt(table, `${second}:a`).click();
+  await untilOpen(table, 2);
+  await pair(fourth);
   equal('scores', await scores(table), [1, 1]);
   equal('who goes on', await turnOf(table), '1');
-  for (const id of [third, ...others]) await pair(id);
+  for (const id of [second, third, ...others]) await pair(id);
   await untilLogged(table, 'complete');
-  equal('scores', await scores(table), [1, others.length + 2]);
+  equal('scores', await scores(table), [1, others.length + 3]);
   equal('reports', await attempts(table), ['attempt played: correct', 'attempt not-lost: correct', 'attempt won: correct']);
   equal('complete', await timesOf(table, 'complete'), 1);
 });
@@ -364,6 +366,7 @@ check('a phone, fingers, Arabic, and another partner', demo('AgainstZero', '&lev
   await table.tap(cardAt(table, `${first}:a`));
   await table.tap(cardAt(table, `${second}:a`));
   await untilTurn(table, '1');
+  await untilOpen(table, 0);
   // Now it is a child who plays the other side.
   await table.tap(cardAt(table, `${first}:a`));
   await table.tap(cardAt(table, `${first}:b`));

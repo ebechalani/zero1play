@@ -10,7 +10,7 @@ import type { QuizConfig } from './logic.ts';
 import type { OwnRound, WorldRound } from './plan.ts';
 import { badgeOf, fontFor, gapOf, planQuestion, textRoom } from './room.ts';
 import { S } from './strings.ts';
-import { tell, useEntrance, useKeyFocus, useReader } from './talk.ts';
+import { tell, useEntrance, useFirstFocus, useKeys, useReader } from './talk.ts';
 
 /** Around the stage, for rings and signs. */
 const EDGE = 10;
@@ -95,7 +95,7 @@ export function QuestionStage({ config, round, env, api }: StageProps<QuizConfig
   const line = lineHeightOf(ask.lang);
   const arePictures = answers.every(({ picture }) => picture && env.resource(picture));
   const picture = ask.picture ? env.resource(ask.picture) : undefined;
-  const keys = useKeyFocus(true);
+  const keys = useKeys();
   const { width, height } = useStageSize(keys.ref);
   const plan = useMemo(() => {
     if (width === 0) return null;
@@ -105,6 +105,7 @@ export function QuestionStage({ config, round, env, api }: StageProps<QuizConfig
     });
   }, [width, height, ask.question, answers, picture, arePictures, line, env.scale, measure]);
   useEntrance(keys.ref, plan !== null, env);
+  useFirstFocus(keys.ref, plan !== null);
   if (!plan) return <div className="quiz-stage" {...keys} />;
 
   const { board, font, card, answerFont } = plan;

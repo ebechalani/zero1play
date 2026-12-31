@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Icon } from '@zero1/art';
+import { CharacterView } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
-import { Scene, Tile, Words, type CoverProps, type EngineCover } from './parts.tsx';
+import { CORE_CHARACTER, Scene, Tile, Words, type CoverProps, type EngineCover } from './parts.tsx';
 
 /** What stands on two cards that belong together, when they are not made of a picture. Large and without words. */
 const Sign = ({ children }: { children: ReactNode }) => (
@@ -58,7 +59,7 @@ const Loud = () => (
   </span>
 );
 
-/** The two sides of a match: a blue ring and an orange bar, as on the table. They stand at the corners of the cards. */
+/** Two children at one screen: a blue ring and an orange bar, as on the table. They stand at the corners of the cards. */
 const Sides = () => (
   <Scene>
     {[['#1660CF', 2], ['#1F9BF0', 0]].map(([color, y]) => (
@@ -93,7 +94,6 @@ function useFaces({ config, pictures: [a, b], show }: CoverProps): [ReactNode, R
 function Cover(props: CoverProps) {
   const [one, other] = useFaces(props);
   const { config } = props;
-  const isForTwo = config.against === 'friend' || config.against === 'zero';
   return (
     <>
       <Tile tilt={-8}>{one}</Tile>
@@ -101,7 +101,13 @@ function Cover(props: CoverProps) {
         {config.pairing === 'sounds' && <Loud />}
       </Tile>
       <Tile tilt={9}>{other}</Tile>
-      {isForTwo && <Sides />}
+      {config.against === 'friend' && <Sides />}
+      {/* The friend on the screen stands in front of the cards. */}
+      {config.against === 'zero' && (
+        <span style={{ position: 'absolute', zIndex: 1, bottom: '1cqw', left: '34cqw', width: '32cqw' }}>
+          <CharacterView id={CORE_CHARACTER} expression="happy" still />
+        </span>
+      )}
     </>
   );
 }

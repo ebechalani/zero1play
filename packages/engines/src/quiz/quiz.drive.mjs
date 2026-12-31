@@ -152,16 +152,26 @@ check('pause holds the words, and they can be seen again', demo('Spot', '&level=
   equal('reports', await attempts(table), []);
 });
 
+check('keys alone play a list of words', demo('Spot', '&level=1'), async (table) => {
+  const { page } = table;
+  await page.locator('.quiz-start button').focus();
+  await page.keyboard.press('Enter');
+  await page.locator('.quiz-choices').waitFor();
+  truthy('the focus is not on Yes', await page.waitForFunction(() => document.activeElement?.matches('.quiz-choices button')));
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some(({ textContent }) => textContent.startsWith('attempt word 1')));
+});
+
 /* ---------- Everything fits ---------- */
 
 const SIZES = [[340, 480], [360, 640], [390, 844], [667, 375], [844, 390], [1024, 768], [1920, 1080]];
-for (const name of ['AllQuestions', 'AllSentences', 'Longest', 'LongList']) {
-  check(`${name} fits every screen`, demo(name, '&level=3&bare=1'), async (table) => {
+for (const [name, more] of [['AllQuestions', ''], ['AllSentences', ''], ['Longest', ''], ['LongList', ''], ['LongList', '&reveal=1']]) {
+  check(`${name}${more} fits every screen`, demo(name, `&level=3&bare=1${more}`), async (table) => {
     const { page } = table;
     const problems = [];
     page.setDefaultTimeout(120_000);
     for (const lang of name === 'Longest' ? ['en'] : ['en', 'fr', 'ar']) {
-      if (lang !== 'en') await page.goto(`http://localhost:5199/?${demo(name, `&level=3&bare=1&lang=${lang}`)}`);
+      if (lang !== 'en') await page.goto(`http://localhost:5199/?${demo(name, `&level=3&bare=1&lang=${lang}${more}`)}`);
       for (const [width, height] of SIZES) {
         await page.setViewportSize({ width, height });
         await page.locator('.quiz-board').waitFor();
@@ -172,9 +182,16 @@ for (const name of ['AllQuestions', 'AllSentences', 'Longest', 'LongList']) {
           const out = (selector) => [...document.querySelectorAll(selector)].filter((one) => {
             const { left, right, top, bottom } = one.getBoundingClientRect();
             return left < stage.left - 1 || right > stage.right + 1 || top < stage.top - 1 || bottom > stage.bottom + 1;
-          }).length;
-          const over = [...document.querySelectorAll('.quiz-says, .quiz-card .z1-tile-cap, .quiz-word .z1-tile-cap, .quiz-sheet')].filter((one) => one.scrollWidth > one.clientWidth + 1 || one.scrollHeight > one.clientHeight + 3).map((one) => `${one.className} ${one.scrollHeight}/${one.clientHeight} ${one.scrollWidth}/${one.clientWidth}`);
-          return [...(out('.quiz-stage button, .quiz-board') ? [`${out('.quiz-stage button, .quiz-board')} outside`] : []), ...over];
+          }).map((one) => `${one.className} is outside of ${Math.round(stage.width)}x${Math.round(stage.height)}`);
+          // The words inside of their card, their window or their board.
+          const over = [['.quiz-says', '.quiz-sheet'], ['.quiz-card .z1-tile-cap > span', '.z1-tile-cap'], ['.quiz-word .z1-tile-cap > span', '.z1-tile-cap'], ['.quiz-window', '.quiz-sheet'], ['.quiz-choices > span', '.quiz-panel'], ['.quiz-seen-words > *', '.quiz-seen']].flatMap(([inner, outer]) =>
+            [...document.querySelectorAll(inner)].flatMap((one) => {
+              const [a, b] = [one.getBoundingClientRect(), one.closest(outer).getBoundingClientRect()];
+              const most = Math.max(b.left - a.left, a.right - b.right, b.top - a.top, a.bottom - b.bottom, one.scrollWidth - one.clientWidth);
+              return most > 1.5 ? `${one.textContent.slice(0, 20)} ${Math.round(most)}` : [];
+            }),
+          );
+          return [...out('.quiz-stage button, .quiz-board'), ...over];
         })).map((problem) => `${lang} ${width}x${height}: ${problem}`));
       }
     }

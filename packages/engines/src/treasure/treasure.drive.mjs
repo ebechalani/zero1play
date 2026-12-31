@@ -56,8 +56,8 @@ const goalOf = ({ page }) =>
     const cards = [...order.querySelectorAll('[data-to]')];
     const at = (element) => ({ x: Number(element.style.getPropertyValue('--x')), y: Number(element.style.getPropertyValue('--y')) });
     if (cards.length === 0) return at(squares.find((square) => order.getAttribute('aria-label').includes(square.getAttribute('aria-label').split(',')[0].replace(/\.$/, ''))));
-    const sign = order.querySelector('.trs-card-start img')?.src;
-    const place = sign ? at(squares.find((square) => square.querySelector('.trs-landmark')?.src === sign)) : at(document.querySelector('.trs-friend'));
+    const sign = order.querySelector('.trs-card-start')?.dataset.landmark;
+    const place = sign ? at(squares.find((square) => square.dataset.landmark === sign)) : at(document.querySelector('.trs-friend'));
     for (const card of cards) {
       const count = Number(card.querySelector('b')?.textContent) || card.querySelectorAll('svg').length;
       const [dx, dy] = { north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] }[card.dataset.to];
@@ -109,7 +109,9 @@ check('beach with many stones asks for thinking once', demo('Game', '&level=2'),
     await page.waitForSelector(`[data-stone="${stone}"][data-steps]`, { state: 'attached' });
   }
   await isComplete(table);
-  const few = (await attempts(table)).filter((line) => line.includes('few'));
+  // On a slow computer the next round has begun already.
+  const log = await table.log();
+  const few = log.slice(0, log.findIndex((line) => line.startsWith('complete'))).filter((line) => line.startsWith('attempt few'));
   equal('the question about few stones', few, ['attempt few: retry']);
 });
 check('beach hints and the answer', demo('Game', '&level=2'), async (table) => {

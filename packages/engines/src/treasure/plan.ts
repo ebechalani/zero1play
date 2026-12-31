@@ -1,6 +1,6 @@
 // The rounds: where the treasures lie, what the stones and the cards tell, and what stands on the map.
 import type { Rng } from '@zero1/core';
-import { bestStone, explore, possibleWorlds } from './explore.ts';
+import { explore } from './explore.ts';
 import { stepsBetween, stonesOf, type Beach } from './hex.ts';
 import { follow, inventWay, same, squaresOf, type Leg, type MapSize, type Square } from './ways.ts';
 
@@ -25,7 +25,7 @@ export interface BeachRound extends Beach {
   /** Below which stones, and what: a picture, or null for a golden coin. */
   treasures: { stone: number; item: string | null }[];
   tells: Exclude<Tells, 'mixed'>;
-  /** The best stone to begin with. It invites the youngest. */
+  /** A good stone to begin with, another one in every round. It invites the youngest. */
   first: number;
   /** So many stones a clever explorer turns. */
   clever: number;
@@ -57,10 +57,13 @@ const USUAL = 3;
 
 export function planBeach(rng: Rng, beach: Beach, tells: BeachRound['tells'], items: (string | null)[], progress: number): BeachRound {
   const count = tells === 'two' ? 2 : 1;
-  const first = bestStone(beach, possibleWorlds(beach, [], [0]));
+  // A corner tells most, because its distances differ most. The youngest follow the glimmer from anywhere.
+  const lastRow = (beach.rows - 1) * beach.cols;
+  const first = rng.pick(tells === 'glimmer' ? stonesOf(beach) : [0, beach.cols - 1, lastRow, lastRow + beach.cols - 1]);
   const awayFromFirst = (stone: number) => stepsBetween(first, stone, beach.cols);
   // At the beginning the treasures lie nearer to the first stone than in the end.
-  const stones = rng.shuffle(stonesOf(beach).filter((stone) => stone !== first)).sort((a, b) => awayFromFirst(a) - awayFromFirst(b));
+  // Never right beside it: that would be no search.
+  const stones = rng.shuffle(stonesOf(beach).filter((stone) => awayFromFirst(stone) > 1)).sort((a, b) => awayFromFirst(a) - awayFromFirst(b));
   const band = stones.slice(Math.floor(stones.length * 0.35 * progress), Math.ceil(stones.length * (0.6 + 0.4 * progress)));
   const one = rng.pick(band);
   const far = stones.filter((stone) => stepsBetween(one, stone, beach.cols) >= 3);

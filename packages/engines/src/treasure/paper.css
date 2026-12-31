@@ -85,6 +85,12 @@
     font-size: 4.6mm;
     line-height: 1.45;
   }
+  /* Three long ways in words have to fit beside a map. */
+  .trs-tasks:is([data-guide='compass'], [data-guide='words']) {
+    gap: 4mm;
+    font-size: 4.2mm;
+    line-height: 1.35;
+  }
   .trs-tasks > li {
     display: flex;
     flex-wrap: wrap;
@@ -92,7 +98,7 @@
     gap: 2.5mm;
   }
   .trs-tasks .trs-rose {
-    --s: 26mm;
+    --s: 22mm;
   }
   .trs-paper-sign {
     display: grid;
@@ -118,7 +124,7 @@
     font-size: 5mm;
     line-height: 1;
   }
-  .trs-tasks > li > .trs-paper-number + span {
+  .trs-tasks > li > .trs-paper-number + span:not(.trs-paper-card) {
     flex: 1;
     min-width: 0;
   }

@@ -1,6 +1,7 @@
 // The three worlds without a screen: every scene can be won, and the ship never leaves it.
 import { createRng, type Difficulty } from '@zero1/core';
 import { describe, expect, it } from 'vitest';
+import { sightOf } from './Compass.tsx';
 import { FASTEST, divePilot, isOpen, newSubmarine, shift, stepSubmarine, turnRudder, type Submarine } from './dive.ts';
 import { DT, heightAt, NOTHING, type Held } from './flight.ts';
 import { dangerOf, LAND_ROOM, landPilot, landScene, moodOf, newLander, padAt, REAL_PULL, SHIP, stepLander, type LandRound, type Place, type Room } from './land.ts';
@@ -193,6 +194,33 @@ describe('the submarine', () => {
       expect(y.range.max).toBeLessThan(SEA.deep);
       expect([sub.phase, isOpen(sub), sub.bumps], JSON.stringify(round)).toEqual(['arrived', true, 0]);
     }
+  });
+  it('can go back from the gate for everything that was missed', () => {
+    for (const { round } of all<DiveRound>('submarine', 5)) {
+      if (round.steering === 'tanks') continue;
+      const scene = seaScene(round);
+      let sub: Submarine = { ...newSubmarine(scene), phase: 'flying', x: scene.gate.x - 8, y: scene.gate.y };
+      for (let i = 0; i < steps(240) && sub.phase !== 'arrived'; i++) {
+        const { speed, ...held } = divePilot(scene, sub);
+        if (i % 30 === 0 && speed !== sub.speed) sub = shift(sub, Math.sign(speed - sub.speed));
+        sub = stepSubmarine(scene, sub, held);
+      }
+      expect(sub.phase, JSON.stringify(round)).toBe('arrived');
+    }
+  });
+  it('is shown what lies out of sight: first what was missed, then the next thing, at last the gate', () => {
+    const scene = seaScene({ mode: 'submarine', seed: 3, steering: 'propeller', quest: 'shells', things: 3, cave: false, fact: 0 });
+    const start = newSubmarine(scene);
+    const [one, two, three] = scene.things.map(({ x }) => x);
+    const end = scene.length;
+    expect(sightOf(scene, start, 0, one + 1)).toBeNull();
+    expect(sightOf(scene, start, 0, one - 1)).toEqual({ goal: 0, side: 'right' });
+    expect(sightOf(scene, start, one + 1, two + 1)).toEqual({ goal: 0, side: 'left' });
+    expect(sightOf(scene, start, three + 1, end)).toEqual({ goal: 2, side: 'left' });
+    const full = { ...start, taken: [true, true, true] };
+    expect(sightOf(scene, full, 0, 80)).toEqual({ goal: -1, side: 'right' });
+    expect(sightOf(scene, full, end - 80, end)).toBeNull();
+    expect(sightOf(scene, { ...full, phase: 'arrived' }, 0, 80)).toBeNull();
   });
   it('sinks with water, rises with air and floats in between', () => {
     const scene = seaScene({ mode: 'submarine', seed: 3, steering: 'rudder', quest: 'shells', things: 3, cave: false, fact: 0 });

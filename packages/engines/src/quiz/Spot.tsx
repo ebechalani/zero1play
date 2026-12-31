@@ -9,7 +9,7 @@ import type { QuizConfig } from './logic.ts';
 import type { SpotRound } from './plan.ts';
 import { gapOf, planWindows } from './room.ts';
 import { S } from './strings.ts';
-import { tell, useEntrance, useKeyFocus } from './talk.ts';
+import { tell, useEntrance, useFirstFocus, useKeys } from './talk.ts';
 
 const EDGE = 10;
 /** Every window has a note of its own, going up. That is no clock: it only sings. */
@@ -117,7 +117,7 @@ export function SpotStage({ round, env, api }: StageProps<QuizConfig, SpotRound>
 
   const measure = useMeasure();
   const line = lineHeightOf(lang);
-  const keys = useKeyFocus(true);
+  const keys = useKeys();
   const { width, height } = useStageSize(keys.ref);
   const names = wordIds.map(nameOf).join('\n');
   const plan = useMemo(() => {
@@ -125,6 +125,7 @@ export function SpotStage({ round, env, api }: StageProps<QuizConfig, SpotRound>
     return planWindows({ width: width - 2 * EDGE, height: height - 2 * EDGE, words: names.split('\n'), direction, line, scale: env.scale, measure });
   }, [width, height, names, direction, line, env.scale, measure]);
   useEntrance(keys.ref, plan !== null, env);
+  useFirstFocus(keys.ref, plan !== null && phase);
   if (!plan) return <div className="quiz-stage" {...keys} />;
 
   const { panel, board, font } = plan;
@@ -132,8 +133,9 @@ export function SpotStage({ round, env, api }: StageProps<QuizConfig, SpotRound>
   const showsYes = env.reveal ? ask.seen : marks.of('yes') === 'correct';
   const showsNo = env.reveal ? !ask.seen : marks.of('no') === 'correct';
   const isNarrow = panel.width < 520;
-  // Three buttons stand side by side, so a narrow panel has smaller ones.
-  const cap = Math.min(76, Math.max(44, Math.min(panel.height * 0.36, panel.width * (isNarrow ? 0.155 : 0.2))));
+  // Three buttons stand side by side, so a narrow panel has smaller ones. In a slim one, the third stands below.
+  const isSlim = panel.width < 300;
+  const cap = Math.min(76, Math.max(44, Math.min(panel.height * 0.36, panel.width * (isSlim ? 0.21 : isNarrow ? 0.155 : 0.2))));
   return (
     <div className="quiz-stage" {...keys} style={{ '--z1-speed': env.speed } as CSSProperties}>
       <div className="quiz-table" data-beside={plan.isBeside || undefined} style={{ gap: gapOf({ width, height }) }}>
@@ -151,7 +153,7 @@ export function SpotStage({ round, env, api }: StageProps<QuizConfig, SpotRound>
             </div>
           </Board>
         </div>
-        <div className={cx('quiz-panel', isNarrow && 'quiz-panel-narrow')} style={{ width: panel.width, height: panel.height, '--size': `${cap}px` } as CSSProperties}>
+        <div className={cx('quiz-panel', isNarrow && 'quiz-panel-narrow', isSlim && 'quiz-panel-slim')} style={{ width: panel.width, height: panel.height, '--size': `${cap}px` } as CSSProperties}>
           {isAsking ? (
             <>
               <div className="quiz-seen">

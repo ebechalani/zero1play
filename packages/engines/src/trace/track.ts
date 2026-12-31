@@ -72,6 +72,19 @@ export function evenly(line: readonly Point[], wish = STEP): Track {
   return { points, step, length };
 }
 
+/** So much of a corner is cut away at most. */
+const ROUND = 4;
+/** A quick finger is seen only now and then. Its line gets round corners, as if it had been seen all the time. */
+export function softened(line: readonly Point[], times = 2): readonly Point[] {
+  if (times === 0 || line.length < 3) return line;
+  const cut = line.slice(1).flatMap((to, i) => {
+    const from = line[i];
+    const share = Math.min(0.25, ROUND / (distance(from, to) || 1));
+    return [between(from, to, share), between(from, to, 1 - share)];
+  });
+  return softened([line[0], ...cut.slice(1, -1), line.at(-1)!], times - 1);
+}
+
 export const isDot = (track: Track) => track.length === 0;
 
 /** A stroke as it is written in the lists. `place` moves its points, for example onto a wider screen. */

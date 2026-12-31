@@ -814,16 +814,18 @@
   }
   .trs-arrows {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: 0.06em;
     direction: ltr;
     color: var(--color-blue);
-    font-size: calc(var(--s) * 0.23);
+    /* In one row, however many they are. */
+    font-size: min(calc(var(--s) * 0.23), calc(var(--card) * 0.84 / var(--n)));
   }
-  .trs-map-panel[data-upright] .trs-arrows {
-    flex-wrap: nowrap;
+  .trs-arrows > svg {
+    flex: none;
+    width: 1em;
+    height: 1em;
   }
 
   .trs-rose {

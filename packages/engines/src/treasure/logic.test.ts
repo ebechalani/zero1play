@@ -107,6 +107,10 @@ describe('beaches', () => {
   it('have the sizes of their levels, and help the youngest', () => {
     expect(new Set(beaches.map(({ level, round }) => `${level} ${round.cols}x${round.rows} ${round.tells}`))).toEqual(new Set(['1 5x4 glimmer', '2 7x6 colours', '3 9x7 numbers', '3 9x7 two']));
   });
+  it('begin in another place every time, and never beside the treasure', () => {
+    for (const level of LEVELS) expect(new Set(beaches.filter((beach) => beach.level === level).map(({ round }) => round.first)).size).toBeGreaterThan(3);
+    for (const { round } of beaches) for (const { stone } of round.treasures) expect(stepsBetween(round.first, stone, round.cols)).toBeGreaterThan(1);
+  });
   it('need few stones, and allow some more', () => {
     for (const { round } of beaches) {
       expect(round.clever).toBeGreaterThan(1);
@@ -186,6 +190,11 @@ describe('maps', () => {
       expect([round.signs.cols.length, round.signs.rows.length]).toEqual([round.cols, round.rows]);
       expect(new Set([...round.signs.cols, ...round.signs.rows]).size).toBe(round.cols + round.rows);
     }
+  });
+  it('find room for ways with four parts', () => {
+    const levels = { 3: { legs: 4 } };
+    const finds = SEEDS.flatMap((seed) => plan<MapRound>({ mode: 'steps', levels }, 3, seed).flatMap((round) => round.finds.slice(1)));
+    expect(finds.filter(({ legs }) => legs.length === 4).length / finds.length).toBeGreaterThan(0.9);
   });
   it('never run out of symbols or of room, whatever a teacher sets', () => {
     const levels = { 1: { signs: 'symbols', mapCols: 8, mapRows: 6 }, 2: { signs: 'compass', mapCols: 3, mapRows: 3, legs: 4, finds: 3 }, 3: { signs: 'letters', mapCols: 8, mapRows: 6 } };

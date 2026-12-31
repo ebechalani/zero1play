@@ -21,6 +21,8 @@ interface MachineViewProps {
   open: readonly boolean[];
   /** Switches that a hint wants to be touched. */
   wanted: readonly number[];
+  /** Nobody has touched a switch yet: the first one asks for it. */
+  invites: boolean;
   isActive: boolean;
   onSwitch(index: number): void;
   /** Stands where a door is missing. */
@@ -29,7 +31,7 @@ interface MachineViewProps {
   lampRef: React.Ref<HTMLDivElement>;
 }
 
-export function MachineView({ machine, plan, nodes, gap, switches, open, wanted, isActive, onSwitch, place, lampRef }: MachineViewProps) {
+export function MachineView({ machine, plan, nodes, gap, switches, open, wanted, invites, isActive, onSwitch, place, lampRef }: MachineViewProps) {
   const { t, n } = useLocale();
   const { scale } = plan;
   const boxAt = ({ x, y }: { x: number; y: number }, width: number, height: number): CSSProperties => ({ left: (x - width / 2) * scale, top: (y - height / 2) * scale, width: width * scale, height: height * scale });
@@ -53,7 +55,7 @@ export function MachineView({ machine, plan, nodes, gap, switches, open, wanted,
         })}
       </svg>
       {machine.switches.map((spot, i) => (
-        <Toggle key={i} index={i} isOn={switches[i]} isWanted={wanted.includes(i)} disabled={!isActive} style={boxAt(spot, 118, 78)} label={t(S.state, { part: t(S.marked, { part: t(PARTS.switch), mark: n(i + 1) }), state: t(switches[i] ? S.on : S.off) })} onPress={() => isActive && onSwitch(i)} />
+        <Toggle key={i} index={i} isOn={switches[i]} isWanted={wanted.includes(i)} invites={invites && i === 0} disabled={!isActive} style={boxAt(spot, 118, 78)} label={t(S.state, { part: t(S.marked, { part: t(PARTS.switch), mark: n(i + 1) }), state: t(switches[i] ? S.on : S.off) })} onPress={() => isActive && onSwitch(i)} />
       ))}
       {machine.doors.map((spot, i) =>
         i === gap ? (
@@ -94,14 +96,15 @@ interface ToggleProps {
   index: number;
   isOn: boolean;
   isWanted: boolean;
+  invites: boolean;
   disabled: boolean;
   label: string;
   style: CSSProperties;
   onPress(): void;
 }
 /** A big switch with the signs of real ones: a ring for off, a bar for on. The Zero and the One. */
-const Toggle = ({ index, isOn, isWanted, disabled, label, style, onPress }: ToggleProps) => (
-  <button type="button" className="ci-toggle" data-switch={index} aria-pressed={isOn} aria-label={label} aria-disabled={disabled} data-wanted={isWanted || undefined} style={style} {...usePress(onPress)}>
+const Toggle = ({ index, isOn, isWanted, invites, disabled, label, style, onPress }: ToggleProps) => (
+  <button type="button" className="ci-toggle" data-switch={index} aria-pressed={isOn} aria-label={label} aria-disabled={disabled} data-wanted={isWanted || undefined} data-invites={invites || undefined} style={style} {...usePress(onPress)}>
     <svg viewBox="0 0 118 78" aria-hidden="true">
       <rect x="6" y="12" width="106" height="60" rx="30" fill="#141845" />
       <rect x="6" y="8" width="106" height="60" rx="30" fill="#6C7BB4" />

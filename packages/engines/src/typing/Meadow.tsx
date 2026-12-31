@@ -66,7 +66,9 @@ export function Meadow({ ref, round, env, api, aspect = 1, marked, onShown, onTo
       if (!element) continue;
       const inAir = env.reducedMotion || y >= 1 ? 0 : 1;
       const swing = Math.sin(y * round.seconds * 1.1 + index * 2) * inAir;
-      const x = (lane + 0.5) * plan.lane + swing * plan.thing * 0.1;
+      // The swing never carries a thing out of the sky.
+      const half = (plan.thing * aspect) / 2;
+      const x = Math.max(half, Math.min(size.width - half, (lane + 0.5) * plan.lane + swing * plan.thing * 0.1));
       element.style.transform = `translate(${x}px, ${plan.top + y * (plan.ground - plan.top)}px) rotate(${swing * 5}deg)`;
     }
   };

@@ -14,6 +14,8 @@ export interface TableRow {
   isLit: boolean;
   /** `now`: as the switches are at this moment. `odd`: here the machine does something else. */
   look?: 'now' | 'odd' | 'found';
+  /** A hint says: look here. */
+  isClue?: boolean;
 }
 
 export function TableView({ rows, count, box, label }: { rows: readonly TableRow[]; count: number; box: GatesPlan['table']; label: string }) {
@@ -33,8 +35,8 @@ export function TableView({ rows, count, box, label }: { rows: readonly TableRow
           <Body kind="lamp" rot={0} power={1} />
         </svg>
       </div>
-      {rows.map(({ switches, isLit, look }, i) => (
-        <div key={i} className="ci-row" role="listitem" data-look={look} aria-label={t(S.row, { switches: switches.map((isOn, k) => `${n(k + 1)}: ${say(isOn)}`).join(', '), lamp: t(isLit ? S.lit : S.dark) })} style={{ gridTemplateColumns: columns }}>
+      {rows.map(({ switches, isLit, look, isClue }, i) => (
+        <div key={i} className="ci-row" role="listitem" data-look={look} data-clue={isClue || undefined} aria-label={t(S.row, { switches: switches.map((isOn, k) => `${n(k + 1)}: ${say(isOn)}`).join(', '), lamp: t(isLit ? S.lit : S.dark) })} style={{ gridTemplateColumns: columns }}>
           {switches.map((isOn, k) => (
             <svg key={k} viewBox="-11 -11 22 22" aria-hidden="true">
               {isOn === null ? <circle r="6.5" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="1.8" strokeDasharray="3.6 3.2" /> : <Token isOn={isOn} />}

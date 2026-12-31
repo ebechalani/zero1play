@@ -1,91 +1,96 @@
+import { globSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build, type Plugin } from 'vite';
 
+const PROJECT = fileURLToPath(new URL('../../', import.meta.url));
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 const CONFIG = fileURLToPath(new URL('./vite.config.ts', import.meta.url));
 const MAIN = fileURLToPath(new URL('./src/main.tsx', import.meta.url));
-/** So many demos stay ready. Each one takes a few megabytes. */
-const KEPT = 40;
+const changedAt = (file: string) => statSync(file, { throwIfNoEntry: false })?.mtimeMs ?? Infinity;
+/** So many finished demos stay in memory, a few megabytes each. */
+const KEPT = 30;
 const TYPES: Record<string, string> = { html: 'text/html', js: 'text/javascript', css: 'text/css', woff2: 'font/woff2', json: 'application/json', svg: 'image/svg+xml', wasm: 'application/wasm' };
 
 interface Bundle {
   startedAt: number;
   page: string;
+  assets: Map<string, string | Uint8Array>;
   /** Everything the demo is made from. When one of these files changes, the demo is put together again. */
   sources: Set<string>;
 }
 
+async function make(key: string): Promise<Bundle | null> {
+  // Style sheets import each other without telling, so all shared ones count for every demo.
+  const styles = globSync('packages/{ui,i18n,art,audio,engine-sdk,player,studio}/src/**/*.css', { cwd: PROJECT });
+  const bundle: Bundle = { startedAt: Date.now(), page: '', assets: new Map(), sources: new Set(styles.map((file) => PROJECT + file)) };
+  const [area, ...rest] = key.split('/');
+  const demo = JSON.stringify(`../../../${area === 'play' || area === 'admin' ? 'apps' : 'packages'}/${area}/src/${rest.join('/')}.demo.tsx`);
+  const result = await build({
+    root: ROOT, configFile: CONFIG, logLevel: 'silent',
+    build: { write: false, minify: false, cssMinify: false, modulePreload: false, reportCompressedSize: false, copyPublicDir: false, assetsInlineLimit: 0 },
+    plugins: [
+      {
+        name: 'only-this-demo',
+        enforce: 'pre',
+        transform(code, id) {
+          if (id !== MAIN) return;
+          const from = code.indexOf('const files = import.meta.glob');
+          const to = code.indexOf(']);', from) + 3;
+          return `${code.slice(0, from)}const files = { ${demo}: () => import(${demo}) };${code.slice(to)}`;
+        },
+        moduleParsed({ id }) {
+          if (id.startsWith(PROJECT) && !id.includes('/node_modules/')) bundle.sources.add(id.split('?')[0]);
+        },
+      },
+    ],
+  }).catch(() => null);
+  if (!result || !('output' in result)) return null;
+  for (const output of result.output) {
+    const body = output.type === 'chunk' ? output.code : output.source;
+    if (output.fileName === 'index.html') bundle.page = String(body);
+    else bundle.assets.set(`/${output.fileName}`, body);
+  }
+  return bundle;
+}
+
 /**
  * Sends a demo to the browser as a few files instead of four hundred modules, so that a picture of it takes
- * about one second and not ten. It is put together again as soon as one of its files has changed.
+ * much less time. It is put together again as soon as one of its files has changed.
  * With `&modules` in the address, or when that is not possible, the page comes in the usual way.
  */
 export function bundledDemos(): Plugin {
   const bundles = new Map<string, Promise<Bundle | null>>();
-  const assets = new Map<string, string | Uint8Array>();
-  const changes = new Map<string, number>();
-  /** Style sheets import each other without telling. Those that everybody shares count for every demo. */
-  let stylesChangedAt = 0;
-
-  async function make(key: string): Promise<Bundle | null> {
-    const startedAt = Date.now();
-    const sources = new Set<string>();
-    const [area, ...rest] = key.split('/');
-    const file = `../../../${area === 'play' || area === 'admin' ? 'apps' : 'packages'}/${area}/src/${rest.join('/')}.demo.tsx`;
-    const result = await build({
-      root: ROOT, configFile: CONFIG, logLevel: 'silent',
-      build: { write: false, minify: false, cssMinify: false, modulePreload: false, reportCompressedSize: false, copyPublicDir: false, assetsInlineLimit: 0 },
-      plugins: [
-        {
-          name: 'only-this-demo',
-          enforce: 'pre',
-          transform(code, id) {
-            if (id !== MAIN) return;
-            const from = code.indexOf('const files = import.meta.glob');
-            const to = code.indexOf(']);', from) + 3;
-            return `${code.slice(0, from)}const files = { ${JSON.stringify(file)}: () => import(${JSON.stringify(file)}) };${code.slice(to)}`;
-          },
-          moduleParsed: ({ id }) => void sources.add(id.split('?')[0]),
-        },
-      ],
-    }).catch((error) => (console.error("BUNDLE", error?.message ?? error), null));
-    if (!result || !('output' in result)) return null;
-    let page = '';
-    for (const output of result.output) {
-      const body = output.type === 'chunk' ? output.code : output.source;
-      if (output.fileName === 'index.html') page = String(body);
-      else assets.set(`/${output.fileName}`, body);
-    }
-    return { startedAt, page, sources };
-  }
+  /** Also the versions before the last change, for pages that are still loading. */
+  const finished: Bundle[] = [];
 
   async function bundleOf(key: string): Promise<Bundle | null> {
-    const ready = await bundles.get(key);
-    const isFresh = ready && stylesChangedAt < ready.startedAt && ![...ready.sources].some((source) => (changes.get(source) ?? 0) >= ready.startedAt);
-    if (!isFresh) {
+    for (;;) {
+      const making = bundles.get(key);
+      const ready = await making;
+      if (ready && ![...ready.sources].some((source) => changedAt(source) >= ready.startedAt)) return ready;
+      // Somebody else may have begun to put it together meanwhile.
+      if (bundles.get(key) !== making) continue;
       const wanted = make(key);
-      bundles.delete(key);
       bundles.set(key, wanted);
-      if (bundles.size > KEPT) bundles.delete(bundles.keys().next().value!);
+      const bundle = await wanted;
+      if (bundle) finished.push(bundle);
+      const [oldest] = finished.length > KEPT ? finished.splice(0, 1) : [];
+      for (const [other, promise] of bundles) if (oldest && (await promise) === oldest) bundles.delete(other);
+      return bundle;
     }
-    return (await bundles.get(key)) ?? null;
   }
 
   return {
     name: 'bundled-demos',
     apply: 'serve',
     configureServer(server) {
-      server.watcher.on('all', (_, file) => {
-        changes.set(file, Date.now());
-        if (file.endsWith('.css') && !file.includes('/engines/')) stylesChangedAt = Date.now();
-      });
       server.middlewares.use((request, response, next) => {
         const { pathname, searchParams } = new URL(request.url ?? '/', 'http://workbench');
         const send = (body: string | Uint8Array, type: string, keep: boolean) => {
           response.writeHead(200, { 'content-type': TYPES[type] ?? 'application/octet-stream', 'cache-control': keep ? 'max-age=31536000, immutable' : 'no-cache' });
           response.end(body);
         };
-        const asset = assets.get(pathname);
+        const asset = finished.findLast(({ assets }) => assets.has(pathname))?.assets.get(pathname);
         if (asset !== undefined) return send(asset, pathname.split('.').at(-1)!, true);
         const key = searchParams.get('demo');
         if (pathname !== '/' || !key || searchParams.has('modules')) return next();

@@ -31,8 +31,8 @@ const zCircuitConfig = z.object({
       parts: some(FREE_KINDS),
     },
     {
-      1: { rounds: 4, tasks: [...TASKS[1]], ask: 'switches', doors: ['and', 'or', 'not', 'xor'], parts: ['wire', 'corner', 'battery', 'lamp', 'switch', 'motor'] },
-      2: { rounds: 5, tasks: [...TASKS[2]], ask: 'doors', doors: ['and', 'or', 'xor'], parts: ['wire', 'corner', 'tee', 'battery', 'lamp', 'switch', 'push', 'motor', 'buzzer'] },
+      1: { rounds: 4, tasks: [...TASKS[1]], ask: 'switches', doors: [...GATES], parts: ['wire', 'corner', 'battery', 'lamp', 'switch', 'motor'] },
+      2: { rounds: 5, tasks: [...TASKS[2]], ask: 'doors', doors: ['and', 'or', 'xor', 'nand'], parts: ['wire', 'corner', 'tee', 'battery', 'lamp', 'switch', 'push', 'motor', 'buzzer'] },
       3: { rounds: 5, tasks: [...TASKS[3]], ask: 'rows', doors: [...GATES], parts: [...FREE_KINDS] },
     },
   ),
@@ -92,14 +92,19 @@ function gatesRound(nodes: Node[], gap: number | null, pool: readonly Gate[], ch
   return { mode: 'gates', ask: 'door', switches, start, nodes, gap, choices: GATES.filter((gate) => gate === right || others.includes(gate)) };
 }
 
+const EASY_FIRST: Gate[][] = [['and', 'or'], ['not'], ['xor', 'nand']];
+
 function gatesRounds(ask: (typeof ASKS)[number], doors: readonly Gate[], count: number, rng: Rng, shuffle: boolean): GatesRound[] {
   const pairs: readonly Gate[] = orAll<Gate>(doors.filter((gate) => inputs(gate) === 2), ['and', 'or']);
   const pool = [...new Set<Gate>([...pairs, 'and', 'or', 'xor'])];
-  const order = shuffle ? rng.shuffle(pairs) : pairs;
+  /** The easy ones first, and yet not the same game every day. */
+  const mixed = (gates: readonly Gate[]) => (shuffle ? EASY_FIRST.flatMap((step) => rng.shuffle(step.filter((gate) => gates.includes(gate)))) : gates);
+  const order = mixed(pairs);
+  const singles = mixed(doors);
   const pair = (i: number) => order[i % order.length];
   const single = (gate: Gate): Node[] => [{ gate, from: inputs(gate) === 1 ? [A] : [A, B] }];
   return Array.from({ length: count }, (_, i): GatesRound => {
-    if (ask === 'switches') return gatesRound(single(doors[i % doors.length] ?? 'and'), null, [], 0, rng);
+    if (ask === 'switches') return gatesRound(single(singles[i % singles.length]), null, [], 0, rng);
     if (ask === 'doors') return gatesRound(single(pair(i)), 0, pool, Math.min(i === 0 ? 2 : 3, pool.length), rng);
     const not = (from: Node['from'][number]): Node => ({ gate: 'not', from: [from] });
     const gate = pair(i);
