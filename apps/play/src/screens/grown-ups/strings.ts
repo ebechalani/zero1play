@@ -127,11 +127,6 @@ export const S = defineStrings('app.settings', {
   automaticText: { en: 'Installed packs stay up to date. New packs are still your choice.', fr: 'Les packs installés restent à jour. Pour les nouveaux, c’est vous qui choisissez.', ar: 'تبقى الحزم المثبتة محدثة. أما الحزم الجديدة فقرارها لك.' },
   off: { en: 'Do not look', fr: 'Ne pas chercher', ar: 'عدم البحث' },
   offText: { en: 'The app never asks the internet by itself.', fr: 'L’application ne va jamais sur internet d’elle-même.', ar: 'لا يتصل التطبيق بالإنترنت من تلقاء نفسه.' },
-  noLibrary: {
-    en: 'This copy of Zero1 Play is not connected to an online library. Packs can be added from files.',
-    fr: 'Cette copie de Zero1 Play n’est reliée à aucune bibliothèque en ligne. Vous pouvez ajouter des packs à partir de fichiers.',
-    ar: 'هذه النسخة من زيرو ون بلاي غير متصلة بمكتبة على الإنترنت. يمكن إضافة الحزم من ملفات.',
-  },
   checkNow: { en: 'Look now', fr: 'Chercher maintenant', ar: 'البحث الآن' },
   lastChecked: { en: 'Last checked {date}', fr: 'Dernière vérification : {date}', ar: 'آخر تحقق في {date}' },
   neverChecked: { en: 'Not checked yet', fr: 'Pas encore vérifié', ar: 'لم يجرِ التحقق بعد' },
@@ -144,6 +139,11 @@ export const S = defineStrings('app.settings', {
     en: 'Copy a pack to a USB stick to install it on a computer without the internet.',
     fr: 'Copiez un pack sur une clé USB pour l’installer sur un ordinateur sans internet.',
     ar: 'انسخ حزمة إلى ذاكرة USB لتثبيتها على جهاز من دون إنترنت.',
+  },
+  insideText: {
+    en: 'All of them work without the internet.',
+    fr: 'Tous fonctionnent sans internet.',
+    ar: 'تعمل كلها من دون إنترنت.',
   },
   allPacks: { en: 'All packs', fr: 'Tous les packs', ar: 'كل الحزم' },
   version: { en: 'Version {n}', fr: 'Version {n}', ar: 'الإصدار {n}' },
@@ -255,6 +255,11 @@ export const S = defineStrings('app.settings', {
     en: 'The app itself is updated separately from games and pictures.',
     fr: 'L’application elle-même est mise à jour séparément des jeux et des images.',
     ar: 'يُحدَّث التطبيق نفسه على حدة، لا مع الألعاب والصور.',
+  },
+  updateByHand: {
+    en: 'This copy does not look for new versions by itself. You find the newest one where you got this one.',
+    fr: 'Cette copie ne cherche pas elle-même les nouvelles versions. Vous trouverez la plus récente là où vous avez obtenu celle-ci.',
+    ar: 'لا تبحث هذه النسخة عن الإصدارات الجديدة من تلقاء نفسها. تجد أحدث إصدار حيث حصلت على هذه النسخة.',
   },
   asApp: { en: 'Install it like an app', fr: 'L’installer comme une application', ar: 'تثبيته مثل أي تطبيق' },
   asAppText: {

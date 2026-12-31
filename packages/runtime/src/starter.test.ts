@@ -1,12 +1,16 @@
 // @vitest-environment happy-dom
-import { bytesOf, core, createTestServer, picture, starterOf } from '@zero1/core/content/test-kit.ts';
+import { bytesOf, core, createTestServer, pack, picture, starterOf } from '@zero1/core/content/test-kit.ts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadStarter, starterFileName } from './starter.ts';
 
 const BASE = 'https://app.test/starter/';
-const cow = await picture('cow');
+const [cow, fish] = [await picture('cow'), await picture('fish')];
 const server = await createTestServer();
-const { release, summary, manifest } = starterOf(await server.publish([await core(['cow'])]));
+const { release, summary, manifest, packs: [sea, zoo] = [] } = starterOf(
+  await server.publish([await core(['cow']), await pack('sea', ['fish', 'cow']), await pack('zoo', ['lion'])]),
+  'sea',
+  'zoo',
+);
 const json = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
 
 /** The folder that ships with the app, and a web server that answers with its start page when something is not there. */
@@ -43,6 +47,18 @@ describe('the collection inside the app', () => {
     expect(await starter.files.read(cow.hash)).toEqual({ bytes: bytesOf(cow), mime: 'image/webp' });
     expect(await starter.files.read('f'.repeat(64))).toBeUndefined();
     expect(asked).toHaveLength(3);
+  });
+
+  it('can bring packs along, and goes without one that cannot be read', async () => {
+    const complaint = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const packs = { 'index.json': json({ release, summary, packs: [sea.summary, zoo.summary] }), [`files/${sea.summary.manifest.hash}.json`]: json(sea.manifest), [`files/${fish.hash}.webp`]: bytesOf(fish) };
+    const asked = folder(packs);
+    const starter = (await loadStarter(BASE))!;
+    expect([starter.manifest, starter.packs]).toEqual([manifest, [sea]]);
+    expect(asked).toHaveLength(4);
+    expect(complaint).toHaveBeenCalledOnce();
+    expect([starter.files.has(cow.hash), starter.files.has(fish.hash)]).toEqual([true, true]);
+    expect((await starter.files.read(fish.hash))!.bytes).toEqual(bytesOf(fish));
   });
 
   it('is found next to the page when its address is relative', async () => {

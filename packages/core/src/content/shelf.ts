@@ -5,7 +5,7 @@ import { sha256, type Bytes } from '../util/hash.ts';
 import { nowIso } from '../util/id.ts';
 import { describeJob, type Batch } from './batches.ts';
 import type { PublishedManifest } from './client.ts';
-import type { AppVersions } from './compat.ts';
+import { tooOldFor, type AppVersions } from './compat.ts';
 import { lookForFiles } from './device-files.ts';
 import { readPackManifest } from './documents.ts';
 import { toContentError } from './errors.ts';
@@ -22,8 +22,8 @@ import type { ContentManagerOptions, ContentOffer, ContentState } from './types.
  */
 export interface Shelf extends Pick<ContentManagerOptions, 'storage' | 'client' | 'trustedKeys' | 'starter' | 'channel' | 'protectedFiles' | 'isShared'> {
   readonly versions: AppVersions;
-  /** The collection inside the app, seen as an installed pack. */
-  readonly inApp: InstalledPack | null;
+  /** What is inside the app, seen as installed packs: the collection, and sometimes themed packs. */
+  readonly inApp: readonly InstalledPack[];
   now(): string;
 
   content: Content;
@@ -92,6 +92,7 @@ export function createShelf(options: ContentManagerOptions): Shelf {
     });
   }
 
+  const versions = { app: options.appVersion, engines: options.engineVersions };
   const shelf: Shelf = {
     storage,
     client,
@@ -101,15 +102,17 @@ export function createShelf(options: ContentManagerOptions): Shelf {
     protectedFiles,
     isShared,
     now,
-    versions: { app: options.appVersion, engines: options.engineVersions },
-    inApp: starter && {
-      id: starter.summary.id,
-      release: starter.release.release,
-      summary: starter.summary,
-      manifest: starter.manifest,
-      source: 'starter',
-      installedAt: now(),
-    },
+    versions,
+    inApp: starter
+      ? [starter, ...(starter.packs ?? []).filter(({ summary }) => !tooOldFor(summary.requires, versions))].map(({ summary, manifest }) => ({
+          id: summary.id,
+          release: starter.release.release,
+          summary,
+          manifest,
+          source: 'starter',
+          installedAt: now(),
+        }))
+      : [],
     content: NO_CONTENT,
     resting: new Set(),
     batches: [],

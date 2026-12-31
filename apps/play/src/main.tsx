@@ -26,7 +26,10 @@ function readKeys(text: string | undefined): TrustedKeys {
 
 try {
   const app = await createApp({
-    platform: await detectPlatform({ serviceWorker: import.meta.env.PROD && !import.meta.env.VITE_PACKAGED ? './sw.js' : undefined }),
+    platform: await detectPlatform({
+      serviceWorker: import.meta.env.PROD && !import.meta.env.VITE_PACKAGED ? './sw.js' : undefined,
+      appUpdates: import.meta.env.VITE_APP_UPDATES,
+    }),
     appVersion: __APP_VERSION__,
     engines: ENGINES,
     contentUrl: import.meta.env.VITE_CONTENT_URL ?? '',

@@ -73,7 +73,7 @@ describe('removing a pack', () => {
   });
 
   it('is not possible for the core pack', async () => {
-    await expect(app.remove(CORE_PACK_ID)).rejects.toThrow('The core pack cannot be removed');
+    await expect(app.remove(CORE_PACK_ID)).rejects.toThrow('A pack that is part of the app cannot be removed');
     expect(app.getState().installed).toHaveLength(3);
   });
 

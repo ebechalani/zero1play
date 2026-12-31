@@ -69,6 +69,8 @@ export interface Computer {
 export interface ComputerOptions extends Partial<AppOptions>, Partial<Pick<Computer, 'starter'>> {
   /** An installed app asks before it changes content, a website does not. */
   installed?: boolean;
+  /** The app was shipped with every pack of its release, not only with the core collection. */
+  allInside?: boolean;
 }
 
 export interface World {
@@ -82,12 +84,14 @@ const hosts = new Map<string, (path: string, init?: RequestInit) => Promise<Resp
 const json = (value: unknown) => toBytes(new TextEncoder().encode(JSON.stringify(value)));
 
 /** What a build puts into the folder `starter` of the app. */
-function starterFolder(server: TestServer, built: BuiltRelease): Map<string, Uint8Array<ArrayBuffer>> {
-  const { release, summary, manifest } = starterOf(built);
+function starterFolder(server: TestServer, built: BuiltRelease, allInside: boolean): Map<string, Uint8Array<ArrayBuffer>> {
+  const { release, summary } = starterOf(built);
+  const inside = allInside ? release.packs : [summary];
+  const files = built.manifests.filter(({ id }) => inside.some((pack) => pack.id === id)).flatMap((manifest) => manifest.files);
   return new Map([
-    ['index.json', json({ release, summary })],
-    [`files/${starterFileName({ hash: summary.manifest.hash, mime: 'application/json' })}`, server.files.get(contentPaths.file(summary.manifest.hash))!],
-    ...manifest.files.map((file) => [`files/${starterFileName(file)}`, bytesOf(file)] as const),
+    ['index.json', json({ release, summary, ...(allInside && { packs: inside.filter((pack) => pack !== summary) }) })],
+    ...inside.map(({ manifest: { hash } }) => [`files/${starterFileName({ hash, mime: 'application/json' })}`, server.files.get(contentPaths.file(hash))!] as const),
+    ...files.map((file) => [`files/${starterFileName(file)}`, bytesOf(file)] as const),
   ]);
 }
 
@@ -103,7 +107,7 @@ function createPlatform({ online, lookForApp }: Computer, installed: boolean, op
     online,
     offlineReady: createSignal(true),
     appInstall: createSignal(null),
-    appUpdate: { ...createSignal<AppUpdate | null>(null), check: lookForApp },
+    appUpdate: { ...createSignal<AppUpdate | null>(null), supported: true, check: lookForApp },
   };
 }
 
@@ -120,13 +124,13 @@ export async function createWorld(packs?: PackDraft[]): Promise<World> {
 
   return {
     server,
-    computer({ installed = false, starter = shipped, ...usual } = {}) {
+    computer({ installed = false, allInside = false, starter = shipped, ...usual } = {}) {
       const address = `pc-${hosts.size + 1}.test`;
       hosts.set(address, async (path, init) => {
         const [place, ...rest] = path.split('/');
         const name = rest.join('/');
         if (place === 'starter') {
-          const file = computer.starter && starterFolder(server, computer.starter).get(name);
+          const file = computer.starter && starterFolder(server, computer.starter, allInside).get(name);
           return file ? new Response(file) : new Response('Not found', { status: 404 });
         }
         if (!computer.online.now()) throw new TypeError('Failed to fetch');

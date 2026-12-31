@@ -84,7 +84,7 @@ function start(storage: ZeroStorage) {
     online: createSignal(isOnline),
     offlineReady: createSignal(true),
     appInstall: createSignal(null),
-    appUpdate: { ...createSignal<AppUpdate | null>(null), check: async () => {} },
+    appUpdate: { ...createSignal<AppUpdate | null>(null), supported: false, check: async () => {} },
   };
   return createApp({
     platform, appVersion: '1.0.0', engines: ENGINES, contentUrl: 'https://content.test/', trustedKeys: { [keyId]: publicKey }, starterUrl: 'https://app.test/starter/', audio: createSilentEngine(),

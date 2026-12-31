@@ -30,13 +30,13 @@ export const NO_CONTENT: Content = { packs: new Map(), previous: new Map(), tria
 /** From here on a version is no longer offered as an update. One failed start can be bad luck, such as an empty battery. */
 export const MAX_SETBACKS = 2;
 
-/** Is the collection inside the app at least as new as this pack? */
+/** Is the same pack inside the app at least as new as this one? */
 function isSuperseded(pack: InstalledPack, starter: InstalledPack): boolean {
   return pack.id === starter.id && (starter.summary.version > pack.summary.version || starter.summary.manifest.hash === pack.summary.manifest.hash);
 }
 
 /**
- * Uses the collection inside the app, unless a newer one was downloaded. It is not
+ * Uses a pack that is inside the app, unless a newer one was downloaded. It is not
  * written to storage, where it would only take space.
  */
 export function mergeStarter(content: Content, starter: InstalledPack): Step {
@@ -69,7 +69,7 @@ export function activate(content: Content, updates: InstalledPack[]): Step {
 }
 
 /** Brings back the versions before an update. Packs that had none disappear. */
-export function takeBack(content: Content, packIds: string[], starter: InstalledPack | null, setback: number): Step {
+export function takeBack(content: Content, packIds: string[], inApp: readonly InstalledPack[], setback: number): Step {
   const packs = new Map(content.packs);
   const previous = new Map(content.previous);
   const setbacks = { ...content.setbacks };
@@ -78,11 +78,12 @@ export function takeBack(content: Content, packIds: string[], starter: Installed
     const hash = packs.get(id)?.summary.manifest.hash;
     if (hash) setbacks[hash] = (setbacks[hash] ?? 0) + setback;
     const before = previous.get(id);
-    const restored = before && starter && isSuperseded(before, starter) ? starter : before;
+    const newer = before && inApp.find((pack) => isSuperseded(before, pack));
+    const restored = newer ?? before;
     if (restored) packs.set(id, restored);
     else packs.delete(id);
     previous.delete(id);
-    ops.push(restored && restored !== starter ? { store: 'packs', put: restored } : { store: 'packs', delete: id });
+    ops.push(restored && !newer ? { store: 'packs', put: restored } : { store: 'packs', delete: id });
     ops.push({ store: 'previousPacks', delete: id });
   }
   const trial = withoutTrial(content.trial, packIds);

@@ -1,16 +1,24 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
-import { missionsKey, storiesKey } from './profiles.ts';
+import type { Zero1App } from './app.ts';
+import { missionsKey, storiesKey, type NewProfile } from './profiles.ts';
 import { AVATAR, createWorld, halfway, noRoom, result } from './test-kit.ts';
 
 const world = await createWorld();
+
+/** Adds a child and waits for the next millisecond. Children are sorted by when they came, and only a test can add two at once. */
+async function add(app: Zero1App, child: NewProfile) {
+  const profile = await app.profiles.create(child);
+  await vi.waitFor(() => expect(new Date().toISOString() > profile.createdAt).toBe(true), { interval: 1 });
+  return profile;
+}
 
 /** An app with some children, and the first of them playing. */
 async function classroom(...names: string[]) {
   const computer = world.computer();
   const app = await computer.start();
   const children = [];
-  for (const name of names) children.push(await app.profiles.create({ name, avatar: AVATAR }));
+  for (const name of names) children.push(await add(app, { name, avatar: AVATAR }));
   if (children.length > 0) await app.profiles.select(children[0].id);
   const [farm, barn, pond] = ['farm', 'barn', 'pond'].map((id) => app.library.activity(id)!);
   return { computer, app, children, farm, barn, pond };
@@ -19,8 +27,8 @@ async function classroom(...names: string[]) {
 describe('children', () => {
   it('are remembered with everything they chose, and so is who played last', async () => {
     const { computer, app } = await classroom();
-    const maya = await app.profiles.create({ name: '  Maya ', avatar: AVATAR, companion: 'one', age: 5, lang: 'ar' });
-    await app.profiles.create({ name: 'Sami', avatar: AVATAR });
+    const maya = await add(app, { name: '  Maya ', avatar: AVATAR, companion: 'one', age: 5, lang: 'ar' });
+    await add(app, { name: 'Sami', avatar: AVATAR });
     await app.profiles.select(maya.id);
     const { profiles } = await computer.start();
     expect(profiles.getState().profiles.map(({ name }) => name)).toEqual(['Maya', 'Sami']);

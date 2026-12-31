@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Icon, Logo } from '@zero1/art';
 import { useLocale } from '@zero1/i18n';
 import { grownUpQuestion, PIN_LENGTH, useApp, useSettings, type PinRecord } from '@zero1/runtime';
@@ -77,7 +77,8 @@ function CodeScreen({ pin, onOpen }: { pin: PinRecord; onOpen(): void }) {
 
   const handlers = useRef({ press, erase });
   handlers.current = { press, erase };
-  useEffect(() => {
+  // Keys count from the moment the screen is there. After a normal effect, the first digits could get lost.
+  useLayoutEffect(() => {
     if (forgot) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;

@@ -1,0 +1,52 @@
+# Puts the app on the internet as a website, on GitHub Pages. Nothing happens by itself: start it by hand under
+# Actions > Website > Run workflow. Before the first time, choose Settings > Pages > Source: GitHub Actions.
+#
+# With the variables VITE_CONTENT_URL and VITE_CONTENT_KEYS (see apps.yml) the website gets new content from the
+# library. Without them it holds every published pack itself.
+name: Website
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  VITE_CONTENT_URL: ${{ vars.VITE_CONTENT_URL }}
+  VITE_CONTENT_KEYS: ${{ vars.VITE_CONTENT_KEYS }}
+
+concurrency:
+  group: website
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Without a library on the internet, publish the content of this repository on this machine
+        if: vars.VITE_CONTENT_URL == ''
+        run: npm run setup
+      - name: With a library, put only the first collection into the website
+        if: vars.VITE_CONTENT_URL != ''
+        run: npm run starter
+      - name: Without one, put every published pack into it
+        if: vars.VITE_CONTENT_URL == ''
+        run: npm run starter -- --packs
+      - run: npm run build:play
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: apps/play/dist
+      - id: deploy
+        uses: actions/deploy-pages@v4

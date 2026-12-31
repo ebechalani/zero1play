@@ -1,5 +1,6 @@
 # Builds the apps that people install. Start it by hand under Actions > Apps > Run workflow,
-# or push a tag such as v1.0.0, which also puts the installers on a draft release.
+# or push a tag such as v1.0.0, which also puts the installers on a draft release. Nobody but
+# the owners can see a draft until they press "Publish release".
 #
 # Settings > Secrets and variables > Actions (all are optional, docs/DEPLOYMENT.md explains them):
 #   variables  VITE_CONTENT_URL, VITE_CONTENT_KEYS      where new content comes from
@@ -21,7 +22,7 @@ env:
   VITE_CONTENT_KEYS: ${{ vars.VITE_CONTENT_KEYS }}
 
 jobs:
-  # The collection inside the app is the same for every system, so it is made once.
+  # What is inside the app is the same for every system, so it is made once.
   collection:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -31,13 +32,21 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # The app compares its own number with the newest one, and so do the installers.
+      - name: The tag has to name the version of the app
+        if: github.ref_type == 'tag'
+        run: |
+          version="v$(node -p "require('./apps/play/package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$version" ]; then
+            echo "::error::The tag says $GITHUB_REF_NAME, apps/play/package.json says $version. Raise the version there, then push a tag that fits."
+            exit 1
+          fi
       - run: npm ci
-      - name: Take the newest published collection
-        if: vars.VITE_CONTENT_URL != ''
-        run: npm run starter
-      - name: Without a content address, take the collection of this repository
+      - name: Without a library on the internet, publish the content of this repository on this machine
         if: vars.VITE_CONTENT_URL == ''
         run: npm run setup
+      - name: Put every published pack into the app
+        run: npm run starter -- --packs
       - uses: actions/upload-artifact@v5
         with:
           name: collection
@@ -50,23 +59,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: windows, runner: windows-latest, args: '' }
-          - { name: macos-apple, runner: macos-latest, args: '-- desktop --target aarch64-apple-darwin', target: aarch64-apple-darwin }
-          - { name: macos-intel, runner: macos-latest, args: '-- desktop --target x86_64-apple-darwin', target: x86_64-apple-darwin }
-          - { name: linux, runner: ubuntu-22.04, args: '' }
+          - { name: windows, runner: windows-latest }
+          # One app for both kinds of Mac, so nobody has to know which one they have.
+          - { name: macos, runner: macos-latest, args: '-- desktop --target universal-apple-darwin', targets: 'aarch64-apple-darwin,x86_64-apple-darwin' }
+          - { name: linux, runner: ubuntu-22.04 }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - if: matrix.name == 'linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev gstreamer1.0-pulseaudio patchelf xdg-utils
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev gstreamer1.0-pulseaudio patchelf xdg-utils xvfb
       - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
+          targets: ${{ matrix.targets }}
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: apps/play/src-tauri
@@ -77,27 +86,24 @@ jobs:
           path: apps/play/public/starter
       - run: cargo test --manifest-path apps/play/src-tauri/Cargo.toml
         if: matrix.name == 'windows'
-      # An unsigned Mac app has to carry at least a signature without an identity ("-").
       - run: npm run package ${{ matrix.args }}
         env:
+          # Otherwise the window of the Mac's installer has no picture that shows where to drag the app.
+          TAURI_BUNDLER_DMG_IGNORE_CI: 'true'
           ZERO1_UPDATE_URL: ${{ vars.ZERO1_UPDATE_URL }}
           ZERO1_UPDATE_KEY: ${{ vars.ZERO1_UPDATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY || '-' }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      # The file that updates the app has the same name on both kinds of Mac, and a release takes every name only once.
-      - if: matrix.target
-        run: |
-          find apps/play/src-tauri/target/${{ matrix.target }}/release/bundle -name '*.app.tar.gz*' -print0 |
-            while IFS= read -r -d '' file; do mv "$file" "${file/.app.tar/_${{ matrix.target }}.app.tar}"; done
       - uses: actions/upload-artifact@v5
         with:
           name: zero1-play-${{ matrix.name }}
+          if-no-files-found: error
           path: |
             apps/play/src-tauri/target/**/release/bundle/**/*.exe
             apps/play/src-tauri/target/**/release/bundle/**/*.msi
@@ -107,6 +113,45 @@ jobs:
             apps/play/src-tauri/target/**/release/bundle/**/*.app.tar.gz
             apps/play/src-tauri/target/**/release/bundle/**/*.sig
             !apps/play/src-tauri/target/**/release/bundle/**/tools/**
+      # An app that does not start never gets as far as the download page.
+      - name: Install the app and play
+        run: npx playwright test --config tests/installers/playwright.config.ts
+        env:
+          SYSTEM: ${{ matrix.name }}
+          INSTALLERS: apps/play/src-tauri/target
+          PICTURES: pictures
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: pictures-${{ matrix.name }}
+          path: pictures
+
+  # The other kind of Mac, with the system before the newest one.
+  older-mac:
+    needs: desktop
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v6
+        with:
+          name: zero1-play-macos
+          path: installers
+      - run: npx playwright test --config tests/installers/playwright.config.ts
+        env:
+          SYSTEM: macos
+          INSTALLERS: installers
+          PICTURES: pictures
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: pictures-older-mac
+          path: pictures
 
   android:
     needs: collection
@@ -132,20 +177,77 @@ jobs:
       - uses: actions/upload-artifact@v5
         with:
           name: zero1-play-android-trial
+          if-no-files-found: error
           path: apps/play/android/app/build/outputs/apk/debug/*.apk
+      - name: Imitate a tablet
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          android="$ANDROID_HOME/cmdline-tools/latest/bin"
+          adb="$ANDROID_HOME/platform-tools/adb"
+          (yes || true) | "$android/sdkmanager" --install emulator platform-tools "$SYSTEM_IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$android/avdmanager" create avd --name tablet --device pixel_tablet --package "$SYSTEM_IMAGE"
+          # The other ways of drawing without a graphics card end the emulator as soon as the app shows its first picture.
+          nohup "$ANDROID_HOME/emulator/emulator" -avd tablet -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle -skin 1280x800 -memory 4096 > tablet.log 2>&1 &
+          tablet=$!
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          for second in $(seq 600); do
+            kill -0 $tablet || { cat tablet.log; exit 1; }
+            if [ "$(timeout 5 "$adb" shell getprop sys.boot_completed 2> /dev/null)" = 1 ]; then
+              # Letters and buttons as big as on a tablet for schools.
+              "$adb" shell wm density 213
+              exit 0
+            fi
+            sleep 1
+          done
+          tail -50 tablet.log
+          exit 1
+        env:
+          SYSTEM_IMAGE: system-images;android-35;google_apis;x86_64
+          # Said to both programs, because by themselves they look in different folders.
+          ANDROID_AVD_HOME: ${{ runner.temp }}/tablets
+      - name: Install the app and play
+        run: npx playwright test --config tests/installers/playwright.config.ts
+        env:
+          SYSTEM: android
+          INSTALLERS: apps/play/android/app/build/outputs/apk/debug
+          PICTURES: pictures
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: pictures-android
+          path: pictures
 
   release:
     if: github.ref_type == 'tag'
-    needs: [desktop, android]
+    needs: [desktop, older-mac, android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
       - uses: actions/download-artifact@v6
         with:
           pattern: zero1-play-*
           path: installers
-      - run: find installers -type f -print0 | xargs -0 gh release create "$GITHUB_REF_NAME" --draft --title "Zero1 Play $GITHUB_REF_NAME"
+      # Names that people understand, and a text that says which file is for whom.
+      - run: node tools/release.ts installers downloads notes.md
+      # A second run for the same tag replaces the draft of the first. What is public already is never touched.
+      - name: Put everything on a draft release
+        run: |
+          before=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name == env.GITHUB_REF_NAME) | "\(.id) \(.draft)"')
+          if grep -q ' false$' <<< "$before"; then
+            echo "::error::$GITHUB_REF_NAME is published already. Raise the version for the next one."
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" downloads/* --draft --title "Zero1 Play $GITHUB_REF_NAME" --notes-file notes.md
+          while read -r id _; do
+            if [ -n "$id" ]; then gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"; fi
+          done <<< "$before"
         env:
           GH_TOKEN: ${{ github.token }}

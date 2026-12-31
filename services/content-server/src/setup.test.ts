@@ -3,7 +3,7 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { CORE_PACK_ID, createSigningKey } from '@zero1/core';
+import { CORE_PACK_ID, createSigningKey, type PackSummary } from '@zero1/core';
 import { buildStarter } from '../../../tools/starter.ts';
 import { createLocalPublisher } from './publishing.ts';
 import { addAdmins, addContent } from './setup.ts';
@@ -29,18 +29,29 @@ it('adds the administrators and the whole library, and nothing twice', async () 
   expect(await addContent(database, files, '2030-01-01T00:00:00.000Z')).toEqual({ added: 0, renewed: 0, kept: 0 });
 }, 60_000);
 
-it('publishes it without a problem and puts the core collection into the app', async () => {
+it('publishes it without a problem and puts the core collection into the app, or everything', async () => {
   const { database, files, key, folder: data } = workspace;
   const publisher = createLocalPublisher(database, files, key);
   expect((await publisher.preview()).problems.filter(({ level }) => level === 'error')).toEqual([]);
   await publisher.publish({ who: 'Test', title: { en: 'First' }, notes: {} });
 
   const out = join(folder, 'starter');
-  const build = (trustedKeys = { [key.keyId]: key.publicKey }) => buildStarter({ source: join(data, 'public'), trustedKeys, out });
+  const build = (trustedKeys = { [key.keyId]: key.publicKey }, packs = false) => buildStarter({ source: join(data, 'public'), trustedKeys, packs, out });
   const { release, files: count } = await build();
   expect(release).toBe(1);
   const index = JSON.parse(await readFile(join(out, 'index.json'), 'utf8'));
   expect(index.summary.id).toBe(CORE_PACK_ID);
+  expect(index.packs).toBeUndefined();
+
+  // The installers have every pack inside. Then a website needs less again.
+  const all = await build(undefined, true);
+  const { packs } = JSON.parse(await readFile(join(out, 'index.json'), 'utf8')) as { packs: PackSummary[] };
+  expect(packs).toHaveLength(all.packs);
+  expect(packs.length).toBeGreaterThan(10);
+  const inside = await readdir(join(out, 'files'));
+  expect(inside).toHaveLength(all.files);
+  for (const { manifest } of packs) expect(inside).toContain(`${manifest.hash}.json`);
+  await build();
   const names = await readdir(join(out, 'files'));
   expect(names).toHaveLength(count);
 

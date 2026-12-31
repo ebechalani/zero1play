@@ -7,7 +7,10 @@ Four parts, which can be set up one after the other:
 | **Content** | Database, files and the publishing function | Supabase |
 | **App** | The website that children and teachers open, also installable | Any web host with HTTPS |
 | **Portal** | The administration for Eddy and Wissam | Any web host with HTTPS, at another address |
-| **Installers** | The apps for Windows, macOS, Linux, Android and iPad | Your website, or the app stores |
+| **Installers** | The apps for Windows, macOS, Linux, Android and iPad | The page "Releases" on GitHub, your website, or the app stores |
+
+**The app does not have to wait for the content.** Without part 1, the website and the installers hold
+every game of this repository. They only get nothing new until somebody builds them again.
 
 The app never talks to the database. It downloads signed files from a public address, so it
 contains no password and no private key.
@@ -91,7 +94,16 @@ thousand items.
    npm run build:play
    ```
 
-3. Upload the folder `apps/play/dist`. Netlify and Cloudflare Pages read the rules for caching
+   **Without part 1**, leave out step 1. The website then has to hold the packs too, because there is no
+   place where it could get them:
+
+   ```sh
+   npm run setup
+   npm run starter -- --packs
+   npm run build:play
+   ```
+
+3. Upload the folder `apps/play/dist`, or let GitHub do steps 2 and 3 for you (see below). Netlify and Cloudflare Pages read the rules for caching
    in `_headers` by themselves. For nginx, in a file of its own such as
    `/etc/nginx/conf.d/zero1.conf`:
 
@@ -115,6 +127,11 @@ thousand items.
 
 The address needs HTTPS. Without it browsers do not install the app and do not start it
 offline. The app also works in a folder of an existing website.
+
+**Without a server of your own, on GitHub Pages:** in the repository on GitHub, choose **Settings > Pages >
+Source: GitHub Actions** once. Then start **Actions > Website > Run workflow**. After a few minutes the app
+stands at `https://OWNER.github.io/REPOSITORY/`, where everybody can open it. Start the workflow again for
+a new version.
 
 **A new version of the program:** build and upload again. Open apps offer to restart. New
 pictures and games need none of this: they are published from the portal.
@@ -157,20 +174,38 @@ pictures and games need none of this: they are published from the portal.
 
 ## 4. Installers
 
-The apps contain the website, the collection from `npm run starter`, and the settings of
-`apps/play/.env.production`. Raise `version` in `apps/play/package.json` before each release.
+The apps contain the website, everything that is published with all packs, and the settings of
+`apps/play/.env.production`, if there are any. So they need no internet from the first start.
 
 ### With GitHub Actions
 
-`.github/workflows/apps.yml` builds everything without any program on your computer. Enter
-`VITE_CONTENT_URL` and `VITE_CONTENT_KEYS` under **Settings > Secrets and variables > Actions >
-Variables**, then start **Actions > Apps > Run workflow**. The installers are at the bottom of
-the page of that run. Pushing a tag such as `v1.0.0` also puts them on a draft release.
+`.github/workflows/apps.yml` builds all of them in about 20 minutes, without any program on your
+computer.
+
+1. Raise `version` in `apps/play/package.json`. A tag that says something else is refused.
+2. Once there is a library on the internet (part 1), enter `VITE_CONTENT_URL` and `VITE_CONTENT_KEYS`
+   under **Settings > Secrets and variables > Actions > Variables**. Without them the apps hold the
+   games of this repository.
+3. Push a tag with that version, such as `v1.0.0`. Then a draft stands under **Releases**, with every
+   file and a text that says which one is for whom. Only the owners see it.
+4. Look at it, try the file for your computer, and press **Publish release**. From then on everybody
+   can download it. The files are always called the same, so the links in
+   [USER_GUIDE.md](USER_GUIDE.md) lead to the newest version by themselves.
+
+To build without a release, start **Actions > Apps > Run workflow**. The files are at the bottom of the
+page of that run.
+
+Before a file reaches the draft, a program installs it on a fresh computer. On Windows and on an
+imitated Android tablet it plays a game, closes the app, and looks for the stars on the next start. On
+macOS and Linux nothing can look inside the app from outside: there it only makes sure that the app
+starts, stores its first child and keeps running. Photographs of the screens (Windows, macOS and
+Android) are at the bottom of the same page.
 
 ### On your own computer
 
-`npm run package` builds for the system it runs on, `npm run package -- check` says what is
-missing. The results are in `apps/play/src-tauri/target/release/bundle`.
+`npm run setup` and `npm run starter -- --packs` prepare the content. `npm run package` builds for the
+system it runs on, `npm run package -- check` says what is missing. The results are in
+`apps/play/src-tauri/target/release/bundle`.
 
 | System | Needed | Result |
 | --- | --- | --- |
@@ -179,13 +214,16 @@ missing. The results are in `apps/play/src-tauri/target/release/bundle`.
 | Linux | Rust and WebKitGTK 4.1 | `.deb` and `.AppImage` |
 
 The `.exe` installs for one person and needs no administrator. The `.msi` suits schools that
-install programs on many computers at once.
+install programs on many computers at once: it puts the app into `Program Files` for everybody.
+On GitHub, one `.dmg` holds the app for both kinds of Mac. It needs macOS 14 or newer: the app uses the
+web engine of the system, and older ones lack parts that the app needs. Newer versions of Safari do not
+change that.
 
 ### Signing
 
 An installer that nobody has signed works, but frightens people: Windows says it does not know
-the publisher, and macOS refuses the app until somebody allows it in the settings. For schools
-you want both certificates:
+the publisher, and macOS refuses the app until somebody allows it in the settings.
+[USER_GUIDE.md](USER_GUIDE.md) shows what to press. For schools you want both certificates:
 
 - **Windows:** a code signing certificate or a signing service. Set `bundle.windows.signCommand`
   or `certificateThumbprint` in `apps/play/src-tauri/tauri.conf.json`. See
@@ -211,15 +249,22 @@ program have to be installed by hand.
 
 ### Android and iPad
 
-The first release concentrates on the browser and on Windows. The tablet apps are prepared, but
-have not been tried on a device. Until then, tablets can install the website: **Add to home
-screen** in the menu of the browser.
+Tablets can install the website: **Add to Home Screen** in the menu of the browser. For an iPad that is
+the only way without the App Store, and for every tablet the one that brings new versions by itself.
 
-- **Android:** `npm run package -- android` makes an `.apk` to try out. It needs Android Studio.
-  For Google Play, set `ZERO1_KEYSTORE`, `ZERO1_KEYSTORE_PASSWORD`, `ZERO1_KEY_ALIAS` and
+- **Android, to try out:** `npm run package -- android` makes an `.apk`. It needs Android Studio. The
+  release on GitHub has one too. Each computer signs it with a key of its own, so a newer file cannot be
+  installed over an older one: people have to remove the app first, and what was in it goes with it.
+- **Android, for Google Play or for many families:** make a key of your own and keep it as safe as the
+  other keys. Set `ZERO1_KEYSTORE`, `ZERO1_KEYSTORE_PASSWORD`, `ZERO1_KEY_ALIAS` and
   `ZERO1_KEY_PASSWORD`, then run `npm run package -- android release`.
+- **Android from 2027 on:** tablets begin to refuse apps whose maker is not registered with Google, also
+  apps from outside the Play Store. This starts in January and reaches all countries over several months.
+  A free account is enough for up to 50 tablets, the full one costs 25 dollars once. See
+  [Android developer verification](https://developer.android.com/developer-verification). The website is
+  not touched by this.
 - **iPad:** `npm run package -- ios` on a Mac with Xcode prepares the project. Xcode signs it
-  and sends it to the App Store.
+  and sends it to the App Store. Nobody has tried that yet.
 - **Both stores** ask why the app uses the microphone: a grown-up can record their voice for a
   game or a story. The app sends recordings nowhere.
 

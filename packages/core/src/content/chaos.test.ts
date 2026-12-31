@@ -152,7 +152,9 @@ describe('weeks in which everything happens at once', () => {
         usbDrives.push({ summary: release.packs[index], manifest, manifestBytes: stableBytes(manifest), files, trusted: true });
       }
     };
-    const starter = starterOf(await server.publish([await core(['cow', 'hen'])]));
+    // Every second app has packs inside as well. One of them is never published again.
+    const inside = seed % 2 === 0 ? ['zoo', 'sea'] : [];
+    const starter = starterOf(await server.publish([await core(['cow', 'hen']), await pack('zoo', ['lion', 'cow']), await pack('sea', ['whale'])]), ...inside);
     await publish();
 
     let isCalm = false;
@@ -221,7 +223,7 @@ describe('weeks in which everything happens at once', () => {
         () => app.rollback(),
         () => app.cleanUp(),
         () => app.cleanUp(),
-        () => app.remove(rng.pick(THEMED)),
+        () => app.remove(rng.pick(THEMED.filter((packId) => !inside.includes(packId)))),
         () => app.packFiles(id),
         () => app.installFromFile(rng.pick(usbDrives)),
         () => save(rng.pick(['a', 'b'])),
@@ -240,6 +242,7 @@ describe('weeks in which everything happens at once', () => {
       await Promise.race([work, new Promise((resolve) => setTimeout(resolve, rng.pick([0, 0, 3, 40])))]);
       await expectComplete(app, storage, starter).catch(note);
       expect(problems, `day ${day}`).toEqual([]);
+      expect(app.getState().installed.map((installed) => installed.id)).toEqual(expect.arrayContaining(app.getState().ready ? [CORE_PACK_ID, ...inside] : []));
     }
 
     // In the end everything can be brought in order.

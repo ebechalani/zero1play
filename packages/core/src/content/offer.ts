@@ -41,8 +41,8 @@ export function describeOffer({ release, packs, versions, manifestOf, isMissing,
   return offer;
 }
 
-/** Seasons are given as month and day, and may go past the end of the year. */
-function isInSeason(season: PackSummary['season'], date: Date): boolean {
+/** Seasons are given as month and day, and may go past the end of the year. What has none fits always. */
+export function isInSeason(season: PackSummary['season'], date: Date): boolean {
   if (!season) return true;
   const today = [date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, '0')).join('-');
   const { from, to } = season;

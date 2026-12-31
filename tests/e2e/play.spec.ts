@@ -1,7 +1,7 @@
 // What every game has around it: words, windows and an end that fit on every screen, in every language and
 // with large letters, and fingers that swipe where there is nothing to swipe.
 import { expect, test, type Page } from '@playwright/test';
-import { goTo, newComputer } from './computers.ts';
+import { BROWSER, goTo, newComputer } from './computers.ts';
 import { openInternet } from './internet.ts';
 import { begin, button, playMemory } from './people.ts';
 
@@ -183,6 +183,7 @@ async function swipe(page: Page, from: [x: number, y: number], to: [x: number, y
 }
 
 test('a swipe moves the map, and never leads out of it or out of a game', async () => {
+  test.skip(BROWSER !== 'chrome', 'Only Chrome can be told to draw a finger over the screen.');
   const internet = await openInternet();
   const computer = await newComputer('swipes', { size: { width: 1024, height: 768 }, touch: true, calm: true });
   try {

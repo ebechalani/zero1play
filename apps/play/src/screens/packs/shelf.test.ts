@@ -15,9 +15,11 @@ describe('the shelf of packs', () => {
     expect(ready.every((pack) => pack.state === 'ready')).toBe(true);
   });
 
-  it('puts packs of the season before the others', () => {
-    const { available } = arrange({ installed: [], offer: offer({ available: [offered('a', 'Animals'), { ...offered('w', 'Winter'), summary: summary('w', 'Winter', { from: '11-15', to: '01-15' }) }] }), job: null }, 'en');
-    expect(available.map((pack) => pack.id)).toEqual(['w', 'a']);
+  it('puts packs of the season before the others, and only as long as it lasts', () => {
+    const winter = { ...installed('w', 'Winter'), summary: summary('w', 'Winter', { from: '11-15', to: '01-15' }) };
+    const order = (today: Date) => arrange({ installed: [installed('a', 'Animals'), winter, installed('z', 'Zoo')], offer: null, job: null }, 'en', today).ready.map((pack) => pack.id);
+    expect(order(new Date(2026, 11, 24))).toEqual(['w', 'a', 'z']);
+    expect(order(new Date(2027, 5, 24))).toEqual(['a', 'w', 'z']);
   });
 
   it('tells an update from something new, and what a newer app is needed for', () => {

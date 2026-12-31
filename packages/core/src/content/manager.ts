@@ -17,6 +17,8 @@ export function createContentManager(options: ContentManagerOptions): ContentMan
   const shelf = createShelf(options);
   const { storage, starter, inApp, change } = shelf;
 
+  const isInApp = (packId: string) => packId === CORE_PACK_ID || inApp.some(({ id }) => id === packId);
+
   let checking: Promise<ContentOffer | null> | null = null;
   const check = () =>
     (checking ??= lookForNews(shelf).finally(() => {
@@ -45,9 +47,10 @@ export function createContentManager(options: ContentManagerOptions): ContentMan
     readFile: (hash) => readDeviceFile(hash, storage.blobs, starter),
     dependents: (packId) => change(() => findDependents(storage, packId, [...shelf.content.packs.values()])),
 
+    isInApp,
     remove: (packId) =>
       change(async () => {
-        if (packId === CORE_PACK_ID) throw new Error('The core pack cannot be removed');
+        if (isInApp(packId)) throw new Error('A pack that is part of the app cannot be removed');
         const { packs, previous } = shelf.content;
         const files = collectHashes([packs.get(packId), previous.get(packId)]);
         const shorten = (batch: Batch) => batch.packs.filter(({ id }) => id !== packId);

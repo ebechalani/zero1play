@@ -182,7 +182,10 @@ export function createInstaller(shelf: Shelf, check: () => Promise<unknown>): Pi
     // deleted. If deleting fails, the next clean-up gets the files.
     await sweep(shelf, files).catch(() => {});
     // A pack that got lost may have left damaged documents behind, which nobody else would remove.
-    const leftovers = batches.flatMap(({ packs }) => packs).filter(({ id }) => [undefined, shelf.inApp].includes(shelf.content.packs.get(id)));
+    const leftovers = batches.flatMap(({ packs }) => packs).filter(({ id }) => {
+      const used = shelf.content.packs.get(id);
+      return !used || shelf.inApp.includes(used);
+    });
     await shelf.save([...leftovers.flatMap(({ id }) => remove(shelf.content, id).ops), saveBatches(shelf.batches)]);
     await shelf.refresh();
   }

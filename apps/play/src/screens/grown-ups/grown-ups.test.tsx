@@ -147,6 +147,28 @@ it('says which lessons and activities need a pack before it is removed', async (
   expect(items.map((id) => app.library.resource(id)?.id ?? app.workshop.activity('mine')!.snapshots.find((one) => one.id === id)?.id)).toEqual(SPACE);
 }, 120_000);
 
+it('promises nothing that an app without a library cannot do, because every pack is inside', async () => {
+  const world = await createWorld([await farm(), await pack('space', ['rocket', 'moon'], { activities: [game('space-pairs', ['rocket', 'moon'])] })]);
+  const computer = world.computer({ installed: true, allInside: true, contentUrl: '', trustedKeys: {} });
+  const prepare = async (app: Zero1App) => void Object.assign(app.platform.appUpdate, { supported: false });
+  const { go } = await openApp('/grown-ups?part=content', { computer, prepare });
+  await screen.findByText('You have everything there is. New packs come with a new version of the app.', undefined, PATIENT);
+  expect(screen.getAllByText('Part of the app')).toHaveLength(2);
+  for (const name of ['Remove', 'Copy to a file', 'Look now', 'There is no previous version']) expect(screen.queryByRole('button', { name }), name).toBeNull();
+
+  go('/grown-ups?part=about');
+  await screen.findByText(/does not look for new versions by itself/, undefined, PATIENT);
+  expect(screen.queryByRole('button', { name: 'Look for a new version' })).toBeNull();
+
+  go('/packs');
+  await heading('You have everything there is');
+  await screen.findByText('New packs come with a new version of the app.', undefined, PATIENT);
+  expect(screen.queryByRole('button', { name: /USB|Look for/ })).toBeNull();
+  fireEvent.click(await button(/space/i));
+  fireEvent.click(await button('Play'));
+  await waitFor(() => expect(location.hash).toMatch(/^#\/play\/space-pairs/), PATIENT);
+}, 120_000);
+
 it('saves everything that a teacher has made, and all of it comes back', async () => {
   const prepare = async (app: Zero1App) => {
     await app.workshop.save(game('mine', ['cow', 'pig'], { title: { en: 'My animals' } }));

@@ -131,14 +131,18 @@ export async function createTestServer(): Promise<TestServer> {
   return server;
 }
 
-/** The core pack of a release, as it ships inside an app. */
-export function starterOf({ release, manifests }: BuiltRelease): StarterPack {
-  const manifest = manifests.find(({ id }) => id === CORE_PACK_ID)!;
-  const files = new Map(manifest.files.map((file) => [file.hash, file]));
+/** What ships inside an app: the core pack of a release, and the themed packs that are named. */
+export function starterOf({ release, manifests }: BuiltRelease, ...themed: string[]): StarterPack {
+  const inside = [CORE_PACK_ID, ...themed].map((packId) => ({
+    summary: release.packs.find(({ id }) => id === packId)!,
+    manifest: manifests.find(({ id }) => id === packId)!,
+  }));
+  const [collection, ...packs] = inside;
+  const files = new Map(inside.flatMap(({ manifest }) => manifest.files).map((file) => [file.hash, file]));
   return {
     release,
-    summary: release.packs.find(({ id }) => id === CORE_PACK_ID)!,
-    manifest,
+    ...collection,
+    packs,
     hasFile: (hash) => files.has(hash),
     readFile: async (hash) => ({ bytes: bytesOf(files.get(hash)!), mime: files.get(hash)!.mime }),
   };

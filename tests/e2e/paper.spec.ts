@@ -1,7 +1,7 @@
 // One worksheet of every kind of game, with its solutions. Every sheet is one page, and nothing on it is cut off.
 import { expect, test } from '@playwright/test';
 import { picturesReady } from '../../tools/lib/browser.mjs';
-import { goTo, newComputer } from './computers.ts';
+import { BROWSER, goTo, newComputer } from './computers.ts';
 import { openInternet } from './internet.ts';
 import { welcome } from './people.ts';
 
@@ -33,8 +33,11 @@ test('every kind of game on paper', async () => {
         await expect.poll(() => sheets.count()).toBeGreaterThan(exercises);
         await picturesReady(page);
 
-        const file = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
-        expect(file.match(/\/Type\s*\/Page\b/g)).toHaveLength(await sheets.count());
+        // Only Chrome can print into a file for a test.
+        if (BROWSER === 'chrome') {
+          const file = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
+          expect(file.match(/\/Type\s*\/Page\b/g)).toHaveLength(await sheets.count());
+        }
 
         await page.emulateMedia({ media: 'print' });
         const room = await sheets.evaluateAll((papers) =>

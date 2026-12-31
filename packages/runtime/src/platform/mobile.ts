@@ -37,7 +37,7 @@ async function readUrl(url: string): Promise<OpenedFile> {
 const LAST_OPENED = 'zero1-last-opened';
 
 export function createMobilePlatform(): Platform {
-  // The app stores deliver new versions of the program.
+  // A new version of the program comes from an app store, or as a file.
   const appUpdate = createSignal<AppUpdate | null>(null);
   return {
     kind: 'mobile',
@@ -72,7 +72,7 @@ export function createMobilePlatform(): Platform {
     online,
     offlineReady: createSignal(true),
     appInstall: createSignal(null),
-    appUpdate: { ...appUpdate, check: async () => undefined },
+    appUpdate: { ...appUpdate, supported: false, check: async () => undefined },
     // An iPad reads aloud like every browser.
     speech: Capacitor.getPlatform() === 'android' ? androidSpeech() : undefined,
   };

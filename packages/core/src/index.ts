@@ -1,3 +1,4 @@
+import './no-eval.ts';
 export * from './lang.ts';
 export * from './schema/index.ts';
 export * from './util/rng.ts';

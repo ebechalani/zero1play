@@ -75,7 +75,7 @@ function About({ pack }: { pack: ShelfPack }) {
           </Badge>
         ))}
         <Badge icon="storage">{formatBytes(summary.bytes, lang)}</Badge>
-        {summary.season && <Badge icon="calendar">{t(S.season)}</Badge>}
+        {summary.season && !installed && <Badge icon="calendar">{t(S.season)}</Badge>}
       </div>
       {state === 'update' && offered && news && t(news.notes) && (
         <div className="pack-note">

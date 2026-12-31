@@ -1,7 +1,7 @@
 // An administrator looks at the next release before anybody else does, publishes it, and
 // takes it back. The website follows each time.
 import { expect, test, type Page } from '@playwright/test';
-import { newComputer } from './computers.ts';
+import { BROWSER, newComputer } from './computers.ts';
 import { openInternet } from './internet.ts';
 import { button, openPicker, photograph, welcome } from './people.ts';
 import { ADMIN_URL } from './places.ts';
@@ -27,7 +27,8 @@ test('a release can be tried out, published and taken back', async () => {
       await page.getByRole('textbox', { name: 'Password' }).fill('not the password');
       await button(page, 'Sign in').click();
       await expect(page.getByText('The email or the password is not right.')).toBeVisible();
-      expect(office.errors.splice(0)).toEqual([expect.stringContaining('401')]);
+      // Firefox does not write this answer into its console.
+      expect(office.errors.splice(0)).toEqual(BROWSER === 'firefox' ? [] : [expect.stringContaining('401')]);
       await signIn(page);
     });
 

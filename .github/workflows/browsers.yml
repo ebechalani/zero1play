@@ -1,0 +1,38 @@
+# Tries the website in the engines of Safari and of Firefox, by hand: Actions > Browsers > Run workflow.
+# The Mac app and every browser on an iPad use the engine of Safari too.
+name: Browsers
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [webkit, firefox]
+        tests: [workflow opening certificate portal, screens play.spec paper]
+    runs-on: ${{ matrix.browser == 'webkit' && 'macos-latest' || 'ubuntu-latest' }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run setup
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test ${{ matrix.tests }}
+        env:
+          E2E_BROWSER: ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: ${{ matrix.browser }}-${{ strategy.job-index }}
+          path: |
+            test-results
+            .artifacts/e2e/*.png
+          if-no-files-found: ignore

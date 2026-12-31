@@ -22,7 +22,7 @@
     "starter": "node tools/starter.ts",
     "collection": "node tools/collection.ts",
     "build": "npm run build:play && npm run build:admin",
-    "build:play": "vite build --config apps/play/vite.config.ts",
+    "build:play": "node tools/website.ts",
     "build:admin": "npm run collection && vite build --config apps/admin/vite.config.ts",
     "build:app": "vite build --config apps/play/vite.packaged.config.ts",
     "package": "node tools/package.ts",

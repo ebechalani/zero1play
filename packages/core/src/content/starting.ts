@@ -66,8 +66,8 @@ export async function readDevice(shelf: Shelf): Promise<void> {
   } else if (shelf.content.trial) {
     await tryTo(shelf.save([{ kv: CONTENT_KEYS.trial, value: shelf.content.trial }]));
   }
-  if (inApp) {
-    const step = mergeStarter(shelf.content, inApp);
+  for (const pack of inApp) {
+    const step = mergeStarter(shelf.content, pack);
     if (step.ops.length > 0) await tryTo(shelf.takeAnyway(step));
     else shelf.content = step.content;
   }
