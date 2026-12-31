@@ -1,0 +1,305 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .sm-ten {
+    container: sm-ten / size;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: min(3.5cqh, 2rem);
+    --time: calc(1s / var(--z1-speed, 1));
+  }
+
+  /* ---------- A box with ten places ---------- */
+
+  .sm-frame {
+    /* One place. Whoever uses the box says how large it is. */
+    --lip: calc(var(--place) * 0.12);
+    position: relative;
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(5, var(--place));
+    grid-auto-rows: var(--place);
+    padding: calc(var(--place) * 0.14);
+    border-radius: calc(var(--place) * 0.42);
+    background: linear-gradient(to bottom, #b18cff, #8453ee 30%, #6e3cdc);
+    box-shadow:
+      inset 0 0.125rem 0.0625rem rgb(255 255 255 / 0.55),
+      0 var(--lip) 0 #5224b4,
+      0 calc(var(--lip) * 1.9) calc(var(--lip) * 2) rgb(71 36 158 / 0.32);
+  }
+  .sm-place {
+    position: relative;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    touch-action: manipulation;
+  }
+  .sm-place::before {
+    content: '';
+    position: absolute;
+    inset: 7%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 70%, #6a3ad6, #4b20a8 75%);
+    box-shadow: inset 0 calc(var(--place) * 0.08) calc(var(--place) * 0.1) rgb(30 10 90 / 0.5), 0 0.0625rem 0 rgb(255 255 255 / 0.4);
+  }
+  .sm-place > i {
+    position: absolute;
+    inset: 9%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 28%, #ffc2ba, #ff7a76 46%, #c8375a);
+    box-shadow: 0 calc(var(--place) * 0.05) calc(var(--place) * 0.06) rgb(30 10 90 / 0.4);
+    animation: sm-fall calc(var(--time) * 0.42) var(--ease-toy) calc(var(--time) * 0.17 * var(--delay)) backwards;
+  }
+  .sm-place > i[data-ball='two'] { background: radial-gradient(circle at 35% 28%, #ffedb0, #fbbf24 46%, #dc7413); }
+  .sm-place > i::after {
+    content: '';
+    position: absolute;
+    top: 14%;
+    left: 20%;
+    width: 24%;
+    height: 14%;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.85);
+    transform: rotate(-32deg);
+  }
+  .sm-place > b {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #ffe08a;
+    font-family: var(--font-display);
+    font-size: calc(var(--place) * 0.5);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+    animation: sm-pop calc(var(--time) * 0.3) var(--ease-toy) backwards;
+  }
+  .sm-place > b[data-on-ball] { color: var(--color-ink); }
+  .sm-place:active > i { transform: scale(0.92); }
+  .sm-frame-ten {
+    position: absolute;
+    top: calc(var(--place) * -0.42);
+    right: calc(var(--place) * -0.36);
+    display: grid;
+    place-items: center;
+    width: calc(var(--place) * 0.98);
+    height: calc(var(--place) * 0.98);
+    border: calc(var(--place) * 0.07) solid #fff;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 28%, #c9f09a, #5cc45a 55%, #2e9e5b);
+    box-shadow: 0 0.2rem 0.5rem rgb(30 42 90 / 0.3);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: calc(var(--place) * 0.5);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+    animation: sm-pop calc(var(--time) * 0.4) var(--ease-toy) calc(var(--time) * 0.5) backwards;
+  }
+
+  /* ---------- Fill up to ten ---------- */
+
+  .sm-ten[data-way='friends'] .sm-frame { --place: min(16.5cqw, 17cqh, 8.5rem); }
+  .sm-ten[data-way='friends'] > .sm-plate { font-size: min(13cqh, 80cqw / var(--ems), 5rem); }
+  .sm-choices { width: 100%; height: min(28cqh, 10.5rem); }
+
+  /* ---------- Find ten in a row ---------- */
+
+  .sm-row {
+    --coin: min(80cqw / var(--count), 32cqh, 9.5rem);
+    --step: calc(var(--coin) * 1.16);
+    position: relative;
+    flex: none;
+    width: calc(var(--step) * var(--count));
+    height: calc(var(--coin) * 1.5);
+  }
+  .sm-coin, .sm-pair {
+    position: absolute;
+    left: 0;
+    transform: translateX(calc(var(--at) * var(--step)));
+  }
+  .sm-coin {
+    top: calc(var(--coin) * 0.3);
+    width: var(--step);
+    height: calc(var(--coin) * 1.1);
+    padding: 0;
+    border: 0;
+    background: none;
+    transition: transform calc(var(--time) * 0.6) var(--ease-glide);
+    touch-action: manipulation;
+  }
+  .sm-coin > span {
+    position: absolute;
+    inset: 0 calc(var(--coin) * 0.08) calc(var(--coin) * 0.1);
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 24%, var(--light), var(--base) 50%, color-mix(in oklab, var(--deep) 60%, var(--base)));
+    box-shadow: 0 calc(var(--coin) * 0.07) 0 var(--deep), 0 calc(var(--coin) * 0.14) calc(var(--coin) * 0.14) rgb(30 42 90 / 0.28);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: calc(var(--coin) * 0.56);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+    transition: transform calc(var(--time) * 0.25) var(--ease-toy);
+  }
+  .sm-coin > span::before {
+    content: '';
+    position: absolute;
+    top: 11%;
+    left: 21%;
+    width: 22%;
+    height: 11%;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.85);
+    transform: rotate(-30deg);
+  }
+  .sm-coin > span::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--coin) * -0.05) calc(var(--coin) * -0.05) calc(var(--coin) * -0.11);
+    border: calc(var(--coin) * 0.055) solid #fff;
+    border-radius: 50%;
+    opacity: 0;
+  }
+  .sm-coin[data-state='chosen'] > span { transform: translateY(-12%) scale(1.06); }
+  .sm-coin:is([data-state='chosen'], [data-state='glow'], [data-state='no']) > span::after { opacity: 1; }
+  .sm-coin[data-state='chosen'] > span::after { border-color: var(--color-blue); box-shadow: 0 0 0 3px #fff; }
+  .sm-coin[data-state='no'] > span { animation: sm-no calc(var(--time) * 0.5) ease-in-out; }
+  .sm-coin[data-state='no'] > span::after { border-color: var(--color-orange); border-style: dashed; }
+  .sm-coin[data-state='glow'] > span { animation: sm-ask calc(var(--time) * 1.4) ease-in-out infinite; }
+  .sm-coin:focus-visible { outline: none; box-shadow: none; }
+  .sm-coin:focus-visible > span::after { border-color: var(--color-ink); box-shadow: 0 0 0 3px #fff; opacity: 1; }
+  /* The case around two friends, with their ten above it. */
+  .sm-pair {
+    top: calc(var(--coin) * 0.18);
+    width: calc(var(--step) * 2);
+    height: calc(var(--coin) * 1.28);
+    animation: sm-appear calc(var(--time) * 0.4) ease calc(var(--time) * 0.35) backwards;
+  }
+  .sm-pair::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(var(--coin) * 0.06);
+    border-radius: calc(var(--coin) * 0.62);
+    background: linear-gradient(to bottom, #fff, #e8f8df 70%, #b7e77b);
+    box-shadow: 0 calc(var(--coin) * 0.06) 0 var(--color-leaf-deep), 0 calc(var(--coin) * 0.12) calc(var(--coin) * 0.14) rgb(30 42 90 / 0.24);
+  }
+  .sm-pair > b {
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--coin) * -0.26);
+    left: 50%;
+    min-width: calc(var(--coin) * 0.66);
+    margin-left: calc(var(--coin) * -0.33);
+    padding: calc(var(--coin) * 0.05) 0;
+    border-radius: 99px;
+    background: var(--color-leaf-deep);
+    box-shadow: 0 0 0 calc(var(--coin) * 0.04) #fff;
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: calc(var(--coin) * 0.36);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.1;
+    text-align: center;
+  }
+  .sm-ten[data-way='pairs'] > .sm-plate { font-size: min(15cqh, 94cqw / var(--ems), 5rem); }
+  .sm-ten[data-way='pairs'] .sm-plate-sum span { display: contents; }
+  .sm-ten[data-way='pairs'] > .sm-help { flex: 0 1 min(24cqh, 9rem); }
+
+  /* ---------- Stop at ten ---------- */
+
+  .sm-ten-boxes { display: flex; flex: none; align-items: center; justify-content: center; gap: 2.5cqw; }
+  .sm-ten-boxes .sm-frame { --place: min(7.4cqw, 12cqh, 6rem); }
+  .sm-tens { display: grid; gap: 0.6cqh; }
+  .sm-tens > i {
+    padding: 0.08em 0.45em;
+    border-radius: 0.5em;
+    background: linear-gradient(to bottom, #b18cff, #6e3cdc);
+    box-shadow: 0 0.12em 0 #5224b4;
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: min(3.6cqw, 4.4cqh, 1.75rem);
+    font-style: normal;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.1;
+  }
+  .sm-tens:has(> :nth-child(5)) { grid-template-columns: auto auto; }
+  .sm-bond {
+    display: grid;
+    flex: none;
+    justify-items: center;
+    font-size: min(15cqh, 9.4cqw, 5.5rem);
+  }
+  .sm-bond > .sm-plate { font-size: 1em; }
+  .sm-bond .sm-split > b { color: #b45309; }
+  .sm-branches {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.18em;
+    margin-top: 0.62em;
+    font-family: var(--font-display);
+    font-size: 0.86em;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.15;
+  }
+  .sm-branches > svg {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    width: 100%;
+    height: 0.86em;
+  }
+  .sm-branches > svg path { fill: none; stroke: #fbbf24; stroke-width: 6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .sm-branches > i {
+    padding: 0 0.12em;
+    border-radius: 0.3em;
+    background: rgb(255 255 255 / 0.92);
+    color: var(--color-purple-deep);
+    font-style: normal;
+    line-height: 1;
+  }
+  .sm-branch {
+    padding: 0.12em;
+    border-radius: 0.52em;
+    background: #fff;
+    box-shadow: 0 0.1em 0 #b9c7ee, 0 0.16em 0.3em rgb(30 42 90 / 0.26);
+  }
+
+  @container sm-ten (aspect-ratio < 0.95) {
+    .sm-ten-boxes { flex-wrap: wrap; }
+    .sm-ten-boxes .sm-frame { --place: min(14cqw, 10cqh, 6rem); }
+  }
+
+  .sm-ten[data-still] * { transition: none; }
+  :root[data-motion='reduced'] .sm-ten * { animation: none; }
+}
+
+/* A phone on its side: the box on the left, the numbers on the right. */
+@layer components {
+  @container (aspect-ratio > 1.7) and (height < 24rem) {
+    .sm-ten[data-way='friends'] {
+      display: grid;
+      grid-template: 'box sum' 42% 'box choices' 1fr / 53% 1fr;
+      gap: 0 3%;
+      place-items: center;
+      align-content: center;
+    }
+    .sm-ten[data-way='friends'] .sm-frame { --place: min(9.6cqw, 34cqh); }
+    .sm-ten[data-way='friends'] > .sm-plate { font-size: min(22cqh, 42cqw / var(--ems)); }
+    .sm-ten[data-way='friends'] .sm-ten-box { grid-area: box; }
+    .sm-ten[data-way='friends'] .sm-choices { height: 100%; }
+  }
+}
+
+@keyframes sm-fall {
+  from { opacity: 0; transform: translateY(-160%); }
+}
+@keyframes sm-appear {
+  from { opacity: 0; }
+}

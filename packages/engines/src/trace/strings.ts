@@ -6,7 +6,7 @@ export const S = defineStrings('trace', {
   sign: { en: '{name}. Hold Enter to write it.', fr: '{name}. Garde la touche Entrée enfoncée pour écrire.', ar: '{name}. نَضْغَطُ مِفْتَاحَ الْإِدْخَالِ لِنَكْتُب.' },
   stroke: { en: 'Stroke {n} of {count}', fr: 'Trait {n} sur {count}', ar: 'الْخَطُّ {n} مِنْ {count}' },
   done: { en: '{name}. Finished!', fr: '{name}. C’est fini !', ar: '{name}. اِنْتَهَيْنَا!' },
-  arrived: { en: 'Arrived!', fr: 'Arrivé !', ar: 'وَصَلْنَا!' },
+  arrived: { en: 'Arrived!', fr: 'On est arrivé !', ar: 'وَصَلْنَا!' },
   model: { en: 'This is how it looks: {name}', fr: 'Voici le modèle : {name}', ar: 'هٰكَذَا يُكْتَب: {name}' },
   wipe: { en: 'Wipe everything away', fr: 'Tout effacer', ar: 'مَسْحُ كُلِّ شَيْء' },
   ready: { en: 'I am done', fr: 'J’ai fini', ar: 'اِنْتَهَيْت' },
@@ -16,7 +16,7 @@ export const S = defineStrings('trace', {
 /** On paper there is a pencil. */
 export const PAPER = defineStrings('trace.paper', {
   lines: { en: 'Follow the path with your pencil. Try to stay in the middle.', fr: 'Suis le chemin avec ton crayon. Essaie de rester au milieu.', ar: 'نَتْبَعُ الطَّرِيقَ بِالْقَلَمِ وَنَبْقَى فِي الْوَسَط.' },
-  shapes: { en: 'Trace the shape, then draw it yourself.', fr: 'Repasse sur la forme, puis dessine-la tout seul.', ar: 'نُمَرِّرُ الْقَلَمَ فَوْقَ الشَّكْلِ، ثُمَّ نَرْسُمُهُ وَحْدَنَا.' },
+  shapes: { en: 'Trace the shape, then draw it yourself.', fr: 'Repasse sur la forme, puis dessine-la sans aide.', ar: 'نُمَرِّرُ الْقَلَمَ فَوْقَ الشَّكْلِ، ثُمَّ نَرْسُمُهُ وَحْدَنَا.' },
   signs: { en: 'Trace along the arrows, then write on the empty line.', fr: 'Repasse dans le sens des flèches, puis écris sur la ligne vide.', ar: 'نُمَرِّرُ الْقَلَمَ مَعَ الْأَسْهُمِ، ثُمَّ نَكْتُبُ عَلَى السَّطْرِ الْفَارِغ.' },
 });
 

@@ -40,22 +40,24 @@ export function Stage({ config, round, env, api }: StageProps<TraceConfig, Trace
     const tell = async () => {
       await say();
       if (first && !isWay) await api.sayResource(first);
+      // Whoever has arrived says so: the bee hums. Others hear where they are.
+      if (isWay && first && !(await api.playSound(first)) && second) await api.sayResource(second);
     };
     await heard(tell(), env.speed);
     setHeard(true);
   };
   useEnding(isDone, isHeard, env, api);
 
-  const reward = !isWay && isDone && !env.reveal && (first || ((alphabet === 'digits' || alphabet === 'arabic-digits') && sign !== '0'));
+  const count = (alphabet === 'digits' || alphabet === 'arabic-digits') && sign !== '0' ? Number(sign) : undefined;
+  const reward = !isWay && isDone && !env.reveal && (first || count) ? <Reward picture={first} count={count} /> : undefined;
   const isFree = env.difficulty === 3 && !isWay && !isLed && !env.reveal;
-  const shared = { name, stage: size, env, api, isAside: Boolean(reward), onDone: finish };
+  const shared = { name, stage: size, env, api, reward, onDone: finish };
   return (
     <div className="tr-stage" dir="ltr" data-calm={env.reducedMotion || undefined}>
       <div ref={ref} className="tr-room">
         {size.width > 0 && (isFree
           ? <Paper {...shared} onGiveUp={() => setLed(true)} />
           : <Guided {...shared} level={env.difficulty} traveller={isWay ? first : undefined} goal={isWay ? second : undefined} lookLeft={config.lookLeft} />)}
-        {reward && <Reward picture={first} count={first ? undefined : Number(sign)} />}
       </div>
     </div>
   );

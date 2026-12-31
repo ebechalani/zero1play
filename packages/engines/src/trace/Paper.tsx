@@ -1,6 +1,6 @@
 // The third level: a small model, writing lines, and an empty sheet. What a child writes is judged
 // by its shape. Whoever is not there yet sees the model through the paper.
-import { useEffect, useEffectEvent, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { usePress, type Size, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { RoundButton } from '@zero1/ui';
@@ -21,7 +21,7 @@ interface PaperProps {
   stage: Size;
   env: StageEnv;
   api: StageApi;
-  isAside?: boolean;
+  reward?: ReactNode;
   onDone(): void;
   /** This child needs a groove. */
   onGiveUp(): void;
@@ -39,7 +39,7 @@ function plan({ width, height }: Size) {
   return { isWide, strip, gap, sheet: isWide ? { width: width - strip - gap, height } : { width, height: height - strip - gap } };
 }
 
-export function Paper({ name, stage, env, api, isAside, onDone, onGiveUp }: PaperProps) {
+export function Paper({ name, stage, env, api, reward, onDone, onGiveUp }: PaperProps) {
   const { t, n } = useLocale();
   const touch = useSameFocus<HTMLDivElement>();
   const { paused, hint, speed } = env;
@@ -98,17 +98,19 @@ export function Paper({ name, stage, env, api, isAside, onDone, onGiveUp }: Pape
   const lines = pen.ink.map((line) => (line.length === 1 ? trackOf(`M${line[0].x},${line[0].y}`) : evenly(line, 2)));
   const paint = paintOf(name);
   const isBusy = isDone || paused;
+  // All lines are there and the game has said nothing: now the big button is meant.
+  const isAsking = !isBusy && pen.ink.length >= sign.tracks.length;
   return (
     <div className="tr-writing" data-wide={isWide || undefined} style={{ gap }}>
       <div className="tr-strip" style={isWide ? { width: strip } : { height: strip }}>
         <Model sign={sign} name={name} size={isWide ? { width: strip, height: Math.min(strip * 1.15, stage.height - (strip < 160 ? 190 : 108)) } : { width: Math.min(strip * 1.2, stage.width * 0.42), height: strip }} label={t(S.model, { name: label })} />
         <div className="tr-buttons">
           <RoundButton icon="undo" label={t(S.wipe)} color="white" size="lg" sound={null} disabled={isBusy} {...wipe} />
-          <RoundButton icon="check" label={t(S.ready)} color="leaf" size="lg" sound={null} disabled={isBusy} {...ready} />
+          <RoundButton icon="check" label={t(S.ready)} color="leaf" size="lg" sound={null} disabled={isBusy} className={isAsking ? 'tr-asks' : undefined} {...ready} />
         </div>
       </div>
       <div ref={touch} className="tr-touch" role="application" tabIndex={0} aria-label={t(S.sign, { name: label })} {...pen.on}>
-        <Board frame={frame} mat="board" paint={paint} drawing={drawing} isAside={isAside}>
+        <Board frame={frame} mat="board" paint={paint} drawing={drawing} reward={reward}>
           <BookLines sign={sign} left={view.left + 6} right={view.left + view.width - 6} />
           {isShining && !isDone && (
             <g>

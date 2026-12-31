@@ -387,7 +387,15 @@
     display: inline-flex;
     align-items: center;
     gap: 0.28em;
+    color: var(--color-ink);
+    font-size: calc(var(--seat) * 0.24);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.1;
     animation: mem-more calc(0.5s / var(--z1-speed)) var(--ease-toy);
+  }
+  .mem-duel [data-mode='stacked'] .mem-score {
+    padding-inline-start: 0.3em;
+    font-size: calc(var(--seat) * 0.44);
   }
   /* Two cards, one behind the other. */
   .mem-score > i {

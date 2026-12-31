@@ -54,7 +54,7 @@ export const COLOURS = {
   emerald: '#0E9B5F',
   fuchsia: '#E0399F',
   ochre: '#C06F26',
-  khaki: '#BBA778',
+  khaki: '#A99A73',
   mint: '#A9EBC4',
   burgundy: '#6E1B38',
 } as const;

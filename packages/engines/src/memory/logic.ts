@@ -69,7 +69,7 @@ const WORDS = {
   same: text('Find the two cards that are the same.', 'Trouve les deux cartes identiques.', 'نَبْحَثُ عَنِ الْبِطَاقَتَيْنِ الْمُتَشَابِهَتَيْن.'),
   shadow: text('Find each picture and its shadow.', 'Trouve chaque image et son ombre.', 'نَبْحَثُ عَنْ كُلِّ صُورَةٍ وَظِلِّهَا.'),
   word: text('Find each picture and its word.', 'Trouve chaque image et son mot.', 'نَبْحَثُ عَنْ كُلِّ صُورَةٍ وَكَلِمَتِهَا.'),
-  sounds: text('Find the two cards that sound the same.', 'Trouve les deux cartes qui font le même son.', 'نَبْحَثُ عَنِ الْبِطَاقَتَيْنِ اللَّتَيْنِ لَهُمَا الصَّوْتُ نَفْسُه.'),
+  sounds: text('Find the two cards that sound the same.', 'Trouve les deux cartes qui font le même son.', 'نَبْحَثُ عَنِ الصَّوْتَيْنِ الْمُتَشَابِهَيْن.'),
   case: text('Find each big letter and its small letter.', 'Trouve chaque majuscule et sa minuscule.', 'نَبْحَثُ عَنْ كُلِّ حَرْفٍ وَشَكْلِهِ فِي الْكَلِمَة.'),
   quantity: text('Find each number and as many things.', 'Trouve chaque nombre et autant de choses.', 'نَبْحَثُ عَنْ كُلِّ عَدَدٍ وَعَنْ أَشْيَاءَ بِعَدَدِه.'),
   sum: text('Find each sum and its result.', 'Trouve chaque calcul et son résultat.', 'نَبْحَثُ عَنْ كُلِّ عَمَلِيَّةٍ وَنَاتِجِهَا.'),

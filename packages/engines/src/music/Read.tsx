@@ -34,7 +34,7 @@ export function Read({ round, roundIndex, env, api }: StageProps<MusicConfig, Ro
   const [asked, setAsked] = useState(0);
   const [isPlaying, setPlaying] = useState(false);
   const [isHeard, setHeard] = useState(false);
-  const isDone = at >= tune.length;
+  const isDone = at >= tuneOf(round.tuneId).notes.length;
   /** All lines of the song were played, so now everybody hears them together. */
   const isConcert = isDone && round.song !== undefined;
   const isHelped = round.help || env.hint > 0;
@@ -46,8 +46,10 @@ export function Read({ round, roundIndex, env, api }: StageProps<MusicConfig, Ro
 
   const announce = useEffectEvent(() => void api.say(t(SONG_TITLES[song])));
   useEffect(() => {
-    if (isConcert) announce();
-  }, [isConcert]);
+    if (!isConcert) return;
+    announce();
+    api.mascot('celebrating', 2500);
+  }, [isConcert, api]);
 
   useShow({
     isOn: (isPlaying && !env.paused) || (isDone && !isHeard && !env.paused) || env.reveal,

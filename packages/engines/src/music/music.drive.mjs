@@ -79,6 +79,17 @@ check('digits play the bars, and the second hint shows the next one', demo('Echo
   await says(page, 'attempt notes-2: correct');
 });
 
+check('a hint right after a mistake leaves no sign of it', demo('Echo', '&speed=0.4'), async (table) => {
+  const { page } = table;
+  await waits(page);
+  const [first] = await notes(table);
+  await page.locator(`.mk-bar:not([data-pitch="${first}"])`).first().click();
+  await page.waitForSelector('.mk-bar[data-state="retry"]');
+  await page.locator('.z1-harness-bar').getByRole('button', { name: /hint/i }).click();
+  await waits(page);
+  equal('bars that shake their head', await page.locator('[data-state="retry"]').count(), 0);
+});
+
 check('a pause stops the friend, who begins again afterwards', demo('Echo', '&level=2&speed=0.3'), async (table) => {
   const { page } = table;
   const pause = page.getByRole('button', { name: 'Pause' });
@@ -197,6 +208,26 @@ check('a tune is read with the keys of the computer, and played at the end', dem
   await says(page, 'complete');
   equal('the whole tune at the end', (await notes(table)).slice(-tune.length), tune);
   equal('told once', await count(table, 'attempt ending: correct'), 1);
+});
+
+check('the last line of a song is followed by all of it', demo('Read', '&round=3'), async (table) => {
+  const { page } = table;
+  const keys = { C: 60, D: 62, E: 64, F: 65, G: 67, A: 69 };
+  const names = await page.locator('.mk-label').allTextContents();
+  for (const name of names) await page.keyboard.press(KEYS[keys[name]]);
+  const before = (await notes(table)).length;
+  await page.waitForSelector('.mu-title');
+  await says(page, 'complete');
+  const song = (await notes(table)).slice(before);
+  truthy('only one line was played', song.length > 2 * names.length);
+  equal('its end', song.slice(-names.length), names.map((name) => keys[name]));
+  equal('how often it was over', await count(table, 'complete'), 1);
+});
+
+check('the solution does not listen', demo('Read', '&reveal=1'), async (table) => {
+  await table.page.keyboard.press('KeyJ');
+  await table.page.keyboard.press('KeyA');
+  equal('answers', await linesOf(table, 'attempt'), []);
 });
 
 /* ---------- Rhythm ---------- */

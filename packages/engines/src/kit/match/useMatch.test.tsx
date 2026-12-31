@@ -140,7 +140,7 @@ it('completes a won match once, after everybody has seen it', async () => {
   expect(hall.api.complete).toHaveBeenCalledTimes(1);
 });
 
-it('offers the same match again when the friend has won, and reports a mistake only once', async () => {
+it('offers the same match again when the friend has won, and only the last one counts', async () => {
   const hall = table(simple);
   const lose = async () => {
     for (const move of [3, 4, 8]) {
@@ -152,11 +152,14 @@ it('offers the same match again when the friend has won, and reports a mistake o
   await lose();
   expect(hall.match()).toMatchObject({ outcome: 1, ending: { result: 'lost', isChoice: true } });
   expect(hall.api.complete).not.toHaveBeenCalled();
+  // Nothing is counted, and nobody says "What else could it be?".
+  expect(answers(hall)).toEqual([]);
   hall.do(() => hall.match().again());
   expect(hall.match()).toMatchObject({ count: 0, outcome: null, ending: null });
   await lose();
-  expect(answers(hall)).toEqual(['played true', 'not-lost false', 'won false', 'played true']);
   hall.do(() => hall.match().goOn());
+  hall.do(() => hall.match().goOn());
+  expect(answers(hall)).toEqual(['played true', 'not-lost false', 'won false']);
   await hall.wait(10);
   expect(hall.api.complete).toHaveBeenCalledTimes(1);
 });

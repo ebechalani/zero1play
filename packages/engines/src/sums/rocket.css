@@ -33,12 +33,15 @@
     transform: translateY(calc(var(--height) * var(--step)));
     transition: transform calc(var(--time) * 1.05) cubic-bezier(0.3, 0.05, 0.25, 1);
   }
-  .sm-meadow, .sm-goal { position: absolute; left: calc(var(--x) - 90cqw); width: 180cqw; }
-  .sm-meadow { bottom: 0; height: calc(var(--foot) + 9cqh); left: -5cqw; width: 110cqw; }
+  .sm-meadow, .sm-goal { position: absolute; }
+  .sm-meadow { bottom: 0; left: -5cqw; width: 110cqw; height: calc(var(--foot) + 9cqh); }
+  /* Its top is where the rocket has its feet on the last floor. */
   .sm-goal {
-    --size: 62cqh;
+    --size: min(96cqh, 130cqw);
+    left: calc(var(--x) - var(--size) / 2);
+    bottom: calc(10 * var(--step) + var(--foot) - var(--size) * 0.94);
+    width: var(--size);
     height: var(--size);
-    bottom: calc(10 * var(--step) + var(--foot) + 2cqh - var(--size));
   }
   .sm-meadow > svg, .sm-goal > svg { display: block; width: 100%; height: 100%; }
   .sm-thing {
@@ -128,14 +131,14 @@
     pointer-events: none;
   }
   .sm-board > * { pointer-events: auto; }
-  .sm-board > .sm-plate { font-size: min(18cqh, 9.6cqw); }
+  .sm-board > .sm-plate { font-size: min(18cqh, 78cqw / var(--ems)); }
   /* Beside the rocket, which stands on the left. */
   .sm-board > .sm-help { flex: 0 1 38cqh; width: 50cqw; margin-left: 32cqw; }
   .sm-board > .sm-two { margin-left: 32cqw; }
   .sm-two { display: flex; flex: none; gap: 4cqw; --piece-w: clamp(4rem, 20cqh, 7rem); }
 
   .sm-sky[data-way='balloons'] .sm-board { inset: 6cqh 13cqw 46cqh 40cqw;  }
-  .sm-sky[data-way='balloons'] .sm-board > .sm-plate { font-size: min(16cqh, 6.8cqw); }
+  .sm-sky[data-way='balloons'] .sm-board > .sm-plate { font-size: min(16cqh, 46cqw / var(--ems)); }
   .sm-sky[data-way='balloons'] .sm-board > .sm-help { width: 100%; margin: 0; }
   .sm-balloons {
     position: absolute;
@@ -231,7 +234,7 @@
     flex-direction: column;
     align-items: center;
     gap: 1cqh;
-    width: clamp(1.9rem, 6.5cqmin, 3rem);
+    width: clamp(2.1rem, 8cqmin, 3.5rem);
     padding: 0.35rem 0;
     border-radius: 99px;
     background: rgb(255 255 255 / 0.9);
@@ -300,12 +303,12 @@
   /* Upright: the help lies between the sum and the rocket, and so do the balloons. */
   @container sm-sky (aspect-ratio < 1) {
     .sm-sky > * { --tall: min(50cqh, 80cqw); --x: 40cqw; }
-    .sm-board > .sm-plate { font-size: min(13cqh, 10.5cqw); }
+    .sm-board > .sm-plate { font-size: min(13cqh, 78cqw / var(--ems)); }
     .sm-board > .sm-help { flex-basis: 22cqh; width: 100%; margin: 0; }
     .sm-board > .sm-two { margin: 0; }
     .sm-sky[data-way='balloons'] > * { --x: 43cqw; --tall: min(40cqh, 80cqw); --foot: 8cqh; }
     .sm-sky[data-way='balloons'] .sm-board { inset: 3cqh 15cqw 78cqh 3cqw; }
-    .sm-sky[data-way='balloons'] .sm-board > .sm-plate { font-size: min(9cqh, 11cqw); }
+    .sm-sky[data-way='balloons'] .sm-board > .sm-plate { font-size: min(10cqh, 78cqw / var(--ems)); }
     .sm-balloons { inset: 19cqh 14cqw 51cqh 2cqw; }
     .sm-balloon { --size: min(22cqh, 26cqw); }
   }

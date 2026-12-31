@@ -28,6 +28,9 @@ export const growing = (strength: Strength, roundIndex: number, roundCount: numb
   overlooks: strength.overlooks * (1 - (0.35 * roundIndex) / Math.max(1, roundCount - 1)),
 });
 
+/** After every match that the child has lost and plays again, the friend overlooks more. One that never overlooks anything stays as it is. */
+export const kinder = (strength: Strength, losses: number): Strength => (strength.overlooks === 0 ? strength : { ...strength, overlooks: 1 - (1 - strength.overlooks) * 0.5 ** losses });
+
 export interface Thought<Move> {
   move: Move;
   /** From the view of the side that moves. */

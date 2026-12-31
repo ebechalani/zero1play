@@ -27,8 +27,8 @@ const FIGURES: Record<string, Figure> = {
 const line = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
 function Cover({ config }: CoverProps) {
-  const { lang, n } = useLocale();
-  if (config.mode === 'lines') return <Way />;
+  const { lang, dir, n } = useLocale();
+  if (config.mode === 'lines') return <Way isFromRight={dir === 'rtl'} />;
   const isArabicDigit = config.mode === 'digits' && n(3) === '٣';
   const { strokes, ball: [x, y], paint } = FIGURES[config.mode === 'letters' ? (lang === 'ar' ? 'arabic' : config.letterCase === 'capitals' ? 'capitals' : 'small') : isArabicDigit ? 'arabic-digits' : config.mode] ?? FIGURES.small;
   const [deep, base, light] = paint;
@@ -73,35 +73,40 @@ const Ball = ({ x, y, r }: { x: number; y: number; r: number }) => (
 );
 
 const ROAD = 'M20 58C34 58 34 22 50 22C66 22 60 58 78 58C92 58 90 32 100 27';
+const ROAD_FROM_RIGHT = 'M100 58C86 58 86 22 70 22C54 22 60 58 42 58C28 58 30 32 20 27';
 
-/** A ball rolls over the meadow to a flower. */
-const Way = () => (
-  <Scene>
-    <defs>
-      <linearGradient id="cv-trace-meadow" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#D9F7BE" /><stop offset="1" stopColor="#8FD67C" /></linearGradient>
-      <Gold />
-    </defs>
-    <path d="M0 0H120V80H0Z" fill="url(#cv-trace-meadow)" />
-    <g {...line}>
-      <path d={ROAD} stroke="#D9F7C0" strokeWidth="19" transform="translate(.5 1.2)" />
-      <path d={ROAD} stroke="#D9AE6E" strokeWidth="16" />
-      <path d={ROAD} stroke="#FFF3D6" strokeWidth="14" transform="translate(.3 .8)" />
-      <path d={ROAD} stroke="#E9CC98" strokeWidth="1.4" strokeDasharray="4 5" />
-      <g strokeDasharray=".34 2">
-        <path d={ROAD} pathLength="1" stroke="#F08C1A" strokeWidth="9.4" />
-        <path d={ROAD} pathLength="1" stroke="#FBBF24" strokeWidth="8" transform="translate(-.3 -.5)" />
-        <path d={ROAD} pathLength="1" stroke="#FFF0B8" strokeWidth="1.4" transform="translate(-1.6 -2.2)" />
+/** A ball rolls over the meadow to a flower, from the side where reading begins. */
+function Way({ isFromRight }: { isFromRight: boolean }) {
+  const road = isFromRight ? ROAD_FROM_RIGHT : ROAD;
+  const x = (left: number) => (isFromRight ? 120 - left : left);
+  return (
+    <Scene>
+      <defs>
+        <linearGradient id="cv-trace-meadow" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#D9F7BE" /><stop offset="1" stopColor="#8FD67C" /></linearGradient>
+        <Gold />
+      </defs>
+      <path d="M0 0H120V80H0Z" fill="url(#cv-trace-meadow)" />
+      <g {...line}>
+        <path d={road} stroke="#D9F7C0" strokeWidth="19" transform="translate(.5 1.2)" />
+        <path d={road} stroke="#D9AE6E" strokeWidth="16" />
+        <path d={road} stroke="#FFF3D6" strokeWidth="14" transform="translate(.3 .8)" />
+        <path d={road} stroke="#E9CC98" strokeWidth="1.4" strokeDasharray="4 5" />
+        <g strokeDasharray=".34 2">
+          <path d={road} pathLength="1" stroke="#F08C1A" strokeWidth="9.4" />
+          <path d={road} pathLength="1" stroke="#FBBF24" strokeWidth="8" transform="translate(-.3 -.5)" />
+          <path d={road} pathLength="1" stroke="#FFF0B8" strokeWidth="1.4" transform="translate(-1.6 -2.2)" />
+        </g>
+        <path d={`M${x(100)} 30V42`} stroke="#3FA955" strokeWidth="3" />
+        <path transform={isFromRight ? 'translate(120 0) scale(-1 1)' : undefined} d="M32 72Q31 67 29 65M35 72V63M38 72Q39 67 42 66M76 24Q75 19 73 17M79 24V15M82 24Q83 19 86 18" stroke="#3FA955" strokeWidth="2.4" />
       </g>
-      <path d="M100 30V42" stroke="#3FA955" strokeWidth="3" />
-      <path d="M32 72Q31 67 29 65M35 72V63M38 72Q39 67 42 66M76 24Q75 19 73 17M79 24V15M82 24Q83 19 86 18" stroke="#3FA955" strokeWidth="2.4" />
-    </g>
-    <g transform="translate(100 24)">
-      <g fill="#C04F9A" transform="translate(0 1.3)">{[0, 60, 120, 180, 240, 300].map((turn) => <circle key={turn} cy="-7" r="5.4" transform={`rotate(${turn})`} />)}</g>
-      <g fill="#FF9AC4">{[0, 60, 120, 180, 240, 300].map((turn) => <circle key={turn} cy="-7" r="5.2" transform={`rotate(${turn})`} />)}</g>
-      <circle r="5.2" fill="url(#cv-trace-gold)" />
-    </g>
-    <Ball x={50} y={22} r={10.5} />
-  </Scene>
-);
+      <g transform={`translate(${x(100)} 24)`}>
+        <g fill="#C04F9A" transform="translate(0 1.3)">{[0, 60, 120, 180, 240, 300].map((turn) => <circle key={turn} cy="-7" r="5.4" transform={`rotate(${turn})`} />)}</g>
+        <g fill="#FF9AC4">{[0, 60, 120, 180, 240, 300].map((turn) => <circle key={turn} cy="-7" r="5.2" transform={`rotate(${turn})`} />)}</g>
+        <circle r="5.2" fill="url(#cv-trace-gold)" />
+      </g>
+      <Ball x={x(50)} y={22} r={10.5} />
+    </Scene>
+  );
+}
 
 export const cover: EngineCover = { icon: 'trace', Cover };

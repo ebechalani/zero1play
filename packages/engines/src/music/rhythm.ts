@@ -45,6 +45,8 @@ export const countBeats = (pattern: string) => pattern.replace(/[^Ls]/g, '').len
 
 /** How much shorter or longer than meant a wait may be. The youngest need the most kindness. */
 const KIND: Record<Difficulty, [shortest: number, longest: number]> = { 1: [0.5, 1.7], 2: [0.56, 1.62], 3: [0.62, 1.52] };
+/** How many times as long one wait may be as another that is meant to be the same. */
+const EVEN: Record<Difficulty, number> = { 1: 2.4, 2: 2.1, 3: 1.9 };
 /** A wait that is meant to be twice as long has to be this much longer: 2 to the power of it, which is about a third. */
 const DIFFERENCE = 0.42;
 
@@ -72,6 +74,11 @@ export function judge(wanted: readonly number[], played: readonly number[], leve
   // A long wait that is no longer than a short one is no long wait, even if both are nearly right.
   for (let i = 0; i < count; i++) {
     for (let j = 0; j < count; j++) if (meant[i]! > meant[j]! && done[i]! < done[j]! * (meant[i]! / meant[j]!) ** DIFFERENCE) isWrong[i] = true;
+  }
+  // Waits that differ far too much: the one that is further from the pace is to blame.
+  const speeds = done.slice(0, count).map((wait, i) => Math.log(wait / meant[i]! / pace));
+  for (const one of speeds.keys()) {
+    for (const other of speeds.keys()) if (speeds[one]! - speeds[other]! > Math.log(EVEN[level])) isWrong[speeds[one]! > -speeds[other]! ? one : other] = true;
   }
   const fits = played.map((_, i) => i < wanted.length && !isWrong[i - 1]);
   return { isRight: played.length === wanted.length && fits.every(Boolean), places: played.map((time) => (time - played[0]!) / pace + wanted[0]!), fits };
