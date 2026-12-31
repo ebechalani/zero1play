@@ -83,8 +83,11 @@ export function Covered({ config, round, roundIndex, env, api }: Omit<StageProps
     if (mode !== 'wipe' || env.paused || isOpen) return;
     const box = board.current!.getBoundingClientRect();
     const here = { x: event.clientX - box.x, y: event.clientY - box.y };
-    tool.current!.style.transform = `translate(${here.x}px, ${here.y}px)`;
-    tool.current!.dataset.shown = '';
+    // There is one glove, and it stays with the first hand.
+    if (hands.current.size === 0 || hands.current.keys().next().value === event.pointerId) {
+      tool.current!.style.transform = `translate(${here.x}px, ${here.y}px)`;
+      tool.current!.dataset.shown = '';
+    }
     const { last: from, under } = hands.current.get(event.pointerId) ?? { last: here, under: new Set<number>() };
     const reach = Math.max(28, Math.max(cell.width, cell.height) * 0.6);
     const way = Math.hypot(here.x - from.x, here.y - from.y) || 1;

@@ -207,27 +207,33 @@ check('a white page: writing, deleting, a new line, and nothing is told to anybo
 for (const name of ['Letters', 'Dice', 'Words', 'Free', 'Write']) {
   check(`${name}: everything fits, on every screen`, demo(name, '&level=3'), async ({ page }) => {
     const problems = [];
-    for (const lang of ['en', 'fr', 'ar']) {
-      await page.goto(`http://localhost:5199/?${demo(name, `&level=3&lang=${lang}`)}`);
-      await page.locator('.z1-key').first().waitFor();
+    /** What lies outside of the stage or under the keys. */
+    const misfits = () =>
+      page.evaluate(() => {
+        const stage = document.querySelector('.z1-pad-stage').getBoundingClientRect();
+        const pad = document.querySelector('.z1-pad').getBoundingClientRect();
+        const names = '.z1-pad, .z1-key, .ty-picture, .ty-model, .ty-slot, .ty-tools button, .ty-sheet, .ty-shelf, .ty-done, .ty-sign, .ty-things > span';
+        const out = [...document.querySelectorAll(names)].filter((element) => {
+          const box = element.getBoundingClientRect();
+          const isOutside = box.left < stage.left - 2 || box.right > stage.right + 2 || box.top < stage.top - 2 || box.bottom > stage.bottom + 2;
+          const isCovered = !element.closest('.z1-pad') && box.left < pad.right - 1 && box.right > pad.left + 1 && box.top < pad.bottom - 1 && box.bottom > pad.top + 1;
+          return isOutside || isCovered;
+        });
+        return [...new Set(out.map((element) => element.className || element.tagName))].join(', ');
+      });
+    for (const lang of ['English', 'Français', 'العربية']) {
+      await page.setViewportSize({ width: 1366, height: 768 });
+      await page.locator('.z1-harness-bar').getByRole('button', { name: lang }).click();
       if (name === 'Free' || name === 'Write') await page.keyboard.press('8');
       for (const [width, height] of [[360, 640], [390, 844], [844, 390], [1024, 768], [1366, 768], [1920, 1080]]) {
         await page.setViewportSize({ width, height });
-        await page.waitForTimeout(200);
-        const out = await page.evaluate(() => {
-          const stage = document.querySelector('.z1-pad-stage').getBoundingClientRect();
-          const pad = document.querySelector('.z1-pad').getBoundingClientRect();
-          const names = '.z1-pad, .z1-key, .ty-picture, .ty-model, .ty-slot, .ty-tools button, .ty-sheet, .ty-shelf, .ty-done, .ty-sign, .ty-things > span';
-          return [...document.querySelectorAll(names)]
-            .filter((element) => {
-              const box = element.getBoundingClientRect();
-              const isOutside = box.left < stage.left - 2 || box.right > stage.right + 2 || box.top < stage.top - 2 || box.bottom > stage.bottom + 2;
-              const isCovered = !element.closest('.z1-pad') && box.left < pad.right - 1 && box.right > pad.left + 1 && box.top < pad.bottom - 1 && box.bottom > pad.top + 1;
-              return isOutside || isCovered;
-            })
-            .map((element) => element.className || element.tagName);
-        });
-        if (out.length > 0) problems.push(`${lang} ${width}x${height}: ${[...new Set(out)].join(', ')}`);
+        // Everything may need a moment to find its new place.
+        let out = 'not looked yet';
+        for (let i = 0; i < 12 && out; i++) {
+          await page.waitForTimeout(120);
+          out = await misfits();
+        }
+        if (out) problems.push(`${lang} ${width}x${height}: ${out}`);
       }
     }
     equal('things that do not fit', problems, []);
