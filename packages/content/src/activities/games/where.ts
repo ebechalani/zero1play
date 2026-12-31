@@ -21,7 +21,7 @@ const games: ActivitySeed[] = [
   },
   {
     // The three smallest words at every level: first one thing, then two, and then without pictures on the answers.
-    id: 'in-on-under', world: 'my-classroom', template: 'where-is-it', ages: [3, 6], skills: ['where-things-are'],
+    id: 'in-on-under', world: 'letter-forest', template: 'where-is-it', ages: [3, 6], skills: ['where-things-are'],
     title: text('In, on, under', 'Dans, sur, sous', 'فِي، عَلَى، تَحْتَ'),
     resources: ['book', 'backpack', 'pencil', 'scissors', 'crayons', 'desk-bell'],
     preset: {

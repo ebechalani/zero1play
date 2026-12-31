@@ -106,7 +106,7 @@ export function Ball({ size, at, ref, id }: { size: number; at: Point; ref: Ref<
           <stop offset="1" stopColor="#F08C1A" />
         </radialGradient>
       </defs>
-      <circle className="tr-ring" r={size * 1.28} fill="none" stroke="var(--color-yellow)" strokeWidth={size * 0.24} />
+      <circle className="tr-ring" r={size * 1.22} fill="none" stroke="var(--color-yellow)" strokeWidth={size * 0.22} />
       <g className="tr-ball-body">
         <circle r={size} cy={size * 0.13} fill="#C9620F" />
         <circle r={size} fill={`url(#${id})`} />

@@ -60,6 +60,9 @@ export type SumsRound = RocketRound | TenRound | HatRound;
 const BALLOONS = 3;
 export const limitsOf = ({ signs }: SumsConfig, { upTo, tables }: SumsLevel) => ({ signs, upTo, tables });
 
+/** The digits of the answer and of its neighbour: a pad with nothing else leaves two answers. */
+export const twoLeft = (answer: number) => [...new Set(`${answer}${answer % 10 === 9 ? answer - 1 : answer + 1}`)];
+
 const isThing = ({ kind }: Resource) => kind === 'object' || kind === 'animal' || kind === 'shape';
 const isRocket = ({ mode }: SumsConfig) => mode === 'rocket';
 const isTen = ({ mode }: SumsConfig) => mode === 'ten';

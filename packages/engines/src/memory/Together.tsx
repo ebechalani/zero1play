@@ -9,6 +9,7 @@ import { tableAspect } from './board.ts';
 import type { MemoryConfig, MemoryRound } from './logic.ts';
 import { useCards } from './useCards.ts';
 import { useDuel, useOpponent } from './useDuel.ts';
+import { listenFor } from './useListening.ts';
 
 type Props = StageProps<MemoryConfig, MemoryRound> & { match: NonNullable<MemoryRound['match']> };
 
@@ -29,7 +30,7 @@ export function Together({ config, round, roundIndex, env, api, match }: Props) 
     onWait: () => setNudge(nudge + 1),
   });
   const { play, marks, box } = cards;
-  const duel = useDuel({ play, dealt: round.cards, match, child, opponent, nudge, onRestart: marks.clear, env, api });
+  const duel = useDuel({ play, dealt: round.cards, match, child, opponent, listen: listenFor(config), nudge, onRestart: marks.clear, env, api });
 
   // The big button has gone, and whoever plays with keys is back at the cards.
   const { ending } = duel;

@@ -30,5 +30,5 @@ export const PAINT_WORDS = defineStrings('discover-colours', {
   ochreFact: { en: 'Ochre is coloured earth. People painted cave walls with it.', fr: 'L’ocre est une terre colorée. On a peint des grottes avec.', ar: 'هُوَ لَوْنُ تُرَابٍ رَسَمَ بِهِ النَّاسُ عَلَى جُدْرَانِ الْكُهُوف.' },
   khakiFact: { en: 'The word khaki means the colour of dust.', fr: 'Le mot kaki veut dire : couleur de poussière.', ar: 'كَلِمَةُ كَاكِيّ مَعْنَاهَا: بِلَوْنِ الْغُبَار.' },
   mintFact: { en: 'It is a light green that looks as fresh as mint.', fr: 'C’est un vert clair, frais comme la menthe.', ar: 'هُوَ أَخْضَرُ فَاتِحٌ مُنْعِشٌ كَالنَّعْنَاع.' },
-  burgundyFact: { en: 'It is a dark red, like a slice of beetroot.', fr: 'C’est un rouge foncé, comme une tranche de betterave.', ar: 'هُوَ أَحْمَرُ دَاكِنٌ، مِثْلُ ثَمَرِ الْعُنَّابِ النَّاضِج.' },
+  burgundyFact: { en: 'It is a dark red, like a slice of beetroot.', fr: 'C’est un rouge foncé, comme une tranche de betterave.', ar: 'هُوَ أَحْمَرُ دَاكِنٌ، مِثْلُ شَرِيحَةٍ مِنَ الشَّمَنْدَر.' },
 });

@@ -413,6 +413,63 @@ same on every machine; `draw` writes `style.transform` of a few elements, once f
 picture of the screen. Keep the world in a ref and `step` in a pure function without React,
 so that a test can play the game. Never set React state sixty times a second.
 
+### Board games for two
+
+`packages/engines/src/kit/match` does everything that board games share: the friend who plays
+against the child, whose turn it is, taking a move back, tips, the switch "two children", the name
+plates, the ending and its words, keys and screen readers. An engine writes the rules and draws
+the board. `line-up` is the example to read.
+
+| File | What it is for |
+| --- | --- |
+| `rules.ts` | `Rules<State, Move>`: `turn`, `moves`, `play`, `outcome`, `judge`, and if needed `key` for positions that come back and `isLoud` for captures. States and moves are plain data. `Side` is 0 (ring) or 1 (bar) |
+| `rounds.ts` | `planMatches(rng, count, difficulty)`: who begins, and the seed. The only file that `logic.ts` may import |
+| `search.ts` | `FRIENDS.careless`, `attentive` and `strong`; `growing(strength, round, rounds)` lets the friend become a little better from match to match; `bestMove` for tests |
+| `useMatch.ts` | The hook: `useMatch({ rules, start, child, seed, strength, describe, env, api })` returns `state`, `turn`, `moves`, `play(move)`, `last`, `outcome` and `tip` |
+| `MatchTable.tsx` | The table around the board. It gives the board its size in pixels |
+| `Piece.tsx`, `places.ts` | Pieces, marks for possible places and the last move, and one Tab stop with arrows for all places |
+
+- Nobody can move and there is no `outcome`: that is a draw. If being stuck means losing, say so
+  in `outcome`.
+- `moves` puts promising moves first, such as captures. That makes the friend much stronger.
+- Games with hidden things, or with a move that is known to be the best, choose for the friend
+  themselves with `choose(state, rng, 'answer' | 'tip')`.
+- The kit reports how it went. Call neither `api.attempt` nor `api.complete`, and let
+  `logic.ts` say `help: () => 'tips'`: a match has no solution to show.
+- Test the rules with a few hundred matches at random, and the friends against each other.
+
+### Keyboards and number pads
+
+`PadStage`, `Keyboard`, `NumberPad` and `useKeys` come from `@zero1/engine-sdk`. A child
+types on the screen or on a real keyboard, and the same function gets every sign:
+
+```tsx
+useKeys({ lang: env.lang, paused, signs: 'digits', onSign: write, onDelete: erase, onEnter: check });
+return (
+  <PadStage kind="numbers" pad={<NumberPad paused={paused} onKey={write} onDelete={erase} onEnter={check} />}>
+    <TheGame />
+  </PadStage>
+);
+```
+
+- `PadStage` decides whether the pad lies below the game or beside it, and the game keeps a box
+  of its own in which `useStageSize` works.
+- Digits arrive as `0` to `9` and the decimal sign as a comma, whatever the keys show.
+- `write` returns false for a sign that does not fit: then the key shakes its head.
+- `glow` lets a key beckon. Use it for hints and at level 1 only. `shown` leaves only a few,
+  very large keys, for example the letters of one word.
+- `matches(typed, wanted, { loose })` compares words as children write them: capitals and vowel marks
+  never matter, and `loose` forgives accents and hamza.
+- Never listen to `keydown` yourself. The hook takes care of held keys, dialogs, eastern digits
+  and of children who write Arabic on a Latin keyboard.
+
+### Notes and instruments
+
+`packages/engines/src/kit/music` has a `Staff` with both clefs, a `Piano`, a `Xylophone`
+and a `Drum`. A pitch counts semitones as pianos do: 60 is middle C. Every white key has a colour
+and a sign (`lookOf`), the same on the staff and on every instrument, and its name in each language:
+C D E, do ré mi, دو ري مي. The sounds are made by the computer, so there are no recordings to load.
+
 ### Pictures and characters
 
 | Part | Props |
@@ -441,9 +498,10 @@ Give a worksheet its own `instruction`: on paper nobody drags or listens.
 
 ## 5. Rules
 
-1. **Nothing about content.** No ids of pictures, no words, no "if it is a cow". If a
-   game needs a fact, it is an attribute in the catalogue. If the fact is missing,
-   `suggest` asks for it.
+1. **Pictures come from the library.** No ids of pictures and no "if it is a cow". If a game
+   needs a fact about them, it is an attribute in the catalogue. If the fact is missing,
+   `suggest` asks for it. What only this engine needs, such as the pieces of a board game or
+   the melodies of a music game, lies in its own folder.
 2. **No pressure.** No countdowns, no lives, no "wrong". A piece that does not fit shakes
    its head and goes home, and the child tries again. A time limit exists only when a
    teacher sets one, and then the player shows it.
@@ -489,6 +547,8 @@ reports. The address can start it in any situation: `level=1..3`, `round=0…`, 
 `reveal=1`, `paused=1`, `tap=1`, `words=1`, `numerals=arabic`, `scale=1.4`, `speed=0.5`,
 `seed=7`, `scene=bg-space`, `reduced=1`, `page=worksheet`, `page=answers`, and `bare=1` without the
 bar.
+`node tools/sheet.mjs out.png "engines/odd-one-out/odd-one-out&name=Game&bare=1&lang=ar&level=3@390x844" …`
+puts any number of such screens on one picture. `--click "selector;selector"` taps first.
 `createDemoLibrary(ids)` makes a library of demo pictures; pass complete resources, made
 with `demoResource({ id, … })`, for special cases such as a missing file or a very long
 name.
@@ -600,5 +660,6 @@ migrate(config, from) {
 
 ## 9. Templates: available and planned
 
-[GAME_TEMPLATES.md](GAME_TEMPLATES.md) lists what teachers can choose today, what every
-engine needs, and the plan for all 56 kinds of games.
+[GAMES.md](GAMES.md) lists every kind of game that teachers can choose today, and what every
+engine takes. `npm run games` writes it. [GAME_TEMPLATES.md](GAME_TEMPLATES.md) says what all games
+have in common and what is still planned.

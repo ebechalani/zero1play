@@ -3,7 +3,7 @@ import { expect, it, describe } from 'vitest';
 import { lineRules, startOf, type LineState, type Shape } from '../../line-up/board.ts';
 import { strengthOf } from '../../line-up/friends.ts';
 import { other, type Rules, type Side } from './rules.ts';
-import { bestMove, FRIENDS, ponder, think, type Strength } from './search.ts';
+import { bestMove, FRIENDS, kinder, ponder, think, type Strength } from './search.ts';
 
 const THREE: Shape = { cols: 3, rows: 3, need: 3, falls: false };
 const FOUR: Shape = { cols: 7, rows: 6, need: 4, falls: true };
@@ -78,6 +78,10 @@ describe('the friend', () => {
     expect(move).toBe(4);
     expect(score).toBeCloseTo(0);
     expect(bestMove(three, after(three, THREE, [0, 4, 1]), { ...FRIENDS.strong, variety: 0 }, null).move).toBe(2);
+  });
+  it('is kinder after every match that the child has lost, but its best stays its best', () => {
+    expect([0, 1, 2].map((losses) => kinder({ ...FRIENDS.attentive, overlooks: 0.2 }, losses).overlooks)).toEqual([expect.closeTo(0.2), expect.closeTo(0.6), expect.closeTo(0.8)]);
+    expect(kinder(FRIENDS.strong, 5)).toBe(FRIENDS.strong);
   });
   it('gets better from friend to friend', () => {
     const points = (better: Strength, worse: Strength) => {

@@ -117,8 +117,8 @@ const Meadow = () => (
   <svg viewBox="0 0 800 220" preserveAspectRatio="xMidYMin slice" aria-hidden>
     <defs>
       <linearGradient id="sm-grass" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#a9e487" />
-        <stop offset="0.5" stopColor="#5cc45a" />
+        <stop offset="0.1" stopColor="#a9e487" />
+        <stop offset="0.36" stopColor="#5cc45a" />
         <stop offset="1" stopColor="#2e9e5b" />
       </linearGradient>
     </defs>
@@ -142,29 +142,30 @@ const GOALS = [
   { light: '#fff3c9', base: '#fbd45c', deep: '#d98a1c', spot: '#dc9a2c' },
 ] as const;
 
-/** So large that only its top can be seen, where the rocket stands in the end. */
+/** A small round planet. In the end the rocket stands on top of it. */
 function Goal({ which }: { which: number }) {
   const { light, base, deep, spot } = GOALS[which % GOALS.length];
   return (
-    <svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMin slice" aria-hidden>
+    <svg viewBox="0 0 400 400" aria-hidden>
       <defs>
-        <radialGradient id="sm-goal" cx="0.42" cy="0.06" r="0.8">
+        <radialGradient id="sm-goal" cx="0.36" cy="0.24" r="0.84">
           <stop offset="0" stopColor={light} />
-          <stop offset="0.35" stopColor={base} />
+          <stop offset="0.45" stopColor={base} />
           <stop offset="1" stopColor={deep} />
         </radialGradient>
-        <clipPath id="sm-goal-clip"><ellipse cx="400" cy="330" rx="430" ry="322" /></clipPath>
+        <clipPath id="sm-goal-clip"><circle cx="200" cy="200" r="180" /></clipPath>
       </defs>
-      <ellipse cx="400" cy="330" rx="450" ry="342" fill={light} opacity="0.18" />
-      <ellipse cx="400" cy="330" rx="430" ry="322" fill="url(#sm-goal)" />
+      <circle cx="200" cy="200" r="198" fill={light} opacity="0.14" />
+      <circle cx="200" cy="200" r="180" fill="url(#sm-goal)" />
       <g clipPath="url(#sm-goal-clip)">
-        <Crater x={236} y={92} r={34} color={spot} />
-        <Crater x={566} y={72} r={26} color={spot} />
-        <Crater x={452} y={140} r={40} color={spot} />
-        <Crater x={680} y={160} r={34} color={spot} />
-        <Crater x={110} y={190} r={30} color={spot} />
-        <Crater x={330} y={210} r={24} color={spot} />
+        <Crater x={92} y={118} r={24} color={spot} />
+        <Crater x={290} y={84} r={17} color={spot} />
+        <Crater x={214} y={170} r={34} color={spot} />
+        <Crater x={320} y={214} r={26} color={spot} />
+        <Crater x={112} y={250} r={30} color={spot} />
+        <Crater x={236} y={300} r={24} color={spot} />
       </g>
+      <ellipse cx="128" cy="70" rx="26" ry="11" transform="rotate(-34 128 70)" fill="#fff" opacity="0.6" />
     </svg>
   );
 }

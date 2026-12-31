@@ -7,7 +7,7 @@ import { haveSameShadow } from '../kit/shadow.ts';
 import type { MemoryCard, MemoryConfig, MemoryRound } from './logic.ts';
 import { usePlay, type Play } from './play.ts';
 import { S } from './strings.ts';
-import { LISTEN, useListening } from './useListening.ts';
+import { listenFor, useListening } from './useListening.ts';
 import { useWords, type Words } from './useWords.ts';
 
 interface CardsOptions extends Pick<StageProps<MemoryConfig, MemoryRound>, 'config' | 'round' | 'env' | 'api'> {
@@ -41,7 +41,7 @@ export function useCards({ config, round: { cards: dealt, peek }, env, api, begi
 
   const play: Play = usePlay({
     dealt, peek, begins, child, env, api,
-    listen: config.pairing === 'sounds' ? LISTEN : 0,
+    listen: listenFor(config),
     looksAlike: (one, other) => haveSameShadow(find(one.key, '.mem-side[data-side="front"]'), find(other.key, '.mem-side[data-side="front"]')),
     on: {
       look: () => api.announce(t(S.look)),

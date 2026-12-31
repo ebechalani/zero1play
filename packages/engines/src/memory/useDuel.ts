@@ -38,6 +38,8 @@ interface DuelOptions {
   match: NonNullable<MemoryRound['match']>;
   child: Side;
   opponent: ReturnType<typeof useOpponent>;
+  /** Milliseconds that the friend listens to a card before it goes on. */
+  listen: number;
   /** Goes up when somebody has to wait. */
   nudge: number;
   /** The cards begin from the start again. */
@@ -50,7 +52,7 @@ export interface Duel extends TableMatch {
   score: readonly [number, number];
 }
 
-export function useDuel({ play, dealt, match, child, opponent: [partner, setPartner], nudge, onRestart, env, api }: DuelOptions): Duel {
+export function useDuel({ play, dealt, match, child, opponent: [partner, setPartner], listen, nudge, onRestart, env, api }: DuelOptions): Duel {
   const { t, spoken } = useLocale();
   const [run, setRun] = useState(0);
   /** The run whose end was announced, and the one whose last word was heard. */
@@ -78,7 +80,7 @@ export function useDuel({ play, dealt, match, child, opponent: [partner, setPart
   const rngFor = (use: number) => createRng(seedFor(seed, use, turned.length));
   useLater(
     () => play.turn(chooseCard({ cards, table, known: remembered(turned, REMEMBERS[match.friend], seed), rng: rngFor(1) }), other(child)),
-    isChoosing ? rngFor(2).int(...PAUSE) / env.speed : null,
+    isChoosing ? (rngFor(2).int(...PAUSE) + (table.open.length > 0 ? listen : 0)) / env.speed : null,
     table,
   );
 

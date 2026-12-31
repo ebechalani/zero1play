@@ -11,7 +11,7 @@ import { FLOORS, Sky } from './Sky.tsx';
 import { S } from './strings.ts';
 import './sums.css';
 import './rocket.css';
-import { Slot, SumPlate } from './SumPlate.tsx';
+import { Slot, SumPlate, widthOf } from './SumPlate.tsx';
 import { SIGN } from './sums.ts';
 import { useTyping } from './useTyping.ts';
 
@@ -111,7 +111,7 @@ export function Rocket({ config, round, env, api }: StageProps<SumsConfig, Rocke
       <span className="sm-pilot">
         <RocketToy
           friend={env.friend}
-          expression={hasLanded ? 'celebrating' : isSolved ? 'happy' : cough > 0 && marks.of(String(typing.refused)) === 'retry' ? 'surprised' : 'idle'}
+          expression={hasLanded ? 'celebrating' : isSolved ? 'happy' : sum.choices.some((value) => marks.of(String(value)) === 'retry') || typing.refused !== null ? 'surprised' : 'idle'}
           state={hasLanded ? 'landed' : done > 0 ? 'flying' : 'ready'}
           boost={done}
           cough={cough}
@@ -124,7 +124,7 @@ export function Rocket({ config, round, env, api }: StageProps<SumsConfig, Rocke
         {hasLanded && config.best ? (
           <Times now={time.current} before={best} />
         ) : (
-          <SumPlate id={index} label={`${words(sum)}. ${t(S.hear)}`} onHear={() => void api.say(spoken(S[sum.sign], { a: sum.a, b: sum.b }))}>
+          <SumPlate id={index} ems={widthOf([sum.a, sum.b, sum.answer], 2)} label={`${words(sum)}. ${t(S.hear)}`} onHear={() => void api.say(spoken(S[sum.sign], { a: sum.a, b: sum.b }))}>
             <b>{n(sum.a)}</b> <i>{SIGN[sum.sign]}</i> <b>{n(sum.b)}</b> <i>=</i>
             <Slot value={shown} typed={typing.typed} refused={typing.refused} />
           </SumPlate>

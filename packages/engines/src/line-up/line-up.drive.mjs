@@ -14,7 +14,7 @@ const pieces = ({ page }) => page.evaluate(() => document.querySelectorAll('.lu-
 const reports = async ({ log }) => (await log()).filter((line) => /^(attempt|complete|ignored)/.test(line));
 const reported = ({ page }, report) => page.waitForFunction((report) => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent === report), report);
 const WON = ['attempt played: correct', 'attempt not-lost: correct', 'attempt won: correct', 'complete'];
-const LOST = ['attempt played: correct', 'attempt not-lost: retry', 'attempt won: retry'];
+const LOST = ['attempt played: correct', 'attempt not-lost: retry', 'attempt won: retry', 'complete'];
 
 check('two children play with the mouse, and the round is complete', demo('Game'), async (table) => {
   await beside(table);
@@ -92,13 +92,13 @@ check('after a lost match there is another one, and then the way on', demo('Four
     }
   };
   await lose();
-  equal('the reports', await reports(table), LOST);
+  equal('the reports before the child has chosen', await reports(table), []);
   await tool(table, 'Another match').click();
   equal('pieces', await pieces(table), 0);
   await lose();
-  equal('the reports', await reports(table), [...LOST, 'attempt played: correct']);
   await tool(table, 'Go on').click();
   await reported(table, 'complete');
+  equal('the reports', await reports(table), LOST);
 });
 
 await runChecks();

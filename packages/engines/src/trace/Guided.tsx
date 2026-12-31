@@ -1,5 +1,5 @@
 // The first two levels, and all ways: a ball is led through the groove, and paint follows it.
-import { useId, useState, type PointerEvent } from 'react';
+import { useId, useState, type PointerEvent, type ReactNode } from 'react';
 import type { Difficulty, Resource } from '@zero1/core';
 import type { Size, StageApi, StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
@@ -25,7 +25,7 @@ interface GuidedProps {
   goal?: Resource;
   /** Ids of pictures that look to the left. */
   lookLeft: readonly string[];
-  isAside?: boolean;
+  reward?: ReactNode;
   onDone(): void;
 }
 
@@ -35,7 +35,7 @@ const GRIP = 44;
 /** How big travellers are, in units of their way. */
 const TALL: Record<Difficulty, number> = { 1: 40, 2: 35, 3: 30 };
 
-export function Guided({ name, level, stage, env, api, traveller, goal, lookLeft, isAside, onDone }: GuidedProps) {
+export function Guided({ name, level, stage, env, api, traveller, goal, lookLeft, reward, onDone }: GuidedProps) {
   const { t, n, dir } = useLocale();
   const touch = useSameFocus<HTMLDivElement>();
   const id = useId();
@@ -79,12 +79,13 @@ export function Guided({ name, level, stage, env, api, traveller, goal, lookLeft
         mat={mat}
         paint={isWay ? 'yellow' : paintOf(name)}
         drawing={drawing}
-        isAside={isAside}
+        reward={reward}
+        above={!isDone && <Hand ref={hand} size={Math.max(width * 0.55, 13 / unit)} />}
         over={
           isWay && (
             <>
               <Figure resource={goal} size={TALL[level] * 1.05} at={first.points.at(-1)!} isHappy={isDone}><Nest /></Figure>
-              <Figure ref={ball} resource={traveller} size={TALL[level]} at={first.points[0]} looksLeft={traveller && lookLeft.includes(traveller.id)} isHappy={isDone}><Bead /></Figure>
+              <Figure ref={ball} resource={traveller} size={TALL[level]} at={first.points[0]} looksLeft={traveller && lookLeft.includes(traveller.id)} isHappy={isDone} isCalling={!isDone}><Bead /></Figure>
             </>
           )
         }
@@ -100,7 +101,6 @@ export function Guided({ name, level, stage, env, api, traveller, goal, lookLeft
         </g>
         {!isDone && !isWay && <Starts tracks={tracks} from={stroke} size={Math.max(width * 0.4, 9 / unit)} n={n} />}
         {!isDone && !isWay && <Ball ref={ball} size={size} at={first.points[0]} id={`${id}-ball`} />}
-        {!isDone && <Hand ref={hand} size={Math.max(width * 0.55, 13 / unit)} />}
       </Board>
     </div>
   );

@@ -1,17 +1,18 @@
-import { Icon } from '@zero1/art';
 import type { StageProps } from '@zero1/engine-sdk';
-import { ToyButton } from '@zero1/ui';
+import { GrammarStage } from './Grammar.tsx';
 import type { QuizConfig, QuizRound } from './logic.ts';
+import { QuestionStage } from './Question.tsx';
+import './quiz.css';
+import { SpotStage } from './Spot.tsx';
 
-export function Stage({ round, env, api }: StageProps<QuizConfig, QuizRound>) {
-  const finish = () => {
-    if (env.paused) return;
-    api.attempt({ question: `${round.number}`, correct: true });
-    api.complete();
-  };
-  return (
-    <ToyButton size="lg" color="leaf" onClick={finish}>
-      <Icon name="check" />
-    </ToyButton>
-  );
+export function Stage(props: StageProps<QuizConfig, QuizRound>) {
+  const { round } = props;
+  switch (round.mode) {
+    case 'grammar':
+      return <GrammarStage {...props} round={round} />;
+    case 'spot':
+      return <SpotStage {...props} round={round} />;
+    default:
+      return <QuestionStage {...props} round={round} />;
+  }
 }

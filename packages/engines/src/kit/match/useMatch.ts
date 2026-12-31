@@ -2,10 +2,10 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { createRng, type Rng } from '@zero1/core';
 import { heard, useEnding, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale, type Phrase } from '@zero1/i18n';
-import { backward, beginning, forward, now, reportsOf, resultFor, seedFor, timesSeen, verdict, type Partner, type Report, type Result } from './match.ts';
+import { backward, beginning, forward, now, reportsOf, resultFor, seedFor, timesSeen, verdict, type Partner, type Result } from './match.ts';
 import { usePartner } from './partner.ts';
 import { isSameMove, other, type Outcome, type Rules, type Side } from './rules.ts';
-import { FRIENDS, ponder, think, type Strength } from './search.ts';
+import { FRIENDS, kinder, ponder, think, type Strength } from './search.ts';
 import { ENDING, S, SIDE_NAMES, type EndingWords } from './strings.ts';
 
 export interface MatchOptions<State, Move> {
@@ -111,7 +111,8 @@ export function useMatch<State, Move>(options: MatchOptions<State, Move>): Match
   const [shownRun, setShownRun] = useState(-1);
   const [heardRun, setHeardRun] = useState(-1);
   const [hasLeft, setHasLeft] = useState(false);
-  const reported = useRef(new Set<Report['question']>());
+  /** Matches that the friend has won in this round. */
+  const losses = useRef(0);
 
   const state = now(track);
   const outcome = useMemo(() => verdict(rules, track), [rules, track]);
@@ -150,7 +151,7 @@ export function useMatch<State, Move>(options: MatchOptions<State, Move>): Match
   const answer = useEffectEvent(() => {
     const rng = createRng(seedFor(seed, track.run, track.moves.length));
     const pause = (settling() + rng.int(...PAUSE)) / env.speed;
-    return ponder(find(options.strength, rng, 'answer'), pause, ({ move }) => play(move, true));
+    return ponder(find(kinder(options.strength, losses.current), rng, 'answer'), pause, ({ move }) => play(move, true));
   });
   const isThinking = isFriendsTurn && !isStill;
   useEffect(() => (isThinking ? answer() : undefined), [isThinking, track]);
@@ -166,21 +167,19 @@ export function useMatch<State, Move>(options: MatchOptions<State, Move>): Match
   );
   useEffect(() => (wantsTip ? advise() : undefined), [wantsTip, env.hint, track]);
 
-  /* The end: a look at the last move, the report, and a kind word. */
+  /* The end: a look at the last move, a kind word, and the report. A lost match only counts when the child does not play it again. */
   const isEnded = shownRun === track.run && outcome !== null;
   const endingText = (say: typeof t) => {
     if (result === null) return '';
     const kind = result === 'draw' ? (isDrawBest && !isShared ? 'best' : 'draw') : isShared ? 'beside' : result;
     return say(words?.[kind] ?? ENDING[kind], { name: say(nameOf(outcome === 0 || outcome === 1 ? outcome : other(child))) });
   };
+  const report = () => reportsOf(result!, partner, isDrawBest).forEach((question) => api.attempt(question));
   const finish = useEffectEvent(() => {
     const { run } = track;
     setShownRun(run);
-    for (const { question, correct } of reportsOf(result!, partner, isDrawBest)) {
-      // A second match can only make it better.
-      if (correct || !reported.current.has(question)) api.attempt({ question, correct });
-      reported.current.add(question);
-    }
+    if (result === 'lost' && !isShared) losses.current++;
+    else report();
     api.announce(endingText(t));
     void heard(api.say(endingText(spoken)), env.speed).then(() => setHeardRun(run));
   });
@@ -235,7 +234,11 @@ export function useMatch<State, Move>(options: MatchOptions<State, Move>): Match
       api.announce(t(S.undone));
     },
     again: () => !isStill && !isOver && restart(),
-    goOn: () => !isStill && isChoice && setHasLeft(true),
+    goOn: () => {
+      if (isStill || !isChoice || hasLeft) return;
+      report();
+      setHasLeft(true);
+    },
     nudge,
   };
 }

@@ -59,15 +59,18 @@ interface FigureProps {
   /** The picture looks to the left. */
   looksLeft?: boolean;
   isHappy?: boolean;
+  /** A ring says "take me", until somebody does. */
+  isCalling?: boolean;
   ref?: Ref<HTMLDivElement>;
   /** When there is no picture: a ball, or the hole that it rolls into. */
   children?: ReactNode;
 }
 
 /** Somebody on the way. */
-export function Figure({ resource, size, at, looksLeft = false, isHappy, ref, children }: FigureProps) {
+export function Figure({ resource, size, at, looksLeft = false, isHappy, isCalling, ref, children }: FigureProps) {
   return (
     <div ref={ref} className="tr-figure" data-happy={isHappy || undefined} style={{ '--size': size, '--drawn': looksLeft ? -1 : 1, ...spot(at) } as CSSProperties}>
+      {isCalling && <span className="tr-halo" />}
       <span className="tr-figure-body">{resource ? <Picture resource={resource} still alt="" className="tr-picture" /> : children}</span>
     </div>
   );

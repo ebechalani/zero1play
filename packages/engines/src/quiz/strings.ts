@@ -15,7 +15,7 @@ export const S = defineStrings('quiz', {
   thereAre: { en: 'How many are there? {count}!', fr: 'Combien y en a-t-il ? {count} !', ar: 'كَمْ عَدَدُهَا؟ {count}!' },
 
   list: { en: 'Windows with words', fr: 'Des fenêtres avec des mots', ar: 'نَوَافِذُ فِيهَا كَلِمَات' },
-  start: { en: 'Ready? Go!', fr: 'Tu es prêt ? C’est parti !', ar: 'مُسْتَعِدُّونَ؟ هَيَّا!' },
+  start: { en: 'Go!', fr: 'C’est parti !', ar: 'هَيَّا نَبْدَأ!' },
   watch: { en: 'Look closely …', fr: 'Regarde bien…', ar: 'نَنْظُرُ جَيِّدًا …' },
   seen: { en: 'Did you see the word “{word}”?', fr: 'As-tu vu le mot « {word} » ?', ar: 'هَلْ رَأَيْنَا كَلِمَةَ «{word}»؟' },
   yes: { en: 'Yes', fr: 'Oui', ar: 'نَعَمْ' },

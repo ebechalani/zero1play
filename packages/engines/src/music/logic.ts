@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { setLevel, startingConfig, zLevels } from '../kit/config.ts';
 import { targetsFor, text } from '../kit/pictures.ts';
 import { countBeats, RHYTHMS } from './rhythm.ts';
-import { linesFor, SONGS, songsFor, tuneOf, type Song } from './tunes.ts';
+import { linesFor, SONGS, songsFor, type Song } from './tunes.ts';
 
 export const MUSIC_MODES = ['echo', 'free', 'names', 'read', 'rhythm'] as const;
 export type MusicMode = (typeof MUSIC_MODES)[number];
@@ -236,6 +236,3 @@ export const music: EngineLogic<MusicConfig, MusicRound> = {
   printable: ({ mode }) => mode === 'names' || mode === 'read',
   help: ({ mode }) => (mode === 'free' ? 'none' : 'answer'),
 };
-
-/** The notes of a round that are read. */
-export const notesOf = ({ tuneId }: RoundOf<'read'>) => tuneOf(tuneId).notes;

@@ -1,8 +1,8 @@
 import { createRng, zActivity, type Difficulty, type PlanContext } from '@zero1/core';
 import { describe, expect, it } from 'vitest';
-import { music, notesOf, type MusicRound, type RoundOf, type MusicMode } from './logic.ts';
+import { music, type MusicRound, type RoundOf, type MusicMode } from './logic.ts';
 import { countBeats, judge, landingsOf, readRhythm, RHYTHMS } from './rhythm.ts';
-import { linesFor, readTune, SONGS, songsFor, TUNES } from './tunes.ts';
+import { linesFor, readTune, SONGS, songsFor, tuneOf, TUNES } from './tunes.ts';
 
 const RULES = zActivity.shape.rules.parse(undefined);
 const LEVELS: Difficulty[] = [1, 2, 3];
@@ -81,7 +81,7 @@ describe('tunes to read', () => {
       const rounds = plan('read', level, seed);
       expect(new Set(rounds.map(({ tuneId }) => tuneId.slice(0, -2))).size).toBe(1);
       expect(rounds.map(({ song }) => song)).toEqual([undefined, undefined, undefined, rounds.map(({ tuneId }) => tuneId)]);
-      expect(notesOf(rounds.at(-1)!).at(-1)!.pitch % 12).toBe({ 'frere-jacques-1': 7, 'own-3': 2 }[rounds[0]!.tuneId.slice(0, -2)] ?? 0);
+      expect(tuneOf(rounds.at(-1)!.tuneId).notes.at(-1)!.pitch % 12).toBe({ 'frere-jacques-1': 7, 'own-3': 2 }[rounds[0]!.tuneId.slice(0, -2)] ?? 0);
     }),
   );
   it('goes on with another song when a teacher wants more rounds', () => {
@@ -114,6 +114,10 @@ describe('a rhythm', () => {
     for (const pattern of RHYTHMS[level].filter((pattern) => new Set(wanted(pattern).slice(1).map((at, i) => at - wanted(pattern)[i]!)).size > 1)) {
       expect(judge(wanted(pattern), wanted(pattern).map((_, i) => i * 400), level).isRight).toBe(false);
     }
+  });
+  it('is not right when one of two equal waits takes three times as long, even for the youngest', () => {
+    expect(judge(wanted('LLL'), [0, 250, 1000], 1).isRight).toBe(false);
+    expect(judge(wanted('LLL'), [0, 300, 850], 1).isRight).toBe(true);
   });
   it('shows which beat came at the wrong time, and on which place', () => {
     const { places, fits, isRight } = judge([0, 2, 4, 6], [0, 400, 800, 2200], 1);

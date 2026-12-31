@@ -133,7 +133,7 @@
   }
   @keyframes tr-call {
     0%, 100% { opacity: 0.25; transform: scale(0.88); }
-    50% { opacity: 0.8; transform: scale(1.16); }
+    50% { opacity: 0.8; transform: scale(1.08); }
   }
   @keyframes tr-shiver {
     0%, 100% { transform: rotate(-9deg); }
@@ -203,6 +203,27 @@
   .tr-board[data-mat='space'] .tr-figure::before {
     display: none;
   }
+  /* The hand passes above whoever walks, and is cut by the edge of the mat. */
+  .tr-above {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .tr-halo {
+    position: absolute;
+    inset: -12%;
+    border: calc(var(--box) * 0.07) solid var(--color-yellow);
+    border-radius: 50%;
+    opacity: 0.55;
+    animation: tr-call calc(1.5s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .tr-figure[data-busy] .tr-halo {
+    display: none;
+  }
   .tr-picture {
     display: block;
     width: 100%;
@@ -226,8 +247,8 @@
     flex-direction: column;
     align-items: center;
     gap: 0.25rem;
-    height: 36%;
-    max-width: 60%;
+    height: 38%;
+    max-width: 46%;
     animation: tr-pop calc(0.55s / var(--z1-speed, 1)) cubic-bezier(0.3, 1.5, 0.5, 1) 0.25s backwards;
     pointer-events: none;
   }
@@ -301,12 +322,19 @@
     width: 100%;
     height: 100%;
   }
+  .tr-asks {
+    animation: tr-ask calc(1.1s / var(--z1-speed, 1)) ease-in-out 1.6s infinite;
+  }
+  @keyframes tr-ask {
+    0%, 100% { transform: none; }
+    40% { transform: scale(1.14) rotate(-4deg); }
+  }
   .tr-beginning {
     pointer-events: none;
   }
 
   /* What repeats by itself would stop in the middle of a movement. */
-  .tr-stage[data-calm] :is(.tr-ring, .tr-ball-body, .tr-picture) {
+  .tr-stage[data-calm] :is(.tr-ring, .tr-halo, .tr-asks, .tr-ball-body, .tr-picture) {
     animation: none;
   }
 

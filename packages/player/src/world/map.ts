@@ -11,8 +11,8 @@ export type Box = [left: number, top: number, width: number];
 export const ISLANDS: Readonly<Record<string, Box>> = {
   'science-valley': [250, 14, 410],
   'discovery-world': [850, 26, 410],
-  'code-planet': [1328, 18, 396],
-  'logic-lab': [2006, 60, 396],
+  'code-planet': [1342, 18, 392],
+  'logic-lab': [2010, 62, 390],
   'letter-forest': [10, 430, 400],
   'number-kingdom': [490, 446, 390],
   'computer-island': [960, 420, 430],
@@ -54,7 +54,7 @@ export const ROUTES: readonly string[] = [
 
 /** Where stories call for help. */
 export const STORY_PLACES: readonly Box[] = [
-  [1780, 40, 170],
+  [1789, 38, 170],
   [690, 236, 160],
   [1130, 860, 160],
 ];
