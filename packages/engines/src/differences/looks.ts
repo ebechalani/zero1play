@@ -76,10 +76,14 @@ export function interestOf({ pixels }: Look, { x, y }: Spot, radius: number): nu
   return Math.min(1, covered / all / 0.75) * spread;
 }
 
-/** The point that shows the most. */
-export function bestPoint(look: Look | null | undefined, points: readonly Spot[], radius: number): Spot {
+/** A tricky detail still shows at least this much of what the best one shows. */
+const ENOUGH = 0.55;
+
+/** The point that shows the most. Or, for sharp eyes, the one that shows the least and still enough. */
+export function bestPoint(look: Look | null | undefined, points: readonly Spot[], radius: number, isTricky = false): Spot {
   if (!look) return points[0];
-  return points.map((point) => ({ point, interest: interestOf(look, point, radius) })).reduce((best, one) => (one.interest > best.interest ? one : best)).point;
+  const ranked = points.map((point) => ({ point, interest: interestOf(look, point, radius) })).sort((a, b) => b.interest - a.interest);
+  return (isTricky ? ranked.findLast(({ interest }) => interest >= ranked[0].interest * ENOUGH) : ranked[0])!.point;
 }
 
 /** What is really changed, now that the pictures are known. */

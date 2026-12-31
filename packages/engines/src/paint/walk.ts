@@ -4,7 +4,7 @@
 export interface Anchor {
   x: number;
   y: number;
-  /** How much of the field can be seen: spots of the grid. */
+  /** How much of the field can be seen, as a share of the picture. */
   seen: number;
 }
 const WAYS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -51,7 +51,7 @@ export function findAnchors(svg: SVGSVGElement, fieldAt: (x: number, y: number) 
       const [mx, my] = [0, 1].map((i) => all.reduce((sum, spot) => sum + spot[i], 0) / all.length);
       const [x, y] = all.reduce((best, spot) => (Math.hypot(spot[0] - mx, spot[1] - my) < Math.hypot(best[0] - mx, best[1] - my) ? spot : best));
       const at = new DOMPoint(x, y).matrixTransform(matrix);
-      return [index, { x: at.x, y: at.y, seen: all.length }];
+      return [index, { x: at.x, y: at.y, seen: all.length / GRID ** 2 }];
     }),
   );
 }

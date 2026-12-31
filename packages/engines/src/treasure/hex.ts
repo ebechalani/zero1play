@@ -44,6 +44,18 @@ export function middleOf(stone: number, { cols }: Beach, turned: boolean): Point
   return turned ? { x: across, y: along } : { x: along, y: across };
 }
 
+/**
+ * Where an arrow key leads: along the row, or to the same place in the next one. Every stone can be
+ * reached like that, although the rows are moved against each other. Null: the beach ends here.
+ */
+export function stoneBeside(stone: number, key: string, { cols, rows }: Beach, turned: boolean): number | null {
+  const [dx, dy] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[key] ?? [0, 0];
+  const [along, across] = turned ? [dy, dx] : [dx, dy];
+  const [col, row] = [(stone % cols) + along, Math.floor(stone / cols) + across];
+  if ((along === 0 && across === 0) || col < 0 || col >= cols || row < 0 || row >= rows) return null;
+  return row * cols + col;
+}
+
 /** The room that a beach takes, in widths of a stone. */
 export function roomOf({ cols, rows }: Beach, turned: boolean): { width: number; height: number } {
   const [along, across] = [cols + (rows > 1 ? 0.5 : 0), (rows - 1) * HALF + TIP];

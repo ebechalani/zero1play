@@ -48,7 +48,7 @@ export function Sign({ quest, words, tip, found, total, onHear }: SignProps) {
         <FitText key={tip ?? words} className="nh-words"><bdi>{tip ?? words}</bdi></FitText>
         <span className="nh-buds" aria-hidden="true">
           {Array.from({ length: Math.max(found, total ?? 0) }, (_, i) => <i key={i} data-found={i < found || undefined}><Bud colour={i < found ? i % COLOURS : null} /></i>)}
-          {found === 0 && total === null && <Icon name="sound-on" />}
+          {found === 0 && total === null && <Icon name="sound" />}
         </span>
       </span>
     </button>

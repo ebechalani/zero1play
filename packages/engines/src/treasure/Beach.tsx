@@ -1,9 +1,8 @@
-import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { Caption, heard, useEnding, useStageSize, type StageProps } from '@zero1/engine-sdk';
-import { walkWithArrows } from '@zero1/engine-sdk/layout/arrows.ts';
 import { pluralForm, useLocale } from '@zero1/i18n';
 import { bestStone, fadedHalf, fewFor, possibleWorlds, readingOf } from './explore.ts';
-import { middleOf, neighboursOf, roomOf, stonesOf, TIP } from './hex.ts';
+import { middleOf, neighboursOf, roomOf, stoneBeside, stonesOf, TIP } from './hex.ts';
 import { beachRoom, coldest as coldestOf } from './layout.ts';
 import type { BeachRound, TreasureConfig } from './logic.ts';
 import { Loot } from './Loot.tsx';
@@ -140,13 +139,21 @@ export function Beach({ round, env, api }: StageProps<TreasureConfig, BeachRound
   const hasColours = tells !== 'numbers';
   const lastSteps = last === undefined ? null : stepsOf(last);
   const [w, h] = stands ? [TIP, 1] : [1, TIP];
+  const walk = (event: KeyboardEvent<HTMLElement>) => {
+    const { stone } = (event.target as HTMLElement).dataset;
+    const next = stone === undefined ? null : stoneBeside(Number(stone), event.key, round, stands);
+    if (next === null || event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    setFocus(next);
+    event.currentTarget.querySelector<HTMLElement>(`[data-stone="${next}"]`)?.focus({ preventScroll: true });
+  };
   // The last words stand where they hide no treasure.
   const isLow = places.every((place) => middleOf(place, round, stands).y < room.height * 0.62);
 
   return (
     <div ref={stage} className="trs-stage" data-wide={isWide || undefined} style={{ '--u': `${unit}px`, '--panel': `${panel}px` } as CSSProperties}>
       <StoneShapes turned={stands} />
-      <div className="trs-beach" dir="ltr" style={{ width: (room.width + 2 * shore) * unit, height: (room.height + 2 * shore) * unit }} onKeyDown={walkWithArrows}>
+      <div className="trs-beach" dir="ltr" style={{ width: (room.width + 2 * shore) * unit, height: (room.height + 2 * shore) * unit }} onKeyDown={walk}>
         <span className="trs-sand" />
         {stonesOf(round).map((stone) => {
           const { x, y } = middleOf(stone, round, stands);

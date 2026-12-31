@@ -9,14 +9,14 @@ export const S = defineStrings('differences', {
   place: { en: 'Place {n}: {name}', fr: 'Endroit {n} : {name}', ar: 'الْمَكَانُ {n}: {name}' },
   versus: { en: 'Place {n}: {name}, and in the other picture: {other}', fr: 'Endroit {n} : {name}, et dans l’autre image : {other}', ar: 'الْمَكَانُ {n}: {name}، وَفِي الصُّورَةِ الْأُخْرَى: {other}' },
   empty: { en: 'nothing', fr: 'rien', ar: 'لَا شَيْء' },
-  turned: { en: '{name}, turned around', fr: '{name}, à l’envers', ar: '{name} بِاتِّجَاهٍ آخَر' },
+  turned: { en: '{name}, turned around', fr: '{name}, dans l’autre sens', ar: '{name} بِاتِّجَاهٍ آخَر' },
   colored: { en: '{name}, in another colour', fr: '{name}, d’une autre couleur', ar: '{name} بِلَوْنٍ آخَر' },
-  smaller: { en: '{name}, smaller', fr: '{name}, plus petit', ar: '{name} بِحَجْمٍ أَصْغَر' },
+  smaller: { en: '{name}, smaller', fr: '{name}, en plus petit', ar: '{name} بِحَجْمٍ أَصْغَر' },
   moved: { en: '{name}, somewhere else', fr: '{name}, ailleurs', ar: '{name} فِي مَكَانٍ آخَر' },
 
   gone: { en: 'Yes! Only one picture has it: {name}.', fr: 'Oui ! Une seule image l’a : {name}.', ar: 'نَعَمْ! هٰذَا فِي صُورَةٍ وَاحِدَةٍ فَقَطْ: {name}.' },
   found: { en: 'Yes! That is different: {name}.', fr: 'Oui ! C’est différent : {name}.', ar: 'نَعَمْ! هٰذَا مُخْتَلِفٌ: {name}.' },
-  same: { en: 'It is the same in both pictures.', fr: 'C’est pareil dans les deux images.', ar: 'هٰذَا مُتَشَابِهٌ فِي الصُّورَتَيْن.' },
+  same: { en: 'It is the same in both pictures.', fr: 'C’est pareil dans les deux images.', ar: 'هٰذَا هُوَ نَفْسُهُ فِي الصُّورَتَيْن.' },
 
   detail: { en: 'A piece of the picture, enlarged', fr: 'Un morceau de l’image, agrandi', ar: 'جُزْءٌ مُكَبَّرٌ مِنَ الصُّورَة' },
   picture: { en: 'The whole picture', fr: 'L’image entière', ar: 'الصُّورَةُ كُلُّهَا' },

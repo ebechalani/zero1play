@@ -150,6 +150,12 @@ function Wheels() {
 
 const COVERS = { 'color-in': ColorIn, mirror: Mirror, wheels: Wheels };
 
+/** Something on top of the drawing, in hundredths of its width. */
+const At = ({ x, y, size, turn, children }: { x: number; y: number; size: number; turn: number; children: ReactNode }) => (
+  <span style={{ position: 'absolute', left: `${x}cqw`, top: `${y}cqw`, width: `${size}cqw`, transform: `rotate(${turn}deg)` }}>
+    <span style={{ display: 'block', aspectRatio: 1 }}>{children}</span>
+  </span>
+);
 /** Where the first two pictures were stamped, above both ends of the rainbow. */
 const STAMPED = [{ x: 19, y: 9, turn: -8 }, { x: 72, y: 5, turn: 7 }];
 

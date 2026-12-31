@@ -1,7 +1,7 @@
 import { createRng, EMPTY_CATALOG, zResource, type Difficulty, type PlanContext, type Resource } from '@zero1/core';
 import { describe, expect, it } from 'vitest';
 import { bestStone, explore, fadedHalf, fewFor, possibleWorlds, readingOf } from './explore.ts';
-import { middleOf, neighboursOf, roomOf, stepsBetween, stonesOf } from './hex.ts';
+import { middleOf, neighboursOf, roomOf, stepsBetween, stoneBeside, stonesOf } from './hex.ts';
 import { beachRoom, coldest, mapRoom } from './layout.ts';
 import { treasure, type BeachRound, type MapRound, type TreasureRound } from './logic.ts';
 import { inventWay, follow, same, squaresOf, type Leg } from './ways.ts';
@@ -48,6 +48,22 @@ describe('six-sided stones', () => {
     expect(neighboursOf(8, { cols: 5, rows: 4 })).toEqual([3, 4, 7, 9, 13, 14]);
     expect(neighboursOf(0, { cols: 5, rows: 4 })).toHaveLength(2);
     expect(neighboursOf(4, { cols: 5, rows: 4 })).toHaveLength(3);
+  });
+  it('arrow keys lead to a stone in their direction, and to all of them', () => {
+    const ways = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    for (const beach of beaches) for (const turned of [false, true]) {
+      const reached = [0];
+      for (const stone of reached) for (const [key, [dx, dy]] of Object.entries(ways)) {
+        const next = stoneBeside(stone, key, beach, turned);
+        if (next === null) continue;
+        expect(stepsBetween(stone, next, beach.cols)).toBe(1);
+        const [from, to] = [middleOf(stone, beach, turned), middleOf(next, beach, turned)];
+        expect((to.x - from.x) * dx + (to.y - from.y) * dy).toBeGreaterThan(0.8);
+        if (!reached.includes(next)) reached.push(next);
+      }
+      expect(reached).toHaveLength(beach.cols * beach.rows);
+    }
+    expect(stoneBeside(3, 'Enter', beaches[0], false)).toBeNull();
   });
   it('all stones lie inside of their room', () => {
     for (const beach of beaches) {

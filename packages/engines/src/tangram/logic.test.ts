@@ -5,7 +5,7 @@ import { figure, faceOf, paintsOf, square } from './figures.ts';
 import { formOf, keyOfBlock } from './forms.ts';
 import { FIGURES, PICTURES, type FigureId, type PictureId } from './gallery.ts';
 import { AREA, areaOf, cornersOf, polygonOf, SET, sharedArea, TINY, type Placed, type Point } from './geometry.ts';
-import { planStage, type Plan } from './layout.ts';
+import { planStage, roomToTurn, type Plan } from './layout.ts';
 import { tangram, type TangramConfig, type TangramRound } from './logic.ts';
 import { PICTURE } from './pictures.ts';
 import { covers, matches, placed, puzzleOf, type Puzzle } from './puzzle.ts';
@@ -284,7 +284,7 @@ describe('the stage', () => {
   it.each(STAGES)('has room for every picture on %i × %i', (width, height) => {
     for (const round of [...plan({ mode: 'first' }, 3, 1, { rounds: 20 }), ...plan({}, 3, 1, { rounds: 20 }), ...plan({}, 1, 2, { rounds: 20 })]) {
       const puzzle = puzzleOf(round);
-      const sizes = puzzle.parts.map(({ piece, start }) => formOf(piece, start).box);
+      const sizes = puzzle.parts.map(({ piece, start }) => (puzzle.isFree ? roomToTurn(piece.kind!) : formOf(piece, start).box));
       const plan = planStage({ width, height, scale: 1, figure: puzzle.box, sizes });
       for (const { left, top, width: wide, height: high } of sides(plan)) {
         expect(Math.min(left, top)).toBeGreaterThan(0);

@@ -27,7 +27,7 @@ const games: ActivitySeed[] = [
   {
     id: 'explorers-eyes', world: 'discovery-world', template: 'spot-the-difference', ages: [6, 11], level: 2, skills: ['observation', 'animals-of-the-world'],
     title: text('Explorers’ eyes', 'Des yeux d’explorateur', 'عُيُونُ الْمُسْتَكْشِفِين'),
-    resources: ['lion', 'elephant', 'giraffe', 'monkey', 'zebra', 'tiger', 'crocodile', 'snake', 'camel', 'parrot', 'butterfly', 'bee', 'tent', 'tree', 'mushroom', 'airplane', 'helicopter', 'sun', 'bg-jungle', 'bg-desert'],
+    resources: ['lion', 'elephant', 'giraffe', 'monkey', 'zebra', 'tiger', 'crocodile', 'snake', 'camel', 'parrot', 'helicopter', 'butterfly', 'bee', 'tent', 'tree', 'mushroom', 'airplane', 'sun', 'bg-jungle', 'bg-desert'],
   },
 ];
 
