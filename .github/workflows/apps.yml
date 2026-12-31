@@ -117,9 +117,6 @@ jobs:
       - if: always() && matrix.name == 'macos'
         timeout-minutes: 8
         run: bash tools/trial/mac.sh apps/play/src-tauri/target
-      - if: always() && matrix.name == 'windows'
-        timeout-minutes: 8
-        run: ./tools/trial/windows.ps1
       - if: always()
         shell: bash
         run: bash tools/trial/show.sh

@@ -19,14 +19,29 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - uses: actions/download-artifact@v6
         with:
           name: zero1-play-windows
           path: installers
           run-id: ${{ inputs.run }}
           github-token: ${{ github.token }}
-      - run: ./tools/trial/windows.ps1 installers
-        shell: pwsh
+      - uses: actions/download-artifact@v6
+        with:
+          name: collection
+          path: apps/play/public/starter
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - name: Install the app and play
+        run: npx playwright test --config tests/installers/playwright.config.ts
+        env:
+          SYSTEM: windows
+          INSTALLERS: installers
+          PICTURES: pictures
       - if: always()
         run: bash tools/trial/show.sh
         shell: bash
@@ -52,6 +67,12 @@ jobs:
         with:
           name: zero1-play-android-trial
           path: apps/play/android/app/build/outputs/apk/debug
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v6
+        with:
+          name: collection
+          path: apps/play/public/starter
           run-id: ${{ inputs.run }}
           github-token: ${{ github.token }}
       - name: Imitate a tablet
