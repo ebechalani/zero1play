@@ -127,10 +127,15 @@ export function useScales({ round, env, api, words, nameOf, dial }: ScalesOption
     const timer = setTimeout(showNext, waitFor(way.length - 1));
     return () => clearTimeout(timer);
   }, [reveal, places, difference, speed, way.length]);
+  const tellAll = useEffectEvent(() => {
+    setAsking(true);
+    // Whoever can not read yet hears it.
+    void (hasLabels ? api.say(spoken(S.parcelIs, { weight: words.say(now.left) })) : say(S.balanced));
+  });
   // The label follows when the beam has come to rest.
   useEffect(() => {
     if (!reveal || difference !== 0) return;
-    const timer = setTimeout(() => setAsking(true), waitFor(-SWINGING));
+    const timer = setTimeout(tellAll, waitFor(-SWINGING));
     return () => clearTimeout(timer);
   }, [reveal, difference, speed]);
 

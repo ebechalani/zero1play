@@ -41,7 +41,7 @@ export const S = defineStrings('secret-code', {
   opened: { en: 'The door is open.', fr: 'La porte est ouverte.', ar: 'اِنْفَتَحَ الْبَاب.' },
 
   /* The number */
-  line: { en: 'Number line', fr: 'Ligne des nombres', ar: 'خَطُّ الْأَعْدَاد' },
+  line: { en: 'Number line', fr: 'Droite graduée', ar: 'خَطُّ الْأَعْدَاد' },
   ask: { en: 'Is it {n}?', fr: 'Est-ce {n} ?', ar: 'هَلْ هُوَ {n}؟' },
   gone: { en: '{n}, not possible', fr: '{n}, impossible', ar: '{n}، غَيْرُ مُمْكِن' },
   more: { en: 'One more', fr: 'Un de plus', ar: 'وَاحِدٌ أَكْثَر' },

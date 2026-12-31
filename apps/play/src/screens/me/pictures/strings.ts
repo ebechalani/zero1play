@@ -21,15 +21,12 @@ export const K = defineStrings('app.pictures', {
   sure: { en: 'Throw this picture away?', fr: 'Jeter cette image ?', ar: 'هَلْ نَرْمِي هٰذِهِ الصُّورَة؟' },
   gone: { en: 'It will not come back.', fr: 'Elle ne reviendra pas.', ar: 'لَنْ تَعُودَ إِلَيْنَا.' },
   keep: { en: 'Keep it', fr: 'La garder', ar: 'لِنَحْتَفِظْ بِهَا' },
+  /** When a picture could not be thrown away. */
+  stays: { en: 'The picture is still here.', fr: 'L’image est encore là.', ar: 'اَلصُّورَةُ مَا زَالَتْ هُنَا.' },
+  again: { en: 'Let’s try again.', fr: 'Essayons encore une fois.', ar: 'لِنُحَاوِلْ مَرَّةً أُخْرَى.' },
   full: {
     en: 'Your album is full. The next picture takes the place of the oldest one.',
     fr: 'Ton album est plein. La prochaine image prendra la place de la plus ancienne.',
     ar: 'اِمْتَلَأَ الْأَلْبُوم. اَلصُّورَةُ الْقَادِمَةُ تَأْخُذُ مَكَانَ أَقْدَمِ صُورَة.',
   },
-});
-
-/** Seen by grown-ups. */
-export const S = defineStrings('app.pictures.info', {
-  notDeleted: { en: 'The picture could not be deleted', fr: 'L’image n’a pas pu être supprimée', ar: 'تعذر حذف الصورة' },
-  tryAgain: { en: 'Please try again.', fr: 'Veuillez réessayer.', ar: 'يرجى المحاولة مرة أخرى.' },
 });

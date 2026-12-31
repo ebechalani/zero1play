@@ -110,7 +110,7 @@ const INSTRUCTIONS = {
 export const numberLine: EngineLogic<NumberLineConfig, NumberLineRound> = {
   id: 'number-line',
   version: '1.0.0',
-  name: text('On the number line', 'Sur la droite des nombres', 'عَلَى خَطِّ الْأَعْدَاد'),
+  name: text('On the number line', 'Sur la droite graduée', 'عَلَى خَطِّ الْأَعْدَاد'),
   description: text(
     'Children find out where numbers live: neighbours in a street, marks on a ruler, a flag to plant, and stones to jump over.',
     'Les enfants découvrent où habitent les nombres : voisins dans une rue, repères sur une règle, drapeau à planter et pierres à sauter.',

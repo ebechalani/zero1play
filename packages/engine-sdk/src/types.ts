@@ -66,6 +66,8 @@ export interface StageApi {
   /** The round is solved. The player celebrates and shows the next one. */
   complete(): void;
   say(text: LocalizedText | string): Promise<SpokenBy>;
+  /** A second question in the same round. The friend says it, and it stands in the bubble until the round is over, so that it can be heard and read again. */
+  ask(question: LocalizedText): void;
   /** Speaks the name of a resource, from its recording when there is one. */
   sayResource(resource: Resource): Promise<SpokenBy>;
   /** Plays the resource's own sound. Resolves to false when it has none, or when nothing could be heard. */

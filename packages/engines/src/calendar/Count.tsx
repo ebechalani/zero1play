@@ -17,8 +17,10 @@ const CARD: Panel[] = [
   { direction: 'column', width: 330, height: 88 },
 ];
 const TILES = 76;
+const TILES_BESIDE = 98;
 const CARD_AND_TILES: Panel[] = [
-  { direction: 'row', width: 210, height: 262 + TILES },
+  // Below a narrow card the numbers would be too small for a finger.
+  { direction: 'row', width: 186 + TILES_BESIDE, height: 262 },
   { direction: 'column', width: 330, height: 88 + TILES },
 ];
 /** How far the first hint counts along. */
@@ -121,8 +123,8 @@ export function Count({ round, config, env, api }: StageProps<CalendarConfig, Co
         <>
           <Card {...{ round, words, direction, isDone }} label={`${start} ${question}`} onListen={voice.ask} />
           {hasTiles && (
-            <div className="cal-tiles" style={{ height: units(TILES) }}>
-              <FitPieces count={numbers.length} gap={8} aspect={1.2}>
+            <div className="cal-tiles" style={direction === 'row' ? { width: units(TILES_BESIDE), height: '100%' } : { height: units(TILES) }}>
+              <FitPieces count={numbers.length} gap={8} aspect={direction === 'row' ? 1.12 : 1.2}>
                 {numbers.map((number) => <NumberTile key={number} value={number} state={choices.stateOf(String(number))} onPress={(tile) => choose(number, tile)} />)}
               </FitPieces>
             </div>

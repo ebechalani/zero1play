@@ -121,6 +121,8 @@ function Game({ view, logic, config: raw, seed = Number(query.get('seed')) || 1,
   const [expression, setExpression] = useState<Expression>('idle');
   const [talking, setTalking] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+  /** A second question of this round. */
+  const [question, setQuestion] = useState('');
   const [log, setLog] = useState<string[]>(() => issues.map(({ level, message }) => `${level}: ${pickText(message, 'en')}`));
 
   const goTo = (next: number) => {
@@ -129,6 +131,7 @@ function Game({ view, logic, config: raw, seed = Number(query.get('seed')) || 1,
     setHint(0);
     setReveal(false);
     setSolved(false);
+    setQuestion('');
   };
   const next = useEffectEvent(() => goTo(index + 1));
   useEffect(() => {
@@ -179,6 +182,11 @@ function Game({ view, logic, config: raw, seed = Number(query.get('seed')) || 1,
       say(text) {
         log(`say "${typeof text === 'string' ? text : pickText(text, lang)}"`);
         return speak(typeof text === 'string' ? text : spoken(text));
+      },
+      ask(text) {
+        log(`ask "${pickText(text, lang)}"`);
+        setQuestion(pickText(text, lang));
+        void speak(spoken(text));
       },
       sayResource(resource) {
         log(`sayResource ${resource.id}`);
@@ -250,8 +258,8 @@ function Game({ view, logic, config: raw, seed = Number(query.get('seed')) || 1,
                 {helps === 'none' ? <span /> : <RoundButton icon="hint" label={t(H.hint)} color="yellow" sound={null} disabled={!isPlaying} onClick={help} />}
               </div>
               <div className="z1-harness-guide">
-                <SpeechBubble tail={isTall ? 'start' : 'bottom'} wordy={instruction.replace(/\p{M}/gu, '').length > 36} speaking={talking} onListen={() => void api.say(instruction)}>
-                  {instruction}
+                <SpeechBubble tail={isTall ? 'start' : 'bottom'} wordy={instruction.replace(/\p{M}/gu, '').length > 36} speaking={talking} onListen={() => void api.say(question || instruction)}>
+                  {question || instruction}
                 </SpeechBubble>
                 <CharacterView id="zero" expression={expression} talking={talking} className="z1-harness-friend" />
                 {reveal && (

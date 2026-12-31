@@ -13,6 +13,9 @@ parents: what is possible now, and not how it was built. The newest version stan
 - **An album for every child:** finished paintings are kept in **My world**, to look at, save, print and hang up
   in the child's own room. They stay on the device.
 - **Clearer hints and kinder friends** in many of the newer games, such as chess, memory, sums and the robot.
+- **Small hands often tap twice.** The second quick tap no longer takes a piece back.
+- **Arabic digits** look as children learn to write them, and the French and Arabic texts of all new games have
+  been read and corrected once more.
 
 ## 0.6.0
 

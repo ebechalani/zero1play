@@ -101,7 +101,7 @@ export const draughts: EngineLogic<DraughtsConfig, DraughtsRound> = {
       id: 'rules', type: 'choice',
       label: text('Rules', 'Règles', 'القواعد'),
       help: text(
-        'Simple: men take ahead only, and a king moves one square. International: men take backwards as well, kings fly, and the way that takes most must be played.',
+        'Simple: men take forwards only, and a king moves one square. International: men take backwards as well, kings fly, and the way that takes most must be played.',
         'Simples : les pions prennent seulement vers l’avant et la dame avance d’une case. Internationales : les pions prennent aussi vers l’arrière, les dames volent et la prise la plus grande est obligatoire.',
         'بسيطة: الأحجار تأخذ إلى الأمام فقط والملك يتحرك مربعًا واحدًا. دولية: الأحجار تأخذ إلى الخلف أيضًا والملوك تطير، ويجب أخذ أكبر عدد ممكن.',
       ),

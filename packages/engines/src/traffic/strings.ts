@@ -8,7 +8,7 @@ export const S = defineStrings('traffic', {
   count: { en: 'Moves: {moves}. {best} are enough.', fr: 'Coups : {moves}. {best} suffisent.', ar: 'الْحَرَكَات: {moves}. تَكْفِي {best}.' },
   place: { en: '{name}, row {row}, column {col}', fr: '{name}, ligne {row}, colonne {col}', ar: '{name}، الصَّفُّ {row}، الْعَمُودُ {col}' },
   free: { en: '{place}. Free: {ways}', fr: '{place}. Libre : {ways}', ar: '{place}. الْمَجَالُ مَفْتُوح: {ways}' },
-  stuck: { en: '{place}. Stuck', fr: '{place}. Coincé', ar: '{place}. لَا مَجَالَ لِلْحَرَكَة' },
+  stuck: { en: '{place}. Stuck', fr: '{place}. Ne peut pas bouger', ar: '{place}. لَا مَجَالَ لِلْحَرَكَة' },
   left: { en: 'left', fr: 'à gauche', ar: 'إِلَى الْيَسَار' },
   right: { en: 'right', fr: 'à droite', ar: 'إِلَى الْيَمِين' },
   up: { en: 'up', fr: 'en haut', ar: 'إِلَى الْأَعْلَى' },
@@ -16,7 +16,7 @@ export const S = defineStrings('traffic', {
   open: { en: 'The way is free!', fr: 'La voie est libre !', ar: 'الطَّرِيقُ مَفْتُوح!' },
   out: { en: 'The taxi is out!', fr: 'Le taxi est sorti !', ar: 'خَرَجَ التَّاكْسِي!' },
   shortest: { en: 'The shortest way!', fr: 'Le chemin le plus court !', ar: 'هٰذَا أَقْصَرُ طَرِيق!' },
-  helpMove: { en: 'This one can move: {name}', fr: 'Celui-ci peut bouger : {name}', ar: 'هٰذِهِ تَتَحَرَّكُ الْآن: {name}' },
+  helpMove: { en: 'This one can move: {name}', fr: 'Ce véhicule peut bouger : {name}', ar: 'هٰذِهِ تَتَحَرَّكُ الْآن: {name}' },
 });
 
 export const NAMES = defineStrings('traffic.names', {

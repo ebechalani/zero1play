@@ -55,7 +55,7 @@ export function Stage({ round, roundIndex, roundCount, env, api }: StageProps<La
   const explain = useEffectEvent(({ row, take }: Take) => {
     if (isLost(state.rows, round)) return;
     const rest = state.rows.map((count, i) => (i === row ? count - take : count)).filter((count) => count > 0);
-    if (isLong && rest.length > 0) void api.say(spoken(S.trick, { n: String(rest[0]) }));
+    if (isLong && rest.length > 0) void api.say(rest[0] === 1 ? spoken(S.trickOne) : spoken(S.trick, { n: String(rest[0]) }));
     else if (rest.length === 2 && rest[0] === rest[1] && rest[0]! > 1) void api.say(spoken(S.twins));
   });
   useEffect(() => {

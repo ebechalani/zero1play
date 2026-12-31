@@ -11,7 +11,7 @@ export const S = defineStrings('draughts', {
   moved: { en: 'from {from} to {to}', fr: 'de {from} à {to}', ar: 'مِنْ {from} إِلَى {to}' },
   took: { en: 'from {from} to {to}, pieces taken: {n}', fr: 'de {from} à {to}, pions pris : {n}', ar: 'مِنْ {from} إِلَى {to}، وَعَدَدُ الْأَحْجَارِ الْمَأْخُوذَة: {n}' },
   taken: { en: 'Pieces taken: {n}', fr: 'Pions pris : {n}', ar: 'الْأَحْجَارُ الْمَأْخُوذَة: {n}' },
-  toTake: { en: 'Pieces to take: {n} of {all}', fr: 'Pions pris : {n} sur {all}', ar: 'الْأَحْجَارُ الْمَأْخُوذَة: {n} مِنْ {all}' },
+  toTake: { en: 'Pieces taken: {n} of {all}', fr: 'Pions pris : {n} sur {all}', ar: 'الْأَحْجَارُ الْمَأْخُوذَة: {n} مِنْ {all}' },
 
   must: { en: 'A piece can be taken!', fr: 'Il y a un pion à prendre !', ar: 'هُنَاكَ حَجَرٌ نَأْخُذُهُ!' },
   most: { en: 'Another way takes more!', fr: 'Un autre chemin en prend plus !', ar: 'هُنَاكَ طَرِيقٌ نَأْخُذُ بِهِ أَكْثَر!' },

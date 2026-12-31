@@ -17,7 +17,9 @@
   .cal-table[data-direction='column'][data-tray] { flex-direction: column-reverse; }
   .cal-panel { display: flex; flex: none; flex-direction: column; justify-content: center; }
   .cal-tiles { flex: none; padding: calc(8 * var(--u)) calc(4 * var(--u)) 0; }
-  .cal-table[data-direction='column'][data-tray] > .cal-panel { flex-direction: column; }
+  .cal-table[data-direction='row'][data-tray] > .cal-panel { flex-direction: row; }
+  .cal-table[data-direction='row'][data-tray] .cal-card { width: auto; min-width: 0; }
+  .cal-table[data-direction='row'] .cal-tiles { padding: 0; padding-inline-start: calc(12 * var(--u)); }
 
   /* ---------- The calendar ---------- */
 
@@ -58,7 +60,7 @@
   .cal-head { position: relative; padding: calc(var(--ch) * 0.12) calc(var(--cw) * 0.025) calc(var(--ch) * 0.06); border: 0; background: none; color: var(--shade); touch-action: manipulation; }
   .cal-head-cap { display: block; height: 100%; padding-inline: calc(var(--cw) * 0.02); border-radius: 999px; background: linear-gradient(to bottom, #fff, var(--tint) 60%, var(--tint-deep)); box-shadow: 0 calc(var(--ch) * 0.035) 0 var(--tint-deep); font-size: min(calc(var(--ch) * 0.37), calc(var(--cw) * 1.55 / var(--letters))); line-height: 1; transition: transform 160ms var(--ease-toy); }
   .cal-head-cap > .z1-fit-text { width: 100%; height: 100%; }
-  .cal-head:lang(ar) .cal-head-cap { font-size: min(calc(var(--ch) * 0.34), calc(var(--cw) * 1.95 / var(--letters))); line-height: 1.3; }
+  .cal-head:lang(ar) .cal-head-cap { font-size: min(calc(var(--ch) * 0.34), calc(var(--cw) * 1.8 / var(--letters))); line-height: 1.3; }
   .cal-heads[data-calling] .cal-head-cap { background: linear-gradient(to bottom, #fff, #fff1b8 45%, #ffd84f); box-shadow: 0 calc(var(--ch) * 0.05) 0 #d97a10; color: #1e2a5a; animation: cal-nod calc(2.8s / var(--z1-speed, 1)) ease-in-out infinite; }
   .cal-heads[data-calling] .cal-head:nth-child(2) > * { animation-delay: 0.08s; }
   .cal-heads[data-calling] .cal-head:nth-child(3) > * { animation-delay: 0.16s; }
@@ -123,6 +125,9 @@
   [dir='rtl'] .cal-panel[data-direction='column'] .cal-leaf-top { border-radius: 0 calc(28 * var(--u)) calc(28 * var(--u)) 0; }
   .cal-panel[data-direction='column'] .cal-leaf-main { padding: calc(4 * var(--u)) calc(38 * var(--u)) calc(4 * var(--u)) calc(12 * var(--u)); font-size: calc(60 * var(--u)); }
   [dir='rtl'] .cal-panel[data-direction='column'] .cal-leaf-main { padding: calc(4 * var(--u)) calc(12 * var(--u)) calc(4 * var(--u)) calc(38 * var(--u)); }
+  /* "The third" is a whole word in Arabic, with signs above it. */
+  .cal-panel .cal-leaf-main:has(> .cal-dots):lang(ar) { font-size: calc(48 * var(--u)); line-height: 1.6; }
+  .cal-panel[data-direction='column'] .cal-leaf-main:has(> .cal-dots):lang(ar) { font-size: calc(38 * var(--u)); }
 
   /* ---------- Today, nine days, the party ---------- */
 

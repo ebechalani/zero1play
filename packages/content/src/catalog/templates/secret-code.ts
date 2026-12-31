@@ -16,7 +16,7 @@ const templates: TemplateDraft[] = [
     name: text('Guess my number', 'Devine mon nombre', 'مَا الْعَدَدُ السِّرِّيّ؟'),
     description: text(
       'Children look for a secret number. A balloon rises when it is higher and sinks when it is lower, and the number line gets shorter with every try. They discover that the middle is the best question.',
-      'Les enfants cherchent un nombre secret. Une montgolfière monte s’il est plus grand et descend s’il est plus petit, et la ligne des nombres raccourcit à chaque essai. Ils découvrent que viser le milieu est la meilleure idée.',
+      'Les enfants cherchent un nombre secret. Une montgolfière monte s’il est plus grand et descend s’il est plus petit, et la droite graduée raccourcit à chaque essai. Ils découvrent que viser le milieu est la meilleure idée.',
       'يبحث الأطفال عن عدد سري. يرتفع المنطاد إن كان العدد أكبر وينخفض إن كان أصغر، ويقصر خط الأعداد بعد كل محاولة. يكتشفون أن السؤال عن الوسط هو أفضل فكرة.',
     ),
   },

@@ -9,7 +9,7 @@ export const settings: EngineLogic<TrainConfig>['settings'] = [
     id: 'wagons', type: 'choice',
     label: text('Wagons', 'Wagons', 'العربات'),
     options: [
-      { value: 'loads', label: text('Different kinds, such as a tank or a circus tent', 'De différentes sortes : citerne, chapiteau…', 'أنواع مختلفة: صهريج أو خيمة سيرك وغيرها') },
+      { value: 'loads', label: text('Different kinds, such as a tank wagon or a circus tent', 'De différentes sortes : citerne, chapiteau…', 'أنواع مختلفة: صهريج أو خيمة سيرك وغيرها') },
       { value: 'pictures', label: text('Open wagons with your pictures', 'Wagons ouverts avec vos images', 'عربات مفتوحة تحمل صورك') },
     ],
     get: ({ wagons }) => wagons,
@@ -49,7 +49,7 @@ export const settings: EngineLogic<TrainConfig>['settings'] = [
   {
     id: 'similar', type: 'toggle', level: true,
     label: text('Similar wagons in the shed', 'Wagons semblables au choix', 'عربات متشابهة للاختيار'),
-    help: text('For example two tanks, or two farm animals. That is harder.', 'Par exemple deux citernes, ou deux animaux de la ferme. C’est plus difficile.', 'مثل صهريجين أو حيوانين من المزرعة. هذا أصعب.'),
+    help: text('For example two tank wagons, or two farm animals. That is harder.', 'Par exemple deux citernes, ou deux animaux de la ferme. C’est plus difficile.', 'مثل صهريجين أو حيوانين من المزرعة. هذا أصعب.'),
     get: (config, level) => config.levels[level].similar,
     set: (config, similar, level) => setLevel(config, level, { similar }),
   },

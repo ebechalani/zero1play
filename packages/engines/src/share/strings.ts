@@ -12,7 +12,7 @@ export const S = defineStrings('share', {
   howManyLeft: { en: 'And how many are left over?', fr: 'Et combien en reste-t-il ?', ar: 'وَكَمْ يَبْقَى؟' },
   fair: { en: 'That is fair!', fr: 'C’est un partage juste !', ar: 'قِسْمَةٌ عَادِلَة!' },
   same: { en: 'Everybody gets {n}!', fr: 'Chacun en reçoit {n} !', ar: 'لِكُلِّ وَاحِدٍ {n}!' },
-  sameAndRest: { en: 'Everybody gets {n}, and {rest} left over.', fr: 'Chacun en reçoit {n}, et il en reste {rest}.', ar: 'لِكُلِّ وَاحِدٍ {n}، وَيَبْقَى {rest}.' },
+  sameAndRest: { en: 'Everybody gets {n}, with {rest} left over.', fr: 'Chacun en reçoit {n}, et il en reste {rest}.', ar: 'لِكُلِّ وَاحِدٍ {n}، وَيَبْقَى {rest}.' },
 
   /* On the stage. */
   unknown: { en: '?', fr: '?', ar: '؟' },
@@ -23,7 +23,7 @@ export const S = defineStrings('share', {
   plate: { en: '{friend}: {n}. Give one more', fr: '{friend} : {n}. En donner un de plus', ar: '{friend}: {n}. نُعْطِي وَاحِدًا' },
   plateOf: { en: 'The plate of the {friend}', fr: 'L’assiette : {friend}', ar: 'صَحْنُ الصَّدِيق: {friend}' },
   back: { en: 'Take one back: {friend}', fr: 'En reprendre un : {friend}', ar: 'نَسْتَعِيدُ وَاحِدًا: {friend}' },
-  backFromJar: { en: 'Take one out of the jar', fr: 'En reprendre un du bocal', ar: 'نَأْخُذُ وَاحِدًا مِنَ الْمَرْطَبَان' },
+  backFromJar: { en: 'Take one out of the jar', fr: 'En sortir un du bocal', ar: 'نَأْخُذُ وَاحِدًا مِنَ الْمَرْطَبَان' },
   platter: { en: 'On the platter: {n}', fr: 'Sur le plateau : {n}', ar: 'عَلَى الطَّبَق: {n}' },
   jar: { en: 'The jar: {n}. Put one in', fr: 'Le bocal : {n}. En mettre un dedans', ar: 'اَلْمَرْطَبَان: {n}. نَضَعُ وَاحِدًا فِيه' },
   jarName: { en: 'The jar', fr: 'Le bocal', ar: 'اَلْمَرْطَبَان' },
@@ -50,7 +50,7 @@ export const NAMES = defineStrings('share.friend', {
 
 /** What to do with a pencil. */
 export const PAPER = defineStrings('share.paper', {
-  sum: { en: 'Draw the same number on every plate. Then write the sum.', fr: 'Dessine le même nombre dans chaque assiette. Puis écris le calcul.', ar: 'نَرْسُمُ الْعَدَدَ نَفْسَهُ فِي كُلِّ صَحْن، ثُمَّ نَكْتُبُ الْعَمَلِيَّة.' },
+  sum: { en: 'Draw the same number of things on every plate. Then write the sum.', fr: 'Dessine le même nombre d’objets dans chaque assiette. Puis écris le calcul.', ar: 'نَرْسُمُ الْعَدَدَ نَفْسَهُ فِي كُلِّ صَحْن، ثُمَّ نَكْتُبُ الْعَمَلِيَّة.' },
   wishes: { en: 'Share fairly and look at the wishes. Write under every plate how many there are.', fr: 'Partage bien et regarde les souhaits. Écris sous chaque assiette combien il y en a.', ar: 'نُوَزِّعُ بِعَدْلٍ وَنَنْظُرُ إِلَى الطَّلَبَات، ثُمَّ نَكْتُبُ الْعَدَدَ تَحْتَ كُلِّ صَحْن.' },
   left: { en: 'Left over:', fr: 'Il reste :', ar: 'اَلْبَاقِي:' },
 });

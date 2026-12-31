@@ -216,7 +216,8 @@ check('doors: whoever is on the way stands still while a menu is open', demo('Ev
 check('doors: the glowing door helps with one number, not with those after it', demo('Even', '&level=2&hint=2'), async ({ page }) => {
   const glows = page.locator('.cmp-door[data-look="hint"]');
   equal('glows', await glows.count(), 1);
-  await glows.click();
+  // It moves, and a careful mouse would wait for it to stop.
+  await glows.click({ force: true });
   await nextAfter(page, 1);
   equal('glows for the next', await glows.count(), 0);
   equal('dots for the next', await page.locator('.cmp-units').count(), 1);

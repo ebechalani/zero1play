@@ -148,6 +148,8 @@ export function useLaying({ round, env, api, words, things, tray }: LayingOption
   const showNext = useEffectEvent(() => {
     if (!way || steps.length === 0) return;
     const [next] = steps;
+    // With the last one the sum is told, for whoever can not read it yet.
+    if (steps.length === 1) void say(words.say(from + goal));
     if (way.back.includes(next)) return put(laid.filter(({ id }) => id !== next));
     const thing = things.find(({ id }) => id === next)!;
     ring(thing.value);

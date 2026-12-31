@@ -105,7 +105,7 @@ export const lights: EngineLogic<LightsConfig, LightsRound> = {
     numberSetting(
       'last', 1, 12,
       text('Presses for the last house', 'Appuis pour la dernière maison', 'عدد الضغطات للبيت الأخير'),
-      text('When a house does not need so many, it comes as close as possible.', 'Si une maison n’en demande pas autant, le jeu s’en approche le plus possible.', 'إن لم يحتج البيت إلى هذا العدد، تختار اللعبة أقرب عدد ممكن.'),
+      text('If a house does not need that many, the game comes as close as possible.', 'Si une maison n’en demande pas autant, le jeu s’en approche le plus possible.', 'إن لم يحتج البيت إلى هذا العدد، تختار اللعبة أقرب عدد ممكن.'),
     ),
     {
       id: 'reach', type: 'choice', advanced: true,

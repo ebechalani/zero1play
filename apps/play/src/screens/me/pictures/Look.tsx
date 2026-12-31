@@ -13,7 +13,7 @@ import { K as ROOM, S as ROOM_INFO } from '../room/strings.ts';
 import { asPng, useFileName } from './album.ts';
 import { Framed } from './Framed.tsx';
 import { useHanging } from './hanging.ts';
-import { K, S } from './strings.ts';
+import { K } from './strings.ts';
 
 /** A swipe goes at least this far, and more to the side than up or down. Pixels. */
 const SWIPE = 56;
@@ -149,7 +149,8 @@ export function Look({ player, picture, name, place, count, before, after, frien
       await app.pictures.remove(picture.id);
     } catch (error) {
       console.error('A picture could not be deleted.', error);
-      toast.error(t(S.notDeleted), { message: t(S.tryAgain) });
+      toast.error(t(K.stays), { message: t(K.again) });
+      void speak(K.stays);
     }
   };
 

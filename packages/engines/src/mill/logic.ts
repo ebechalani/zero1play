@@ -70,9 +70,9 @@ export const mill: EngineLogic<MillConfig, MillRound> = {
       id: 'board', type: 'choice', level: true,
       label: text('Board', 'Plateau', 'اللوحة'),
       options: [
-        { value: 'three', label: text('Small: 3 pieces each', 'Petit : 3 pions chacun', 'صغيرة: 3 قطع لكل لاعب') },
-        { value: 'six', label: text('Two squares: 6 pieces each', 'Deux carrés : 6 pions chacun', 'مربعان: 6 قطع لكل لاعب') },
-        { value: 'nine', label: text('Three squares: 9 pieces each', 'Trois carrés : 9 pions chacun', 'ثلاثة مربعات: 9 قطع لكل لاعب') },
+        { value: 'three', label: text('Small: 3 pieces per player', 'Petit : 3 pions par joueur', 'صغيرة: 3 قطع لكل لاعب') },
+        { value: 'six', label: text('Two squares: 6 pieces per player', 'Deux carrés : 6 pions par joueur', 'مربعان: 6 قطع لكل لاعب') },
+        { value: 'nine', label: text('Three squares: 9 pieces per player', 'Trois carrés : 9 pions par joueur', 'ثلاثة مربعات: 9 قطع لكل لاعب') },
       ],
       get: (config, level) => config.levels[level].board,
       set: (config, board, level) => setLevel(config, level, { board: board as BoardName }),

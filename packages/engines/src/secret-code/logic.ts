@@ -99,7 +99,7 @@ export const secretCode: EngineLogic<SecretCodeConfig, SecretCodeRound> = {
     {
       id: 'items',
       label: text('Behind the door', 'Derrière la porte', 'خلف الباب'),
-      help: text('What waits inside the lock. Without pictures, children find a treasure.', 'Ce qui attend dans le coffre. Sans image, les enfants trouvent un trésor.', 'ما ينتظر داخل الخزنة. إن لم تكن هناك صور يجد الأطفال كنزًا.'),
+      help: text('What waits behind the door. Without pictures, children find a treasure.', 'Ce qui attend dans le coffre. Sans image, les enfants trouvent un trésor.', 'ما ينتظر داخل الخزنة. إن لم تكن هناك صور يجد الأطفال كنزًا.'),
       kinds: ['object', 'animal', 'shape', 'number', 'letter'],
       min: 0,
       max: 60,
@@ -161,7 +161,7 @@ export const secretCode: EngineLogic<SecretCodeConfig, SecretCodeRound> = {
       id: 'input', type: 'choice', level: true, visible: isNumber,
       label: text('How children choose a number', 'Comment choisir un nombre', 'كيف يختار الأطفال العدد'),
       options: [
-        option('line', text('On the number line', 'Sur la ligne des nombres', 'على خط الأعداد')),
+        option('line', text('On the number line', 'Sur la droite graduée', 'على خط الأعداد')),
         option('pad', text('They write it', 'Ils l’écrivent', 'يكتبونه')),
       ],
       get: (config, level) => config.levels[level].input,

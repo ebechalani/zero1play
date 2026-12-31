@@ -110,6 +110,7 @@ mounted afresh for every round, so its state simply starts with `useState`.
 | `markSolved()` | Everything is right, but the game still says or shows something before `complete()`. A child who leaves in this moment keeps the round. `useEnding` calls it for you. |
 | `keep({ bytes, mime, width, height })` | The child has made a picture that is worth keeping. Call it before `complete()`, and only when somebody has really painted. It goes into the album of the child; where there is none, such as in a preview, nothing happens. `canvasPicture(canvas)` and `svgPicture(svg)` make the picture. |
 | `say(text)`, `sayResource(resource)`, `playSound(resource)` | Speak or play. They return promises. The friend is never cut off: words and sounds of the game wait for the end of their line. `playSound` resolves to false when a resource has no sound or nothing could be heard. |
+| `ask(question)` | A second question in the same round, such as "And how many are left over?". The friend says it, and until the round is over it stands in the bubble, where it can be heard again. |
 | `sfx(name)` | Small sounds such as `flip` or `drop`. Not for right and wrong, which the player plays. |
 | `note(pitch, { instrument, seconds, volume })` | One note of an instrument, at once. 60 is middle C, 72 the C above it. The instruments are listed in `packages/audio/src/synth/timbres.ts`. |
 | `sparkle(element)` | A burst of stars on an element |

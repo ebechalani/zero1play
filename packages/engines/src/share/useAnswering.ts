@@ -58,7 +58,7 @@ export function useAnswering({ round, env, api }: Pick<StageProps<ShareConfig, S
     if (phase === 'rest' || restChoices.length === 0) return setPhase('dealing');
     setPhase('rest');
     setUsedHints(env.hint);
-    void say(S.howManyLeft);
+    api.ask(S.howManyLeft);
   };
 
   const steps = usePace();

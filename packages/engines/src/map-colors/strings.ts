@@ -9,7 +9,7 @@ export const S = defineStrings('map-colors', {
   empty: { en: 'no colour yet', fr: 'pas encore de couleur', ar: 'بِلَا لَوْن' },
   colours: { en: 'The colours', fr: 'Les couleurs', ar: 'اَلْأَلْوَان' },
   sponge: { en: 'Sponge', fr: 'Éponge', ar: 'إِسْفَنْجَة' },
-  same: { en: 'Two neighbours have the same colour: {a} and {b}', fr: 'Deux voisins ont la même couleur : {a} et {b}', ar: 'جَارَانِ لَهُمَا اللَّوْنُ نَفْسُهُ: {a} وَ{b}' },
+  same: { en: 'Two neighbours have the same colour: {a} and {b}', fr: 'Deux voisines ont la même couleur : {a} et {b}', ar: 'جَارَانِ لَهُمَا اللَّوْنُ نَفْسُهُ: {a} وَ{b}' },
   /** On paper. */
   mapOnPaper: {
     en: 'Colour the whole island. Neighbours need different colours. The crayons show how many colours you may use.',

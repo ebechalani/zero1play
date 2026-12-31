@@ -44,18 +44,20 @@ export interface GameStageProps {
   friend: string;
   /** Told about every answer that counted. */
   onAnswer?(outcome: 'first-try' | 'correct' | 'retry'): void;
+  /** The game has a second question in this round. */
+  onAsk(question: LocalizedText): void;
   /** Told about everything the child has made. */
   onKeep(picture: KeptPicture): void;
 }
 
 /** Runs the current round of a game: gives the engine what it needs to know and to do. */
-export function GameStage({ game, activity, library, audio, companion, effects, settings, theme, friend, onAnswer, onKeep }: GameStageProps) {
+export function GameStage({ game, activity, library, audio, companion, effects, settings, theme, friend, onAnswer, onAsk, onKeep }: GameStageProps) {
   const { Stage } = use(engineView(activity.engine.id));
   const { lang, dir, numerals, spoken } = useLocale();
   const { run, roundIndex, roundCount, hint, phase, paused } = useStore(game);
   const [announcement, setAnnouncement] = useState('');
-  const latest = useRef({ onAnswer, onKeep });
-  latest.current = { onAnswer, onKeep };
+  const latest = useRef({ onAnswer, onAsk, onKeep });
+  latest.current = { onAnswer, onAsk, onKeep };
   const { tapMode, reducedMotion, speed, showWords, scale = 1 } = settings;
 
   const env = useMemo<StageEnv>(
@@ -84,6 +86,7 @@ export function GameStage({ game, activity, library, audio, companion, effects, 
       markSolved: () => game.markSolved(),
       complete: () => game.complete(),
       say: (text) => companion.say(spoken(text as LocalizedText)),
+      ask: (question) => latest.current.onAsk(question),
       sayResource: (resource: Resource) => companion.say(spoken(resource.name), resource.audio[lang]),
       playSound: ({ sounds }) => (sounds.length > 0 ? companion.play(sounds[0]) : Promise.resolve(false)),
       sfx: (name) => audio.sfx(name),

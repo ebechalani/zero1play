@@ -135,7 +135,7 @@ it('says so when a picture could not be thrown away', async () => {
   vi.spyOn(app.pictures, 'remove').mockRejectedValue(new Error('no'));
   fireEvent.click(await button('Throw away'));
   fireEvent.click(await button('Throw away', await screen.findByRole('dialog', undefined, PATIENT)));
-  await toast('The picture could not be deleted');
+  await toast('The picture is still here.');
   await heading('Dreams');
 }, 90_000);
 

@@ -138,7 +138,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   const state = useStore(game);
   const { phase, roundIndex, run, hint, paused, roundSolved } = state;
   const scene = useMemo(() => sceneFor(activity, library, friend), [activity, library, friend]);
-  const { instruction, words } = useInstruction(activity, game, difficulty);
+  const { instruction, recording, words, ask } = useInstruction(activity, game, difficulty);
   const [companion] = useState(() => createCompanion({ audio, lang, spoken, urlOf: (file) => library.fileUrl(file) }));
   const { line, expression, talking } = useStore(companion);
   const { effects, layer } = useEffects(awake && !settings.reducedMotion, scene.colors);
@@ -154,8 +154,8 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   latest.current = { onProgress, onPlayed, onFinish };
 
   const instruct = useCallback(
-    () => void companion.tell({ text: instruction, recording: activity.voice[lang], expression: 'explaining' }),
-    [companion, instruction, activity, lang],
+    () => void companion.tell({ text: instruction, recording, expression: 'explaining' }),
+    [companion, instruction, recording],
   );
   useEffect(() => {
     instruct();
@@ -353,6 +353,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
                     settings={settings}
                     theme={scene.theme}
                     friend={scene.friendId}
+                    onAsk={ask}
                     onKeep={keep}
                     onAnswer={(outcome) => {
                       onAnswer?.(outcome);

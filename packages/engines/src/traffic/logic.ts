@@ -73,7 +73,7 @@ export const traffic: EngineLogic<TrafficConfig, TrafficRound> = {
     {
       id: 'size', type: 'choice', level: true,
       label: text('Traffic', 'Circulation', 'الازدحام'),
-      help: text('So many moves lead out when nobody makes a detour.', 'Le nombre de coups pour sortir sans aucun détour.', 'عدد الحركات اللازمة للخروج من دون أي حركة زائدة.'),
+      help: text('This is how many moves it takes to get out without a detour.', 'Le nombre de coups pour sortir sans aucun détour.', 'عدد الحركات اللازمة للخروج من دون أي حركة زائدة.'),
       options: [
         { value: 'small', label: text('A few cars: 2 to 6 moves', 'Quelques voitures : 2 à 6 coups', 'سيارات قليلة: من 2 إلى 6 حركات') },
         { value: 'middle', label: text('Quite full: 7 to 12 moves', 'Bien rempli : 7 à 12 coups', 'موقف مزدحم: من 7 إلى 12 حركة') },

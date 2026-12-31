@@ -68,6 +68,11 @@
   .fam-board[data-narrow]:dir(rtl) {
     padding-inline: 0.7rem 0.4rem;
   }
+  /* The sentence at the end has no button beside it, and stays away from the round corners. */
+  .fam-board[data-narrow][data-glad],
+  .fam-board[data-narrow][data-glad]:dir(rtl) {
+    padding-inline: 0.9rem;
+  }
   .fam-board[data-stacked] {
     flex-direction: column;
     justify-content: center;

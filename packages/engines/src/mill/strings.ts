@@ -9,9 +9,9 @@ export const S = defineStrings('mill', {
   canGo: { en: '{place}: {what}, a piece can go here', fr: '{place} : {what}, un pion peut aller ici', ar: '{place}: {what}، يُمْكِنُ وَضْعُ قِطْعَةٍ هُنَا' },
   canTake: { en: '{place}: {what}, can be taken', fr: '{place} : {what}, peut être pris', ar: '{place}: {what}، يُمْكِنُ أَخْذُهَا' },
   empty: { en: 'empty', fr: 'vide', ar: 'فَارِغ' },
-  slid: { en: 'from {from} to {to}', fr: 'de {from} à {to}', ar: 'مِنْ {from} إِلَى {to}' },
-  took: { en: 'takes the piece on {place}', fr: 'prend le pion : {place}', ar: 'أَخْذُ الْقِطْعَة: {place}' },
-  waiting: { en: '{name}: {n} pieces still wait, {taken} taken', fr: '{name} : pions en attente {n}, pions pris {taken}', ar: '{name}: الْقِطَعُ الْمُنْتَظِرَة {n}، الْقِطَعُ الْمَأْخُوذَة {taken}' },
+  slid: { en: 'from {from} to {to}', fr: 'de la {from} à la {to}', ar: 'مِنْ {from} إِلَى {to}' },
+  took: { en: 'takes the piece on {place}', fr: 'prend le pion de la {place}', ar: 'أَخْذُ الْقِطْعَة: {place}' },
+  waiting: { en: '{name}: pieces waiting {n}, pieces taken {taken}', fr: '{name} : pions en attente {n}, pions pris {taken}', ar: '{name}: الْقِطَعُ الْمُنْتَظِرَة {n}، الْقِطَعُ الْمَأْخُوذَة {taken}' },
 
   take: { en: 'A mill! Now take a piece.', fr: 'Un moulin ! Prends un pion.', ar: 'طَاحُونَة! الْآنَ نَأْخُذُ قِطْعَة.' },
   slide: { en: 'Now the pieces slide along the lines.', fr: 'Maintenant, les pions glissent le long des lignes.', ar: 'الْآنَ تَنْزَلِقُ الْقِطَعُ عَلَى الْخُطُوط.' },
@@ -33,9 +33,9 @@ export const S = defineStrings('mill', {
 
   paper: { en: 'Play in twos, with {n} buttons, beans or paper pieces each.', fr: 'Jouez à deux, avec {n} boutons, haricots ou jetons en papier chacun.', ar: 'نَلْعَبُ اثْنَيْنِ اثْنَيْن. عَدَدُ الْأَزْرَارِ أَوِ الْقِطَعِ لِكُلِّ لَاعِب: {n}.' },
   paperPut: { en: 'Put your pieces on the circles in turn.', fr: 'Posez vos pions sur les ronds, chacun son tour.', ar: 'نَضَعُ الْقِطَعَ عَلَى الدَّوَائِر، وَاحِدَةً بَعْدَ وَاحِدَة.' },
-  paperSlide: { en: 'When all lie there, slide one along a line to the next free circle.', fr: 'Quand tout est posé, faites glisser un pion vers le rond libre voisin.', ar: 'بَعْدَ وَضْعِ كُلِّ الْقِطَعِ نُحَرِّكُ قِطْعَةً عَلَى الْخَطِّ إِلَى دَائِرَةٍ فَارِغَةٍ بِجَانِبِهَا.' },
+  paperSlide: { en: 'When all the pieces are down, slide one along a line to the next free circle.', fr: 'Quand tout est posé, faites glisser un pion vers le rond libre voisin.', ar: 'بَعْدَ وَضْعِ كُلِّ الْقِطَعِ نُحَرِّكُ قِطْعَةً عَلَى الْخَطِّ إِلَى دَائِرَةٍ فَارِغَةٍ بِجَانِبِهَا.' },
   paperLine: { en: 'Three in a line win!', fr: 'Trois pions alignés : c’est gagné !', ar: 'الْفَوْزُ لِثَلَاثِ قِطَعٍ عَلَى خَطٍّ وَاحِد!' },
-  paperTake: { en: 'Three in a line are a mill: take a piece of the other one. Whoever has only two left has lost.', fr: 'Trois pions alignés font un moulin : prenez un pion à l’autre. Qui n’en a plus que deux a perdu.', ar: 'ثَلَاثُ قِطَعٍ عَلَى خَطٍّ وَاحِدٍ طَاحُونَة: نَأْخُذُ قِطْعَةً مِنَ الْآخَر. الْخَاسِرُ مَنْ بَقِيَتْ لَهُ قِطْعَتَان.' },
+  paperTake: { en: 'Three in a line make a mill: take one of the other player’s pieces. Whoever has only two left has lost.', fr: 'Trois pions alignés font un moulin : prenez un pion à l’autre. Qui n’en a plus que deux a perdu.', ar: 'ثَلَاثُ قِطَعٍ عَلَى خَطٍّ وَاحِدٍ طَاحُونَة: نَأْخُذُ قِطْعَةً مِنَ الْآخَر. الْخَاسِرُ مَنْ بَقِيَتْ لَهُ قِطْعَتَان.' },
   paperFind: { en: 'Where does the next ring make three in a line? Draw it there.', fr: 'Où poser le prochain anneau pour en aligner trois ? Dessine-le.', ar: 'أَيْنَ نَضَعُ الْحَلْقَةَ التَّالِيَةَ لِنَصُفَّ ثَلَاثَ حَلَقَات؟ نَرْسُمُهَا هُنَاك.' },
 });
 

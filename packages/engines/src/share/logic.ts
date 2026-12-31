@@ -73,7 +73,7 @@ export const share: EngineLogic<ShareConfig, ShareRound> = {
   version: '1.0.0',
   name: text('Sharing', 'Le partage', 'التَّقْسِيم'),
   description: text(
-    'Share things fairly among friends, also with a rest or a special wish.',
+    'Share things fairly among friends, also with something left over or a special wish.',
     'Partager des objets équitablement entre amis, aussi avec un reste ou un souhait particulier.',
     'تقسيم الأشياء بالتساوي بين الأصدقاء، ومع باقٍ أو طلب خاص أيضًا.',
   ),

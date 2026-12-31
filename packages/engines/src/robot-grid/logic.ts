@@ -140,7 +140,7 @@ const ASK: Record<Answer, ReturnType<typeof text>> = {
 };
 const FILL = {
   given: text('Fill the wheel, then press play.', 'Remplis la roue, puis touche le bouton vert.', 'نَمْلَأُ الْعَجَلَةَ، ثُمَّ نَضْغَطُ زِرَّ التَّشْغِيل.'),
-  set: text('Fill the wheel. How often does it turn?', 'Remplis la roue. Combien de tours faut-il ?', 'نَمْلَأُ الْعَجَلَة. كَمْ دَوْرَةً تَدُور؟'),
+  set: text('Fill the wheel. How many times does it turn?', 'Remplis la roue. Combien de tours faut-il ?', 'نَمْلَأُ الْعَجَلَة. كَمْ دَوْرَةً تَدُور؟'),
   until: text('Fill the wheel. It turns until we are there.', 'Remplis la roue. Elle tourne jusqu’au but.', 'نَمْلَأُ الْعَجَلَة، فَتَدُورُ حَتَّى نَصِل.'),
 };
 const single = (id: 'robotId' | 'goalId' | 'itemId') => ({
@@ -251,7 +251,7 @@ export const robotGrid: EngineLogic<RobotConfig, RobotRound> = {
       type: 'choice',
       level: true,
       visible: ({ mode }) => mode === 'loop',
-      label: text('How often the wheel turns', 'Nombre de tours de la roue', 'عدد دورات العجلة'),
+      label: text('How many times the wheel turns', 'Nombre de tours de la roue', 'عدد دورات العجلة'),
       help: text(
         'Until the goal is reached there are also orders with a condition: turn if there is a stone in front.',
         'Jusqu’au but, il y a aussi des ordres avec une condition : tourner s’il y a une pierre devant.',

@@ -71,7 +71,7 @@ export const mapColors: EngineLogic<MapColorsConfig, MapColorsRound> = {
     {
       id: 'places', type: 'number', level: true, min: FEWEST, max: MOST,
       label: text('Regions or lamps', 'Régions ou lampes', 'عدد المناطق أو المصابيح'),
-      help: text('The last round has so many. The first ones have a few less.', 'C’est le nombre de la dernière manche. Les premières en ont un peu moins.', 'هذا عدد الجولة الأخيرة، وفي الجولات الأولى عدد أقل قليلًا.'),
+      help: text('This is the number in the last round. The first rounds have slightly fewer.', 'C’est le nombre de la dernière manche. Les premières en ont un peu moins.', 'هذا عدد الجولة الأخيرة، وفي الجولات الأولى عدد أقل قليلًا.'),
       get: (config, level) => config.levels[level].places,
       set: (config, places, level) => setLevel(config, level, { places }),
     },
