@@ -5,6 +5,7 @@ import { useLocale } from '@zero1/i18n';
 import { Button, useToast } from '@zero1/ui';
 import { useWorkspace } from '../../app/context.tsx';
 import { explain } from '../../app/errors.ts';
+import { shorten, useTellLost } from '../../parts/useTellLost.ts';
 import { S as L } from '../library/strings.ts';
 import { cellOf, editsOf, isIncomplete, type Edits } from './edits.ts';
 import { P, S } from './strings.ts';
@@ -13,13 +14,25 @@ import { P, S } from './strings.ts';
 export function useEdits(): Edits {
   const { t } = useLocale();
   const toast = useToast();
+  const tellLost = useTellLost();
   const edits = editsOf(useWorkspace());
   useEffect(() => {
+    edits.tellLost = (wordings) =>
+      tellLost(
+        wordings.map(({ text }) => text),
+        () => {
+          for (const { phrase, lang, text } of wordings) {
+            edits.write(phrase, lang, text);
+            edits.close();
+          }
+          void edits.save();
+        },
+      );
     edits.warn = (problem) => {
       const message = toast.error(t(S.failed), { message: t(explain(problem)), action: { label: t(L.tryAgain), onAction: () => void edits.save() }, duration: null });
       return () => toast.dismiss(message);
     };
-  }, [edits, toast, t]);
+  }, [edits, toast, tellLost, t]);
   return edits;
 }
 
@@ -48,9 +61,6 @@ export function SaveNote({ edits, onShow }: { edits: Edits; onShow(): void }) {
   );
 }
 
-/** A message has room for so many letters of a text. */
-const SHOWN = 60;
-
 /** Takes the last change back, and the one before. */
 export function UndoButton({ edits }: { edits: Edits }) {
   const { t } = useLocale();
@@ -59,8 +69,7 @@ export function UndoButton({ edits }: { edits: Edits }) {
   if (!canUndo) return null;
   const undo = (event: MouseEvent) => {
     const { phrase, lang, text } = edits.undo()!;
-    const now = text || phrase[lang];
-    toast.info(t(S.isBack, { text: now.length > SHOWN ? `${now.slice(0, SHOWN).trimEnd()}…` : now }));
+    toast.info(t(S.isBack, { text: shorten(text || phrase[lang]) }));
     const field = document.querySelector<HTMLElement>(`[data-cell="${cellOf(phrase.id, lang)}"]`);
     field?.scrollIntoView({ block: 'nearest' });
     // With nothing left to take back the button is gone. Somebody at the keyboard goes on from the text, or looks for another.

@@ -70,7 +70,7 @@
 .board-spots[data-dragging] .board-zones { opacity: 1; }
 .board-zones rect { fill: none; stroke: var(--color-white); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0.1 16; }
 .board-zones circle { fill: rgb(30 42 90 / 0.42); }
-.board-spot { position: absolute; display: grid; place-items: center; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.62); box-shadow: 0 0 0 2.5px var(--color-white), var(--shadow-piece); cursor: grab; touch-action: none; transform: translate(-50%, -50%); }
+.board-spot { position: absolute; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.62); box-shadow: 0 0 0 2.5px var(--color-white), var(--shadow-piece); cursor: grab; touch-action: none; transform: translate(-50%, -50%); }
 /* At least as large as a finger. */
 .board-spot::after { content: ''; position: absolute; inset: min(0px, (100% - 2.75rem) / 2); border-radius: 50%; }
 .board-spot > .z1-picture { width: 78%; height: 78%; }

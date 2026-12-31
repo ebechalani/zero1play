@@ -66,7 +66,8 @@ export function PlacePanel({ activity, change }: PlacePanelProps) {
             help={challenge && !mastery ? t(S.challengeTaken, { name: t(challenge.title) }) : t(S.challengeText)}
             checked={mastery}
             disabled={challenge !== undefined && !mastery}
-            onChange={(on) => change((now) => ({ ...now, mastery: on }))}
+            // Its certificate is won with stars.
+            onChange={(on) => change((now) => ({ ...now, mastery: on, ...(on && { rules: { ...now.rules, scoring: 'stars' } }) }))}
           />
           <section>
             <h3>{t(S.pathOf, { name: t(world.name) })}</h3>

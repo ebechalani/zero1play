@@ -261,6 +261,16 @@ export const P = {
     fr: { one: '{count} nouvel élément enregistré en brouillon', other: '{count} nouveaux éléments enregistrés en brouillon' },
     ar: { zero: 'لا عناصر جديدة بعد', one: 'حُفظ عنصر جديد كمسودة', two: 'حُفظ عنصران جديدان كمسودتين', few: 'حُفظت {count} عناصر جديدة كمسودات', many: 'حُفظ {count} عنصرًا جديدًا كمسودات', other: 'حُفظ {count} عنصر جديد كمسودات' },
   }),
+  ready: definePlural('admin.library.ready', {
+    en: { one: '{count} new thing goes out with the next release', other: '{count} new things go out with the next release' },
+    fr: { one: '{count} nouvel élément partira avec la prochaine version', other: '{count} nouveaux éléments partiront avec la prochaine version' },
+    ar: { zero: 'لا عناصر جديدة للإصدار القادم', one: 'عنصر جديد يصدر مع الإصدار القادم', two: 'عنصران جديدان يصدران مع الإصدار القادم', few: '{count} عناصر جديدة تصدر مع الإصدار القادم', many: '{count} عنصرًا جديدًا تصدر مع الإصدار القادم', other: '{count} عنصر جديد تصدر مع الإصدار القادم' },
+  }),
+  out: definePlural('admin.library.out', {
+    en: { one: '{count} new thing is published', other: '{count} new things are published' },
+    fr: { one: '{count} nouvel élément est publié', other: '{count} nouveaux éléments sont publiés' },
+    ar: { zero: 'لم يُنشر شيء جديد بعد', one: 'نُشر عنصر جديد', two: 'نُشر عنصران جديدان', few: 'نُشرت {count} عناصر جديدة', many: 'نُشر {count} عنصرًا جديدًا', other: 'نُشر {count} عنصر جديد' },
+  }),
   notInYet: definePlural('admin.library.notInYet', {
     en: { one: '{count} file is not in the library yet', other: '{count} files are not in the library yet' },
     fr: { one: '{count} fichier n’est pas encore dans la bibliothèque', other: '{count} fichiers ne sont pas encore dans la bibliothèque' },

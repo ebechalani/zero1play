@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { CURRICULUM_LEVELS, LANG_INFO, LANGS, type Lang } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
-import { Badge, Button, Dialog, Segmented, SelectField, TextArea, type SelectFieldProps } from '@zero1/ui';
+import { Badge, Button, Dialog, Segmented, SelectField, TextArea, useToast, type SelectFieldProps } from '@zero1/ui';
 import { useWorkspace } from '../../app/context.tsx';
 import { S as C } from '../categories/strings.ts';
 import { useChanges } from '../categories/useChanges.ts';
@@ -9,7 +9,7 @@ import { S as L } from '../library/strings.ts';
 import { readColumns, readRows, withColumn, type Column } from './paste.ts';
 import { planEntries, previewOf, type Plan } from './plan.ts';
 import { LEVELS, P, S } from './strings.ts';
-import { adding, levelsBelow, wayTo, type Entry } from './tree.ts';
+import { adding, levelsBelow, mustBeThere, treeOf, wayTo, withNewest, type Entry } from './tree.ts';
 import { closeForm, turn, useShown } from './view.ts';
 
 /** The server takes this many at once. */
@@ -20,6 +20,7 @@ export function PasteDialog({ entry, text: pasted = '', onClose }: { entry: Entr
   const { t, tn, n, lang: own } = useLocale();
   const { items } = useShown();
   const workspace = useWorkspace();
+  const toast = useToast();
   const { run, isBusy } = useChanges();
   const [text, setText] = useState(pasted);
   const [ownColumns, setOwnColumns] = useState<Column[]>([]);
@@ -36,9 +37,22 @@ export function PasteDialog({ entry, text: pasted = '', onClose }: { entry: Entr
   const canSave = count <= MOST && (count > 0 || plan.texts.size > 0);
 
   const save = async () => {
-    if (!canSave || !(await run(adding(workspace.all('curriculum'), plan.nodes, plan.texts), count > 0 ? tn(P.added, count) : t(S.completedAll)))) return;
+    if (!canSave) return;
+    let made = plan;
+    const isSaved = await run(
+      withNewest(workspace, (newest) => {
+        // Somebody else may have added a part of the list by now. Or all of it is there already, and only the answer got lost.
+        made = planEntries(reading, mustBeThere(treeOf(newest), entry.id));
+        return adding(newest, made.nodes, made.texts);
+      }),
+      ({ created, after }) => (created.length > 0 ? tn(P.added, created.length) : after.length > 0 ? t(S.completedAll) : null),
+    );
+    if (!isSaved) return;
+    if (made.nodes.length === 0 && made.texts.size === 0) toast.info(t(S.nothingNew));
     // Everything new is in view.
-    turn([...wayTo(entry), entry, ...rows.map((row) => row.entry).filter(({ children }) => children.length > 0)], true);
+    const all = new Set([...made.known, ...made.nodes.map(({ id }) => id)]);
+    const saved = previewOf(workspace.all('curriculum'), { nodes: [], known: all }, entry);
+    turn([...wayTo(entry), entry, ...saved.map((row) => row.entry).filter(({ children }) => children.length > 0)], true);
     onClose();
     closeForm();
   };

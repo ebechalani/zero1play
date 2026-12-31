@@ -1,11 +1,12 @@
 import { useCallback } from 'react';
 import { useLocale } from '@zero1/i18n';
 import { useConfirm } from '@zero1/ui';
+import { useWorkspace } from '../../app/context.tsx';
 import { P as KP, S as K } from '../../parts/strings.ts';
 import type { useChanges } from '../categories/useChanges.ts';
 import { S as L } from '../library/strings.ts';
 import { P } from './strings.ts';
-import { branchOf, removing, type Entry } from './tree.ts';
+import { branchOf, removing, rowOf, type Entry } from './tree.ts';
 import { useNameOf } from './useNameOf.ts';
 import { closeForm, useShown, view } from './view.ts';
 
@@ -14,6 +15,7 @@ const SHOWN = 6;
 /** Deletes an entry with everything below it, after a question that tells what is lost with it. */
 export function useDelete(run: ReturnType<typeof useChanges>['run']) {
   const { t, tn } = useLocale();
+  const workspace = useWorkspace();
   const { tree, games } = useShown();
   const nameOf = useNameOf();
   const confirm = useConfirm();
@@ -45,16 +47,16 @@ export function useDelete(run: ReturnType<typeof useChanges>['run']) {
         icon: 'trash',
       });
       if (!yes) return;
-      const siblings = entry.parent?.children ?? tree.roots;
+      const siblings = rowOf(tree, entry);
       const at = siblings.indexOf(entry);
       const next = siblings[at + 1] ?? siblings[at - 1] ?? entry.parent;
       const { form } = view.getState();
       if (branchOf(entry).some(({ id }) => id === form?.id)) closeForm();
       view.setState({ isHeld: true });
-      const isGone = await run(removing(entry, linked), t(K.deleted, { name }));
+      const isGone = await run({ kinds: ['curriculum', 'activity'], make: () => removing(workspace.all('curriculum'), workspace.all('activity'), entry) }, t(K.deleted, { name }));
       // Whoever has left the page meanwhile is somewhere else.
       view.setState(({ isHeld }) => ({ isHeld: false, wanted: isHeld && isGone && next ? { id: next.id, name: 'more' } : null }));
     },
-    [t, tn, tree, games, nameOf, confirm, run],
+    [t, tn, workspace, tree, games, nameOf, confirm, run],
   );
 }

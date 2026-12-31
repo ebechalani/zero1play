@@ -62,6 +62,11 @@ export const S = defineStrings('admin.parts', {
   conflictText: { en: '{who} has saved changes in the meantime. Which version should count?', fr: '{who} a enregistré des modifications entre-temps. Quelle version garder ?', ar: 'حُفظت تعديلات أخرى في هذه الأثناء ({who}). أي نسخة نعتمد؟' },
   keepTheirs: { en: 'Continue with theirs', fr: 'Continuer avec la sienne', ar: 'اعتماد النسخة الأخرى' },
   keepMine: { en: 'Keep mine', fr: 'Garder la mienne', ar: 'اعتماد نسختي' },
+  goneTitle: { en: 'This has been deleted', fr: 'Cet élément a été supprimé', ar: 'حُذف هذا العنصر' },
+  goneText: { en: 'Somebody else has deleted it in the meantime. Do you want to keep your version?', fr: 'Quelqu’un d’autre l’a supprimé entre-temps. Voulez-vous garder votre version ?', ar: 'حذفه شخص آخر في هذه الأثناء. هل تريد الاحتفاظ بنسختك؟' },
+  leaveGone: { en: 'Leave it deleted', fr: 'Ne pas la garder', ar: 'إبقاؤه محذوفًا' },
+  wroteToo: { en: 'Something else had just been written here', fr: 'Un autre texte venait d’être enregistré ici', ar: 'كان نص آخر قد حُفظ هنا قبل لحظات' },
+  wroteTooText: { en: 'Yours is saved now. Undo brings this back: {texts}', fr: 'C’est le vôtre qui est enregistré maintenant. « Annuler » rétablit ceci : {texts}', ar: 'المحفوظ الآن هو نصك. زر "تراجع" يستعيد هذا: {texts}' },
   missing: { en: 'This is still missing.', fr: 'Ce champ est à compléter.', ar: 'هذا الحقل مطلوب.' },
   invalid: { en: 'This is not valid.', fr: 'Cette valeur n’est pas valide.', ar: 'هذه القيمة غير صالحة.' },
 });

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Icon } from '@zero1/art';
-import type { AdminItem } from '@zero1/core';
+import type { AdminItem, SaveInput } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
 import { Button, LinkButton, useToast } from '@zero1/ui';
 import { useStore } from 'zustand';
@@ -105,9 +105,12 @@ function DraftRow({ item, drafts, users }: Extract<Trouble, { type: 'draft' }>) 
 
   const makeReady = async () => {
     setIsBusy(true);
-    const saved = await attempt(() => workspace.saveMany(drafts.map(({ kind, id, data, inCore, version }) => ({ kind, id, data, inCore, status: 'published', baseVersion: version }))));
+    // Each one as it is by now: somebody else may still be working on it, or was faster here as well.
+    const newest = () => drafts.flatMap(({ kind, id }) => (workspace.item(kind, id) as AdminItem | undefined) ?? []);
+    const asReady = ({ kind, id, data, inCore, version }: AdminItem): SaveInput => ({ kind, id, data, inCore, status: 'published', baseVersion: version });
+    const saved = await attempt(() => workspace.change(() => newest().filter(({ status }) => status === 'draft').map(asReady)));
     setIsBusy(false);
-    if (saved) toast.success(saved.length === 1 ? t(R.isReady, { name: nameOfItem(saved[0]) }) : tn(RP.ready, saved.length));
+    if (saved && saved.length > 0) toast.success(saved.length === 1 ? t(R.isReady, { name: nameOfItem(saved[0]) }) : tn(RP.ready, saved.length));
   };
   return (
     <>

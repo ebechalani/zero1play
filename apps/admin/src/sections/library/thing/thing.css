@@ -11,7 +11,7 @@
 .library-looks { --on: var(--color-ink-2); display: grid; grid-template-columns: minmax(0, 1fr) 8.5rem; grid-template-rows: repeat(3, auto) 1fr; gap: 0.75rem 1.5rem; padding: 1.25rem; border-radius: var(--radius-panel); background: var(--color-white); box-shadow: inset 0 0 0 1px var(--color-line); color: var(--on); }
 .library-looks[data-ground='dark'] { --on: var(--color-white); background: var(--color-ink); box-shadow: none; }
 .library-looks[data-ground='coloured'] { --on: var(--color-ink); background: linear-gradient(135deg, var(--color-yellow-light), var(--color-coral-light) 50%, var(--color-turquoise-light)); box-shadow: none; }
-.library-looks-large { grid-row: 1 / -1; display: grid; place-items: center; min-height: 19rem; padding: 0; border-radius: 1rem; }
+.library-looks-large { grid-row: 1 / -1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-height: 19rem; padding: 0; border-radius: 1rem; }
 .library-looks-large > .z1-picture { width: 100%; height: 100%; max-height: 24rem; }
 .library-looks-replace { position: absolute; inset-block-end: 0.75rem; inset-inline-start: 50%; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 999px; background: var(--color-white); box-shadow: var(--shadow-lift); color: var(--color-ink); font-weight: 700; white-space: nowrap; opacity: 0; transform: translateX(calc(-50% * var(--dir))); transition: opacity 160ms; }
 .library-looks-replace svg { width: 1.125rem; height: 1.125rem; }

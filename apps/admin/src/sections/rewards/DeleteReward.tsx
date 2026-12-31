@@ -1,11 +1,12 @@
+import { useState } from 'react';
 import type { AdminItem } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
 import { Button, Dialog, useToast } from '@zero1/ui';
 import { useWorkspace } from '../../app/context.tsx';
 import { useAttempt } from '../../app/errors.ts';
 import { whereUsed } from '../../app/references.ts';
-import { nameOf } from '../../app/workspace.ts';
-import { KINDS, S as K } from '../../parts/strings.ts';
+import { S as K } from '../../parts/strings.ts';
+import { UsedList } from '../../parts/UsedList.tsx';
 import { changeOf } from '../categories/changes.ts';
 import { useChanges } from '../categories/useChanges.ts';
 import { S } from './strings.ts';
@@ -25,6 +26,7 @@ export function DeleteReward({ open, item, onClose, onDone }: DeleteRewardProps)
   const attempt = useAttempt();
   const toast = useToast();
   const { run, isBusy } = useChanges();
+  const [isDeleting, setIsDeleting] = useState(false);
   const { enabled } = item.data;
   const name = t(item.data.name) || item.id;
   const users = open ? whereUsed(workspace.getState(), workspace.engines, 'reward', item.id) : [];
@@ -32,10 +34,12 @@ export function DeleteReward({ open, item, onClose, onDone }: DeleteRewardProps)
     if (await run({ change: [changeOf(item, (data) => ({ ...data, enabled: false }))] }, t(S.turnedOff, { name }))) onDone();
   };
   const remove = async () => {
+    setIsDeleting(true);
     const done = await attempt(async () => {
       await workspace.remove([item as AdminItem]);
       return true;
     });
+    setIsDeleting(false);
     if (!done) return;
     toast.success(t(K.deleted, { name }));
     onDone();
@@ -55,7 +59,7 @@ export function DeleteReward({ open, item, onClose, onDone }: DeleteRewardProps)
               {t(S.cancel)}
             </Button>
           )}
-          <Button variant="danger" onClick={() => void remove()}>
+          <Button variant="danger" loading={isDeleting} onClick={() => void remove()}>
             {t(S.deleteAnyway)}
           </Button>
           {enabled && (
@@ -67,18 +71,7 @@ export function DeleteReward({ open, item, onClose, onDone }: DeleteRewardProps)
       }
     >
       <p>{t(enabled ? S.deleteText : S.deleteOff)}</p>
-      {users.length > 0 && (
-        <>
-          <strong>{t(K.usedBy)}</strong>
-          <ul className="used-list">
-            {users.map((user) => (
-              <li key={`${user.kind}:${user.id}`}>
-                {t(nameOf(user.kind, user.data)) || user.id} <small>({t(KINDS[user.kind])})</small>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      <UsedList title={t(K.usedBy)} users={users} />
     </Dialog>
   );
 }

@@ -14,6 +14,8 @@ export interface Draft<K extends ItemKind> {
   id: string;
   /** What is saved, or undefined for something new. */
   saved: AdminItem<K> | undefined;
+  /** The version the changes build on, or null for something new. */
+  base: number | null;
   data: ItemData<K>;
   /** `published` means: goes out with the next release. */
   status: Status;
@@ -78,10 +80,9 @@ export function useDraft<K extends ItemKind>(kind: K, id: string, create?: () =>
         setEdit((now) => (now && !same(now.data, from.data) ? { ...now, base: item.version } : { data: item.data, status: now?.status ?? item.status, inCore: now?.inCore ?? item.inCore, base: item.version }));
         return true;
       } catch (error) {
-        if (error instanceof AdminError && error.code === 'conflict') {
-          await attempt(async () => workspace.load());
-          setConflict(true);
-        } else await attempt(() => Promise.reject(error));
+        // Nobody can choose between two versions before the other one is here. Until then the next save asks again.
+        if (error instanceof AdminError && error.code === 'conflict') setConflict((await attempt(() => workspace.load().then(() => true))) ?? false);
+        else await attempt(() => Promise.reject(error));
         return false;
       } finally {
         setIsSaving(false);
@@ -94,6 +95,7 @@ export function useDraft<K extends ItemKind>(kind: K, id: string, create?: () =>
   const isDirty = !saved || !same([edit.data, edit.status, edit.inCore], [saved.data, saved.status, saved.inCore]);
   return {
     kind, id, saved, problems, isDirty, isSaving, conflict,
+    base: edit.base,
     data: edit.data,
     status: edit.status,
     inCore: edit.inCore,

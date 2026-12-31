@@ -1,18 +1,19 @@
 import { useMemo, useState, type CSSProperties } from 'react';
-import { newId, type AdminItem, type LocalizedText } from '@zero1/core';
+import type { AdminItem, LocalizedText } from '@zero1/core';
 import { useLibrary } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { WorldPicture } from '@zero1/player';
 import { Button, Checkbox, Panel, SearchField, SelectField, Toggle, useConfirm } from '@zero1/ui';
-import { useItems } from '../../app/context.tsx';
+import { useItems, useWorkspace } from '../../app/context.tsx';
 import { ItemLink } from '../../parts/ItemLink.tsx';
 import { StatusBadge } from '../../parts/StatusBadge.tsx';
 import { S as K } from '../../parts/strings.ts';
+import { writeOver } from '../../parts/two-writers.ts';
 import { matches } from '../../parts/useListTools.tsx';
-import { changeOf, type Change } from './changes.ts';
+import { changeOf, mustBeThere, type Change } from './changes.ts';
 import { EntryDialog } from './EntryDialog.tsx';
 import { P, S } from './strings.ts';
-import { joinNames } from './tags.ts';
+import { joinNames, lostNames } from './tags.ts';
 import { JoinDialog, TogetherBar } from './Together.tsx';
 import { useChanges } from './useChanges.ts';
 
@@ -29,6 +30,7 @@ const reskill = (games: readonly Game[], from: readonly string[], to: string | n
 export function SkillList({ isAdding, onAdded }: { isAdding: boolean; onAdded(): void }) {
   const { t, tn, lang } = useLocale();
   const { worlds } = useLibrary().catalog;
+  const workspace = useWorkspace();
   const items = useItems('skill');
   const games = useItems('activity');
   const confirm = useConfirm();
@@ -63,11 +65,13 @@ export function SkillList({ isAdding, onAdded }: { isAdding: boolean; onAdded():
     setIsReady(false);
     setOpened(item);
   };
-  const save = (name: LocalizedText) => {
-    close();
+  const save = (name: LocalizedText, id: string) => {
     const message = t(S.created, { name: t(name) });
-    if (opened) void run({ change: [changeOf(opened, (data) => ({ ...data, name, worldId: worldId || null }), isReady ? 'published' : undefined)] }, message);
-    else void run({ create: [{ kind: 'skill', data: { id: newId('skill'), name, worldId: worldId || null } }] }, message);
+    const world = worldId || null;
+    if (!opened) return run({ create: [{ kind: 'skill', data: { id, name, worldId: world } }] }, message);
+    // What was left alone stays as it is, because somebody else may have changed that meanwhile.
+    const change = changeOf(opened, (data) => ({ ...data, name: writeOver(data.name, opened.data.name, name), ...(world !== (opened.data.worldId ?? null) && { worldId: world }) }), isReady ? 'published' : undefined);
+    return run({ change: [change] }, message, { lost: lostNames(opened, name) });
   };
   const remove = async (gone: readonly SkillItem[]) => {
     const ids = gone.map(({ id }) => id);
@@ -82,14 +86,19 @@ export function SkillList({ isAdding, onAdded }: { isAdding: boolean; onAdded():
     if (!(await confirm({ title: t(K.deleteTitle, { name }), message, confirmLabel: t(K.delete), danger: true }))) return;
     close();
     setChosen(chosen.filter((id) => !ids.includes(id)));
-    await run({ change: reskill(games, ids, null), remove: gone }, t(K.deleted, { name }));
+    await run({ kinds: ['activity'], make: () => ({ change: reskill(workspace.all('activity'), ids, null), remove: gone }) }, t(K.deleted, { name }));
   };
   const join = async (id: string) => {
     const others = joining.filter((item) => item.id !== id);
-    const name = joinNames([joining.find((item) => item.id === id)!, ...others].map(({ data }) => data.name));
+    const ids = others.map((item) => item.id);
     close();
     setChosen([]);
-    await run({ change: [changeOf({ kind: 'skill', id }, (data) => ({ ...data, name })), ...reskill(games, others.map((item) => item.id), id)], remove: others }, t(S.joined, { name: t(name) }));
+    const make = () => {
+      mustBeThere(workspace, 'skill', id);
+      const name = joinNames([id, ...ids].flatMap((one) => workspace.item('skill', one)?.data.name ?? []));
+      return { change: [changeOf<'skill'>({ kind: 'skill', id }, (data) => ({ ...data, name })), ...reskill(workspace.all('activity'), ids, id)], remove: others };
+    };
+    await run({ kinds: ['skill', 'activity'], make }, () => t(S.joined, { name: t(workspace.item('skill', id)?.data.name) }));
   };
 
   return (
@@ -145,7 +154,7 @@ export function SkillList({ isAdding, onAdded }: { isAdding: boolean; onAdded():
         </Button>
       </TogetherBar>
       {(opened || isAdding) && (
-        <EntryDialog key={opened?.id} icon="score" title={t(opened ? S.editSkill : S.addSkill)} name={opened?.data.name ?? {}} onSave={save} onDelete={opened ? () => void remove([opened]) : undefined} onClose={close}>
+        <EntryDialog key={opened?.id} kind="skill" icon="score" title={t(opened ? S.editSkill : S.addSkill)} name={opened?.data.name ?? {}} onSave={save} onDelete={opened ? () => void remove([opened]) : undefined} onClose={close}>
           <SelectField label={t(S.world)} icon="worlds" value={worldId} onChange={setWorldId} options={[{ value: '', label: t(S.noWorld) }, ...worlds.map(({ id, name }) => ({ value: id, label: t(name) || id }))]} />
           {opened && opened.status !== 'published' && <Toggle row label={t(K.published)} help={t(K.publishedHelp)} checked={isReady} onChange={setIsReady} />}
           {opened && usesOf(opened.id).length > 0 && (

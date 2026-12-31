@@ -105,7 +105,7 @@ describe('who may come in', () => {
     const thief = person();
     expect(await thief.signIn(guarded.email, PASSWORD)).toEqual({ status: 'code-needed' });
     expect(await thief.currentUser()).toBeNull();
-    expect(await thief.listAll()).toEqual([]);
+    await expect(thief.listAll()).rejects.toMatchObject({ code: 'signed-out' });
     await expect(thief.save(memory('stolen', []))).rejects.toMatchObject({ code: 'signed-out' });
     await expect(thief.publish({ title: {}, notes: {} })).rejects.toMatchObject({ code: 'signed-out' });
     await expect(thief.security!.removeAuthenticator()).rejects.toMatchObject({ code: 'signed-out' });
@@ -175,6 +175,18 @@ describe('from upload to the children', () => {
     await one.saveMany([picture('kite', other), memory('toys', ['ball', 'kite'])]);
   });
 
+  it('treats what was deleted as gone: saving it is a conflict, and something new can have its id', async () => {
+    const pets = { kind: 'tag', id: 'pets', data: { id: 'pets', name: name('pets') }, status: 'published', inCore: true, baseVersion: null } as SaveInput;
+    await one.save(pets);
+    await two.remove('tag', 'pets');
+    await expect(one.save({ ...pets, baseVersion: 1 })).rejects.toMatchObject({ code: 'conflict' });
+    expect(await one.list('tag')).toEqual([]);
+    const { version } = await one.save(pets);
+    expect(version).toBeGreaterThan(1);
+    await expect(two.save(pets)).rejects.toMatchObject({ code: 'conflict' });
+    await one.remove('tag', 'pets');
+  });
+
   it('publishes to apps that know the public key, and goes back to an earlier release', async () => {
     expect((await fetch(`${contentUrl()}/${contentPaths.channel('stable')}`)).ok).toBe(false);
     expect(await one.previewRelease()).toMatchObject({ nextRelease: 1, problems: [] });
@@ -229,4 +241,22 @@ describe('from upload to the children', () => {
     const { resources } = (await tablet.packFiles(CORE_PACK_ID)).manifest;
     expect(new Set(resources.map(({ id }) => id)).size).toBe(1102 - (await one.list('activity')).length);
   }, 60_000);
+});
+
+describe('somebody who may not come in any more', () => {
+  it('is sent to the door, and never told that something is gone', async () => {
+    const { email } = await platform.addAccount('careful@example.test', PASSWORD, 'Careful');
+    const [here, there] = [await signedIn(email), await signedIn(email)];
+    const { version } = await there.save(memory('chess', []));
+    const { id } = await here.security!.startAuthenticator();
+    await here.security!.confirmAuthenticator(id, TOTP_CODE);
+
+    // The database hides everything from the other window now. That must not look like an empty library.
+    const signedOut = { code: 'signed-out' };
+    await expect(there.listAll()).rejects.toMatchObject(signedOut);
+    await expect(there.list('activity')).rejects.toMatchObject(signedOut);
+    await expect(there.remove('activity', 'chess')).rejects.toMatchObject(signedOut);
+    expect((await here.list('activity')).map((item) => `${item.id} ${item.version}`)).toEqual([`chess ${version}`]);
+    await here.remove('activity', 'chess');
+  });
 });

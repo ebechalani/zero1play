@@ -14,10 +14,12 @@ import { Filters } from './Filters.tsx';
 import { EVERYTHING, isFiltered, ORDERS } from './find.ts';
 import { NamesTable } from './NamesTable.tsx';
 import { SaveNote, useEdits } from './SaveNote.tsx';
+import { thingsOf } from './save.ts';
 import { lookForMissing, shelf, useFound, useGrowing } from './shelf.ts';
 import { ORDER_NAMES, P, S } from './strings.ts';
 import { Tiles } from './Tiles.tsx';
 import { AddFilesButton, DropEverywhere } from './upload/add.tsx';
+import { HowFar } from './upload/HowFar.tsx';
 import { NewThings } from './upload/NewThings.tsx';
 import { uploadsOf } from './upload/uploads.ts';
 import { useSelection } from './useSelection.ts';
@@ -149,16 +151,19 @@ function Shelf() {
 
 /** The new things of today, when somebody has left them for a moment. */
 function StillNew() {
-  const { t, tn } = useLocale();
-  const list = useStore(uploadsOf(useWorkspace()), (state) => state.list);
+  const { t } = useLocale();
+  const workspace = useWorkspace();
+  const list = useStore(uploadsOf(workspace), (state) => state.list);
   if (list.length === 0) return null;
-  const saved = list.filter(({ state }) => state === 'saved').length;
+  const things = thingsOf(workspace, list.flatMap(({ state, thingId }) => (state === 'saved' && thingId ? [thingId] : [])));
   return (
     <div className="library-still-new">
       <Mascot who="zero" expression="waving" still />
       <p>
         <strong>{t(S.waitingNames)}</strong>
-        <span>{tn(P.arrived, saved)}</span>
+        <span>
+          <HowFar things={things} />
+        </span>
       </p>
       <LinkButton variant="primary" iconEnd="forward" href="#/library?new">
         {t(S.goOn)}

@@ -4,7 +4,7 @@ import { moved } from '@zero1/studio';
 import { useWorkspace } from '../../app/context.tsx';
 import { useChanges } from '../categories/useChanges.ts';
 import { S } from './strings.ts';
-import { sorting, type Entry } from './tree.ts';
+import { sorting, withNewest, type Entry } from './tree.ts';
 
 /** Several steps with the arrow keys are one new order. */
 const PAUSE = 700;
@@ -37,13 +37,13 @@ export function useEntryOrder(entries: readonly Entry[]): { ordered: readonly En
   );
   const move = (from: number, to: number) => {
     const ids = moved(ordered, from, to).map(({ id }) => id);
+    const parentId = ordered[from].parent?.id ?? null;
     setWanted({ ids, isSaved: false });
     if (waiting.current) clearTimeout(waiting.current.timer);
     const save = async () => {
       waiting.current = null;
-      const changes = sorting(workspace.all('curriculum'), ids);
       // Whoever has moved it there and back again has changed nothing.
-      const isSaved = Boolean(changes.change?.length) && (await run(changes, t(S.orderSaved)));
+      const isSaved = await run(withNewest(workspace, (items) => sorting(items, parentId, ids)), ({ after }) => (after.length > 0 ? t(S.orderSaved) : null));
       setWanted((now) => (now?.ids !== ids ? now : isSaved ? { ids, isSaved } : null));
     };
     waiting.current = { timer: setTimeout(() => void save(), PAUSE), save: () => void save() };

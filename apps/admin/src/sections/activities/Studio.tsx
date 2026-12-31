@@ -1,27 +1,29 @@
 // An editor that fills the whole window, with the saving of the portal around it: nothing is
 // saved before somebody says so, and nobody writes over the work of somebody else.
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import type { AdminItem, ItemData, ItemKind, Status } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
-import { Button, Dialog, IconButton, Menu, Popover, Toggle, useToast } from '@zero1/ui';
+import { arrivals, useIsArriving } from '@zero1/studio';
+import { Button, IconButton, Menu, Popover, Toggle, useToast } from '@zero1/ui';
 import { Icon } from '@zero1/art';
 import { useWorkspace } from '../../app/context.tsx';
 import { useAttempt } from '../../app/errors.ts';
 import { editorPath } from '../../app/nav.ts';
 import { whereUsed } from '../../app/references.ts';
 import { nameOf } from '../../app/workspace.ts';
+import { ConflictDialog } from '../../parts/ConflictDialog.tsx';
 import { History } from '../../parts/History.tsx';
 import { ItemLink } from '../../parts/ItemLink.tsx';
 import { StatusField, useLeaveGuard, useSaveKey } from '../../parts/ItemPage.tsx';
 import { S as K } from '../../parts/strings.ts';
 import type { Draft } from '../../parts/useDraft.ts';
+import { useFresh } from '../../parts/useFresh.ts';
 import { useRemove } from '../../parts/useRemove.tsx';
 import { S as L } from '../library/strings.ts';
 import { R } from '../releases/strings.ts';
 import { FactsForAll } from './facts.tsx';
 import { S } from './strings.ts';
-import { useFresh } from './useFresh.ts';
 
 type StudioKind = 'activity' | 'mission';
 
@@ -63,7 +65,14 @@ export function StudioFrame<K extends StudioKind>({ draft, back, copy, children 
   const remove = useRemove();
   const addDraft = useAddDraft();
   const [history, setHistory] = useState(false);
-  const { kind, id, saved, status, inCore, isDirty, isSaving } = draft;
+  const { kind, id, saved, status, inCore } = draft;
+  // A recording that goes on is not saved either. Saving ends it and waits for it.
+  const isArriving = useIsArriving();
+  const [isWaiting, setIsWaiting] = useState(false);
+  const isDirty = draft.isDirty || isArriving;
+  const isSaving = draft.isSaving || isWaiting;
+  const newestDraft = useRef(draft);
+  newestDraft.current = draft;
 
   // What the editor began with. Its own changes come back through `follow`.
   const [start, setStart] = useState({ content: draft.data, round: 0 });
@@ -71,22 +80,27 @@ export function StudioFrame<K extends StudioKind>({ draft, back, copy, children 
   const workspace = useWorkspace();
   const newest = () => workspace.item(kind, id)?.data;
 
-  useFresh(draft, () => again(newest()));
+  useFresh(draft, () => again(newest()), isArriving);
+  const path = editorPath(kind, id);
   // Looking at a new one and leaving again loses nothing.
   const [first] = useState({ data: draft.data, status, inCore });
-  const isUntouched = !saved && draft.data === first.data && status === first.status && inCore === first.inCore;
-  const leaving = useLeaveGuard(isDirty && !isUntouched);
+  const isUntouched = !saved && !isArriving && draft.data === first.data && status === first.status && inCore === first.inCore;
+  const leaving = useLeaveGuard(isDirty && !isUntouched, arrivals.drop, path);
 
   const save = async () => {
-    if (await draft.save()) toast.success(t(K.saved), status === 'published' ? { message: t(S.nextRelease) } : undefined);
+    setIsWaiting(true);
+    await arrivals.finish();
+    setIsWaiting(false);
+    // Nothing was heard, and nothing else has changed.
+    if (!newestDraft.current.isDirty) return;
+    if (await newestDraft.current.save()) toast.success(t(K.saved), status === 'published' ? { message: t(S.nextRelease) } : undefined);
   };
   useSaveKey(isDirty && !isSaving, save);
 
   // Something new gets its own address once it is saved.
-  const path = editorPath(kind, id);
   useEffect(() => {
-    if (saved && !isDirty) void navigate(path, { replace: true });
-  }, [saved === undefined, isDirty, path, navigate]);
+    if (saved && !draft.isDirty) void navigate(path, { replace: true });
+  }, [saved === undefined, draft.isDirty, path, navigate]);
 
   const leave = useCallback(() => void navigate(back), [navigate, back]);
   const theirs = () => {
@@ -104,6 +118,7 @@ export function StudioFrame<K extends StudioKind>({ draft, back, copy, children 
     showHistory: () => setHistory(true),
     remove: async () => {
       if (!saved || !(await remove(saved as AdminItem))) return;
+      arrivals.drop();
       leaving.allow();
       leave();
     },
@@ -122,28 +137,12 @@ export function StudioFrame<K extends StudioKind>({ draft, back, copy, children 
         open={history}
         onClose={() => setHistory(false)}
         onRestored={() => {
+          arrivals.drop();
           draft.reset();
           again(newest());
         }}
       />
-      <Dialog
-        open={draft.conflict}
-        onClose={theirs}
-        dismissible={false}
-        size="sm"
-        icon="warning"
-        tone="yellow"
-        title={t(K.conflictTitle)}
-        description={t(K.conflictText, { who: saved?.updatedBy ?? '' })}
-        footer={
-          <>
-            <Button onClick={theirs}>{t(K.keepTheirs)}</Button>
-            <Button variant="primary" onClick={() => void draft.resolve('mine')}>
-              {t(K.keepMine)}
-            </Button>
-          </>
-        }
-      />
+      <ConflictDialog draft={draft} onTheirs={theirs} />
     </DeskContext>
   );
 }
@@ -182,7 +181,8 @@ export function StudioBar({ content, isComplete }: StudioBarProps) {
   const { saved, isDirty, isSaving, follow } = desk;
   // The editor only hands on what somebody has changed, so just looking never makes unsaved work.
   const last = useRef(content);
-  useEffect(() => {
+  // At once: whoever waits for a recording saves as soon as the editor has it.
+  useLayoutEffect(() => {
     if (last.current === content) return;
     last.current = content;
     follow(content);

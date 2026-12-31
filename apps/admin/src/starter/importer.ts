@@ -108,8 +108,10 @@ export function createStarterImport(workspace: Workspace, { readCollection: read
   const addPortion = async (missing: readonly SaveInput[]) => {
     const portion = firstPortion(missing);
     await uploadAll(waitingFiles(portion));
+    // Whoever deletes something while the rest is still on its way does not want it back.
+    await patiently(lookForRemoved);
     try {
-      await patiently(() => workspace.saveMany(portion.map((item) => ({ ...item, baseVersion: null }))));
+      await patiently(() => workspace.saveMany(portion.filter((item) => !removed.has(keyOf(item))).map((item) => ({ ...item, baseVersion: null }))));
       setState({ hasAdded: true });
     } catch (error) {
       if (!(error instanceof AdminError) || error.code !== 'conflict') throw error;

@@ -35,7 +35,8 @@ export interface Workspace extends StoreApi<WorkspaceState> {
   readonly engines: EngineRegistry;
   /** The content as the studio and the picture picker see it. Drafts are part of it. */
   readonly library: Library;
-  load(): Promise<void>;
+  /** Everything, or only the items of one kind, which is much quicker. */
+  load(kind?: ItemKind): Promise<void>;
   loadReleases(): Promise<void>;
   item<K extends ItemKind>(kind: K, id: string): AdminItem<K> | undefined;
   all<K extends ItemKind>(kind: K): AdminItem<K>[];
@@ -91,14 +92,30 @@ export function createWorkspace(backend: AdminBackend, engines: EngineRegistry):
     backend,
     engines,
     library: libraryOf(store, backend),
-    async load() {
-      const [all, releases] = await Promise.all([backend.listAll(), backend.releases()]);
+    async load(wanted) {
+      const before = getState().items;
+      const [all, releases] = wanted ? [(await backend.list(wanted)) as AdminItem[]] : await Promise.all([backend.listAll(), backend.releases()]);
       const items = new Map<ItemKind, Map<string, AdminItem>>();
+      const put = (item: AdminItem) => items.set(item.kind, (items.get(item.kind) ?? new Map<string, AdminItem>()).set(item.id, item));
       for (const item of all) {
-        const known = items.get(item.kind) ?? new Map<string, AdminItem>();
-        items.set(item.kind, known.set(item.id, upToDate(item)));
+        const known = ofKind(item.kind).get(item.id);
+        // What is still the same stays the same object, so nothing on the page is drawn again for it.
+        put(known?.version === item.version && known.updatedAt === item.updatedAt ? known : upToDate(item));
       }
-      setState({ items, releases });
+      // What was saved or deleted while the list was on its way is newer than the list.
+      for (const [kind, now] of getState().items) {
+        const old = before.get(kind) ?? NO_ITEMS;
+        if (now === old || (wanted && kind !== wanted)) continue;
+        const loaded = (id: string) => items.get(kind)?.get(id)?.version ?? 0;
+        for (const [id, item] of now) if (item.version !== old.get(id)?.version && item.version > loaded(id)) put(item);
+        for (const [id, { version }] of old) if (!now.has(id) && loaded(id) <= version) items.get(kind)?.delete(id);
+      }
+      const kinds = wanted ? [wanted] : [...items.keys()];
+      const next: [ItemKind, ItemMap][] = kinds.map((kind) => {
+        const [now, loaded] = [ofKind(kind), items.get(kind) ?? NO_ITEMS];
+        return [kind, now.size === loaded.size && [...loaded].every(([id, item]) => now.get(id) === item) ? now : loaded];
+      });
+      setState(wanted ? { items: new Map([...getState().items, ...next]) } : { items: new Map(next), releases });
     },
     loadReleases: async () => setState({ releases: await backend.releases() }),
     item: <K extends ItemKind>(kind: K, id: string) => ofKind(kind).get(id) as AdminItem<K> | undefined,
@@ -129,7 +146,12 @@ export function createWorkspace(backend: AdminBackend, engines: EngineRegistry):
     async remove(items) {
       // One after the other: whatever was removed before a failure is shown as removed.
       for (const { kind, id } of items) {
-        await backend.remove(kind, id);
+        try {
+          await backend.remove(kind, id);
+        } catch (error) {
+          // Somebody else was faster. It is gone, as it should be.
+          if (!(error instanceof AdminError) || error.code !== 'not-found') throw error;
+        }
         update([], [{ kind, id }]);
       }
     },

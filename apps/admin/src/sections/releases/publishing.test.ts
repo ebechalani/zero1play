@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AdminError, type PublishedRelease, type ReleasePreview } from '@zero1/core';
 import { openWorkspace, picture } from '../../test-kit.tsx';
-import { publishAgain, publishNext, type PublishingOptions, type Step } from './publishing.ts';
+import { lookAgain, publishAgain, publishNext, type PublishingOptions, type Step } from './publishing.ts';
 
 const WORDS = { title: { en: 'Hello' }, notes: {} };
 const seen: ReleasePreview = { nextRelease: 5, changes: [{ kind: 'resource', added: ['sun'], changed: [], removed: [] }], packs: [], problems: [] };
@@ -93,6 +93,18 @@ describe('publishing', () => {
     refused.backend.releases.mockClear();
     expect(await publishNext(refused.workspace, seen, WORDS, refused.options)).toMatchObject({ type: 'failed', error: { code: 'invalid' } });
     expect(refused.backend.releases).not.toHaveBeenCalled();
+  });
+
+  it('can be asked later how it ended', async () => {
+    const { workspace, backend, state, options } = await server();
+    backend.releases.mockRejectedValueOnce(offline());
+    await expect(lookAgain(workspace, 5, options)).rejects.toMatchObject({ code: 'offline' });
+    expect(await lookAgain(workspace, 5, options)).toEqual({ type: 'failed', error: null });
+    state.releases = [release(5, 'Wissam'), release(4)];
+    expect(await lookAgain(workspace, 5, options)).toMatchObject({ type: 'overtaken', release: { release: 5 } });
+    // Somebody else has published since then. This person's own release is still the answer.
+    state.releases = [release(6, 'Wissam'), release(5), release(4)];
+    expect(await lookAgain(workspace, 5, options)).toMatchObject({ type: 'published', release: { release: 5 }, isLive: true });
   });
 
   it('sends an earlier release out again', async () => {

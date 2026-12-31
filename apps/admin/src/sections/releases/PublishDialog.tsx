@@ -9,7 +9,7 @@ import { explain } from '../../app/errors.ts';
 import { S } from '../../app/strings.ts';
 import { nextReleaseOf } from './useNextRelease.ts';
 import { playUrl } from './playUrl.ts';
-import { publishAgain, publishNext, type Outcome, type Step } from './publishing.ts';
+import { lookAgain, publishAgain, publishNext, type Outcome, type Step } from './publishing.ts';
 import { ReleaseRing } from './ReleaseRing.tsx';
 import { NewsPreview } from './ReleaseWords.tsx';
 import { R, RP } from './strings.ts';
@@ -53,18 +53,25 @@ export function PublishDialog({ task, open, onClose, onPublished }: PublishDialo
   }, [blocker]);
 
   if (!asked) return null;
-  const start = async () => {
-    const options = { who: user.name, onStep: (step: Step) => setPhase({ at: 'running', step }) };
-    const outcome = asked.type === 'next' ? await publishNext(workspace, asked.preview, asked.words, options) : await publishAgain(workspace, asked.release.release, options);
+  const tell = async (outcome: Outcome) => {
     if (outcome.type === 'published') onPublished();
     const refreshed = nextReleaseOf(workspace).refresh();
     // "The page shows it now" has to be true when somebody reads it.
     if (outcome.type === 'changed' || outcome.type === 'overtaken') await refreshed;
     setPhase({ at: 'over', outcome });
   };
+  const start = async () => {
+    const options = { who: user.name, onStep: (step: Step) => setPhase({ at: 'running', step }) };
+    await tell(asked.type === 'next' ? await publishNext(workspace, asked.preview, asked.words, options) : await publishAgain(workspace, asked.release.release, options));
+  };
   const number = asked.type === 'next' ? asked.preview.nextRelease : asked.next;
+  const look = async () => {
+    const outcome = await lookAgain(workspace, number, { who: user.name, onStep: () => {} }).catch(() => null);
+    // Still no connection. The text already says so.
+    if (outcome) await tell(outcome);
+  };
 
-  if (phase.at === 'over') return <Ending open={open} onClose={onClose} onRetry={() => void start()} outcome={phase.outcome} number={number} />;
+  if (phase.at === 'over') return <Ending open={open} onClose={onClose} onRetry={() => void start()} onLook={look} outcome={phase.outcome} number={number} />;
   if (phase.at === 'running') {
     return (
       <Dialog open={open} onClose={onClose} dismissible={false} size="sm" title={t(R.stepPublishing)} description={t(R.stayHere)} className="publish-dialog">
@@ -147,12 +154,18 @@ function Progress({ number, step }: { number: number; step: Step }) {
   );
 }
 
-function Ending({ open, onClose, onRetry, outcome, number }: { open: boolean; onClose(): void; onRetry(): void; outcome: Outcome; number: number }) {
+interface EndingProps extends Pick<PublishDialogProps, 'open' | 'onClose'> {
+  onRetry(): void;
+  /** Asks once more how it ended. */
+  onLook(): Promise<void>;
+  outcome: Outcome;
+  number: number;
+}
+
+function Ending({ open, onClose, onRetry, onLook, outcome: shown, number }: EndingProps) {
   const { t, n } = useLocale();
   const { workspace } = usePortal();
   const [isLooking, setIsLooking] = useState(false);
-  const [answer, setAnswer] = useState<Outcome>();
-  const shown = answer ?? outcome;
   const close = (label = t(R.done)) => (
     <Button variant="primary" data-autofocus onClick={onClose}>
       {label}
@@ -170,7 +183,7 @@ function Ending({ open, onClose, onRetry, outcome, number }: { open: boolean; on
         description={
           <>
             {release.restoredFrom !== null && <>{t(R.isBackOut, { number: n(release.restoredFrom) })} </>}
-            {t(isLive ? R.isOutText : R.isOutSoon)}
+            {t(isLive ? R.isOutText : isLive === null ? R.isOutUnseen : R.isOutSoon)}
           </>
         }
         className="publish-dialog"
@@ -196,13 +209,7 @@ function Ending({ open, onClose, onRetry, outcome, number }: { open: boolean; on
   if (shown.type === 'unknown') {
     const look = async () => {
       setIsLooking(true);
-      try {
-        await workspace.loadReleases();
-        const release = workspace.getState().releases.find((one) => one.release >= number);
-        setAnswer(release ? { type: 'published', release, isLive: null } : { type: 'failed', error: null });
-      } catch {
-        // Still no connection. The text already says so.
-      }
+      await onLook();
       setIsLooking(false);
     };
     return (

@@ -44,11 +44,11 @@ export function targetOf(story: Mission, { from, way }: StoryPlace): string | nu
   return way === 'hard' && scene.type === 'activity' ? (scene.nextIfHard ?? scene.next) : scene.next;
 }
 
-/** Changes one scene and leaves everything else as it is. */
-export const changeScene = (story: Mission, id: string, change: (scene: MissionScene) => MissionScene): Mission => ({
-  ...story,
-  scenes: story.scenes.map((scene) => (scene.id === id ? change(scene) : scene)),
-});
+/** Changes one scene and leaves everything else as it is. When the scene is gone or stays the same, so does the story. */
+export const changeScene = (story: Mission, id: string, change: (scene: MissionScene) => MissionScene): Mission => {
+  const scenes = story.scenes.map((scene) => (scene.id === id ? change(scene) : scene));
+  return scenes.every((scene, i) => scene === story.scenes[i]) ? story : { ...story, scenes };
+};
 
 const withWay = (scene: MissionScene, way: StoryWay, to: string | null): MissionScene => {
   if (scene.type === 'ending') return scene;

@@ -27,7 +27,7 @@ const STARTS = {
   everywhere: {
     fields: ['ui'],
     levels: ['age', 'levels'],
-    messages: ['app', 'app.wait', 'app.lost', 'saving', 'import.drop'],
+    messages: ['app', 'app.new-pictures', 'app.wait', 'app.lost', 'saving', 'import.drop'],
   },
 } as const;
 

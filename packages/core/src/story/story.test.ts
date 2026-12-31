@@ -3,7 +3,7 @@ import { resource } from '../content/test-kit.ts';
 import { zMission, type Mission, type MissionScene } from '../schema/index.ts';
 import { storyMap } from './map.ts';
 import {
-  checkStory, duplicateStory, freezeStory, insertScenes, leadTo, moveScene, newStory, placeBeside, removeScene, sceneAfterGame, scenesInOrder, storyActivityIds,
+  changeScene, checkStory, duplicateStory, freezeStory, insertScenes, leadTo, moveScene, newStory, placeBeside, removeScene, sceneAfterGame, scenesInOrder, storyActivityIds,
   storyResourceIds, targetOf, type GameScene, type StoryPlace,
 } from './story.ts';
 
@@ -47,6 +47,14 @@ describe('changing a story', () => {
     const longer = insertScenes(hello(), after('hello'), [talk('barn', null), game('sort', null)]);
     expect(order(longer)).toBe('hello barn sort count bye');
     expect(order(insertScenes(hello(), after(null), [talk('first', null)]))).toBe('first hello count bye');
+  });
+
+  it('is no change at all when the scene is gone or stays as it is', () => {
+    const before = hello();
+    const other = talk('hello', 'count', 'Good morning!');
+    expect(changeScene(before, 'gone', () => other)).toBe(before);
+    expect(changeScene(before, 'hello', (scene) => scene)).toBe(before);
+    expect(changeScene(before, 'hello', () => other).scenes).toEqual([other, ...before.scenes.slice(1)]);
   });
 
   it('gives a game a way of its own for whoever found it hard, which comes back by itself', () => {

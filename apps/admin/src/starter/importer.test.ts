@@ -119,6 +119,28 @@ describe('adding the starter collection', () => {
     expect(workspace.library.resource('p001')).toBeUndefined();
   });
 
+  it('does not bring back what somebody deletes while the rest is on its way', async () => {
+    const { workspace, starter, uploads, upload, saves, there } = await portal(60);
+    const gone: { kind: 'resource'; id: string; name: string; removedAt: string }[] = [];
+    workspace.backend.removed = async () => gone;
+    await starter.look();
+    uploads.mockImplementation(async (...file) => {
+      // The first portion is there, and the administrator does not like one of its pictures. A colleague was faster with one of the next.
+      if (uploads.mock.calls.length === 30) {
+        await workspace.remove([{ kind: 'resource', id: 'p003' }]);
+        for (const id of ['p003', 'p040']) gone.push({ kind: 'resource', id, name: id, removedAt: '2026-01-02T00:00:00.000Z' });
+      }
+      return upload(...file);
+    });
+    await starter.start();
+    expect(starter.getState()).toMatchObject({ phase: 'complete', error: null });
+    const saved = saves.mock.calls.flatMap(([items]) => items.map(({ id }) => id));
+    expect(saved.filter((id) => id === 'p003')).toHaveLength(1);
+    expect(saved).not.toContain('p040');
+    expect(workspace.library.resource('p003')).toBeUndefined();
+    expect(there()).toBe(58);
+  });
+
   it('goes on around something that somebody else adds at the same time', async () => {
     const { workspace, starter, save, saves, there } = await portal(5);
     await starter.look();

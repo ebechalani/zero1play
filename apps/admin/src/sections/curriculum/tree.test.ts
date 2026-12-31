@@ -95,29 +95,69 @@ describe('changing it', () => {
     expect(drawn(treeOf(now).roots).slice(5, 10)).toEqual(['   blue', '   a', '   b', '   c', '   d']);
   });
   it('moves a branch to another place, with everything below it', () => {
-    const after = apply(items, moving(items, 'colours', 'kg2', 0));
+    const after = apply(items, moving(items, 'colours', 'kg2', null));
     expect(drawn(treeOf(after).roots)).toEqual(['school', ' kg1', '  shapes', ' kg2', '  colours', '   red', '    see-red', '   blue']);
     expectOneList(after);
-    const back = apply(after, moving(after, 'colours', 'kg1', 0));
+    const back = apply(after, moving(after, 'colours', 'kg1', null));
     expect(drawn(treeOf(back).roots)).toEqual(drawn(treeOf(items).roots));
     expectOneList(back);
   });
+  it('moves it behind the neighbour that somebody has chosen, wherever that one is by then', () => {
+    const lessons = (all: readonly Item[]) => treeOf(all).byId.get('colours')!.children.map(({ id }) => id);
+    const now = apply(items, adding(items, ['green', 'white'].map((id) => node(id, 'colours', 'lesson'))));
+    const sorted = apply(now, sorting(now, 'colours', ['white', 'blue', 'green', 'red']));
+    const after = apply(sorted, moving(sorted, 'red', 'colours', 'blue'));
+    expect(lessons(after)).toEqual(['white', 'blue', 'red', 'green']);
+    expectOneList(after);
+    // It has left for somewhere else.
+    const without = sorted.filter(({ id }) => id !== 'blue');
+    expect(lessons(apply(without, moving(without, 'white', 'colours', 'blue')))).toEqual(['green', 'red', 'white']);
+  });
   it('finds a place for what has lost its own', () => {
     const without = items.filter(({ id }) => id !== 'kg1');
-    const after = apply(without, moving(without, 'shapes', 'kg2', 0));
+    const after = apply(without, moving(without, 'shapes', 'kg2', null));
     expect(drawn(treeOf(after).roots)).toEqual(['school', ' kg2', '  shapes']);
     expect(drawn(treeOf(after).lost)).toEqual(['colours', ' red', '  see-red', ' blue']);
   });
   it('sorts the entries of one place, and keeps what somebody added meanwhile', () => {
     const now = apply(items, adding(items, [node('kg3', 'school', 'grade')]));
-    const after = apply(now, sorting(now, ['kg2', 'kg1']));
+    const after = apply(now, sorting(now, 'school', ['kg2', 'kg1']));
     expect(drawn(treeOf(after).roots)).toEqual(['school', ' kg2', ' kg1', '  colours', '   red', '    see-red', '   blue', '  shapes', ' kg3']);
     expectOneList(after);
   });
+  it('sorts what has lost its place just as well', () => {
+    const without = items.filter(({ id }) => id !== 'kg1');
+    const after = apply(without, sorting(without, null, ['shapes', 'colours']));
+    expect(drawn(treeOf(after).lost)).toEqual(['shapes', 'colours', ' red', '  see-red', ' blue']);
+    expect(drawn(treeOf(after).roots)).toEqual(['school', ' kg2']);
+    // The first one may have been deleted meanwhile.
+    expect(apply(without, sorting(without, null, ['gone', 'shapes', 'colours']))).toEqual(after);
+  });
+  it('stops when the place is gone, and leaves everything as it is', () => {
+    for (const change of [() => adding(items, [node('green', 'gone', 'lesson')]), () => moving(items, 'red', 'gone', null), () => moving(items, 'gone', 'kg1', null), () => sorting(items, 'gone', ['red']), () => sorting(items, 'colours', ['gone'])]) {
+      expect(change).toThrow(expect.objectContaining({ code: 'not-found' }));
+    }
+  });
+  it('does not add again what was saved, when only the answer had got lost', () => {
+    const [green, below] = [node('green', 'colours', 'lesson'), node('see-green', 'green', 'objective')];
+    const now = apply(items, adding(items, [green]));
+    expect(adding(now, [green])).toEqual({ create: [], change: [] });
+    expect(adding(now, [green, below]).create?.map(({ data }) => data.id)).toEqual(['see-green']);
+  });
   it('deletes from the bottom up and takes the links out of the games', () => {
-    const { change, remove } = removing(treeOf(items).byId.get('colours')!, [game('one', 'see-red', 'shapes'), game('two', 'shapes')]);
+    const { change, remove } = removing(items, [game('one', 'see-red', 'shapes'), game('two', 'shapes')], treeOf(items).byId.get('colours')!);
     expect(remove?.map(({ id }) => id)).toEqual(['blue', 'see-red', 'red', 'colours']);
     expect(change?.map(({ id, to }) => [id, to({ objectiveIds: ['see-red', 'shapes'] } as never)])).toEqual([['one', { objectiveIds: ['shapes'] }]]);
+  });
+  it('leaves alone what somebody else has moved away or added in the meantime', () => {
+    const seen = treeOf(items).byId.get('colours')!;
+    const moved = apply(items, moving(items, 'red', 'shapes', null));
+    const now = apply(moved, adding(moved, [node('green', 'colours', 'lesson')]));
+    const { change, remove } = removing(now, [game('one', 'see-red', 'blue')], seen);
+    expect(remove?.map(({ id }) => id)).toEqual(['blue', 'colours']);
+    expect(change?.map(({ to }) => to({ objectiveIds: ['see-red', 'blue'] } as never))).toEqual([{ objectiveIds: ['see-red'] }]);
+    // Somebody else was faster, and everything is gone already.
+    expect(removing([], [game('one', 'shapes')], seen)).toEqual({ change: [], remove: [] });
   });
   it('makes a sample real, with everything below it', () => {
     const sample = [node('a', null, 'curriculum', 0, { sample: true }), node('b', 'a', 'grade', 1, { sample: true }), node('c', 'a', 'grade', 2)].map(item);

@@ -1,12 +1,13 @@
 import { type ComponentType } from 'react';
 import { createHashRouter, type RouteObject } from 'react-router';
-import { PageFailed } from './failures.tsx';
+import { loadScreen } from '@zero1/ui';
+import { PageFailed, PageNotLoaded } from './failures.tsx';
 import { Frame, PageLoading } from './Frame.tsx';
 
 /** A page is loaded when it is first opened. Its file exports a component called `Screen`. */
 const page = (path: string, load: () => Promise<{ Screen: ComponentType }>): RouteObject => ({
   path,
-  lazy: async () => ({ Component: (await load()).Screen }),
+  lazy: async () => ({ Component: await loadScreen(load, PageNotLoaded) }),
   errorElement: <PageFailed />,
 });
 

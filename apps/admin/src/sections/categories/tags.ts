@@ -1,8 +1,10 @@
 // Things carry tags as plain words, in any language. Here the words and the translated tags come together.
-import { LANGS, searchKey, type AdminItem, type LocalizedText, type Resource, type Tag } from '@zero1/core';
-import { changeOf, type Change } from './changes.ts';
+import { AdminError, LANGS, searchKey, type AdminItem, type LocalizedText, type Resource, type Status, type Tag } from '@zero1/core';
+import { lostTexts, writeOver } from '../../parts/two-writers.ts';
+import { changeOf, type Change, type Changes, type Done } from './changes.ts';
 
 type Thing = Pick<AdminItem<'resource'>, 'id' | 'data'>;
+type TagItem = Pick<AdminItem<'tag'>, 'id' | 'data'>;
 
 const keysOf = (name: LocalizedText) => Object.values(name).map(searchKey).filter(Boolean);
 /** The word that things carry for a tag: the English one, when there is one. */
@@ -67,6 +69,42 @@ export function renameOn(things: readonly Thing[], old: ReadonlySet<string>, nam
 /** One name out of several: what the first one lacks comes from the others. */
 export const joinNames = (names: readonly LocalizedText[]): LocalizedText =>
   Object.fromEntries(LANGS.flatMap((lang) => names.flatMap((name) => name[lang]?.trim() || []).slice(0, 1).map((text) => [lang, text])));
+
+/* These are worked out from the newest tags and things. Somebody else may have renamed a tag a
+   moment ago, and then the things carry a word that nobody has seen here yet. */
+
+const dataOf = (tags: readonly TagItem[]) => tags.map(({ data }) => data);
+
+/** What somebody has written in place of the names they have `seen`. The things go along. */
+export function renaming(tags: readonly TagItem[], things: readonly Thing[], seen: TagItem, mine: LocalizedText, status?: Status): Changes {
+  const { id } = seen;
+  const name = writeOver(tags.find((tag) => tag.id === id)?.data.name, seen.data.name, mine);
+  return { change: [changeOf({ kind: 'tag', id }, (data) => ({ ...data, name }), status), ...renameOn(things, wordsOf(dataOf(tags), [id]), name)] };
+}
+
+export const deleting = (tags: readonly TagItem[], things: readonly Thing[], ids: readonly string[]): Changes => ({
+  change: reword(things, wordsOf(dataOf(tags), ids), null),
+  remove: ids.map((id) => ({ kind: 'tag', id })),
+});
+
+/** The first tag stays, and gets what the others have. */
+export function joining(tags: readonly TagItem[], things: readonly Thing[], ids: readonly string[]): Changes {
+  const [first, ...others] = ids.map((id) => tags.find((tag) => tag.id === id));
+  if (!first) throw new AdminError('not-found', `tag:${ids[0]}`);
+  const name = joinNames([first, ...others].flatMap((tag) => tag?.data.name ?? []));
+  return {
+    change: [changeOf({ kind: 'tag', id: first.id }, (data) => ({ ...data, name })), ...reword(things, wordsOf(dataOf(tags), ids), wordFor(name))],
+    remove: ids.slice(1).map((id) => ({ kind: 'tag', id })),
+  };
+}
+
+/** What somebody else has called it since it was opened, when that is gone now. */
+export const lostNames =
+  (opened: AdminItem<'tag'> | AdminItem<'skill'>, name: LocalizedText) =>
+  ({ before }: Done): string[] => {
+    const theirs = before.find(({ kind, id }) => kind === opened.kind && id === opened.id) as typeof opened | undefined;
+    return lostTexts(theirs?.data.name, opened.data.name, name);
+  };
 
 /** Another tag that already has one of these names. */
 export function sameName(tags: readonly Tag[], id: string | null, name: LocalizedText): Tag | undefined {

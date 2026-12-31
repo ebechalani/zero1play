@@ -3,15 +3,17 @@ import { useLocation, useNavigate } from 'react-router';
 import { useStore } from 'zustand';
 import type { AdminItem, ItemKind, Status } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
-import { Button, cx, Dialog, IconButton, Menu, Panel, RadioCards, Toggle, useToast, type MenuEntry } from '@zero1/ui';
+import { Button, cx, IconButton, Menu, Panel, RadioCards, Toggle, useToast, type MenuEntry } from '@zero1/ui';
 import { useWorkspace } from '../app/context.tsx';
 import { editorPath } from '../app/nav.ts';
 import { whereUsed } from '../app/references.ts';
+import { ConflictDialog } from './ConflictDialog.tsx';
 import { History } from './History.tsx';
 import { ItemLink } from './ItemLink.tsx';
 import { P, S } from './strings.ts';
 import { useAskBeforeLeaving } from './useAskBeforeLeaving.ts';
 import type { Draft } from './useDraft.ts';
+import { useFresh } from './useFresh.ts';
 import { useRemove } from './useRemove.tsx';
 
 export interface ItemPageProps<K extends ItemKind> {
@@ -44,6 +46,7 @@ export function ItemPage<K extends ItemKind>({ draft, title, back, children, asi
   const remove = useRemove();
   const [history, setHistory] = useState(false);
   const { saved, isDirty, kind, id } = draft;
+  useFresh(draft);
 
   const save = async () => {
     if (await draft.save()) toast.success(t(S.saved));
@@ -109,24 +112,7 @@ export function ItemPage<K extends ItemKind>({ draft, title, back, children, asi
       </div>
 
       <History kind={kind} id={id} open={history} onClose={() => setHistory(false)} onRestored={draft.reset} />
-      <Dialog
-        open={draft.conflict}
-        onClose={() => void draft.resolve('theirs')}
-        dismissible={false}
-        size="sm"
-        icon="warning"
-        tone="yellow"
-        title={t(S.conflictTitle)}
-        description={t(S.conflictText, { who: saved?.updatedBy ?? '' })}
-        footer={
-          <>
-            <Button onClick={() => void draft.resolve('theirs')}>{t(S.keepTheirs)}</Button>
-            <Button variant="primary" onClick={() => void draft.resolve('mine')}>
-              {t(S.keepMine)}
-            </Button>
-          </>
-        }
-      />
+      <ConflictDialog draft={draft} />
     </div>
   );
 }
@@ -182,11 +168,11 @@ export function useSaveKey(isOn: boolean, save: () => unknown) {
   });
 }
 
-/** Asks before unsaved changes are lost, inside the portal and when the window closes. */
-export function useLeaveGuard(isDirty: boolean) {
+/** Asks before unsaved changes are lost, inside the portal and when the window closes. Going to its `own` address is not leaving a page. */
+export function useLeaveGuard(isDirty: boolean, onLeave?: () => void, own?: string) {
   const { t } = useLocale();
   const [free] = useState({ current: false });
-  useAskBeforeLeaving(() => isDirty && !free.current, { title: t(S.leaveTitle), message: t(S.leaveText), danger: true });
+  useAskBeforeLeaving((to) => isDirty && !free.current && to !== own, { title: t(S.leaveTitle), message: t(S.leaveText), danger: true }, onLeave);
   useEffect(() => {
     if (!isDirty) return;
     const ask = (event: BeforeUnloadEvent) => event.preventDefault();

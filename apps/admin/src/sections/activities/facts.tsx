@@ -6,8 +6,8 @@ import { StudioProvider, useStudio, type StudioNotes } from '@zero1/studio';
 import { S as EDITOR } from '@zero1/studio/editor/strings.ts';
 import { S as SHELVES } from '@zero1/studio/library/strings.ts';
 import { useWorkspace } from '../../app/context.tsx';
+import { changeItems } from '../../parts/change-items.ts';
 import { S } from './strings.ts';
-import { changeItems } from './together.ts';
 
 export const withFacts = (picture: Resource, { name, attributes }: Partial<ResourceNote>): Resource => ({
   ...picture,

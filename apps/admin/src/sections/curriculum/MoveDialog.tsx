@@ -6,7 +6,7 @@ import { S as K } from '../../parts/strings.ts';
 import { S as C } from '../categories/strings.ts';
 import { useChanges } from '../categories/useChanges.ts';
 import { LEVELS, S } from './strings.ts';
-import { matches, moving, placesFor, wayTo, type Entry } from './tree.ts';
+import { matches, moving, placesFor, wayTo, withNewest, type Entry } from './tree.ts';
 import { useNameOf } from './useNameOf.ts';
 import { turn, useShown, view } from './view.ts';
 
@@ -20,7 +20,8 @@ export function MoveDialog({ entry, onClose }: { entry: Entry; onClose(): void }
   const id = useId();
   const [words, setWords] = useState('');
   const places = useMemo(() => placesFor(tree, entry), [tree, entry]);
-  const [placeId, setPlaceId] = useState(entry.parent?.id);
+  // Something without a place goes to the only one there is, unless there are more to choose from.
+  const [placeId, setPlaceId] = useState(entry.parent?.id ?? (places.length === 1 ? places[0].id : undefined));
   const place = tree.byId.get(placeId ?? '');
   const now = entry.parent?.children.indexOf(entry) ?? -1;
   const neighbours = place?.children.filter((one) => one !== entry) ?? [];
@@ -39,7 +40,9 @@ export function MoveDialog({ entry, onClose }: { entry: Entry; onClose(): void }
   const isSame = isHere && index === now;
   const move = async () => {
     if (!place || isSame) return;
-    if (!(await run(moving(workspace.all('curriculum'), entry.id, place.id, index), t(S.moved, { name: nameOf(entry), place: nameOf(place) })))) return;
+    const after = neighbours[index - 1]?.id ?? null;
+    const plan = withNewest(workspace, (items) => moving(items, entry.id, place.id, after));
+    if (!(await run(plan, t(S.moved, { name: nameOf(entry), place: nameOf(place) })))) return;
     turn([...wayTo(place), place], true);
     onClose();
     view.setState({ wanted: { id: entry.id, name: 'more' } });
@@ -62,10 +65,11 @@ export function MoveDialog({ entry, onClose }: { entry: Entry; onClose(): void }
       }
     >
       <div className="move">
-        {places.length > 1 && (
+        {places.length === 0 && <p>{t(S.noPlace)}</p>}
+        {(places.length > 1 || (places.length === 1 && !entry.parent)) && (
           <fieldset>
             <legend>{t(S.below)}</legend>
-            <SearchField label={t(S.find)} value={words} onChange={setWords} />
+            {places.length > 1 && <SearchField label={t(S.find)} value={words} onChange={setWords} />}
             <div ref={list} className="move-places" style={{ '--places': places.length } as CSSProperties}>
               {found.map((one) => (
                 <label key={one.id} style={{ paddingInlineStart: `${words ? 0.75 : 0.75 + wayTo(one).length * 1.25}rem` }}>

@@ -86,7 +86,7 @@ describe('a free place', () => {
     // Number Kingdom on a phone, taken from the running app.
     const finds = [{ x: 0.08, y: 0.48 }, { x: 0.71, y: 0.78 }, { x: 0.88, y: 0.45 }, { x: 0.3, y: 0.86 }];
     const shown = shownAt(layoutOf(phone, 7, 0, false), PICTURE, finds).map(({ x, y }) => [Math.round(x), Math.round(y)]);
-    expect(shown).toEqual([[67, 485], [322, 466], [322, 380], [124, 604]]);
+    expect(shown).toEqual([[122, 538], [322, 466], [322, 380], [67, 661]]);
   });
   it('is a different one for each of twelve discoveries in a world full of games', () => {
     const spots: { x: number; y: number }[] = [];

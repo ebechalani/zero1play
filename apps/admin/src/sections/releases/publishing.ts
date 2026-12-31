@@ -60,7 +60,16 @@ export async function publishAgain(workspace: Workspace, earlier: number, option
   return run(workspace, next, () => workspace.backend.restoreRelease(earlier), options);
 }
 
-async function run(workspace: Workspace, expected: number, publish: () => Promise<PublishedRelease>, { who, onStep, fetch: request = fetch, wait = pause }: PublishingOptions): Promise<Outcome> {
+/** For somebody who asks once more how it ended. Fails while there is still no connection. */
+export async function lookAgain(workspace: Workspace, expected: number, options: PublishingOptions): Promise<Outcome> {
+  await workspace.loadReleases();
+  const found = newest(workspace, expected, options.who);
+  if (!found) return { type: 'failed', error: null };
+  return found.publishedBy === options.who ? published(workspace, found, options) : { type: 'overtaken', release: found };
+}
+
+async function run(workspace: Workspace, expected: number, publish: () => Promise<PublishedRelease>, options: PublishingOptions): Promise<Outcome> {
+  const { who, onStep, wait = pause } = options;
   onStep('publishing');
   let release: PublishedRelease;
   try {
@@ -75,6 +84,10 @@ async function run(workspace: Workspace, expected: number, publish: () => Promis
     if (found.publishedBy !== who || code === 'busy') return { type: 'overtaken', release: found };
     release = found;
   }
+  return published(workspace, release, options);
+}
+
+async function published(workspace: Workspace, release: PublishedRelease, { onStep, fetch: request = fetch, wait = pause }: PublishingOptions): Promise<Outcome> {
   onStep('arriving');
   const isLive = await hasArrived(workspace, release.release, request, wait);
   // The list is a help and not the result: when it cannot be read, the new release is still out.
@@ -82,16 +95,22 @@ async function run(workspace: Workspace, expected: number, publish: () => Promis
   return { type: 'published', release, isLive };
 }
 
-/** What was published since then, best by this person. Null when there is nothing, undefined when nobody can tell. */
+/** What was published since then, best by this person. */
+function newest(workspace: Workspace, number: number, who: string): PublishedRelease | null {
+  const found = workspace.getState().releases.filter(({ release }) => release >= number);
+  return found.find(({ publishedBy }) => publishedBy === who) ?? found[0] ?? null;
+}
+
+/** The same, asked for with patience. Null when there is nothing, undefined when nobody can tell. */
 async function findRelease(workspace: Workspace, number: number, who: string, isPatient: boolean, wait: (ms: number) => Promise<void>): Promise<PublishedRelease | null | undefined> {
   let answer: null | undefined;
   for (const delay of isPatient ? SEARCH_DELAYS_MS : [SEARCH_DELAYS_MS[0]]) {
     await wait(delay);
     try {
       await workspace.loadReleases();
-      const found = workspace.getState().releases.filter(({ release }) => release >= number);
-      if (found.length > 0) return found.find(({ publishedBy }) => publishedBy === who) ?? found[0];
       answer = null;
+      const found = newest(workspace, number, who);
+      if (found) return found;
     } catch {
       answer = undefined;
     }

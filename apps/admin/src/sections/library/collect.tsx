@@ -1,7 +1,7 @@
 // Putting things into a collection, one that exists or a new one.
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { newId, zCollection } from '@zero1/core';
+import { AdminError, newId, zCollection, type SaveInput } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
 import { Button, Dialog, SelectField, TextField, useToast } from '@zero1/ui';
 import { useItems, useWorkspace } from '../../app/context.tsx';
@@ -10,7 +10,7 @@ import { S } from './strings.ts';
 
 const NEW = 'new';
 
-/** Adds things to a collection, or makes one for them. True when it worked. */
+/** Adds things to a collection, or makes one with this name for them. True when it worked. */
 function useCollect() {
   const { t, lang } = useLocale();
   const workspace = useWorkspace();
@@ -18,17 +18,18 @@ function useCollect() {
   const toast = useToast();
   const navigate = useNavigate();
   return useCallback(
-    async (thingIds: readonly string[], collection: { id: string } | { name: string }): Promise<boolean> => {
-      const known = 'id' in collection ? workspace.item('collection', collection.id) : undefined;
-      const id = known?.id ?? newId('col');
-      const data = known?.data ?? zCollection.parse({ id, name: { [lang]: 'name' in collection ? collection.name.trim() : '' }, resourceIds: [] });
+    async (thingIds: readonly string[], id: string, newName?: string): Promise<boolean> => {
       const saved = await attempt(() =>
-        workspace.save({
-          kind: 'collection', id, status: known?.status ?? 'draft', inCore: known?.inCore ?? true, baseVersion: known?.version ?? null,
-          data: { ...data, resourceIds: [...new Set([...data.resourceIds, ...thingIds])] },
+        workspace.change((): SaveInput[] => {
+          // As it is by now: somebody else may have put something into it as well.
+          const known = workspace.item('collection', id);
+          if (!known && newName === undefined) throw new AdminError('not-found', id);
+          const data = known?.data ?? zCollection.parse({ id, name: {}, resourceIds: [] });
+          const next = { ...data, name: newName === undefined ? data.name : { ...data.name, [lang]: newName }, resourceIds: [...new Set([...data.resourceIds, ...thingIds])] };
+          return [{ kind: 'collection', id, data: next, status: known?.status ?? 'draft', inCore: known?.inCore ?? true, baseVersion: known?.version ?? null }];
         }),
       );
-      if (saved) toast.success(t(S.added, { name: t(saved.data.name) }), { action: { label: t(S.open), onAction: () => void navigate(`/collections/${id}`) } });
+      if (saved) toast.success(t(S.added, { name: t(workspace.item('collection', id)?.data.name) }), { action: { label: t(S.open), onAction: () => void navigate(`/collections/${id}`) } });
       return saved !== undefined;
     },
     [t, lang, workspace, attempt, toast, navigate],
@@ -42,31 +43,37 @@ export function CollectDialog({ thingIds, open, onClose }: { thingIds: readonly 
   const collect = useCollect();
   const [chosen, setChosen] = useState<string | null>(null);
   const [name, setName] = useState('');
+  /** Of a new collection. It stays the same while the window is open. When only the answer gets lost, there are not two of them. */
+  const [fresh, setFresh] = useState(() => newId('col'));
   const [busy, setBusy] = useState(false);
   // Nothing is suggested when there is a choice: thirty things in the wrong collection are a nuisance.
   const id = chosen ?? (collections.length > 0 ? '' : NEW);
   const isReady = id === NEW ? name.trim() !== '' : id !== '';
+  const close = () => {
+    setFresh(newId('col'));
+    onClose();
+  };
   const add = async () => {
     if (!isReady || busy) return;
     setBusy(true);
-    const done = await collect(thingIds, id === NEW ? { name } : { id });
+    const done = await (id === NEW ? collect(thingIds, fresh, name.trim()) : collect(thingIds, id));
     setBusy(false);
     if (!done) return;
     setName('');
     setChosen(null);
-    onClose();
+    close();
   };
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={close}
       size="sm"
       icon="collection"
       title={t(S.addTo)}
       onSubmit={() => void add()}
       footer={
         <>
-          <Button onClick={onClose}>{t(S.cancel)}</Button>
+          <Button onClick={close}>{t(S.cancel)}</Button>
           <Button type="submit" variant="primary" disabled={!isReady} loading={busy}>
             {t(S.add)}
           </Button>

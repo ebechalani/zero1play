@@ -85,7 +85,7 @@ export function planEntries({ rows, columns, lang }: Reading, parent: Entry): Pl
 }
 
 /** How it will look below `parent`: the new entries, and those that they stand below. */
-export function previewOf(items: readonly Item[], { nodes, known }: Plan, parent: Entry): { entry: Entry; depth: number }[] {
+export function previewOf(items: readonly Item[], { nodes, known }: Pick<Plan, 'nodes' | 'known'>, parent: Entry): { entry: Entry; depth: number }[] {
   const shown = new Set([...known, ...nodes.map(({ id }) => id)]);
   const list = (entries: readonly Entry[], depth: number): { entry: Entry; depth: number }[] => entries.filter(({ id }) => shown.has(id)).flatMap((entry) => [{ entry, depth }, ...list(entry.children, depth + 1)]);
   return list(treeOf(items, nodes).byId.get(parent.id)?.children ?? [], 0);

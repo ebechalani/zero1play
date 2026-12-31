@@ -3,19 +3,24 @@ import { LANGS, type Lang, type LocalizedText, type SaveInput } from '@zero1/cor
 import type { Phrase } from '@zero1/i18n';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { Workspace } from '../../app/workspace.ts';
+import { isLost } from '../../parts/two-writers.ts';
 import { groupBy } from '../library/find.ts';
 import { canBeSaved, isSame, tidy } from './check.ts';
 import { ownText } from './texts.ts';
 
 /** What stands in the place of a text. Nothing stands for the one that comes with the app. */
-interface Wording {
+export interface Wording {
   phrase: Phrase;
   lang: Lang;
   text: string;
 }
+interface Typed extends Wording {
+  /** What stood there when somebody began to type. */
+  seen: string;
+}
 interface EditsState {
   /** What is not on the server yet, by its cell. */
-  typed: ReadonlyMap<string, Wording>;
+  typed: ReadonlyMap<string, Typed>;
   /** What was there before each change, the last one at the end. */
   steps: readonly Wording[];
   isSaving: boolean;
@@ -36,6 +41,8 @@ export interface Edits extends StoreApi<EditsState> {
   ownOf(id: string): LocalizedText;
   /** Tells people that saving failed, wherever they are by then. What it returns takes the message away again. */
   warn(problem: unknown): () => void;
+  /** Tells people which texts of somebody else they have just written over without knowing it. */
+  tellLost(wordings: readonly Wording[]): void;
 }
 
 const PAUSE_MS = 900;
@@ -43,8 +50,10 @@ export const cellOf = (id: string, lang: Lang) => `${id}:${lang}`;
 export const isIncomplete = ({ phrase, lang, text }: Wording) => !canBeSaved(phrase, lang, text);
 
 /** One save for every text that becomes different. Written on top of the newest version, language by language. */
-function inputsFor(workspace: Workspace, wordings: readonly Wording[]): SaveInput[] {
-  return [...groupBy(wordings, ({ phrase }) => phrase.id)].flatMap(([id, parts]): SaveInput[] => {
+function inputsFor(workspace: Workspace, wordings: readonly Typed[]): SaveInput[] {
+  // Somebody who thought better of it has written nothing.
+  const written = wordings.filter(({ text, seen }) => text !== seen);
+  return [...groupBy(written, ({ phrase }) => phrase.id)].flatMap(([id, parts]): SaveInput[] => {
     const item = workspace.item('translation', id);
     const before = ownText(item);
     const text = { ...before };
@@ -66,9 +75,13 @@ export function createEdits(workspace: Workspace): Edits {
   let open: string | null = null;
   let unwarn = () => {};
 
-  const now = (id: string, lang: Lang) => getState().typed.get(cellOf(id, lang))?.text ?? ownText(workspace.item('translation', id))[lang] ?? '';
+  const saved = (id: string, lang: Lang) => ownText(workspace.item('translation', id))[lang] ?? '';
+  const now = (id: string, lang: Lang) => getState().typed.get(cellOf(id, lang))?.text ?? saved(id, lang);
   const put = (wording: Wording) => {
-    setState({ typed: new Map(getState().typed).set(cellOf(wording.phrase.id, wording.lang), wording) });
+    const { typed } = getState();
+    const { id } = wording.phrase;
+    const cell = cellOf(id, wording.lang);
+    setState({ typed: new Map(typed).set(cell, { ...wording, seen: typed.get(cell)?.seen ?? saved(id, wording.lang) }) });
     clearTimeout(timer);
     timer = setTimeout(() => void edits.save(), PAUSE_MS);
   };
@@ -80,28 +93,55 @@ export function createEdits(workspace: Workspace): Edits {
     setState({ steps });
   };
 
+  /** What somebody else has written there since `wordings` were begun. */
+  const lostBy = (wordings: readonly Typed[]): Typed[] =>
+    wordings.flatMap(({ phrase, lang, text, seen }) => {
+      const theirs = saved(phrase.id, lang);
+      return isLost(theirs, seen, text) ? [{ phrase, lang, text: theirs, seen }] : [];
+    });
+  /** Going back leads to what really stood there, and not past it. */
+  const stepsWith = (lost: readonly Typed[]): readonly Wording[] => {
+    const steps = [...getState().steps];
+    for (const { seen, ...theirs } of lost) {
+      const last = steps.findLastIndex(({ phrase, lang, text }) => cellOf(phrase.id, lang) === cellOf(theirs.phrase.id, theirs.lang) && text === seen);
+      if (last >= 0) steps[last] = theirs;
+    }
+    return steps;
+  };
+
   const saveAll = async () => {
     for (let cells = complete(); cells.length > 0; cells = complete()) {
       setState({ isSaving: true });
+      const wordings = cells.map(([, wording]) => wording);
+      let lost: Typed[] = [];
       try {
-        await workspace.change(() => inputsFor(workspace, cells.map(([, wording]) => wording)));
+        await workspace.change(() => {
+          lost = lostBy(wordings);
+          return inputsFor(workspace, wordings);
+        });
       } catch (problem) {
         setState({ isSaving: false, problem });
         unwarn();
         unwarn = edits.warn(problem);
         return;
       }
-      // What was typed in the meantime stays for the next round.
+      // What was typed in the meantime stays for the next round, on top of what is saved now.
       const typed = new Map(getState().typed);
-      for (const [cell, wording] of cells) if (typed.get(cell) === wording) typed.delete(cell);
-      setState({ typed, isSaving: false, problem: null });
+      for (const [cell, wording] of cells) {
+        const latest = typed.get(cell);
+        if (latest === wording) typed.delete(cell);
+        else if (latest) typed.set(cell, { ...latest, seen: wording.text });
+      }
+      setState({ typed, steps: stepsWith(lost), isSaving: false, problem: null });
       unwarn();
+      if (lost.length > 0) edits.tellLost(lost);
     }
   };
 
   const edits: Edits = {
     ...store,
     warn: () => () => {},
+    tellLost: () => {},
     write(phrase, lang, written) {
       const cell = cellOf(phrase.id, lang);
       const before = { phrase, lang, text: now(phrase.id, lang) };

@@ -131,6 +131,11 @@ export const R = defineStrings('admin.releases', {
     fr: 'Elle est enregistrée, mais les applications ne la voient pas encore. Cela peut prendre quelques minutes. Si rien ne change, publiez de nouveau.',
     ar: 'حُفظ الإصدار، لكن التطبيقات لا تراه بعد. قد يستغرق ذلك بضع دقائق. إن بقي الأمر كذلك فانشر مرة أخرى.',
   },
+  isOutUnseen: {
+    en: 'It is saved. Whether the apps see it already could not be checked, because the content server did not answer. Have a look in the app later.',
+    fr: 'Elle est enregistrée. Impossible de vérifier si les applications la voient déjà : le serveur de contenu n’a pas répondu. Regardez plus tard dans l’application.',
+    ar: 'حُفظ الإصدار، لكن تعذّر التحقق من وصوله إلى التطبيقات لأن خادم المحتوى لم يُجب. افتح التطبيق لاحقًا وتأكد.',
+  },
   isBackOut: { en: 'It brings back the content of release {number}.', fr: 'Elle rétablit le contenu de la version {number}.', ar: 'يعيد محتوى الإصدار {number}.' },
   seeInApp: { en: 'See it in the app', fr: 'Voir dans l’application', ar: 'عرضه في التطبيق' },
   done: { en: 'Done', fr: 'Terminé', ar: 'تم' },

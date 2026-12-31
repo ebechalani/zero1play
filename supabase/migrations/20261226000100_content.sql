@@ -173,6 +173,7 @@ create trigger content_files_record after insert on public.content_files
 
 -- Saves several items in one transaction. Runs with the caller's own rights, so
 -- row level security applies. A base version that no longer matches cancels everything.
+-- What was deleted does not exist for anybody, so something new can have its id.
 -- The answer is one list and not a set of rows, of which Supabase returns 1000 at most.
 create function public.save_content_items(items jsonb) returns jsonb
 language plpgsql security invoker set search_path = ''
@@ -189,7 +190,9 @@ begin
     if item ->> 'baseVersion' is null then
       insert into public.content_items (kind, id, status, in_core, data)
       values (item ->> 'kind', item ->> 'id', item ->> 'status', (item ->> 'inCore')::boolean, item -> 'data')
-      on conflict (kind, id) do nothing
+      on conflict (kind, id) do update
+      set status = excluded.status, in_core = excluded.in_core, data = excluded.data, deleted_at = null
+      where content_items.deleted_at is not null
       returning * into saved;
     else
       update public.content_items c

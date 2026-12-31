@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { DifficultyPresets } from '@zero1/core';
 import { useT } from '@zero1/i18n';
-import { useItem } from '../../app/context.tsx';
+import { useItem, useWorkspace } from '../../app/context.tsx';
 import { changeOf } from '../categories/changes.ts';
 import { useChanges } from '../categories/useChanges.ts';
 import { withLevels } from './presets.ts';
@@ -23,15 +23,19 @@ export interface LevelsDraft {
 /** What easy, medium and hard mean, while somebody is changing it. Only the games that were changed here are saved, so nobody writes over the work of somebody else. */
 export function useLevels(): LevelsDraft {
   const t = useT();
+  const workspace = useWorkspace();
   const { run, isBusy } = useChanges();
   const saved = useItem('difficulty', LEVELS_ID)?.data.presets;
   const [mine, setMine] = useState<DifficultyPresets>({});
   const presets = useMemo(() => withLevels(saved, mine), [saved, mine]);
   const save = async () => {
-    const changes = saved
-      ? { change: [changeOf({ kind: 'difficulty', id: LEVELS_ID }, (data) => ({ ...data, presets: withLevels(data.presets, mine) }), 'published')] }
-      : { create: [{ kind: 'difficulty' as const, data: { id: LEVELS_ID, presets } }] };
-    if (await run(changes, t(S.levelsSaved))) setMine({});
+    // Somebody else may have been the first one to change a level.
+    const make = () =>
+      workspace.item('difficulty', LEVELS_ID)
+        ? { change: [changeOf({ kind: 'difficulty', id: LEVELS_ID }, (data) => ({ ...data, presets: withLevels(data.presets, mine) }), 'published')] }
+        : { create: [{ kind: 'difficulty' as const, data: { id: LEVELS_ID, presets } }] };
+    // What was changed while it was being saved stays, and waits for the next time.
+    if (await run({ kinds: ['difficulty'], make }, t(S.levelsSaved))) setMine((now) => Object.fromEntries(Object.entries(now).filter(([id, levels]) => levels !== mine[id])));
   };
   return {
     presets,

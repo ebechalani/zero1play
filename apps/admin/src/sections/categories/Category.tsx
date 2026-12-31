@@ -6,7 +6,7 @@ import { useLibrary } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { ShelfList } from '@zero1/studio/library/ShelfList.tsx';
 import { Button, LinkButton, LocalizedField, Panel, SWATCHES } from '@zero1/ui';
-import { useItems } from '../../app/context.tsx';
+import { useItems, useWorkspace } from '../../app/context.tsx';
 import { NotFound } from '../../app/failures.tsx';
 import { editorPath } from '../../app/nav.ts';
 import { ItemPage } from '../../parts/ItemPage.tsx';
@@ -19,7 +19,7 @@ import { EVERYTHING } from '../library/find.ts';
 import { shelf, useFromTop } from '../library/shelf.ts';
 import { Look } from '../library/Tiles.tsx';
 import { ColorField } from '../themes/ColorField.tsx';
-import { changeOf } from './changes.ts';
+import { changeOf, mustBeThere } from './changes.ts';
 import { GoesDialog } from './GoesDialog.tsx';
 import { NamedRows } from './NamedRows.tsx';
 import { P, S } from './strings.ts';
@@ -170,8 +170,8 @@ function Shelves({ draft, things, onShow }: { draft: Draft<'category'>; things: 
   const setParts = (subcategories: Part[]) => change({ subcategories });
   const goes = useRehome(draft, {
     has: ({ subcategories }, part) => subcategories.some((one) => one.id === part),
-    changes: (homes) => things.filter((thing) => homes.has(thing.data.subcategory ?? '')).map((thing) => changeOf(thing, (now) => (homes.has(now.subcategory ?? '') ? { ...now, subcategory: homes.get(now.subcategory!) } : now))),
-    message: (count) => tn(P.changed, count),
+    partOf: (thing) => (thing.category === id ? thing.subcategory : null),
+    put: (thing, home) => ({ ...thing, subcategory: home }),
   });
   const nameOf = (part: Part) => t(part.name) || t(S.noName);
   const drop = (part: Part) => setParts(parts.filter((one) => one.id !== part.id));
@@ -183,7 +183,11 @@ function Shelves({ draft, things, onShow }: { draft: Draft<'category'>; things: 
         detail={(part) => <Uses count={inPart(part.id).length} onShow={() => onShow(`${id}/${part.id}`)} />}
         addLabel={t(S.addShelf)}
         create={() => ({ id: newId('part'), name: {} })}
-        onRemove={(part) => (inPart(part.id).length > 0 ? setLeaving(part) : drop(part))}
+        onRemove={(part) => {
+          if (inPart(part.id).length > 0) return setLeaving(part);
+          goes(part.id, null);
+          drop(part);
+        }}
       />
       {leaving && (
         <GoesDialog
@@ -216,16 +220,25 @@ interface MoveThingsProps {
 function MoveThings({ category, things, onClose, onDelete }: MoveThingsProps) {
   const { t, tn } = useLocale();
   const { catalog } = useLibrary();
-  const resources = useItems('resource');
+  const workspace = useWorkspace();
   const { run } = useChanges();
   const options = useCategoryOptions(catalog).filter(({ value }) => value.split('/')[0] !== category.id);
   const go = (place: string) => {
     onClose();
     onDelete?.();
-    const all = resources.map(({ data }) => data);
-    const change = things.map((thing) => changeOf(thing, (data) => moveTo(data, place, all)));
-    const message = onDelete ? t(S.goneCategory, { name: t(category.name) }) : tn(P.moved, things.length, { name: options.find(({ value }) => value === place)!.label.trim() });
-    void run({ change, remove: onDelete ? [{ kind: 'category', id: category.id }] : [] }, message);
+    // Somebody else may have put something in it a moment ago. That comes along.
+    const make = () => {
+      mustBeThere(workspace, 'category', place.split('/')[0]);
+      const newest = workspace.all('resource');
+      const all = newest.map(({ data }) => data);
+      const change = newest.filter(({ data }) => data.category === category.id).map((thing) => changeOf(thing, (data) => moveTo(data, place, all)));
+      return { change, remove: onDelete ? [{ kind: 'category' as const, id: category.id }] : [] };
+    };
+    const name = options.find(({ value }) => value === place)!.label.trim();
+    void run({ kinds: ['category', 'resource'], make }, ({ after }) => {
+      if (onDelete) return t(S.goneCategory, { name: t(category.name) });
+      return after.length > 0 ? tn(P.moved, after.length, { name }) : null;
+    });
   };
   return (
     <GoesDialog

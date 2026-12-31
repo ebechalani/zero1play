@@ -1,6 +1,6 @@
 // What the tree looks like at the moment. What is open and what was searched for stays in memory,
 // so that opening a game and coming back is like looking up from a book.
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
 import { wayTo, type Entry, type Found, type Game, type Item, type Tree } from './tree.ts';
@@ -90,6 +90,13 @@ export function goTo(entry: Entry) {
 }
 
 /* ---------- One thing at a time ---------- */
+
+/** Tells how the open form saves what is written in it. Null as long as there is nothing to save. */
+export function useSettle(settle: View['settle']) {
+  useEffect(() => view.setState({ settle }));
+  // A form also goes when somebody else has deleted its entry. After that it must not hold up anything.
+  useEffect(() => () => view.setState({ settle: null }), []);
+}
 
 /** Whoever goes on somewhere else has not lost what they were writing. False when it could not be saved. */
 const settled = async () => (await view.getState().settle?.()) ?? true;

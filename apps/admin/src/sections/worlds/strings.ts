@@ -103,7 +103,7 @@ export const S = defineStrings('admin.worlds', {
 
   // The games
   games: { en: 'Games on the path', fr: 'Jeux du parcours', ar: 'ألعاب المسار' },
-  gamesText: { en: 'Children play them in this order. Finishing one opens the next.', fr: 'Les enfants y jouent dans cet ordre. Terminer un jeu ouvre le suivant.', ar: 'يلعبها الأطفال بهذا الترتيب، وإكمال لعبة يفتح التالية.' },
+  gamesText: { en: 'The path shows them in this order. Children may play any of them at any time.', fr: 'Le parcours les montre dans cet ordre. Les enfants peuvent jouer à n’importe lequel, à tout moment.', ar: 'يعرضها المسار بهذا الترتيب، ويمكن للأطفال أن يلعبوا أيًّا منها في أي وقت.' },
   noGames: { en: 'No games yet. The island sleeps in the mist until the first one is here.', fr: 'Pas encore de jeu. L’île dort dans la brume en attendant le premier.', ar: 'لا ألعاب بعد. تنام الجزيرة في الضباب إلى أن تصل أول لعبة.' },
   challenge: { en: 'Challenge, always last', fr: 'Défi, toujours en dernier', ar: 'تحدٍّ، دائمًا في النهاية' },
   bring: { en: 'Bring games here', fr: 'Ajouter des jeux ici', ar: 'إحضار ألعاب إلى هنا' },
@@ -118,6 +118,7 @@ export const S = defineStrings('admin.worlds', {
     fr: 'Les jeux sont d’abord déplacés. Puis « {name} » et ses découvertes disparaissent de la carte avec la prochaine version.',
     ar: 'تنتقل الألعاب أولًا، ثم يختفي عالم "{name}" من الخريطة مع الإصدار القادم ومعه اكتشافاته.',
   },
+  homeless: { en: 'These belong to this world, too. Give them another one afterwards:', fr: 'Ces éléments dépendent aussi de ce monde. Donnez-leur-en ensuite un autre :', ar: 'هذه العناصر مرتبطة بهذا العالم أيضًا. اختر لها بعد ذلك عالمًا آخر:' },
   toWorld: { en: 'To which world?', fr: 'Vers quel monde ?', ar: 'إلى أي عالم؟' },
   which: { en: 'Which games?', fr: 'Quels jeux ?', ar: 'أي ألعاب؟' },
   gone: { en: 'The games moved, and “{name}” was deleted', fr: 'Les jeux sont déplacés et « {name} » est supprimé', ar: 'انتقلت الألعاب وحُذف عالم "{name}"' },

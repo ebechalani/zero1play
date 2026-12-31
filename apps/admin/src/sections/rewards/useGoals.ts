@@ -12,20 +12,20 @@ export function useGoals() {
   const activities = useItems('activity');
   const worlds = useItems('world');
   const missions = useItems('mission');
+  const skills = useItems('skill');
   return useMemo(() => {
-    const content: Content = { activities, worlds, missions };
+    const content: Content = { activities, worlds, missions, skills };
     const places: Places = { worlds: worlds.map(({ data }) => data), stories: missions.map(({ data }) => data) };
     return {
       content,
       places,
       sentence: (rule: RewardRule) => sentenceOf(rule, locale, places),
-      /** Nothing is wrong with a goal that nobody can reach when a game or a story hands the reward over. */
       warning: ({ id, rule }: Pick<Reward, 'id' | 'rule'>): string | null => {
         const trouble = troubleOf(rule, content);
         return trouble && trouble.why !== 'onlyPacks' && !isGiven(id, content) ? explain(trouble, rule, locale, places) : null;
       },
     };
-  }, [locale, activities, worlds, missions]);
+  }, [locale, activities, worlds, missions, skills]);
 }
 
 export function explain(trouble: Trouble, rule: RewardRule, { t, n, lang }: Locale, { worlds }: Places): string {

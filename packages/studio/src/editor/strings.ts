@@ -132,6 +132,7 @@ export const S = defineStrings('studio.editor', {
   shuffleHelp: { en: 'Every game is a little different.', fr: 'Chaque partie est un peu différente.', ar: 'تختلف اللعبة قليلًا في كل مرة.' },
   stars: { en: 'Stars at the end', fr: 'Étoiles à la fin', ar: 'نجوم في النهاية' },
   starsHelp: { en: 'Children collect stars for what they solved.', fr: 'Les enfants gagnent des étoiles pour ce qu’ils ont trouvé.', ar: 'يجمع الأطفال نجومًا على ما حلّوه.' },
+  starsOfChallenge: { en: 'A challenge always has them: two stars win the certificate.', fr: 'Un défi en donne toujours : deux étoiles suffisent pour le diplôme.', ar: 'التحدي يمنحها دائمًا: نجمتان تكفيان لنيل الشهادة.' },
   present: { en: 'A present at the end', fr: 'Un cadeau à la fin', ar: 'هدية في النهاية' },
   presentHelp: {
     en: 'Something for the child’s own room or outfit. Everybody gets it once, for finishing the game.',

@@ -24,10 +24,11 @@ export const useWorkspace = () => usePortal().workspace;
 
 const NONE: ReadonlyMap<string, AdminItem> = new Map();
 
+export const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id);
 /** All items of a kind, in the order of their ids. Changes with every save. */
 export function useItems<K extends ItemKind>(kind: K): AdminItem<K>[] {
   const items = useStore(useWorkspace(), (state) => state.items.get(kind)) ?? NONE;
-  return useMemo(() => [...items.values()].sort((a, b) => a.id.localeCompare(b.id)) as AdminItem<K>[], [items]);
+  return useMemo(() => [...items.values()].sort(byId) as AdminItem<K>[], [items]);
 }
 export function useItem<K extends ItemKind>(kind: K, id: string | null | undefined): AdminItem<K> | undefined {
   return useStore(useWorkspace(), (state) => (id ? (state.items.get(kind)?.get(id) as AdminItem<K> | undefined) : undefined));

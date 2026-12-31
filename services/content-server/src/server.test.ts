@@ -176,6 +176,27 @@ describe('from upload to the children', () => {
     expect(await one.restore('resource', 'ball', 3)).toMatchObject({ version: 4 });
     expect(await one.list('resource')).toHaveLength(1);
   });
+  it('treats what was deleted as gone: saving it is a conflict, and something new can have its id', async () => {
+    const [one, two] = [await signedIn(), await signedIn('two@example.test')];
+    const pets = { kind: 'tag', id: 'pets', data: { id: 'pets', name: name('pets') }, status: 'published', inCore: true, baseVersion: null } as SaveInput;
+    await one.save(pets);
+    await two.remove('tag', 'pets');
+    await expect(one.save({ ...pets, baseVersion: 1 })).rejects.toMatchObject({ code: 'conflict' });
+    expect(await one.list('tag')).toEqual([]);
+    const { version } = await one.save(pets);
+    expect(version).toBeGreaterThan(1);
+    await expect(two.save(pets)).rejects.toMatchObject({ code: 'conflict' });
+    await one.remove('tag', 'pets');
+  });
+  it('does not let anybody wait for ever, except for files', async () => {
+    const one = await signedIn();
+    // A minute has passed without an answer.
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValue(AbortSignal.abort(new DOMException('signal timed out', 'TimeoutError')));
+    await expect(one.saveMany([])).rejects.toMatchObject({ code: 'offline' });
+    await expect(one.listAll()).rejects.toMatchObject({ code: 'offline' });
+    expect(await one.uploadFile(svg('blue'), 'image/svg+xml', 'blue.svg')).toMatchObject({ mime: 'image/svg+xml' });
+    vi.restoreAllMocks();
+  });
   it('saves many things at once, or nothing at all', async () => {
     const one = await signedIn();
     const image = await one.uploadFile(svg('green'), 'image/svg+xml', 'green.svg');

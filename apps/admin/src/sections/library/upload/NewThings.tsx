@@ -20,6 +20,7 @@ import { Together } from '../Together.tsx';
 import { useSelection, type Selection } from '../useSelection.ts';
 import { AddFilesButton } from './add.tsx';
 import { Attention } from './Attention.tsx';
+import { HowFar } from './HowFar.tsx';
 import { LargeOnes } from './LargeOnes.tsx';
 import { Loose } from './Loose.tsx';
 import { isComing, uploadsOf } from './uploads.ts';
@@ -109,7 +110,7 @@ export function NewThings() {
       description={
         things.length > 0 && (
           <>
-            {tn(P.arrived, things.length)}. {t(S.whenSeen)} <LinkButton href="#/releases">{t(S.toReleases)}</LinkButton>
+            <HowFar things={things} />. {things.some(({ status }) => status === 'draft') && t(S.whenSeen)} <LinkButton href="#/releases">{t(S.toReleases)}</LinkButton>
           </>
         )
       }

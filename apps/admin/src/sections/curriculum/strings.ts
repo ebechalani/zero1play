@@ -49,6 +49,7 @@ export const S = defineStrings('admin.curriculum', {
   moveOne: { en: 'Move “{name}”', fr: 'Déplacer « {name} »', ar: 'نقل "{name}"' },
   moveText: { en: 'Everything below it comes along.', fr: 'Tout ce qui se trouve dessous suit.', ar: 'ينتقل معه كل ما تحته.' },
   below: { en: 'Below', fr: 'Sous', ar: 'تحت' },
+  noPlace: { en: 'There is no place for it yet. Add a curriculum first.', fr: 'Il n’y a pas encore d’emplacement pour cet élément. Ajoutez d’abord un programme.', ar: 'لا مكان لهذا العنصر بعد. أضف منهاجًا أولًا.' },
   position: { en: 'Position', fr: 'Position', ar: 'الموضع' },
   atStart: { en: 'At the beginning', fr: 'Au début', ar: 'في البداية' },
   after: { en: 'After “{name}”', fr: 'Après « {name} »', ar: 'بعد "{name}"' },

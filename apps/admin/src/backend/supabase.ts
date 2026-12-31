@@ -18,6 +18,13 @@ import {
 const BUCKET = 'content';
 const PAGE = 1000;
 
+/** Whoever has no answer by then will not get one. It must not hold up what is saved after it. Files and releases may take long. */
+const ANSWER_LIMIT_MS = 60_000;
+const inTime: typeof fetch = (input, init) => {
+  const isQuick = !/\/(storage|functions)\/v1\//.test(input instanceof Request ? input.url : String(input));
+  return fetch(input, isQuick ? { ...init, signal: init?.signal ?? AbortSignal.timeout(ANSWER_LIMIT_MS) } : init);
+};
+
 interface ItemRow {
   kind: ItemKind;
   id: string;
@@ -37,7 +44,7 @@ function toAdminError(error: { message: string; code?: string }): AdminError {
     error.code === '40001' ? 'conflict'
     : error.code === '42501' || error.code === 'PGRST301' ? 'signed-out'
     : error.code === '23514' || error.code === '22023' ? 'invalid'
-    : /failed to fetch|network/i.test(error.message) ? 'offline'
+    : /failed to fetch|network|timed? ?out/i.test(error.message) ? 'offline'
     : 'server';
   return new AdminError(code, error.message);
 }
@@ -49,13 +56,13 @@ function toAuthError(error: { message: string; code?: string; status?: number })
     : ['mfa_verification_failed', 'mfa_verification_rejected', 'mfa_challenge_expired'].includes(error.code ?? '') ? 'wrong-credentials'
     : ['weak_password', 'same_password', 'validation_failed'].includes(error.code ?? '') ? 'invalid'
     : ['reauthentication_needed', 'insufficient_aal', 'session_not_found', 'session_expired', 'no_authorization'].includes(error.code ?? '') ? 'signed-out'
-    : /fetch|network/i.test(error.message) ? 'offline'
+    : /fetch|network|timed? ?out/i.test(error.message) ? 'offline'
     : 'server';
   return new AdminError(code, error.message);
 }
 
 /** Talks to a Supabase project. Every right is checked by the database, not here. */
-export function createSupabaseBackend(url: string, publishableKey: string, client: SupabaseClient = createClient(url, publishableKey)): AdminBackend {
+export function createSupabaseBackend(url: string, publishableKey: string, client: SupabaseClient = createClient(url, publishableKey, { global: { fetch: inTime } })): AdminBackend {
   let names = new Map<string, string>();
   const nameOf = (id: string | null) => (id && names.get(id)) || 'Zero1';
 
@@ -110,6 +117,12 @@ export function createSupabaseBackend(url: string, publishableKey: string, clien
       const query = client.from('content_items').select('*').is('deleted_at', null);
       return (kind ? query.eq('kind', kind) : query).order('kind').order('id').range(from, to);
     });
+
+  /** The database hides everything from somebody who may not come in any more. So nothing at all may mean that. */
+  const seen = async <T>(rows: T[]): Promise<T[]> => {
+    if (rows.length === 0 && ok(await client.rpc('is_admin')) !== true) throw new AdminError('signed-out', 'This session does not count any more.');
+    return rows;
+  };
 
   const factorsOf = async (status: 'verified' | 'unverified') => {
     const { data, error } = await client.auth.mfa.listFactors();
@@ -173,13 +186,13 @@ export function createSupabaseBackend(url: string, publishableKey: string, clien
     async signOut() {
       await client.auth.signOut();
     },
-    list: async (kind) => (await liveItems(kind)).map(toItem) as never,
-    listAll: async () => (await liveItems()).map(toItem),
+    list: async (kind) => (await seen(await liveItems(kind))).map(toItem) as never,
+    listAll: async () => (await seen(await liveItems())).map(toItem),
     save: async (input) => (await save([input]))[0] as never,
     saveMany: save,
     async remove(kind, id) {
       const rows = ok(await client.from('content_items').update({ deleted_at: new Date().toISOString() }).eq('kind', kind).eq('id', id).is('deleted_at', null).select('id')) as unknown[];
-      if (rows.length === 0) throw new AdminError('not-found', `"${id}" does not exist.`);
+      if ((await seen(rows)).length === 0) throw new AdminError('not-found', `"${id}" does not exist.`);
     },
     async removed() {
       const rows = await pages<ItemRow>((from, to) => client.from('content_items').select('*').not('deleted_at', 'is', null).order('deleted_at', { ascending: false }).range(from, to));

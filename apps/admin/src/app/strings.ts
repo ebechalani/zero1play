@@ -56,6 +56,12 @@ export const S = defineStrings('admin.app', {
   // Failures
   oops: { en: 'This page has a problem', fr: 'Cette page rencontre un problème', ar: 'حدثت مشكلة في هذه الصفحة' },
   oopsText: { en: 'Your saved work is safe. Loading the portal again usually helps.', fr: 'Ce que vous avez enregistré est intact. Il suffit souvent de recharger le portail.', ar: 'كل ما حفظته في أمان. تكفي عادةً إعادة تحميل البوابة.' },
+  notLoaded: { en: 'This page could not be loaded', fr: 'Cette page n’a pas pu être chargée', ar: 'تعذّر تحميل هذه الصفحة' },
+  notLoadedText: {
+    en: 'Check the connection and try again. Everything you saved is safe.',
+    fr: 'Vérifiez la connexion, puis réessayez. Ce que vous avez enregistré est intact.',
+    ar: 'تحقق من الاتصال ثم حاول من جديد. كل ما حفظته في أمان.',
+  },
   reload: { en: 'Load again', fr: 'Recharger', ar: 'إعادة التحميل' },
   notFound: { en: 'This does not exist any more', fr: 'Cet élément n’existe plus', ar: 'هذا العنصر لم يعد موجودًا' },
   notFoundText: { en: 'It may have been deleted. Deleted things can be brought back in the activity log.', fr: 'Il a peut-être été supprimé. Vous pouvez restaurer les éléments supprimés depuis le journal.', ar: 'ربما حُذف. يمكن استعادة العناصر المحذوفة من سجل العمليات.' },

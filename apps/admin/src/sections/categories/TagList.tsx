@@ -1,17 +1,17 @@
 import { useDeferredValue, useMemo, useState } from 'react';
-import { LANG_INFO, LANGS, newId, type AdminItem, type LocalizedText } from '@zero1/core';
+import { LANG_INFO, LANGS, type AdminItem, type LocalizedText } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
 import { Button, Checkbox, Chip, Panel, SearchField, Segmented, Toggle, useConfirm } from '@zero1/ui';
-import { useItems } from '../../app/context.tsx';
+import { byId, useItems, useWorkspace } from '../../app/context.tsx';
 import { StatusBadge } from '../../parts/StatusBadge.tsx';
 import { S as K } from '../../parts/strings.ts';
 import { matches } from '../../parts/useListTools.tsx';
 import { EVERYTHING } from '../library/find.ts';
 import { atTheTop, shelf, useGrowing } from '../library/shelf.ts';
-import { changeOf } from './changes.ts';
+import type { Changes, Plan } from './changes.ts';
 import { EntryDialog } from './EntryDialog.tsx';
 import { P, S } from './strings.ts';
-import { joinNames, renameOn, reword, sameName, tagUse, wordFor, wordsOf } from './tags.ts';
+import { deleting, joining, lostNames, renaming, reword, sameName, tagUse, wordFor, wordsOf } from './tags.ts';
 import { JoinDialog, TogetherBar } from './Together.tsx';
 import { useChanges } from './useChanges.ts';
 import { Uses } from './Uses.tsx';
@@ -22,6 +22,7 @@ type TagItem = AdminItem<'tag'>;
 /** All tags in three languages, with what carries them. */
 export function TagList({ isAdding, onAdded }: { isAdding: boolean; onAdded(): void }) {
   const { t, tn, lang } = useLocale();
+  const workspace = useWorkspace();
   const items = useItems('tag');
   const resources = useItems('resource');
   const confirm = useConfirm();
@@ -45,7 +46,7 @@ export function TagList({ isAdding, onAdded }: { isAdding: boolean; onAdded(): v
     return items.filter((item) => !wanted.trim() || matches(item as AdminItem, wanted)).sort((a, b) => (order === 'use' ? countOf(b.id) - countOf(a.id) : 0) || byName(a, b));
   }, [items, wanted, order, things, t, lang]);
   const { count, end } = useGrowing(found.length, `${wanted} ${order}`, spot);
-  const joining = items.filter(({ id }) => chosen.includes(id)).sort((a, b) => countOf(b.id) - countOf(a.id));
+  const together = items.filter(({ id }) => chosen.includes(id)).sort((a, b) => countOf(b.id) - countOf(a.id));
 
   const close = () => {
     setOpened(null);
@@ -53,11 +54,16 @@ export function TagList({ isAdding, onAdded }: { isAdding: boolean; onAdded(): v
     setIsJoining(false);
     onAdded();
   };
-  const save = (name: LocalizedText) => {
-    close();
+  const withNewest = (make: (tags: TagItem[], things: AdminItem<'resource'>[]) => Changes): Plan => ({
+    kinds: ['tag', 'resource'],
+    make: () => make(workspace.all('tag').sort(byId), workspace.all('resource')),
+  });
+  const save = (name: LocalizedText, id: string) => {
     const message = t(S.created, { name: t(name) });
-    if (!opened) return void run({ create: [{ kind: 'tag', data: { id: newId('tag'), name } }], change: stranger ? reword(resources, wordsOf([{ id: 'new', name: { en: stranger } }], ['new']), wordFor(name)) : [] }, message);
-    void run({ change: [changeOf(opened, (data) => ({ ...data, name }), isReady ? 'published' : undefined), ...renameOn(resources, wordsOf(tags, [opened.id]), name)] }, message);
+    if (opened) return run(withNewest((tags, things) => renaming(tags, things, opened, name, isReady ? 'published' : undefined)), message, { lost: lostNames(opened, name) });
+    // When only the answer of the server got lost the last time, the pictures carry the name of that try by now.
+    const old = (tags: TagItem[]) => (stranger ? wordsOf([{ id, name: { en: stranger } }, ...tags.map(({ data }) => data)], [id]) : new Set<string>());
+    return run(withNewest((tags, things) => ({ create: [{ kind: 'tag', data: { id, name } }], change: reword(things, old(tags), wordFor(name)) })), message);
   };
   const remove = async (gone: readonly TagItem[]) => {
     const ids = gone.map(({ id }) => id);
@@ -66,16 +72,13 @@ export function TagList({ isAdding, onAdded }: { isAdding: boolean; onAdded(): v
     if (!(await confirm({ title: t(K.deleteTitle, { name }), message: tn(P.deleteTag, carriers), confirmLabel: t(K.delete), danger: true }))) return;
     close();
     setChosen(chosen.filter((id) => !ids.includes(id)));
-    await run({ change: reword(resources, wordsOf(tags, ids), null), remove: gone }, t(K.deleted, { name }));
+    await run(withNewest((tags, things) => deleting(tags, things, ids)), t(K.deleted, { name }));
   };
   const join = async (id: string) => {
-    const name = joinNames([joining.find((item) => item.id === id)!, ...joining.filter((item) => item.id !== id)].map(({ data }) => data.name));
+    const ids = [id, ...together.map((item) => item.id).filter((other) => other !== id)];
     close();
     setChosen([]);
-    await run(
-      { change: [changeOf({ kind: 'tag', id }, (data) => ({ ...data, name })), ...reword(resources, wordsOf(tags, chosen), wordFor(name))], remove: joining.filter((item) => item.id !== id) },
-      t(S.joined, { name: t(name) }),
-    );
+    await run(withNewest((tags, things) => joining(tags, things, ids)), () => t(S.joined, { name: t(workspace.item('tag', id)?.data.name) }));
   };
 
   return (
@@ -129,13 +132,14 @@ export function TagList({ isAdding, onAdded }: { isAdding: boolean; onAdded(): v
         <Button variant="primary" icon="link" disabled={chosen.length < 2} onClick={() => setIsJoining(true)}>
           {t(S.join)}
         </Button>
-        <Button icon="trash" className="together-delete" aria-label={t(K.delete)} onClick={() => void remove(joining)}>
+        <Button icon="trash" className="together-delete" aria-label={t(K.delete)} onClick={() => void remove(together)}>
           {t(K.delete)}
         </Button>
       </TogetherBar>
       {(opened || isAdding || stranger) && (
         <EntryDialog
           key={opened?.id ?? stranger}
+          kind="tag"
           icon="tag"
           title={opened ? t(S.editTag) : stranger ? t(S.translate, { word: stranger }) : t(S.addTag)}
           name={opened?.data.name ?? (stranger ? { en: stranger } : {})}
@@ -152,8 +156,8 @@ export function TagList({ isAdding, onAdded }: { isAdding: boolean; onAdded(): v
           {opened && opened.status !== 'published' && <Toggle row label={t(K.published)} help={t(K.publishedHelp)} checked={isReady} onChange={setIsReady} />}
         </EntryDialog>
       )}
-      {isJoining && joining.length > 1 && (
-        <JoinDialog text={t(S.joinTagsText)} options={joining.map(({ id, data }) => ({ id, name: data.name, detail: tn(P.things, countOf(id)) }))} onJoin={(id) => void join(id)} onClose={close} />
+      {isJoining && together.length > 1 && (
+        <JoinDialog text={t(S.joinTagsText)} options={together.map(({ id, data }) => ({ id, name: data.name, detail: tn(P.things, countOf(id)) }))} onJoin={(id) => void join(id)} onClose={close} />
       )}
     </div>
   );

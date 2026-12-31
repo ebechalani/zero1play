@@ -120,7 +120,8 @@ export function openDatabase(path: string, now: () => string = () => new Date().
     }
     if ((parsed.data as { id: string }).id !== input.id) throw new AdminError('invalid', 'The id of the content does not match.');
     const before = itemRow(input.kind, input.id);
-    const known = before?.version ?? null;
+    // What was deleted does not exist for anybody. Whoever still has it open is told so, and its id can be used again.
+    const known = before && !before.deleted_at ? before.version : null;
     if (known !== input.baseVersion) throw new AdminError('conflict', `"${input.id}" was changed by somebody else in the meantime.`);
     const version = (before?.version ?? 0) + 1;
     const at = now();
@@ -132,7 +133,7 @@ export function openDatabase(path: string, now: () => string = () => new Date().
       input.kind, input.id, version, input.status, Number(input.inCore), data, at, who,
     );
     run('insert into item_versions values (?, ?, ?, ?, ?, ?, ?, ?)', input.kind, input.id, version, input.status, Number(input.inCore), data, at, who);
-    log(who, action ?? (before ? 'update' : 'create'), input.kind, input.id, `version ${version}`);
+    log(who, action ?? (!before ? 'create' : before.deleted_at ? 'restore' : 'update'), input.kind, input.id, `version ${version}`);
     return toItem(itemRow(input.kind, input.id)!);
   };
 
@@ -189,7 +190,7 @@ export function openDatabase(path: string, now: () => string = () => new Date().
           const old = one<ItemRow>('select * from item_versions where kind = ? and id = ? and version = ?', kind, id, version);
           const current = itemRow(kind, id);
           if (!old || !current) throw new AdminError('not-found', 'This version does not exist.');
-          return write({ kind, id, data: JSON.parse(old.data), status: old.status, inCore: old.in_core === 1, baseVersion: current.version } as SaveInput, who, 'restore');
+          return write({ kind, id, data: JSON.parse(old.data), status: old.status, inCore: old.in_core === 1, baseVersion: current.deleted_at ? null : current.version } as SaveInput, who, 'restore');
         }),
     },
 

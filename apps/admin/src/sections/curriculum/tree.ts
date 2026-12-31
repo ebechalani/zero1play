@@ -1,8 +1,10 @@
 // The curriculum as a tree. Every entry is saved on its own and names the one above it.
 // Entries are numbered from the top of the tree to its bottom, because everybody else reads
 // them as one long list: teachers choose from it in the studio.
-import { CURRICULUM_LEVELS, hasText, LANGS, searchKey, type AdminItem, type CurriculumNode, type LocalizedText } from '@zero1/core';
-import { changeOf, type Changes } from '../categories/changes.ts';
+import { AdminError, CURRICULUM_LEVELS, hasText, LANGS, searchKey, type AdminItem, type CurriculumNode, type LocalizedText } from '@zero1/core';
+import type { Workspace } from '../../app/workspace.ts';
+import { writeOver } from '../../parts/two-writers.ts';
+import { changeOf, type Changes, type Plan } from '../categories/changes.ts';
 
 export type Level = CurriculumNode['level'];
 export type Item = AdminItem<'curriculum'>;
@@ -19,6 +21,8 @@ export interface Entry {
   /** As it is saved. Missing for something new. */
   item?: Item;
   more?: Texts;
+  /** The title of something that is saved already, as it stands in the form that made it. */
+  corrected?: LocalizedText;
   parent: Entry | null;
   children: Entry[];
 }
@@ -40,6 +44,8 @@ export const branchOf = (entry: Entry): Entry[] => [entry, ...entry.children.fla
 const everything = ({ roots, lost }: Tree): Entry[] => [...roots, ...lost].flatMap(branchOf);
 /** What stands above an entry, from the top down. */
 export const wayTo = ({ parent }: Entry): Entry[] => (parent ? [...wayTo(parent), parent] : []);
+/** The entries that it stands next to, with itself among them. */
+export const rowOf = ({ roots, lost }: Tree, entry: Entry): Entry[] => entry.parent?.children ?? (lost.includes(entry) ? lost : roots);
 
 /** The saved entries, and new ones behind them. */
 export function treeOf(items: readonly Item[], added: readonly CurriculumNode[] = []): Tree {
@@ -167,9 +173,14 @@ function saving(tree: Tree): Changes {
   const entries = everything(tree);
   const numbers = renumbered(entries);
   const create = entries.flatMap(({ id, data, item }) => (item ? [] : [{ kind: 'curriculum' as const, data: { ...data, order: numbers.get(id)! } }]));
-  const change = entries.flatMap(({ id, data: { parentId }, item, more }) =>
-    item && (numbers.has(id) || parentId !== item.data.parentId || more)
-      ? [changeOf(item, (data) => ({ ...withTexts(data, more), parentId, order: numbers.get(id) ?? data.order }))]
+  const change = entries.flatMap(({ id, data: { parentId }, item, more, corrected }) =>
+    item && (numbers.has(id) || parentId !== item.data.parentId || more || corrected)
+      ? [
+          changeOf(item, (data) => {
+            const next = withTexts(data, more);
+            return { ...next, title: { ...next.title, ...corrected }, ...(parentId !== item.data.parentId && { parentId }), order: numbers.get(id) ?? data.order };
+          }),
+        ]
       : [],
   );
   return { create, change };
@@ -184,52 +195,71 @@ function withTexts(data: CurriculumNode, more: Texts | undefined): CurriculumNod
 
 /** What somebody has written in the form of an entry. What they left alone stays as it is, because somebody else may have written there meanwhile. */
 export function rewriting(before: CurriculumNode, now: Pick<CurriculumNode, 'level' | 'title' | 'notes'>): Changes {
-  const written = (theirs: LocalizedText = {}, old: LocalizedText = {}, own: LocalizedText = {}): LocalizedText =>
-    Object.fromEntries(
-      LANGS.flatMap((lang) => {
-        const text = ((own[lang] ?? '') === (old[lang] ?? '') ? theirs : own)[lang]?.trim();
-        return text ? [[lang, text]] : [];
-      }),
-    );
   const to = ({ notes: theirs, ...data }: CurriculumNode): CurriculumNode => {
-    const notes = written(theirs, before.notes, now.notes);
-    return { ...data, level: now.level === before.level ? data.level : now.level, title: written(data.title, before.title, now.title), ...(isWritten(notes) && { notes }) };
+    const notes = writeOver(theirs, before.notes, now.notes);
+    return { ...data, level: now.level === before.level ? data.level : now.level, title: writeOver(data.title, before.title, now.title), ...(isWritten(notes) && { notes }) };
   };
   return { change: [changeOf<'curriculum'>({ kind: 'curriculum', id: before.id }, to, 'published')] };
 }
 
+/* These three are worked out from the entries as they are when it is saved. Until then somebody
+   else may have moved, added or deleted something, so a place is named by what stands there. */
+
+/** Asks for the newest entries first. */
+export const withNewest = (workspace: Workspace, make: (items: Item[]) => Changes): Plan => ({ kinds: ['curriculum'], make: () => make(workspace.all('curriculum')) });
+
+const gone = (id: string) => new AdminError('not-found', `"${id}" does not exist.`);
+export const mustBeThere = (tree: Tree, id: string): Entry => {
+  const entry = tree.byId.get(id);
+  if (!entry) throw gone(id);
+  return entry;
+};
+
 /** New entries go to the end of what is below their parents. Others may get the names that they do not have yet. */
 export function adding(items: readonly Item[], nodes: readonly CurriculumNode[], texts: ReadonlyMap<string, Texts> = new Map()): Changes {
-  const tree = treeOf(items, nodes);
+  // Some may have been saved already, and only the answer got lost. Since then their names may have been corrected in the form.
+  const saved = new Set(items.map(({ id }) => id));
+  const tree = treeOf(items, nodes.filter(({ id }) => !saved.has(id)));
+  for (const { id, parentId, title } of nodes) {
+    if (parentId !== null) mustBeThere(tree, parentId);
+    const entry = tree.byId.get(id)!;
+    // Nobody else has written it since then: it is still its first version.
+    if (entry.item?.version === 1 && LANGS.some((lang) => title[lang] && title[lang] !== entry.data.title[lang])) entry.corrected = title;
+  }
   for (const [id, more] of texts) Object.assign(tree.byId.get(id) ?? {}, { more });
   return saving(tree);
 }
 
-/** An entry goes to another place, and everything below it comes along. */
-export function moving(items: readonly Item[], id: string, parentId: string | null, index: number): Changes {
+/** An entry goes to another place, and everything below it comes along. It stands behind `after`, or first without one. */
+export function moving(items: readonly Item[], id: string, parentId: string, after: string | null): Changes {
   const tree = treeOf(items);
-  const siblings = (parent: Entry | null | undefined) => parent?.children ?? tree.roots;
-  const entry = tree.byId.get(id);
-  if (!entry) return {};
-  const old = tree.lost.includes(entry) ? tree.lost : siblings(entry.parent);
+  const entry = mustBeThere(tree, id);
+  const { children } = mustBeThere(tree, parentId);
+  const old = rowOf(tree, entry);
   old.splice(old.indexOf(entry), 1);
-  siblings(tree.byId.get(parentId ?? '')).splice(index, 0, entry);
+  // Behind all the others when that neighbour has left.
+  children.splice(after === null ? 0 : children.findIndex((one) => one.id === after) + 1 || children.length, 0, entry);
   entry.data = { ...entry.data, parentId };
   return saving(tree);
 }
 
-/** The entries below another one stand in this order from now on. */
-export function sorting(items: readonly Item[], ids: readonly string[]): Changes {
+/** The entries below another one stand in this order from now on. Without `parentId` it is what stands at the top, or what has lost its place. */
+export function sorting(items: readonly Item[], parentId: string | null, ids: readonly string[]): Changes {
   const tree = treeOf(items);
+  const isLost = parentId === null && tree.lost.some(({ id }) => ids.includes(id));
+  const row = parentId !== null ? mustBeThere(tree, parentId).children : isLost ? tree.lost : tree.roots;
+  if (!row.some(({ id }) => ids.includes(id))) throw gone(ids[0]);
   // What came in between goes to the end.
   const place = ({ id }: Entry) => (ids.includes(id) ? ids.indexOf(id) : ids.length);
-  (tree.byId.get(ids[0])?.parent?.children ?? tree.roots).sort((a, b) => place(a) - place(b));
+  row.sort((a, b) => place(a) - place(b));
   return saving(tree);
 }
 
-/** A branch goes away. The games that are linked to it stay, without the link. */
-export function removing(entry: Entry, games: readonly Game[]): Changes {
-  const branch = branchOf(entry);
+/** A branch goes away. What somebody else has taken out of it or put into it since it was `seen` stays. The games that are linked to it stay, without the link. */
+export function removing(items: readonly Item[], games: readonly Game[], seen: Entry): Changes {
+  const now = treeOf(items).byId.get(seen.id);
+  const known = new Set(branchOf(seen).map(({ id }) => id));
+  const branch = now ? branchOf(now).filter(({ id }) => known.has(id)) : [];
   const gone = new Set(branch.map(({ id }) => id));
   return {
     change: games

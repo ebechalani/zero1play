@@ -22,7 +22,7 @@ export async function listDeleted(backend: AdminBackend): Promise<DeletedItem[]>
 }
 
 /** Saves it again, as it was. */
-export async function bringBack(workspace: Workspace, { kind, id }: DeletedItem): Promise<AdminItem> {
+export async function bringBack(workspace: Workspace, { kind, id }: Pick<DeletedItem, 'kind' | 'id'>): Promise<AdminItem> {
   const versions = (await workspace.backend.history(kind, id)).map(({ version }) => version);
   return workspace.restore(kind, id, Math.max(...versions));
 }

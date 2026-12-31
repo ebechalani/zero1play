@@ -14,13 +14,13 @@ import { PicturesField } from '../../parts/PictureField.tsx';
 import { S as K } from '../../parts/strings.ts';
 import { S as SETS } from '../collections/strings.ts';
 import { atTheTop, useFromTop } from '../library/shelf.ts';
-import { P as LP, S as L } from '../library/strings.ts';
+import { S as L } from '../library/strings.ts';
+import { useChange } from '../library/useChange.ts';
 import { shelf } from './Activities.tsx';
 import { withFacts } from './facts.tsx';
 import { EVERYTHING } from './find.ts';
 import { nextOrder } from './path.ts';
 import { P, S } from './strings.ts';
-import { useChangeItems } from './together.ts';
 import { WorldField } from './WorldField.tsx';
 
 /** No game needs more pictures at once. */
@@ -159,9 +159,9 @@ function Ideas({ pictures, worldId }: { pictures: string; worldId: string | null
 
 /** A few facts that the library does not know yet, and that make more games possible. */
 function Facts({ missing }: { missing: readonly MagicMissing[] }) {
-  const { t, tn } = useLocale();
+  const { t } = useLocale();
   const [values, setValues] = useState<Record<string, string>>({});
-  const change = useChangeItems('resource', (count) => tn(LP.changed, count));
+  const change = useChange();
   const gaps = missing.slice(0, ASKED).map<Gap>(({ resourceId, gaps }) => ({
     resourceId,
     fields: gaps.map(({ field }) => field),

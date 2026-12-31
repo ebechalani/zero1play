@@ -4,9 +4,10 @@ import { ActivityCover } from '@zero1/player';
 import { ActivityPicker, SortableList } from '@zero1/studio';
 import { Badge, Button, Panel } from '@zero1/ui';
 import type { World } from '@zero1/core';
-import { useItems } from '../../app/context.tsx';
+import { useItems, useWorkspace } from '../../app/context.tsx';
 import { editorPath } from '../../app/nav.ts';
 import { StatusBadge } from '../../parts/StatusBadge.tsx';
+import { mustBeThere } from '../categories/changes.ts';
 import { useChanges } from '../categories/useChanges.ts';
 import { useOrder } from '../categories/useOrder.ts';
 import { movesTo, type Game } from './games.ts';
@@ -16,6 +17,7 @@ import { P, S } from './strings.ts';
 /** The path of a world: its games in their order. Changes here are saved at once. */
 export function GamesHere({ world, games, isSaved }: { world: World; games: readonly Game[]; isSaved: boolean }) {
   const { t, tn } = useLocale();
+  const workspace = useWorkspace();
   const activities = useItems('activity');
   const { run, isBusy } = useChanges();
   const { ordered, move } = useOrder(games);
@@ -23,8 +25,12 @@ export function GamesHere({ world, games, isSaved }: { world: World; games: read
   const close = () => setDialog(null);
   const bring = async (ids: string[]) => {
     close();
-    const chosen = ids.flatMap((id) => activities.find((activity) => activity.id === id) ?? []);
-    await run({ change: movesTo(world.id, chosen, activities) }, tn(P.moved, chosen.length, { name: t(world.name) }));
+    const make = () => {
+      mustBeThere(workspace, 'world', world.id);
+      const chosen = ids.flatMap((id) => workspace.item('activity', id) ?? []);
+      return { change: movesTo(world.id, chosen, workspace.all('activity')) };
+    };
+    await run({ kinds: ['world', 'activity'], make }, ({ after }) => (after.length > 0 ? tn(P.moved, after.length, { name: t(world.name) }) : null));
   };
   const elsewhere = activities.filter(({ data }) => data.worldId !== world.id).map(({ data }) => data);
   return (

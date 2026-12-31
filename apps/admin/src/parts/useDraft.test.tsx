@@ -1,13 +1,21 @@
 // @vitest-environment happy-dom
-import { act, cleanup } from '@testing-library/react';
+import { act, cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AdminError } from '@zero1/core';
 import type { Workspace } from '../app/workspace.ts';
 import { openWorkspace, picture, show, words } from '../test-kit.tsx';
+import { ConflictDialog } from './ConflictDialog.tsx';
 import { useDraft, type Draft, type DraftOptions } from './useDraft.ts';
+import { useFresh } from './useFresh.ts';
 
 let draft: Draft<'resource'>;
 function Editor({ id, create, options }: { id: string; create?: () => Draft<'resource'>['data']; options?: DraftOptions }) {
   draft = useDraft('resource', id, create, options)!;
+  return draft && <Follow draft={draft} />;
+}
+/** As every page does it. */
+function Follow({ draft }: { draft: Draft<'resource'> }) {
+  useFresh(draft);
   return null;
 }
 let workspace: Workspace;
@@ -71,6 +79,22 @@ describe('editing one thing', () => {
 });
 
 describe('two people at the same thing', () => {
+  it('shows what the other one has saved as long as nothing was changed here', async () => {
+    show(<Editor id="ball" />, workspace);
+    await colleagueRenames('theirs', 1);
+    await act(() => workspace.load());
+    expect(draft).toMatchObject({ isDirty: false, data: { name: words('theirs') } });
+    // The next change builds on it, so nobody is asked anything.
+    act(() => draft.change({ difficulty: 2 }));
+    expect(await act(() => draft.save())).toBe(true);
+    expect(workspace.item('resource', 'ball')).toMatchObject({ version: 3, data: { name: words('theirs'), difficulty: 2 } });
+
+    // What was changed here stays, whatever is loaded.
+    act(() => draft.change({ name: words('mine') }));
+    await colleagueRenames('theirs again', 3);
+    await act(() => workspace.load());
+    expect(draft).toMatchObject({ isDirty: true, data: { name: words('mine') } });
+  });
   const inConflict = async () => {
     show(<Editor id="ball" />, workspace);
     await colleagueRenames('theirs', 1);
@@ -89,5 +113,41 @@ describe('two people at the same thing', () => {
     await inConflict();
     await act(() => draft.resolve('theirs'));
     expect(draft).toMatchObject({ conflict: false, isDirty: false, data: { name: words('theirs') } });
+  });
+
+  it('asks nobody to choose before the other version is here', async () => {
+    show(<Editor id="ball" />, workspace);
+    await colleagueRenames('theirs', 1);
+    act(() => draft.change({ name: words('mine') }));
+    vi.spyOn(workspace.backend, 'listAll').mockRejectedValueOnce(new AdminError('offline', 'No connection'));
+    expect(await act(() => draft.save())).toBe(false);
+    expect(draft).toMatchObject({ conflict: false, isDirty: true, data: { name: words('mine') } });
+    // The next attempt finds out, and then there is a question to answer.
+    expect(await act(() => draft.save())).toBe(false);
+    expect(draft).toMatchObject({ conflict: true, saved: { data: { name: words('theirs') } } });
+  });
+
+  function Page({ id }: { id: string }) {
+    draft = useDraft('resource', id)!;
+    return draft && <ConflictDialog draft={draft} />;
+  }
+  const deletedMeanwhile = async () => {
+    show(<Page id="ball" />, workspace);
+    await workspace.backend.remove('resource', 'ball');
+    act(() => draft.change({ name: words('mine') }));
+    expect(await act(() => draft.save())).toBe(false);
+    expect(screen.getByRole('dialog').textContent).toContain('Somebody else has deleted it');
+  };
+  it('says when the other one has deleted it, and can bring it back with the changes', async () => {
+    await deletedMeanwhile();
+    await act(async () => screen.getByRole('button', { name: 'Keep mine' }).click());
+    expect(workspace.item('resource', 'ball')).toMatchObject({ version: 2, data: { name: words('mine') } });
+    expect(draft).toMatchObject({ conflict: false, isDirty: false });
+  });
+  it('or leaves it deleted', async () => {
+    await deletedMeanwhile();
+    await act(async () => screen.getByRole('button', { name: 'Leave it deleted' }).click());
+    expect(workspace.item('resource', 'ball')).toBeUndefined();
+    expect(draft).toBeNull();
   });
 });

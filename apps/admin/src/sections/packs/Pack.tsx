@@ -14,7 +14,6 @@ import { useItemId } from '../../parts/useItemId.ts';
 import { usePackContent, type PackContent } from '../activities/inspector/index.ts';
 import { S as A } from '../activities/strings.ts';
 import { useAddDraft } from '../activities/Studio.tsx';
-import { useFresh } from '../activities/useFresh.ts';
 import { S as C } from '../categories/strings.ts';
 import { useNeeds } from '../categories/useNeeds.ts';
 import { COVER_KINDS } from '../lessons/cover.ts';
@@ -56,7 +55,6 @@ function Editor({ draft }: { draft: Draft<'pack'> }) {
   const { data, saved, change, isDirty } = draft;
   const { content, isCurrent } = usePackContent(data);
   const troubles = useTroubles(draft, content);
-  useFresh(draft);
   useFromTop();
   const name = t(data.name);
   const needs = useNeeds(draft, name !== '');

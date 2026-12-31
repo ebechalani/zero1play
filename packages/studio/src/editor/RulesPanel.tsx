@@ -42,7 +42,14 @@ export function RulesPanel() {
       />
       <Toggle row label={t(S.hintsOn)} help={t(S.hintsHelp)} checked={rules.hints} onChange={(hints) => set({ hints })} />
       <Toggle row label={t(S.shuffle)} help={t(S.shuffleHelp)} checked={rules.shuffle} onChange={(shuffle) => set({ shuffle })} />
-      <Toggle row label={t(S.stars)} help={t(S.starsHelp)} checked={rules.scoring === 'stars'} onChange={(on) => set({ scoring: on ? 'stars' : 'none' })} />
+      <Toggle
+        row
+        label={t(S.stars)}
+        help={t(activity.mastery ? S.starsOfChallenge : S.starsHelp)}
+        checked={rules.scoring === 'stars'}
+        disabled={activity.mastery && rules.scoring === 'stars'}
+        onChange={(on) => set({ scoring: on ? 'stars' : 'none' })}
+      />
       <PresentField help={t(S.presentHelp)} value={activity.rewardId} onChange={(rewardId) => change((now) => ({ ...now, rewardId }))} />
       <Slider
         label={t(S.success)}

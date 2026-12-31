@@ -49,6 +49,7 @@ export interface Layout {
   on: Point | null;
   hasDots: boolean;
   buttons: Obstacle[];
+  names: Obstacle[];
 }
 
 export const pagesOn = (screen: Size, games: number) => {
@@ -101,11 +102,11 @@ const round = (share: number) => Math.round(share * 1000) / 1000;
 
 /** Where the app shows the discoveries: each at the free place that is closest to its own. */
 export function shownAt(layout: Layout, picture: Size, spots: readonly Point[]): Point[] {
-  const { path, friend, points, buttons } = layout;
+  const { path, friend, points, buttons, names } = layout;
   const local = ({ x, y }: Point) => ({ x: x - path.left, y: y - path.top });
   const { x: left, y: top } = local({ x: friend.left, y: friend.top });
   const companion = { left, top, right: left + friend.width, bottom: top + friend.height };
-  return freeSpots(spots.map((spot) => local(onScreen(layout, picture, spot))), points.map(local), reachOf(layout), path.width, path.height, MARGIN, [companion, ...buttons]).map(({ x, y }) => ({ x: x + path.left, y: y + path.top }));
+  return freeSpots(spots.map((spot) => local(onScreen(layout, picture, spot))), points.map(local), reachOf(layout), path.width, path.height, MARGIN, [companion, ...buttons, ...names]).map(({ x, y }) => ({ x: x + path.left, y: y + path.top }));
 }
 
 /** Why a discovery cannot stay in its place. */
@@ -115,16 +116,19 @@ const STEP = 14;
 
 /** What keeps a spot from being free. `before` are the discoveries that chose their place earlier. */
 export function whatIsAt(layout: Layout, picture: Size, spot: Point, before: readonly Point[]): Reason | null {
-  const { path, friend, points, buttons } = layout;
+  const { path, friend, points, buttons, names } = layout;
   const wanted = onScreen(layout, picture, spot);
   const x = clamp(wanted.x, path.left + MARGIN, path.left + path.width - MARGIN);
   const y = clamp(wanted.y, path.top + MARGIN, path.top + path.height - MARGIN);
   if (Math.abs(wanted.x - x) > STEP) return 'cut';
   if (points.some((point) => Math.hypot(point.x - x, point.y - y) < reachOf(layout) - STEP)) return 'game';
   if (x > friend.left - MARGIN + STEP && x < friend.left + friend.width + MARGIN - STEP && y > friend.top - MARGIN + STEP) return 'companion';
-  const reach = MARGIN - STEP;
-  const isOn = ({ left, top, right, bottom }: Obstacle) => x > path.left + left - reach && x < path.left + right + reach && y > path.top + top - reach && y < path.top + bottom + reach;
+  const isOn = ({ left, top, right, bottom, gap = MARGIN }: Obstacle) => {
+    const reach = gap - STEP;
+    return x > path.left + left - reach && x < path.left + right + reach && y > path.top + top - reach && y < path.top + bottom + reach;
+  };
   if (buttons.some(isOn)) return 'button';
+  if (names.some(isOn)) return 'game';
   if (Math.abs(wanted.y - y) > STEP) return 'words';
   return before.some((other) => Math.hypot(...minus(onScreen(layout, picture, other), { x, y })) < MARGIN * 2 - STEP) ? 'near' : null;
 }

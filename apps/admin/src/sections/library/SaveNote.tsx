@@ -5,6 +5,7 @@ import { useLocale } from '@zero1/i18n';
 import { Button, useToast } from '@zero1/ui';
 import { useWorkspace } from '../../app/context.tsx';
 import { explain } from '../../app/errors.ts';
+import { useTellLost } from '../../parts/useTellLost.ts';
 import { editsOf, type Edits } from './edits.ts';
 import { S } from './strings.ts';
 
@@ -15,13 +16,19 @@ import { S } from './strings.ts';
 export function useEdits(): Edits {
   const { t } = useLocale();
   const toast = useToast();
+  const tellLost = useTellLost();
   const edits = editsOf(useWorkspace());
   useEffect(() => {
+    edits.tellLost = (names) =>
+      tellLost(
+        names.map(({ text }) => text),
+        () => edits.write(names),
+      );
     edits.warn = (problem) => {
       const message = toast.error(t(S.namesFailed), { message: t(explain(problem)), action: { label: t(S.tryAgain), onAction: () => void edits.save() }, duration: null });
       return () => toast.dismiss(message);
     };
-  }, [edits, toast, t]);
+  }, [edits, toast, tellLost, t]);
   return edits;
 }
 

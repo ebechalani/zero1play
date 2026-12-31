@@ -1,7 +1,7 @@
 import { useRouteError } from 'react-router';
 import { Mascot } from '@zero1/art';
 import { useT, type Phrase } from '@zero1/i18n';
-import { Button, EmptyState, LinkButton } from '@zero1/ui';
+import { Button, EmptyState, LinkButton, type NotLoadedProps } from '@zero1/ui';
 import { S } from './strings.ts';
 
 /** Shown instead of a page that failed. The sidebar stays, so there is always a way out. */
@@ -24,6 +24,23 @@ export function PageFailed() {
       action={
         <Button variant="primary" icon="refresh" onClick={() => location.reload()}>
           {t(S.reload)}
+        </Button>
+      }
+    />
+  );
+}
+
+/** Shown instead of a page whose code did not arrive. */
+export function PageNotLoaded({ onRetry, isTrying }: NotLoadedProps) {
+  const t = useT();
+  return (
+    <EmptyState
+      illustration={<Mascot who="one" expression="thinking" />}
+      title={t(S.notLoaded)}
+      text={t(S.notLoadedText)}
+      action={
+        <Button variant="primary" icon="refresh" loading={isTrying} onClick={onRetry}>
+          {t(S.tryAgain)}
         </Button>
       }
     />

@@ -12,7 +12,6 @@ import { useDraft, type Draft } from '../../parts/useDraft.ts';
 import { useItemId } from '../../parts/useItemId.ts';
 import { GROUPS, S as A } from '../activities/strings.ts';
 import { useAddDraft } from '../activities/Studio.tsx';
-import { useFresh } from '../activities/useFresh.ts';
 import { useNeeds } from '../categories/useNeeds.ts';
 import { useFromTop } from '../library/shelf.ts';
 import { S as T } from '../themes/strings.ts';
@@ -51,7 +50,6 @@ function TemplateEditor({ draft: whole }: { draft: Draft<'template'> }) {
   const order = useLastPlace();
   const copy = (): Template => ({ ...data, id: newId('template'), name: copyTitle(data.name), order });
   const name = t(data.name);
-  useFresh(whole);
   useFromTop();
   return (
     <ItemPage

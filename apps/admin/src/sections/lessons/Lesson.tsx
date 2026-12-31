@@ -19,7 +19,6 @@ import { useDraft, type Draft } from '../../parts/useDraft.ts';
 import { useItemId } from '../../parts/useItemId.ts';
 import { S as A } from '../activities/strings.ts';
 import { useAddDraft } from '../activities/Studio.tsx';
-import { useFresh } from '../activities/useFresh.ts';
 import { useFromTop } from '../library/shelf.ts';
 import { S as L } from '../library/strings.ts';
 import { R } from '../releases/strings.ts';
@@ -64,7 +63,6 @@ function Editor({ draft }: { draft: Draft<'sequence'> }) {
   const [trying, setTrying] = useState<number | null>(null);
   const { data, change, isDirty } = draft;
   const { steps } = data;
-  useFresh(draft);
   useFromTop();
   const games = useMemo(() => steps.map(({ activityId }) => library.activity(activityId)), [steps, library, library.revision]);
   const canTry = games.some(Boolean);

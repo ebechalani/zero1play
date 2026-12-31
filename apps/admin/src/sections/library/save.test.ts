@@ -33,8 +33,8 @@ describe('changing many things', () => {
   it('saves only what becomes different', async () => {
     const { workspace, saveMany, thing } = await start('cow', 'horse');
     await changeThings(workspace, ['cow'], toAnimals);
-    const changed = await changeThings(workspace, ['cow', 'horse', 'gone'], toAnimals);
-    expect(changed.map(({ id }) => id)).toEqual(['horse']);
+    const { before, after } = await changeThings(workspace, ['cow', 'horse', 'gone'], toAnimals);
+    expect([before, after].map((things) => things.map(({ id, data }) => [id, data.category]))).toEqual([[['horse', 'food']], [['horse', 'animals']]]);
     expect(saveMany).toHaveBeenLastCalledWith([expect.objectContaining({ id: 'horse', baseVersion: 1 })]);
     expect(thing('cow').data.category).toBe('animals');
   });
@@ -46,12 +46,18 @@ describe('changing many things', () => {
   });
   it('can be undone, except where something newer would be lost', async () => {
     const { workspace, thing } = await start('cow', 'horse');
-    const before = [thing('cow'), thing('horse')];
-    const after = await changeThings(workspace, ['cow', 'horse'], toAnimals);
+    const changed = await changeThings(workspace, ['cow', 'horse'], toAnimals);
     await changeThings(workspace, ['horse'], (one) => ({ ...one, status: 'published' }));
-    await undoChange(workspace, before, after);
+    await undoChange(workspace, changed);
     expect(thing('cow').data.category).toBe('food');
     expect(thing('horse')).toMatchObject({ status: 'published', data: { category: 'animals' } });
+  });
+  it('goes back to what somebody else had made of it shortly before', async () => {
+    const { workspace, byOther, thing } = await start('cow');
+    byOther('cow', { name: { en: 'cow', fr: 'vache' } });
+    const changed = await changeThings(workspace, ['cow'], toAnimals);
+    await undoChange(workspace, changed);
+    expect(thing('cow').data).toMatchObject({ category: 'food', name: { en: 'cow', fr: 'vache' } });
   });
 });
 
@@ -75,6 +81,49 @@ describe('typing names', () => {
     edits.write([{ id: 'cow', lang: 'fr', text: 'vache' }]);
     await saving;
     expect(thing('cow').data.name.fr).toBe('vache');
+  });
+  it('tells what somebody else has written there in the meantime, and brings it back', async () => {
+    const { workspace, byOther, thing } = await start('cow', 'horse');
+    const edits = createEdits(workspace);
+    edits.tellLost = vi.fn();
+    edits.write([{ id: 'cow', lang: 'fr', text: 'vache' }, { id: 'horse', lang: 'fr', text: 'cheval' }]);
+    byOther('cow', { name: { en: 'my cow', fr: 'la vache' } });
+    byOther('horse', { name: { en: 'horse', ar: 'حِصَان' } });
+    await edits.save();
+    // What they have written in another language stays, and there is nothing to tell about it.
+    expect([thing('cow').data.name, thing('horse').data.name]).toEqual([{ en: 'my cow', fr: 'vache' }, { en: 'horse', fr: 'cheval', ar: 'حِصَان' }]);
+    const lost = [{ id: 'cow', lang: 'fr' as const, text: 'la vache' }];
+    expect(vi.mocked(edits.tellLost).mock.calls).toEqual([[lost]]);
+    edits.write(lost);
+    await edits.save();
+    expect(thing('cow').data.name.fr).toBe('la vache');
+    expect(edits.tellLost).toHaveBeenCalledOnce();
+  });
+  it('never takes the own words for those of somebody else', async () => {
+    const { workspace, thing } = await start('cow');
+    const edits = createEdits(workspace);
+    edits.tellLost = vi.fn();
+    edits.write([{ id: 'cow', lang: 'fr', text: 'vac ' }]);
+    const saving = edits.save();
+    edits.write([{ id: 'cow', lang: 'fr', text: 'vache' }]);
+    await saving;
+    edits.write([{ id: 'cow', lang: 'fr', text: 'une vache' }]);
+    await edits.save();
+    expect(thing('cow').data.name.fr).toBe('une vache');
+    expect(edits.tellLost).not.toHaveBeenCalled();
+  });
+  it('leaves alone what somebody typed and took back', async () => {
+    const { workspace, saveMany, byOther, thing } = await start('cow', 'horse');
+    const edits = createEdits(workspace);
+    edits.tellLost = vi.fn();
+    edits.write([{ id: 'cow', lang: 'en', text: 'co' }]);
+    edits.write([{ id: 'cow', lang: 'en', text: 'cow' }]);
+    byOther('cow', { name: { en: 'my cow' } });
+    await workspace.load();
+    await edits.save();
+    expect(thing('cow').data.name).toEqual({ en: 'my cow' });
+    expect(saveMany).not.toHaveBeenCalled();
+    expect(edits.tellLost).not.toHaveBeenCalled();
   });
   it('keeps the names when the server cannot be reached', async () => {
     const { workspace, saveMany, thing } = await start('cow');

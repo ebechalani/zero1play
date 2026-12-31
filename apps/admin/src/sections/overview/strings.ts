@@ -38,6 +38,11 @@ export const OP = {
     fr: { one: '{count} activité a un problème', other: '{count} activités ont un problème' },
     ar: { one: 'في نشاط واحد مشكلة', two: 'في نشاطين مشكلة', few: 'في {count} أنشطة مشكلة', many: 'في {count} نشاطًا مشكلة', other: 'في {count} نشاط مشكلة' },
   }),
+  rewards: definePlural('admin.overview.rewards', {
+    en: { one: '{count} reward whose goal is out of reach', other: '{count} rewards whose goal is out of reach' },
+    fr: { one: '{count} récompense dont l’objectif est hors de portée', other: '{count} récompenses dont l’objectif est hors de portée' },
+    ar: { one: 'مكافأة واحدة لا يمكن بلوغ هدفها', two: 'مكافأتان لا يمكن بلوغ هدفيهما', few: '{count} مكافآت لا يمكن بلوغ أهدافها', many: '{count} مكافأة لا يمكن بلوغ أهدافها', other: '{count} مكافأة لا يمكن بلوغ أهدافها' },
+  }),
   drafts: definePlural('admin.overview.drafts', {
     en: { one: '{count} draft', other: '{count} drafts' },
     fr: { one: '{count} brouillon', other: '{count} brouillons' },

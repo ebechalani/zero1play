@@ -12,7 +12,7 @@ import type { NextReleaseView } from '../releases/useNextRelease.ts';
 import { O, OP } from './strings.ts';
 import { findUnfinished, type Unfinished, type UnfinishedId } from './unfinished.ts';
 
-const ICONS: Record<UnfinishedId, IconName> = { activities: 'warning', drafts: 'edit', 'name-en': 'translate', 'name-fr': 'translate', 'name-ar': 'translate', voices: 'microphone' };
+const ICONS: Record<UnfinishedId, IconName> = { activities: 'warning', rewards: 'gift', drafts: 'edit', 'name-en': 'translate', 'name-fr': 'translate', 'name-ar': 'translate', voices: 'microphone' };
 const FIRST = 6;
 const STEP = 24;
 

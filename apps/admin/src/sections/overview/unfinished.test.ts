@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import type { SaveInput } from '@zero1/core';
-import { game, openWorkspace, picture } from '../../test-kit.tsx';
+import { zReward, type SaveInput } from '@zero1/core';
+import { game, openWorkspace, picture, words } from '../../test-kit.tsx';
 import type { Trouble } from '../releases/repairs.ts';
 import { findUnfinished } from './unfinished.ts';
 
@@ -30,4 +30,21 @@ it('lists what is missing, and leaves hidden things in peace', async () => {
     ['voices', ['moon', 'sketch'], 3],
   ]);
   expect(findUnfinished({ items: new Map() }, [])).toEqual([]);
+});
+
+it('names the rewards whose goal is out of reach, for example after their world was deleted', async () => {
+  const reward = (id: string, rule: object, more: object = {}): SaveInput => ({
+    kind: 'reward', id, status: 'published', inCore: true, baseVersion: null,
+    data: zReward.parse({ id, name: words(id), description: {}, type: 'badge', rule, ...more }),
+  });
+  const workspace = await openWorkspace([
+    reward('shell', { kind: 'activities', count: 1, worldId: 'sea' }),
+    reward('anchor', { kind: 'activities', count: 1, worldId: 'sea' }, { enabled: false }),
+    reward('welcome', { kind: 'welcome' }),
+    // Whoever finishes the game gets it, whatever its goal says.
+    reward('compass', { kind: 'mastery', count: 1, worldId: 'sea' }),
+    ready(game('boats', [], { rewardId: 'compass', worldId: null })),
+  ]);
+  const found = findUnfinished(workspace.getState(), []);
+  expect(found.find(({ id }) => id === 'rewards')?.items.map(({ id }) => id)).toEqual(['shell']);
 });

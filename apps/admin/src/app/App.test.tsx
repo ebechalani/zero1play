@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { act, cleanup, configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { zCollection, type ReleasePreview, type SaveInput } from '@zero1/core';
 import { createMemoryBackend, picture, words } from '../test-kit.tsx';
 import { App } from './App.tsx';
@@ -26,6 +26,7 @@ describe('the portal', () => {
   beforeAll(() => Promise.all([import('../sections/collections/Collection.tsx'), import('../sections/collections/Collections.tsx'), import('../sections/releases/Releases.tsx')]), 60_000);
   afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
     location.hash = '';
   });
 
@@ -92,6 +93,18 @@ describe('the portal', () => {
     cleanup();
     await openPortal('/collections', NOTHING);
     expect(await screen.findByText('Everything is published')).toBeTruthy();
+  }, 60_000);
+
+  it('does not leave a page blank whose files do not arrive, and loads it when they do', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.doMock('../sections/themes/Themes.tsx', () => {
+      throw new Error('There is no connection');
+    });
+    await openPortal('/themes', NOTHING);
+    await screen.findByText('This page could not be loaded');
+    vi.doUnmock('../sections/themes/Themes.tsx');
+    fireEvent.click(await screen.findByText('Try again'));
+    await screen.findByText('No themes yet');
   }, 60_000);
 
   it('opens content that an older version of the portal has saved', async () => {

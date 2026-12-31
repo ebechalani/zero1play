@@ -10,18 +10,22 @@ import { useAttempt } from '../../app/errors.ts';
 import { whereUsed } from '../../app/references.ts';
 import { nameOf } from '../../app/workspace.ts';
 import { KINDS, P as MORE, S as K } from '../../parts/strings.ts';
+import { useChangeItems } from '../../parts/useChangeItems.ts';
 import { P as LP, S as L } from '../library/strings.ts';
 import type { Selection } from '../library/useSelection.ts';
-import { CLASSROOM, gamesIn, type Game } from '../worlds/games.ts';
-import { nextOrder } from './path.ts';
+import { mustBeThere } from '../categories/changes.ts';
+import { useChanges } from '../categories/useChanges.ts';
+import { CLASSROOM, movesTo, type Game } from '../worlds/games.ts';
 import { P, S } from './strings.ts';
-import { useChangeItems } from './together.ts';
 
 /** What can be done with all games that are chosen. It floats above the end of the list. */
 export function ChosenBar({ found, selection }: { found: readonly Game[]; selection: Selection }) {
   const { t, tn } = useLocale();
   const navigate = useNavigate();
+  const toast = useToast();
+  const workspace = useWorkspace();
   const all = useItems('activity');
+  const { run } = useChanges();
   const change = useChangeItems('activity', useCallback((count: number) => tn(P.changed, count), [tn]));
   const remove = useRemoveMany();
   const [isMoving, setIsMoving] = useState(false);
@@ -33,12 +37,16 @@ export function ChosenBar({ found, selection }: { found: readonly Game[]; select
 
   const moveTo = (worldId: string | null) => {
     setIsMoving(false);
-    const first = nextOrder(all.filter(({ id }) => !selection.chosen.has(id)).map(({ data }) => data), worldId);
-    const hasChallenge = worldId !== null && gamesIn(all, worldId).some(({ id, data }) => data.mastery && !selection.chosen.has(id));
-    void change(ids, (game) => ({
-      ...game,
-      data: { ...game.data, worldId, order: first + ids.indexOf(game.id), mastery: game.data.mastery && worldId !== null && !hasChallenge },
-    }));
+    const make = () => {
+      if (worldId !== null) mustBeThere(workspace, 'world', worldId);
+      const chosenOnes = ids.flatMap((id) => workspace.item('activity', id) ?? []);
+      return { change: movesTo(worldId, chosenOnes, workspace.all('activity')) };
+    };
+    void run({ kinds: ['world', 'activity'], make }, ({ after }) => {
+      if (after.length > 0) return tn(P.changed, after.length);
+      toast.info(t(L.nothingChanged));
+      return null;
+    });
   };
   const states = (['published', 'draft', 'hidden'] as const).map((status) => ({
     label: t(K[status]),

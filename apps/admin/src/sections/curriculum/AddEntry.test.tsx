@@ -17,6 +17,15 @@ const write = (label: string, name: string) => {
   fireEvent.change(field(label), { target: { value: name } });
   fireEvent.submit(field(label));
 };
+/** What is saved arrives, and the answer does not. */
+const loseAnswerOnce = () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  const { saveMany } = workspace.backend;
+  vi.spyOn(workspace.backend, 'saveMany').mockImplementationOnce(async (inputs) => {
+    await saveMany(inputs);
+    throw new AdminError('offline', 'No answer');
+  });
+};
 const unplug = () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   return vi.spyOn(workspace.backend, 'saveMany').mockRejectedValue(new AdminError('offline', 'No connection'));
@@ -107,4 +116,31 @@ it('asks for the first grade of a new curriculum as soon as it is there', async 
   expect(schools).toHaveLength(1);
   write('New grade', 'KG1');
   await waitFor(() => expect(below(schools[0].id)).toEqual([['KG1', 'grade', false]]));
+});
+
+it('makes nothing twice when only the answer of the server got lost', async () => {
+  loseAnswerOnce();
+  write('New term', 'Autumn');
+  await screen.findByText('Autumn');
+  write('New term', 'Winter');
+  await waitFor(() => expect(below('grade').map(([name]) => name)).toEqual(['Autumn', 'Winter']));
+  expect(screen.queryByText('Autumn')).toBeNull();
+
+  act(() => view.setState({ form: { kind: 'add', id: null } }));
+  loseAnswerOnce();
+  write('New curriculum', 'My scool');
+  await waitFor(() => expect(field('New curriculum').readOnly).toBe(false));
+  // Before they try it again, somebody corrects the name.
+  write('New curriculum', 'My school');
+  await screen.findByLabelText('New grade');
+  expect(tree().roots.map(({ data }) => data.title.en)).toEqual(['root', 'My school']);
+});
+
+it('does not swallow the names when somebody else has deleted the entry above them', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  await workspace.backend.remove('curriculum', 'grade');
+  write('New term', 'Autumn');
+  await screen.findByText('Not saved yet');
+  expect(screen.getByText('Autumn')).toBeTruthy();
+  expect(workspace.all('curriculum').map(({ id }) => id)).toEqual(['root']);
 });

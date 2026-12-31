@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@zero1/art';
 import { LANG_INFO, newId, type CurriculumNode } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
-import { Button, SelectField, TextField } from '@zero1/ui';
+import { Button, SelectField, TextField, useToast } from '@zero1/ui';
 import { useWorkspace } from '../../app/context.tsx';
 import { useAttempt } from '../../app/errors.ts';
 import { useSaveKey } from '../../parts/ItemPage.tsx';
@@ -12,10 +12,10 @@ import { S as C } from '../categories/strings.ts';
 import { S as L } from '../library/strings.ts';
 import { useInView } from './focus.ts';
 import { LEVELS, NEW, S } from './strings.ts';
-import { adding, levelsBelow, usualLevel, type Entry } from './tree.ts';
-import { ask, closeForm, useShown, view } from './view.ts';
+import { adding, levelsBelow, usualLevel, withNewest, type Entry } from './tree.ts';
+import { ask, closeForm, useSettle, useShown, view } from './view.ts';
 
-type Name = Pick<CurriculumNode, 'level' | 'title'>;
+type Name = Pick<CurriculumNode, 'id' | 'level' | 'title'>;
 
 /** Writes one entry after the other below another one. Without a parent it is a new curriculum. */
 export function AddEntry({ parent }: { parent: Entry | null }) {
@@ -23,6 +23,7 @@ export function AddEntry({ parent }: { parent: Entry | null }) {
   const { tree } = useShown();
   const workspace = useWorkspace();
   const attempt = useAttempt();
+  const toast = useToast();
   const [level, setLevel] = useState(usualLevel(parent)!);
   const [text, setText] = useState('');
   const [unsaved, setUnsaved] = useState<readonly Name[]>([]);
@@ -30,37 +31,43 @@ export function AddEntry({ parent }: { parent: Entry | null }) {
   const [last, setLast] = useState('');
   /** A new curriculum that is on its way. */
   const [made, setMade] = useState('');
+  /** Belongs to what is in the field, however often somebody tries to save it. When only the answer got lost, it is not there twice. */
+  const [id, setId] = useState(() => newId('curriculum'));
   /** Whoever writes quickly does not have to wait. When something cannot be saved, what follows stays back with it, in its order. */
   const queue = useRef(Promise.resolve(true));
   const form = useRef<HTMLFormElement>(null);
   useInView(form);
   const levels = levelsBelow(parent);
-  const names: Name[] = text.trim() ? [...unsaved, { level, title: { [lang]: text.trim() } }] : [...unsaved];
+  const names: Name[] = text.trim() ? [...unsaved, { id, level, title: { [lang]: text.trim() } }] : [...unsaved];
 
   /** Tells whether everything that was entered is saved. */
   const add = async (): Promise<boolean> => {
     if (names.length === 0 || made) return queue.current;
-    const nodes = names.map((name) => ({ ...name, id: newId('curriculum'), parentId: parent?.id ?? null, order: 0, sample: false }));
+    const nodes = names.map((name) => ({ ...name, parentId: parent?.id ?? null, order: 0, sample: false }));
     if (parent) {
       setText('');
+      setId(newId('curriculum'));
       setUnsaved([]);
-    } else setMade(nodes[0].id);
+    } else setMade(id);
     setSaving((count) => count + 1);
-    const work = queue.current.then(async (isSaved) => isSaved && !!(await attempt(() => applyChanges(workspace, adding(workspace.all('curriculum'), nodes)))));
+    const plan = withNewest(workspace, (items) => adding(items, nodes));
+    const work = queue.current.then(async (isSaved) => isSaved && !!(await attempt(() => applyChanges(workspace, plan))));
     queue.current = work;
     const isSaved = await work;
     setSaving((count) => count - 1);
     if (isSaved) setLast(t(names.at(-1)!.title));
     else {
       queue.current = Promise.resolve(true);
-      if (parent) setUnsaved((now) => [...now, ...names]);
-      else setMade('');
+      if (!parent) setMade('');
+      else if (workspace.item('curriculum', parent.id)) setUnsaved((now) => [...now, ...names]);
+      // Somebody else has deleted what they belong to, and this form goes with it. So the names have to be somewhere else.
+      else toast.error(t(K.notSaved), { message: names.map(({ title }) => t(title)).join(' · '), duration: null });
     }
     return isSaved;
   };
   const close = (isSaved: boolean) => isSaved && closeForm();
   useSaveKey(names.length > 0, add);
-  useEffect(() => view.setState({ settle: names.length > 0 || saving > 0 ? add : null }));
+  useSettle(names.length > 0 || saving > 0 ? add : null);
   // What comes next in a new curriculum is its first grade.
   useEffect(() => {
     if (tree.byId.has(made)) view.setState({ form: { kind: 'add', id: made } });

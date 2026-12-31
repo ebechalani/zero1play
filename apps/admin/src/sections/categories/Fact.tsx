@@ -16,7 +16,6 @@ import { useFromTop } from '../library/shelf.ts';
 import { ColorField } from '../themes/ColorField.tsx';
 import { looksLike } from '../themes/colors.ts';
 import { Basket, colorOf, type Answer } from './Basket.tsx';
-import { changeOf } from './changes.ts';
 import { countAnswers, missingAnswers, withAnswer } from './facts.ts';
 import { GoesDialog } from './GoesDialog.tsx';
 import { NamedRows } from './NamedRows.tsx';
@@ -97,11 +96,8 @@ function Answers({ draft }: { draft: Draft<'attribute'> }) {
 
   const goes = useRehome(draft, {
     has: (fact, answer) => fact.values.some((value) => value.id === answer),
-    changes: (homes) =>
-      things
-        .filter((thing) => homes.has(thing.data.attributes[id] ?? ''))
-        .map((thing) => changeOf(thing, (now) => (homes.has(now.attributes[id] ?? '') ? withAnswer(now, id, homes.get(now.attributes[id])!) : now))),
-    message: (count) => tn(P.changed, count),
+    partOf: (thing) => thing.attributes[id],
+    put: (thing, home) => withAnswer(thing, id, home),
   });
   const alike = useMemo(() => {
     const colors = values.map((value, i) => ({ value, color: colorOf(value, i) }));
@@ -117,7 +113,11 @@ function Answers({ draft }: { draft: Draft<'attribute'> }) {
         detail={(value) => <span className="entry-uses">{tn(P.things, countOf(value))}</span>}
         addLabel={t(S.addAnswer)}
         create={() => ({ id: newId('answer'), name: {}, color: freshColor(values) })}
-        onRemove={(value) => (countOf(value) > 0 ? setLeaving(value) : drop(value))}
+        onRemove={(value) => {
+          if (countOf(value) > 0) return setLeaving(value);
+          goes(value.id, null);
+          drop(value);
+        }}
       >
         {(value, index) => (
           <>

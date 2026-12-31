@@ -1,16 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
-import { LANGS, type LocalizedText } from '@zero1/core';
+import { useRef, useState } from 'react';
+import { LANGS, type CurriculumNode, type LocalizedText } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
 import { Button, LocalizedField, SelectField } from '@zero1/ui';
 import { useWorkspace } from '../../app/context.tsx';
 import { useSaveKey } from '../../parts/ItemPage.tsx';
 import { S as K } from '../../parts/strings.ts';
+import { lostTexts } from '../../parts/two-writers.ts';
+import type { Done } from '../categories/changes.ts';
 import { S as C } from '../categories/strings.ts';
 import { useChanges } from '../categories/useChanges.ts';
 import { useInView } from './focus.ts';
 import { LEVELS, S } from './strings.ts';
 import { isWritten, levelsFor, rewriting, type Entry } from './tree.ts';
-import { closeForm, view } from './view.ts';
+import { closeForm, useSettle } from './view.ts';
 
 const isSame = (a: LocalizedText = {}, b: LocalizedText = {}) => LANGS.every((lang) => (a[lang] ?? '') === (b[lang] ?? ''));
 
@@ -35,12 +37,16 @@ export function EntryForm({ entry }: { entry: Entry }) {
       form.current!.querySelector<HTMLElement>(`input[lang="${lang}"]`)!.focus();
       return false;
     }
-    const isSaved = !isDirty || (await run(rewriting(before, { level, title, notes }), t(C.created, { name: t(title) })));
+    const lost = ({ before: [entry] }: Done) => {
+      const theirs = entry?.data as CurriculumNode | undefined;
+      return [...lostTexts(theirs?.title, before.title, title), ...lostTexts(theirs?.notes, before.notes, notes)];
+    };
+    const isSaved = !isDirty || (await run(rewriting(before, { level, title, notes }), t(C.created, { name: t(title) }), { lost }));
     if (isSaved) closeForm();
     return isSaved;
   };
   useSaveKey(isDirty && !isBusy, save);
-  useEffect(() => view.setState({ settle: isDirty ? save : null }));
+  useSettle(isDirty ? save : null);
 
   return (
     <form
