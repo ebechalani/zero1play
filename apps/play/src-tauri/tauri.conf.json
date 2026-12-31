@@ -19,6 +19,7 @@
         "minWidth": 360,
         "minHeight": 480,
         "center": true,
+        "preventOverflow": true,
         "maximized": true,
         "backgroundColor": "#BDE6FF",
         "dragDropEnabled": false
@@ -86,12 +87,27 @@
         "installMode": "currentUser",
         "languages": ["English", "French", "Arabic"],
         "displayLanguageSelector": true,
-        "minimumWebview2Version": "114.0.0.0"
+        "minimumWebview2Version": "114.0.0.0",
+        "installerIcon": "icons/icon.ico",
+        "sidebarImage": "installer/side.bmp",
+        "headerImage": "installer/header.bmp"
+      },
+      "wix": {
+        "dialogImagePath": "installer/msi-dialog.bmp",
+        "bannerPath": "installer/msi-banner.bmp",
+        "fragmentPaths": ["installer/for-everybody.wxs"],
+        "componentGroupRefs": ["ForEverybody"]
       }
     },
     "macOS": {
-      "minimumSystemVersion": "11.0",
-      "entitlements": "Entitlements.plist"
+      "minimumSystemVersion": "12.0",
+      "entitlements": "Entitlements.plist",
+      "dmg": {
+        "background": "installer/disk.png",
+        "windowSize": { "width": 660, "height": 400 },
+        "appPosition": { "x": 180, "y": 170 },
+        "applicationFolderPosition": { "x": 480, "y": 170 }
+      }
     },
     "linux": {
       "deb": {

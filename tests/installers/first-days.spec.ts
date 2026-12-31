@@ -68,7 +68,16 @@ async function openOnAndroid(): Promise<OpenApp> {
 
 /** What the app complained about. */
 const errors: string[] = [];
-const photograph = async (page: Page, name: string) => writeFileSync(join(PICTURES, `${name}.jpg`), await page.screenshot({ type: 'jpeg', quality: 70, scale: 'css' }));
+async function photograph(page: Page, name: string) {
+  // A computer without a graphics card needs a moment until every drawing is there.
+  await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode().catch(() => {}))));
+  await new Promise((done) => setTimeout(done, 1_000));
+  writeFileSync(join(PICTURES, `${name}.jpg`), await page.screenshot({ type: 'jpeg', quality: 70, scale: 'css' }));
+}
+
+/** The numbers that a program of a Mac answers with. */
+const tell = (program: string, order: string) => run('osascript', '-e', `tell application "${program}" to ${order}`).split(',').map(Number);
+const photographScreen = (name: string) => run('screencapture', '-x', '-t', 'jpg', join(PICTURES, `${name}.jpg`));
 
 /** Opens the app and waits for the home screen. */
 async function start(open: () => Promise<OpenApp>): Promise<OpenApp> {
@@ -124,7 +133,12 @@ async function firstStart([program, ...args]: string[], data: string) {
   }).toPass({ timeout: 120_000 });
   // A program that breaks down soon after its start has the time to do so.
   await new Promise((done) => setTimeout(done, 15_000));
-  if (SYSTEM === 'macos') run('screencapture', '-x', '-t', 'jpg', join(PICTURES, '1-first-start.jpg'));
+  if (SYSTEM === 'macos') {
+    photographScreen('1-first-start');
+    const [x, y, width, height] = tell('System Events', 'tell process "zero1-play" to get {position, size} of window 1');
+    const [, , screenWidth, screenHeight] = tell('Finder', 'get bounds of window of desktop');
+    expect(x >= 0 && y >= 0 && x + width <= screenWidth && y + height <= screenHeight, `${width} x ${height} at ${x}, ${y} on ${screenWidth} x ${screenHeight}`).toBe(true);
+  }
   expect(app.exitCode).toBeNull();
   app.kill();
 }
@@ -153,9 +167,13 @@ test(`the app on ${SYSTEM}`, async () => {
     case 'macos': {
       const disk = '/Volumes/zero1-play';
       const app = `/Applications/${NAME}.app`;
-      run('hdiutil', 'attach', installer('.dmg'), '-nobrowse', '-mountpoint', disk);
+      run('hdiutil', 'attach', installer('.dmg'), '-mountpoint', disk);
+      // The window with the picture that shows where to drag the app.
+      run('open', disk);
+      await new Promise((done) => setTimeout(done, 8_000));
+      photographScreen('0-disk');
       cpSync(join(disk, `${NAME}.app`), app, { recursive: true, verbatimSymlinks: true });
-      run('hdiutil', 'detach', disk);
+      run('hdiutil', 'detach', disk, '-force');
       // A Mac calls a downloaded app with an incomplete signature "damaged", and offers no way to open it.
       run('codesign', '--verify', '--deep', '--strict', app);
       await firstStart([join(app, 'Contents', 'MacOS', 'zero1-play')], join(homedir(), 'Library', 'Application Support', ID));

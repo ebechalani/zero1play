@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The installer for schools puts the app where every user of the computer finds it. Somebody who has
+  tried the other installer before would otherwise get it into their own folder, because the installer
+  of Tauri looks for the place of the last time.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <SetProperty Id="INSTALLDIR" Value="[ProgramFiles64Folder]Zero1 Play\" After="AppSearch" Sequence="both">INSTALLDIR ~&gt;&lt; "\AppData\"</SetProperty>
+    <ComponentGroup Id="ForEverybody" />
+  </Fragment>
+</Wix>

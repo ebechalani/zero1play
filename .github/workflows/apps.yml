@@ -79,6 +79,8 @@ jobs:
         if: matrix.name == 'windows'
       - run: npm run package ${{ matrix.args }}
         env:
+          # Otherwise the window of the Mac's installer has no picture that shows where to drag the app.
+          TAURI_BUNDLER_DMG_IGNORE_CI: 'true'
           ZERO1_UPDATE_URL: ${{ vars.ZERO1_UPDATE_URL }}
           ZERO1_UPDATE_KEY: ${{ vars.ZERO1_UPDATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -114,9 +116,6 @@ jobs:
         with:
           name: pictures-${{ matrix.name }}
           path: pictures
-      - if: always() && matrix.name == 'macos'
-        timeout-minutes: 8
-        run: bash tools/trial/mac.sh apps/play/src-tauri/target
       - if: always()
         shell: bash
         run: bash tools/trial/show.sh
@@ -147,9 +146,6 @@ jobs:
         with:
           name: pictures-older-mac
           path: pictures
-      - if: always()
-        timeout-minutes: 8
-        run: bash tools/trial/mac.sh installers
       - if: always()
         run: bash tools/trial/show.sh
 
@@ -189,18 +185,23 @@ jobs:
           (yes || true) | "$android/sdkmanager" --install emulator platform-tools "$SYSTEM_IMAGE" > /dev/null
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$android/avdmanager" create avd --name tablet --device pixel_tablet --package "$SYSTEM_IMAGE"
-          nohup "$ANDROID_HOME/emulator/emulator" -avd tablet -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > tablet.log 2>&1 &
+          # The other ways of drawing without a graphics card end the emulator as soon as the app shows its first picture.
+          nohup "$ANDROID_HOME/emulator/emulator" -avd tablet -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle -skin 1280x800 -memory 4096 > tablet.log 2>&1 &
           tablet=$!
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           for second in $(seq 600); do
             kill -0 $tablet || { cat tablet.log; exit 1; }
-            [ "$(timeout 5 "$adb" shell getprop sys.boot_completed 2> /dev/null)" = 1 ] && exit 0
+            if [ "$(timeout 5 "$adb" shell getprop sys.boot_completed 2> /dev/null)" = 1 ]; then
+              # Letters and buttons as big as on a tablet for schools.
+              "$adb" shell wm density 213
+              exit 0
+            fi
             sleep 1
           done
           tail -50 tablet.log
           exit 1
         env:
-          SYSTEM_IMAGE: system-images;android-36;google_apis;x86_64
+          SYSTEM_IMAGE: system-images;android-35;google_apis;x86_64
           # Said to both programs, because by themselves they look in different folders.
           ANDROID_AVD_HOME: ${{ runner.temp }}/tablets
       - name: Install the app and play
