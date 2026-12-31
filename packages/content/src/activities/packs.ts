@@ -1,6 +1,6 @@
 // The ZERO1 PACKS of the starter collection: what each one contains, and its activities.
 import type { PackItem } from '@zero1/core';
-import { range, text, type ActivitySeed } from './seed.ts';
+import { ARABIC_ALPHABET, range, text, type ActivitySeed } from './seed.ts';
 
 export interface PackSeed {
   pack: Omit<PackItem, 'resourceIds' | 'activityIds' | 'sequenceIds' | 'missionIds' | 'languages' | 'order'> & { languages?: PackItem['languages'] };
@@ -10,7 +10,6 @@ export interface PackSeed {
   lesson: { id: string; title: ReturnType<typeof text>; description: ReturnType<typeof text> };
 }
 
-const LETTERS = ['alif', 'ba', 'ta', 'tha', 'jim', 'hah', 'kha', 'dal', 'dhal', 'ra', 'zay', 'sin', 'shin', 'sad', 'dad', 'tah', 'zah', 'ayn', 'ghayn', 'fa', 'qaf', 'kaf', 'lam', 'mim', 'nun', 'ha', 'waw', 'ya'].map((name) => `letter-ar-${name}`);
 const VEHICLES = ['car', 'bus', 'bicycle', 'train', 'airplane', 'boat', 'helicopter', 'truck', 'ambulance', 'fire-truck', 'tractor'];
 const PARTS = ['gear', 'battery', 'motor', 'wheel', 'light-bulb', 'robot-arm', 'antenna', 'switch', 'magnet', 'screwdriver', 'sensor'];
 const FARM_ANIMALS = ['cow', 'horse', 'sheep', 'hen', 'duck', 'goat', 'donkey', 'rabbit'];
@@ -137,15 +136,15 @@ export const PACKS: PackSeed[] = [
       name: text('Arabic Alphabet', "L'alphabet arabe", 'الْحُرُوفُ الْعَرَبِيَّة'),
       description: text('All 28 letters, seven at a time.', 'Les 28 lettres, sept par sept.', 'ثَمَانِيَةٌ وَعِشْرُونَ حَرْفًا، سَبْعَةً سَبْعَة.'),
     },
-    resources: LETTERS,
+    resources: ARABIC_ALPHABET,
     activities: [
       ...[text('Alif to khaa', "D'alif à kha", 'مِنَ الْأَلِفِ إِلَى الْخَاء'), text('Daal to saad', 'De dal à sad', 'مِنَ الدَّالِ إِلَى الصَّاد'), text('Daad to qaaf', 'De dad à qaf', 'مِنَ الضَّادِ إِلَى الْقَاف'), text('Kaaf to yaa', 'De kaf à ya', 'مِنَ الْكَافِ إِلَى الْيَاء')].map(
         (title, index): Omit<ActivitySeed, 'world'> => ({
-          id: `arabic-hear-${index + 1}`, template: 'listen-pick', ages: [4, 7], languages: ['ar'], skills: ['letter-recognition'], background: 'bg-forest', title, resources: LETTERS.slice(index * 7, index * 7 + 7),
+          id: `arabic-hear-${index + 1}`, template: 'listen-pick', ages: [4, 7], languages: ['ar'], skills: ['letter-recognition'], background: 'bg-forest', title, resources: ARABIC_ALPHABET.slice(index * 7, index * 7 + 7),
         }),
       ),
-      { id: 'arabic-pairs', template: 'memory-pictures', ages: [4, 8], languages: ['ar'], skills: ['letter-recognition', 'visual-memory'], background: 'bg-forest', title: text('Pairs of Arabic letters', 'Paires de lettres arabes', 'ذَاكِرَةُ الْحُرُوفِ الْعَرَبِيَّة'), resources: LETTERS },
-      { id: 'arabic-pattern', template: 'missing-in-pattern', ages: [5, 9], level: 2, languages: ['ar'], skills: ['letter-recognition', 'patterns-ab'], background: 'bg-forest', title: text('The missing letter', 'La lettre qui manque', 'الْحَرْفُ النَّاقِص'), resources: LETTERS.slice(0, 14) },
+      { id: 'arabic-pairs', template: 'memory-pictures', ages: [4, 8], languages: ['ar'], skills: ['letter-recognition', 'visual-memory'], background: 'bg-forest', title: text('Pairs of Arabic letters', 'Paires de lettres arabes', 'ذَاكِرَةُ الْحُرُوفِ الْعَرَبِيَّة'), resources: ARABIC_ALPHABET },
+      { id: 'arabic-pattern', template: 'missing-in-pattern', ages: [5, 9], level: 2, languages: ['ar'], skills: ['letter-recognition', 'patterns-ab'], background: 'bg-forest', title: text('The missing letter', 'La lettre qui manque', 'الْحَرْفُ النَّاقِص'), resources: ARABIC_ALPHABET.slice(0, 14) },
     ],
     lesson: { id: 'lesson-arabic-letters', title: text('The Arabic letters', 'Les lettres arabes', 'رِحْلَةُ الْحُرُوف'), description: text('Hear every letter, then play with all of them.', 'Entendre chaque lettre, puis jouer avec toutes.', 'نَسْتَمِعُ إِلَى كُلِّ حَرْفٍ، ثُمَّ نَلْعَبُ بِالْحُرُوفِ كُلِّهَا.') },
   },

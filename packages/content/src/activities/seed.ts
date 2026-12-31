@@ -12,6 +12,7 @@ import {
   type Resource,
   type Rules,
 } from '@zero1/core';
+import { CORE_IDS } from '../ids.ts';
 import { text } from '../text.ts';
 import { objectivesOf } from './objectives.ts';
 
@@ -41,6 +42,9 @@ export interface ActivitySeed {
 export { text };
 /** `range('number-', 1, 5)` gives number-1 to number-5. */
 export const range = (prefix: string, from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `${prefix}${from + i}`);
+/** The pictures of all letters, in the order of the alphabet. */
+export const LATIN_ALPHABET = CORE_IDS.letters.filter((id) => id.startsWith('letter-en-'));
+export const ARABIC_ALPHABET = CORE_IDS.letters.filter((id) => id.startsWith('letter-ar-'));
 
 export interface SeedContext {
   engines: EngineRegistry;

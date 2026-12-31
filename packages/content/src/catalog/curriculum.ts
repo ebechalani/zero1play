@@ -397,7 +397,8 @@ const NOTES: Record<string, Text> = {
   'sample-g2': text('Age 7 to 8', 'De 7 à 8 ans', 'مِنْ سَبْعِ سَنَوَاتٍ إِلَى ثَمَانٍ'),
 };
 
-export default Object.entries(TITLES).map(([id, title], order): CurriculumSeed => {
+export default Object.entries(TITLES).map(([id, title], place): CurriculumSeed => {
   const steps = id.split('-');
-  return { id, parentId: steps.slice(0, -1).join('-') || null, level: CURRICULUM_LEVELS[steps.length - 1], title, notes: NOTES[id], order, sample: true };
+  // With room between the numbers a new entry is one change, and not one for everything behind it.
+  return { id, parentId: steps.slice(0, -1).join('-') || null, level: CURRICULUM_LEVELS[steps.length - 1], title, notes: NOTES[id], order: 1000 * place, sample: true };
 });

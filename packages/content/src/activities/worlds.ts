@@ -1,8 +1,6 @@
 // The adventures of the eleven worlds, easiest first. The last one of each world is its challenge.
-import { range, text, type ActivitySeed } from './seed.ts';
+import { ARABIC_ALPHABET, LATIN_ALPHABET, range, text, type ActivitySeed } from './seed.ts';
 
-const LETTERS_LATIN = 'abcdefgh'.split('').map((letter) => `letter-en-${letter}`);
-const LETTERS_ARABIC = ['alif', 'ba', 'ta', 'tha', 'jim', 'hah', 'kha', 'dal'].map((letter) => `letter-ar-${letter}`);
 const PAINTS = ['red', 'blue', 'yellow', 'green', 'orange', 'purple'].map((color) => `paint-${color}`);
 const SAFETY = ['shield', 'padlock', 'password', 'envelope', 'wifi', 'warning-sign', 'id-card', 'key'];
 
@@ -77,21 +75,38 @@ const WORLDS: WorldSeeds = {
       id: 'who-is-in-the-forest', template: 'listen-pick', ages: [3, 7], skills: ['listening-vocabulary'],
       title: text('Who is in the forest?', 'Qui est dans la forêt ?', 'مَنْ فِي الْغَابَة؟'), resources: ['bear', 'fox', 'owl', 'snail', 'frog', 'butterfly', 'snake'],
     },
+    // The whole alphabet, in three steps. In Arabic, letters that look alike stay together.
     {
       id: 'letters-i-hear', template: 'listen-pick', ages: [4, 7], languages: ['en', 'fr'], skills: ['letter-recognition'],
-      title: text('The letter I hear', "La lettre que j'entends", 'الْحَرْفُ اللَّاتِينِيُّ الَّذِي أَسْمَعُه'), resources: LETTERS_LATIN,
+      title: text('Letters A to H', 'Les lettres de A à H', 'الْحُرُوفُ اللَّاتِينِيَّةُ مِنْ A إِلَى H'), resources: LATIN_ALPHABET.slice(0, 8),
+    },
+    {
+      id: 'letters-i-to-q', template: 'listen-pick', ages: [4, 7], languages: ['en', 'fr'], skills: ['letter-recognition'],
+      title: text('Letters I to Q', 'Les lettres de I à Q', 'الْحُرُوفُ اللَّاتِينِيَّةُ مِنْ I إِلَى Q'), resources: LATIN_ALPHABET.slice(8, 17),
+    },
+    {
+      id: 'letters-r-to-z', template: 'listen-pick', ages: [4, 7], languages: ['en', 'fr'], skills: ['letter-recognition'],
+      title: text('Letters R to Z', 'Les lettres de R à Z', 'الْحُرُوفُ اللَّاتِينِيَّةُ مِنْ R إِلَى Z'), resources: LATIN_ALPHABET.slice(17),
     },
     {
       id: 'arabic-letters-i-hear', template: 'listen-pick', ages: [4, 7], languages: ['ar'], skills: ['letter-recognition'],
-      title: text('Arabic letters I hear', "Les lettres arabes que j'entends", 'الْحَرْفُ الَّذِي أَسْمَعُه'), resources: LETTERS_ARABIC,
+      title: text('Arabic letters: alif to dhaal', "Lettres arabes : d'alif à dhal", 'الْحُرُوفُ مِنَ الْأَلِفِ إِلَى الذَّال'), resources: ARABIC_ALPHABET.slice(0, 9),
+    },
+    {
+      id: 'arabic-letters-ra-to-zah', template: 'listen-pick', ages: [4, 7], languages: ['ar'], skills: ['letter-recognition'],
+      title: text('Arabic letters: raa to zaah', 'Lettres arabes : de ra à zah', 'الْحُرُوفُ مِنَ الرَّاءِ إِلَى الظَّاء'), resources: ARABIC_ALPHABET.slice(9, 17),
+    },
+    {
+      id: 'arabic-letters-ayn-to-ya', template: 'listen-pick', ages: [4, 7], languages: ['ar'], skills: ['letter-recognition'],
+      title: text('Arabic letters: ayn to yaa', 'Lettres arabes : de ayn à ya', 'الْحُرُوفُ مِنَ الْعَيْنِ إِلَى الْيَاء'), resources: ARABIC_ALPHABET.slice(17),
     },
     {
       id: 'letter-pairs', template: 'memory-pictures', ages: [4, 8], languages: ['en', 'fr'], skills: ['letter-recognition', 'visual-memory'],
-      title: text('Letter pairs', 'Paires de lettres', 'ذَاكِرَةُ الْحُرُوفِ اللَّاتِينِيَّة'), resources: LETTERS_LATIN,
+      title: text('Letter pairs', 'Paires de lettres', 'ذَاكِرَةُ الْحُرُوفِ اللَّاتِينِيَّة'), resources: LATIN_ALPHABET,
     },
     {
       id: 'arabic-letter-pairs', template: 'memory-pictures', ages: [4, 8], languages: ['ar'], skills: ['letter-recognition', 'visual-memory'],
-      title: text('Arabic letter pairs', 'Paires de lettres arabes', 'ذَاكِرَةُ الْحُرُوف'), resources: LETTERS_ARABIC,
+      title: text('Arabic letter pairs', 'Paires de lettres arabes', 'ذَاكِرَةُ الْحُرُوف'), resources: ARABIC_ALPHABET,
     },
     {
       id: 'my-first-words', template: 'picture-to-word', ages: [5, 8], skills: ['reading-words'],

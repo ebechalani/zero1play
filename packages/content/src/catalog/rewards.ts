@@ -2,7 +2,7 @@
 // the last goals take weeks. They honour effort, improvement, perseverance, curiosity and mastery,
 // never speed, luck, or being better than somebody else.
 //
-// The worlds alone are enough to reach every goal: in each language they hold about 65 games, with
+// The worlds alone are enough to reach every goal: in each language they hold 73 games, with
 // up to three stars each, and 45 hidden discoveries. Packs only make it quicker.
 //
 // A description says what the child did, and then something about the thing itself. It is made to

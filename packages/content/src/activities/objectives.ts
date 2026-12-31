@@ -18,7 +18,7 @@ const PRACTISED_BY: Record<string, string> = {
   'kg2-t2-u1-l1-o1': 'colour-baskets tidy-the-house',
   'kg2-t2-u1-l1-o2': 'fruit-or-vegetable',
   'kg2-t2-u1-l2-o1': 'what-comes-next painted-patterns',
-  'kg2-t3-u1-l1-o1': 'letters-i-hear letter-pairs arabic-letters-i-hear arabic-letter-pairs',
+  'kg2-t3-u1-l1-o1': 'letters-i-hear letters-i-to-q letters-r-to-z letter-pairs arabic-letters-i-hear arabic-letters-ra-to-zah arabic-letters-ayn-to-ya arabic-letter-pairs',
   'kg2-t3-u2-l1-o1': 'alive-or-not',
   'kg2-t3-u2-l2-o1': 'weather-pairs',
   'kg3-t1-u1-l1-o1': 'my-first-words which-animal-is-it word-memory words-around-the-house',
