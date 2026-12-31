@@ -182,7 +182,8 @@ The apps contain the website, everything that is published with all packs, and t
 `.github/workflows/apps.yml` builds all of them in about 20 minutes, without any program on your
 computer.
 
-1. Raise `version` in `apps/play/package.json`. A tag that says something else is refused.
+1. Raise `version` in `apps/play/package.json`, and write into [NEWS.md](NEWS.md) what is new in it. The
+   page with the installers shows that text. A tag that says another version is refused.
 2. Once there is a library on the internet (part 1), enter `VITE_CONTENT_URL` and `VITE_CONTENT_KEYS`
    under **Settings > Secrets and variables > Actions > Variables**. Without them the apps hold the
    games of this repository.

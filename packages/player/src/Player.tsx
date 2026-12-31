@@ -34,6 +34,8 @@ const QUIET_MS = 22_000;
 const BUSY_MS = 66_000;
 /** A shown answer stays this long, unless the child goes on earlier. */
 const ANSWER_MS = 7000;
+/** So long a game has for giving a tip in its own words. After that the friend says the usual sentence. */
+const HINT_MS = 250;
 
 export interface PlayerProps {
   activity: Activity;
@@ -255,10 +257,16 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
     return () => clearTimeout(timer);
   }, [canHelp, paused, relaxed, quiet, hint, roundIndex, run, state.questions, state.mistakes, companion, settings.speed]);
   const help = () => {
+    const before = companion.wishes();
     const got = game.help();
     if (got !== 'hint') return;
     audio.sfx('hint');
-    void companion.tell({ text: K.hint, expression: 'hint', holdMs: 2600 });
+    companion.react('hint', 2600);
+    // A game that gives its tip in words must not wait until the friend has finished.
+    setTimeout(() => {
+      const { hint: hints, phase: now, roundIndex: round } = game.getState();
+      if (companion.wishes() === before && now === 'playing' && round === roundIndex && hints > 0) void companion.tell({ text: K.hint, expression: 'hint', holdMs: 2600 });
+    }, HINT_MS);
   };
 
   // Before the first answer there is nothing that could wait.

@@ -1,7 +1,7 @@
 // The page where people download the installers. The names on the left are those of a real build.
 import { readFile } from 'node:fs/promises';
 import { expect, it } from 'vitest';
-import { downloadName, releaseNotes } from './release.ts';
+import { downloadName, newsOf, releaseNotes } from './release.ts';
 
 const BUILT = {
   'zero1-play-windows/nsis/Zero1 Play_0.1.0_x64-setup.exe': 'Zero1-Play-Windows.exe',
@@ -24,6 +24,17 @@ it('says which file is for whom, but not which files only the app asks for', () 
   expect(text.match(/^\| .* \| \*\*Zero1-Play-.*\*\* \|$/gm)).toHaveLength(6);
   expect(text).not.toMatch(/\.sig|\.tar\.gz/);
   expect(releaseNotes(['Zero1-Play-Mac.dmg'], '')).not.toContain('Windows');
+});
+
+it('says what is new in this version, and nothing about others', async () => {
+  const read = (file: string) => readFile(new URL(`../${file}`, import.meta.url), 'utf8');
+  const { version } = JSON.parse(await read('apps/play/package.json')) as { version: string };
+  const news = newsOf(version, await read('docs/NEWS.md'));
+  expect(news, `docs/NEWS.md says nothing about ${version}`).toMatch(/^- /);
+  expect(news).not.toContain('## ');
+  expect(releaseNotes(Object.values(BUILT), '', news)).toContain(`## What is new\n\n${news}`);
+  expect(newsOf('9.9.9', await read('docs/NEWS.md'))).toBe('');
+  expect(releaseNotes(Object.values(BUILT), '')).not.toContain('What is new');
 });
 
 it('uses the names that the guide links to', async () => {

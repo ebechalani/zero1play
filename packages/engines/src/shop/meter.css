@@ -1,0 +1,143 @@
+@layer theme, base, components, utilities;
+
+/* The sum so far, the star and the bell. */
+@layer components {
+  .shop-top {
+    position: absolute;
+    container-type: size;
+    display: flex;
+    align-items: center;
+    gap: clamp(6px, 1.5%, 14px);
+  }
+  .shop-meter {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: clamp(5px, 1.4%, 12px);
+    min-width: 0;
+    height: 100%;
+    max-height: 4.75rem;
+    padding: 0 clamp(6px, 1.4%, 12px);
+    border-radius: 99px;
+    background: linear-gradient(to bottom, #fff, #edf2ff);
+    box-shadow: inset 0 0.125rem 0 #fff, 0 0.25rem 0 #b9c7ee, 0 0.5rem 0.75rem rgb(30 42 90 / 0.22);
+  }
+  .shop-plate {
+    flex: none;
+    min-width: 2.1em;
+    padding: 0.06em 0.5em 0.1em;
+    border-radius: 0.6em;
+    background: #e8e0ff;
+    color: var(--color-purple-shade);
+    font-size: clamp(1rem, min(6cqw, 40cqh), 1.875rem);
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    white-space: nowrap;
+    animation: shop-pop calc(var(--time) * 0.28) var(--ease-toy);
+  }
+  .shop-plate[data-goal] {
+    background: linear-gradient(to bottom, #fff0b8, var(--color-yellow-light) 40%, var(--color-yellow));
+    box-shadow: 0 0.1em 0 var(--color-yellow-deep);
+    color: var(--color-ink);
+    animation: none;
+  }
+  .shop-meter[data-full] > .shop-plate:first-child { background: var(--color-leaf-soft); color: #14614a; }
+  .shop-meter[data-over] > .shop-plate:first-child { background: var(--color-orange-soft); color: #a43d12; }
+  .shop-beads {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(var(--beads), 1fr);
+    gap: 3%;
+    align-items: center;
+    min-width: 0;
+  }
+  .shop-beads > i {
+    position: relative;
+    width: 100%;
+    max-width: min(3.25rem, 60cqh);
+    margin-inline: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #d8e0f8;
+    box-shadow: inset 0.06rem 0.13rem 0.2rem rgb(30 42 90 / 0.38), 0 0.06rem 0 #fff;
+  }
+  .shop-beads u {
+    position: absolute;
+    inset: 4%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 33% 28%, #fff 0 9%, #ffe9a4 22%, var(--color-yellow) 56%, var(--color-yellow-deep));
+    transform: scale(0);
+    transition: transform calc(var(--time) * 0.3) var(--ease-toy);
+  }
+  .shop-beads [data-on] > u { transform: none; }
+  .shop-beads [data-on='price'] > u { background: radial-gradient(circle at 33% 28%, #fff 0 9%, #ffc2ba 22%, var(--color-coral) 56%, var(--color-coral-deep)); }
+  .shop-bar {
+    position: relative;
+    flex: 1;
+    height: 44%;
+    min-height: 1rem;
+    max-height: 1.6rem;
+    overflow: hidden;
+    border-radius: 99px;
+    background: #d8e0f8;
+    box-shadow: inset 0.06rem 0.13rem 0.25rem rgb(30 42 90 / 0.38), 0 0.06rem 0 #fff;
+  }
+  .shop-bar > i {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, #fff0b8, var(--color-yellow) 45%, var(--color-yellow-deep));
+    transform-origin: left;
+    transition: transform calc(var(--time) * 0.4) var(--ease-glide);
+  }
+  .shop-bar > i[data-price] { background: linear-gradient(to bottom, #ffd3cc, var(--color-coral) 45%, var(--color-coral-deep)); }
+  .shop-meter[data-secret] > .shop-bar { background: repeating-linear-gradient(115deg, #d8e0f8 0 0.7rem, #c5d1f3 0.7rem 1.4rem); }
+
+  .shop-bell {
+    flex: none;
+    height: 112cqh;
+    max-height: 6rem;
+    aspect-ratio: 1;
+    min-height: 64px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .shop-bell > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .shop-bell:active .shop-bell-button { transform: translateY(7px); }
+  .shop-bell-button { transition: transform 90ms; }
+  .shop-bell[data-calls] > svg { animation: shop-ring calc(var(--time) * 1.4) ease-in-out infinite; transform-origin: 50% 90%; }
+  @container (width < 20rem) {
+    .shop-meter[data-secret] > .shop-bar { display: none; }
+    .shop-meter { justify-content: space-between; }
+  }
+  .shop-star {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: min(88cqh, 4rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(to bottom, #fff, #edf2ff);
+    box-shadow: inset 0 0.125rem 0 #fff, 0 0.25rem 0 #b9c7ee, 0 0.5rem 0.75rem rgb(30 42 90 / 0.22);
+    color: #c5d1f0;
+  }
+  .shop-star > svg { width: 68%; height: 68%; }
+  .shop-star[data-won] { color: var(--color-yellow); }
+  .shop-star[data-won] > svg { animation: shop-win calc(var(--time) * 0.8) var(--ease-toy); }
+}
+
+@keyframes shop-pop {
+  from { opacity: 0; transform: scale(0.7); }
+}
+@keyframes shop-ring {
+  0%, 40%, 100% { transform: none; }
+  10%, 30% { transform: rotate(-7deg) scale(1.05); }
+  20% { transform: rotate(7deg) scale(1.05); }
+}
+@keyframes shop-win {
+  0% { transform: scale(0.2) rotate(-60deg); }
+}

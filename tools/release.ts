@@ -1,7 +1,7 @@
 // Prepares the page on GitHub where people download the installers: gives the files names that
 // say who needs them, and writes the text above them. .github/workflows/apps.yml uses it.
 //   node tools/release.ts <folder with the installers> <new folder> <file for the text>
-import { copyFile, mkdir, readdir, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
 interface Download {
@@ -32,8 +32,15 @@ export function downloadName(path: string): string {
   return download.name + signature;
 }
 
-/** The text above the files. `guide` is the address of the guide for teachers and parents. */
-export function releaseNotes(names: string[], guide: string): string {
+/** What docs/NEWS.md says about a version, or nothing when it does not say anything. */
+export function newsOf(version: string, news: string): string {
+  const [, ...parts] = news.split(/^## /m);
+  const part = parts.find((text) => text.startsWith(`${version}\n`));
+  return part?.slice(version.length).trim() ?? '';
+}
+
+/** The text above the files. `guide` is the address of the guide for teachers and parents, and `news` says what is new. */
+export function releaseNotes(names: string[], guide: string, news = ''): string {
   const rows = DOWNLOADS.filter(({ name, who }) => who && names.includes(name)).map(({ name, who }) => `| ${who} | **${name}** |`);
   return `Zero1 Play is a world of learning games for children aged 3 to 12, in English, French and Arabic.
 Every game is inside the app. It needs no internet, no account and has no advertisements.
@@ -44,7 +51,7 @@ ${rows.join('\n')}
 
 The files are below, under **Assets**. Your device will ask whether you trust the file, because it does
 not come from an app store. **[The guide](${guide})** shows what to press then, and the first steps in the app.
-`;
+${news && `\n## What is new\n\n${news}\n`}`;
 }
 
 if (import.meta.main) {
@@ -59,6 +66,9 @@ if (import.meta.main) {
     names.set(name, file);
     await copyFile(file, join(to, name));
   }
-  await writeFile(text, releaseNotes([...names.keys()], `https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/docs/USER_GUIDE.md`));
+  const read = (file: string) => readFile(new URL(`../${file}`, import.meta.url), 'utf8');
+  const { version } = JSON.parse(await read('apps/play/package.json')) as { version: string };
+  const guide = `https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/docs/USER_GUIDE.md`;
+  await writeFile(text, releaseNotes([...names.keys()], guide, newsOf(version, await read('docs/NEWS.md'))));
   console.log([...names.keys()].join('\n'));
 }

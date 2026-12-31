@@ -39,6 +39,7 @@ Demo mode keeps everything on this computer, in `services/content-server/.data`.
 | For | Guide |
 | --- | --- |
 | Teachers and parents: installing the app, and using it | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) |
+| Everybody: what is new in each version | [docs/NEWS.md](docs/NEWS.md) |
 | The owners, who add and publish content | [docs/ADMIN_GUIDE.md](docs/ADMIN_GUIDE.md) |
 | Putting the website, the portal and the installers on the internet | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | Knowing what the product is meant to be | [docs/PRODUCT.md](docs/PRODUCT.md) |

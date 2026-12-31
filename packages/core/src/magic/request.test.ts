@@ -68,6 +68,9 @@ describe('parseTeacherRequest', () => {
     expect(parseTeacherRequest('KG2, 4 listening games: animal sounds')).toMatchObject({ count: 4, engineHints: ['listen-select'], topicWords: ['animal'] });
     expect(parseTeacherRequest('Prépare 2 fiches de tri pour le CE1 : formes et couleurs')).toMatchObject({ writtenIn: 'fr', count: 2, engineHints: ['sorting'], topicWords: ['formes', 'couleurs'] });
     expect(parseTeacherRequest('memory with robots')).toMatchObject({ engineHints: ['memory', 'robot-grid'], topicWords: ['robots'] });
+    expect(parseTeacherRequest('a puzzle and a maze with farm animals')).toMatchObject({ engineHints: ['jigsaw', 'maze'], topicWords: ['farm', 'animals'] });
+    expect(parseTeacherRequest('Un casse-tête et un jeu des différences avec des fruits')).toMatchObject({ engineHints: ['jigsaw', 'differences'], topicWords: ['fruits'] });
+    expect(parseTeacherRequest('متاهة وأحجية عن الحيوانات')).toMatchObject({ engineHints: ['maze', 'jigsaw'], topicWords: ['الحيوانات'] });
     expect(parseTeacherRequest('discover farm animals, then a quiz')).toMatchObject({ engineHints: ['discover', 'quiz'], topicWords: ['farm', 'animals'] });
     expect(parseTeacherRequest('Un imagier et un quiz sur les fruits')).toMatchObject({ engineHints: ['discover', 'quiz'], topicWords: ['fruits'] });
     expect(parseTeacherRequest('اكتشاف الفواكه ثم مسابقة')).toMatchObject({ engineHints: ['discover', 'quiz'], topicWords: ['الفواكه'] });

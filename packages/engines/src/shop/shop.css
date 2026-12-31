@@ -1,0 +1,178 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .shop-stage {
+    --time: calc(1s / var(--z1-speed, 1));
+    position: relative;
+    width: 100%;
+    height: 100%;
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-semibold);
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .shop-place { position: absolute; }
+
+  /* ---------- Tray, purse, till and shelf ---------- */
+
+  .shop-tray,
+  .shop-supply {
+    width: 100%;
+    height: 100%;
+    border-radius: calc(var(--rim) * 2);
+  }
+  .shop-dish {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(150deg, #a5f3e8, #2cc7b6 40%, #0e8f86);
+    box-shadow:
+      inset 0 0.125rem 0.0625rem rgb(255 255 255 / 0.7),
+      0 0.375rem 0 var(--color-turquoise-shade),
+      0 0.75rem 0.875rem rgb(11 70 90 / 0.35);
+  }
+  .shop-dish::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--rim) * 0.62);
+    border-radius: calc(var(--rim) * 1.45);
+    background: radial-gradient(130% 130% at 30% 0%, #f7fffd, #d9f7f1 60%, #b8ece4);
+    box-shadow: inset 0.125rem 0.375rem 0.625rem rgb(11 100 112 / 0.42), 0 0.125rem 0 rgb(255 255 255 / 0.45);
+  }
+  .shop-stage[data-task='spend'] .shop-dish {
+    background: linear-gradient(150deg, #ffe9c2, var(--color-wood) 40%, var(--color-wood-deep));
+    box-shadow: inset 0 0.125rem 0.0625rem rgb(255 255 255 / 0.7), 0 0.375rem 0 var(--color-wood-shade), 0 0.75rem 0.875rem rgb(94 52 24 / 0.35);
+  }
+  .shop-stage[data-task='spend'] .shop-dish::before {
+    background:
+      repeating-linear-gradient(0deg, rgb(255 107 107 / 0.16) 0 1.1rem, transparent 1.1rem 2.2rem),
+      repeating-linear-gradient(90deg, rgb(255 107 107 / 0.16) 0 1.1rem, transparent 1.1rem 2.2rem),
+      #fffaf2;
+    box-shadow: inset 0.125rem 0.375rem 0.625rem rgb(142 90 52 / 0.45), 0 0.125rem 0 rgb(255 255 255 / 0.45);
+  }
+  .shop-dish[data-no] { animation: shop-no calc(var(--time) * 0.45) ease-in-out; }
+  :is(.shop-tray, .shop-supply)[data-view='over'] { outline: 0.3125rem solid var(--color-yellow); outline-offset: 0.125rem; }
+  .shop-pieces {
+    position: absolute;
+    inset: var(--rim);
+  }
+  /* The empty place for a first coin. */
+  .shop-slot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(var(--m) * 0.86);
+    height: calc(var(--m) * 0.86);
+    margin: calc(var(--m) * -0.43);
+    border: clamp(3px, calc(var(--m) * 0.045), 7px) dashed rgb(14 143 134 / 0.5);
+    border-radius: 50%;
+  }
+  .shop-stage[data-task='spend'] .shop-slot { border-color: rgb(201 138 75 / 0.6); border-radius: 24%; }
+  .shop-slot[data-calls] { animation: shop-call calc(var(--time) * 1.5) ease-in-out infinite; }
+
+  .shop-supply-look {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(150deg, #ffb3a9, var(--color-coral) 36%, #d63f58);
+    box-shadow:
+      inset 0 0.125rem 0.0625rem rgb(255 255 255 / 0.6),
+      0 0.375rem 0 var(--color-coral-shade),
+      0 0.75rem 0.875rem rgb(120 30 70 / 0.35);
+  }
+  .shop-supply-look::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--rim) * 0.62);
+    border-radius: calc(var(--rim) * 1.45);
+    background: radial-gradient(130% 130% at 30% 0%, #fff8f0, #ffe6dc 62%, #ffcfc6);
+    box-shadow: inset 0.125rem 0.4375rem 0.75rem rgb(160 40 80 / 0.42), 0 0.125rem 0 rgb(255 255 255 / 0.4);
+  }
+  /* Two golden Zeros close a purse. */
+  .shop-supply[data-kind='purse'] > .shop-supply-look::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--rim) * -0.5);
+    left: 50%;
+    width: calc(var(--rim) * 1.5);
+    height: calc(var(--rim) * 1.5);
+    margin-left: calc(var(--rim) * -1.35);
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #fff 0 8%, #ffe9a4 22%, var(--color-yellow) 56%, var(--color-yellow-deep));
+    box-shadow: calc(var(--rim) * 1.2) 0 0 0 var(--color-yellow), 0 0.125rem 0.25rem rgb(120 30 70 / 0.5);
+  }
+  .shop-supply[data-kind='till'] > .shop-supply-look {
+    background: linear-gradient(150deg, #b9caff, #5c7be6 36%, #3450bb);
+    box-shadow: inset 0 0.125rem 0.0625rem rgb(255 255 255 / 0.6), 0 0.375rem 0 #22348a, 0 0.75rem 0.875rem rgb(30 42 110 / 0.35);
+  }
+  .shop-supply[data-kind='till'] > .shop-supply-look::before {
+    background: linear-gradient(to bottom, #cfdaf8, #e6edff);
+    box-shadow: inset 0.125rem 0.4375rem 0.75rem rgb(30 42 110 / 0.42), 0 0.125rem 0 rgb(255 255 255 / 0.4);
+  }
+  .shop-supply[data-kind='shelf'] > .shop-supply-look {
+    background: linear-gradient(150deg, #ffe9c2, var(--color-wood) 36%, var(--color-wood-deep));
+    box-shadow: inset 0 0.125rem 0.0625rem rgb(255 255 255 / 0.6), 0 0.375rem 0 var(--color-wood-shade), 0 0.75rem 0.875rem rgb(94 52 24 / 0.35);
+  }
+  .shop-supply[data-kind='shelf'] > .shop-supply-look::before {
+    background: linear-gradient(to bottom, #d9f0ff, #f3fbff);
+    box-shadow: inset 0.125rem 0.4375rem 0.75rem rgb(94 60 40 / 0.42), 0 0.125rem 0 rgb(255 255 255 / 0.4);
+  }
+  .shop-drawer {
+    position: absolute;
+    border-radius: calc(var(--rim) * 0.9);
+    background: linear-gradient(to bottom, #a8b9ea, #c3d0f5);
+    box-shadow: inset 0.0625rem 0.1875rem 0.375rem rgb(30 42 110 / 0.5), 0 0.125rem 0 #fff;
+    scale: 1.06;
+  }
+
+  .shop-thing { position: absolute !important; }
+  .shop-thing .z1-drag-body { animation: none; }
+  .shop-wanted .shop-piece-face,
+  .shop-wanted .shop-good-card { outline: clamp(4px, calc(var(--m) * 0.06), 8px) solid var(--color-yellow); outline-offset: 2px; }
+  .shop-wanted > .z1-drag-body > :not(.z1-drag-copy) { animation: shop-call calc(var(--time) * 1.2) ease-in-out infinite; }
+
+  .shop-better {
+    position: absolute;
+    inset: auto 5% 7%;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: min(58%, 6rem);
+    padding: 0.3rem 0.7rem;
+    border-radius: 1.4rem;
+    background: rgb(255 255 255 / 0.96);
+    box-shadow: 0 0.25rem 0 #b9c7ee, 0 0.5rem 0.875rem rgb(30 42 90 / 0.3);
+    animation: shop-pop calc(var(--time) * 0.4) var(--ease-toy) calc(var(--time) * 0.5) backwards;
+  }
+  .shop-better > svg { flex: none; width: 2.75rem; height: 2.75rem; color: var(--color-yellow); }
+
+  .shop-pouch {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 4%;
+    height: 92%;
+    padding: 5%;
+    border-radius: clamp(12px, calc(var(--stall-w) * 0.06), 28px);
+    background: radial-gradient(130% 130% at 30% 0%, #fff8f0, #ffe6dc 62%, #ffcfc6);
+    box-shadow:
+      inset 0 0.25rem 0.5rem rgb(160 40 80 / 0.3),
+      0 0 0 clamp(4px, calc(var(--stall-w) * 0.018), 9px) var(--color-coral),
+      0 clamp(8px, calc(var(--stall-w) * 0.032), 15px) 0 0 var(--color-coral-shade);
+    margin: 0 2% 4%;
+    min-width: 0;
+  }
+  .shop-pouch > .shop-pile { flex: 1; height: auto; min-height: 0; }
+}
+
+@keyframes shop-call {
+  50% { transform: scale(1.1); }
+}
+@keyframes shop-no {
+  20%, 60% { transform: translateX(-0.4rem); }
+  40%, 80% { transform: translateX(0.4rem); }
+}
