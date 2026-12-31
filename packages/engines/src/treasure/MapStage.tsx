@@ -165,7 +165,7 @@ export function MapStage({ round, roundIndex, env, api }: StageProps<TreasureCon
         lookOf={lookOf}
         lit={lit}
         focus={focus}
-        friend={hasFriend ? { id: env.friend, at: way[Math.min(seen, way.length - 1)], isHappy: phase === 'found' || env.reveal } : null}
+        friend={hasFriend ? { id: env.friend, at: way[Math.min(seen, way.length - 1)], hasFound: phase === 'found' || env.reveal } : null}
         onPress={press}
       >
         {answer && (

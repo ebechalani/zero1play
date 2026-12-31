@@ -49,7 +49,7 @@ export function NameStage({ round: { world, thingId, answer, choices: places, pi
 
   const layout = useMemo(() => layoutOf(world), [world]);
   const hasPictures = pictures || env.hint > 0;
-  const plan = planName(size, places.length, hasPictures, env.scale);
+  const plan = planName(size, places.length, hasPictures, env.scale, world.person !== null && world.marks.length > 0);
   const frame = frameOf(layout, plan.scene.width, plan.scene.height);
   const spot = spotAt(layout, answer);
   const { touched, onPointerUp } = useTouched({ layout, frame, person: world.person, env, api });

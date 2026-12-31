@@ -250,8 +250,12 @@
     /* On a phone that lies on its side the picture is not smaller than its name. */
     height: max(38%, min(56%, 8.5rem));
     max-width: 46%;
-    animation: tr-pop calc(0.55s / var(--z1-speed, 1)) cubic-bezier(0.3, 1.5, 0.5, 1) 0.25s backwards;
+    opacity: 0;
     pointer-events: none;
+  }
+  .tr-reward[data-shown] {
+    opacity: 1;
+    animation: tr-pop calc(0.55s / var(--z1-speed, 1)) cubic-bezier(0.3, 1.5, 0.5, 1) 0.25s backwards;
   }
   .tr-reward-picture {
     flex: 1 1 0;

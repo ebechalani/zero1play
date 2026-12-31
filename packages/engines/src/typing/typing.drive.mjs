@@ -62,14 +62,14 @@ check('letters find a new place when the phone is turned, and stand still while 
   await aThing(table, 1);
   await page.setViewportSize({ width: 844, height: 390 });
   await page.waitForTimeout(400);
-  const isInside = await page.evaluate(() => {
+  const outside = await page.evaluate(() => {
     const field = document.querySelector('.ty-meadow').getBoundingClientRect();
-    return [...document.querySelectorAll('.ty-thing')].every((thing) => {
-      const { left, right } = thing.getBoundingClientRect();
-      return left > field.left - 4 && right < field.right + 4;
-    });
+    return [...document.querySelectorAll('.ty-thing')]
+      .map((thing) => thing.getBoundingClientRect())
+      .map(({ left, right }) => Math.round(Math.max(field.left - left, right - field.right)))
+      .filter((pixels) => pixels > 4);
   });
-  truthy('a letter is outside of the sky', isInside);
+  equal('pixels outside of the sky', outside, []);
   await page.locator('.z1-harness-bar').getByRole('button', { name: 'Pause' }).first().click();
   const places = () => page.evaluate(() => [...document.querySelectorAll('.ty-falling')].map((thing) => thing.style.transform).join());
   await page.waitForTimeout(150);

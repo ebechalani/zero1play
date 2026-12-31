@@ -1,4 +1,5 @@
 // A proper quiz sheet: circles to tick, or words to ring with a pencil.
+import { stripTashkeel } from '@zero1/core';
 import { ExercisePages, Picture, TickCircle, type WorksheetProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { askOf, wordsOf } from './ask.ts';
@@ -19,7 +20,7 @@ export function Worksheet(props: Props) {
   const sentences = rounds.filter((round): round is GrammarRound => round.mode === 'grammar');
   if (sentences.length > 0) {
     return (
-      <ExercisePages items={sentences} perPage={7} instruction={t(S.circle)}>
+      <ExercisePages items={sentences} perPage={8} instruction={t(S.circle)}>
         {(round) => <Sentence round={round} hasAnswers={answers} />}
       </ExercisePages>
     );
@@ -39,6 +40,7 @@ export function Worksheet(props: Props) {
 function Question({ round, env, hasAnswers }: { round: OwnRound | WorldRound; env: Props['env']; hasAnswers: boolean }) {
   const { n, lang } = useLocale();
   const { question, answers, rightId, picture, fact, lang: written } = askOf(round, lang);
+  const isShort = (letters: number) => answers.every(({ text }) => stripTashkeel(text).length < letters);
   const digits = (text: string) => text.replace(/\d/g, (digit) => n(Number(digit)));
   const drawing = picture ? env.resource(picture) : undefined;
   return (
@@ -47,7 +49,7 @@ function Question({ round, env, hasAnswers }: { round: OwnRound | WorldRound; en
         <p>{digits(question)}</p>
         {drawing && <Picture resource={drawing} still alt="" />}
       </div>
-      <ul data-few={answers.every(({ text }) => text.length < 34) || undefined}>
+      <ul data-cols={answers.length === 3 && isShort(20) ? 3 : isShort(36) ? 2 : undefined}>
         {answers.map(({ id, text, picture }) => (
           <li key={id}>
             <TickCircle right={id === rightId} />

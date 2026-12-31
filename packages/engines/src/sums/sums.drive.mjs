@@ -114,7 +114,11 @@ check('pairs: a finger finds both tens, after two that do not fit', demo('Ten', 
   const stranger = values.findIndex((value, i) => i !== first && value + values[first] !== 10);
   for (const i of [first, stranger]) await table.tap(page.locator('.sm-coin').nth(i));
   equal('tens', await page.locator('.sm-pair').count(), 0);
-  for (const i of pairs.flat()) await table.tap(page.locator('.sm-coin').nth(i));
+  for (const [i, coin] of pairs.flat().entries()) {
+    await table.tap(page.locator('.sm-coin').nth(coin));
+    // Friends roll together, and the others make room for them.
+    if (i === 1) await page.waitForTimeout(900);
+  }
   equal('tens', await page.locator('.sm-pair').count(), pairs.length);
   await page.keyboard.type(String(values.reduce((a, b) => a + b)));
   await completed(table);
@@ -123,7 +127,9 @@ check('pairs: with keys only', demo('Ten', '&level=2&lang=fr'), async (table) =>
   const { page } = table;
   const values = await coins(page);
   for (const i of pairsOf(values).flat()) {
-    await page.locator('.sm-coin').nth(i).focus();
+    // Walks there as a child without a mouse does.
+    const isThere = () => page.evaluate((at) => document.activeElement === document.querySelectorAll('.sm-coin')[at], i);
+    for (let step = 0; step < 40 && !(await isThere()); step++) await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
   }
   equal('tens', await page.locator('.sm-pair').count(), 1);

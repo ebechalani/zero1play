@@ -66,7 +66,9 @@ export function sky({ width, height }: Size, hasAll: boolean): Sky {
     at += share;
     const size = Math.max(biggest * SHARES[id]!, LEAST);
     const across = short / 2 + SWAY[id]! * (short / 2 - size / 2 - 6);
-    const [x, y] = isWide ? [along, across] : [across, along];
+    // The planets drift a little, and the last ones stay in the picture all the same.
+    const seen = Math.min(along, long - size / 2 - 12);
+    const [x, y] = isWide ? [seen, across] : [across, seen];
     return { id, size, x, y, orbit: 0 };
   });
   const sun: Spot = isWide ? { x: sunSize * 0.12, y: height / 2, size: sunSize } : { x: width / 2, y: sunSize * 0.12, size: sunSize };

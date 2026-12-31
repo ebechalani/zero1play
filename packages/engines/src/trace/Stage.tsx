@@ -49,7 +49,7 @@ export function Stage({ config, round, env, api }: StageProps<TraceConfig, Trace
   useEnding(isDone, isHeard, env, api);
 
   const count = (alphabet === 'digits' || alphabet === 'arabic-digits') && sign !== '0' ? Number(sign) : undefined;
-  const reward = !isWay && isDone && !env.reveal && (first || count) ? <Reward picture={first} count={count} /> : undefined;
+  const reward = !isWay && !env.reveal && (first || count) ? <Reward isShown={isDone} picture={first} count={count} /> : undefined;
   const isFree = env.difficulty === 3 && !isWay && !isLed && !env.reveal;
   const shared = { name, stage: size, env, api, reward, onDone: finish };
   return (

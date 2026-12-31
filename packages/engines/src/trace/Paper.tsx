@@ -110,7 +110,7 @@ export function Paper({ name, stage, env, api, reward, onDone, onGiveUp }: Paper
         </div>
       </div>
       <div ref={touch} className="tr-touch" role="application" tabIndex={0} aria-label={t(S.sign, { name: label })} {...pen.on}>
-        <Board frame={frame} mat="board" paint={paint} drawing={drawing} reward={reward}>
+        <Board frame={frame} mat="board" paint={paint} drawing={drawing} reward={reward} isDone={isDone}>
           <BookLines sign={sign} left={view.left + 6} right={view.left + view.width - 6} />
           {isShining && !isDone && (
             <g>

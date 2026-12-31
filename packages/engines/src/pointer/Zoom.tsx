@@ -50,7 +50,8 @@ export function Zoom({ round, roundIndex, env, api }: Omit<StageProps<PointerCon
   const isFull = shown >= round.ids.length;
   const wanted = env.resource(round.ids[Math.min(shown, round.ids.length - 1)]);
   const isInviting = useInvite(env, roundIndex === 0, deeds) && !isDone;
-  const showsWay = isInviting || env.difficulty === 1;
+  /** Where the window is narrow, even the view from far does not show everything. Then the arrow says that there is more. */
+  const showsWay = isInviting || env.difficulty === 1 || zoom <= 1.02;
 
   /* ---------- The camera glides from where it is to where it should be ---------- */
 

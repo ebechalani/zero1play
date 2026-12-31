@@ -21,7 +21,7 @@ const templates: TemplateDraft[] = [
     ),
   },
   {
-    id: 'follow-the-steps', engineId: 'treasure', group: 'coding', preset: { mode: 'steps' },
+    id: 'follow-the-steps', engineId: 'treasure', group: 'coding', preset: { mode: 'steps', levels: { 3: { legs: 4 } } },
     name: text('Follow the steps', 'Suis les pas', 'لِنَتْبَعِ الْخُطُوَات'),
     description: text(
       'Cards tell the way to the treasure, such as 2 to the right and 3 up. First they show arrows, later words, and children follow them in their head.',

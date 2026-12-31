@@ -8,8 +8,8 @@ describe('where: everything fits on every screen', () => {
     const room = { width: width - 2 * EDGE, height: height - 2 * EDGE };
     for (const scale of [1, 1.3]) {
       for (const count of [2, 3, 4]) {
-        for (const hasPictures of [true, false]) {
-          const { isWide, gap, ask, frame, scene, cols, tile, mini } = planName({ width, height }, count, hasPictures, scale);
+        for (const [hasPictures, isLong] of [[true, false], [false, false], [true, true], [false, true]]) {
+          const { isWide, gap, ask, frame, scene, cols, tile, mini } = planName({ width, height }, count, hasPictures, scale, isLong);
           const rows = Math.ceil(count / cols);
           const sceneWidth = scene.width + 2 * frame;
           const sceneHeight = ask + gap + scene.height + 2 * frame;

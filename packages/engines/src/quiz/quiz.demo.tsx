@@ -35,7 +35,7 @@ const OWN = {
   ar: ['مَا عَاصِمَةُ لُبْنَان؟ = بَيْرُوت / بَارِيس / الْقَاهِرَة'],
 };
 export const Own = game({ mode: 'own', own: OWN }, 'bg-classroom');
-const LONG = 'Here is a very long question that a teacher has written on a rainy afternoon to see what happens to the letters when nobody thinks of the children who have to read it on a small phone. What should the teacher do now?';
-export const Longest = game({ mode: 'own', own: { en: [`${LONG} = Write a shorter question for the children / Use even longer and more complicated words / Go home / Ask the headmaster for a bigger screen / Nothing / Paint the classroom in orange`] }, levels: levels({ answers: 6 }) }, 'bg-classroom');
+const LONG = 'Here is a long question that a teacher has written on a rainy afternoon, without a thought for the children who read it on a small phone. What now?';
+export const Longest = game({ mode: 'own', own: { en: [`${LONG} = Write a shorter question / Use even more complicated words / Go home / Ask for a bigger screen / Nothing / Paint the classroom orange`] }, levels: levels({ answers: 6 }) }, 'bg-classroom');
 /** Lines that cannot be used, and only in one language. */
 export const Broken = game({ mode: 'own', own: { fr: ['Pas de réponse', 'Une seule ? = oui', 'Bonne ? = oui / non'] } }, 'bg-classroom');

@@ -138,7 +138,8 @@ check('sides: the left button on the right basket is no wrong answer, it shows t
   await table.page.mouse.click(x, y);
   await table.page.waitForSelector('[data-half="right"][data-glow]');
   equal('answers', await count(table, /^attempt/), 0);
-  await all(table, (side) => table.page.mouse.click(x, y, { button: side === 'right' ? 'right' : 'middle' }).then(() => side === 'left' && table.page.locator('[data-half="left"]').click()));
+  const thing = await boxOf(table, '.ptr-thing');
+  await all(table, (side) => table.page.mouse.click(thing.x, thing.y, { button: side }));
   await complete(table);
 });
 check('sides: fingers press the drawn mouse', demo('Sides', '&lang=ar'), async (table) => {

@@ -106,7 +106,7 @@ export function Rocket({ config, round, env, api }: StageProps<SumsConfig, Rocke
   const height = (done / sums.length) * FLOORS;
 
   const sky = (
-    <div className="sm-sky" data-way={way} data-still={env.reducedMotion || undefined} dir="ltr">
+    <div className="sm-sky" data-way={way} data-help={hasLanded || help < 1 ? undefined : Math.min(2, help)} data-still={env.reducedMotion || undefined} dir="ltr">
       <Sky height={height} goal={goal} />
       <span className="sm-pilot">
         <RocketToy

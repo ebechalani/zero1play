@@ -106,6 +106,22 @@
     width: 11mm;
     height: 11mm;
   }
+  .trs-paper-number {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 8mm;
+    height: 8mm;
+    border-radius: 2.4mm;
+    background: var(--color-ink);
+    color: #fff;
+    font-size: 5mm;
+    line-height: 1;
+  }
+  .trs-tasks > li > .trs-paper-number + span {
+    flex: 1;
+    min-width: 0;
+  }
   .trs-paper-code {
     padding: 0.5mm 5mm;
     border: 0.5mm solid var(--color-ink);

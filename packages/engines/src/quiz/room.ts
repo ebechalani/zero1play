@@ -38,7 +38,7 @@ export function fontFor(texts: readonly string[], { width, height }: Box, line: 
 /** Between the board and everything else, and between answers. */
 export const gapOf = ({ width, height }: Box) => Math.min(16, Math.max(9, Math.min(width, height) * 0.027));
 /** The frame of the board, and its button. */
-export const frameOf = ({ width, height }: Box) => Math.min(26, Math.max(13, Math.min(width, height) * 0.09));
+export const frameOf = ({ width, height }: Box) => Math.min(26, Math.max(13, Math.min(width, height) * 0.075));
 export const buttonOf = ({ height }: Box) => Math.min(84, Math.max(56, height * 0.4));
 
 /** The room for words on a board, beside its button and its picture. */
@@ -109,8 +109,9 @@ export function planQuestion({ width, height, question, answers, hasPicture, are
     const picture = hasPicture ? pictureOn(board) : 0;
     const font = fontFor([question], textRoom(board, picture), line, BIGGEST.question * scale, measure);
     for (let cols = 1; cols <= answers.length; cols++) {
-      // A last row with one card alone looks forgotten, but a list of them is a list.
-      if (cols > 1 && answers.length % cols === 1) continue;
+      // A last row with one card alone looks forgotten. Pictures may do it when they get bigger.
+      const isAlone = cols > 1 && answers.length % cols === 1;
+      if (isAlone && !arePictures) continue;
       const rows = Math.ceil(answers.length / cols);
       const cell = { width: Math.min((rest.width - (cols - 1) * gap) / cols, 620), height: (rest.height - (rows - 1) * gap) / rows };
       const card = arePictures ? pictureCard(cell) : { ...cell, height: Math.min(cell.height, 150 * scale) };
@@ -119,7 +120,7 @@ export function planQuestion({ width, height, question, answers, hasPicture, are
       const room = arePictures ? { width: card.width * 0.9, height: card.height * 0.96 - answerPicture } : answerRoom(card);
       const answerFont = fontFor(answers, room, arePictures && line < 1.5 ? 1.05 : line, (arePictures ? BIGGEST.name : BIGGEST.answer) * scale, measure);
       const size = arePictures ? Math.min(answerFont * 1.3, answerPicture / 5) : answerFont;
-      const next = Math.min(font / 1.15, size) + 0.12 * (font + size) + (picture > 0 ? 1 : 0) - Math.max(0, TOUCH.height - card.height);
+      const next = Math.min(font / 1.15, size) + 0.12 * (font + size) + (picture > 0 ? 1 : 0) - Math.max(0, TOUCH.height - card.height) - (isAlone ? 2.5 : 0);
       if (next <= mark) continue;
       mark = next;
       best = { isBeside, board, gap, picture, font, cols, card, answerFont, answerPicture };
@@ -268,7 +269,7 @@ export function planWindows({ width, height, words, direction, line, scale, meas
       : { width, height: Math.min(230, Math.max(width < 520 ? 168 : 118, height * 0.31)) };
     const board = isBeside ? { width: width - between - panel.width, height } : { width, height: height - between - panel.height };
     const frame = frameOf(board);
-    const inner = { width: board.width - 3.4 * frame, height: board.height - 3.4 * frame };
+    const inner = { width: board.width - 2.9 * frame, height: board.height - 2.9 * frame };
     const plan = (cols: number): WindowPlan => {
       const rows = Math.ceil(words.length / cols);
       // Everything is measured in letters: a window is 1.3 wider than its word, and the gap between two is 0.35.

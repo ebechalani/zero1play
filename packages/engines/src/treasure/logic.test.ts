@@ -2,7 +2,7 @@ import { createRng, EMPTY_CATALOG, zResource, type Difficulty, type PlanContext,
 import { describe, expect, it } from 'vitest';
 import { bestStone, explore, fadedHalf, fewFor, possibleWorlds, readingOf } from './explore.ts';
 import { middleOf, neighboursOf, roomOf, stepsBetween, stonesOf } from './hex.ts';
-import { beachRoom, coldest, mapRoom, SHORE } from './layout.ts';
+import { beachRoom, coldest, mapRoom } from './layout.ts';
 import { treasure, type BeachRound, type MapRound, type TreasureRound } from './logic.ts';
 import { inventWay, follow, same, squaresOf, type Leg } from './ways.ts';
 import { pitchOf } from './warmth.ts';
@@ -212,11 +212,11 @@ describe('room on small screens', () => {
   it('every stone and every square can be touched, and nothing is too large', () => {
     for (const stage of STAGES) {
       for (const beach of [{ cols: 5, rows: 4 }, { cols: 7, rows: 6 }, { cols: 9, rows: 7 }]) {
-        const { unit, isWide, panel, turned } = beachRoom(stage, beach, 1);
+        const { unit, isWide, panel, turned, shore } = beachRoom(stage, beach, 1);
         const room = roomOf(beach, turned);
-        expect(unit).toBeGreaterThanOrEqual(beach.cols > 7 ? 33 : beach.cols > 5 ? 38 : 56);
-        expect((room.width + 2 * SHORE) * unit + (isWide ? panel : 0)).toBeLessThanOrEqual(stage.width);
-        expect((room.height + 2 * SHORE) * unit + (isWide ? 0 : panel)).toBeLessThanOrEqual(stage.height);
+        expect(unit).toBeGreaterThanOrEqual(beach.cols > 7 ? 37 : beach.cols > 5 ? 43 : 56);
+        expect((room.width + 2 * shore) * unit + (isWide ? panel : 0)).toBeLessThanOrEqual(stage.width);
+        expect((room.height + 2 * shore) * unit + (isWide ? 0 : panel)).toBeLessThanOrEqual(stage.height);
       }
       for (const level of LEVELS) for (const mode of ['map', 'steps']) for (const round of plan<MapRound>({ mode }, level, 4)) expect(mapRoom(stage, round, 1).unit).toBeGreaterThanOrEqual(36);
     }

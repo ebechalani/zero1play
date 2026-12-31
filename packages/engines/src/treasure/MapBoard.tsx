@@ -32,7 +32,7 @@ interface BoardProps {
   /** Lit up: whole columns and rows, or only their signs. */
   lit: { column?: number; row?: number; bands: boolean };
   /** Somebody walks over the map. */
-  friend: { id: string; at: Square; isHappy: boolean } | null;
+  friend: { id: string; at: Square; hasFound: boolean } | null;
   focus: Square;
   onPress(square: Square, button: HTMLElement): void;
   children?: ReactNode;
@@ -57,8 +57,8 @@ export function MapBoard({ round, unit, isWide, words, lookOf, lit, friend, focu
           {lit.bands && lit.column !== undefined && <span className="trs-band" style={{ ...at({ x: lit.column, y: 0 }), width: unit, height: rows * unit }} />}
           {lit.bands && lit.row !== undefined && <span className="trs-band" style={{ ...at({ x: 0, y: lit.row }), width: cols * unit, height: unit }} />}
           {friend && (
-            <span className="trs-friend" style={at(friend.at)}>
-              <CharacterView id={friend.id} expression={friend.isHappy ? 'celebrating' : 'idle'} />
+            <span className="trs-friend" data-aside={friend.hasFound || undefined} style={at(friend.at)}>
+              <CharacterView id={friend.id} expression={friend.hasFound ? 'celebrating' : 'idle'} />
             </span>
           )}
           {hasSigns && Array.from({ length: cols }, (_, x) => (
