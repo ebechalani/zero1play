@@ -265,7 +265,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
     // A game that gives its tip in words must not wait until the friend has finished.
     setTimeout(() => {
       const { hint: hints, phase: now, roundIndex: round } = game.getState();
-      if (companion.wishes() === before && now === 'playing' && round === roundIndex && hints > 0) void companion.tell({ text: K.hint, expression: 'hint', holdMs: 2600 });
+      if (companion.wishes() === before && now === 'playing' && round === roundIndex && hints > 0) void companion.tell({ text: game.asks ? K.hint : K.tip, expression: 'hint', holdMs: 2600 });
     }, HINT_MS);
   };
 

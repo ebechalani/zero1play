@@ -14,7 +14,7 @@ export interface Box {
 /** Around the tiles, in tiles: the rim of the island, the heads above the first row, the thick lower edge. */
 export const RIM = { side: 0.16, top: 0.42, bottom: 0.42 } as const;
 
-const boardCell = (room: Box, cols: number, rows: number) => Math.min(room.width / (cols + RIM.side * 2), room.height / (rows + RIM.top + RIM.bottom));
+export const boardCell = (room: Box, cols: number, rows: number) => Math.min(room.width / (cols + RIM.side * 2), room.height / (rows + RIM.top + RIM.bottom));
 
 /* ---------- The string of beads ---------- */
 
@@ -23,14 +23,14 @@ export const PITCH = { x: 1.12, y: 1.26 } as const;
 /** Around the beads, in beads. */
 export const MARGIN = 0.3;
 
-interface StringFit {
+export interface StringFit {
   bead: number;
   perRow: number;
 }
 /** The shortest rows. With rings they are longer, so that one with two commands is not cut in two. */
 const ROW = { plain: 4, rings: 5 } as const;
 /** The biggest beads with which this many fit into the room. */
-function fitBeads(room: Box, count: number, max: number, shortest: number): StringFit {
+export function fitBeads(room: Box, count: number, max: number, shortest: number): StringFit {
   let best: StringFit = { bead: 0, perRow: 1 };
   for (let perRow = Math.min(count, shortest); perRow <= count; perRow++) {
     const rows = Math.ceil(count / perRow);
@@ -42,6 +42,12 @@ function fitBeads(room: Box, count: number, max: number, shortest: number): Stri
   const perRow = Math.max(best.perRow, Math.floor((room.width / best.bead - 1 - MARGIN * 2) / PITCH.x + 1.001));
   return { bead: Math.floor(best.bead), perRow };
 }
+
+/** The side of a wheel, in beads. All of them lie on a circle around its middle. */
+export const WHEEL = 3.7;
+/** The buttons at its lower corners stand out a little. */
+const WHEEL_ROOM = 3.95;
+const fitWheel = (room: Box, max: number): StringFit => ({ bead: Math.floor(Math.min(max, Math.min(room.width, room.height) / WHEEL_ROOM)), perRow: 1 });
 
 /* ---------- Where every bead goes ---------- */
 
@@ -248,6 +254,8 @@ interface StageNeed {
   beads: number;
   /** Some of the beads may be rings. */
   rings: boolean;
+  /** Instead of the string there is a wheel. */
+  wheel?: boolean;
   /** Commands to choose from. */
   commands: number;
   /** Words below the commands. */
@@ -269,7 +277,7 @@ export interface StagePlan {
 }
 
 /** Sizes that are comfortable for small hands. */
-const COMFORT = { cell: 74, bead: 52, tile: 72, button: 56 } as const;
+export const COMFORT = { cell: 74, bead: 52, onWheel: 62, tile: 72, button: 56 } as const;
 /** So many times the comfortable size is plenty: room for more is better given to another part. */
 const PLENTY = 1.5;
 /** How much the four parts count, from the smallest to the biggest. The smallest decides, the others break the tie. */
@@ -279,11 +287,11 @@ const TIDY = { commands: 0.04, buttons: 0.03 } as const;
 /** A finger misses smaller buttons, in pixels. Commands and beads have more room around them. */
 const TOUCHABLE = 32;
 /** Bigger than this is only good for a room full of children. */
-const LARGEST = { cell: 128, bead: 72, tile: 104, button: 76 } as const;
+const LARGEST = { cell: 128, bead: 72, onWheel: 100, tile: 104, button: 76 } as const;
 const GAP = { min: 8, max: 24 } as const;
 
 /** Splits a box. `share` counts from the start, or from the top. */
-const split = (box: Box, share: number, gap: number, down: boolean): [Box, Box] => {
+export const split = (box: Box, share: number, gap: number, down: boolean): [Box, Box] => {
   if (down) {
     const height = Math.round((box.height - gap) * share);
     return [{ ...box, height }, { ...box, y: box.y + height + gap, height: box.height - height - gap }];
@@ -291,13 +299,13 @@ const split = (box: Box, share: number, gap: number, down: boolean): [Box, Box] 
   const width = Math.round((box.width - gap) * share);
   return [{ ...box, width }, { ...box, x: box.x + width + gap, width: box.width - width - gap }];
 };
-const shares = (from: number, to: number, step: number) => Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => from + i * step);
+export const shares = (from: number, to: number, step: number) => Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => from + i * step);
 
 export function planStage(need: StageNeed): StagePlan {
   const { width, height, scale, cols, rows, rings, commands, words } = need;
   const beads = need.beads + (rings ? RING_EXTRA * 2 : 0);
   const growth = scale * Math.max(1, Math.min(width, height) / 640);
-  const max = { cell: LARGEST.cell * growth, bead: LARGEST.bead * growth, tile: LARGEST.tile * growth, button: LARGEST.button * growth };
+  const max = { cell: LARGEST.cell * growth, bead: (need.wheel ? LARGEST.onWheel : LARGEST.bead) * growth, tile: LARGEST.tile * growth, button: LARGEST.button * growth };
   const gap = Math.round(Math.min(GAP.max, Math.max(GAP.min, Math.min(width, height) * 0.025)));
   const room: Box = { x: 0, y: 0, width, height };
 
@@ -306,9 +314,9 @@ export function planStage(need: StageNeed): StagePlan {
   /** The board and the string have their boxes. What is left for the other two? */
   const settle = (board: Box, string: Box) => {
     const cell = Math.min(max.cell, boardCell(board, cols, rows));
-    const { bead, perRow } = fitBeads(string, beads, max.bead, rings ? ROW.rings : ROW.plain);
+    const { bead, perRow } = need.wheel ? fitWheel(string, max.bead) : fitBeads(string, beads, max.bead, rings ? ROW.rings : ROW.plain);
     const ratiosWith = (tile: number, button: number) =>
-      [cell / COMFORT.cell, bead / COMFORT.bead, tile / COMFORT.tile, button / COMFORT.button].map((ratio) => Math.min(ratio, PLENTY * growth)).sort((a, b) => a - b);
+      [cell / COMFORT.cell, bead / (need.wheel ? COMFORT.onWheel : COMFORT.bead), tile / COMFORT.tile, button / COMFORT.button].map((ratio) => Math.min(ratio, PLENTY * growth)).sort((a, b) => a - b);
     const rate = (ratios: number[]) => ratios.reduce((sum, ratio, i) => sum + ratio * WEIGHTS[i], 0);
 
     const consider = (palette: Box, buttons: Box) => {

@@ -253,6 +253,168 @@ check('the answer is built and walked without a report', demo('Loops', '&level=3
   equal('the reports', await reports(table), []);
 });
 
+/* ---------- Orders that are given ---------- */
+
+const tileAt = ({ page }, x, y) => page.locator(`.rg-touch button[aria-label="column ${x}, row ${y}"]`);
+/** What has been answered so far, without the quiet answers on the way. */
+const answers = async (table) => (await reports(table)).filter((line) => line.startsWith('attempt') || line === 'complete');
+/** The first ways of the demos with their first seed. At level 1 a turn needs a touch of its own. */
+const FIRST = { Read: { 1: [[1, 3], [2, 3], [3, 3]], 2: [[1, 4], [2, 4], [3, 4], [4, 4]], 3: [[4, 4]] }, ReadTurns: { 1: [[1, 3], [2, 3], [2, 3]], 2: [[1, 4], [2, 4], [3, 4], [4, 4]], 3: [[3, 2]] } };
+
+for (const [name, levels] of Object.entries(FIRST)) {
+  for (const [level, way] of Object.entries(levels)) {
+    check(`the mouse follows the orders: ${name}, level ${level}`, demo(name, `&level=${level}&speed=2`), async (table) => {
+      for (const [x, y] of way) {
+        const place = await table.at(tileAt(table, x, y));
+        await table.page.mouse.click(place.x, place.y);
+        await table.settled();
+      }
+      await reported(table, 'complete');
+      truthy(`a mistake in ${await reports(table)}`, !(await answers(table)).some((line) => line.endsWith('retry')));
+    });
+  }
+}
+
+check('one stroke of the finger leads the robot along the whole way', demo('Read', '&level=2&speed=2'), async (table) => {
+  const { page, at } = table;
+  const [from, to] = [await at(tileAt(table, 1, 4)), await at(tileAt(table, 4, 4))];
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 12 });
+  await page.mouse.up();
+  await reported(table, 'complete');
+});
+
+check('arrow keys lead the robot, and at level 3 they look for the last tile', demo('Read', '&level=1&speed=2'), async (table) => {
+  const { page } = table;
+  await page.locator('.rg-touch button[tabindex="0"]').focus();
+  for (const key of ['ArrowDown', 'ArrowRight', 'ArrowRight']) {
+    await page.keyboard.press(key);
+    await table.settled();
+  }
+  await reported(table, 'complete');
+});
+
+check('Enter chooses the last tile', demo('Read', '&level=3&speed=2'), async (table) => {
+  const { page } = table;
+  await page.locator('.rg-touch button[tabindex="0"]').focus();
+  for (const key of ['ArrowDown', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'Enter']) await page.keyboard.press(key);
+  await reported(table, 'complete');
+});
+
+check('a wrong tile is one mistake, a stone is none, and the way goes on', demo('Read', '&level=1&speed=2'), async (table) => {
+  const click = async (x, y) => {
+    const place = await table.at(tileAt(table, x, y));
+    await table.page.mouse.click(place.x, place.y);
+    await table.settled();
+  };
+  await click(2, 2);
+  equal('after a stone', await answers(table), []);
+  await click(4, 1);
+  equal('after a tile far away', await answers(table), []);
+  await click(1, 1);
+  equal('the mistakes', (await answers(table)).filter((line) => line.endsWith('retry')).length, 1);
+  for (const [x, y] of FIRST.Read[1]) await click(x, y);
+  await reported(table, 'complete');
+});
+
+for (const name of ['Read', 'ReadTurns']) {
+  for (const level of [1, 2, 3]) {
+    check(`the answer is shown without a report: ${name}, level ${level}`, demo(name, `&level=${level}&reveal=1&speed=4`), async (table) => {
+      const [x, y] = FIRST[name][level].at(-1);
+      await robotAt(table, [x - 1, y - 1]);
+      equal('the reports', await reports(table), []);
+    });
+  }
+}
+
+/* ---------- The wheel ---------- */
+
+const slot = ({ page }, number) => page.locator('.rg-slot').nth(number - 1);
+const onWheel = ({ page }) => page.evaluate(() => [...document.querySelectorAll('.rg-slot')].map((slot) => slot.querySelector('[data-piece]')?.getAttribute('aria-label') ?? null));
+
+/** Does what the second hint says until the wheel arrives. */
+async function followWheel(table) {
+  const { page } = table;
+  const glowing = page.locator('.rg-hub[data-hint], .rg-shelf [data-piece]:has([data-state="hint"])');
+  for (let i = 0; i < 30; i++) {
+    if (await page.locator('.rg-play[data-glow]').count()) {
+      await play(table).click();
+      return reported(table, 'complete');
+    }
+    await glowing.first().click();
+  }
+  throw new Error(`the hints never lead to the goal: ${await onWheel(table)}`);
+}
+
+for (const level of [1, 2, 3]) {
+  check(`hints fill the wheel, and it leads to the goal, level ${level}`, demo('Wheel', `&level=${level}&hint=2&speed=4`), async (table) => {
+    await followWheel(table);
+    equal('the reports', await reports(table), ['attempt wheel: correct', 'complete']);
+  });
+  check(`the answer of the wheel is shown without a report, level ${level}`, demo('Wheel', `&level=${level}&reveal=1&speed=4`), async (table) => {
+    await robotAt(table, await tileOf(table, '.rg-goal'));
+    truthy(`a place is empty: ${await onWheel(table)}`, !(await onWheel(table)).includes(null));
+    equal('the reports', await reports(table), []);
+  });
+}
+
+check('an empty wheel asks for an order, and a wrong one keeps its orders', demo('Wheel', '&level=2&speed=4'), async (table) => {
+  const { page } = table;
+  await play(table).click();
+  truthy('nothing asks for an order', await page.locator('.rg-place[data-calling]').count());
+  equal('the reports', await reports(table), []);
+  await command(table, 'turn-left').click();
+  await command(table, 'turn-left').click();
+  await play(table).click();
+  await reported(table, 'attempt wheel: retry');
+  truthy(`the orders are gone: ${await onWheel(table)}`, (await onWheel(table)).filter(Boolean).length === 2);
+});
+
+check('the wheel is changed with the mouse, the number with keys, and undo brings all back', demo('Wheel', '&level=2'), async (table) => {
+  const { page, mouse, at, settled } = table;
+  await settled();
+  await mouse(await at(command(table, 'turn-right')), await at(slot(table, 2)));
+  equal('dropped on a place', (await onWheel(table)).slice(0, 2), [null, '2. Turn right']);
+  await command(table, 'forward').click();
+  await settled();
+  await mouse(await at(slot(table, 1)), await at(slot(table, 2)));
+  equal('exchanged', (await onWheel(table)).slice(0, 2), ['1. Turn right', '2. Forward']);
+  await settled();
+  await mouse(await at(slot(table, 1)), await at(page.locator('.rg-board')));
+  equal('dragged off', (await onWheel(table)).slice(0, 2), [null, '2. Forward']);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  equal('after undo', (await onWheel(table)).slice(0, 2), ['1. Turn right', '2. Forward']);
+  const hub = page.locator('button.rg-hub');
+  const number = () => hub.locator('b').innerText();
+  await hub.press('ArrowDown');
+  equal('one less than the smallest', await number(), '9');
+  await hub.press('ArrowUp');
+  await hub.click();
+  equal('after a touch', await number(), '3');
+  await page.locator('.rg-turns[data-side="less"]').click();
+  equal('after the minus', await number(), '2');
+});
+
+check(
+  'fingers fill the wheel and take an order off',
+  demo('Wheel', '&level=1&tap=1'),
+  async (table) => {
+    const { page, tap } = table;
+    await tap(command(table, 'go-up'));
+    equal('the wheel', (await onWheel(table))[0], '1. Up');
+    await table.settled();
+    await tap(slot(table, 1).locator('[data-piece]'));
+    await tap(command(table, 'go-right'));
+    equal('exchanged', (await onWheel(table))[0], '1. Right');
+    await table.settled();
+    await tap(slot(table, 1).locator('[data-piece]'));
+    await tap(page.locator('.rg-take-out[data-shown], [data-view="held"] ~ .rg-take-out, .rg-slot:has([data-view="held"]) .rg-take-out').first());
+    equal('taken off', (await onWheel(table))[0], null);
+  },
+  { hasTouch: true, viewport: { width: 1024, height: 768 } },
+);
+
 /* ---------- The map editor ---------- */
 
 check('a teacher draws maps with the mouse and with keys', demo('EditorNarrow'), async (table) => {

@@ -1,0 +1,60 @@
+@layer theme, base, components, utilities;
+
+/* Dark lines on white paper, in millimetres. */
+@layer components {
+  .tw-paper-table {
+    display: block;
+    width: 180mm;
+    height: 101mm;
+    direction: ltr;
+  }
+  .tw-paper-table :is(path, rect),
+  .tw-paper-rings :is(path, circle, rect) {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 0.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tw-paper-table text {
+    fill: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 7px;
+    font-weight: 600;
+  }
+  .tw-paper-list {
+    align-self: stretch;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  .tw-paper-list :is(th, td) {
+    height: 9.5mm;
+    border: 0.35mm solid var(--color-ink);
+    text-align: center;
+  }
+  .tw-paper-list th {
+    width: 74mm;
+    padding-inline: 4mm;
+    font-weight: var(--font-weight-medium);
+    text-align: start;
+  }
+  .tw-paper-how {
+    margin: 0;
+  }
+  .tw-paper-rings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 5mm 6mm;
+  }
+  .tw-paper-rings [data-cut] {
+    stroke-dasharray: 2 1.6;
+  }
+  .tw-paper-rings [data-full] {
+    fill: var(--color-ink);
+  }
+  .tw-paper-rings [data-eyes] {
+    stroke-width: 1.4;
+  }
+}

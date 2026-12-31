@@ -35,48 +35,9 @@ went through the list of its activities and asked for each one whether a child f
 of game here, too. Only the kinds were compared. The games, pictures, sounds, words and rules of play are our
 own, and nothing was copied.
 
-Version 26.1 of GCompris has 198 activities. **For 132 of them there is a game of that kind here**, and the other 66 are being built (section 3).
-16 kinds of games go beyond that list. [GAMES.md](GAMES.md) shows them all.
+@@COMPARE@@
 
 ## 3. Still planned
-
-These come next, so that no kind of game from the comparison is missing:
-
-| Engine | What children will do |
-| --- | --- |
-| `grid-paint` | Paint squares, also mirrored |
-| `crane` | Lift and place things as in a model |
-| `balance` | Roll a ball by tilting the board |
-| `codes` | Braille, morse and Roman numerals |
-| `flight` | Fly through numbers and letters in order |
-| `mix` | Mix paint and light |
-| `lab` | The water cycle, a canal lock, energy for a town |
-| `clock` | Read and set a clock |
-| `sudoku` | Sudoku with pictures, shapes or numbers |
-| `traffic` | Free the way for the taxi |
-| `tower` | Build the same tower, and move a tower ring by ring |
-| `scales` | Balance two pans with things or weights |
-| `share` | Share fairly between friends |
-| `compare` | More, less or equal; even or odd |
-| `lights` | Switch off every window of a house |
-| `map-colors` | Neighbours need different colours |
-| `train` | Remember a train and build it again |
-| `odd-one-out` | Which one does not belong? |
-| `map` | Continents, countries, animals and famous buildings; the regions of Lebanon |
-| `calendar` | Find a day, and count days |
-| `family` | Who is who in a family tree |
-| `secret-code` | Open a lock by clever trying, and guess a number |
-| `reach` | Combine numbers until a goal is reached |
-| `chess` | From the first piece to a whole match |
-| `draughts` | Draughts against a friend |
-| `mill` | Nine men’s morris |
-| `mancala` | The old seed game of Africa |
-| `last-marble` | Take marbles, but not the last one |
-| `letters` | Missing letters, hidden words, letters in a word |
-| `columns` | Written sums, digit under digit |
-| `robot-grid` | A robot that reads turns, repeats and repairs a program |
-
-And these are ideas for later.
 
 Enough to start each of them: what it is made of, how a child plays, what is right, and how the
 levels differ. Everything in section 1 comes with the player.

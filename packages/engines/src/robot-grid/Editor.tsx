@@ -5,7 +5,7 @@ import { CharacterView, Picture, type ContentEditorProps } from '@zero1/engine-s
 import { definePlural, defineStrings, LEVEL_NAMES, LEVELS, useLocale } from '@zero1/i18n';
 import { Badge, Button, Field, IconButton, NumberField, Segmented } from '@zero1/ui';
 import { ERASER, FLAG, ROCK, STAR } from './drawings.ts';
-import { MAP_LIMITS, type DrawnMap, type RobotConfig } from './logic.ts';
+import { controlOf, isPossible, MAP_LIMITS, type DrawnMap, type RobotConfig } from './logic.ts';
 import { MapPicture } from './MapPicture.tsx';
 import './robot-grid.css';
 import { DIRECTIONS, inventMap, same, solve, type Cell, type Control } from './world.ts';
@@ -34,6 +34,7 @@ const S = defineStrings('robot-grid.editor', {
   paint: { en: 'Touch the tiles, or paint over them.', fr: 'Touchez les cases ou peignez dessus.', ar: 'المس المربعات أو ارسم فوقها.' },
   paintRobot: { en: 'Touch a tile. Touch the robot again to turn it.', fr: 'Touchez une case. Touchez encore le robot pour le faire tourner.', ar: 'المس مربعًا. المس الروبوت مرة أخرى لتديره.' },
   impossible: { en: 'The robot cannot reach everything', fr: 'Le robot ne peut pas tout atteindre', ar: 'لا يستطيع الروبوت الوصول إلى كل شيء' },
+  wheel: { en: 'No wheel with so few places leads there', fr: 'Aucune roue avec si peu de places n’y mène', ar: 'لا توجد عجلة بهذا العدد القليل من الأماكن توصل إلى الهدف' },
   tile: { en: 'Column {x}, row {y}', fr: 'Colonne {x}, ligne {y}', ar: 'العمود {x}، الصف {y}' },
   tileWith: { en: 'Column {x}, row {y}: {what}', fr: 'Colonne {x}, ligne {y} : {what}', ar: 'العمود {x}، الصف {y}: {what}' },
 });
@@ -117,7 +118,10 @@ export function Editor({ config, onChange, library, difficulty }: ContentEditorP
   }
 
   const { maps } = config;
-  const { control, cols, rows, walls, items, repeat } = forLevel(config.levels, level);
+  const { cols, rows, walls, items, repeat } = forLevel(config.levels, level);
+  const control = controlOf(config, level);
+  /** A wheel has few places, so it cannot do every map that the robot can. */
+  const isLostOn = (map: DrawnMap) => stepsOf(map, control) === null || (config.mode === 'loop' && !isPossible(config, level, map));
   const own = maps.flatMap((map, index) => (map.level === level ? { map, index } : []));
   const at = Math.min(chosen, own.length - 1);
   const current = own[at];
@@ -157,10 +161,10 @@ export function Editor({ config, onChange, library, difficulty }: ContentEditorP
         <div className="rg-editor-maps">
           {/* Numbered over all levels, as in the messages of `validate`. */}
           {own.map(({ map, index }, i) => {
-            const isLost = stepsOf(map, control) === null;
+            const isLost = isLostOn(map);
             const label = t(S.map, { n: n(index + 1) });
             return (
-              <button key={index} type="button" aria-label={isLost ? `${label}. ${t(S.impossible)}` : label} aria-pressed={i === at} onClick={() => setChosen(i)}>
+              <button key={index} type="button" aria-label={isLost ? `${label}. ${t(stepsOf(map, control) === null ? S.impossible : S.wheel)}` : label} aria-pressed={i === at} onClick={() => setChosen(i)}>
                 <MapPicture map={map} look={config} resource={resource} turns={isTurning} tile={`${84 / Math.max(map.cols, map.rows)}px`} />
                 <span data-lost={isLost || undefined}>
                   {isLost && <Icon name="warning" />}
@@ -200,7 +204,7 @@ export function Editor({ config, onChange, library, difficulty }: ContentEditorP
           </Field>
           <Canvas map={current.map} tool={tool} label={t(S.map, { n: n(current.index + 1) })} config={config} turns={isTurning} library={library} onChange={change} />
           <p className="rg-editor-result" role="status">
-            {steps == null ? <Badge tone="orange" icon="warning">{t(S.impossible)}</Badge> : <Badge tone="leaf" icon="check">{tn(STEPS, steps)}</Badge>}
+            {steps == null || isLostOn(current.map) ? <Badge tone="orange" icon="warning">{t(steps == null ? S.impossible : S.wheel)}</Badge> : <Badge tone="leaf" icon="check">{tn(STEPS, steps)}</Badge>}
           </p>
         </div>
       )}

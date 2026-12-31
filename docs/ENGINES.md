@@ -533,7 +533,9 @@ Give a worksheet its own `instruction`: on paper nobody drags or listens.
 **Logic.** `packages/engines/src/logic.test.ts` runs the same checks for every registered
 engine: rounds are the same for the same seed, configurations survive saving, missing
 pictures are left out, every text exists in three languages, every idea is playable. Add
-what is special about yours under "fair rounds", over many seeds.
+what is special about yours under "fair rounds", over many seeds. `extremes.test.ts` beside it
+sets every setting of every template to its smallest and to its largest value: a search that
+never ends would freeze the app, so a game that is not ready in time is stopped and named.
 
 **By eye.** `StageHarness` plays an engine as it will look in the player: same size of the
 stage, same bar, companion and scene. Open a demo in the workbench:
