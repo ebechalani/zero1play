@@ -19,7 +19,7 @@ class ArtFiles extends Map<string, FileRef> {
     return name.startsWith('sounds/') ? undefined : demoFile(`/art/${name}.svg`);
   }
 }
-const items = starterItems({ files: new ArtFiles(), engines: ENGINES, now: '2026-01-01T00:00:00.000Z' });
+const items = starterItems({ files: new ArtFiles(), engines: ENGINES, now: '2026-01-01T00:00:00.000Z', onProblem: (error) => console.warn('Left out:', error) });
 const of = <T,>(kind: string) => items.filter((item) => item.kind === kind).map((item) => item.data as T);
 const activities = of<Activity>('activity');
 const library = createDemoLibrary(of<Resource>('resource'), { catalog: zCatalog.parse(CATALOG), activities });

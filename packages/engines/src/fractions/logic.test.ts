@@ -6,6 +6,7 @@ import { GRIDS, isMore, isSame, looksFor, LOOKS, simplest, splitTenths } from '.
 import { fractions, type FractionsConfig, type FractionsRound } from './logic.ts';
 import { resultOf, rightCards, wantedParts, wholesOf, type MakeRound, type NameRound, type SameRound, type SumRound, type TenthsRound } from './rounds.ts';
 import { partsOf } from './shapes.ts';
+import { rowsOf, stepsOf, tenthsIn } from './steps.ts';
 import { fractionWords, isNamed, tenthsWords, writeTenths } from './words.ts';
 
 const SEEDS = Array.from({ length: 80 }, (_, i) => i * 7919 + 1);
@@ -170,5 +171,30 @@ describe('words', () => {
     expect(writeTenths({ lang: 'fr', numerals: 'western', n: String }, 7)).toBe('0,7');
     expect(writeTenths({ lang: 'ar', numerals: 'arabic', n: arabic }, 14)).toBe('١٫٤');
     expect(writeTenths({ lang: 'en', numerals: 'western', n: String }, 30)).toBe('3.0');
+  });
+});
+
+describe('the slices of a sum', () => {
+  const sums = (['plus', 'minus'] as const).flatMap((sign) => Array.from({ length: 60 * 60 }, (_, i) => ({ sign, a: i % 60, b: Math.floor(i / 60) })))
+    .filter(({ sign, a, b }) => b > 0 && a > 0 && (sign === 'plus' ? a + b <= 60 : b <= a));
+  it('end with the answer, and nothing gets lost on the way', () => {
+    for (const { sign, a, b } of sums) {
+      const steps = stepsOf({ sign, a, b } as SumRound);
+      const total = sign === 'plus' ? a + b : a;
+      for (const { main, other } of steps) if (tenthsIn(main) + tenthsIn(other) !== total) throw new Error(`${a} ${sign} ${b} loses a slice`);
+      expect(tenthsIn(steps.at(-1)!.main)).toBe(sign === 'plus' ? a + b : a - b);
+      expect(tenthsIn(steps.at(-1)!.other)).toBe(sign === 'plus' ? 0 : b);
+    }
+  });
+  it('never lie on more than ten places, and a bar always has ten', () => {
+    for (const { sign, a, b } of sums) for (const { main, other } of stepsOf({ sign, a, b } as SumRound)) {
+      if ([main, other].some(({ wholes, loose }) => loose.length > 10 || wholes.some((bar) => bar.length !== 10))) throw new Error(`${a} ${sign} ${b}`);
+    }
+  });
+  it('fit on a phone in every round', () => {
+    every<SumRound>({ mode: 'tenths-both' }, (round) => {
+      const steps = stepsOf(round);
+      expect(rowsOf(steps.map(({ main }) => main)) + rowsOf(steps.map(({ other }) => other))).toBeLessThanOrEqual(8);
+    });
   });
 });

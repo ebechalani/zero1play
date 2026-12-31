@@ -92,7 +92,7 @@ export const tangram: EngineLogic<TangramConfig, TangramRound> = {
     const { strangers, turned } = forLevel(config.levels, difficulty);
     if (isFirst(config))
       return strangers > 0
-        ? text('Fill the picture. Some pieces are left over.', 'Remplis l’image. Il y a des pièces en trop.', 'نُكْمِلُ الصُّورَةَ. هُنَاكَ قِطَعٌ زَائِدَة.')
+        ? text('Fill the picture. Some pieces are left over.', 'Remplis l’image. Des pièces sont en trop.', 'نُكْمِلُ الصُّورَةَ. هُنَاكَ قِطَعٌ زَائِدَة.')
         : text('Put every piece in its place.', 'Mets chaque pièce à sa place.', 'نَضَعُ كُلَّ قِطْعَةٍ فِي مَكَانِهَا.');
     return turned
       ? text('Turn the pieces and fill the figure.', 'Tourne les pièces et remplis la figure.', 'نُدِيرُ الْقِطَعَ وَنَمْلَأُ بِهَا الشَّكْل.')

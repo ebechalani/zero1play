@@ -55,13 +55,15 @@ function Lay({ round: { tenths, asFraction, room }, env, api }: Props) {
     } else api.note(piece === 'whole' ? 60 : pitchOf(next % 10), { instrument: 'marimba', seconds: 0.4 });
     return true;
   };
-  const takeBack = usePress<HTMLButtonElement>((button) => {
+  const isOnBar = useRef(false);
+  const takeBack = usePress<HTMLButtonElement>(() => {
     if (isOver || env.paused || laid === 0) return;
     // Whoever touches a bar takes the bar, and otherwise one slice comes back.
-    const next = laid - (button.dataset.back === 'whole' || laid % 10 === 0 ? 10 : 1);
-    setLaid(Math.max(0, next));
+    const next = laid - (isOnBar.current || laid % 10 === 0 ? 10 : 1);
+    isOnBar.current = false;
+    setLaid(next);
     api.sfx('drop');
-    tell(Math.max(0, next));
+    tell(next);
   });
   const check = () => {
     if (laid === 0) return api.sfx('bump');
@@ -74,7 +76,7 @@ function Lay({ round: { tenths, asFraction, room }, env, api }: Props) {
 
   const pieces: Piece[] = room > 1 ? ['whole', 'slice'] : ['slice'];
   const { width, height } = useStageSize(board);
-  const supply = Math.min(96, Math.max(56, height * 0.24));
+  const supply = Math.min(130, Math.max(58, height * 0.25));
   const length = barLength(room, { width: width - 40, height: height - supply - 44 });
   const goal = splitTenths(tenths);
   const have = splitTenths(laid);
@@ -98,7 +100,7 @@ function Lay({ round: { tenths, asFraction, room }, env, api }: Props) {
         <div ref={board} className="fx-lay">
           <DropTarget id={TRAY} label={t(S.tray)} className="fx-tray" waitAt={0.9}>
             {length > 0 && (
-              <button type="button" className="fx-pile-button" aria-label={t(S.takeBack)} disabled={isOver || laid === 0} {...takeBack}>
+              <button type="button" className="fx-pile-button" aria-label={t(S.takeBack)} disabled={isOver || laid === 0} {...takeBack} onPointerDownCapture={({ target }) => (isOnBar.current = (target as Element).closest('[data-whole]') !== null)}>
                 <PileView pile={pileOf(shown)} length={length} hasTray={!isOver && shown < room * 10} isCounted={help > 0} />
               </button>
             )}

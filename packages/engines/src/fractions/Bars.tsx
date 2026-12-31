@@ -13,7 +13,6 @@ export interface PileViewProps {
   ghosts?: { wholes: number; slices: number };
   /** Numbers on the slices and bars, to count along. */
   isCounted?: boolean;
-  onWhole?(): void;
 }
 
 export function PileView({ pile, length, hasTray = false, ghosts, isCounted }: PileViewProps) {
@@ -55,7 +54,7 @@ export function Bar({ tones, mark }: { tones: readonly Tone[]; mark?: string }) 
 }
 
 /** A bar is this many times longer than high, with the space below it. */
-export const BAR_ASPECT = 5;
+const BAR_ASPECT = 5;
 /** The length of a bar so that all rows fit into the room, in one column or in two. */
 export function barLength(rows: number, { width, height }: { width: number; height: number }, most = 620): number {
   return Math.max(0, Math.floor(Math.min(width, (height / rows) * BAR_ASPECT, most)));

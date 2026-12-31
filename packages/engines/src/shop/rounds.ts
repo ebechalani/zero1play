@@ -78,13 +78,25 @@ function fresh(rng: Rng, amounts: number[], used: Set<number>, unit: number): nu
   return amount;
 }
 
-/** Small things of the kitchen come first, because the first prices are the lowest. */
+/** What comes from the kitchen is never expensive, as far as the shop has anything else. */
 const CHEAP = ['fruits', 'vegetables', 'food'];
 const isCheap = (resource: Resource) => CHEAP.includes(resource.category);
-const cheapFirst = (goods: Resource[]) => [...goods.filter(isCheap), ...goods.filter((good) => !isCheap(good))];
+/** So many coins of one, euros or dollars are a lot for an apple. In pounds everything costs thousands. */
+const DEAR = 12;
+const mayCost = (resource: Resource, price: number, money: Money) => money === 'lira' || price <= DEAR * SYSTEMS[money].unit || !isCheap(resource);
 
-/** Pieces for this price, a few more, and a second way to pay. */
-function fillPurse(rng: Rng, price: number, { level, values }: Frame): number[] {
+/** A thing for every price. All of them come up equally often, and in the order of the teacher when there is one. */
+function goodsFor({ rng, rules }: PlanContext, goods: Resource[], prices: number[], money: Money): Resource[] {
+  if (!rules.shuffle) return targetsFor(rng, goods, prices.length, false);
+  const line = targetsFor(rng, goods, prices.length * 2 + goods.length);
+  return prices.map((price) => {
+    const place = line.findIndex((good) => mayCost(good, price, money));
+    return line.splice(Math.max(0, place), 1)[0];
+  });
+}
+
+/** Pieces for this price, a few more, and a second way to pay. Null when there is no fair purse for it. */
+function fillPurse(rng: Rng, price: number, { level, values }: Frame): number[] | null {
   const small = values.filter((value) => value <= Math.max(price, values[1] ?? 0));
   const once = (hasParts: boolean) => {
     const purse = fewestOf(values, price)!;
@@ -99,41 +111,54 @@ function fillPurse(rng: Rng, price: number, { level, values }: Frame): number[] 
     }
     return purse;
   };
-  let purse = once(true);
-  // Where a piece that is too much goes home by itself, nobody should end in a blind alley at the first level.
-  for (let i = 0; i < 80 && level.hasSum && small.length <= 3 && !isNeverStuck(purse, price); i++) purse = once(i < 20);
-  return small.length <= 3 ? purse.sort((a, b) => b - a) : rng.shuffle(purse);
+  const isSmall = small.length <= 3;
+  for (let i = 0; i < 80; i++) {
+    const purse = once(i < 20);
+    // Where a piece that is too much goes home by itself, nobody should end in a blind alley at the first level.
+    if (isSmall && level.hasSum && !isNeverStuck(purse, price)) continue;
+    return isSmall ? purse.sort((a, b) => b - a) : rng.shuffle(purse);
+  }
+  return null;
 }
 
-function planPay(ctx: PlanContext, frame: Frame, goods: Resource[], count: number): LayRound[] {
+/** A round that does not know yet what is sold. */
+type Bare = Omit<LayRound, 'goods'> & { price: number };
+
+function planPay(ctx: PlanContext, frame: Frame, count: number): Bare[] {
   const { rng } = ctx;
   const { level, step, unit, values } = frame;
+  /** Prices that were there already, or for which there was no fair purse. */
   const used = new Set<number>();
   const need = Math.ceil(level.pieces / 2) - 1;
-  return goods.map((good, i) => {
+  return Array.from({ length: count }, (_, i): Bare => {
     const { low, top } = span(frame, i, count);
     const amounts = range(low, top).map((n) => n * step);
     const ways = amounts.filter((amount) => {
       const { length = 0 } = fewestOf(values, amount) ?? [];
       return length > 1 && length <= need;
     });
-    // Few pieces and a large money: then prices are round.
-    const price = fresh(rng, ways.length > 0 ? ways : amounts.filter((amount) => (fewestOf(values, amount) ?? values).length <= level.pieces), used, unit);
-    const pieces = fillPurse(rng, price, frame);
-    return { task: 'pay', money: level.money, goods: [{ id: good.id, price }], paid: [], goal: price, pieces, hasSum: level.hasSum, fewest: level.few ? fewestAmong(pieces, price)!.length : null };
+    // With few pieces and a large money, prices are round.
+    const wish = ways.length > 0 ? ways : amounts.filter((amount) => (fewestOf(values, amount) ?? values).length <= level.pieces);
+    let [price, pieces] = [0, null as number[] | null];
+    for (let tries = 0; tries < 30 && !pieces; tries++) {
+      price = fresh(rng, wish, used, unit);
+      pieces = fillPurse(rng, price, frame);
+    }
+    pieces ??= fewestOf(values, price)!;
+    return { task: 'pay', money: level.money, price, paid: [], goal: price, pieces, hasSum: level.hasSum, fewest: level.few ? fewestAmong(pieces, price)!.length : null };
   });
 }
 
 /** What a friend may put down. Play money has nothing that is worth a hundred, so there are two fifties. */
 const payments = ({ values, most, level }: Frame): number[][] => [...values.filter((value) => value <= most).map((value) => [value]), ...(level.money === 'play' && most >= 100 ? [[50, 50]] : [])];
 
-function planChange(ctx: PlanContext, frame: Frame, goods: Resource[], count: number): LayRound[] {
+function planChange(ctx: PlanContext, frame: Frame, count: number): Bare[] {
   const { rng } = ctx;
   const { level, step, unit, values } = frame;
   const used = new Set<number>();
   const need = Math.max(3, Math.ceil(level.pieces / 2));
   const notes = payments(frame);
-  return goods.map((good, i) => {
+  return Array.from({ length: count }, (_, i): Bare => {
     const { low, top } = span(frame, i, count);
     /** The next larger piece, as people pay. Two steps larger would be a strange way to pay for a small thing. */
     const paidFor = (price: number) => notes.find((note) => sumOf(note) > price);
@@ -149,7 +174,7 @@ function planChange(ctx: PlanContext, frame: Frame, goods: Resource[], count: nu
     const paid = paidFor(price)!;
     const goal = sumOf(paid) - price;
     const pieces = drawersFor(paid);
-    return { task: 'change', money: level.money, goods: [{ id: good.id, price }], paid, goal, pieces, hasSum: level.hasSum, fewest: level.few ? fewestOf(pieces, goal)!.length : null };
+    return { task: 'change', money: level.money, price, paid, goal, pieces, hasSum: level.hasSum, fewest: level.few ? fewestOf(pieces, goal)!.length : null };
   });
 }
 
@@ -206,6 +231,14 @@ function planSpend({ rng }: PlanContext, frame: Frame, goods: Resource[], index:
   };
 }
 
+/** The prices stay where they are, but the lowest ones belong to what comes from the kitchen. */
+function fairPrices(shelf: Resource[], goods: Good[]): Good[] {
+  const things = shelf.slice(0, goods.length);
+  const line = [...things.filter(isCheap), ...things.filter((thing) => !isCheap(thing))];
+  const order = goods.map((_, i) => i).sort((a, b) => goods[a].price - goods[b].price);
+  return goods.map(({ price }, i) => ({ id: line[order.indexOf(i)].id, price }));
+}
+
 /** A few different things for every round. They come up equally often. */
 function shelves({ rng, rules }: PlanContext, goods: Resource[], rounds: number, size: number): Resource[][] {
   const line = targetsFor(rng, goods, rounds * size + goods.length, rules.shuffle);
@@ -217,19 +250,22 @@ function shelves({ rng, rules }: PlanContext, goods: Resource[], rounds: number,
 }
 
 export function planShop(mode: 'pay' | 'change' | 'basket', given: LevelSettings, goods: Resource[], ctx: PlanContext): ShopRound[] {
-  const { rng, rules, difficulty } = ctx;
+  const { rules, difficulty } = ctx;
   const level = { ...given, pieces: Math.min(given.pieces, MOST_PIECES) };
   const frame = frameOf(level, difficulty);
   const count = rules.rounds ?? level.rounds;
   if (mode === 'basket') {
     // Prices of several things are added in the head, so cents come as halves and quarters at most.
     const easy = { ...frame, step: level.cents && SYSTEMS[level.money].steps ? (level.money === 'dollar' ? 25 : 50) : frame.unit };
-    return shelves(ctx, goods, count, level.goods).map((shelf, i) => {
+    const dear = goods.filter((good) => !isCheap(good));
+    const isDear = rules.shuffle && level.money !== 'lira' && level.max > 2 * DEAR && dear.length > level.goods;
+    return shelves(ctx, isDear ? dear : goods, count, level.goods).map((shelf, i) => {
       const task = level.tasks[i % level.tasks.length];
-      return { one: planOne, total: planTotal, spend: planSpend }[task](ctx, easy, shelf, i, count);
+      const round = { one: planOne, total: planTotal, spend: planSpend }[task](ctx, easy, shelf, i, count);
+      return { ...round, goods: fairPrices(shelf, round.goods) };
     });
   }
-  const targets = targetsFor(rng, goods, count, rules.shuffle);
-  const ordered = rules.shuffle ? cheapFirst(targets) : targets;
-  return (mode === 'pay' ? planPay : planChange)(ctx, frame, ordered, count);
+  const rounds = (mode === 'pay' ? planPay : planChange)(ctx, frame, count);
+  const sold = goodsFor(ctx, goods, rounds.map(({ price }) => price), level.money);
+  return rounds.map(({ price, ...round }, i) => ({ ...round, goods: [{ id: sold[i].id, price }] }));
 }

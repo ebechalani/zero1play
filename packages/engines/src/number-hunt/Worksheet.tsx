@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ExercisePages, useWorksheet, type WorksheetProps } from '@zero1/engine-sdk';
 import { useLocale, useT } from '@zero1/i18n';
+import { widest } from './layout.ts';
 import type { GardenRound, NumberHuntConfig } from './logic.ts';
 import './paper.css';
 import { paperStone } from './shapes.tsx';
@@ -9,8 +10,8 @@ import { equationOf, fits } from './stones.ts';
 import { S, SIGN_WORDS } from './strings.ts';
 
 /** Millimetres. */
-const WIDTH = 150;
-const HEIGHT = 80;
+const WIDTH = 160;
+const HEIGHT = 82;
 
 /** The same gardens to colour. */
 export function Worksheet({ rounds }: WorksheetProps<NumberHuntConfig, GardenRound>) {
@@ -26,7 +27,7 @@ function PaperGarden({ round }: { round: GardenRound }) {
   const { t, n } = useLocale();
   const { cols, rows, stones, rule, number } = round;
   const [width, height] = [WIDTH / cols, HEIGHT / rows];
-  const letters = Math.min(height * 0.42, (width * 0.7) / Math.max(1.8, ...stones.map(({ sign }) => (sign ? 3.4 : 1.2))));
+  const letters = Math.min(height * 0.42, (width * 0.7) / widest(stones));
   const wide = (width / height) * 100;
   return (
     <div className="nh-paper">

@@ -40,7 +40,7 @@ const TENTHS: FractionsMode[] = ['tenths', 'tenths-plus', 'tenths-minus', 'tenth
 
 const INSTRUCTIONS: Record<FractionsMode, LocalizedText> = {
   make: text('Colour as many parts as the fraction says!', 'Colorie autant de parts que le dit la fraction !', 'لِنُلَوِّنِ الْأَجْزَاءَ كَمَا يَقُولُ الْكَسْر!'),
-  name: text('Which part is coloured?', 'Quelle part est coloriée ?', 'مَا الْجُزْءُ الْمُلَوَّن؟'),
+  name: text('What fraction is coloured?', 'Quelle fraction est coloriée ?', 'مَا الْكَسْرُ الْمُلَوَّن؟'),
   same: text('Let’s compare the amounts!', 'Comparons les parts !', 'لِنُقَارِنْ بَيْنَ الْأَجْزَاء!'),
   tenths: text('Ten slices make one whole bar!', 'Dix tranches font une barre entière !', 'عَشْرُ شَرَائِحَ تَصْنَعُ قَالَبًا كَامِلًا!'),
   'tenths-plus': text('How much is it together?', 'Combien cela fait-il ensemble ?', 'كَمْ يُصْبِحُ الْمَجْمُوع؟'),

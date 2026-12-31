@@ -39,3 +39,6 @@ export const Counting = () => <Editor template="count-objects" pictures={['bg-ki
 export const Sorting = () => <Editor template="sort-baskets" pictures={['bg-forest', 'tomato', 'banana', 'strawberry', 'lemon', 'apple', 'corn']} />;
 export const Robot = () => <Editor template="robot-maze" pictures={['bg-factory']} />;
 export const Empty = () => <Editor template="memory-pictures" pictures={[]} />;
+/** Without any place for pictures, and with a field for questions instead of it. */
+export const Sums = () => <Editor template="rocket-sums" pictures={[]} />;
+export const Questions = () => <Editor template="my-own-questions" pictures={[]} />;

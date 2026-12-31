@@ -18,8 +18,6 @@ export const S = defineStrings('fractions', {
   tenths: { en: 'Slices', fr: 'Tranches', ar: 'الشَّرَائِح' },
   up: { en: 'One more', fr: 'Un de plus', ar: 'وَاحِدٌ أَكْثَر' },
   down: { en: 'One less', fr: 'Un de moins', ar: 'وَاحِدٌ أَقَلّ' },
-  made: { en: 'So far: {name}', fr: 'Pour l’instant : {name}', ar: 'حَتَّى الْآن: {name}' },
-  shown: { en: 'The answer: {name}', fr: 'La réponse : {name}', ar: 'الْجَوَاب: {name}' },
   bars: { en: '{n} whole bars and {count} slices', fr: '{n} barres entières et {count} tranches', ar: 'الْقَوَالِب: {n}، الشَّرَائِح: {count}' },
   addWhole: { en: 'A whole bar', fr: 'Une barre entière', ar: 'قَالَبٌ كَامِل' },
   addSlice: { en: 'One slice', fr: 'Une tranche', ar: 'شَرِيحَةٌ وَاحِدَة' },
@@ -32,7 +30,7 @@ export const S = defineStrings('fractions', {
 /** What to do with a pencil. */
 export const PAPER = defineStrings('fractions.paper', {
   make: { en: 'Colour as many parts as the fraction says.', fr: 'Colorie autant de parts que le dit la fraction.', ar: 'نُلَوِّنُ الْأَجْزَاءَ كَمَا يَقُولُ الْكَسْر.' },
-  name: { en: 'Which part is grey? Write the fraction.', fr: 'Quelle part est grise ? Écris la fraction.', ar: 'مَا الْجُزْءُ الرَّمَادِيّ؟ نَكْتُبُ الْكَسْر.' },
+  name: { en: 'What fraction is grey? Write it down.', fr: 'Quelle fraction est grise ? Écris-la.', ar: 'مَا الْكَسْرُ الرَّمَادِيّ؟ نَكْتُبُهُ.' },
   same: { en: 'Tick the two that are the same amount.', fr: 'Coche les deux qui sont égales.', ar: 'نَضَعُ عَلَامَةً تَحْتَ الِاثْنَيْنِ الْمُتَسَاوِيَيْن.' },
   more: { en: 'Tick the one that is the most.', fr: 'Coche celle qui est la plus grande.', ar: 'نَضَعُ عَلَامَةً تَحْتَ الْأَكْبَر.' },
   both: { en: 'Look at the sign: tick the two that are the same (=), or the one that is the most (>).', fr: 'Regarde le signe : coche les deux qui sont égales (=), ou la plus grande (>).', ar: 'نَنْظُرُ إِلَى الْإِشَارَة: نَضَعُ عَلَامَةً تَحْتَ الِاثْنَيْنِ الْمُتَسَاوِيَيْنِ (=)، أَوْ تَحْتَ الْأَكْبَرِ (>).' },

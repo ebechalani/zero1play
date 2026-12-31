@@ -15,13 +15,11 @@ interface PlanProps {
   cell: number;
   /** The thing that shows itself, so that one finds it here. */
   twin: number | null;
-  /** Where the things are in the yard. */
-  places: readonly number[];
   onTap(thing: number): void;
 }
 
 /** The drawing on the wall: this is how the yard has to look. */
-export function Plan({ round, env, box, cell, twin, places, onTap }: PlanProps) {
+export function Plan({ round, env, box, cell, twin, onTap }: PlanProps) {
   const { t, n } = useLocale();
   const { cols, rows, posts, things, lines } = round;
   const at = (place: number) => {
@@ -51,7 +49,7 @@ export function Plan({ round, env, box, cell, twin, places, onTap }: PlanProps) 
           </span>
         ))}
         {things.map(({ id, goal }, i) => (
-          <span key={id} className="cr-drawn" data-twin={i === twin || undefined} data-right={places[i] === goal || undefined} style={at(goal)}>
+          <span key={id} className="cr-drawn" data-twin={i === twin || undefined} style={at(goal)}>
             <Picture resource={env.resource(id)} still alt="" />
           </span>
         ))}

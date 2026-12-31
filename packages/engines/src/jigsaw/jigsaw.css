@@ -214,6 +214,7 @@
     position: relative;
     aspect-ratio: var(--shape);
     border-radius: 0.5625rem;
+    background: #ebe5fa;
   }
 
   /* ---------- Sliding tiles ---------- */

@@ -33,5 +33,5 @@ export const DIRECTION_NAMES: Record<Direction, Phrase> = { up: S.up, right: S.r
 
 /** What there is to do on paper. */
 export const PAPER = defineStrings('crane.paper', {
-  draw: { en: 'Draw everything into the empty yard, just as on the plan.', fr: 'Dessine tout dans la cour vide, comme sur le plan.', ar: 'نَرْسُمُ كُلَّ شَيْءٍ فِي السَّاحَةِ الْفَارِغَةِ كَمَا فِي الْمُخَطَّط.' },
+  draw: { en: 'Draw everything into the empty boxes, just as on the plan.', fr: 'Dessine tout dans les cases vides, comme sur le plan.', ar: 'نَرْسُمُ كُلَّ شَيْءٍ فِي الْمُرَبَّعَاتِ الْفَارِغَةِ كَمَا فِي الْمُخَطَّط.' },
 });

@@ -133,7 +133,6 @@ export function useDuel({ play, dealt, match, child, opponent: [partner, setPart
     },
     // Nobody can forget a card again that was open.
     canUndo: false,
-    undo: () => {},
     again: () => canRestart && restart(),
     goOn: () => !isStill && isChoice && setHasLeft(true),
   };

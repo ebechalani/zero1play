@@ -76,7 +76,7 @@ export const crane: EngineLogic<CraneConfig, CraneRound> = {
     {
       id: 'things', type: 'number', level: true, min: 1, max: 8,
       label: text('Things to move', 'Objets à déplacer', 'عدد الأشياء'),
-      help: text('The first rounds have one less.', 'Les premières manches en ont un de moins.', 'في الجولات الأولى شيء أقل.'),
+      help: text('The first rounds have one less. A small grid holds fewer things.', 'Les premières manches en ont un de moins. Une petite grille contient moins d’objets.', 'في الجولات الأولى شيء أقل. الشبكة الصغيرة تتسع لأشياء أقل.'),
       get: (config, level) => config.levels[level].things,
       set: (config, things, level) => setLevel(config, level, { things }),
     },

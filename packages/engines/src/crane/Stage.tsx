@@ -72,8 +72,8 @@ export function Stage({ round, env, api }: StageProps<CraneConfig, CraneRound>) 
       {room && (
         <>
           <Yard round={round} env={env} api={api} crane={crane} box={room.yard} cell={room.cell} />
-          <Plan round={round} env={env} box={room.plan} cell={room.small} twin={twin} places={crane.places} onTap={point} />
-          <Pad box={room.pad} motion={motion} invites={!crane.hasSteered && held !== null} disabled={!crane.isActive} onStep={crane.step} speed={env.speed} />
+          <Plan round={round} env={env} box={room.plan} cell={room.small} twin={twin} onTap={point} />
+          <Pad box={room.pad} motion={motion} invites={!crane.hasSteered && held !== null} onStep={crane.step} speed={env.speed} />
         </>
       )}
     </div>

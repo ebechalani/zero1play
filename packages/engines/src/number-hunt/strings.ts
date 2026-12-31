@@ -44,7 +44,7 @@ export const TIPS = defineStrings('number-hunt.tip', {
   five: { en: 'They end in {zero} or {five}', fr: 'Ils se terminent par {zero} ou {five}', ar: 'تَنْتَهِي بِالرَّقْمِ {zero} أَوْ {five}' },
   ten: { en: 'They end in {zero}', fr: 'Ils se terminent par {zero}', ar: 'تَنْتَهِي بِالرَّقْمِ {zero}' },
   digits: { en: 'Add up the digits: that makes a multiple of {n}, too', fr: 'Additionne les chiffres : ça fait aussi un multiple de {n}', ar: 'نَجْمَعُ أَرْقَامَ الْعَدَد، فَنَحْصُلُ أَيْضًا عَلَى أَحَدِ مُضَاعَفَاتِ {n}' },
-  factors: { en: 'They come in pairs: {list} = {n}', fr: 'Ils vont par deux : {list} = {n}', ar: 'تَأْتِي اثْنَيْنِ اثْنَيْن: {list} = {n}' },
+  factors: { en: 'They come in pairs: {list}', fr: 'Ils vont par deux : {list}', ar: 'تَأْتِي اثْنَيْنِ اثْنَيْن: {list}' },
   primes: { en: 'A number from a times table is not prime', fr: 'Un nombre qui est dans une table n’est pas premier', ar: 'الْعَدَدُ الْمَوْجُودُ فِي جَدْوَلِ الضَّرْبِ لَيْسَ أَوَّلِيًّا' },
 });
 

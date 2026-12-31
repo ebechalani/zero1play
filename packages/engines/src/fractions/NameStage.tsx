@@ -20,7 +20,7 @@ export function NameStage({ config, round, env, api }: StageProps<FractionsConfi
   const { look, taste, parts, shown } = round;
   const goal = shownFraction(round);
   const wholes = wholesOf(shown.length, parts);
-  const [set, setSet] = useState({ above: 1, below: 1 });
+  const [set, setSet] = useState({ above: 0, below: 1 });
   const [isTouched, setTouched] = useState(false);
   const [misses, setMisses] = useState({ above: 0, below: 0 });
   const [isSolved, setSolved] = useState(false);
@@ -67,7 +67,7 @@ export function NameStage({ config, round, env, api }: StageProps<FractionsConfi
       env={env} kind="name" isAnswer isOver={isOver} isReady={isTouched} onReady={check}
       side={
         <div className="fx-wheels" dir="ltr">
-          <Wheel tone="above" label={t(S.above)} value={now.above} min={1} max={config.levels[env.difficulty].above ? 16 : most} isStill={env.paused} isRight={isOver} shaken={misses.above} calling={callsTo('above') ?? (!isTouched && !env.paused && env.difficulty === 1 && !isOver ? 'up' : null)} onChange={(above) => turn({ above })} />
+          <Wheel tone="above" label={t(S.above)} value={now.above} max={config.levels[env.difficulty].above ? 16 : most} isStill={env.paused} isRight={isOver} shaken={misses.above} calling={callsTo('above') ?? (!isTouched && !env.paused && env.difficulty === 1 && !isOver ? 'up' : null)} onChange={(above) => turn({ above })} />
           <i className="fx-wheels-line" />
           <Wheel tone="below" label={t(S.below)} value={now.below} min={1} max={most} isStill={env.paused} isRight={isOver} shaken={misses.below} calling={callsTo('below')} onChange={(below) => turn({ below })} />
           {isOtherName && (

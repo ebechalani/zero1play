@@ -268,7 +268,7 @@ describe('pieces with places of their own', () => {
 });
 
 it('says what is asked for on each level', () => {
-  const said = (preset: object) => ([1, 2, 3] as const).map((level) => tangram.instructions(tangram.schema.parse(preset), level).en);
+  const said = (preset: object) => ([1, 2, 3] as const).map((level) => tangram.instructions(tangram.schema.parse(preset), level).en ?? '');
   expect(new Set(said({})).size).toBe(2);
   expect(said({ mode: 'first' }).map((sentence) => sentence.includes('left over'))).toEqual([false, false, true]);
 });

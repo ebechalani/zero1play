@@ -39,7 +39,11 @@ async function shoot(browser, screen) {
       page.on('console', (message) => message.type() === 'error' && errors.push(`console: ${message.text()}`));
       await page.goto(`http://localhost:5199/?demo=${address}`, { waitUntil: 'load', timeout: 30_000 });
       await page.addStyleTag({ content: 'vite-error-overlay { display: none !important; }' });
-      await page.waitForFunction(() => (document.getElementById('root')?.childElementCount ?? 1) > 0, null, { timeout: 20_000 }).catch(() => errors.push('The page is empty.'));
+      await page.waitForFunction(() => (document.getElementById('root')?.childElementCount ?? 1) > 0, null, { timeout: 20_000 }).catch(() => {
+        // A busy computer is slow. An empty page stays empty.
+        if (attempt < 3) throw new Error('The page is empty.');
+        errors.push('The page is empty.');
+      });
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(wait);
       for (const selector of clicks) {

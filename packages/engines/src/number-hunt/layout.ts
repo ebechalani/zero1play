@@ -34,7 +34,8 @@ const EDGE = { side: 0.1, top: 0.24, bottom: 0.12 };
 
 /** Width of what is written, in sizes of a letter. */
 export const widthOf = (equation: Equation) => equation.reduce<number>((sum, part) => sum + (typeof part === 'number' ? 0.61 * String(part).length : 0.94), 0);
-const widest = (stones: readonly Stone[]) => Math.max(1.2, ...stones.map((stone) => widthOf(equationOf(stone))));
+/** Width of the longest of them. */
+export const widest = (stones: readonly Stone[]) => Math.max(1.2, ...stones.map((stone) => widthOf(equationOf(stone))));
 
 export function plotOf({ width, height }: Size, round: Pick<GardenRound, 'cols' | 'rows' | 'stones'>, scale: number): Plot {
   const text = widest(round.stones);

@@ -12,9 +12,11 @@ export interface SeedSources {
   files: ReadonlyMap<string, FileRef>;
   engines: EngineRegistry;
   now: string;
+  /** For demos: a game that cannot be made is told here and left out. Without this, it stops everything. */
+  onProblem?(error: unknown): void;
 }
 
-export function starterItems({ files, engines, now }: SeedSources): SaveInput[] {
+export function starterItems({ files, engines, now, onProblem }: SeedSources): SaveInput[] {
   const items: SaveInput[] = [];
   const add = (kind: ItemKind, data: SaveInput['data'], inCore = true) =>
     items.push({ kind, id: data.id, data, status: 'published', inCore, baseVersion: null } as SaveInput);
@@ -49,7 +51,14 @@ export function starterItems({ files, engines, now }: SeedSources): SaveInput[] 
   // 3. Activities, lessons and stories.
   const context: SeedContext = { engines, catalog: CATALOG, resource: (id) => resources.get(id), now };
   const addActivities = (seeds: ActivitySeed[], inCore: boolean) =>
-    seeds.forEach((seed, order) => add('activity', toActivity(seed, order, context), inCore));
+    seeds.forEach((seed, order) => {
+      try {
+        add('activity', toActivity(seed, order, context), inCore);
+      } catch (error) {
+        if (!onProblem) throw error;
+        onProblem(error);
+      }
+    });
   for (const world of worlds) addActivities(WORLD_ACTIVITIES.filter((seed) => seed.world === world.id), true);
   addActivities(STORY_ACTIVITIES, true);
   lessons(now).forEach((data) => add('sequence', data));

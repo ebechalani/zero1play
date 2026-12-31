@@ -22,6 +22,12 @@ interface RingProps {
   height: number;
 }
 
+/** The ground inside the ring, below all pieces. Whoever taps on an arrow, or beside a piece that has just swung away, turns it as well. */
+export function TurnTable({ at, radius, label, onTurn }: Pick<RingProps, 'at' | 'radius'> & { label: string; onTurn(): void }) {
+  const press = usePress(onTurn);
+  return <button type="button" tabIndex={-1} className="tg-turntable" aria-label={label} style={{ left: at.x - radius, top: at.y - radius, width: radius * 2, height: radius * 2 }} {...press} />;
+}
+
 /** Two arrows around the chosen piece: one more tap turns it. */
 export function Ring({ at, radius, isCalling, flip, side, width, height }: RingProps) {
   const press = usePress(() => flip?.onFlip());

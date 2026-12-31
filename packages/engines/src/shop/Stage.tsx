@@ -1,17 +1,9 @@
-import { Icon } from '@zero1/art';
 import type { StageProps } from '@zero1/engine-sdk';
-import { ToyButton } from '@zero1/ui';
-import type { ShopConfig, ShopRound } from './logic.ts';
+import { Choice } from './Choice.tsx';
+import { Counter } from './Counter.tsx';
+import type { LayRound, PickRound, ShopConfig, ShopRound } from './logic.ts';
 
-export function Stage({ round, env, api }: StageProps<ShopConfig, ShopRound>) {
-  const finish = () => {
-    if (env.paused) return;
-    api.attempt({ question: `${round.number}`, correct: true });
-    api.complete();
-  };
-  return (
-    <ToyButton size="lg" color="leaf" onClick={finish}>
-      <Icon name="check" />
-    </ToyButton>
-  );
+export function Stage({ round, ...rest }: StageProps<ShopConfig, ShopRound>) {
+  if (round.task === 'one' || round.task === 'total') return <Choice round={round as PickRound} {...rest} />;
+  return <Counter round={round as LayRound} {...rest} />;
 }

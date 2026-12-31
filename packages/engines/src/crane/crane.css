@@ -436,7 +436,6 @@
     position: absolute;
     width: var(--d);
     height: var(--d);
-    transition: opacity 200ms;
   }
   .cr-pad-base,
   .cr-stick {

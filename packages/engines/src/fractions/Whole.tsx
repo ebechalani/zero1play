@@ -84,7 +84,8 @@ function Part({ index, parts, shape, isOn, isCalling, hasFocus, onFocus, onPress
         tabIndex: hasFocus ? 0 : -1,
         onFocus,
         onKeyDown: (event) => {
-          if (event.key !== 'Enter' && event.key !== ' ') return;
+          // The enter key says "ready", as everywhere in this game.
+          if (event.key !== ' ') return;
           event.preventDefault();
           event.stopPropagation();
           if (!event.repeat) onPress(index);
@@ -112,11 +113,12 @@ function Behind({ look, taste, shapes, isOn }: Look3 & { shapes: PartShape[]; is
         <ellipse cx="100" cy="101" rx="98" ry="92" fill="url(#fx-plate)" />
         <ellipse cx="100" cy="102" rx="90" ry="84.500" fill="none" stroke="#fff" strokeWidth="2.500" opacity="0.8" />
         <path d="M22 62A92 86 0 0 1 58 24" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
+        <circle cx="100" cy="103" r="80" fill="#b5713a" />
         {shapes.map(({ d }, i) => (
-          <g key={i}>
-            <path d={d} transform={`translate(0 ${depth})`} fill="#c17a3a" />
-            <path d={d} transform={`translate(0 ${depth * 0.72})`} fill="#e7a659" />
-            <path d={d} transform={`translate(0 ${depth * 0.36})`} fill={isOn(i) ? ICING[taste] : '#f3cf92'} />
+          <g key={i} className="fx-round">
+            <path d={d} transform={`translate(0 ${depth})`} fill="#c17a3a" stroke="#c17a3a" />
+            <path d={d} transform={`translate(0 ${depth * 0.72})`} fill="#e7a659" stroke="#e7a659" />
+            <path d={d} transform={`translate(0 ${depth * 0.36})`} fill={isOn(i) ? ICING[taste] : '#f3cf92'} stroke={isOn(i) ? ICING[taste] : '#f3cf92'} />
           </g>
         ))}
       </>

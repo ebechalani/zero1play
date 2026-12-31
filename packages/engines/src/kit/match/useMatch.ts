@@ -52,7 +52,8 @@ export interface TableMatch {
   /** Null until everybody has seen the last move. */
   ending: Ending | null;
   canUndo: boolean;
-  undo(): void;
+  /** Missing in games where nothing can be taken back, such as cards that somebody has seen. */
+  undo?(): void;
   /** Starts the same match again. */
   again(): void;
   /** Leaves the round as it is, after a match that the friend has won. */
@@ -72,6 +73,7 @@ export interface Ending {
 
 export interface Match<State, Move> extends TableMatch {
   state: State;
+  undo(): void;
   /** The move that led here, for a mark on the board. */
   last: Move | null;
   /** The outcome as soon as the last move is made. */

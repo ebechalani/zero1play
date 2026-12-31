@@ -3,6 +3,7 @@ import type { StageEnv } from '@zero1/engine-sdk';
 import { cx } from '@zero1/ui';
 import { formOf, type Colour } from './forms.ts';
 import { wrap, type Point, type Pose } from './geometry.ts';
+import type { Plan } from './layout.ts';
 import type { Part } from './puzzle.ts';
 import { Toy } from './Toy.tsx';
 
@@ -16,7 +17,7 @@ export interface PieceProps {
   label: string;
   pose: Pick<Pose, 'turn' | 'flip'>;
   paint: Colour;
-  unit: number;
+  plan: Plan;
   /** The place of its middle on the stage, in pixels. */
   at: Point;
   /** Pieces in the tray are smaller. */
@@ -58,14 +59,16 @@ interface Hold {
 
 const shift = ({ x, y }: Point) => `translate(${x}px, ${y}px)`;
 
-export function Piece({ part, label, pose, paint, unit, at, scale, layer, flat, floats, mark, isLocked, isActive, isLeftOver, order, reach, env, ...tell }: PieceProps) {
+export function Piece({ part, label, pose, paint, plan, at, scale, layer, flat, floats, mark, isLocked, isActive, isLeftOver, order, reach, env, ...tell }: PieceProps) {
   const { id, piece } = part;
   const form = formOf(piece, pose);
+  const { unit } = plan;
   const button = useRef<HTMLButtonElement>(null);
   const spinner = useRef<HTMLSpanElement>(null);
   const hold = useRef<Hold | null>(null);
   /** Where it can be seen right now. */
   const seen = useRef(at);
+  const measured = useRef(plan);
   const [isHeld, setHeld] = useState(false);
   /** Every time it was let go, it has to find its way from there. */
   const [landing, setLanding] = useState({ count: 0, refused: false });
@@ -75,8 +78,11 @@ export function Piece({ part, label, pose, paint, unit, at, scale, layer, flat, 
   const glide = useEffectEvent(() => {
     const from = seen.current;
     seen.current = at;
+    // When the stage has another size, everything is in its new place at once.
+    const isSameStage = measured.current === plan;
+    measured.current = plan;
     const [x, y] = [from.x - at.x, from.y - at.y];
-    if (env.reducedMotion || Math.hypot(x, y) < 1) return;
+    if (!isSameStage || env.reducedMotion || Math.hypot(x, y) < 1) return;
     // What does not fit shakes its head before it goes home.
     const head = landing.refused ? [0, 9, -9, 7, -5, 0].map((by) => ({ transform: shift({ x: from.x + by, y: from.y }) })) : [{ transform: shift(from) }];
     const duration = (landing.refused ? 700 : 200 + Math.min(260, Math.hypot(x, y) * 0.4)) / env.speed;
