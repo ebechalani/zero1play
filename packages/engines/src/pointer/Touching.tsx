@@ -7,7 +7,7 @@ import { focusNear, noRepeat, useArrows } from './keys.ts';
 import type { PointerConfig } from './logic.ts';
 import type { TouchRound } from './plan.ts';
 import { S } from './strings.ts';
-import { enter, go, meant, poseOf, walk, type Room, type Walker } from './wander.ts';
+import { call, enter, meant, poseOf, walk, type Room, type Walker } from './wander.ts';
 
 /** What makes the levels: the share of the stage for each friend, its speed, and how near a touch has to be. */
 const LEVELS = { 1: { share: 0.3, pace: 0.32, reach: 1.15 }, 2: { share: 0.2, pace: 0.62, reach: 0.8 }, 3: { share: 0.14, pace: 1.05, reach: 0.62 } };
@@ -116,7 +116,10 @@ export function Touching({ round, roundIndex, env, api }: FromStage) {
     ripple.current!.style.translate = `${x}px ${y}px`;
     if (!env.reducedMotion) ripple.current!.animate([{ opacity: 0.9, transform: 'scale(0.2)' }, { opacity: 0, transform: 'scale(1)' }], { duration: 650 / env.speed, easing: 'ease-out' });
     const nearest = waiting.get(meant(waiting, room, x, y, Infinity) ?? -1);
-    if (nearest) go(nearest, (x - size / 2) / Math.max(1, width - size), (y - size / 2) / Math.max(1, height - size));
+    if (!nearest) return;
+    call(nearest, room, x, y);
+    // In calm mode nobody walks. It simply stands there now.
+    if (env.reducedMotion) [nearest.x, nearest.y] = [nearest.toX, nearest.toY];
   };
 
   useEnding(caught.length === round.friends.length, home.length === round.friends.length, env, api);

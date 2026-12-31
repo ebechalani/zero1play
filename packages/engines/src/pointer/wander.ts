@@ -35,11 +35,12 @@ const free = (room: number, size: number) => Math.max(1, room - size);
 const apart = (a: { x: number; y: number }, b: { x: number; y: number }, room: Room) =>
   Math.hypot((a.x - b.x) * free(room.width, room.size), (a.y - b.y) * free(room.height, room.size));
 
+/** The highest and the lowest place. On an upright phone the meadow is higher than wide, and everybody needs some room. */
+const heightsOf = (gait: Gait, room: Room): [number, number] => [HEIGHTS[gait][0] * (room.height > room.width ? 0.5 : 1), HEIGHTS[gait][1]];
+
 /** A place that is far from the others: the best of a few. */
 export function placeFor(gait: Gait, others: readonly { x: number; y: number }[], room: Room, rng: Rng): { x: number; y: number } {
-  const [from, bottom] = HEIGHTS[gait];
-  // On an upright phone the meadow is higher than wide, and everybody needs some room.
-  const top = room.height > room.width ? from * 0.5 : from;
+  const [top, bottom] = heightsOf(gait, room);
   let best = { x: 0.5, y: (top + bottom) / 2 };
   let most = -1;
   for (let tries = 0; tries < 10; tries++) {
@@ -89,6 +90,12 @@ export function go(walker: Walker, x: number, y: number): void {
   walker.toY = Math.min(1, Math.max(0, y));
   if (Math.abs(walker.toX - walker.x) > 0.02) walker.facing = walker.toX > walker.x ? 1 : -1;
   walker.rest = 0;
+}
+
+/** Brings a friend as near to a point of the stage as it can come: a cat does not walk up into the sky. */
+export function call(walker: Walker, room: Room, x: number, y: number): void {
+  const [top, bottom] = heightsOf(walker.gait, room);
+  go(walker, (x - room.size / 2) / free(room.width, room.size), Math.min(bottom, Math.max(top, (y - room.size / 2) / free(room.height, room.size))));
 }
 
 export interface Pose {

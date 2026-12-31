@@ -19,6 +19,9 @@ const STAR = '★';
 /** So many of the last signs stay on the shelf. */
 const SHELF = 7;
 
+/** The key that beckons before anything was pressed. */
+const FIRST = { en: 'b', fr: 'b', ar: 'ب' };
+
 /** Whatever is pressed becomes huge. Nothing can go wrong here. */
 export function Free({ config, round, env, api }: StageProps<TypingConfig, FreeRound>) {
   const { t, n, lang } = useLocale();
@@ -58,15 +61,19 @@ export function Free({ config, round, env, api }: StageProps<TypingConfig, FreeR
     api.complete();
   };
   const isWide = width > height * 1.2;
+  const room = Math.min(height - 72, width * 0.64);
+  const show = (shown: Shown, onTouch: () => void) => <Show key={shown.id} shown={shown} {...thingsIn(countOf(shown), room, width, isWide)} isInviting={!last} onTouch={onTouch} />;
   return (
     <PadStage
       kind="keyboard"
-      pad={<Keyboard layout={config.layout} digits accents={false} letterCase="upper" paused={env.paused} silent glow={last ? undefined : lang === 'ar' ? 'ب' : 'b'} onKey={press} />}
+      pad={<Keyboard layout={config.layout} digits accents={false} letterCase="upper" paused={env.paused} silent glow={last ? undefined : FIRST[lang]} onKey={press} />}
     >
-      <div ref={game} className="ty-free" data-wide={isWide || undefined} style={{ '--room': `${Math.min(height - 72, width * 0.64)}px` } as CSSProperties}>
-        <div className="ty-show">{last && <Show key={last.id} shown={last} onTouch={() => (last.sign === STAR ? api.sfx('star') : void api.say(wordsFor(last)))} />}</div>
+      <div ref={game} className="ty-free" style={{ '--room': `${room}px` } as CSSProperties}>
+        <div className="ty-show">
+          {last ? show(last, () => (last.sign === STAR ? api.sfx('star') : void api.say(wordsFor(last)))) : show({ id: 0, sign: FIRST[lang] }, () => press(FIRST[lang]))}
+        </div>
         <div className="ty-below">
-          <span className="ty-shelf" role="img" aria-label={`${t(S.last)}: ${signs.slice(-SHELF).map(({ sign }) => sign).join(' ')}`}>
+          <span className="ty-shelf" data-empty={!last || undefined} role="img" aria-label={`${t(S.last)}: ${signs.slice(-SHELF).map(({ sign }) => sign).join(' ')}`}>
             {signs.slice(-SHELF).map(({ id, sign }) => (
               <b key={id} className="z1-paint" data-paint={paintOf(id)}>
                 {DIGITS.includes(sign) ? n(Number(sign)) : sign.toLocaleUpperCase(lang)}
@@ -84,17 +91,29 @@ export function Free({ config, round, env, api }: StageProps<TypingConfig, FreeR
   );
 }
 
+const countOf = ({ sign, resource }: Shown) => (DIGITS.includes(sign) ? Number(sign) : resource ? 1 : 0);
+
+/** As large as they can be beside the sign. Where there is room they stand in rows of five, like fingers. */
+function thingsIn(count: number, room: number, width: number, isWide: boolean) {
+  const cols = Math.max(1, isWide ? Math.min(count, 5) : Math.ceil(Math.sqrt(count)));
+  const rows = Math.ceil(count / cols);
+  // The sign takes 0.7 of the room, the gap beside it 0.06.
+  const cell = Math.min((width - 24 - room * 0.76) / cols, (room * 0.86) / Math.max(1, rows), room * 0.72);
+  return { cols, cell: Math.max(0, cell) };
+}
+
 /** The sign, and beside it a picture or as many things as the digit says. */
-function Show({ shown: { id, sign, resource }, onTouch }: { shown: Shown; onTouch(): void }) {
+function Show({ shown, cols, cell, isInviting, onTouch }: { shown: Shown; cols: number; cell: number; isInviting: boolean; onTouch(): void }) {
+  const { id, sign, resource } = shown;
   const { n, lang } = useLocale();
   const touch = usePress(onTouch);
   const isDigit = DIGITS.includes(sign);
-  const count = isDigit ? Number(sign) : resource ? 1 : 0;
+  const count = countOf(shown);
   return (
-    <button type="button" className="z1-paint ty-huge" data-paint={paintOf(id)} data-alone={count === 0 || undefined} onMouseDown={(event) => event.preventDefault()} {...touch}>
+    <button type="button" className="z1-paint ty-huge" data-paint={isInviting ? 'yellow' : paintOf(id)} data-inviting={isInviting || undefined} onMouseDown={(event) => event.preventDefault()} {...touch}>
       <b className="ty-sign">{isDigit ? n(Number(sign)) : sign.toLocaleUpperCase(lang)}</b>
       {count > 0 && (
-        <span className="ty-things" style={{ '--cols': Math.ceil(Math.sqrt(count)) } as CSSProperties}>
+        <span className="ty-things" style={{ '--cols': cols, '--cell': `${cell}px` } as CSSProperties}>
           {Array.from({ length: count }, (_, i) => (
             <span key={i} style={{ '--i': i } as CSSProperties}>{resource ? <Picture resource={resource} alt={isDigit ? '' : undefined} /> : <i />}</span>
           ))}

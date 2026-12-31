@@ -25,7 +25,7 @@ const games: ActivitySeed[] = [
   },
   {
     // Painted on a white sheet or right into the classroom.
-    id: 'a-picture-for-my-class', world: 'my-classroom', template: 'free-painting', ages: [4, 10], skills: ['drawing', 'colours'],
+    id: 'a-picture-for-my-class', world: 'creative-studio', template: 'free-painting', ages: [4, 10], skills: ['drawing', 'colours'],
     title: text('A picture for my class', 'Un dessin pour ma classe', 'لَوْحَةٌ لِصَفِّي'),
     resources: ['pencil', 'book', 'backpack', 'globe', 'scissors', 'crayons', 'ruler', 'desk-bell', 'teddy-bear', 'apple', 'clock', 'ball', 'bg-classroom', 'bg-city'],
     background: 'bg-classroom',

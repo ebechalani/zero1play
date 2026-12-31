@@ -76,7 +76,7 @@ export const letter: DrawScene = (a, step) => {
   if (step === 1) {
     scenery.roundTree(a, 60, 226, 0.8);
     a.pill(278, 208, 26, 66, 'ink', { gloss: false }).solid(roundRect(232, 84, 120, 140, 34), 'yellow').pill(252, 118, 80, 17, 'ink', { gloss: false }).flat(roundRect(262, 158, 60, 38, 8), '#F08C1A').line('M267 164L292 182L317 164', '#FFE08A', 5);
-    person(a, 142, 274, 1.18, { skin: 'skinDeep', hair: 'ink', cut: 'curly', top: 'coral', right: [58, -118] });
+    person(a, 142, 274, 1.18, { skin: 'skinDeep', hair: 'ink', cut: 'curly', top: 'yellow', right: [58, -118] });
     envelope(a, 232, 128, 0.72, -8);
   } else if (step === 2) {
     a.flat('M0 232H400V300H0Z', '#8593C4').line('M20 268H84M132 268H196M244 268H308M356 268H400', '#FFFFFF', 7, 0.9);

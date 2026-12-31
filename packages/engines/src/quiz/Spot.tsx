@@ -1,8 +1,7 @@
 // Quick eyes: windows open for a moment, one after the other, and there is a word in each. Which ones were there?
 import { useEffect, useEffectEvent, useMemo, useState, type CSSProperties } from 'react';
-import { Picture, useEnding, useMarks, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { FitText, Picture, useEnding, useMarks, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
-import { FitText } from '@zero1/engine-sdk';
 import { cx, RoundButton, ToyButton } from '@zero1/ui';
 import { Board } from './Board.tsx';
 import { lineHeightOf, useMeasure } from './letters.ts';
@@ -15,9 +14,8 @@ import { tell, useEntrance, useKeyFocus } from './talk.ts';
 const EDGE = 10;
 /** Every window has a note of its own, going up. That is no clock: it only sings. */
 const SCALE = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84, 86];
-/** Milliseconds: from the button to the first word, and between two words. */
+/** Milliseconds: from the button to the first word. */
 const BREATH = 700;
-const BLINK = 140;
 
 type Phase = 'ready' | 'running' | 'asking' | 'over';
 
@@ -151,7 +149,7 @@ export function SpotStage({ round, env, api }: StageProps<QuizConfig, SpotRound>
             </div>
           </Board>
         </div>
-        <div className={cx('quiz-panel', panel.width < 520 && 'quiz-panel-narrow')} style={{ width: panel.width, height: panel.height, '--cap': `${cap}px` } as CSSProperties}>
+        <div className={cx('quiz-panel', panel.width < 520 && 'quiz-panel-narrow')} style={{ width: panel.width, height: panel.height, '--size': `${cap}px` } as CSSProperties}>
           {isAsking ? (
             <>
               <div className="quiz-seen">

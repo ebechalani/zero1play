@@ -6,6 +6,7 @@ import type { DiceRound, TypingConfig } from './logic.ts';
 import { Meadow, type MeadowHandle } from './Meadow.tsx';
 import { S } from './strings.ts';
 import { DiceToy } from './toys.tsx';
+import { useHints } from './useHints.ts';
 
 /** After so many wrong numbers the dots are counted together. */
 const PATIENCE = 2;
@@ -16,6 +17,7 @@ const BEAT = 480;
 export function DiceGame({ round, env, api }: StageProps<TypingConfig, DiceRound>) {
   const { t, n, lang } = useLocale();
   const { dice, most } = round;
+  const isPair = dice.some(({ dots }) => dots.length > 1);
   const totals = dice.map(({ dots }) => dots.reduce((sum, value) => sum + value, 0));
   const meadow = useRef<MeadowHandle>(null);
   const [shown, setShown] = useState<number[]>([]);
@@ -32,12 +34,7 @@ export function DiceGame({ round, env, api }: StageProps<TypingConfig, DiceRound
 
   const first = shown[0];
   const count = (index: number, glows: boolean) => setCounting({ index, dots: env.reducedMotion ? totals[index] : 0, glows });
-  const help = useEffectEvent(() => {
-    if (first !== undefined) count(first, true);
-  });
-  useEffect(() => {
-    if (env.hint > 0) help();
-  }, [env.hint]);
+  useHints(env.hint, first, (index) => count(index, true));
 
   const isCounting = counting !== null && shown.includes(counting.index) && counting.dots < totals[counting.index];
   const nextDot = useEffectEvent(() => {
@@ -85,7 +82,7 @@ export function DiceGame({ round, env, api }: StageProps<TypingConfig, DiceRound
           paused={isPaused}
           glow={isHelping ? String(totals[counting.index])[typed.length] : undefined}
           onKey={press}
-          onDelete={most > 9 ? () => setTyped('') : undefined}
+          onDelete={isPair ? () => setTyped('') : undefined}
         />
       }
     >
@@ -94,7 +91,7 @@ export function DiceGame({ round, env, api }: StageProps<TypingConfig, DiceRound
         round={round}
         env={env}
         api={api}
-        aspect={dice.some(({ dots }) => dots.length > 1) ? 2 : 1}
+        aspect={isPair ? 2 : 1}
         marked={counting?.index}
         onShown={setShown}
         onTouch={(index) => !isPaused && count(index, false)}

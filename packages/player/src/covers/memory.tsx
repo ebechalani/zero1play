@@ -9,7 +9,7 @@ const Sign = ({ children }: { children: ReactNode }) => (
     {children}
   </span>
 );
-/** `wide` is for sums, which need more letters. */
+/** Sums are longer. */
 const Small = ({ children }: { children: ReactNode }) => (
   <span className="z1-cover-number" dir="ltr" style={{ whiteSpace: 'nowrap', fontSize: '9.4cqw' }}>
     {children}
@@ -21,8 +21,17 @@ const SUMS: Record<string, (n: (value: number) => string) => [string, string]> =
   minus: (n) => [`${n(9)}−${n(4)}`, n(5)],
   times: (n) => [`${n(3)}×${n(8)}`, n(24)],
   divide: (n) => [`${n(18)}÷${n(3)}`, n(6)],
-  mixed: (n) => [`${n(6)}×${n(7)}`, n(42)],
 };
+
+const AllFour = () => (
+  <span dir="ltr" className="z1-cover-number" style={{ display: 'grid', grid: 'repeat(2, 1fr) / repeat(2, 1fr)', placeItems: 'center', width: '100%', height: '88%', fontSize: '12cqw' }}>
+    {['+', '−', '×', '÷'].map((sign, i) => (
+      <span key={sign} style={{ color: `var(--color-${['blue', 'coral', 'purple', 'leaf-deep'][i]})` }}>
+        {sign}
+      </span>
+    ))}
+  </span>
+);
 
 /** Five things as on a die. */
 const Five = ({ children }: { children: ReactNode }) => (
@@ -45,7 +54,7 @@ const Wave = () => (
 /** The back of a card that can be heard. */
 const Loud = () => (
   <span style={{ display: 'grid', placeItems: 'center', width: '17cqw', height: '17cqw', borderRadius: '50%', background: 'var(--color-blue)', color: 'white' }}>
-    <Icon name="sound" style={{ width: '11cqw', height: '11cqw' }} />
+    <Icon name="sound" className="size-[62%]" />
   </span>
 );
 
@@ -73,6 +82,7 @@ function useFaces({ config, pictures: [a, b], show }: CoverProps): [ReactNode, R
     case 'case': return lang === 'ar' ? [<Sign key="a">ب</Sign>, <Sign key="b">بـ</Sign>] : [<Sign key="a">A</Sign>, <Sign key="b">a</Sign>];
     case 'quantity': return [<Sign key="a">{n(5)}</Sign>, <Five key="b">{show(b ?? a)}</Five>];
     case 'sum': {
+      if (config.operation === 'mixed') return [<AllFour key="a" />, <Sign key="b">{n(12)}</Sign>];
       const [sum, result] = SUMS[config.operation]?.(n) ?? SUMS.plus!(n);
       return [<Small key="a">{sum}</Small>, <Sign key="b">{result}</Sign>];
     }

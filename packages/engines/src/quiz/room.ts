@@ -149,6 +149,8 @@ export interface SentencePlan {
   font: number;
   wordFont: number;
   gap: number;
+  /** Which words stand in which row. */
+  rows: number[][];
   /** Width of every card, and the height of all. */
   widths: number[];
   cardHeight: number;
@@ -173,34 +175,58 @@ export function planSentence({ width, height, sayings, words, line, scale, measu
   for (const { isBeside, board, rest } of halves({ width, height }, SHARES)) {
     const room = textRoom(board, signOf(board));
     // The lower part of the board shows how many have been found.
-    const font = fontFor(sayings, { ...room, height: room.height * 0.74 }, line, 44 * scale, measure);
-    for (let wordFont = 60 * scale; wordFont > SMALLEST; wordFont *= STEP) {
+    const font = fontFor(sayings, { ...room, height: room.height * 0.74 }, line, 54 * scale, measure);
+    for (let wordFont = 80 * scale; wordFont > SMALLEST; wordFont *= STEP) {
       const widths = ems.map((em) => Math.max(TOUCH.width, em * wordFont * SPARE + 1.1 * wordFont));
       const cardHeight = Math.max(TOUCH.height, wordFont * (line + 0.75));
       const gap = Math.max(8, wordFont * 0.32);
-      // The rows are never as full as the room, so that a browser breaks them in the same places.
-      const rows = rowsOf(widths, gap, rest.width - 4);
-      if (rows * cardHeight + (rows - 1) * gap > rest.height || Math.max(...widths) > rest.width - 4) continue;
+      const rows = rowsOf(widths, gap, rest.width);
+      if (!rows || rows.length * cardHeight + (rows.length - 1) * gap > rest.height) continue;
       const next = Math.min(font, wordFont * 0.8) + 0.12 * (font + wordFont);
-      if (next > mark) [mark, best] = [next, { isBeside, board, font, wordFont, gap, widths, cardHeight }];
+      if (next > mark) [mark, best] = [next, { isBeside, board, font, wordFont, gap, rows, widths, cardHeight }];
       break;
     }
   }
-  const { board, font } = best!;
-  const height_ = Math.min(board.height, Math.max(font * line * 3.6, 120) + 2.6 * frameOf(board));
-  return { ...best!, board: { ...board, height: height_ } };
+  return { ...best!, board: trimSentence(best!, sayings, line, measure) };
 }
 
 /** The sign of a class of words. */
-export const signOf = (board: Box) => Math.min(120, Math.max(44, Math.min(board.height * 0.46, board.width * 0.2)));
+export const signOf = (board: Box) => Math.min(130, Math.max(44, Math.min(board.height * 0.5, board.width * 0.2)));
 
-function rowsOf(widths: readonly number[], gap: number, room: number): number {
-  let [rows, used] = [1, 0];
-  for (const width of widths) {
-    if (used > 0 && used + gap + width > room) [rows, used] = [rows + 1, width];
-    else used += (used > 0 ? gap : 0) + width;
+/** The board is not much higher than its words, and not much wider than the sentence below it. */
+function trimSentence({ isBeside, board, font, rows, widths, gap }: SentencePlan, sayings: readonly string[], line: number, measure: Measure): Box {
+  const height = Math.min(board.height, Math.max(font * line * 2.6, 120) + 2.6 * frameOf(board));
+  if (isBeside) return { width: board.width, height };
+  const sentence = Math.max(...rows.map((row) => rowWidth(row, widths, gap)));
+  const frame = frameOf({ width: board.width, height });
+  const words = Math.max(...sayings.map((text) => measure(text) * font * 1.2)) + signOf(board) + buttonOf(board) + 8 * frame;
+  return { width: Math.min(board.width, Math.max(sentence, words, 520)), height };
+}
+
+const rowWidth = (row: readonly number[], widths: readonly number[], gap: number) => row.reduce((sum, i) => sum + widths[i], (row.length - 1) * gap);
+
+/** Breaks a sentence into as few rows as possible, all about as long, so that no word stands alone. Null when a card is too wide. */
+export function rowsOf(widths: readonly number[], gap: number, room: number): number[][] | null {
+  const all = widths.map((_, i) => i);
+  const fill = (limit: number) => {
+    const rows: number[][] = [[]];
+    for (const i of all) {
+      const row = rows.at(-1)!;
+      if (row.length > 0 && rowWidth([...row, i], widths, gap) > limit) rows.push([i]);
+      else row.push(i);
+    }
+    return rows;
+  };
+  if (Math.max(...widths) > room) return null;
+  const { length } = fill(room);
+  let best = fill(room);
+  // The narrowest room that still needs no more rows.
+  for (let limit = room; limit >= Math.max(...widths); limit -= 8) {
+    const rows = fill(limit);
+    if (rows.length > length) break;
+    best = rows;
   }
-  return rows;
+  return best;
 }
 
 /* ---------- Windows in which words appear ---------- */

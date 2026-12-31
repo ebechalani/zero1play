@@ -10,7 +10,7 @@ import type { PointerConfig } from './logic.ts';
 import type { HandsRound, Side } from './plan.ts';
 import { S } from './strings.ts';
 import { kindTime, meet, patienceOf, press, type Presses } from './together.ts';
-import { BALLS, LAUGH, PAD, PAW } from './toys.ts';
+import { ARROWS, BALLS, LAUGH, PAD, PAW } from './toys.ts';
 
 const SIDES: Side[] = ['left', 'right'];
 const KEYS: Partial<Record<string, Side>> = { ShiftLeft: 'left', ShiftRight: 'right', ArrowLeft: 'left', ArrowRight: 'right' };
@@ -26,7 +26,7 @@ export function Hands({ round, roundIndex, env, api }: Omit<StageProps<PointerCo
   const ball = useRef<HTMLSpanElement>(null);
   const friend = useRef<HTMLDivElement>(null);
   const { width, height } = useStageSize(root);
-  
+
   const [throws, setThrows] = useState(0);
   const [tries, setTries] = useState(0);
   const [down, setDown] = useState<Record<Side, boolean>>({ left: false, right: false });
@@ -197,6 +197,7 @@ export function Hands({ round, roundIndex, env, api }: Omit<StageProps<PointerCo
               <span>
                 <Drawing svg={PAD[side].top} />
                 <Drawing className="ptr-paw" svg={PAW} />
+                <Drawing className="ptr-key" svg={ARROWS[side]} />
               </span>
             </button>
           ))}

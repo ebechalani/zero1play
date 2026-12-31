@@ -57,13 +57,15 @@ check('a wrong bar is no end: everything is played again', demo('Echo'), async (
 
 check('fingers on a narrow screen, and touching too early does not count', demo('Echo', '&level=3&speed=0.3'), async (table) => {
   const { page } = table;
+  const again = () => page.getByRole('button', { name: 'Hear it again' }).click();
   await waits(page);
-  await page.getByRole('button', { name: 'Hear it again' }).click();
-  const before = (await notes(table)).length;
+  await again();
   await table.tap(pitch(page, 72));
   equal('answers before the turn', await linesOf(table, 'attempt'), []);
-  await waits(page);
-  const tune = (await notes(table)).toSpliced(before, 1).slice(-3);
+  await heard(table, 2);
+  const before = (await notes(table)).length;
+  await again();
+  const tune = await heard(table, 3, before);
   for (const note of tune) await table.tap(pitch(page, note));
   await says(page, 'attempt notes-3: correct');
 }, FINGERS);

@@ -34,7 +34,7 @@ export type PointerConfig = z.output<typeof zPointerConfig>;
 export type { PointerRound };
 
 const INSTRUCTIONS: Record<Mode, LocalizedText> = {
-  touch: text('Touch the friends. They want to play!', 'Touche les amis : ils veulent jouer !', 'لِنَلْمِسِ الْأَصْدِقَاءَ، يُرِيدُونَ اللَّعِب!'),
+  touch: text('Touch the friends. They want to play!', 'Touche les amis : ils veulent jouer !', 'لِنَلْمِسِ الْأَصْدِقَاءَ، فَهُمْ يُرِيدُونَ اللَّعِب!'),
   wipe: text('Who is hiding? Wipe everything away!', 'Qui se cache ? Balaie tout !', 'مَنْ يَخْتَبِئُ هُنَا؟ لِنَمْسَحْ كُلَّ شَيْء!'),
   tap: text('Who is hiding? Click everything away!', 'Qui se cache ? Clique partout !', 'مَنْ يَخْتَبِئُ هُنَا؟ لِنَنْقُرْ فَوْقَ كُلِّ قِطْعَة!'),
   double: text('Click twice, quickly: knock, knock!', 'Clique deux fois, très vite : toc, toc !', 'نَنْقُرُ مَرَّتَيْنِ بِسُرْعَة: طَقْ طَقْ!'),

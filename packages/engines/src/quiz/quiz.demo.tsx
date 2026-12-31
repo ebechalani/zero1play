@@ -1,5 +1,41 @@
-import { StageHarness } from '@zero1/engine-sdk/harness.ts';
+import { CATALOG } from '@zero1/content/catalog/index.ts';
+import { CORE_RESOURCES, toResource } from '@zero1/content/resources/index.ts';
+import { zCatalog, type FileRef } from '@zero1/core';
+import { StageHarness, createDemoLibrary, demoFile } from '@zero1/engine-sdk/harness.ts';
 import { quiz } from './logic.ts';
 import { view } from './view.ts';
 
-export const Game = () => <StageHarness view={view} logic={quiz} config={{}} />;
+/** Any picture that the build could have made. */
+class ArtFiles extends Map<string, FileRef> {
+  override get(name: string) {
+    return name.startsWith('sounds/') ? undefined : demoFile(`/art/${name}.svg`);
+  }
+}
+/** The pictures of the real library, because the ready-made questions use many of them. */
+const library = createDemoLibrary(CORE_RESOURCES.map((seed) => toResource(seed, new ArtFiles(), '2026-01-01T00:00:00.000Z')), { catalog: zCatalog.parse(CATALOG) });
+
+const game = (config: Record<string, unknown>, background: string) => () => <StageHarness view={view} logic={quiz} resources={library} config={config} background={background} />;
+/** The same for all levels. */
+const levels = (level: Record<string, unknown>) => ({ 1: level, 2: level, 3: level });
+
+export const Game = game({ mode: 'world' }, 'bg-desert');
+/** All questions of a level, in their order. */
+export const AllQuestions = game({ mode: 'world', levels: levels({ rounds: 18, answers: 4 }) }, 'bg-valley');
+export const Grammar = game({ mode: 'grammar' }, 'bg-forest');
+export const AllSentences = game({ mode: 'grammar', levels: levels({ rounds: 16 }) }, 'bg-forest');
+
+const SHORT = ['apple', 'banana', 'orange', 'pear', 'cow', 'horse', 'sheep', 'duck', 'goat', 'lion', 'bear', 'fox', 'sun', 'moon', 'star', 'tree', 'book', 'ball', 'bed', 'key', 'boat', 'train', 'elephant', 'strawberry', 'pineapple', 'helicopter'];
+export const Spot = game({ mode: 'spot', items: SHORT }, 'bg-forest');
+export const Column = game({ mode: 'spot', direction: 'column', items: SHORT }, 'bg-forest');
+export const LongList = game({ mode: 'spot', items: SHORT.slice(-14), levels: levels({ count: 12, asks: 2, pace: 'fast' }) }, 'bg-space');
+
+const OWN = {
+  en: ['What is the capital of Lebanon? = Beirut / Paris / Cairo', 'How much is 7 + 5 = ? = 12 / 11 / 13 / 75', 'Yes or no: is a whale a fish? = No / Yes'],
+  fr: ['Quelle est la capitale du Liban ? = Beyrouth / Paris / Le Caire', 'Combien font 7 + 5 ? = 12 / 11 / 13 / 75'],
+  ar: ['مَا عَاصِمَةُ لُبْنَان؟ = بَيْرُوت / بَارِيس / الْقَاهِرَة'],
+};
+export const Own = game({ mode: 'own', own: OWN }, 'bg-classroom');
+const LONG = 'Here is a very long question that a teacher has written on a rainy afternoon to see what happens to the letters when nobody thinks of the children who have to read it on a small phone. What should the teacher do now?';
+export const Longest = game({ mode: 'own', own: { en: [`${LONG} = Write a shorter question for the children / Use even longer and more complicated words / Go home / Ask the headmaster for a bigger screen / Nothing / Paint the classroom in orange`] }, levels: levels({ answers: 6 }) }, 'bg-classroom');
+/** Lines that cannot be used, and only in one language. */
+export const Broken = game({ mode: 'own', own: { fr: ['Pas de réponse', 'Une seule ? = oui', 'Bonne ? = oui / non'] } }, 'bg-classroom');

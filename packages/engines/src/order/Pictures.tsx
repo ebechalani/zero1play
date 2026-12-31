@@ -39,7 +39,7 @@ export function PictureStage({ round, deal, env, api }: StageProps<OrderConfig, 
 
   // Sentences about real life want to be read, so they get room of their own.
   const letters = Math.round(Math.max(18, Math.min(26, size.height * 0.036)) * env.scale);
-  const panel = isHistory ? Math.round(letters * (size.width > 640 ? 3 : 4.2)) : 0;
+  const panel = isHistory ? Math.round(Math.min(letters * (size.width > 640 ? 3 : 4.2), size.height * 0.24)) : 0;
   const room = { width: size.width - 24, height: size.height - 24 };
   const plan = size.width > 0 ? planRow(room, { count: cards.length, ...(isHistory ? TIME : STRIP), max: 190 * env.scale, between: panel + (isHistory ? 20 : 12) }) : null;
 

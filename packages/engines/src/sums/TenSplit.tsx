@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { NumberPad, PadStage, useEnding, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { twoLeft, type SumsConfig } from './logic.ts';
@@ -47,6 +47,9 @@ export function TenSplit({ round: { a, b, fill, rest, answer }, env, api }: Stag
   const slotOf = (step: number) => <Slot value={at > step ? answers[step] : null} isAsked={at === step} {...(at === step ? { typed: typing.typed, refused: typing.refused } : {})} />;
 
   const ones = a % 10;
+  const ems = widthOf([a, b, answer], 2);
+  /** How far the second number stands from the middle of the plate. */
+  const under = 1.38 + 0.6 * String(a).length + 0.3 - ems / 2;
   return (
     <PadStage
       kind="numbers"
@@ -58,12 +61,10 @@ export function TenSplit({ round: { a, b, fill, rest, answer }, env, api }: Stag
           <TenFrame first={ones} second={at > 0 ? fill : 0} falls isFull={at > 0} counted={env.hint > 0 && at === 0 ? { from: ones, to: 10 } : undefined} />
           <TenFrame first={0} second={at > 0 ? rest : b} counted={env.hint > 0 && at === 1 ? { from: 0, to: rest } : undefined} />
         </div>
-        <div className="sm-bond" dir="ltr">
-          <SumPlate ems={widthOf([a, b, answer], 2)} label={`${t(S.plus, { a: n(a), b: n(b) })}. ${t(question, { n: n(next) })}`} onHear={() => void api.say(spoken(question, { n: next }))}>
+        <div className="sm-bond" dir="ltr" style={{ '--ems': ems, '--under': `${(under / 0.86).toFixed(2)}em` } as CSSProperties}>
+          <SumPlate ems={ems} label={`${t(S.plus, { a: n(a), b: n(b) })}. ${t(question, { n: n(next) })}`} onHear={() => void api.say(spoken(question, { n: next }))}>
             <b>{n(a)}</b> <i>+</i>
-            <span className="sm-split">
-              <b>{n(b)}</b>
-            </span>
+            <b className="sm-split">{n(b)}</b>
             <i>=</i>
             {slotOf(2)}
           </SumPlate>
@@ -72,7 +73,7 @@ export function TenSplit({ round: { a, b, fill, rest, answer }, env, api }: Stag
             <svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden>
               <path d="M50 0C50 22 24 12 24 34M50 0C50 22 76 12 76 34" />
             </svg>
-            <span className="sm-branch" data-paint="yellow">{slotOf(0)}</span>
+            <span className="sm-branch">{slotOf(0)}</span>
             <i>+</i>
             <span className="sm-branch">{slotOf(1)}</span>
           </span>

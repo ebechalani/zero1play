@@ -5,7 +5,7 @@ import { leastPlace, planStage, RIM, type Mode } from './layout.ts';
 import { maze as logic, zMazeConfig, type MazeRound } from './logic.ts';
 import { beside, cornersOf, distances, exits, HEADINGS, inventMaze, isOpen, ordersTo, stepFrom, turn, viewOf, wayTo, type Maze } from './maze.ts';
 import { follow, headingOf, inSight, isDeadEnd, runAlong, traceOn, walkTo } from './steer.ts';
-import { advance, isBusy, isGateOpen, startWalk, type News, type Walk } from './walk.ts';
+import { advance, isBusy, isGateOpen, leadOf, startWalk, type News, type Walk } from './walk.ts';
 
 const SEEDS = Array.from({ length: 16 }, (_, i) => i + 1);
 const LEVELS: Difficulty[] = [1, 2, 3];
@@ -125,23 +125,25 @@ describe('a friend who is led', () => {
       }
     }
   });
-  it('goes where a finger went that was much too quick, and forgets what it took back', () => {
+  it('goes where a finger went that was much too quick, and gets everything that it has shown', () => {
     for (const difficulty of LEVELS) {
       for (const seed of SEEDS) {
-        const { mazes: [drawn] } = roundsOf({}, difficulty, seed)[0];
-        const maze = { ...drawn, items: [] };
-        const at = (place: number) => ({ x: (place % maze.cols) + 0.5, y: Math.floor(place / maze.cols) + 0.5 });
-        const way = [maze.start, ...wayTo(maze, { place: maze.start })];
+        const { mazes: [maze] } = roundsOf({}, difficulty, seed)[0];
         const walk = startWalk(maze);
+        const { goal } = maze;
+        const way = [maze.start, ...wayTo(maze, { place: maze.start })];
+        const lead = (place: number) => {
+          walk.finger = { x: (place % maze.cols) + 0.5, y: Math.floor(place / maze.cols) + 0.5 };
+          walk.trail = traceOn(maze, leadOf(maze, walk, walk.finger));
+        };
         walk.trail = [maze.start];
         // To the goal, half of the way back, and to the goal again, before the friend has made one step.
-        const half = Math.floor(way.length / 2);
-        for (const place of [...way, ...way.slice(half).reverse(), ...way.slice(half)]) walk.trail = traceOn(maze, walk.trail, at(place), true);
-        expect(walk.trail).toEqual(way);
-        walk.finger = at(maze.goal);
-        for (let tick = 0; tick < 60 * way.length && walk.place !== maze.goal; tick++) advance(maze, walk, STEP, 6);
-        expect(walk.place).toBe(maze.goal);
-        expect(walk.count).toBe(way.length - 1);
+        const half = way.slice(Math.floor(way.length / 2));
+        for (const place of [...way, ...half.toReversed(), ...half]) lead(place);
+        if (maze.items.length === 0) expect(walk.trail).toEqual(way);
+        for (let tick = 0; tick < 60 * way.length && walk.place !== goal; tick++) advance(maze, walk, STEP, 6);
+        expect(walk.place).toBe(goal);
+        expect(walk.taken.size).toBe(maze.items.length);
       }
     }
   });
@@ -151,7 +153,7 @@ describe('a friend who is led', () => {
       for (let i = 0; i < 6; i++) {
         const [from, to] = [rng.int(0, maze.ways.length - 1), rng.int(0, maze.ways.length - 1)];
         const heading = rng.pick(HEADINGS);
-        for (const way of [walkTo(maze, from, to, false), follow(maze, from, { x: (to % maze.cols) + 0.4, y: Math.floor(to / maze.cols) + 0.7 }, false), runAlong(maze, from, heading, false)]) {
+        for (const way of [walkTo(maze, from, to, false), follow(maze, from, { finger: { x: (to % maze.cols) + 0.4, y: Math.floor(to / maze.cols) + 0.7 }, isGateOpen: false, trail: [], missing: [] }), runAlong(maze, from, heading, false)]) {
           [from, ...way].reduce((a, b) => {
             expect(HEADINGS.some((heading) => stepFrom(maze, a, heading, false) === b)).toBe(true);
             return b;

@@ -61,7 +61,12 @@ export const MOST = { count: 12, patches: 56 };
 export const isCover = (mode: Mode): mode is CoverMode => mode === 'wipe' || mode === 'tap' || mode === 'double';
 
 const GAITS: readonly string[] = ['fly', 'swim', 'hop', 'walk', 'crawl'] satisfies Gait[];
-const gaitOf = ({ attributes }: Resource) => (GAITS.includes(attributes.movement) ? attributes.movement : 'float') as Gait;
+/** Nothing alive hangs in the air for no reason: what nobody has told about its way of moving goes on its feet, or has wings. */
+export function gaitOf({ kind, subcategory, attributes }: Resource): Gait {
+  if (GAITS.includes(attributes.movement)) return attributes.movement as Gait;
+  if (kind !== 'animal' && kind !== 'character') return 'float';
+  return subcategory === 'insects' ? 'fly' : 'walk';
+}
 
 export function planRounds(config: PointerConfig, ctx: PlanContext): PointerRound[] {
   const { rng, rules, difficulty } = ctx;
@@ -91,7 +96,9 @@ export function planRounds(config: PointerConfig, ctx: PlanContext): PointerRoun
     case 'tap':
     case 'double':
       return targetsFor(rng, pictures, total, rules.shuffle).map(({ id }, index) => ({
-        mode, id, patches: many(index), thick: mode === 'wipe' ? [0, 0.25, 0.4][difficulty - 1] : 0, seed: seed(),
+        mode, id, patches: many(index), seed: seed(),
+        // There is only one door in each frame.
+        thick: mode === 'wipe' && config.blanket !== 'doors' ? [0, 0.25, 0.4][difficulty - 1] : 0,
       }));
     case 'sides':
       return each((index) => sidesRound(pictures, many(index), ctx));

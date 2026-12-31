@@ -26,7 +26,7 @@ export const S = defineStrings('discover', {
   clue: { en: 'It comes from here: {place}', fr: 'Il vient d’ici : {place}', ar: 'مَوْطِنُهَا {place}' },
 
   order: { en: 'Put the planets in order, from the Sun outwards.', fr: 'Range les planètes, en partant du Soleil.', ar: 'نُرَتِّبُ الْكَوَاكِبَ بَدْءًا مِنَ الشَّمْس.' },
-  seat: { en: 'Place {n} from the Sun', fr: 'Place {n} à partir du Soleil', ar: 'الْمَكَانُ {n} بَعْدَ الشَّمْس' },
+  seat: { en: 'Place {n} in the row', fr: 'Place {n} dans la rangée', ar: 'الْمَكَانُ {n} فِي الصَّفّ' },
   orderHelp: { en: 'Press Enter to send a planet to the next free place.', fr: 'Appuie sur Entrée pour envoyer une planète à la prochaine place libre.', ar: 'بِمِفْتَاحِ الْإِدْخَالِ يَطِيرُ الْكَوْكَبُ إِلَى الْمَكَانِ التَّالِي.' },
   nextIs: { en: 'Next comes {name}.', fr: 'Ensuite vient {name}.', ar: 'التَّالِي هُوَ {name}.' },
 

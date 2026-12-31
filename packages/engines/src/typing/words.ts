@@ -5,6 +5,12 @@ import { pickText, stripTashkeel, type Lang, type Resource } from '@zero1/core';
 export const LETTERS = { latin: 'abcdefghijklmnopqrstuvwxyz', arabic: 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي' };
 export const alphabetOf = (lang: Lang): string[] => [...(lang === 'ar' ? LETTERS.arabic : LETTERS.latin)];
 
+/** Arabic letters that are not joined to the one after them. */
+export const ALONE = 'اأإآٱدذرزوؤةىء';
+const LINE = '\u0640';
+/** A letter as it looks at the beginning of a word, with the short line that leads on. */
+export const beginning = (letter: string) => (ALONE.includes(letter) ? letter : letter + LINE);
+
 /** More letters do not fit into one row on a phone. */
 export const LONGEST_WORD = 12;
 /** Nobody has to type these. They stand in the word already. */

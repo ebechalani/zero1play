@@ -130,7 +130,7 @@ export function GrammarStage({ config, round, env, api }: StageProps<QuizConfig,
               <p key={says} className="quiz-says" style={{ fontSize: fontFor([says], { ...room, height: room.height * 0.74 }, line, plan.font, measure), lineHeight: line }}>
                 {says}
               </p>
-              <span className="quiz-beads" role="img" aria-label={isHelped ? t(S.foundOf, { n: n(found.length), count: n(targets.length) }) : t(S.found, { n: n(found.length) })} style={{ '--bead': `${Math.min(40, Math.max(18, room.height * 0.2))}px` } as CSSProperties}>
+              <span className="quiz-beads" role="img" aria-label={isHelped ? t(S.foundOf, { n: n(found.length), count: n(targets.length) }) : t(S.found, { n: n(found.length) })} style={{ '--bead': `${Math.min(46, Math.max(20, room.height * 0.24))}px` } as CSSProperties}>
                 {Array.from({ length: beads }, (_, i) => (
                   <i key={i} data-paint={TONES[ask]} className="z1-paint" data-full={i < found.length || env.reveal || undefined} data-more={(isMore && i === found.length) || undefined}>
                     {(i < found.length || env.reveal) && <Icon name="check" />}
@@ -142,19 +142,23 @@ export function GrammarStage({ config, round, env, api }: StageProps<QuizConfig,
           </Board>
         </div>
         <div role="group" aria-label={t(S.sentence)} className="quiz-sentence" dir={dir} style={{ gap: plan.gap }}>
-          {words.map(({ text, after }, i) => (
-            <span key={i} data-pop data-word={i} data-spoken={reader.at === 1 || undefined}>
-              <Tile
-                state={stateOf(i)}
-                paint={isRight(i) ? TONES[ask] : 'white'}
-                size={{ width: plan.widths[i], height: plan.cardHeight }}
-                className="quiz-word"
-                style={{ fontSize: plan.wordFont }}
-                onPress={(tile) => touch(i, tile)}
-              >
-                <span>{text + after}</span>
-              </Tile>
-            </span>
+          {plan.rows.map((row) => (
+            <div key={row[0]} style={{ gap: plan.gap }}>
+              {row.map((i) => (
+                <span key={i} data-pop data-word={i} data-spoken={reader.at === 1 || undefined}>
+                  <Tile
+                    state={stateOf(i)}
+                    paint={isRight(i) ? TONES[ask] : 'white'}
+                    size={{ width: plan.widths[i], height: plan.cardHeight }}
+                    className="quiz-word"
+                    style={{ fontSize: plan.wordFont }}
+                    onPress={(tile) => touch(i, tile)}
+                  >
+                    <span>{words[i].text + words[i].after}</span>
+                  </Tile>
+                </span>
+              ))}
+            </div>
           ))}
         </div>
       </div>

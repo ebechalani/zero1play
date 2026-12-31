@@ -3,7 +3,7 @@ import { RIM, type StagePlan } from './layout.ts';
 import { stepFrom, type Heading, type Maze, type Order, type Point } from './maze.ts';
 import { follow, headingOf, runAlong, traceOn, walkTo } from './steer.ts';
 import type { useWalker } from './useWalker.ts';
-import { isGateOpen, isMoving, spotOf, turnBack } from './walk.ts';
+import { isGateOpen, isMoving, leadOf, spotOf, turnBack } from './walk.ts';
 
 /** Whoever puts the finger so near to the friend, in places, takes it by the hand. */
 const NEAR = 1;
@@ -54,11 +54,12 @@ export function useLead({ board, plan, maze, walker, isSteered, isActive, onTouc
     const { walk } = walker;
     const open = isGateOpen(maze, walk.current);
     const { to, place } = walk.current;
-    const trail = (walk.current.trail = traceOn(maze, walk.current.trail, finger, open));
-    // The finger went back: so does the friend, without walking to the end first.
-    if (to !== null && follow(maze, to, finger, open, trail)[0] === place) turnBack(maze, walk.current);
+    walk.current.trail = traceOn(maze, leadOf(maze, walk.current, finger));
+    const lead = leadOf(maze, walk.current, finger);
+    // The finger went back: so does the friend, without walking to the end first. Only what lies there it takes along.
+    if (to !== null && !lead.missing.includes(to) && follow(maze, to, lead)[0] === place) turnBack(maze, walk.current);
     walker.pull(finger);
-    if (isMoving(walk.current) || follow(maze, place, finger, open, trail).length > 0) return;
+    if (isMoving(walk.current) || follow(maze, place, lead).length > 0) return;
     const { dx, dy } = pullOf(finger);
     const heading = headingOf(dx, dy, PRESSED);
     // Once for every wall.
@@ -73,19 +74,20 @@ export function useLead({ board, plan, maze, walker, isSteered, isActive, onTouc
     const now = touch.current;
     if (!now || now.id !== event.pointerId) return;
     touch.current = null;
-    const { place, taken } = walker.standing();
     const finger = pointOf(event);
+    const lead = leadOf(maze, walker.walk.current, finger);
+    const { place } = walker.standing();
     if (now.holds) {
       walker.pull(null);
       // A quick finger is gone before the friend has come after it.
-      if (isActive && isTap) go(follow(maze, place, finger, taken.size === maze.items.length, walker.walk.current.trail));
+      if (isActive && isTap) go(follow(maze, place, lead));
     }
     if (!isActive || !isTap || now.hasMoved || now.swiped !== null) return;
     const [x, y] = [Math.floor(finger.x), Math.floor(finger.y)];
     const target = x < 0 || y < 0 || x >= maze.cols || y >= maze.rows ? null : y * maze.cols + x;
     if (target === place) return walker.isMoving() ? undefined : onHop();
     if (now.holds || target === null) return;
-    const way = walkTo(maze, place, target, taken.size === maze.items.length);
+    const way = walkTo(maze, place, target, lead.isGateOpen);
     if (way.length > 0) return go(way);
     const { dx, dy } = pullOf(finger);
     onBump(headingOf(dx, dy, 0)!);

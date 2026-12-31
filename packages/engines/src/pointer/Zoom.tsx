@@ -6,6 +6,7 @@ import { useLocale } from '@zero1/i18n';
 import { RoundButton } from '@zero1/ui';
 import { FAR, hidingPlaces, moved, scaleOf, sightOf, toWindow, towards, within, WORLD, zoomAt, type Camera, type Point } from './camera.ts';
 import { SPARK } from './drawings.ts';
+import { Fetched } from './Fetched.tsx';
 import { Invite, useInvite } from './Invite.tsx';
 import { useArrows } from './keys.ts';
 import type { PointerConfig } from './logic.ts';
@@ -35,6 +36,10 @@ export function Zoom({ round, roundIndex, env, api }: Omit<StageProps<PointerCon
   const { size, near, sparkles, most } = sightOf(view, env.difficulty);
 
   const [found, setFound] = useState(0);
+  /** What was found flies to the glass. Only then the glass asks for the next thing. */
+  const [fetched, setFetched] = useState<{ index: number; from: DOMRect } | null>(null);
+  const glass = useRef<HTMLSpanElement>(null);
+  const shown = fetched?.index ?? found;
   const [deeds, setDeeds] = useState(0);
   const [isHeard, setIsHeard] = useState(false);
   const [shaking, setShaking] = useState<number | null>(null);
@@ -42,7 +47,8 @@ export function Zoom({ round, roundIndex, env, api }: Omit<StageProps<PointerCon
   const [zoom, setZoom] = useState(1);
   const isDone = found >= round.ids.length;
   const target: Point | undefined = isDone ? undefined : places[found];
-  const wanted = env.resource(round.ids[Math.min(found, round.ids.length - 1)]);
+  const isFull = shown >= round.ids.length;
+  const wanted = env.resource(round.ids[Math.min(shown, round.ids.length - 1)]);
   const isInviting = useInvite(env, roundIndex === 0, deeds) && !isDone;
   const showsWay = isInviting || env.difficulty === 1;
 
@@ -117,12 +123,15 @@ export function Zoom({ round, roundIndex, env, api }: Omit<StageProps<PointerCon
   const take = () => {
     if (!target) return;
     const id = round.ids[found];
+    const resource = env.resource(id);
+    const body = things.current!.querySelector('[data-target]');
     setDeeds(deeds + 1);
     api.attempt({ question: `thing-${found}`, correct: true, resourceId: id });
-    api.sparkle(things.current!.querySelector('[data-target]'));
-    api.announce(t(S.found, { name: t(wanted?.name) }));
+    api.sparkle(body);
+    api.announce(t(S.found, { name: t(resource?.name) }));
     setFound(found + 1);
-    const saying = heard(wanted && api.sayResource(wanted), env.speed);
+    if (body && !env.reducedMotion) setFetched({ index: found, from: body.getBoundingClientRect() });
+    const saying = heard(resource && api.sayResource(resource), env.speed);
     if (found + 1 === round.ids.length) void saying.then(() => setIsHeard(true));
   };
   const tap = (point: Point) => {
@@ -239,7 +248,7 @@ export function Zoom({ round, roundIndex, env, api }: Omit<StageProps<PointerCon
             })}
             {target && (
               <span key={found} className="ptr-tiny" data-target style={{ left: target.x - size / 2, top: target.y - size, width: size, height: size }}>
-                <Picture resource={wanted} still alt="" />
+                <Picture resource={env.resource(round.ids[found])} still alt="" />
                 {(zoom >= sparkles * 0.98 || isInviting) && <Drawing className="ptr-spark" svg={SPARK} />}
                 {isInviting && isNear && (
                   <span className="ptr-here">
@@ -265,13 +274,13 @@ export function Zoom({ round, roundIndex, env, api }: Omit<StageProps<PointerCon
           <RoundButton icon="plus" label={t(S.closer)} color="leaf" size="lg" sound={null} disabled={zoom >= most * 0.99} onClick={() => look(CLOSER)} />
           {!isNear && isInviting && !isTooNear && hand}
         </span>
-        <div className="ptr-wanted" role="img" aria-label={isDone ? undefined : t(S.find, { name: t(wanted?.name) })}>
-          <span key={found} data-found={isDone || undefined}>
+        <div className="ptr-wanted" role="img" aria-label={isFull ? undefined : t(S.find, { name: t(wanted?.name) })}>
+          <span key={shown} ref={glass} data-found={isFull || undefined}>
             <Picture resource={wanted} alt="" />
           </span>
           <ol aria-hidden>
             {round.ids.map((_, i) => (
-              <li key={i} data-on={i < found || undefined} />
+              <li key={i} data-on={i < shown || undefined} />
             ))}
           </ol>
         </div>
@@ -279,6 +288,19 @@ export function Zoom({ round, roundIndex, env, api }: Omit<StageProps<PointerCon
           <RoundButton icon="minus" label={t(S.away)} color="orange" size="lg" sound={null} disabled={zoom <= 1.01} onClick={() => look(1 / CLOSER)} />
         </span>
       </div>
+      {fetched && (
+        <Fetched
+          key={fetched.index}
+          resource={env.resource(round.ids[fetched.index])}
+          from={fetched.from}
+          to={glass}
+          speed={env.speed}
+          onThere={() => {
+            api.sfx('collect');
+            setFetched(null);
+          }}
+        />
+      )}
     </div>
   );
 }

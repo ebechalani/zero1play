@@ -24,16 +24,19 @@ const games: ActivitySeed[] = [
     id: 'knock-knock', world: 'computer-island', template: 'two-quick-clicks', ages: [4, 8], skills: ['double-click'],
     title: text('Knock, knock!', 'Toc, toc !', 'طَقْ طَقْ!'),
     resources: ['cat', 'dog', 'robot', 'cake', 'elephant', 'monkey', 'lion', 'guitar', 'rocket', 'giraffe'],
+    background: 'bg-city',
   },
   {
     id: 'left-paw-right-paw', world: 'computer-island', template: 'left-or-right-button', ages: [5, 9], skills: ['mouse-click'],
     title: text('Left paw, right paw', 'Patte gauche, patte droite', 'يَدٌ يُسْرَى وَيَدٌ يُمْنَى'),
     resources: ['cow', 'sheep', 'hen', 'horse', 'apple', 'banana', 'strawberry', 'grapes', 'car', 'bus', 'train', 'airplane'],
+    background: 'bg-factory',
   },
   {
     id: 'tiny-treasures', world: 'computer-island', template: 'look-closer', ages: [5, 10], skills: ['mouse-move'],
     title: text('Tiny treasures', 'De tout petits trésors', 'كُنُوزٌ صَغِيرَةٌ جِدًّا'),
     resources: ['key', 'coin', 'ladybug', 'compass', 'bee', 'hat', 'umbrella', 'teddy-bear', 'balloon', 'snail', 'cherry', 'star'],
+    background: 'bg-classroom',
   },
   {
     id: 'throw-me-the-ball', world: 'game-garden', template: 'both-hands', ages: [4, 9], skills: ['aim-and-steer'],

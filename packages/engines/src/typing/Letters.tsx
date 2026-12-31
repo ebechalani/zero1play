@@ -6,6 +6,7 @@ import { Meadow, type MeadowHandle } from './Meadow.tsx';
 import { nameOfSign } from './names.ts';
 import { S } from './strings.ts';
 import { LetterCoin } from './toys.tsx';
+import { useHints } from './useHints.ts';
 
 /** After so many other keys the right one glows by itself. */
 const PATIENCE = 2;
@@ -36,14 +37,11 @@ export function Letters({ config, round, env, api }: StageProps<TypingConfig, Le
 
   const first = shown[0];
   const target = helped !== null && shown.includes(helped) ? helped : glow ? first : undefined;
-  const help = useEffectEvent(() => {
-    if (first === undefined) return;
-    setHelped(first);
-    void api.say(name(first));
+  const help = useEffectEvent((index: number) => {
+    setHelped(index);
+    void api.say(name(index));
   });
-  useEffect(() => {
-    if (env.hint > 0) help();
-  }, [env.hint]);
+  useHints(env.hint, first, help);
 
   const press = (sign: string): void | false => {
     if (isPaused || first === undefined) return;

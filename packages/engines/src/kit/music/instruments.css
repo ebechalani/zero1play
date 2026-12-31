@@ -178,6 +178,12 @@
     border-radius: 0 0 calc(var(--w) * 0.16) calc(var(--w) * 0.16);
     background: rgb(30 42 90 / 0.32);
   }
+  /* A finger may land a little beside a narrow black key. */
+  .mk-key[data-black]::after {
+    content: '';
+    position: absolute;
+    inset: 0 calc(var(--w) * -0.11) calc(var(--w) * -0.08);
+  }
   .mk-key[data-black] > .mk-cap {
     inset: 0;
     border-radius: 0 0 calc(var(--w) * 0.16) calc(var(--w) * 0.16);

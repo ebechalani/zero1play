@@ -1,0 +1,183 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .sm-hat {
+    container: sm-hat / size;
+    position: absolute;
+    inset: 0;
+    --time: calc(1s / var(--z1-speed, 1));
+  }
+  .sm-hat-scene { position: absolute; inset: 0 0 42cqh; }
+  .sm-ask, .sm-lineup { position: absolute; inset: 60cqh 0 0; }
+
+  .sm-hat-place {
+    /* Above it there is room for what flies. */
+    --hat: min(38cqh, 62cqw);
+    position: absolute;
+    bottom: 1cqh;
+    left: calc(50% - var(--hat) * 0.6);
+    width: calc(var(--hat) * 1.2);
+    height: var(--hat);
+    transform-origin: 50% 100%;
+    transition: transform calc(var(--time) * 0.7) var(--ease-toy);
+  }
+  /* In the end it bows, and everything rolls out. */
+  .sm-hat[data-shown] .sm-hat-place { transform: rotate(38deg) translate(6%, -2%); }
+  .sm-hat-place::before {
+    content: '';
+    position: absolute;
+    right: 12%;
+    bottom: -3%;
+    left: 12%;
+    height: 14%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(30 42 90 / 0.4), transparent);
+  }
+  .sm-hat-toy {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 2rem;
+    background: none;
+    touch-action: manipulation;
+  }
+  .sm-hat-hop { position: absolute; inset: 0; display: block; transform-origin: 50% 100%; }
+  .sm-hat-hop[data-hops] { animation: sm-hat-hop calc(var(--time) * 0.5) ease; }
+  .sm-hat-half { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* A thing in the air: the outer box goes across, the inner one up and down. */
+  .sm-flyer {
+    --size: 27%;
+    position: absolute;
+    top: 6%;
+    left: calc(50% - var(--size) / 2);
+    width: var(--size);
+    aspect-ratio: 1;
+  }
+  .sm-flyer > span { position: absolute; inset: 0; display: grid; }
+  .sm-flyer > span > *, .sm-asked > *, .sm-story i > *, .sm-found > span > * { display: block; width: 100%; height: 100%; }
+  .sm-flyer[data-side='left'] { --from: -260%; }
+  .sm-flyer[data-side='right'] { --from: 260%; }
+  .sm-flyer[data-way='in'] { animation: sm-across calc(var(--time) * 1.15) ease-out both; }
+  .sm-flyer[data-way='in'] > span { animation: sm-dive calc(var(--time) * 1.15) both; }
+  .sm-flyer[data-way='out'] { animation: sm-across calc(var(--time) * 1.25) ease-out reverse both; }
+  .sm-flyer[data-way='out'] > span { animation: sm-leap calc(var(--time) * 1.25) both; }
+
+  .sm-again { position: absolute; right: calc(50% - min(38cqh, 62cqw) * 0.6 - 4.75rem); bottom: 1cqh; }
+
+  /* What happened, once more: plus and minus with their things. */
+  .sm-story {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem 0.75rem;
+    width: 100%;
+    animation: sm-appear calc(var(--time) * 0.3) ease;
+  }
+  .sm-story > span {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.3rem 0.75rem 0.3rem 0.5rem;
+    border-radius: 99px;
+    background: #fff;
+    box-shadow: 0 0.2rem 0 #b9c7ee, 0 0.4rem 0.6rem rgb(30 42 90 / 0.2);
+  }
+  .sm-story b {
+    color: var(--color-leaf-deep);
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 7cqh, 2.75rem);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+  }
+  .sm-story [data-way='out'] b { color: #cf3350; }
+  .sm-story i { width: clamp(1.25rem, 6.4cqmin, 2.5rem); height: clamp(1.25rem, 6.4cqmin, 2.5rem); }
+
+  /* ---------- The question ---------- */
+
+  .sm-ask {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: min(3cqh, 1.25rem);
+  }
+  .sm-ask > .sm-plate { font-size: min(11cqh, 4rem); }
+  .sm-ask > .sm-choices { flex: 0 1 10rem; height: auto; min-height: 0; }
+  .sm-asked { display: block; width: 1.1em; height: 1.1em; }
+
+  /* ---------- Everybody counts ---------- */
+
+  .sm-lineup {
+    --size: min(94cqw / var(--count), 24cqh, 8rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sm-found { position: relative; flex: none; width: var(--size); animation: sm-roll calc(var(--time) * 0.6) var(--ease-toy) calc(var(--time) * (0.2 + 0.06 * var(--at))) backwards; }
+  .sm-found > span { display: block; width: 88%; height: calc(var(--size) * 0.88); margin: 0 auto; transition: transform calc(var(--time) * 0.25) var(--ease-toy); }
+  .sm-found > b {
+    display: grid;
+    place-items: center;
+    width: calc(var(--size) * 0.6);
+    height: calc(var(--size) * 0.6);
+    margin: calc(var(--size) * 0.08) auto 0;
+    border-radius: 50%;
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: calc(var(--size) * 0.38);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+  }
+  .sm-found[data-lit] > span { transform: translateY(-6%) scale(1.08); }
+  .sm-found[data-lit] > b { background: #fff; box-shadow: 0 0.2rem 0 #b9c7ee; animation: sm-pop calc(var(--time) * 0.3) var(--ease-toy); }
+  .sm-found[data-dim] { opacity: 0.45; }
+
+  /* Upright, two rows are larger than one. */
+  @container sm-hat (aspect-ratio < 1) {
+    .sm-lineup { --size: min(94cqw / min(6, var(--count)), 17cqh); flex-wrap: wrap; align-content: center; }
+    .sm-again { right: 0; }
+  }
+  /* A phone on its side: the hat on the left, the numbers on the right. */
+  @container sm-hat (aspect-ratio > 1.7) and (height < 24rem) {
+    .sm-hat-scene { inset: 0 50cqw 0 0; }
+    .sm-hat-place { --hat: min(58cqh, 38cqw); bottom: 4cqh; }
+    .sm-ask { inset: 0 0 0 52cqw; }
+    .sm-ask > .sm-plate { font-size: 17cqh; }
+    .sm-again { right: 0; bottom: auto; top: 0; }
+    .sm-lineup { inset: 0 0 0 52cqw; --size: min(47cqw / min(4, var(--count)), 30cqh); flex-wrap: wrap; align-content: center; }
+  }
+
+  .sm-hat[data-still] * { animation: none; transition: none; }
+}
+
+@keyframes sm-across {
+  from { transform: translateX(var(--from)); }
+  60%, to { transform: none; }
+}
+@keyframes sm-dive {
+  from { opacity: 0; transform: translateY(-40%) rotate(-60deg); animation-timing-function: ease-out; }
+  12% { opacity: 1; }
+  52% { transform: translateY(-190%) rotate(0deg); animation-timing-function: ease-in; }
+  99% { opacity: 1; }
+  to { opacity: 0; transform: translateY(75%); }
+}
+@keyframes sm-leap {
+  from { opacity: 1; transform: translateY(75%); animation-timing-function: ease-out; }
+  45% { transform: translateY(-190%); animation-timing-function: ease-in; }
+  88% { opacity: 1; }
+  to { opacity: 0; transform: translateY(-30%) rotate(70deg); }
+}
+@keyframes sm-hat-hop {
+  30% { transform: scale(1.06, 0.9); }
+  60% { transform: translateY(-5%) scale(0.97, 1.05) rotate(2deg); }
+}
+@keyframes sm-roll {
+  from { opacity: 0; transform: translateY(-120%) rotate(-180deg); }
+}

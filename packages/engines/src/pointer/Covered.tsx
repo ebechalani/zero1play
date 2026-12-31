@@ -77,17 +77,15 @@ export function Covered({ config, round, roundIndex, env, api }: Omit<StageProps
 
   /* ---------- Wiping ---------- */
 
-  const last = useRef<Point | null>(null);
-  /** The patches below the hand. One that lies double has to be left and wiped again. */
-  const under = useRef(new Set<number>());
+  /** Every hand that wipes: where it was, and the patches below it. One that lies double has to be left and wiped again. */
+  const hands = useRef(new Map<number, { last: Point; under: Set<number> }>());
   const wipe = (event: PointerEvent<HTMLElement>) => {
     if (mode !== 'wipe' || env.paused || isOpen) return;
     const box = board.current!.getBoundingClientRect();
     const here = { x: event.clientX - box.x, y: event.clientY - box.y };
     tool.current!.style.transform = `translate(${here.x}px, ${here.y}px)`;
     tool.current!.dataset.shown = '';
-    const from = last.current ?? here;
-    last.current = here;
+    const { last: from, under } = hands.current.get(event.pointerId) ?? { last: here, under: new Set<number>() };
     const reach = Math.max(28, Math.max(cell.width, cell.height) * 0.6);
     const way = Math.hypot(here.x - from.x, here.y - from.y) || 1;
     const now = new Set<number>();
@@ -95,15 +93,14 @@ export function Covered({ config, round, roundIndex, env, api }: Omit<StageProps
     patches.forEach(({ x, y }, index) => {
       if (distanceTo({ x: x * wide, y: y * high }, from, here) > reach) return;
       if (distanceTo({ x: x * wide, y: y * high }, here, here) <= reach) now.add(index);
-      if (!under.current.has(index)) deed = take(index, (here.x - from.x) / way, (here.y - from.y) / way) || deed;
+      if (!under.has(index)) deed = take(index, (here.x - from.x) / way, (here.y - from.y) / way) || deed;
     });
-    under.current = now;
+    hands.current.set(event.pointerId, { last: here, under: now });
     if (deed) setDeeds((before) => before + 1);
   };
-  const leave = () => {
-    last.current = null;
-    under.current.clear();
-    if (tool.current) delete tool.current.dataset.shown;
+  const leave = (event: PointerEvent<HTMLElement>) => {
+    hands.current.delete(event.pointerId);
+    if (tool.current && hands.current.size === 0) delete tool.current.dataset.shown;
   };
 
   /* ---------- Clicking ---------- */
@@ -163,12 +160,11 @@ export function Covered({ config, round, roundIndex, env, api }: Omit<StageProps
           onPointerDown={(event) => {
             if (mode !== 'wipe') return;
             event.currentTarget.setPointerCapture?.(event.pointerId);
-            last.current = null;
-            under.current.clear();
+            hands.current.delete(event.pointerId);
             wipe(event);
           }}
           onPointerMove={wipe}
-          onPointerUp={(event) => event.pointerType !== 'mouse' && leave()}
+          onPointerUp={(event) => event.pointerType !== 'mouse' && leave(event)}
           onPointerCancel={leave}
           onPointerLeave={leave}
         >

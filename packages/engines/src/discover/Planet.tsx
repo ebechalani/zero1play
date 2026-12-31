@@ -120,6 +120,12 @@ const SURFACES: Record<SkyId, ReactNode> = {
   ),
 };
 
+/** How big a ball is in its picture: rings and rays need room around it. */
+const SIZES: Partial<Record<SkyId, number>> = { sun: 0.8, saturn: 0.66, uranus: 0.86 };
+const sizeOf = (id: SkyId) => SIZES[id] ?? 1.12;
+/** The width of the ball as a share of its picture. */
+export const ballOf = (id: SkyId) => sizeOf(id) * 0.8;
+
 const RAYS = Array.from({ length: 12 }, (_, i) => i * 30);
 
 export interface PlanetProps {
@@ -134,7 +140,7 @@ export const Planet = memo(function Planet({ id, turns = false, className }: Pla
   const [light, base, shade] = TONES[id];
   const isSun = id === 'sun';
   const hasRings = id === 'saturn';
-  const size = isSun ? 0.8 : hasRings ? 0.66 : id === 'uranus' ? 0.86 : 1.12;
+  const size = sizeOf(id);
   const ring = (half: 'back' | 'front') => {
     // The upper half of the ring runs behind the ball, the lower one in front of it.
     const sweep = half === 'back' ? 1 : 0;

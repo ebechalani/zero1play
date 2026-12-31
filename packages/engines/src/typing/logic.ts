@@ -2,7 +2,7 @@ import { forLevel, type ConfigIssue, type EngineLogic, type Lang, type PlanConte
 import { z } from 'zod';
 import { setLevel, startingConfig, zIds, zLevels } from '../kit/config.ts';
 import { available, clamp, isPicture, missingNames, nameIssues, targetsFor, text, tooFew, uniqueByName } from '../kit/pictures.ts';
-import { alphabetOf, lettersIn, LONGEST_WORD, wordOf } from './words.ts';
+import { alphabetOf, beginning, lettersIn, LONGEST_WORD, wordOf } from './words.ts';
 
 export const TYPING_MODES = ['free', 'letters', 'words', 'dice', 'write'] as const;
 export type TypingMode = (typeof TYPING_MODES)[number];
@@ -77,8 +77,10 @@ const falling = (rng: Rng, level: TypingLevel, round: number, count: number): Fa
   spots: Array.from({ length: count }, () => Math.round(rng.next() * 100) / 100),
 });
 
-/** A capital I and a small l look the same, so these two always come in their other form. */
-function inCase(rng: Rng, letter: string, capitals: TypingLevel['capitals']): string {
+/** Capital or small. A capital I and a small l look the same, so these two always come in their other form. */
+function shaped(rng: Rng, letter: string, capitals: TypingLevel['capitals'], lang: Lang): string {
+  // Arabic has no capitals, but its letters look different at the beginning of a word.
+  if (lang === 'ar') return capitals === 'both' && rng.next() < 0.5 ? beginning(letter) : letter;
   const isUpper = capitals === 'upper' || (capitals === 'both' && letter !== 'i' && (letter === 'l' || rng.next() < 0.5));
   return isUpper ? letter.toUpperCase() : letter;
 }
@@ -86,7 +88,7 @@ function inCase(rng: Rng, letter: string, capitals: TypingLevel['capitals']): st
 function planLetters({ rng, rules, lang }: PlanContext, level: TypingLevel, rounds: number): LettersRound[] {
   const alphabet = alphabetOf(lang);
   const letters = rules.shuffle ? rng.sample(alphabet, level.different) : alphabet.slice(0, level.different);
-  const signs = targetsFor(rng, letters, rounds * level.count, rules.shuffle).map((letter) => (lang === 'ar' ? letter : inCase(rng, letter, level.capitals)));
+  const signs = targetsFor(rng, letters, rounds * level.count, rules.shuffle).map((letter) => shaped(rng, letter, level.capitals, lang));
   return Array.from({ length: rounds }, (_, round) => ({
     mode: 'letters', signs: signs.slice(round * level.count, (round + 1) * level.count), glow: level.glow, ...falling(rng, level, round, level.count),
   }));
@@ -156,7 +158,12 @@ const settings: Setting[] = [
   },
   amount('different', 2, 28, text('Different letters', 'Lettres différentes', 'عدد الحروف المختلفة'), isIn('letters')),
   {
-    id: 'capitals', type: 'choice', level: true, visible: isIn('letters'), label: text('Letters (English and French)', 'Lettres (anglais et français)', 'الحروف (الإنكليزية والفرنسية)'),
+    id: 'capitals', type: 'choice', level: true, visible: isIn('letters'), label: text('Shapes of the letters', 'Formes des lettres', 'أشكال الحروف'),
+    help: text(
+      'In Arabic, “Both” also shows letters as they look at the beginning of a word.',
+      'En arabe, « Les deux » montre aussi les lettres comme au début d’un mot.',
+      'في العربية، يُظهر خيار «النوعان» الحروف أيضًا كما تُكتب في أول الكلمة.',
+    ),
     options: [
       { value: 'upper', label: text('Capital letters', 'Majuscules', 'حروف كبيرة') },
       { value: 'lower', label: text('Small letters', 'Minuscules', 'حروف صغيرة') },
