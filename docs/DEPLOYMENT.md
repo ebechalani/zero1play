@@ -186,14 +186,15 @@ computer.
 2. Once there is a library on the internet (part 1), enter `VITE_CONTENT_URL` and `VITE_CONTENT_KEYS`
    under **Settings > Secrets and variables > Actions > Variables**. Without them the apps hold the
    games of this repository.
-3. Push a tag with that version, such as `v1.0.0`. Then a draft stands under **Releases**, with every
-   file and a text that says which one is for whom. Only the owners see it.
+3. Start **Actions > Apps > Run workflow**, choose the branch `main` and tick **Put the installers on a
+   draft release**. Then a draft stands under **Releases**, with every file and a text that says which
+   one is for whom. Only the owners see it. A pushed tag such as `v1.0.0` does the same.
 4. Look at it, try the file for your computer, and press **Publish release**. From then on everybody
    can download it. The files are always called the same, so the links in
    [USER_GUIDE.md](USER_GUIDE.md) lead to the newest version by themselves.
 
-To build without a release, start **Actions > Apps > Run workflow**. The files are at the bottom of the
-page of that run.
+Without the tick the installers are only built and tried. The files are at the bottom of the page of that
+run.
 
 Before a file reaches the draft, a program installs it on a fresh computer. On Windows and on an
 imitated Android tablet it plays a game, closes the app, and looks for the stars on the next start. On

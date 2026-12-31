@@ -1,6 +1,6 @@
-# Builds the apps that people install. Start it by hand under Actions > Apps > Run workflow,
-# or push a tag such as v1.0.0, which also puts the installers on a draft release. Nobody but
-# the owners can see a draft until they press "Publish release".
+# Builds the apps that people install. Start it by hand under Actions > Apps > Run workflow. With a
+# tick at "Put the installers on a draft release", or with a pushed tag such as v1.0.0, they also go
+# under Releases. Nobody but the owners can see a draft until they press "Publish release".
 #
 # Settings > Secrets and variables > Actions (all are optional, docs/DEPLOYMENT.md explains them):
 #   variables  VITE_CONTENT_URL, VITE_CONTENT_KEYS      where new content comes from
@@ -11,6 +11,11 @@
 name: Apps
 on:
   workflow_dispatch:
+    inputs:
+      release:
+        description: Put the installers on a draft release
+        type: boolean
+        default: false
   push:
     tags: ['v*']
 
@@ -221,7 +226,7 @@ jobs:
           path: pictures
 
   release:
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' || inputs.release
     needs: [desktop, older-mac, android]
     runs-on: ubuntu-latest
     permissions:
@@ -237,15 +242,18 @@ jobs:
           path: installers
       # Names that people understand, and a text that says which file is for whom.
       - run: node tools/release.ts installers downloads notes.md
-      # A second run for the same tag replaces the draft of the first. What is public already is never touched.
+      # A second run for the same version replaces the draft of the first. What is public already is never touched.
+      # Without a pushed tag, GitHub makes the tag at the moment in which somebody publishes the draft.
       - name: Put everything on a draft release
         run: |
-          before=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name == env.GITHUB_REF_NAME) | "\(.id) \(.draft)"')
+          VERSION="v$(node -p "require('./apps/play/package.json').version")"
+          export VERSION
+          before=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name == env.VERSION) | "\(.id) \(.draft)"')
           if grep -q ' false$' <<< "$before"; then
-            echo "::error::$GITHUB_REF_NAME is published already. Raise the version for the next one."
+            echo "::error::$VERSION is published already. Raise the version for the next one."
             exit 1
           fi
-          gh release create "$GITHUB_REF_NAME" downloads/* --draft --title "Zero1 Play $GITHUB_REF_NAME" --notes-file notes.md
+          gh release create "$VERSION" downloads/* --draft --target "$GITHUB_SHA" --title "Zero1 Play $VERSION" --notes-file notes.md
           while read -r id _; do
             if [ -n "$id" ]; then gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"; fi
           done <<< "$before"
