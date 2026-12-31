@@ -1,0 +1,104 @@
+/* On paper. All lengths are millimetres. */
+@layer components {
+  .lab-paper {
+    display: block;
+    flex: none;
+    margin: 0;
+    padding: 0;
+    border-radius: 4mm;
+    background: none;
+    box-shadow: none;
+    print-color-adjust: exact;
+  }
+  .lab-paper .lab-glass {
+    height: 100%;
+    border-radius: inherit;
+  }
+  .lab-paper .lab-glass::after {
+    box-shadow: none;
+  }
+  .lab-sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+    gap: 6mm;
+    height: 100%;
+  }
+  .lab-bank {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2.5mm 4mm;
+    margin: 0;
+    padding: 3mm;
+    border: 0.5mm dashed #a9b7e2;
+    border-radius: 4mm;
+    font-size: 5.4mm;
+    font-weight: 600;
+    list-style: none;
+  }
+  .lab-labels {
+    display: grid;
+    grid-template: repeat(4, auto) / repeat(2, minmax(0, 1fr));
+    grid-auto-flow: column;
+    align-content: space-evenly;
+    gap: 5mm 8mm;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lab-labels > li {
+    display: flex;
+    align-items: center;
+    gap: 4mm;
+    font-size: 6.6mm;
+    font-weight: 600;
+  }
+  .lab-number {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 9mm;
+    height: 9mm;
+    border: 0.6mm solid currentcolor;
+    border-radius: 50%;
+    font-size: 5.4mm;
+  }
+  .lab-steps,
+  .lab-pictures {
+    display: grid;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lab-steps {
+    align-content: space-evenly;
+  }
+  .lab-steps .lab-number {
+    margin: 0 3.5mm;
+  }
+  .lab-steps > li {
+    display: flex;
+    align-items: center;
+    gap: 6mm;
+    font-size: 6.4mm;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .lab-pictures {
+    grid-template-columns: repeat(2, 87mm);
+    align-content: space-between;
+    justify-content: space-between;
+  }
+  .lab-pictures > li > div:last-child {
+    display: flex;
+    align-items: center;
+    gap: 3mm;
+    min-height: 15mm;
+    padding-top: 2mm;
+    font-size: 4.3mm;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+}

@@ -20,6 +20,13 @@ it('reads the texts of a file as the app will know them', () => {
   ]);
 });
 
+it('looks through what only the type checker reads', () => {
+  const texts = `{ king: { en: 'King', fr: 'Roi', ar: 'ملك' } }`;
+  const written = [{ id: 'chess.king', en: 'King', fr: 'Roi', ar: 'ملك' }];
+  expect(phrasesIn(`defineStrings('chess', ${texts} satisfies Record<Kind, object>)`, 'chess.ts')).toEqual(written);
+  expect(phrasesIn(`defineStrings('chess', ${texts} as const)`, 'chess.ts')).toEqual(written);
+});
+
 it('refuses texts that it cannot read, instead of leaving them out', () => {
   expect(() => phrasesIn(`defineStrings('home', { play: { en: hello, fr: 'a', ar: 'b' } })`, 'home.ts')).toThrow(/home\.ts.*"home"/);
   expect(() => phrasesIn(`defineStrings('home', { ...others })`, 'home.ts')).toThrow(/not written out/);

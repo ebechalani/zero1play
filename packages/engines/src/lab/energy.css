@@ -1,0 +1,52 @@
+/* Light for the town. */
+@layer components {
+  .lab-hour,
+  .lab-lit {
+    opacity: 0;
+    transition: opacity calc(0.9s * var(--pace));
+  }
+  .lab-now,
+  .lab-lit[data-on] {
+    opacity: 1;
+  }
+  .lab-fall {
+    opacity: 0;
+    transition: opacity calc(0.4s * var(--pace));
+  }
+  .lab-fall[data-on] {
+    opacity: 1;
+  }
+  .lab-rush {
+    animation: lab-rush 0.5s linear infinite;
+  }
+  .lab-blades {
+    animation: lab-spin 2.2s linear infinite;
+  }
+  .lab-load {
+    animation: lab-load 0.8s ease-in-out infinite alternate;
+  }
+  .lab-breeze {
+    animation: lab-breeze 2.6s ease-in-out infinite;
+  }
+  .lab-ready .lab-body > svg {
+    animation: lab-ready 0.9s ease-in-out infinite alternate;
+  }
+  .lab-stage[data-calm] :is(.lab-blades, .lab-ready .lab-body > svg) {
+    animation: none;
+  }
+}
+
+@keyframes lab-rush {
+  to { transform: translateY(5.4px); }
+}
+@keyframes lab-load {
+  from { opacity: 0.35; }
+}
+@keyframes lab-breeze {
+  0% { opacity: 0; transform: translateX(-3%); }
+  35%, 65% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(3%); }
+}
+@keyframes lab-ready {
+  to { transform: scale(1.1); }
+}

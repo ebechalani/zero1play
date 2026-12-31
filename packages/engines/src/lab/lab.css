@@ -1,0 +1,384 @@
+@layer theme, base, components, utilities;
+
+/* A little world in a frame of white vinyl. Worlds are never mirrored, so `left` and `right` stand here on purpose.
+   Everything that moves takes `--pace` times its usual time. */
+@layer components {
+  .lab-stage {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.4375rem 0.4375rem 0;
+    border-radius: 1.75rem;
+    background: linear-gradient(170deg, #fff, #eef3ff 60%, #d5def7);
+    box-shadow:
+      inset 0 0.125rem 0 #fff,
+      0 0.4375rem 0 #a9b7e2,
+      0 1rem 1.25rem rgb(30 42 90 / 0.18);
+    margin-bottom: 0.4375rem;
+    height: calc(100% - 0.4375rem);
+    user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+  .lab-paints {
+    position: absolute;
+  }
+  .lab-glass {
+    position: relative;
+    overflow: clip;
+    border-radius: 1.375rem;
+    background: #6cc3fb;
+    isolation: isolate;
+    contain: strict;
+  }
+  .lab-glass[data-still] * {
+    transition: none !important;
+  }
+  .lab-glass::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0.1875rem 0.1875rem rgb(20 28 68 / 0.28);
+    pointer-events: none;
+  }
+  /* Always as high, however long the sentence is: the world above it must not jump. */
+  .lab-words {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    height: 3rem;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.25rem 0.625rem 0.375rem;
+    color: var(--color-ink);
+    font-size: clamp(1.125rem, 0.9rem + 0.7vw, 1.625rem);
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .lab-words > .z1-fit-text {
+    animation: lab-in 0.3s ease-out;
+  }
+  .lab-stage[data-narrow] .lab-words {
+    height: 3.5rem;
+  }
+
+  .lab-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .lab-thing,
+  .lab-spot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    transition: transform calc(1.4s * var(--pace)) cubic-bezier(0.45, 0.05, 0.35, 1);
+  }
+  .lab-thing {
+    pointer-events: none;
+  }
+  .lab-thing > svg,
+  .lab-body > svg {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    overflow: visible;
+    max-width: none;
+  }
+
+  /* ---------- What can be touched ---------- */
+
+  /* As large as the drawing, and never too small for a finger. */
+  .lab-spot {
+    --tap: 3.25rem;
+    --across: max(var(--w), var(--tap));
+    --along: max(var(--h), var(--tap));
+    appearance: none;
+    width: var(--across);
+    height: var(--along);
+    margin: calc(var(--along) / -2) 0 0 calc(var(--across) / -2);
+    padding: 0;
+    border: 0;
+    border-radius: 1.5rem;
+    background: none;
+    cursor: pointer;
+    outline: none;
+    z-index: 2;
+  }
+  .lab-halo {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .lab-spot[data-round] {
+    border-radius: 50%;
+  }
+  .lab-halo {
+    box-shadow:
+      0 0 0 0.3125rem #fff,
+      0 0 0 0.6875rem var(--color-yellow),
+      0 0 1.25rem 0.75rem rgb(255 240 170 / 0.9);
+    background: rgb(255 244 190 / 0.45);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .lab-spot[data-glow] .lab-halo {
+    opacity: 1;
+    animation: lab-glow 1.3s ease-in-out infinite alternate;
+  }
+  .lab-spot[data-glow] {
+    z-index: 3;
+  }
+  .lab-spot:focus-visible {
+    box-shadow:
+      0 0 0 0.1875rem var(--focus-inside),
+      0 0 0 0.4375rem var(--focus);
+  }
+  .lab-body {
+    position: absolute;
+    inset: 0;
+    transition: scale 0.12s;
+  }
+  .lab-spot:active .lab-body {
+    scale: 0.94;
+  }
+  .lab-body[data-answer='did'],
+  .lab-body[data-answer='same'] {
+    animation: lab-hop 0.45s ease-out;
+  }
+  .lab-body[data-answer='no'] {
+    animation: lab-shake 0.5s ease-in-out;
+  }
+  .lab-hand {
+    position: absolute;
+    width: 3.5rem;
+    margin-left: -1.55rem;
+    z-index: 4;
+    pointer-events: none;
+    animation: lab-tap 1.1s ease-in-out infinite;
+  }
+  .lab-hand svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  /* ---------- What is on its way ---------- */
+
+  .lab-flow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    transition: opacity calc(0.4s * var(--pace));
+    pointer-events: none;
+  }
+  .lab-flow[data-on] {
+    opacity: 1;
+  }
+  .lab-flow i {
+    --s: calc(var(--unit) * 1.5);
+    position: absolute;
+    top: 0;
+    width: var(--s);
+    height: var(--s);
+    margin: calc(var(--s) / -2);
+    border-radius: 50%;
+    opacity: 0;
+  }
+  .lab-flow[data-on] i {
+    animation: lab-flow calc(var(--ms) * var(--pace)) linear infinite;
+  }
+  .lab-flow[data-look='rain'] i {
+    height: calc(var(--s) * 2);
+    background: linear-gradient(#bdf0ff, #2f9ee6);
+  }
+  .lab-flow[data-look='snow'] i {
+    --s: calc(var(--unit) * 2);
+    background: radial-gradient(circle at 35% 30%, #fff 40%, #cfdcf8);
+  }
+  .lab-flow[data-look='steam'] i {
+    --s: calc(var(--unit) * 5);
+    background: radial-gradient(circle at 35% 30%, #fff, rgb(255 255 255 / 0.55) 70%);
+  }
+  .lab-flow[data-look='spark'] i {
+    --s: calc(var(--unit) * 2.4);
+    background: radial-gradient(circle, #fff 25%, #ffe24d 45%, rgb(255 190 20 / 0) 72%);
+  }
+  .lab-flow[data-look='drop'] i {
+    --s: calc(var(--unit) * 2);
+    background: radial-gradient(circle at 35% 30%, #e2faff, #3db4ee 70%);
+  }
+  .lab-flow[data-look='used'] i {
+    --s: calc(var(--unit) * 2);
+    background: radial-gradient(circle at 35% 30%, #efe3b0, #a58c4b 70%);
+  }
+
+  /* ---------- Calm ---------- */
+
+  .lab-stage[data-calm] :is(.lab-thing, .lab-spot, .lab-turn, .lab-rise) {
+    transition-duration: 0.01s;
+  }
+  .lab-stage[data-calm] :is(.lab-halo, .lab-hand, .lab-body, .lab-flow i, .lab-idle, .lab-idle > svg, .lab-spin, .lab-words > .z1-fit-text) {
+    animation: none;
+  }
+  .lab-stage[data-calm] .lab-flow[data-on] i {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * var(--share, 0.5)), calc(var(--dy) * var(--share, 0.5)));
+  }
+  .lab-flow i:nth-child(1) { --share: 0.15; }
+  .lab-flow i:nth-child(2) { --share: 0.4; }
+  .lab-flow i:nth-child(3) { --share: 0.65; }
+  .lab-flow i:nth-child(4) { --share: 0.88; }
+
+  @media (height < 30rem) {
+    .lab-stage {
+      padding: 0.3125rem 0.3125rem 0;
+      border-radius: 1.25rem;
+    }
+    .lab-glass {
+      border-radius: 1rem;
+    }
+    .lab-words {
+      height: 2.125rem;
+      padding-block: 0.125rem 0.25rem;
+      font-size: 1.125rem;
+    }
+    .lab-hand {
+      width: 2.75rem;
+      margin-left: -1.2rem;
+    }
+    .lab-spot {
+      --tap: 3rem;
+    }
+  }
+}
+
+@keyframes lab-in {
+  from { opacity: 0; transform: translateY(0.375rem); }
+}
+@keyframes lab-glow {
+  from { transform: scale(0.96); opacity: 0.6; }
+  to { transform: scale(1.05); opacity: 1; }
+}
+@keyframes lab-hop {
+  35% { transform: translateY(-9%) scale(1.06, 0.96); }
+  70% { transform: translateY(0) scale(0.97, 1.03); }
+}
+@keyframes lab-shake {
+  20%, 60% { transform: rotate(-5deg); }
+  40%, 80% { transform: rotate(5deg); }
+}
+@keyframes lab-tap {
+  50% { transform: translateY(0.75rem); }
+}
+@keyframes lab-flow {
+  0% { opacity: 0; transform: translate(0, 0); }
+  12% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+}
+@keyframes lab-spin {
+  to { transform: rotate(1turn); }
+}
+@keyframes lab-sway {
+  from { transform: translateX(-1.2px); }
+  to { transform: translateX(1.2px); }
+}
+
+@layer components {
+  /* ---------- The journey of water ---------- */
+
+  .lab-sway {
+    animation: lab-sway 3.4s ease-in-out infinite alternate;
+  }
+  .lab-back {
+    animation-duration: 4.6s;
+    animation-direction: alternate-reverse;
+  }
+  svg.lab-bob,
+  .lab-bob > svg {
+    animation: lab-bob 1.5s ease-in-out infinite alternate;
+  }
+  .lab-spin {
+    transform-origin: 0 0;
+  }
+  .lab-spin.lab-idle {
+    animation: lab-spin 60s linear infinite;
+  }
+  .lab-fast {
+    animation: lab-spin 0.9s linear infinite;
+  }
+  .lab-breath {
+    animation: lab-breath 1.8s ease-in-out infinite alternate;
+  }
+  .lab-gust {
+    animation: lab-gust 0.5s ease-in-out infinite alternate;
+  }
+  .lab-sweep {
+    animation: lab-sweep 0.7s ease-in-out infinite alternate;
+  }
+  .lab-fade {
+    opacity: 0;
+    transition: opacity calc(1s * var(--pace));
+  }
+  .lab-shown {
+    opacity: 1;
+    transition-delay: calc(1.6s * var(--pace));
+  }
+  .lab-rise,
+  .lab-turn {
+    transition: transform calc(1.2s * var(--pace)) ease-in-out;
+  }
+  .lab-flowers .lab-bloom {
+    transform: rotate(74deg) scale(0.86);
+  }
+  .lab-fresh .lab-bloom {
+    transform: none;
+  }
+  .lab-cloud {
+    animation: lab-cloud 0.4s ease-out;
+  }
+  .lab-gone {
+    opacity: 0;
+    transition: transform calc(1.4s * var(--pace)), opacity calc(0.7s * var(--pace)) calc(1s * var(--pace));
+    pointer-events: none;
+  }
+  .lab-drop {
+    transition: none;
+    z-index: 3;
+  }
+  .lab-drop > svg {
+    translate: -50% -50%;
+  }
+}
+
+@keyframes lab-bob {
+  from { transform: translateY(3%); }
+  to { transform: translateY(-5%); }
+}
+@keyframes lab-breath {
+  from { opacity: 0.3; transform: translateX(-1px); }
+  to { opacity: 0.85; transform: translateX(1px); }
+}
+@keyframes lab-gust {
+  from { transform: translateX(-1px) scaleX(1); }
+  to { transform: translateX(2px) scaleX(1.35); }
+}
+@keyframes lab-sweep {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(-1); }
+}
+@keyframes lab-cloud {
+  from { opacity: 0; }
+}

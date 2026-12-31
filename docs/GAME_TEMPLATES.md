@@ -35,34 +35,9 @@ went through the list of its activities and asked for each one whether a child f
 of game here, too. Only the kinds were compared. The games, pictures, sounds, words and rules of play are our
 own, and nothing was copied.
 
-Version 26.1 of GCompris has 198 activities. **For 170 of them there is a game of that kind here**, and the other 28 are being built (section 3).
-21 kinds of games go beyond that list. [GAMES.md](GAMES.md) shows them all.
+@@COMPARE@@
 
 ## 3. Still planned
-
-These come next, so that no kind of game from the comparison is missing:
-
-| Engine | What children will do |
-| --- | --- |
-| `mix` | Mix paint and light |
-| `lab` | The water cycle, a canal lock, energy for a town |
-| `clock` | Read and set a clock |
-| `traffic` | Free the way for the taxi |
-| `share` | Share fairly between friends |
-| `lights` | Switch off every window of a house |
-| `map-colors` | Neighbours need different colours |
-| `train` | Remember a train and build it again |
-| `odd-one-out` | Which one does not belong? |
-| `calendar` | Find a day, and count days |
-| `family` | Who is who in a family tree |
-| `secret-code` | Open a lock by clever trying, and guess a number |
-| `chess` | From the first piece to a whole match |
-| `draughts` | Draughts against a friend |
-| `mill` | Nine men’s morris |
-| `mancala` | The old seed game of Africa |
-| `last-marble` | Take marbles, but not the last one |
-
-And these are ideas for later.
 
 Enough to start each of them: what it is made of, how a child plays, what is right, and how the
 levels differ. Everything in section 1 comes with the player.

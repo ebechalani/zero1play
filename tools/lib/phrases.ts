@@ -27,6 +27,8 @@ interface Node {
 function valueOf(node: Node): unknown {
   if (node.type === 'Literal') return node.value;
   if (node.type === 'TemplateLiteral' && (node.expressions as Node[]).length === 0) return (node.quasis as { value: { cooked: string } }[])[0].value.cooked;
+  // `{ … } satisfies Record<…>` says the same as `{ … }`.
+  if (node.type === 'TSSatisfiesExpression' || node.type === 'TSAsExpression') return valueOf(node.expression as Node);
   if (node.type !== 'ObjectExpression') return undefined;
   const entries = (node.properties as Node[]).map(({ key, value, computed }): [unknown, unknown] => {
     if (!key || computed) return [undefined, undefined];

@@ -1,0 +1,92 @@
+/* The canal lock. */
+@layer components {
+  .lab-canal {
+    position: absolute;
+    inset: 0;
+  }
+  .lab-boat {
+    z-index: 1;
+    transition: transform calc(var(--move) * var(--pace)) ease-in-out;
+  }
+  .lab-boat[data-glow] {
+    z-index: 1;
+  }
+  .lab-boat .lab-body > svg {
+    animation: lab-rock 2.2s ease-in-out infinite alternate;
+  }
+  .lab-dance {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: lab-dance 0.45s ease-in-out 6 alternate;
+  }
+  .lab-pool {
+    position: absolute;
+    overflow: clip;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .lab-water {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(rgb(110 208 250 / 0.82), rgb(40 140 224 / 0.86) 60%, rgb(30 105 200 / 0.92));
+    transition: transform calc(2.6s * var(--pace)) ease-in-out;
+  }
+  .lab-water i {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    background: radial-gradient(ellipse 50% 100% at 50% 100%, #d9f6ff 96%, transparent) repeat-x;
+    opacity: 0.95;
+  }
+  .lab-gate {
+    position: absolute;
+    overflow: clip;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .lab-gate svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transition: transform calc(0.9s * var(--pace)) ease-in-out;
+  }
+  .lab-gate[data-open] svg {
+    transform: translateY(100%);
+  }
+  .lab-levels {
+    z-index: 2;
+    pointer-events: none;
+    animation: lab-once 3.2s ease-out forwards;
+  }
+  .lab-press {
+    animation: lab-press 0.5s ease-in-out 6 alternate;
+  }
+  .lab-mill.lab-idle {
+    animation-duration: 14s;
+  }
+  .lab-stage[data-calm] :is(.lab-water, .lab-gate svg) {
+    transition-duration: 0.01s;
+  }
+  .lab-stage[data-calm] :is(.lab-boat .lab-body > svg, .lab-press) {
+    animation: none;
+  }
+}
+
+@keyframes lab-rock {
+  from { transform: rotate(-0.8deg); }
+  to { transform: rotate(0.8deg); }
+}
+@keyframes lab-dance {
+  to { transform: translateY(-1.5px) rotate(3deg); }
+}
+@keyframes lab-once {
+  0% { opacity: 0; }
+  10%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes lab-press {
+  from { transform: translateX(1.5px); }
+  to { transform: translateX(-1px); }
+}
