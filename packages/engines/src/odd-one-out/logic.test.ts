@@ -7,6 +7,7 @@ import { SOUNDS } from '../../../content/sounds/index.ts';
 import { ENGINES } from '../logic.ts';
 import { factsOf, isOther } from './facts.ts';
 import { cubesOf, isFair, makeRound, PIECES, RULES, standouts, traitsOf, type FigureRound } from './figures.ts';
+import { planRoom } from './layout.ts';
 import { oddOneOut } from './logic.ts';
 import { loner } from './loner.ts';
 import { doubtsAbout, type PictureRound } from './pictures.ts';
@@ -124,5 +125,26 @@ describe('pictures', () => {
     expect(issues({ items: ['cow', 'horse'], others: ['car'] })).toEqual([]);
     expect(issues({ by: 'sound', items: ['cow', 'horse', 'sheep', 'car'] })).toEqual(['error']);
     expect(issues({ items: ['cow', 'horse', 'lion', 'car'], levels: { 1: { facts: ['sides'] } } })).toEqual(['warning']);
+  });
+});
+
+describe('the stage', () => {
+  it('keeps everything apart on every screen, and uses the room of a tall one for the strip', () => {
+    for (const [width, height] of [[340, 330], [370, 560], [560, 200], [680, 280], [760, 640], [1000, 620], [1500, 900]]) {
+      for (const count of [4, 5, 6]) {
+        const { size, places, strip, mat, caption } = planRoom({ width, height, count, scale: 1, least: 54 });
+        const name = `${width}x${height}, ${count} things`;
+        const boxes = [strip, ...places.map(({ x, y }) => ({ x, y, width: size, height: size }))];
+        for (const [i, one] of boxes.entries()) {
+          expect(one.x >= -1 && one.y >= -1 && one.x + one.width <= width + 1 && one.y + one.height <= height + 1, name).toBe(true);
+          for (const other of boxes.slice(i + 1)) {
+            const isApart = one.x + one.width <= other.x + 1 || other.x + other.width <= one.x + 1 || one.y + one.height <= other.y + 1 || other.y + other.height <= one.y + 1;
+            expect(isApart, name).toBe(true);
+          }
+        }
+        expect(mat.y + mat.height, name).toBeLessThanOrEqual(caption.y);
+      }
+    }
+    expect(planRoom({ width: 370, height: 560, count: 4, scale: 1, least: 54 }).strip.height).toBeGreaterThan(80);
   });
 });

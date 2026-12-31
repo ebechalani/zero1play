@@ -2,9 +2,9 @@ import { defineStrings } from '@zero1/i18n';
 
 export const S = defineStrings('share', {
   /* Said while children play. */
-  wishMore: { en: 'It’s a birthday! The birthday child gets {n} more than the others.', fr: 'C’est un anniversaire ! L’enfant fêté en reçoit {n} de plus que les autres.', ar: 'إِنَّهُ عِيدُ مِيلَاد! صَاحِبُ الْعِيدِ يَأْخُذُ أَكْثَرَ مِنَ الْبَاقِينَ بِ {n}.' },
-  wishTwice: { en: 'Somebody is very hungry and gets twice as many as the others.', fr: 'Quelqu’un a très faim et en reçoit deux fois plus que les autres.', ar: 'أَحَدُ الْأَصْدِقَاءِ جَائِعٌ جِدًّا، وَيَأْخُذُ ضِعْفَ مَا يَأْخُذُهُ الْبَاقُون.' },
-  wishFewer: { en: 'Somebody is not so hungry and gets {n} fewer than the others.', fr: 'Quelqu’un n’a pas très faim et en reçoit {n} de moins que les autres.', ar: 'أَحَدُ الْأَصْدِقَاءِ لَيْسَ جَائِعًا، وَيَأْخُذُ أَقَلَّ مِنَ الْبَاقِينَ بِ {n}.' },
+  wishMore: { en: 'It’s a birthday! The birthday child gets {n} more than the others.', fr: 'C’est un anniversaire ! L’enfant fêté en reçoit {n} de plus que les autres.', ar: 'إِنَّهُ عِيدُ مِيلَاد! صَاحِبُ الْعِيدِ يَأْخُذُ أَكْثَرَ مِنَ الْبَاقِينَ {by}.' },
+  wishTwice: { en: 'Somebody has a wish: twice as many as the others!', fr: 'Quelqu’un a un souhait : en recevoir deux fois plus que les autres !', ar: 'أَحَدُ الْأَصْدِقَاءِ يَطْلُبُ ضِعْفَ مَا يَأْخُذُهُ الْبَاقُون!' },
+  wishFewer: { en: 'Somebody does not want so many: {n} fewer than the others.', fr: 'Quelqu’un n’en veut pas autant : {n} de moins que les autres.', ar: 'أَحَدُ الْأَصْدِقَاءِ يَطْلُبُ أَقَلَّ مِنَ الْبَاقِينَ {by}.' },
   unfair: { en: 'Look, not everybody has a fair share yet.', fr: 'Regarde, le partage n’est pas encore juste.', ar: 'لِنَنْظُرْ: الْقِسْمَةُ لَيْسَتْ عَادِلَةً بَعْد.' },
   enough: { en: 'There is still enough for everybody!', fr: 'Il y en a encore assez pour tout le monde !', ar: 'مَا زَالَ هُنَاكَ مَا يَكْفِي الْجَمِيع!' },
   notEnough: { en: 'That is not enough for everybody.', fr: 'Il n’y en a pas assez pour tout le monde.', ar: 'هٰذَا لَا يَكْفِي الْجَمِيع.' },
@@ -33,6 +33,9 @@ export const S = defineStrings('share', {
   wishAgain: { en: 'Hear the wish again', fr: 'Réécouter le souhait', ar: 'نَسْمَعُ الطَّلَبَ مِنْ جَدِيد' },
   table: { en: 'Things: {count}. Friends: {friends}.', fr: 'Objets : {count}. Amis : {friends}.', ar: 'اَلْأَشْيَاء: {count}. اَلْأَصْدِقَاء: {friends}.' },
 });
+
+/** "By two" is one word in Arabic, and a digit after it would be read out wrongly. */
+export const BY: Record<number, string> = { 1: 'بِوَاحِد', 2: 'بِاثْنَيْن', 3: 'بِثَلَاثَة' };
 
 export const NAMES = defineStrings('share.friend', {
   bear: { en: 'bear', fr: 'l’ours', ar: 'الدُّبّ' },

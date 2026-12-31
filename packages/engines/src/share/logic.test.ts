@@ -67,8 +67,8 @@ describe.each(Object.entries(MODES))('rounds: %s', (_, config) => {
 
 it('gives the friend with a wish exactly what is wished, and everybody else the same', () => {
   const kinds = new Set<string>();
-  everyRound(MODES.deal, ({ wish, shares, each }, difficulty, i) => {
-    if (difficulty < 3 || i === 0) return expect(wish).toBeNull();
+  everyRound(MODES.deal, ({ wish, shares, each }, difficulty) => {
+    if (difficulty < 3) return expect(wish).toBeNull();
     const { kind, friend, amount } = wish!;
     kinds.add(kind);
     expect(shares[friend]).toBe(kind === 'more' ? each + amount : kind === 'fewer' ? each - amount : each * 2);

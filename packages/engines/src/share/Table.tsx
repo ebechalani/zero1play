@@ -16,6 +16,9 @@ export const placeOfTarget = (id: string): Place => (id === 'jar' || id === 'pla
 export const thingId = (thing: number) => `t${thing}`;
 export const thingOf = (id: string) => Number(id.slice(1));
 
+/** How much wider than high the sign with a wish is. */
+const SIGN_SHAPE = 1.9;
+
 const shifted = (box: Box, { x, y }: { x: number; y: number }): Box => ({ ...box, x: box.x + x, y: box.y + y });
 
 export interface TableProps {
@@ -61,7 +64,15 @@ export function Table({ round, env, plan, laid, isActive, mood, envied, signOf, 
   const name = t(resource?.name) || t(S.thing);
   const largest = seat.friend * 0.5;
 
-  const signSize = Math.max(26, Math.min(60, seat.friend * 0.34));
+  const signSize = Math.max(32, Math.min(70, seat.friend * 0.38));
+  const right = Math.max(...tables.map((table) => table.x + table.width));
+  /** A wish hangs beside the face, on the side where there is room for it, and never so far away that it could be the neighbour’s. */
+  const wishAt = (i: number) => {
+    const [middle, wide] = [seat.plate.x + seat.plate.width / 2, signSize * SIGN_SHAPE];
+    const away = Math.min(seat.friend * 0.34, seats[i].width - middle - wide * 0.8);
+    const isLeft = seats[i].x + middle + away + wide > right;
+    return { isLeft, style: { top: seat.plate.y - signSize * 0.78, [isLeft ? 'right' : 'left']: middle + away } };
+  };
 
   const [hellos, setHellos] = useState<readonly number[]>(() => friends.map(() => 0));
   const sayHello = (i: number) => {
@@ -140,8 +151,8 @@ export function Table({ round, env, plan, laid, isActive, mood, envied, signOf, 
             {calls?.(i) === 'softly' && have === 0 && !slots[i] && <i className="share-slot share-call" style={placeAt(middleOf(seat.plate, Math.min(seat.plate.height * 0.6, largest)))} />}
             {asks === 'plates' && have === 0 && <Question at={middleOf(seat.plate, Math.min(seat.plate.height, seat.plate.width) * 0.62)} />}
             <span className="share-sign-place" style={{ left: seat.plate.x + seat.plate.width / 2, top: seat.plate.y + seat.plate.height * 0.97 }}>{signOf(i)}</span>
-            {own && <WishSign wish={own} resource={resource} size={signSize} at={{ right: -signSize * 0.2, top: seat.plate.y - signSize * 0.86 }} label={t(S.wishAgain)} onPress={sayWish} />}
-            {takeBack && have > 0 && isActive && hasBack?.(i) && <BackButton label={t(S.back, { friend: who })} size={backSize(seat.friend)} isCalling={callsBack?.(i)} style={{ left: 0, top: seat.plate.y - backSize(seat.friend) * 0.86 }} onPress={() => takeBack(i)} />}
+            {own && <WishSign wish={own} resource={resource} size={signSize} at={wishAt(i).style} label={t(S.wishAgain)} onPress={sayWish} />}
+            {takeBack && have > 0 && isActive && hasBack?.(i) && <BackButton label={t(S.back, { friend: who })} size={backSize(seat.friend)} isCalling={callsBack?.(i)} style={{ [own && wishAt(i).isLeft ? 'right' : 'left']: 0, top: seat.plate.y - backSize(seat.friend) * 0.86 }} onPress={() => takeBack(i)} />}
           </DropTarget>
         );
       })}

@@ -111,7 +111,7 @@ export function Order({ round, config, env, api }: StageProps<CalendarConfig, Or
                 );
               }}
             </RingBoard>
-            <div className="z1-stage-tray cal-ring-tray" style={{ width: room.tray.width, height: room.tray.height }}>
+            <div className="z1-stage-tray cal-ring-tray" data-empty={isOver || undefined} style={{ width: room.tray.width, height: room.tray.height }}>
               <FitPieces count={tray.length} gap={6} aspect={PIECE_SHAPE}>
                 {slots.map((item, slot) =>
                   item === undefined || env.reveal ? <PieceGap key={`gap ${slot}`} /> : (

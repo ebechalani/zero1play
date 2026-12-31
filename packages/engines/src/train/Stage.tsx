@@ -16,7 +16,7 @@ const OURS: Record<Phase, Move> = { look: 'away', leaving: 'away', build: 'in', 
 
 export function Stage({ config, round, env, api }: StageProps<TrainConfig, TrainRound>) {
   const { t, n } = useLocale();
-  const { train, shed, task, isMixed } = round;
+  const { train, shed, task } = round;
   const table = useRef<HTMLDivElement>(null);
   const size = useStageSize(table);
 
@@ -34,9 +34,8 @@ export function Stage({ config, round, env, api }: StageProps<TrainConfig, Train
   const wagon = (id: string) => <Wagon {...(hasPictures ? { resource: env.resource(id) } : { load: id as Load })} paint={everybody.indexOf(id)} />;
   const isCounted = task === 'backwards';
 
-  const hasSign = isMixed || task !== 'same';
   const { letters, high } = planSign(size, env.scale, game.longestSign);
-  const room = size.width > 0 ? planRoom(size, { wagons: train.length, shed: shed.length, scale: env.scale, sign: hasSign ? high : 0 }) : null;
+  const room = size.width > 0 ? planRoom(size, { wagons: train.length, shed: shed.length, scale: env.scale, sign: game.longestSign > 0 ? high : 0 }) : null;
   const style = room && ({ '--u': `${room.unit}px`, '--tall': TALL, '--gap': GAP, '--bed': BED, '--air': AIR, '--way': `${size.width}px`, '--edge': `${EDGE}px`, '--speed': env.speed } as CSSProperties);
   const loco = (isWaving: boolean) => <Locomotive friend={env.friend} isWaving={isWaving} onTouch={game.greet} />;
 

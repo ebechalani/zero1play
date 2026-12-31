@@ -45,7 +45,7 @@ export function Place({ round, env, api }: StageProps<NumberLineConfig, PlaceRou
   const size = useStageSize(box);
   const shows = (mark: number) => showsNumber({ ...round, mode: 'place' }, mark);
   const letters = Math.max(...marksOf(line).filter(shows).map((mark) => write(mark).length));
-  const shape = size.width > 0 ? shapeOf(size, { line, minGap: isOpen ? 1 : 20, letters, apart: line.written / line.step }) : null;
+  const shape = size.width > 0 ? shapeOf(size, { line, minGap: isOpen ? 1 : 20, letters, apart: line.written / line.step, floats: true }) : null;
 
   const wantedX = shape ? xOf(shape, line, value) : 0;
   // The answer has to be seen when it is shown.
@@ -192,7 +192,7 @@ export function Place({ round, env, api }: StageProps<NumberLineConfig, PlaceRou
               data-look={isShown ? 'right' : isWrong ? 'refused' : 'asked'}
               data-waits={(at === null && !isShown) || undefined}
               data-held={isHeld || undefined}
-              style={flagStyle(shape.flag, flagX, shape.top - (at === null && !isShown ? Math.min(shape.flag * 0.12, 26) : 0))}
+              style={flagStyle(shape.flag, flagX, shape.top - (at === null && !isShown ? shape.lift : 0))}
             >
               <div
                 ref={flag} className="nl-flag-body" tabIndex={0} onKeyDown={keys}

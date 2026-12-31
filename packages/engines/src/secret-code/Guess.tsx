@@ -64,7 +64,7 @@ function World({ game, typed, round, env }: GuessProps & { game: GuessGame; type
         {kind === 'stones' ? <Stones game={game} room={room} max={round.max} /> : <Rope game={game} room={room} canSlide={hasButtons} />}
       </div>
       {hasButtons && (
-        <div className="sg-buttons" style={{ '--b': `${room.buttons}px` } as CSSProperties}>
+        <div className="sg-buttons" style={{ zoom: Math.max(1, room.buttons / 80) }}>
           <RoundButton icon="minus" label={t(S.less)} color="white" disabled={!mayPlay} onClick={() => nudge(-1)} />
           <RoundButton size="lg" icon="check" label={t(S.ask, { n: n(value) })} color="leaf" disabled={!mayPlay} className={at !== null && phase === 'choose' && mayPlay ? 'sg-ask sg-ready' : 'sg-ask'} sound={null} onClick={() => (at === null ? game.move(value) : game.ask(value))} />
           <RoundButton icon="plus" label={t(S.more)} color="white" disabled={!mayPlay} onClick={() => nudge(1)} />

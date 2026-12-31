@@ -4,7 +4,7 @@ import { useT } from '@zero1/i18n';
 import { usePlaces } from '../kit/match/places.ts';
 import { other, type Side } from '../kit/match/rules.ts';
 import { SIDE_NAMES } from '../kit/match/strings.ts';
-import { Arrows, Token } from './BoardParts.tsx';
+import { Arrows, Figure, Token } from './BoardParts.tsx';
 import { colOf, darkCount, EMPTY, isKing, isOf, nameOf, rowOf, sideOf, type Cells, type Size } from './board.ts';
 import './draughts.css';
 import { flyOff, FLIGHT, HOP, hopUp, shake, travel, useTimers, WALK } from './motion.ts';
@@ -289,6 +289,14 @@ export function Board(props: BoardProps) {
         ))}
         {tip && !isTipShort && <Arrows path={[tip.from, ...tip.path].slice(steps.length)} size={size} seenAt={seenAt} />}
         <div className="dr-pieces" aria-hidden="true">
+          {/* The drawings of the kings are made now, so that nobody waits for the first crown. */}
+          {[...'OI'].map((letter) => (
+            <span key={letter} className="dr-token dr-ready">
+              <span className="dr-body">
+                <Figure letter={letter} />
+              </span>
+            </span>
+          ))}
           {shown.map((letter, at) =>
             letter === EMPTY ? null : (
               <Token

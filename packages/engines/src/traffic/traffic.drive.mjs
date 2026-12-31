@@ -150,16 +150,6 @@ check('while the game is paused nothing moves', `${GAME}&level=1&paused=1`, asyn
   equal('the places', (await read(table)).places, places);
 });
 
-check('a shown solution waits during a pause, and then it goes on', `${MOVING}&level=2&reveal=1`, async (table) => {
-  const pause = table.page.getByRole('button', { name: 'Pause' });
-  await pause.click();
-  const { places } = await read(table);
-  await table.page.waitForTimeout(1500);
-  equal('the places', (await read(table)).places, places);
-  await pause.click();
-  await table.page.locator('.tf-car[data-away]').waitFor({ state: 'attached' });
-});
-
 check('ten quick taps and two fingers do no harm', `${GAME}&level=2&seed=8`, async (table) => {
   const { jam } = await read(table);
   const [one, two] = [await table.at(car(table, 1)), await table.at(car(table, 2))];

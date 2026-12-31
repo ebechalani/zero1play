@@ -209,6 +209,11 @@
   .dr-token[data-returns] > .dr-body {
     animation: dr-pop calc(320ms / var(--z1-speed, 1)) var(--ease-toy) backwards;
   }
+  .dr-ready {
+    left: 0;
+    top: 0;
+    opacity: 0;
+  }
   /* Only its flight is seen. */
   .dr-gone {
     z-index: 6;

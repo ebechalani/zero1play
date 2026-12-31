@@ -153,16 +153,27 @@ check('in calm mode a move is there at once, and its trace stays', demo('&reduce
   equal('the trace', await landing(table), '4');
 });
 
-check('after a lost match there is another one, and then the way on', demo(`&level=3${FAST}`), async (table) => {
+check('after a lost match a child can go on', demo(`&level=3${FAST}`), async (table) => {
   await playOut(table);
   equal('the reports before the child has chosen', await reports(table), []);
-  await tool(table, 'Another match').click();
-  await ready(table);
-  equal('the harvest', await stores(table), [0, 0]);
-  await playOut(table);
   await tool(table, 'Go on').click();
   await reported(table, 'complete');
   equal('the reports', await reports(table), LOST);
+});
+
+check('a lost match can be played again, against a kinder friend', demo(`&level=3${FAST}`), async (table) => {
+  await playOut(table);
+  for (let match = 0; match < 6; match++) {
+    const again = tool(table, 'Another match');
+    if (!(await again.isVisible())) break;
+    await again.click();
+    await ready(table);
+    equal('the harvest', await stores(table), [0, 0]);
+    await playOut(table);
+    await table.page.waitForTimeout(300);
+  }
+  // Also the clumsiest child wins, or at least does not lose, after a few matches.
+  await reported(table, 'complete');
 });
 
 await runChecks();

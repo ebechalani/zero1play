@@ -80,12 +80,10 @@ export function allTasks(kind: WishKind | null, limits: TaskLimits): Task[] {
 
 export type Wishes = 'none' | 'birthday' | 'all';
 
-/** Which wish comes in which round. A level with all of them begins without one. */
-function wishIn(round: number, rounds: number, wishes: Wishes): WishKind | null {
+/** Which wish comes in which round. */
+function wishIn(round: number, wishes: Wishes): WishKind | null {
   if (wishes === 'none') return null;
-  if (wishes === 'birthday') return 'more';
-  const start = rounds > 2 ? 1 : 0;
-  return round < start ? null : WISH_KINDS[(round - start) % WISH_KINDS.length];
+  return wishes === 'birthday' ? 'more' : WISH_KINDS[round % WISH_KINDS.length];
 }
 
 /** One task for each round. They grow from round to round, and nothing comes twice as long as there is something else. */
@@ -93,7 +91,7 @@ export function drawTasks(rng: Rng, rounds: number, wishes: Wishes, limits: Task
   const seen = new Set<string>();
   const nameOf = ({ friends, each }: Task) => `${friends} ${each}`;
   return range(0, rounds - 1).flatMap((round) => {
-    const tasks = allTasks(wishIn(round, rounds, wishes), limits);
+    const tasks = allTasks(wishIn(round, wishes), limits);
     if (tasks.length === 0) return [];
     const from = Math.floor((tasks.length * round) / rounds);
     const band = tasks.slice(from, Math.max(from + 1, Math.ceil((tasks.length * (round + 1)) / rounds)));

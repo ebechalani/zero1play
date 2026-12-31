@@ -51,10 +51,6 @@ export interface TrainRound {
   shed: string[];
   /** What is asked, one after the other. Empty when the whole train has to be built. */
   steps: Step[];
-  /** The task is not the one of the round before, so somebody has to say it. */
-  isNew: boolean;
-  /** The level has several tasks, so the instruction leaves open which one it is. */
-  isMixed: boolean;
 }
 
 /** What belongs to which place when the train is built. */
@@ -104,8 +100,6 @@ function plan(config: TrainConfig, ctx: PlanContext): TrainRound[] {
       train: dealt.train,
       shed: rng.shuffle([...dealt.train.filter((id) => !seen.includes(id)), ...dealt.others]),
       steps,
-      isNew: index > 0 && task !== level.tasks[(index - 1) % level.tasks.length],
-      isMixed: level.tasks.length > 1,
     };
   });
 }
@@ -120,7 +114,6 @@ const INSTRUCTIONS: Record<Task, LocalizedText> = {
   neighbours: text('Look closely at the train. Who is behind whom?', 'Regarde bien le train. Qui est derrière qui ?', 'نَنْظُرُ جَيِّدًا إِلَى الْقِطَار. مَنْ يَقِفُ خَلْفَ مَنْ؟'),
 };
 const ANY_TASK = text('Look closely at the train!', 'Regarde bien le train !', 'نَنْظُرُ جَيِّدًا إِلَى الْقِطَار!');
-export const instructionOf = (task: Task) => INSTRUCTIONS[task];
 
 export const train: EngineLogic<TrainConfig, TrainRound> = {
   id: 'train',
@@ -135,7 +128,8 @@ export const train: EngineLogic<TrainConfig, TrainRound> = {
 
   createConfig: ({ resources, catalog, preset }) =>
     zTrainConfig.parse({ ...startingConfig('train', catalog, preset), items: resources.filter(isPicture).slice(0, 60).map(({ id }) => id) }),
-  instructions: ({ levels }, difficulty) => {
+  instructions: ({ levels }, difficulty, round) => {
+    if (round) return INSTRUCTIONS[round.task];
     const { tasks } = forLevel(levels, difficulty);
     return tasks.length > 1 ? ANY_TASK : INSTRUCTIONS[tasks[0]];
   },

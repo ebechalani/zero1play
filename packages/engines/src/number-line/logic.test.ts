@@ -237,6 +237,12 @@ describe('the room for a ruler and for stones', () => {
           expect(shape.font).toBeGreaterThanOrEqual(12);
           expect(valueAt(shape, round.line, xOf(shape, round.line, round.value) + shape.gap * 0.4, false)).toBe(round.value);
         }
+        for (const { line } of plan<PlaceRound>({ mode: 'place' }, level, seed)) {
+          const { top, flag, lift, thick, tag } = shapeOf(size, { line, minGap: 20, letters: 3, apart: line.written / line.step, floats: true });
+          // Smaller than this no flag can be read, so there it waits on the ruler.
+          if (flag > 60) expect(top - lift - flag).toBeGreaterThanOrEqual(0);
+          expect(top + thick + tag).toBeLessThanOrEqual(size.height);
+        }
         for (const { first, last } of plan<JumpRound>({ mode: 'jump' }, level, seed)) {
           const pond = pondOf(size, last - first + 1);
           expect(pond.start - pond.stone / 2).toBeGreaterThanOrEqual(-1);

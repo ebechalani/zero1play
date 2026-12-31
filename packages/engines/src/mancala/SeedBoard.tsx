@@ -28,7 +28,7 @@ const put = ({ x, y }: Place) => ({ '--x': x, '--y': y }) as CSSProperties;
 
 /** The board with its seeds. Whoever lets go of a pit sows it; as long as the finger stays, it shows where the last seed will fall. */
 export function SeedBoard({ match, round, game, layout, sowing: { frame, frames, at, piles }, size, env, api }: SeedBoardProps) {
-  const { t, n } = useLocale();
+  const { t, n, spoken } = useLocale();
   const { cols } = game;
   const { state, moves, tip, count, last, child, names } = match;
   const box = useRef<HTMLDivElement>(null);
@@ -61,7 +61,7 @@ export function SeedBoard({ match, round, game, layout, sowing: { frame, frames,
     if (!frame && match.play(pit)) return;
     shake(pit);
     // An own pit with seeds, and still it cannot be sown: that needs a word.
-    if (canPlay && sideOf(pit, cols) === state.turn && state.pits[pit]! > 0) void api.say(t(S.feed));
+    if (canPlay && sideOf(pit, cols) === state.turn && state.pits[pit]! > 0) void api.say(spoken(S.feed));
   };
   const press = usePress<HTMLButtonElement>((button) => choose(pitAt(Number(button.dataset.place))));
 
@@ -125,7 +125,7 @@ export function SeedBoard({ match, round, game, layout, sowing: { frame, frames,
       aria-label={t(S.board)}
       data-open={canPlay || undefined}
       {...slide}
-      style={{ '--u': `${size.width / layout.width}px`, '--step': `${frame ? Math.min(Math.max(frame.time * 0.9, 90), 700) : 320}ms`, '--seed': SEED, '--rx': RX, '--ry': layout.ry } as CSSProperties}
+      style={{ '--u': `${size.width / layout.width}px`, '--step': `${frame ? Math.min(Math.max(frame.time * 0.9, 90), 700) : 320}ms`, '--seed': SEED, '--rx': RX, '--ry': layout.ry, '--sign': layout.sign } as CSSProperties}
     >
       <Wood layout={layout} cols={cols} child={child} isFull={amount(2 * cols) >= need ? FULL[0] : amount(2 * cols + 1) >= need ? FULL[1] : FULL[2]} />
       {layout.pits.map((spot, place) => {

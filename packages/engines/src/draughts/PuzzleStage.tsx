@@ -3,7 +3,7 @@ import { heard, showPace, useEnding, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { other, type Side } from '../kit/match/rules.ts';
 import { Board, boardAspect, type Trace } from './Board.tsx';
-import { countOf, turned, type Size } from './board.ts';
+import { countOf, EMPTY, rowOf, turned, type Size } from './board.ts';
 import type { DraughtsConfig, PuzzleRound } from './logic.ts';
 import { FLIGHT, HOP, WALK } from './motion.ts';
 import { PUZZLES } from './puzzles.ts';
@@ -63,7 +63,7 @@ export function PuzzleStage({ round, env, api }: StageProps<DraughtsConfig, Puzz
     setNow({ ...now, state: next, trace: traceOf(next, move), count: count + 1, ...change });
   };
   const goBack = () => {
-    const returns = [...now.from.cells].flatMap((letter, at) => (letter !== '.' && letter !== state.cells[at] ? [at] : []));
+    const returns = [...now.from.cells].flatMap((letter, at) => (letter !== EMPTY && letter !== state.cells[at] ? [at] : []));
     setNow({ ...now, state: now.from, trace: { path: [0, 0], took: [], gone: '', isCrowned: false, returns }, count: count + 1, phase: 'child' });
   };
 
@@ -137,6 +137,8 @@ export function PuzzleStage({ round, env, api }: StageProps<DraughtsConfig, Puzz
 
   const isHelped = solution !== null && env.hint > 0 && !env.reveal;
   const isSeen = seen === count || env.reveal;
+  /** Pieces in a row as it is seen. The words lie where they hide fewer of them. */
+  const inRow = (row: number) => [...state.cells].filter((letter, at) => letter !== EMPTY && rowOf(size, at) === (child === 1 ? size - 1 - row : row)).length;
   const inPlay = countOf(state.cells, other(child));
   return (
     <PuzzleTable env={env} aspect={boardAspect(size)} victims={other(child)} all={all} taken={all - inPlay + inHand} isGiven={total === 1 ? null : left < 2}>
@@ -161,7 +163,7 @@ export function PuzzleStage({ round, env, api }: StageProps<DraughtsConfig, Puzz
           env={env}
           api={api}
         >
-          {phase === 'back' && isSeen && <Says where="top">{t(wrongWords)}</Says>}
+          {phase === 'back' && isSeen && <Says where={inRow(0) <= inRow(size - 1) ? 'top' : 'bottom'}>{t(wrongWords)}</Says>}
         </Board>
       )}
     </PuzzleTable>

@@ -1,7 +1,7 @@
 import { createRng, EMPTY_CATALOG, type Difficulty, type PlanContext } from '@zero1/core';
 import { describe, expect, it } from 'vitest';
 import { boardOf, viewOf } from './board.ts';
-import { coloursNeeded, isFinished, nearestSolution, nextStep, possible, twins, type Neighbours } from './colouring.ts';
+import { coloursNeeded, isFinished, lasting, nearestSolution, nextStep, possible, twins, type Neighbours } from './colouring.ts';
 import { distance, isInside, lengthOf, toLine, turn, type Point } from './geometry.ts';
 import { CLEAR, TIGHT } from './island.ts';
 import { neighbourTowards, planRoom } from './layout.ts';
@@ -74,6 +74,20 @@ describe('colouring', () => {
         expect(steps++).toBeLessThan(60);
       }
       expect(isFinished(neighbours, paints)).toBe(true);
+    }
+  });
+  it('tells which colours lead on and which into a dead end', () => {
+    for (const seed of seeds(40)) {
+      const rng = createRng(seed);
+      const net = randomNet(seed, 6, 0.4);
+      const paints = net.map((_, i) => (i > 2 ? 0 : rng.int(0, 3)));
+      if (twins(net, paints).length > 0) continue;
+      const place = paints.indexOf(0);
+      const ends = (now: number[]): boolean => {
+        const empty = now.indexOf(0);
+        return empty < 0 ? isFinished(net, now) : [1, 2, 3].some((colour) => ends(now.with(empty, colour)));
+      };
+      expect(lasting(net, paints, place, 3)).toEqual([1, 2, 3].filter((colour) => ends(paints.with(place, colour))));
     }
   });
 });

@@ -36,7 +36,7 @@ export function useJam(jam: Jam, env: StageEnv, isFirst: boolean) {
     setSeenHint(env.hint);
     setLed(env.hint > 1 ? LED : 1);
   }
-  const { reveal, reducedMotion, speed, paused } = env;
+  const { reveal, reducedMotion, speed } = env;
   const isSolved = isOut(now.places);
   const isLed = !reveal && !isSolved && led > 0;
   const isInvited = isFirst && past.length === 0 && !reveal;
@@ -44,13 +44,14 @@ export function useJam(jam: Jam, env: StageEnv, isFirst: boolean) {
   const way = useMemo(() => (wanted ? wayOut(jam, now.places) : []), [wanted, jam, now.places]);
 
   const [shown, setShown] = useState(0);
-  const pace = showPace(way.length, SHOWN / speed);
+  // One step more than there are, because the taxi has to drive off in time as well.
+  const pace = showPace(way.length + 1, SHOWN / speed);
   useEffect(() => {
-    if (!reveal || paused || shown >= way.length) return;
+    if (!reveal || shown >= way.length) return;
     // A long way would flicker in calm mode, so only its end is shown: the taxi at the open gate.
     const timer = setTimeout(() => setShown(reducedMotion && pace < CALM ? way.length : shown + 1), shown === 0 ? Math.max(pace, 500) : pace);
     return () => clearTimeout(timer);
-  }, [reveal, paused, shown, way, pace, reducedMotion]);
+  }, [reveal, shown, way, pace, reducedMotion]);
   const places = reveal ? way.slice(0, shown).reduce(moved, now.places) : now.places;
 
   return {

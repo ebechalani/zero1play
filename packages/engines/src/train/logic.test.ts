@@ -2,7 +2,7 @@ import { createRng, EMPTY_CATALOG, zResource, type Difficulty, type PlanContext 
 import { unvowelledWords } from '@zero1/i18n/vowels.ts';
 import { expect, it } from 'vitest';
 import { LOADS, twinOf, type Load } from './loads.ts';
-import { askedIn, FEWEST, instructionOf, orderOf, TASKS, train, type TrainRound } from './logic.ts';
+import { askedIn, FEWEST, orderOf, TASKS, train, type TrainRound } from './logic.ts';
 import { AROUND, GAP, LOCO, planRoom, planSign, TALL } from './plan.ts';
 import { NAMES, PAPER, S } from './strings.ts';
 
@@ -66,16 +66,11 @@ it('grows within a level and from level to level', () => {
   expect(train.plan(LOADED, context(3)).map(({ task }) => task)).toEqual(['same', 'backwards', 'neighbours', 'same', 'backwards']);
 });
 
-it('says a task only when it is a new one', () => {
-  expect(train.plan(LOADED, context(3)).map(({ isNew }) => isNew)).toEqual([false, true, true, true, true]);
-  expect(train.plan(LOADED, context(2)).some(({ isNew }) => isNew)).toBe(false);
-});
-
-it('leaves open what to do when a level has several tasks, so that nothing contradicts the round', () => {
-  expect(train.plan(LOADED, context(3)).every(({ isMixed }) => isMixed)).toBe(true);
-  expect(train.plan(LOADED, context(2)).some(({ isMixed }) => isMixed)).toBe(false);
+it('says in every round what this round asks, and without a round what fits all of them', () => {
+  const words = train.plan(LOADED, context(3)).map((round) => train.instructions(LOADED, 3, round).en);
+  expect(words.map((text) => /again|backwards|behind/.exec(text!)?.[0])).toEqual(['again', 'backwards', 'behind', 'again', 'backwards']);
   expect(train.instructions(LOADED, 3).en).toBe('Look closely at the train!');
-  expect(train.instructions(LOADED, 2)).toEqual(instructionOf('same'));
+  expect(train.instructions(LOADED, 1).en).toContain('build it again');
 });
 
 it('turns the train around only when it is asked for backwards', () => {

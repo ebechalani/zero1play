@@ -15,6 +15,8 @@ export interface RulerShape {
   gap: number;
   /** Height of the flag. */
   flag: number;
+  /** So high above the ruler the flag waits. */
+  lift: number;
   /** Height of the labels below the ruler. */
   tag: number;
   /** From the upper edge of the room to the ruler. */
@@ -33,14 +35,19 @@ export interface ShapeWish {
   letters: number;
   /** From one shown number to the next, in marks. */
   apart: number;
+  /** The flag waits in the air above the ruler, and needs room for it. */
+  floats?: boolean;
 }
 
 const between = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-export function shapeOf({ width, height }: Size, { line, minGap, letters, apart }: ShapeWish): RulerShape {
+export function shapeOf({ width, height }: Size, { line, minGap, letters, apart, floats = false }: ShapeWish): RulerShape {
   const thick = Math.round(between(Math.min(height * 0.27, width * 0.24), 46, 150));
   const tag = Math.round(between(height * 0.1, 26, 48));
-  const flag = Math.round(between(Math.min(height - thick - tag - 10, width * 0.5), 60, 330));
+  const room = height - thick - tag - 10;
+  // It also bobs a little.
+  const flag = Math.round(between(Math.min(floats ? room / 1.19 : room, width * 0.5), 60, 330));
+  const lift = floats ? Math.round(Math.min(flag * 0.12, 26)) : 0;
   const steps = marksOf(line).length - 1;
   // A number at the very end needs room for its half.
   const half = (size: number) => (letters * size * 0.62) / 2 + 8;
@@ -48,8 +55,10 @@ export function shapeOf({ width, height }: Size, { line, minGap, letters, apart 
   const gap = Math.max(minGap, (width - 2 * inset) / steps);
   const length = 2 * inset + gap * steps;
   const font = Math.floor(between(Math.min(thick * 0.36, (gap * apart * 0.94) / (letters * 0.6 + 0.25), (inset - 3) / (letters * 0.3)), 12, 50));
-  const top = Math.round(flag + Math.max(0, height - flag - thick - tag) * 0.5);
-  return { length, thick, inset, gap, flag, tag, top, font, isCut: length > width + 1 };
+  const slack = Math.max(0, height - flag - thick - tag);
+  const air = floats ? Math.min(slack, flag * 0.19) : 0;
+  const top = Math.round(flag + air + (slack - air) * 0.5);
+  return { length, thick, inset, gap, flag, lift, tag, top, font, isCut: length > width + 1 };
 }
 
 export const xOf = ({ inset, gap }: RulerShape, { from, step }: Line, value: number) => inset + ((value - from) / step) * gap;

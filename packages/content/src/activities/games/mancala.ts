@@ -11,7 +11,7 @@ const games: ActivitySeed[] = [
     // The whole board from the beginning, also for somebody who goes back to the first level.
     id: 'the-seed-game', world: 'game-garden', template: 'mancala', ages: [7, 12], level: 2, skills: ['board-games', 'think-ahead', 'planning'],
     title: text('The seed game', 'Le jeu des graines', 'لُعْبَةُ الْبُذُور'),
-    resources: [], preset: { levels: { 1: { cols: 6 } } },
+    resources: [], preset: { levels: { 1: { cols: 6, rounds: 1 } } },
   },
   {
     id: 'counting-seeds', world: 'number-kingdom', template: 'mancala', ages: [6, 10], skills: ['count-to-10', 'think-ahead'],

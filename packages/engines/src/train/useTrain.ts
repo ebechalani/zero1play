@@ -2,7 +2,7 @@
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
 import { showPace, useEnding, type Drop, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
-import { askedIn, instructionOf, orderOf, type TrainRound } from './logic.ts';
+import { askedIn, orderOf, type Step, type TrainRound } from './logic.ts';
 import { chuff, click, couple, fly, hop, whistle } from './moves.ts';
 import { S } from './strings.ts';
 
@@ -25,8 +25,6 @@ const PARADE = { before: 550, step: 170 };
 const NEXT_QUESTION = 1000;
 /** Every wagon of the parade has a tone. */
 const SCALE = [60, 64, 67, 72, 76, 79, 84, 88];
-
-const THEN = { same: S.thenSame, backwards: S.thenBackwards, neighbours: S.thenNeighbours };
 
 export const placeId = (place: number) => `place-${place}`;
 const placeOf = (id: string) => Number(id.split('-')[1]);
@@ -119,7 +117,6 @@ export function useTrain({ round, hasPictures, table, nameOf, sayName, env, api 
     hop(wagonAt('ours', step.clue), env);
   };
   const begin = useEffectEvent(() => {
-    if (round.isNew) void api.say(instructionOf(task));
     api.announce(t(S.stands, { names: names(train) }));
   });
   useEffect(() => begin(), []);
@@ -192,16 +189,17 @@ export function useTrain({ round, hasPictures, table, nameOf, sayName, env, api 
 
   /** The answer: the wagons fly to their places, one after the other. */
   const flight = useRef<{ place: number; from: DOMRect | undefined }>(null);
-  const pace = showPace(asked.length, REVEAL.step / speed);
+  // One step more than there are, because the last wagon has to land in time as well.
+  const pace = showPace(asked.length + 1, REVEAL.step / speed);
   const showNext = useEffectEvent(() => {
     flight.current = { place: waiting, from: table.current?.querySelector(`[data-piece="${order[waiting]}"]`)?.getBoundingClientRect() };
     put(waiting);
   });
   useEffect(() => {
-    if (!reveal || paused || isWhole) return;
+    if (!reveal || isWhole) return;
     const timer = setTimeout(() => showNext(), filled.length === 0 ? REVEAL.before : pace);
     return () => clearTimeout(timer);
-  }, [reveal, paused, isWhole, filled.length, pace]);
+  }, [reveal, isWhole, filled.length, pace]);
   const land = useEffectEvent(() => {
     if (!flight.current) return;
     fly(flight.current.from, wagonAt('ours', flight.current.place) ?? null, { ...env, speed: 1 }, pace * 0.75);
@@ -233,20 +231,15 @@ export function useTrain({ round, hasPictures, table, nameOf, sayName, env, api 
     return steps.slice(0, filled.length + 1).some(({ clue }) => clue === place) ? order[place] : 'covered';
   };
 
-  /** What the voice says stands on the sign as well, unless the instruction beside the friend says it already. */
-  const signText = (): string | null => {
-    if (phase === 'look' || phase === 'leaving') return round.isMixed ? t(THEN[task]) : null;
-    if (task === 'backwards') return t(S.backwards);
-    if (task === 'neighbours' && step) return t(step.place > step.clue ? S.behind : S.before);
-    return round.isMixed ? t(THEN[task]) : null;
-  };
-
-  /** Letters of the longest sentence that the sign shows in this round. Arabic vowel marks take no room. */
-  const longestSign = Math.max(...[THEN[task], ...(task === 'backwards' ? [S.backwards] : []), ...steps.map(({ place, clue }) => (place > clue ? S.behind : S.before))].map((text) => t(text).replace(/\p{M}/gu, '').length));
+  /** What the voice asks while the shed is open stands on a sign as well. */
+  const wordsOf = ({ place, clue }: Step) => t(place > clue ? S.behind : S.before);
+  const sign = !isBuilding && phase !== 'peek' ? null : task === 'backwards' ? t(S.backwards) : step ? wordsOf(step) : null;
+  /** Letters of the longest sentence there in this round. Arabic vowel marks take no room. */
+  const longestSign = Math.max(0, ...(task === 'backwards' ? [t(S.backwards)] : steps.map(wordsOf)).map((words) => words.replace(/\p{M}/gu, '').length));
 
   return {
     phase: reveal ? ('build' as const) : phase,
-    order, filled, waiting, isWhole, isDriving, isBuilding, step, sign: signText(), longestSign, standsAt, signal, drop, touch, greet,
+    order, filled, waiting, isWhole, isDriving, isBuilding, step, sign, longestSign, standsAt, signal, drop, touch, greet,
     /** Screen readers hear what is asked, those who look see the glow. */
     accepts: (place: number) => (task === 'neighbours' ? place === waiting : open.includes(place)),
     placeFor: () => (waiting === undefined ? null : placeId(waiting)),

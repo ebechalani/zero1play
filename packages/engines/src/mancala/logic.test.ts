@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { arrangeTable } from '../kit/match/layout.ts';
 import { bestMove, growing } from '../kit/match/search.ts';
 import type { Side } from '../kit/match/rules.ts';
-import { advise, dream, STRENGTHS } from './friends.ts';
+import { advise, answerOf, dream, STRENGTHS } from './friends.ts';
 import { chooseLayout, inPit, inTray, SEED } from './geometry.ts';
 import { mancala } from './logic.ts';
 import { enough, pathFrom, seedRules, sideOf, sow, startOf, sum, type Board, type Game } from './rules.ts';
@@ -183,7 +183,29 @@ describe('the friends', () => {
       });
       if (outcome === 0) won++;
     }
-    expect(won).toBeGreaterThan(30);
+    expect(won).toBeGreaterThan(40);
+  });
+  it('become kinder after every lost match, until everybody wins', () => {
+    const wins = (friend: 'careless' | 'attentive' | 'strong', game: Game, losses: number) => {
+      let won = 0;
+      for (let i = 0; i < 24; i++) {
+        const rng = createRng(i + 1);
+        // This child sows anywhere, and sees half of the harvests.
+        const { outcome } = playOut(game, 3, 0, (state, side) => {
+          const moves = seedRules(game).moves(state);
+          if (side === 1) return answerOf(friend, STRENGTHS[friend], state, rng, game, losses);
+          return rng.next() < 0.5 && sow(state, moves[0]!, game).taken.length > 0 ? moves[0]! : rng.pick(moves);
+        });
+        if (outcome === 0) won++;
+      }
+      return won;
+    };
+    expect(wins('careless', { cols: 4, chain: false }, 0)).toBeGreaterThan(14);
+    expect(wins('careless', { cols: 4, chain: false }, 1)).toBeGreaterThan(20);
+    for (const friend of ['attentive', 'strong'] as const) {
+      expect(wins(friend, SIX, 1)).toBeGreaterThan(wins(friend, SIX, 0));
+      expect(wins(friend, SIX, 3)).toBeGreaterThan(20);
+    }
   });
   it('know a harvest when they give a tip', () => {
     // Two pits with two seeds each, and that is more than half of all.
@@ -229,8 +251,10 @@ describe('the rounds', () => {
     mancala.plan(mancala.schema.parse(preset), { lang: 'en', numerals: 'western', difficulty, rng: createRng(5), catalog: EMPTY_CATALOG, resource: () => undefined, rules: { rounds: null, ...rules } as ActivityRules });
   it('begin small, and then the board grows', () => {
     expect(plan({}, 1).map(({ cols, seeds, chain }) => [cols, seeds, chain])).toEqual([[3, 3, false], [4, 3, false]]);
-    expect(plan({}, 2).map(({ cols, seeds, chain, begins }) => [cols, seeds, chain, begins])).toEqual([[6, 3, true, 'child'], [6, 3, true, 'friend']]);
+    expect(plan({}, 2, { rounds: 2 }).map(({ cols, seeds, chain, begins }) => [cols, seeds, chain, begins])).toEqual([[6, 3, true, 'child'], [6, 3, true, 'friend']]);
     expect(plan({}, 3).every(({ cols, seeds, friend, numbers, look }) => cols === 6 && seeds === 4 && friend === 'strong' && !numbers && look === 'nothing')).toBe(true);
     expect(plan({}, 1, { rounds: 5 })).toHaveLength(5);
+    // On the whole board a match is long enough.
+    expect([plan({}, 2).length, plan({}, 3).length]).toEqual([1, 1]);
   });
 });

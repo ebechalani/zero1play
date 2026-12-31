@@ -153,11 +153,13 @@ export function Park({ jam, best, seed, count, around, isFirst, table, env, api 
     honk(HAPPY_HORN);
     if (game.moves <= best && count && !env.reveal) api.sparkle(sign.current);
   });
+  // A shown solution always counts as paused, and it goes on.
+  const isHeld = env.paused && !env.reveal;
   useEffect(() => {
-    if (!atGate || env.paused || phase === 'gone') return;
+    if (!atGate || isHeld || phase === 'gone') return;
     const timer = phase === 'here' ? setTimeout(() => leave(), AT_GATE / pace) : setTimeout(() => setPhase('gone'), LEAVING / pace);
     return () => clearTimeout(timer);
-  }, [atGate, env.paused, phase, pace]);
+  }, [atGate, isHeld, phase, pace]);
 
   const tellHelp = useEffectEvent(() => {
     if (help && env.hint > 0) api.announce(t(S.helpMove, { name: labelOf(help.move.vehicle) }));

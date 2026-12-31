@@ -16,7 +16,7 @@ const SHOWING = 260;
 export function useDealing({ round, env, api }: Pick<StageProps<ShareConfig, ShareRound>, 'round' | 'env' | 'api'>, stage: { current: HTMLElement | null }) {
   const { shares, rest, friends, wish, hasJar } = round;
   const { paused, reveal, speed } = env;
-  const { say, sayWish, ring, knock, cheer } = useVoice(api);
+  const { say, sayWish, ring, knock } = useVoice(api);
   /** The ref is ahead of the screen, for fast fingers. */
   const [laid, setLaid] = useState<Laid>(() => allTogether(round));
   const latest = useRef(laid);
@@ -47,6 +47,8 @@ export function useDealing({ round, env, api }: Pick<StageProps<ShareConfig, Sha
     latest.current = move(latest.current, thing, to);
     setLaid(latest.current);
     setTouched(to === 'platter' ? from : to);
+    // The last thing that makes it fair has a sound of its own.
+    if (!reveal && isShared(latest.current, round)) return;
     if (to === 'jar') knock();
     else if (to === 'platter') ring(at(latest.current, from).length + 1, false);
     else ring(latest.current.plates[to].length);
@@ -55,7 +57,6 @@ export function useDealing({ round, env, api }: Pick<StageProps<ShareConfig, Sha
   const finish = () => {
     setSolved(true);
     api.attempt({ question: 'share', correct: true });
-    cheer();
     for (const plate of stage.current!.querySelectorAll('.share-plate')) api.sparkle(plate);
     const words = wish ? say(S.fair) : rest > 0 ? say(S.sameAndRest, { n: shares[0], rest }) : say(S.same, { n: shares[0] });
     void heard(words, speed).then(() => setHeard(true));

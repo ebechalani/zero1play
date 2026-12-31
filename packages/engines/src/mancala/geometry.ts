@@ -17,6 +17,8 @@ export interface Layout {
   pits: Place[];
   /** The number of each pit: beside it, or at its upper edge, where a finger does not hide it. */
   signs: Place[];
+  /** How high the numbers are. */
+  sign: number;
   /** Of the child, and of the other side. `x` and `y` are the upper left corner. */
   trays: readonly [Tray, Tray];
 }
@@ -25,8 +27,8 @@ export const FRAME = 0.24;
 export const RX = 0.445;
 /** Between the two rows. */
 const MIDDLE = 0.08;
-/** Room for the numbers, or only a little air. */
-const SIGN = 0.36;
+/** Room for the numbers, more where the stage is high, or only a little air. */
+const SIGNS = [0.36, 0.52];
 const AIR = 0.12;
 const TRAY = 0.7;
 const GAP = 0.06;
@@ -41,8 +43,8 @@ export interface Shape {
 }
 
 /** `beside`: the trays stand at both ends of the board. Otherwise they lie above and below the pits. */
-export function layBoard({ cols, numbers, isLeft }: Shape, ry: number, beside: boolean): Layout {
-  const sign = numbers ? SIGN : AIR;
+export function layBoard({ cols, numbers, isLeft }: Shape, ry: number, beside: boolean, size = SIGNS[0]!): Layout {
+  const sign = numbers ? size : AIR;
   const left = FRAME + (beside ? TRAY + 0.1 : 0);
   const top = FRAME + (beside ? 0 : TRAY + GAP) + sign;
   const rows = [top + ry * 3 + MIDDLE, top + ry] as const;
@@ -56,10 +58,11 @@ export function layBoard({ cols, numbers, isLeft }: Shape, ry: number, beside: b
     width,
     height,
     ry,
+    sign: size - 0.04,
     pits: all.map((place) => ({ x: across(place), y: place < cols ? rows[0] : rows[1] })),
     signs: all.map((place) => {
       const y = rows[place < cols ? 0 : 1];
-      return { x: across(place), y: !numbers ? y - ry : place < cols ? y + ry + SIGN * 0.52 : y - ry - SIGN * 0.52 };
+      return { x: across(place), y: !numbers ? y - ry : place < cols ? y + ry + size * 0.52 : y - ry - size * 0.52 };
     }),
     trays: beside
       ? isLeft ? ends : [ends[1], ends[0]]
@@ -67,16 +70,18 @@ export function layBoard({ cols, numbers, isLeft }: Shape, ry: number, beside: b
   };
 }
 
-const HEIGHTS = [0.445, 0.5, 0.56, 0.62, 0.7];
+const HEIGHTS = [0.445, 0.5, 0.56, 0.62, 0.7, 0.8, 0.9];
 /** The arrangement with the biggest pits for this stage. Where there is room above, they become deeper bowls. */
 export function chooseLayout(shape: Shape, stage: Size): Layout {
   let [best, most] = [layBoard(shape, HEIGHTS[0]!, false), 0];
   for (const beside of [false, true]) {
     for (const ry of HEIGHTS) {
-      const layout = layBoard(shape, ry, beside);
-      const unit = arrangeTable(stage, layout.width / layout.height).board.width / layout.width;
-      if (unit * ry ** 0.3 <= most) continue;
-      [best, most] = [layout, unit * ry ** 0.3];
+      for (const sign of shape.numbers ? SIGNS : [SIGNS[0]!]) {
+        const layout = layBoard(shape, ry, beside, sign);
+        const unit = arrangeTable(stage, layout.width / layout.height).board.width / layout.width;
+        const worth = unit * ry ** 0.2 * sign ** 0.1;
+        if (worth > most) [best, most] = [layout, worth];
+      }
     }
   }
   return best;

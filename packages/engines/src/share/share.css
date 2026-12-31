@@ -100,7 +100,7 @@
     border-radius: 1em;
     background: linear-gradient(160deg, #ffffff, #eef2ff);
     box-shadow: 0 3px 0 #aebbe4, 0 0 0 2px rgb(174 187 228 / 0.35);
-    font-size: clamp(0.95rem, min(2.9cqh, 4.4cqw), 1.7rem);
+    font-size: clamp(1.05rem, min(3.5cqh, 5cqw), 2.1rem);
     line-height: 1.5;
     text-align: center;
     white-space: nowrap;

@@ -13,6 +13,7 @@ const zMancalaConfig = z.object({
   aloud: z.boolean().default(false),
   levels: zLevels(
     {
+      /** The whole board takes two to four minutes, so one match is enough there. */
       rounds: z.number().int().min(1).max(9),
       /** Pits on each side. Null: the first level begins with three and goes on with four, and the others have six. */
       cols: z.number().int().min(3).max(6).nullable(),
@@ -24,8 +25,8 @@ const zMancalaConfig = z.object({
     },
     {
       1: { rounds: 2, cols: null, seeds: 3, chain: false, friend: 'careless', numbers: true, look: 'harvest' },
-      2: { rounds: 2, cols: null, seeds: 3, chain: true, friend: 'attentive', numbers: true, look: 'landing' },
-      3: { rounds: 2, cols: null, seeds: 4, chain: true, friend: 'strong', numbers: false, look: 'nothing' },
+      2: { rounds: 1, cols: null, seeds: 3, chain: true, friend: 'attentive', numbers: true, look: 'landing' },
+      3: { rounds: 1, cols: null, seeds: 4, chain: true, friend: 'strong', numbers: false, look: 'nothing' },
     },
   ),
 });

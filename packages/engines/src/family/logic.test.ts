@@ -246,4 +246,9 @@ describe('the stage', () => {
               }
     expect([...new Set(bad)].slice(0, 30)).toEqual([]);
   });
+  it('writes names that can be read on a phone', () => {
+    const { face, label } = growTree({ x: new Map(), row: new Map(), cols: 4, rows: 3, unions: [] }, { width: 350, height: 380 });
+    expect(face).toBeGreaterThan(70);
+    expect(label).toBe(22);
+  });
 });

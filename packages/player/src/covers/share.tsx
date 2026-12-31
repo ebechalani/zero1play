@@ -75,17 +75,27 @@ const Board = () => (
 
 const SEATS: readonly [x: number, id: Guest, paint: Paint][] = [[24, 'bear', 'teal'], [60, 'frog', 'coral'], [96, 'panda', 'purple']];
 
-/** Two for each, and at the birthday table one more for the frog. */
+/** Two for each. At the birthday table there is one more for the frog, and where wishes are special it gets twice as many. */
 function DealScene({ config, pictures: [thing], show }: CoverProps) {
-  const isBirthday = config.levels?.[2]?.wishes === 'birthday';
-  const things = SEATS.flatMap(([x, id]) => (isBirthday && id === 'frog' ? [[x - 7.5, 54], [x + 7.5, 54], [x, 50.5]] : [[x - 5, 52.5], [x + 5, 52.5]]) as [number, number][]);
+  const wishes = config.levels?.[1]?.wishes;
+  const [isBirthday, isHungry] = [wishes === 'birthday', wishes === 'all'];
+  const things = SEATS.flatMap(([x, id]) => {
+    const own = id !== 'frog' ? [] : isBirthday ? [[-7.5, 54], [7.5, 54], [0, 50.5]] : isHungry ? [[-8, 51], [8, 51], [-3.5, 55.5], [4, 54.5]] : [];
+    return (own.length > 0 ? own : [[-5, 52.5], [5, 52.5]]).map(([dx, y]): [number, number] => [x + dx, y]);
+  });
   return (
     <>
       <Scene>
         <Paints />
-        {SEATS.map(([x, id], i) => <Friend key={id} x={x} id={id} gaze={isBirthday ? 1 - i : 0} hasHat={isBirthday && id === 'frog'} />)}
+        {SEATS.map(([x, id], i) => <Friend key={id} x={x} id={id} gaze={isBirthday || isHungry ? 1 - i : 0} hasHat={isBirthday && id === 'frog'} />)}
         <Board />
         {SEATS.map(([x, , paint]) => <Plate key={x} x={x} paint={paint} />)}
+        {isHungry && (
+          <g transform="translate(78 24)" direction="ltr">
+            <rect x="-9" y="-6.500" width="20" height="15" rx="6" fill="#E66A1F" /><rect x="-9" y="-8" width="20" height="15" rx="6" fill="#FFF3E6" />
+            <text x="1" y="3.200" textAnchor="middle" fontFamily="var(--font-display)" fontWeight="700" fontSize="10" fill={INK}>×2</text>
+          </g>
+        )}
         {!thing && things.map(([x, y]) => <circle key={`${x} ${y}`} cx={x} cy={y} r="4" fill={fill('berry')} />)}
       </Scene>
       {thing && things.map(([x, y]) => <At key={`${x} ${y}`} x={x} y={y} size={11}>{show(thing)}</At>)}

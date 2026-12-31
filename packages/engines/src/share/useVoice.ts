@@ -3,7 +3,7 @@ import type { LocalizedText } from '@zero1/core';
 import type { StageApi } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { Wish } from './tasks.ts';
-import { S } from './strings.ts';
+import { BY, S } from './strings.ts';
 
 /** The white keys of a piano, upwards from middle C. Equal plates sound equal. */
 const SCALE = [0, 2, 4, 5, 7, 9, 11];
@@ -16,7 +16,7 @@ export function useVoice(api: StageApi) {
       api.announce(t(text, Object.fromEntries(Object.entries(values).map(([key, value]) => [key, n(value)]))));
       return api.say(spoken(text, values));
     },
-    sayWish: ({ kind, amount }: Wish) => void api.say(spoken({ more: S.wishMore, twice: S.wishTwice, fewer: S.wishFewer }[kind], { n: amount })),
+    sayWish: ({ kind, amount }: Wish) => void api.say(spoken({ more: S.wishMore, twice: S.wishTwice, fewer: S.wishFewer }[kind], { n: amount, by: BY[amount] })),
     /** The more things lie on a plate, the higher it sounds. */
     ring: (count: number, isAdded = true) => api.note(pitchOf(Math.max(1, count)), { instrument: 'marimba', seconds: 0.4, volume: isAdded ? 0.75 : 0.35 }),
     /** Into the jar. */

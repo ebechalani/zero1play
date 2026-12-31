@@ -22,9 +22,6 @@ export const S = defineStrings('train', {
   whole: { en: 'The train is ready.', fr: 'Le train est prêt.', ar: 'الْقِطَارُ جَاهِز.' },
   next: { en: 'Place {n} is waiting for: {name}.', fr: 'La place {n} attend : {name}.', ar: 'الْمَكَانُ {n} يَنْتَظِر: {name}.' },
   backwards: { en: 'Now backwards: the last wagon comes first!', fr: 'Maintenant à l’envers : le dernier wagon passe devant !', ar: 'وَالْآنَ بِالْعَكْس: الْعَرَبَةُ الْأَخِيرَةُ تَأْتِي أَوَّلًا!' },
-  thenSame: { en: 'Then we build it again!', fr: 'Ensuite, on le reconstruit !', ar: 'ثُمَّ نَبْنِيهِ مِنْ جَدِيد!' },
-  thenBackwards: { en: 'Then we build it backwards!', fr: 'Ensuite, on le reconstruit à l’envers !', ar: 'ثُمَّ نَبْنِيهِ بِالْعَكْس!' },
-  thenNeighbours: { en: 'Who is behind whom?', fr: 'Qui est derrière qui ?', ar: 'مَنْ يَقِفُ خَلْفَ مَنْ؟' },
   behind: { en: 'What was behind this wagon?', fr: 'Qu’est-ce qu’il y avait derrière ce wagon ?', ar: 'مَاذَا كَانَ خَلْفَ هٰذِهِ الْعَرَبَة؟' },
   before: { en: 'What was in front of this wagon?', fr: 'Qu’est-ce qu’il y avait devant ce wagon ?', ar: 'مَاذَا كَانَ أَمَامَ هٰذِهِ الْعَرَبَة؟' },
 });

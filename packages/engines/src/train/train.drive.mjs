@@ -168,8 +168,11 @@ check('a pause while the train leaves and while it drives home: it waits, is sil
   const pause = page.getByRole('button', { name: 'Pause' });
   const names = await namesOf(table);
   const ids = await shedOf(table);
-  await signal(table).click();
-  await pause.click();
+  // Both in one moment, because a busy computer needs longer for a click than the train for leaving.
+  await page.evaluate(() => {
+    document.querySelector('.train-signal').click();
+    [...document.querySelectorAll('button')].find((button) => button.getAttribute('aria-label') === 'Pause').click();
+  });
   const { length } = await table.log();
   await page.waitForTimeout(1800);
   equal('the shed is still closed', await page.locator('.train-shed[data-open]').count(), 0);
@@ -177,10 +180,9 @@ check('a pause while the train leaves and while it drives home: it waits, is sil
   await pause.click();
   await isOpen(table);
   for (const name of names) {
-    await table.piece(ids[name]).click();
-    await table.settled();
+    await table.piece(ids[name]).evaluate((piece) => piece.click());
   }
-  await pause.click();
+  await pause.evaluate((button) => button.click());
   await page.waitForTimeout(2500);
   equal('complete during the pause', (await reports(table)).filter((line) => line === 'complete').length, 0);
   await pause.click();
@@ -189,8 +191,10 @@ check('a pause while the train leaves and while it drives home: it waits, is sil
 
 check('a hint while the train leaves brings it back at once', demo('Game', '&level=2'), async (table) => {
   const { page } = table;
-  await signal(table).click();
-  await page.getByRole('button', { name: 'Hint' }).first().click();
+  await page.evaluate(() => {
+    document.querySelector('.train-signal').click();
+    [...document.querySelectorAll('button')].find((button) => button.getAttribute('aria-label') === 'Hint').click();
+  });
   await page.waitForSelector('[data-layer="model"][data-move="in"]');
   await isOpen(table);
 });

@@ -21,7 +21,13 @@ const holds = ({ page }, side, count) => page.waitForFunction(([side, count]) =>
 const lean = ({ page }) => page.evaluate(() => Number(/rotate\((.+)deg\)/.exec(document.querySelector('.scales-beam').style.transform)[1]));
 /** The beam has come to rest. */
 const still = async (table) => {
-  for (let before = NaN, now = await lean(table); before !== now; before = now, now = await lean(table)) await table.page.waitForTimeout(250);
+  // Six times the same: a busy computer may draw nothing for a second.
+  for (let before = NaN, same = 0; same < 6; ) {
+    const now = await lean(table);
+    same = now === before ? same + 1 : 0;
+    before = now;
+    await table.page.waitForTimeout(200);
+  }
 };
 /** Some weights that make this sum. */
 function some(weights, sum) {
