@@ -59,13 +59,13 @@ function World({ game, typed, round, env }: GuessProps & { game: GuessGame; type
   return (
     <div ref={box} className="sg-stage" data-low={room.isLow || undefined} dir="ltr" style={{ '--z1-speed': env.speed } as CSSProperties}>
       <div className="sg-world" style={{ width: room.sky.width, height: room.sky.height + room.strip }}>
-        <Sky game={game} room={room} spot={spot} typed={typed} env={env} />
+        <Sky game={game} room={room} spot={spot} typed={typed} isStones={kind === 'stones'} env={env} />
         {kind === 'stones' ? <Stones game={game} room={room} max={round.max} /> : <Rope game={game} room={room} canSlide={hasButtons} />}
       </div>
       {hasButtons && (
         <div className="sg-buttons" style={{ '--b': `${room.buttons}px` } as CSSProperties}>
           <RoundButton icon="minus" label={t(S.less)} color="white" disabled={!mayPlay} onClick={() => nudge(-1)} />
-          <RoundButton icon="check" label={t(S.ask, { n: value })} color="leaf" disabled={!mayPlay} className={at !== null && mayPlay ? 'sg-ask sg-ready' : 'sg-ask'} sound={null} onClick={() => (at === null ? game.move(value) : game.ask(value))} />
+          <RoundButton size="lg" icon="check" label={t(S.ask, { n: value })} color="leaf" disabled={!mayPlay} className={at !== null && mayPlay ? 'sg-ask sg-ready' : 'sg-ask'} sound={null} onClick={() => (at === null ? game.move(value) : game.ask(value))} />
           <RoundButton icon="plus" label={t(S.more)} color="white" disabled={!mayPlay} onClick={() => nudge(1)} />
         </div>
       )}

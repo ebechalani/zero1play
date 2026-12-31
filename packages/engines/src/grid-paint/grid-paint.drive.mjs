@@ -59,7 +59,7 @@ check('a round with the mouse, several squares with one stroke', `${GAME}Game&le
 });
 
 // Slowly, so that the next round does not come before somebody has looked.
-check('a stroke that runs on over the last square does not spoil the picture', `${GAME}Game&level=1&speed=0.3`, async (table) => {
+check('a stroke that runs on over the last square does not spoil the picture', `${GAME}Game&level=1&speed=0.05`, async (table) => {
   const { page } = table;
   const goal = await read(page, 'model');
   const cols = await columnsOf(page, 'sheet');
@@ -205,6 +205,8 @@ check('free painting: the mouse needs no button, a tap changes the colour, the b
   // The picture plays itself first.
   await completed(page);
   equal('the end', await attempts(table), ['attempt made: correct', 'complete']);
+  const log = await table.log();
+  equal('pictures for the album', log.filter((line) => line.startsWith('keep image/svg+xml, 448 x 348')).length, 1);
 });
 check('free painting: the picture stays as it is when somebody turns the tablet', `${GAME}Free&level=2`, async ({ page }) => {
   for (const index of [0, 7]) await square(page, index).click();

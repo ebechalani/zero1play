@@ -377,10 +377,10 @@
   }
 
   .fam-sign {
-    --size: clamp(1.125rem, var(--face) * 0.32, 3rem);
+    --size: max(clamp(0.75rem, var(--face) * 0.4, 1.125rem), min(var(--face) * 0.32, 3rem));
     position: absolute;
-    top: calc(var(--size) * -0.12);
-    right: calc(var(--size) * -0.16);
+    top: calc(var(--size) * -0.24);
+    right: calc(var(--size) * -0.28);
     display: grid;
     place-items: center;
     box-sizing: border-box;
@@ -422,7 +422,7 @@
     width: max-content;
     max-width: var(--wide);
     height: var(--label);
-    padding-inline: calc(var(--label) * 0.4);
+    padding-inline: calc(var(--label) * 0.32);
     border-radius: 99px;
     background: linear-gradient(to bottom, #fff, #eef2ff);
     box-shadow: 0 max(1.5px, calc(var(--label) * 0.09)) 0 #a9b7e2, 0 0.2rem 0.4rem rgb(20 70 50 / 0.3);
@@ -435,8 +435,16 @@
     font-size: calc(var(--label) * 0.62);
   }
   .fam-name > .z1-fit-text {
+    grid-template-columns: minmax(0, 1fr);
     width: 100%;
     height: 100%;
+  }
+  /* Keeps the width while the letters shrink. Else the box would shrink after them, and they again after the box. */
+  .fam-name > .z1-fit-text::before {
+    content: attr(data-full);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
   }
   .fam-person[data-me] .fam-name {
     background: linear-gradient(to bottom, #fff0ad, #ffcf47);

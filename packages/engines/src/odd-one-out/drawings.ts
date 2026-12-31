@@ -30,8 +30,8 @@ export function outline(shape: Shape, x: number, y: number, r: number): string {
 
 /** Where the face, the belly and the feet are, as shares of the size: a triangle is narrow above, a heart is narrow below. */
 const BUILD: Record<Shape, { face: number; belly: number; feet: number }> = {
-  circle: { face: -0.3, belly: 0.36, feet: 0.3 }, square: { face: -0.36, belly: 0.34, feet: 0.42 }, triangle: { face: -0.08, belly: 0.55, feet: 0.6 }, star: { face: -0.16, belly: 0.34, feet: 0.52 },
-  heart: { face: -0.34, belly: 0.24, feet: 0.2 }, pentagon: { face: -0.28, belly: 0.36, feet: 0.4 }, hexagon: { face: -0.34, belly: 0.32, feet: 0.36 },
+  circle: { face: -0.3, belly: 0.36, feet: 0.3 }, square: { face: -0.36, belly: 0.34, feet: 0.42 }, triangle: { face: -0.08, belly: 0.55, feet: 0.6 }, star: { face: -0.18, belly: 0.4, feet: 0.52 },
+  heart: { face: -0.34, belly: 0.26, feet: 0.2 }, pentagon: { face: -0.28, belly: 0.36, feet: 0.4 }, hexagon: { face: -0.34, belly: 0.32, feet: 0.36 },
 };
 
 /** Dots in one or two rows. The same number always lies the same way. */
@@ -69,7 +69,7 @@ function toy(a: Art, { shape, color, isSmall, isStriped, dots: count, inner }: E
     a.eyes(x, eyeY, eye * 4.2, eye);
     a.cheeks(x, eyeY + eye * 1.7, eye * 7.2, eye * 0.85, 0.4);
     a.smile(x, eyeY + eye * 1.5, eye * 1.9);
-    if (count > 0) dots(a, count, x, y + r * belly, shape === 'star' ? 16.5 : 18.5);
+    if (count > 0) dots(a, count, x, y + r * belly, count > 4 ? (shape === 'star' || shape === 'heart' ? 16.5 : 18.5) : shape === 'star' ? 21 : 24);
     if (inner) {
       a.flat(outline(inner, x, y + r * belly + 5, 47), paint.shade, 0.55);
       a.solid(outline(inner, x, y + r * belly, 47), 'cream');

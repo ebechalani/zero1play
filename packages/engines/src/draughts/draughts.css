@@ -227,6 +227,8 @@
   .dr-taken-row {
     display: flex;
     flex-wrap: wrap;
+    align-content: center;
+    align-items: center;
     justify-content: center;
     width: calc(var(--seat) * 0.86);
     min-height: calc(var(--seat) * 0.36);
@@ -265,6 +267,10 @@
   }
   .mt-table[data-mode='stacked'] .dr-taken[data-empty] {
     opacity: 0.45;
+  }
+  /* The words at the end need the room, and the number tells nothing new. */
+  .mt-table[data-mode='stacked'][data-ended] .mt-side-friend .dr-taken {
+    display: none;
   }
 
   /* ---------- A few words on the board ---------- */

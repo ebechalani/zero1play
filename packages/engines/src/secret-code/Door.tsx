@@ -42,7 +42,7 @@ const SHAKE: Keyframe[] = [0, -7, 6, -4, 3, 0].map((x) => ({ transform: `transla
 export function Door({ game, room, item, env }: DoorProps) {
   const { t, n } = useLocale();
   const door = useRef<HTMLDivElement>(null);
-  const { row, wanted, refusal, isFull, isUnlocked, isTurning, mayPlay, lampAt, ghostAt, nameOf } = game;
+  const { row, wanted, refusal, isFull, isUnlocked, isTurning, mayPlay, lampAt, counts, ghostAt, nameOf } = game;
   const press = usePress<HTMLButtonElement>(() => game.turn());
 
   // The key cannot turn: it shakes its head, and so do the places that are still empty.
@@ -77,10 +77,20 @@ export function Door({ game, room, item, env }: DoorProps) {
                     <button type="button" className="sc-choose" tabIndex={-1} aria-label={t(S.empty, { n: n(place + 1) })} aria-current={place === wanted || undefined} onClick={() => game.choose(place)} />
                   )}
                 </DropTarget>
-                <span className="sc-lamp" data-lit={lamp ?? undefined}>{lamp && <MarkSign mark={lamp} />}</span>
+                {!counts && <span className="sc-lamp" data-lit={lamp ?? undefined}>{lamp && <MarkSign mark={lamp} />}</span>}
               </div>
             );
           })}
+          {counts && (
+            <div className="sc-tally" style={{ '--places': row.length } as CSSProperties} data-lit={counts.isLit || undefined}>
+              {(['here', 'near'] as const).map((mark) => (
+                <span key={mark}>
+                  <MarkSign mark={mark} />
+                  <b key={counts[mark]}>{counts.isLit ? n(counts[mark]) : '–'}</b>
+                </span>
+              ))}
+            </div>
+          )}
         </div>
         <button type="button" className="sc-key" aria-label={t(S.key)} data-ready={(isFull && mayPlay) || undefined} data-turning={isTurning || isUnlocked || undefined} {...press}>
           <span className="sc-key-toy"><Drawing svg={KEY} /></span>

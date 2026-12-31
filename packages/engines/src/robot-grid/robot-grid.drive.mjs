@@ -160,7 +160,8 @@ check('the mouse fills a ring and takes a bead out, and undo brings it back', kn
 check('a ring waits for its first bead, and its number counts while it goes round', demo('Loops', '&hint=2'), async (table) => {
   const { page } = table;
   const last = async () => (await program(table)).at(-1);
-  const number = () => page.locator('.rg-times').innerText();
+  // Without the hidden word that tells a screen reader about the hint.
+  const number = async () => (await page.locator('.rg-times').innerText()).split('\n')[0];
   truthy(`no ring at the end of ${await program(table)}`, (await last()).endsWith('Repeat'));
   equal('the number', await number(), '2');
   // The hint knows what belongs into the ring.

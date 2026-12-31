@@ -14,6 +14,8 @@ const SNORES = [[43, 1300], [50, 1950]] as const;
 const FANFARE = [[72, 0], [76, 130], [79, 260], [84, 390], [79, 560], [84, 690]] as const;
 /** Milliseconds for one press of a shown solution. */
 const PACE = 900;
+/** So long everybody can look at the friends who fall asleep or dance, also when no voice is heard. */
+const LOOKING = 2400;
 
 /** Kindly: whoever thinks a little while pressing manages with so many. */
 export const fewFor = (best: number) => best * 2 + 2;
@@ -60,7 +62,8 @@ export function useHouse({ round, roundIndex, env, api }: Pick<StageProps<Lights
     api.attempt({ question: 'house', correct: true });
     api.attempt({ question: 'few presses', correct: count <= fewFor(round.best), quiet: true });
     const ending = async () => {
-      await api.say(t(round.goal === 'sleep' ? S.goodNight : S.hooray));
+      const looking = new Promise<void>((resolve) => later(resolve, LOOKING));
+      await Promise.all([api.say(t(round.goal === 'sleep' ? S.goodNight : S.hooray)), looking]);
       // The youngest do not count.
       if (env.difficulty === 1) return;
       const [phrase, number] = count <= round.best ? ([FEWEST, count] as const) : ([RIDDLE, round.best] as const);

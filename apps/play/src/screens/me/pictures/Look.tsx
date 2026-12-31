@@ -180,7 +180,7 @@ export function Look({ player, picture, name, place, count, before, after, frien
             {t(K.print)}
           </ToyButton>
         )}
-        <ToyButton color="leaf" icon="room" loading={busy === 'hang'} pressed={isUp} onClick={() => void changeWall()}>
+        <ToyButton color="leaf" icon="room" loading={busy === 'hang'} onClick={() => void changeWall()}>
           {t(isUp ? K.takeDown : K.hang)}
         </ToyButton>
         <RoundButton icon="trash" color="white" label={t(K.throwAway)} onClick={ask} />

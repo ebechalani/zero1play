@@ -317,6 +317,10 @@
   .mt-table[data-mode='stacked'] .mt-seat:has(.ml-rack) .mt-name {
     display: none;
   }
+  /* At the end the words need this row, and the board shows how it went. */
+  .mt-table[data-mode='stacked'][data-ended] .mt-side-friend .mt-extra:has(.ml-rack) {
+    display: none;
+  }
   .mt-extra .ml-waits {
     width: 100%;
     height: 100%;

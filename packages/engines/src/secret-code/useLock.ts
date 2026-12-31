@@ -103,7 +103,7 @@ export function useLock({ round, roundIndex, env, api }: StageProps<SecretCodeCo
     setRefusal({ ...refusal, twin: null });
     setAnswer({ attempt: { row: signs, marks: judge(signs, code) }, lamps: 0 });
   };
-  /** Lamps from the first to the last. Where only the numbers are told, first the good ones, so that nobody learns which peg is meant. */
+  /** What is told, one after the other. Where only the numbers are told, the good ones come first, so that nobody learns which peg is meant. */
   const lampsOf = ({ marks }: Attempt) => (tells === 'count' ? [...marks].sort((a, b) => RANK[a] - RANK[b]) : marks);
 
   const learn = (attempt: Attempt) => {
@@ -197,16 +197,18 @@ export function useLock({ round, roundIndex, env, api }: StageProps<SecretCodeCo
   const shown: Row = env.reveal ? code.map((sign, i) => ({ id: repeats ? `peg-x${i}` : signId(sign), sign })) : row;
   const lampAt = (place: number): Mark | null => {
     if (env.reveal || isUnlocked) return 'here';
-    if (answer) return place < answer.lamps ? lampsOf(answer.attempt)[place]! : null;
-    if (tells === 'count') return isFresh ? lampsOf(tries.at(-1)!)[place]! : null;
+    if (answer) return place < answer.lamps ? answer.attempt.marks[place]! : null;
     const sign = row[place]?.sign;
     return tries.some((attempt) => attempt.marks[place] === 'here' && attempt.row[place] === sign) ? 'here' : null;
   };
+  /** Where only the numbers are told: how many are right, as far as the lock has counted. */
+  const told = env.reveal || isUnlocked ? row.map(() => 'here' as const) : answer ? lampsOf(answer.attempt).slice(0, answer.lamps) : isFresh ? tries.at(-1)!.marks : null;
+  const counts = tells === 'count' ? { isLit: told !== null, here: countOf(told ?? [], 'here'), near: countOf(told ?? [], 'near') } : null;
   const asleep = [...tips.out, ...(tells === 'full' ? signsOut(tries) : [])];
 
   return {
     row: shown, wanted: mayPlay ? wanted : -1, tries, tip, refusal, mayPlay, isFull, isUnlocked,
-    isTurning: answer !== null, asleep, nameOf, describe, lampAt,
+    isTurning: answer !== null, asleep, nameOf, describe, lampAt, counts,
     ghostAt: (place: number) => (mayPlay ? ghostAt(place) : undefined),
     choose: (place: number) => mayPlay && setWanted(place),
     drop, placeFor, turn,

@@ -13,9 +13,8 @@ const face = ({ page }, id) => page.locator(`.fam-person[data-id="${id}"]`);
 const reports = async ({ log }) => (await log()).filter((line) => /^(attempt|complete|ignored)/.test(line));
 const reported = ({ page }, report, times = 1) =>
   page.waitForFunction(([report, times]) => [...document.querySelectorAll('.z1-harness-log li')].filter((line) => line.textContent === report).length >= times, [report, times]);
-const nextRound = ({ page }, i) => page.waitForFunction((i) => document.querySelector('.z1-harness-rounds')?.getAttribute('aria-valuenow') === String(i) || document.querySelector('.fam-stage .fam-hear'), i);
-/** Everybody has popped up, and touches count again. */
-const open = async ({ page }) => page.locator('.fam-hear').waitFor();
+/** A solved round has no button to hear the question. It comes with the next round, when touches count again. */
+const open = ({ page }) => page.locator('.fam-hear').waitFor();
 
 check('a whole game with the mouse, with a mistake in the first round', demo('Game'), async (table) => {
   const rounds = roundsOf({}, 1);
@@ -23,12 +22,10 @@ check('a whole game with the mouse, with a mistake in the first round', demo('Ga
     await open(table);
     if (i === 0) {
       await word(table, choices.find((one) => one !== kin)).click();
-      await table.page.locator('[data-word] [data-state="retry"]').waitFor();
+      await reported(table, 'attempt who: retry');
     }
     await word(table, kin).click();
     await reported(table, 'complete', i + 1);
-    await nextRound(table, i + 1);
-    await table.page.waitForTimeout(1900);
   }
   const all = await reports(table);
   equal('the first round', all.slice(0, 3), ['attempt who: retry', 'attempt who: correct', 'complete']);
@@ -69,8 +66,8 @@ check('with keys only, and the next round has the focus again', demo('Game'), as
   await word(table, kin).focus();
   await page.keyboard.press('Enter');
   await reported(table, 'complete');
-  await page.waitForTimeout(2000);
   await open(table);
+  await page.waitForTimeout(500);
   truthy('the focus is lost', await page.evaluate(() => document.activeElement?.closest('.fam-words') !== null));
 });
 
@@ -106,7 +103,9 @@ check('ten quick taps count as one answer', demo('Game'), async (table) => {
   const [{ kin }] = roundsOf({}, 1);
   await open(table);
   const { x, y } = await table.at(word(table, kin));
-  for (let i = 0; i < 10; i++) await table.page.mouse.click(x, y, { delay: 5 });
+  // All at once. A busy computer would need so long for one after the other that the next round had begun.
+  const session = await table.page.context().newCDPSession(table.page);
+  await Promise.all(Array.from({ length: 10 }, () => ['mousePressed', 'mouseReleased'].map((type) => session.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }))).flat());
   await reported(table, 'complete');
   equal('reports', await reports(table), ['attempt who: correct', 'complete']);
 });

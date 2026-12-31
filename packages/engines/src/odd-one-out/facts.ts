@@ -14,8 +14,11 @@ const KINDS = ['animals', 'fruits', 'vegetables', 'transport', 'music', 'clothes
 /** Strangers may come from these as well. */
 const PLAIN = [...KINDS, 'food', 'home', 'school', 'technology'];
 
+/** Nearly everything can be outdoors, and a snail has bare skin as well. */
+const VAGUE = ['room:outdoors', 'covering:skin'];
+
 /** Whether things with this value make a group that everybody can name. */
-export const isClear = (fact: string, value: string) => (fact === 'category' ? KINDS.includes(value) : fact === 'room' ? value !== 'outdoors' : true);
+export const isClear = (fact: string, value: string) => (fact === 'category' ? KINDS.includes(value) : !VAGUE.includes(`${fact}:${value}`));
 
 /** Pairs that somebody could take for the same: a dog lives on many a farm, and red and green look alike to some eyes. */
 const CLOSE: Record<string, string[]> = {
@@ -26,7 +29,7 @@ const CLOSE: Record<string, string[]> = {
   ],
   habitat: ['farm home', 'farm garden', 'home garden', 'garden forest', 'jungle forest', 'jungle savanna', 'sea polar', 'savanna desert'],
   movement: ['walk hop'],
-  covering: ['scales shell'],
+  covering: ['scales shell', 'skin shell'],
   travels: ['air space'],
 };
 

@@ -73,9 +73,9 @@ export function planRoom({ width, height, count, scale, least }: { width: number
     return { into, inside: inRow > best.width * 0.7 ? { ...best, cols: others, rows: 1, width: inRow, height: inRow } : best };
   };
   const [beneath, next] = [side({ x: gap / 2, y: gap, width: width - gap, height: rest * 0.62 }), side({ x: gap, y: gap, width: (width - 3 * gap) * 0.74, height: rest })];
-  // The one that leaves must not look much smaller than the others.
-  const besideIt = width - next.into.width - 3 * gap;
-  const isWide = Math.min(next.inside.width, besideIt * 1.1) > Math.min(beneath.inside.width, (rest * 0.38 - 2 * gap) * 1.1);
+  /** One row looks best, and the one that leaves must not be much smaller than the others. */
+  const worth = ({ inside: { rows, width: size } }: typeof next, forOdd: number) => Math.min(size, forOdd * 1.1) * (rows === 1 ? 1.35 : 1);
+  const isWide = worth(next, width - next.into.width - 3 * gap) > worth(beneath, rest * 0.38 - 2 * gap);
   const { into: groupBox, inside } = isWide ? next : beneath;
   const [matWidth, matHeight] = [inside.cols * inside.width + (inside.cols - 1) * inside.gap + 2 * pad, inside.rows * inside.width + (inside.rows - 1) * inside.gap + 2 * pad];
   // Below each other, or side by side with the one that leaves. Its box holds the hand that waves, too.

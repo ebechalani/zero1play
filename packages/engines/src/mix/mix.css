@@ -30,17 +30,19 @@
     position: absolute;
     display: grid;
     place-items: center;
-    height: 16%;
-    padding-inline: 2%;
-    border-radius: 999px;
+    min-height: 16%;
+    padding: 0.1em 0.55em;
+    border-radius: 0.95em;
     background: linear-gradient(to bottom, #fffdf6, #ffefc9);
     box-shadow: 0 2px 0 rgb(60 36 90 / 0.35);
-    font-size: calc(var(--tall) * 0.085);
+    /* The friend is small on a phone, and its word has to be read all the same. */
+    font-size: max(12px, calc(var(--tall) * 0.085));
     line-height: 1.15;
     text-align: center;
+    transform: translate(-50%, -50%);
   }
-  .mix-friend[data-on='pot'] .mix-wanted { top: 75%; left: 39%; width: 41%; }
-  .mix-friend[data-on='ball'] .mix-wanted { top: 75%; left: 38%; width: 38%; }
+  .mix-friend[data-on='pot'] .mix-wanted { top: 83%; left: 59.5%; min-width: 41%; }
+  .mix-friend[data-on='ball'] .mix-wanted { top: 83%; left: 57%; min-width: 38%; }
 
   .mix-bubble {
     position: absolute;

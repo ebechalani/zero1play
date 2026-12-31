@@ -61,7 +61,7 @@ export type SecretCodeRound = LockRound | NumberRound;
 
 const LOCK = {
   each: text('Open the lock! Put in the signs and turn the key.', 'Ouvre la serrure ! Place les signes et tourne la clé.', 'لِنَفْتَحِ الْقُفْل! نَضَعُ الرُّمُوزَ وَنُدِيرُ الْمِفْتَاح.'),
-  count: text('Open the lock! It only tells how many signs are right.', 'Ouvre la serrure ! Elle dit seulement combien de signes sont justes.', 'لِنَفْتَحِ الْقُفْل! يُخْبِرُنَا كَمْ رَمْزًا كَانَ صَحِيحًا.'),
+  count: text('Open the lock! It counts the right signs.', 'Ouvre la serrure ! Elle compte les signes justes.', 'لِنَفْتَحِ الْقُفْل! هُوَ يَعُدُّ الرُّمُوزَ الصَّحِيحَة.'),
   twice: text('Open the lock! The same sign can be there twice.', 'Ouvre la serrure ! Un même signe peut y être deux fois.', 'لِنَفْتَحِ الْقُفْل! قَدْ يَتَكَرَّرُ الرَّمْزُ نَفْسُه.'),
 };
 const NUMBER = text('I am thinking of a number. Can you find it?', 'Je pense à un nombre. Tu le trouves ?', 'أُفَكِّرُ فِي عَدَدٍ. هَلْ نَجِدُه؟');

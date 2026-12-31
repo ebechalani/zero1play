@@ -92,13 +92,13 @@ export interface Tree {
 }
 
 export const BIGGEST = 170;
-/** Names are never smaller than this, also on a phone. */
+/** Names are not smaller than this on a phone. Only below a tiny face they are, because they would hide it. */
 const SMALLEST_LABEL = 17;
 /** Half of a name hangs below the face. Then a ribbon needs some room before the next face begins. */
 const LABEL = 0.23;
 const RIBBON = 0.16;
 
-const labelFor = (face: number) => Math.max(SMALLEST_LABEL, face * LABEL);
+const labelFor = (face: number) => Math.max(Math.min(SMALLEST_LABEL, face * 0.42), face * LABEL);
 
 /** The biggest face that fits. `box` is the height of something more below every name. */
 export function faceFor({ cols, rows }: Pick<Seats, 'cols' | 'rows'>, { width, height }: { width: number; height: number }, box = 0): number {

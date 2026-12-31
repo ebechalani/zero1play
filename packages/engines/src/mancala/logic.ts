@@ -55,7 +55,7 @@ export const mancala: EngineLogic<MancalaConfig, MancalaRound> = {
   createConfig: ({ catalog, preset }) => zMancalaConfig.parse(startingConfig('mancala', catalog, preset)),
   instructions: ({ levels }, difficulty) =>
     levels[difficulty].chain
-      ? text('Sow, and harvest twos and threes over there, even several pits at once!', 'Sème, et récolte les 2 et les 3 en face, même plusieurs trous à la fois !', 'لِنَزْرَعْ، وَنَحْصُدْ كُلَّ اثْنَتَيْنِ أَوْ ثَلَاثٍ فِي الْمُقَابِلِ، حَتَّى مِنْ عِدَّةِ حُفَرٍ مَعًا!')
+      ? text('Sow, and harvest twos and threes, even several pits at once!', 'Sème, et récolte les 2 et les 3, même plusieurs trous à la fois !', 'لِنَزْرَعْ، وَنَحْصُدْ كُلَّ اثْنَتَيْنِ أَوْ ثَلَاثٍ مِنْ عِدَّةِ حُفَرٍ!')
       : text('Sow your seeds, and harvest twos and threes over there!', 'Sème tes graines, et récolte les 2 et les 3 en face !', 'لِنَزْرَعِ الْبُذُورَ، وَنَحْصُدْ كُلَّ اثْنَتَيْنِ أَوْ ثَلَاثٍ فِي الْمُقَابِل!'),
   resourceIds: () => [],
   slots: [],

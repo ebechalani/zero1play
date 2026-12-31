@@ -130,7 +130,7 @@ export function Table({ round, env, plan, laid, isActive, mood, envied, signOf, 
             data-calls={calls?.(i)}
             style={{ ...placeAt(seats[i]), '--friend': `${seat.friend}px` } as CSSProperties}
           >
-            <Hopping count={have} hellos={hellos[i]} speed={env.speed} isCalm={env.reducedMotion} className="share-friend" style={{ bottom: seats[i].height - seat.plate.y - seat.friend * 0.12, '--turn': i, scale: own?.kind === 'fewer' ? 0.84 : own?.kind === 'more' ? 0.9 : undefined } as CSSProperties}>
+            <Hopping count={have} hellos={hellos[i]} speed={env.speed} isCalm={env.reducedMotion} blinks={env.paused ? null : i} className="share-friend" style={{ bottom: seats[i].height - seat.plate.y - seat.friend * 0.12, '--turn': i, scale: own?.kind === 'fewer' ? 0.84 : own?.kind === 'more' ? 0.9 : undefined } as CSSProperties}>
               <Friend id={friend} look={lookOf(i)} mood={mood === 'calm' && envied?.by.includes(i) ? 'curious' : mood} hasHat={own?.kind === 'more'} />
             </Hopping>
             <span className="share-paws-place" style={{ top: seat.plate.y - seat.friend * 0.08, width: seat.friend }}><Paws id={friend} /></span>
@@ -217,8 +217,8 @@ function WishSign({ wish, resource, size, at, label, onPress }: { at: CSSPropert
   );
 }
 
-/** A friend nods when something lands on the plate. */
-function Hopping({ count, hellos, speed, isCalm, children, ...rest }: { count: number; hellos: number; speed: number; isCalm: boolean; className: string; style: CSSProperties; children: ReactNode }) {
+/** A friend nods when something lands on the plate, and blinks now and then: `blinks` is the turn, so that not all do it together. */
+function Hopping({ count, hellos, speed, isCalm, blinks, children, ...rest }: { count: number; hellos: number; speed: number; isCalm: boolean; blinks: number | null; className: string; style: CSSProperties; children: ReactNode }) {
   const element = useRef<HTMLSpanElement>(null);
   const before = useRef({ count, hellos });
   useEffect(() => {
@@ -226,6 +226,15 @@ function Hopping({ count, hellos, speed, isCalm, children, ...rest }: { count: n
     before.current = { count, hellos };
     if (isMore && !isCalm) element.current!.animate([{ transform: 'none' }, { transform: 'translateY(4%) scale(1.04, .95)', offset: 0.35 }, { transform: 'translateY(-4%) scale(.98, 1.03)', offset: 0.7 }, { transform: 'none' }], { duration: 380 / speed, easing: 'ease-out' });
   }, [count, hellos, isCalm, speed]);
+  useEffect(() => {
+    if (isCalm || blinks === null) return;
+    // An animation without an end would draw every friend again in every picture of the screen.
+    const blink = () => {
+      for (const eye of element.current!.querySelectorAll('.share-eye')) eye.animate([{ transform: 'none' }, { transform: 'scaleY(.08)' }, { transform: 'none' }], { duration: 240 / speed });
+    };
+    const timer = setInterval(blink, (4300 + blinks * 730) / speed);
+    return () => clearInterval(timer);
+  }, [isCalm, blinks, speed]);
   return <span ref={element} {...rest}>{children}</span>;
 }
 

@@ -8,8 +8,9 @@ const pit = ({ page }, place) => page.locator(`[data-place="${place}"]`);
 const tool = ({ page }, name) => page.getByRole('button', { name, exact: true });
 const beside = ({ page }) => page.getByRole('switch').click();
 /** The child may sow, or everything is over. */
-const ready = ({ page }) => page.waitForFunction(() => document.querySelector('.mc-board[data-open], .mt-says'), null, { timeout: 60_000 });
-const isOver = ({ page }) => page.evaluate(() => document.querySelector('.mt-says') !== null);
+const ready = ({ page }) => page.waitForFunction(() => document.querySelector('.mc-board[data-open], .mt-says') ?? document.body.textContent.includes('complete'), null, { timeout: 60_000 });
+/** On a slow computer the last words can be over before anybody has looked. */
+const isOver = async ({ page, log }) => (await page.evaluate(() => document.querySelector('.mt-says') !== null)) || (await log()).includes('complete');
 /** Seeds in every pit, from the lower left counter-clockwise, as they are seen. */
 const seeds = ({ page }) => page.evaluate(() => [...document.querySelectorAll('.mc-pit')].map((_, i) => Number(document.querySelectorAll('.mc-sign[data-of]')[i].textContent)));
 const stores = ({ page }) => page.evaluate(() => [...document.querySelectorAll('.mc-score')].map((sign) => Number(sign.textContent)));

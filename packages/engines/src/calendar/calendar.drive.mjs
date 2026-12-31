@@ -32,7 +32,7 @@ check('find: another day first, then the right one with a mouse', demo('Game'), 
   const { page } = table;
   const goal = Number(await page.locator('.cal-leaf-main').textContent());
   await day(page, goal === 1 ? 2 : goal - 1).click();
-  await page.locator('.cal-day[data-state="retry"]').waitFor();
+  equal('a miss', await lines(table, 'attempt'), ['attempt day: retry']);
   await day(page, goal).click();
   equal('the ring lies on', await ringOn(page), goal);
   await day(page, goal === 1 ? 3 : 1).click();
@@ -93,14 +93,12 @@ check('find: the arrow keys turn the page at its edge', demo('Far'), async (tabl
   const title = () => page.locator('.cal-title').getAttribute('aria-label');
   const before = await title();
   const isLast = (await page.locator('.cal-turn[data-by="1"][aria-disabled]').count()) > 0;
-  for (let i = 0; i < 6; i++) await page.keyboard.press(isLast ? 'ArrowUp' : 'ArrowDown');
+  // On the last page there is only the way back, before the first day.
+  for (let i = 0; i < 6 && (await title()) === before && !isLast; i++) await page.keyboard.press('ArrowDown');
   if (isLast) await page.keyboard.press('ArrowLeft');
-  if (isLast) await page.keyboard.press('Shift+Tab');
-  for (let i = 0; i < 7 && !isLast && (await title()) === before; i++) await page.keyboard.press('ArrowRight');
-  if (!isLast) {
-    truthy('another month', (await title()) !== before);
-    equal('the focus went along', (await active(page)).day, '1');
-  }
+  truthy('another month', (await title()) !== before);
+  if (!isLast) equal('the focus went along', (await active(page)).day, '1');
+  else truthy('the focus went along', Number((await active(page)).day) > 27);
 });
 check('find: nothing happens while the game is paused', demo('Game', '&paused=1'), async (table) => {
   const { page } = table;
@@ -129,7 +127,7 @@ check('count: a wrong day, then across the end of the month', demo('Until', '&le
   const goal = await page.locator('.cal-goal-day b').textContent();
   truthy('the card knows the day', Number(goal) > 0);
   const tiles = page.locator('.cal-tiles button');
-  for (let i = 0; i < 3 && (await count(table, 'attempt days: correct')) === 0; i++) await tiles.nth(i).click();
+  for (let i = 0; i < 3 && (await count(table, 'attempt days: correct')) === 0; i++) await pressAt(table, tiles.nth(i));
   await completed(table);
   equal('the ring lies on', await ringOn(page), Number(goal));
 });
@@ -163,7 +161,10 @@ check('count: a shown solution walks the whole way in time and does not count', 
 /* ---------- The round year ---------- */
 
 const NEXT = '.cal-gap:has(.cal-hollow[data-next])';
-const nextId = (page) => page.locator(NEXT).getAttribute('data-target');
+const nextId = async (page) => (await page.locator(NEXT).getAttribute('data-target')).replace('place ', '');
+const placeOf = (id) => `place ${id}`;
+/** The piece has landed where it belongs. */
+const landed = (page, id) => page.waitForFunction((id) => document.querySelector(`[data-piece="${id}"]`)?.closest('[data-target]')?.dataset.target === `place ${id}`, id);
 const loose = (table, id) => table.page.locator(`.cal-ring-tray [data-piece="${id}"]`);
 
 check('year: pieces are dragged with a mouse, and a wrong one goes back', demo('Year', '&level=1'), async (table) => {
@@ -171,16 +172,16 @@ check('year: pieces are dragged with a mouse, and a wrong one goes back', demo('
   const gaps = await page.locator('.cal-gap').count();
   const first = await nextId(page);
   const other = await page.locator('.cal-ring-tray [data-piece]').evaluateAll((pieces, first) => pieces.map((piece) => piece.dataset.piece).find((id) => id !== first), first);
-  await table.mouse(await table.at(loose(table, other)), await table.at(table.target(first)));
+  await table.mouse(await table.at(loose(table, other)), await table.at(table.target(placeOf(first))));
   await table.settled();
   equal('it lies in the tray', await table.whereIs(other), null);
   // It fits where it belongs, although another place glows.
-  await table.mouse(await table.at(loose(table, other)), await table.at(table.target(other)));
+  await table.mouse(await table.at(loose(table, other)), await table.at(table.target(placeOf(other))));
   await table.settled();
-  equal('its own place', await table.whereIs(other), other);
+  equal('its own place', await table.whereIs(other), placeOf(other));
   for (let i = 1; i < gaps; i++) {
     const id = await nextId(page);
-    await table.mouse(await table.at(loose(table, id)), await table.at(table.target(id)));
+    await table.mouse(await table.at(loose(table, id)), await table.at(table.target(placeOf(id))));
     await table.settled();
   }
   await completed(table);
@@ -192,7 +193,7 @@ check('year: eleven months with taps on a phone, more than the tray holds', demo
   for (let i = 0; i < gaps; i++) {
     const id = await nextId(page);
     await table.tap(loose(table, id));
-    await page.waitForFunction((id) => document.querySelector(`[data-piece="${id}"]`)?.closest('[data-target]')?.dataset.target === id, id);
+    await landed(page, id);
     await table.settled();
   }
   await completed(table);
@@ -205,7 +206,7 @@ check('year: with keys only', demo('Year', '&level=2&hint=2'), async (table) => 
     const id = await nextId(page);
     await tabTo(page, `.cal-ring-tray [data-piece="${id}"]`);
     await page.keyboard.press('Enter');
-    await page.waitForFunction((id) => document.querySelector(`[data-piece="${id}"]`)?.closest('[data-target]')?.dataset.target === id, id);
+    await landed(page, id);
     await table.settled();
   }
   await completed(table);

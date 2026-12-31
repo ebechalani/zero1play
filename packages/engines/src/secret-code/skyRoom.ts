@@ -27,7 +27,7 @@ const clamp = (value: number, low: number, high: number) => Math.min(high, Math.
 
 export function skyRoom({ width, height }: Size, kind: LineKind, max: number, hasButtons: boolean, scale = 1): SkyRoom {
   const isLow = hasButtons && height < 330 && width > height * 1.5;
-  const buttons = hasButtons ? clamp(Math.min(width, height) * 0.13, 56, 92) : 0;
+  const buttons = hasButtons ? clamp(Math.min(width, height) * 0.16, 64, 96) : 0;
   const inner: Size = { width: width - (isLow ? buttons * 1.5 : 0), height: height - (hasButtons && !isLow ? buttons * 1.35 : 0) };
   let [cols, rows, stone] = [max, 1, 0];
   if (kind === 'stones') {
@@ -36,7 +36,7 @@ export function skyRoom({ width, height }: Size, kind: LineKind, max: number, ha
     cols = Math.ceil(max / rows);
     stone = sizeOf(rows);
   }
-  const strip = kind === 'stones' ? stone * 1.12 * rows + 16 : clamp(inner.height * 0.24, 58, 130);
+  const strip = kind === 'stones' ? stone * 1.12 * rows + 16 : clamp(inner.height * 0.2, 72, 112);
   const sky = { width: inner.width, height: inner.height - strip };
   // The balloon rises and sinks by a share of the sky, and never leaves it.
   const balloon = clamp(Math.min(sky.height * 0.62, sky.width * 0.46), 40, 330 * scale);

@@ -92,8 +92,9 @@ check('neighbours: the wagon that is asked for lies beside the one that glows', 
     const place = await page.evaluate(() => Number(document.querySelector('.train-place[data-next]').dataset.wagon));
     const clue = await page.evaluate(() => Number(document.querySelector('.train-place[data-clue]').dataset.wagon));
     equal('how far they are from each other', Math.abs(place - clue), 1);
-    await page.waitForFunction((count) => [...document.querySelectorAll('.z1-harness-log li')].filter((line) => /^say "What was/.test(line.textContent)).length === count, i + 1);
-    truthy('the right word', (await table.log()).filter((line) => /^say "What was/.test(line)).at(-1).includes(place > clue ? 'behind' : 'in front'));
+    await page.waitForFunction((count) => [...document.querySelectorAll('.z1-harness-log li')].filter((line) => line.textContent.startsWith('say "What was')).length === count, i + 1);
+    truthy('the right word', (await table.log()).filter((line) => line.startsWith('say "What was')).at(-1).includes(place > clue ? 'behind' : 'in front'));
+    truthy('it stands on the sign as well', (await page.locator('.train-sign').textContent()).includes(place > clue ? 'behind' : 'in front'));
     await table.piece(order[place]).click();
     await table.settled();
   }

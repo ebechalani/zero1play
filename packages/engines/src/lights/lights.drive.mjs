@@ -14,6 +14,7 @@ async function house({ page }, reach = 'cross') {
   return { size: Math.sqrt(windows.length), reach, lit, labels: windows.map(({ label }) => label) };
 }
 const moons = ({ page }) => page.evaluate(() => [...document.querySelectorAll('.lo-window[data-moon]')].map((one) => Number(one.dataset.place)));
+const hasMoons = ({ page }, count) => page.waitForFunction((count) => document.querySelectorAll('.lo-window[data-moon]').length === count, count);
 const reports = async ({ log }) => (await log()).filter((line) => /^(attempt|solved|complete|ignored)/.test(line));
 const logged = ({ page }, line) => page.waitForFunction((line) => [...document.querySelectorAll('.z1-harness-log li')].some(({ textContent }) => textContent === line), line);
 const isLit = ({ page }, count) => page.waitForFunction((count) => document.querySelectorAll('.lo-window[data-lit]').length === count, count);
@@ -61,13 +62,13 @@ check('with keys only', demo('Game', '&round=2'), async (table) => {
 check('one hint is good for one press, the second one leads to the end, also after a wrong press', demo('Game', '&level=3'), async (table) => {
   const start = await house(table);
   await tool(table, 'Hint').click();
-  const [first, ...more] = await moons(table);
-  equal('more moons', more, []);
+  await hasMoons(table, 1);
+  const [first] = await moons(table);
   truthy('the moon is wrong', shortest(start, start.lit, 0) & (1 << first));
   await place(table, first).click();
-  equal('the moons after the press', await moons(table), []);
+  await hasMoons(table, 0);
   await tool(table, 'Hint').click();
-  equal('all moons', (await moons(table)).length, cellsOf(shortest(start, start.lit, 0)).length - 1);
+  await hasMoons(table, cellsOf(shortest(start, start.lit, 0)).length - 1);
   // Somewhere without a moon.
   const all = await moons(table);
   const wrong = [...Array(25).keys()].find((cell) => !all.includes(cell));

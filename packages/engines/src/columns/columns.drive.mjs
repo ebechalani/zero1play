@@ -26,8 +26,8 @@ check('plus with the keys on the screen, without anything to carry', demo('Game'
   await pad(table, digits[0]);
   equal('next place', await chosen(table), 'result-1');
   // A wrong digit shakes its head, and the place stays open.
-  await pad(table, (digits[1] + 1) % 10);
-  await table.page.locator('.cs-tried').waitFor();
+  // It stays for a moment only, so the look begins before the key: a busy machine would miss it.
+  await Promise.all([table.page.waitForSelector('.cs-tried'), pad(table, (digits[1] + 1) % 10)]);
   equal('still there', await chosen(table), 'result-1');
   await table.page.locator('.cs-tried').waitFor({ state: 'detached' });
   await pad(table, digits[1]);

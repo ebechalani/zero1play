@@ -48,7 +48,6 @@
   .share-paws-place { z-index: 3; left: calc(50% - var(--friend) / 2); pointer-events: none; }
   .share-paws { display: block; width: 100%; overflow: visible; }
   .share-head { transform-origin: 0 40px; }
-  .share-eye { animation: share-blink calc(var(--time) * 5.3) calc(var(--turn) * var(--time) * -0.83) infinite; }
   [data-mood='happy'] .share-head { animation: share-dance calc(var(--time) * 0.62) calc(var(--turn) * var(--time) * -0.13) ease-in-out infinite alternate; }
 
   .share-plate {
@@ -245,10 +244,6 @@
   [data-motion='reduced'] .share-stage *::before { animation: none !important; }
 }
 
-@keyframes share-blink {
-  0%, 95%, 100% { transform: scaleY(1); }
-  97.500% { transform: scaleY(0.08); }
-}
 @keyframes share-dance {
   from { transform: rotate(-5deg) translateY(0); }
   to { transform: rotate(5deg) translateY(-7px); }

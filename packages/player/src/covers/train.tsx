@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import { Drawing } from '@zero1/art';
+import { CharacterView } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { Load } from '@zero1/engines/train/loads.ts';
 import { coveredWagon, loadOf, locomotive, openWagon, wheel } from '@zero1/engines/train/wagons.ts';
-import { Scene, type EngineCover } from './parts.tsx';
+import { CORE_CHARACTER, Scene, type EngineCover } from './parts.tsx';
 
 const units = (value: number) => `${(value / 1.2).toFixed(2)}cqw`;
 
@@ -52,6 +53,13 @@ export const cover: EngineCover = {
         </Scene>
         <At x={place(5, 41.6)} y={35} width={41.6} height={29.9} flip={flip}>
           <Drawing svg={locomotive()} />
+        </At>
+        <At x={place(31.4, 11.5)} y={40.1} width={11.5} height={10.9}>
+          <span style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: '22%' }}>
+            <span style={{ position: 'absolute', left: '-14%', top: '4%', width: '128%' }}>
+              <CharacterView id={CORE_CHARACTER} expression="happy" still />
+            </span>
+          </span>
         </At>
         {[12.9, 20.4, 36.4].map((x, i) => (
           <At key={x} x={place(x - (i === 2 ? 4.2 : 3.2), i === 2 ? 8.4 : 6.4)} y={i === 2 ? 56.4 : 58.4} width={i === 2 ? 8.4 : 6.4} height={i === 2 ? 8.4 : 6.4}>

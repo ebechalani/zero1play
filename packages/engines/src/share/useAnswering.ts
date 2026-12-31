@@ -1,10 +1,11 @@
 // "How many does each one get, and how many are left?" Every number is tried out on the table: with too
 // many the last ones get nothing, with too few something stays on the platter. The right one is dealt out.
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { heard, showPace, useEnding, type StageProps } from '@zero1/engine-sdk';
 import type { ShareConfig, ShareRound } from './logic.ts';
 import { allTogether, isShared, move, nextMove, solutionFrom, tryOut, type Laid } from './sharing.ts';
 import { S } from './strings.ts';
+import { usePace } from './usePace.ts';
 import { useVoice } from './useVoice.ts';
 
 /** `each` and `rest` are the two questions. Then everything is dealt out. */
@@ -60,26 +61,31 @@ export function useAnswering({ round, env, api }: Pick<StageProps<ShareConfig, S
     void say(S.howManyLeft);
   };
 
-  const pace = useRef(0);
+  const steps = usePace();
+  const pace = useEffectEvent(() => (env.reducedMotion ? 0 : steps.pace()));
   const deal = useEffectEvent(() => {
-    const next = nextMove(laid, round);
-    if (!next) return;
-    if (next.to === 'jar') knock();
-    else if (typeof next.to === 'number') ring(laid.plates[next.to].length + 1);
-    setLaid(move(laid, next.thing, next.to));
+    let now = laid;
+    for (let due = steps.due(); due > 0; due--) {
+      const next = nextMove(now, round);
+      if (!next) break;
+      if (next.to === 'jar') knock();
+      else if (typeof next.to === 'number') ring(now.plates[next.to].length + 1);
+      now = move(now, next.thing, next.to);
+    }
+    setLaid(now);
   });
   const prepare = useEffectEvent(() => {
-    const steps = solutionFrom(laid, round).length;
-    pace.current = reveal ? showPace(steps, QUICKLY / speed) : Math.min(QUICKLY, DEALING / Math.max(1, steps)) / speed;
+    const count = solutionFrom(laid, round).length;
+    steps.begin(reveal ? showPace(count, QUICKLY / speed) : Math.min(QUICKLY, DEALING / Math.max(1, count)) / speed);
   });
   useEffect(() => {
     if (isDealing) prepare();
   }, [isDealing]);
   useEffect(() => {
     if (!isDealing || isDone || (paused && !reveal)) return;
-    const timer = setTimeout(deal, env.reducedMotion ? 0 : pace.current);
+    const timer = setTimeout(deal, pace());
     return () => clearTimeout(timer);
-  }, [isDealing, isDone, paused, reveal, laid, env.reducedMotion]);
+  }, [isDealing, isDone, paused, reveal, laid]);
 
   const finish = useEffectEvent(() => {
     if (reveal) return;

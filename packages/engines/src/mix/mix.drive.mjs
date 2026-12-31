@@ -59,6 +59,32 @@ check('the wrong pair is heard, and the next touch starts anew', demo('Game'), a
   await logged(table, 'complete');
 });
 
+check('taking a wrong drop away is no second mistake', demo('Game'), async (table) => {
+  const recipe = RECIPES[await wanted(table)];
+  const other = ['red', 'yellow', 'blue'].find((paint) => !recipe.includes(paint));
+  await tube(table, recipe[0]).click();
+  await tube(table, other).click();
+  await holds(table, 2);
+  await dish(table).click();
+  await logged(table, 'attempt color: retry');
+  await tally(table, recipe[0]).click();
+  await holds(table, 1);
+  await table.page.waitForFunction((other) => document.querySelector('.mix-bubble b')?.textContent === other, other);
+  equal('the reports', await reports(table), ['attempt color: retry']);
+});
+
+check('one quick pull with the mouse is enough for the spoon', demo('Game'), async (table) => {
+  const { mouse } = table.page;
+  for (const paint of RECIPES[await wanted(table)]) await tube(table, paint).click();
+  await holds(table, 2);
+  const { x, y, width, height } = await dish(table).boundingBox();
+  await mouse.move(x + width * 0.8, y + height * 0.5);
+  await mouse.down();
+  await mouse.move(x + width * 0.2, y + height * 0.6);
+  await mouse.up();
+  await logged(table, 'complete');
+});
+
 check('a finger goes around in the paint', demo('Game'), async (table) => {
   const recipe = RECIPES[await wanted(table)];
   for (const paint of recipe) await table.tap(tube(table, paint));

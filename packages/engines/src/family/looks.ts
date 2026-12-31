@@ -54,7 +54,7 @@ export function dress(people: readonly Someone[], rng: Rng): Map<string, Look> {
   const common = rng.int(0, 4);
   for (const { id, sex, age, parents } of people) {
     const [one, other] = parents.map((parent) => looks.get(parent)!);
-    const skin = one && other ? Math.round((one.skin + other.skin) / 2 + rng.pick([-0.3, 0.3])) : (one?.skin ?? Math.max(0, Math.min(5, common + rng.int(-1, 1))));
+    const skin = one && other ? Math.max(0, Math.round((one.skin + other.skin) / 2 + rng.pick([-0.3, 0.3]))) : (one?.skin ?? Math.max(0, Math.min(5, common + rng.int(-1, 1))));
     const hair = parents.length > 0 ? young.get(rng.pick(parents))! : skin > 3 ? rng.int(0, 1) : rng.pick(skin === 3 ? [0, 0, 1, 2] : [0, 1, 1, 2, 2, 3, 4]);
     young.set(id, hair);
     const isOld = age === 'old' || age === 'great';

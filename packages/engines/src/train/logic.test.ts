@@ -2,8 +2,8 @@ import { createRng, EMPTY_CATALOG, zResource, type Difficulty, type PlanContext 
 import { unvowelledWords } from '@zero1/i18n/vowels.ts';
 import { expect, it } from 'vitest';
 import { LOADS, twinOf, type Load } from './loads.ts';
-import { askedIn, FEWEST, orderOf, TASKS, train, type TrainRound } from './logic.ts';
-import { AROUND, GAP, LOCO, planRoom, TALL } from './plan.ts';
+import { askedIn, FEWEST, instructionOf, orderOf, TASKS, train, type TrainRound } from './logic.ts';
+import { AROUND, GAP, LOCO, planRoom, planSign, TALL } from './plan.ts';
 import { NAMES, PAPER, S } from './strings.ts';
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1);
@@ -71,6 +71,13 @@ it('says a task only when it is a new one', () => {
   expect(train.plan(LOADED, context(2)).some(({ isNew }) => isNew)).toBe(false);
 });
 
+it('leaves open what to do when a level has several tasks, so that nothing contradicts the round', () => {
+  expect(train.plan(LOADED, context(3)).every(({ isMixed }) => isMixed)).toBe(true);
+  expect(train.plan(LOADED, context(2)).some(({ isMixed }) => isMixed)).toBe(false);
+  expect(train.instructions(LOADED, 3).en).toBe('Look closely at the train!');
+  expect(train.instructions(LOADED, 2)).toEqual(instructionOf('same'));
+});
+
 it('turns the train around only when it is asked for backwards', () => {
   expect(orderOf({ task: 'backwards', train: ['a', 'b', 'c'] })).toEqual(['c', 'b', 'a']);
   expect(orderOf({ task: 'same', train: ['a', 'b', 'c'] })).toEqual(['a', 'b', 'c']);
@@ -103,16 +110,17 @@ it('copes with four pictures, and never offers two things with the same name', (
 it('fits every stage, with wagons that a finger can hit', () => {
   const stages = [[340, 380], [360, 420], [370, 600], [560, 250], [640, 300], [744, 760], [1000, 620], [1200, 620], [1500, 900]];
   for (const [width, height] of stages)
-    for (const [wagons, shed] of [[2, 3], [2, 4], [3, 4], [4, 6], [5, 8], [6, 8], [7, 10]]) {
-      const { unit, choice, rows, cols, lines, roof, lamp } = planRoom({ width, height }, { wagons, shed, scale: 1 });
+    for (const [wagons, shed, isSigned] of [[2, 3], [2, 4], [3, 4], [4, 6], [5, 8], [6, 8], [7, 10], [6, 8, 1]]) {
+      const sign = isSigned ? planSign(width, 1).high : 0;
+      const { unit, choice, rows, cols, lines, roof, lamp } = planRoom({ width, height }, { wagons, shed, scale: 1, sign });
       const name = `${wagons} of ${shed} on ${width} × ${height}`;
       expect(rows.flat(), name).toEqual(Array.from({ length: wagons }, (_, i) => i));
       expect(cols * lines, name).toBeGreaterThanOrEqual(shed);
       for (const [i, row] of rows.entries()) expect(row.length * unit * (1 + GAP) + (i === 0 ? LOCO * unit : 0), name).toBeLessThanOrEqual(width - 16);
       expect(cols * choice * (1 + 2 * AROUND), name).toBeLessThanOrEqual(width - 16);
-      expect(rows.length * unit * (TALL + 0.27) + lines * choice * (TALL + 2 * AROUND) + roof + lamp * 0.3 + 24, name).toBeLessThanOrEqual(height);
+      expect(rows.length * unit * (TALL + 0.27) + lines * choice * (TALL + 2 * AROUND) + roof + lamp * 0.3 + 24 + sign, name).toBeLessThanOrEqual(height);
       // The longest trains need the smaller wagons, but nothing that a teacher does not ask for.
-      expect(choice, name).toBeGreaterThanOrEqual(wagons < 7 ? 56 : 46);
+      expect(choice, name).toBeGreaterThanOrEqual(wagons < 7 && !sign ? 56 : 46);
     }
 });
 

@@ -63,7 +63,7 @@ it('keeps nothing on the board of a class, and promises nothing', async () => {
   const finish = await button('Finish');
   await waitFor(() => expect(finish.dataset.call).toBeDefined(), PATIENT);
   fireEvent.click(finish);
-  await screen.findByRole('button', { name: /again/i }, PATIENT);
+  await screen.findByText('Well done, everybody!', undefined, PATIENT);
   expect(app.pictures.getState().pictures).toEqual([]);
   expect(document.querySelector('.z1-frame')).toBeNull();
 }, 90_000);

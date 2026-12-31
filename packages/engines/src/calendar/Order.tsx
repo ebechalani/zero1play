@@ -16,6 +16,9 @@ import { useWords } from './useWords.ts';
 const LEAD = 3;
 const SCALE = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19];
 
+/** A place needs another id than the piece that belongs there. */
+const placeOf = (item: number) => `place ${item}`;
+
 /** Days, seasons or months go around in a ring, and some of them are missing. */
 export function Order({ round, config, env, api }: StageProps<CalendarConfig, OrderRound>) {
   const { ring, gaps, tray } = round;
@@ -47,11 +50,11 @@ export function Order({ round, config, env, api }: StageProps<CalendarConfig, Or
   const slots = trayAfter(round, placed);
 
   const put = (pieceId: string, targetId: string, target: HTMLElement) => {
-    const [piece, place] = [Number(pieceId), Number(targetId)];
-    const correct = piece === place;
-    api.attempt({ question: `place ${place}`, correct });
+    const piece = Number(pieceId);
+    const correct = targetId === placeOf(piece);
+    api.attempt({ question: targetId, correct });
     if (!correct) {
-      if (place === next) setTried([...tried, piece]);
+      if (targetId === placeOf(next)) setTried([...tried, piece]);
       return false;
     }
     api.sparkle(target);
@@ -70,7 +73,7 @@ export function Order({ round, config, env, api }: StageProps<CalendarConfig, Or
   return (
     <DragArea
       env={env} api={api} className="cal-ring-stage" help={words.t(S.tapHelp)} style={{ '--z1-speed': env.speed } as CSSProperties}
-      placeFor={() => (next === undefined ? null : String(next))}
+      placeFor={() => (next === undefined ? null : placeOf(next))}
       onPick={(id) => voice.say(name(Number(id)))}
       onDrop={({ pieceId, targetId, target }) => put(pieceId, targetId, target)}
     >
@@ -92,8 +95,8 @@ export function Order({ round, config, env, api }: StageProps<CalendarConfig, Or
                   );
                 }
                 return (
-                  <DropTarget id={String(item)} label={words.t(S.gap, { number: words.n(place + 1) })} accepts={!isIn} className="cal-gap">
-                    <Hollow id={String(item)} isNext={item === next && !isOver} mark={words.t(S.unknown)} />
+                  <DropTarget id={placeOf(item)} label={words.t(S.gap, { number: words.n(place + 1) })} accepts={!isIn} className="cal-gap">
+                    <Hollow id={placeOf(item)} isNext={item === next && !isOver} mark={words.t(S.unknown)} />
                     {isIn && (
                       <span className="cal-hopper" data-hop={isHopping || undefined}><DragPiece id={String(item)} label={words.t(name(item))} disabled>{piece}</DragPiece></span>
                     )}

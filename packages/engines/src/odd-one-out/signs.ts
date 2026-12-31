@@ -105,7 +105,6 @@ const VALUE_SIGNS: Record<string, () => string> = {
     a.ball(128, 128, 104, 100, 'wood');
     a.line('M128 132q-22 -14 0 -32t46 26t-46 66t-78 -58t74 -86', RAMPS.wood.shade, 14);
   }),
-  'covering:skin': () => sign('skin', (a) => a.ball(128, 128, 104, 100, 'sky')),
 };
 /** A thing that stands for a value without a picture of its own. */
 export const EXAMPLES: Record<string, string> = {

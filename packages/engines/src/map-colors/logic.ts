@@ -53,8 +53,8 @@ export const mapColors: EngineLogic<MapColorsConfig, MapColorsRound> = {
   createConfig: ({ catalog, preset }) => zMapColorsConfig.parse(startingConfig('map-colors', catalog, preset)),
   instructions: ({ form }) =>
     form === 'map'
-      ? text('Let’s paint the island. Neighbours get different colours!', 'Colorie l’île : deux voisins, deux couleurs !', 'لِنُلَوِّنِ الْجَزِيرَة: لِكُلِّ جَارَيْنِ لَوْنَانِ مُخْتَلِفَان!')
-      : text('Let’s light the lamps. Two on one rope get different colours!', 'Allume les lampes : sur une même corde, deux couleurs !', 'لِنُضِئِ الْمَصَابِيح: عَلَى كُلِّ حَبْلٍ لَوْنَانِ مُخْتَلِفَان!'),
+      ? text('Side by side? Never the same colour!', 'Côte à côte ? Jamais la même couleur !', 'لِنُلَوِّنْ كُلَّ جَارَيْنِ بِلَوْنَيْنِ مُخْتَلِفَيْن!')
+      : text('On one rope? Never the same colour!', 'Sur une corde ? Jamais la même couleur !', 'لِنُضِئْ كُلَّ حَبْلٍ بِلَوْنَيْنِ مُخْتَلِفَيْن!'),
   resourceIds: () => [],
   slots: [],
   settings: [

@@ -10,7 +10,7 @@ export const S = defineStrings('mancala', {
 
   feed: { en: 'The other side has no seeds left. Let’s sow some over there!', fr: 'Il n’y a plus de graines en face. Semons-en là-bas !', ar: 'لَا بُذُورَ فِي الْجِهَةِ الْمُقَابِلَة. لِنَزْرَعْ بَعْضَهَا هُنَاكَ!' },
   spared: { en: 'These seeds stay, so that both can go on playing.', fr: 'Ces graines restent là, pour que chacun puisse encore jouer.', ar: 'هٰذِهِ الْبُذُورُ تَبْقَى، لِكَيْ نُتَابِعَ اللَّعِبَ مَعًا.' },
-  gather: { en: 'Everybody keeps the seeds on their side.', fr: 'Chacun garde les graines de son côté.', ar: 'الْبُذُورُ الْبَاقِيَةُ لِصَاحِبِ جِهَتِهَا.' },
+  gather: { en: 'Everybody keeps the seeds on their side.', fr: 'Chacun garde les graines de son côté.', ar: 'كُلُّ لَاعِبٍ يَأْخُذُ الْبُذُورَ الَّتِي فِي جِهَتِهِ.' },
   tip: { en: 'From here, the last seed brings a harvest!', fr: 'D’ici, la dernière graine fait une récolte !', ar: 'الْبَذْرَةُ الْأَخِيرَةُ مِنْ هُنَا تَأْتِي بِالْحَصَاد!' },
 
   won: { en: 'You have harvested more seeds! Well done!', fr: 'Tu as récolté plus de graines ! Bravo !', ar: 'حَصَدْنَا بُذُورًا أَكْثَر! أَحْسَنَّا!' },

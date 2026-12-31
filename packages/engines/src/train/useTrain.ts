@@ -26,6 +26,8 @@ const NEXT_QUESTION = 1000;
 /** Every wagon of the parade has a tone. */
 const SCALE = [60, 64, 67, 72, 76, 79, 84, 88];
 
+const THEN = { same: S.thenSame, backwards: S.thenBackwards, neighbours: S.thenNeighbours };
+
 export const placeId = (place: number) => `place-${place}`;
 const placeOf = (id: string) => Number(id.split('-')[1]);
 
@@ -235,9 +237,17 @@ export function useTrain({ round, hasPictures, table, nameOf, sayName, env, api 
     return steps.slice(0, filled.length + 1).some(({ clue }) => clue === place) ? order[place] : 'covered';
   };
 
+  /** What the voice says stands on the sign as well, unless the instruction beside the friend says it already. */
+  const signText = (): string | null => {
+    if (phase === 'look' || phase === 'leaving') return round.isMixed ? t(THEN[task]) : null;
+    if (task === 'backwards') return t(S.backwards);
+    if (task === 'neighbours' && step) return t(step.place > step.clue ? S.behind : S.before);
+    return round.isMixed ? t(THEN[task]) : null;
+  };
+
   return {
     phase: reveal ? ('build' as const) : phase,
-    order, filled, waiting, isWhole, isDriving, isBuilding, step, standsAt, signal, drop, touch, greet,
+    order, filled, waiting, isWhole, isDriving, isBuilding, step, sign: signText(), standsAt, signal, drop, touch, greet,
     /** Screen readers hear what is asked, those who look see the glow. */
     accepts: (place: number) => (task === 'neighbours' ? place === waiting : open.includes(place)),
     placeFor: () => (waiting === undefined ? null : placeId(waiting)),

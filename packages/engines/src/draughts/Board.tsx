@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { usePress, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useT } from '@zero1/i18n';
 import { usePlaces } from '../kit/match/places.ts';
@@ -7,7 +7,7 @@ import { SIDE_NAMES } from '../kit/match/strings.ts';
 import { Arrows, Token } from './BoardParts.tsx';
 import { colOf, darkCount, EMPTY, isKing, isOf, nameOf, rowOf, sideOf, type Cells, type Size } from './board.ts';
 import './draughts.css';
-import { flyOff, FLIGHT, HOP, hopUp, shake, travel, WALK } from './motion.ts';
+import { flyOff, FLIGHT, HOP, hopUp, shake, travel, useTimers, WALK } from './motion.ts';
 import type { DraughtsMove } from './rules.ts';
 import { S } from './strings.ts';
 import { useCarry, type Point } from './useCarry.ts';
@@ -231,9 +231,8 @@ export function Board(props: BoardProps) {
       if (at < 0 || at === trail.at(-1) || (trail.length === 0 && at === (done.at(-1) ?? from))) return;
       const way = wayTo(moves, from, done, at, trail);
       trail.push(at);
-      if (at === (done.at(-1) ?? from) && !way) setAhead(NOWHERE);
-      if (!way) return;
-      setAhead(way);
+      if (way) setAhead(way);
+      else if (at === (done.at(-1) ?? from)) setAhead(NOWHERE);
     },
     onDrop(point) {
       const { from, steps: done, trail } = pull.current;
@@ -316,15 +315,4 @@ export function Board(props: BoardProps) {
       {children}
     </div>
   );
-}
-
-/** Sounds that come with the hops. They fall silent when something new begins, and when the board goes. */
-function useTimers() {
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const stop = () => {
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
-  };
-  useEffect(() => stop, []);
-  return { stop, after: (ms: number, what: () => void) => void timers.current.push(setTimeout(what, ms)) };
 }

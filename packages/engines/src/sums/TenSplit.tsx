@@ -22,10 +22,10 @@ export function TenSplit({ round: { a, b, fill, rest, answer }, env, api }: Stag
   const isSolved = done === STEPS.length;
   useEnding(isSolved, isHeard, env, api);
   useEffect(() => {
-    if (!isSolved) return;
+    if (!isSolved || env.paused) return;
     const timer = setTimeout(() => setHeard(true), LOOK / env.speed);
     return () => clearTimeout(timer);
-  }, [isSolved, env.speed]);
+  }, [isSolved, env.paused, env.speed]);
 
   const at = env.reveal ? STEPS.length : done;
   const isAsking = at < STEPS.length && !env.paused;

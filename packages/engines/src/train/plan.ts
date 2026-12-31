@@ -12,7 +12,7 @@ export const AIR = 0.12;
 export const AROUND = 0.05;
 /** Pixels: inside the station and the shed. */
 export const EDGE = 12;
-const LARGEST = 190;
+const LARGEST = 290;
 /** A train in one piece is easier to read than one in two rows, as long as its wagons are not smaller than this. */
 const READABLE = 70;
 /** How much bigger the wagons in the shed may be than those on the rails, or how much smaller. */
@@ -32,6 +32,14 @@ export interface Room {
   lamp: number;
 }
 
+/** The sign in the sky says what to do. Pixels: its letters, and the room it takes from the train. */
+export function planSign(width: number, scale: number): { letters: number; high: number } {
+  const letters = Math.round(Math.min(22, Math.max(14, width * 0.021)) * Math.min(1.3, scale));
+  // The longest sentence has less than sixty letters.
+  const lines = Math.ceil((60 * 0.52 * letters) / (width - 80));
+  return { letters, high: Math.round(lines * letters * 1.35 + 14) };
+}
+
 /** The first row carries the locomotive as well, so it has fewer places. */
 function intoRows(wagons: number, rows: number): number[][] {
   const places = Array.from({ length: wagons }, (_, i) => i);
@@ -41,12 +49,12 @@ function intoRows(wagons: number, rows: number): number[][] {
   return [places.slice(0, first), ...Array.from({ length: rows - 1 }, (_, i) => places.slice(first + i * per, first + (i + 1) * per))].filter((row) => row.length > 0);
 }
 
-export function planRoom({ width, height }: Size, { wagons, shed, scale }: { wagons: number; shed: number; scale: number }): Room {
+export function planRoom({ width, height }: Size, { wagons, shed, scale, sign = 0 }: { wagons: number; shed: number; scale: number; sign?: number }): Room {
   const lamp = Math.round(Math.min(88, Math.max(56, height * 0.13)));
   const roof = Math.round(lamp * 0.62);
   const across = width - 2 * EDGE;
   // The lamp stands a little above the roof, and the train must not be behind it.
-  const down = height - roof - lamp * 0.3 - 3 * EDGE;
+  const down = height - roof - lamp * 0.3 - 3 * EDGE - sign;
   const largest = LARGEST * scale;
   let best: Room | undefined;
   let score = 0;

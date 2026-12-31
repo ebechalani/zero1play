@@ -48,11 +48,13 @@ interface SkyProps {
   spot: number;
   /** What is being written. */
   typed?: string;
+  /** The numbers themselves are touched, so the balloon has none until then. */
+  isStones: boolean;
   env: StageEnv;
 }
 
 /** The balloon carries the number. It rises when the secret one is higher, and sinks when it is lower. */
-export function Sky({ game, room, spot, typed, env }: SkyProps) {
+export function Sky({ game, room, spot, typed, isStones, env }: SkyProps) {
   const { t, n } = useLocale();
   const { at, answer, tries, phase, refusal } = game;
   const { sky, balloon } = room;
@@ -60,14 +62,15 @@ export function Sky({ game, room, spot, typed, env }: SkyProps) {
   const y = answer === 'higher' ? -lift : answer === 'lower' ? lift : answer === 'found' ? lift * 0.9 : 0;
   const half = balloon * 0.52;
   const x = Math.min(sky.width - half, Math.max(half, spot));
-  const text = typed ? n(Number(typed)) : at === null || (typed === '' && phase === 'choose') ? '?' : n(at);
+  const isWaiting = phase === 'choose' && !answer && (isStones || typed === '');
+  const text = typed ? n(Number(typed)) : at === null || isWaiting ? '?' : n(at);
   const shown = tries.slice(-Math.max(3, Math.floor((sky.width - 16) / 84)));
   return (
     <div className="sg-sky" style={{ height: sky.height, '--w': `${balloon}px` } as CSSProperties}>
       <Drawing svg={SUN} className="sg-sun" style={{ width: balloon * 0.7 }} />
       <Drawing svg={HILLS} className="sg-hills" />
       <Drawing svg={CLOUD} className="sg-cloud" style={{ left: '8%', top: '42%', width: balloon * 0.8 }} />
-      <Drawing svg={CLOUD} className="sg-cloud" style={{ right: '6%', top: '20%', width: balloon * 1.05 }} />
+      <Drawing svg={CLOUD} className="sg-cloud" style={{ right: '14%', top: '34%', width: balloon * 0.95 }} />
       <ol className="sg-tries" role="list" aria-label={t(S.notes)}>
         {shown.map(({ guess, answer }, i) => (
           <li key={tries.length - shown.length + i} data-answer={answer}>

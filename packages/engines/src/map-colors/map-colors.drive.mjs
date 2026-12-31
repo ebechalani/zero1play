@@ -131,7 +131,7 @@ check('a drop is carried from its pot', `${GAME}Lamps&level=2`, async (table) =>
 });
 
 check('hints show a place and then paint it', `${GAME}Game&level=3`, async ({ page }) => {
-  const bulb = page.getByRole('button', { name: /hint/i });
+  const bulb = page.getByRole('main').getByRole('button', { name: 'Hint' });
   await bulb.click();
   const place = Number(await page.locator('[data-glow]').getAttribute('data-glow'));
   equal('painted', (await colours(page)).filter(Boolean).length, 0);
@@ -145,7 +145,7 @@ check('the solution repairs what was painted, and is over in time', `${GAME}Game
     const at = await pointIn(page, place);
     await page.mouse.click(at.x, at.y);
   }
-  const bulb = page.getByRole('button', { name: /hint/i });
+  const bulb = page.getByRole('main').getByRole('button', { name: 'Hint' });
   for (let i = 0; i < 3; i++) await bulb.click();
   await page.waitForTimeout(7000);
   const [painted, beside] = [await colours(page), await neighbours(page)];

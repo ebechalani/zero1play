@@ -16,7 +16,7 @@ import { placeOf, type PoolView } from './usePool.ts';
 const NEAR = 6;
 /** Thick paint sounds deep. */
 const PITCH: Record<Paint, number> = { red: 60, yellow: 64, blue: 67, white: 72, black: 55 };
-export const HINTS = {
+const HINTS = {
   red: { more: MORE.moreRed, less: MORE.lessRed },
   yellow: { more: MORE.moreYellow, less: MORE.lessYellow },
   blue: { more: MORE.moreBlue, less: MORE.lessBlue },
@@ -56,7 +56,8 @@ export function usePaint({ round, env, api, pool, drip, friend }: PaintOptions) 
   const latest = useRef<Paints>({ mixed: NOTHING, fresh: [] });
   const [paints, setPaints] = useState(latest.current);
   const [isStirring, setStirring] = useState(false);
-  const [isToJudge, setToJudge] = useState(false);
+  /** The chameleon is about to say something: about what was stirred, or about what is left without a drop. */
+  const [toJudge, setToJudge] = useState<'stirred' | 'taken' | null>(null);
   const [isSolved, setSolved] = useState(false);
   const [isHeard, setHeard] = useState(false);
   const [verdict, setVerdict] = useState<{ text: LocalizedText; mood: Mood } | null>(null);
@@ -67,7 +68,7 @@ export function usePaint({ round, env, api, pool, drip, friend }: PaintOptions) 
   const flight = useRef({ batch: 0, count: 0 });
 
   const total = dropsIn(allIn(paints));
-  const isActive = !paused && !reveal && !isSolved && !isStirring && !isToJudge;
+  const isActive = !paused && !reveal && !isSolved && !isStirring && !toJudge;
   const change = (next: Paints) => {
     latest.current = next;
     setPaints(next);
@@ -126,7 +127,7 @@ export function usePaint({ round, env, api, pool, drip, friend }: PaintOptions) 
     api.note(PITCH[paint] - 5, { instrument: 'marimba', seconds: 0.3, volume: 0.4 });
     tell(next);
     if (dropsIn(allIn(next)) === 0) setVerdict(null);
-    else if (at < 0 && next.fresh.length === 0) setToJudge(true);
+    else if (at < 0 && next.fresh.length === 0) setToJudge('taken');
   };
 
   const wipe = () => {
@@ -143,7 +144,7 @@ export function usePaint({ round, env, api, pool, drip, friend }: PaintOptions) 
     const mixed = allIn(latest.current);
     change({ mixed, fresh: [] });
     setStirring(false);
-    setToJudge(!reveal);
+    setToJudge(reveal ? null : 'stirred');
   };
   /** Whatever is still in the air lands at once. */
   const stirPool = (done: () => void) => {
@@ -160,8 +161,8 @@ export function usePaint({ round, env, api, pool, drip, friend }: PaintOptions) 
     stirPool(mixAll);
   };
 
-  const judge = useEffectEvent(() => {
-    setToJudge(false);
+  const judge = useEffectEvent((by: 'stirred' | 'taken') => {
+    setToJudge(null);
     const { mixed } = latest.current;
     const color = mixPaint(mixed);
     const far = distance(color, goal);
@@ -182,14 +183,14 @@ export function usePaint({ round, env, api, pool, drip, friend }: PaintOptions) 
     const text = isNear ? S.near : far < before.current - 2 && before.current < Infinity ? S.closer : S.far;
     before.current = far;
     setVerdict({ text, mood: isNear ? 'hopeful' : 'puzzled' });
-    // Looking at half a mixture is a good idea and no mistake. Something that has to go again is one.
-    if (!canBecomeRight(rights, mixed)) api.attempt({ question: 'color', correct: false });
+    // Looking at half a mixture is a good idea and no mistake, and neither is taking a drop away. Something that has to go again is one.
+    if (by === 'stirred' && !canBecomeRight(rights, mixed)) api.attempt({ question: 'color', correct: false });
     api.announce(t(S.mixture, { color: t(COLORS[nameOf(color)]), close: t(text) }));
     void say(text);
   });
   useEffect(() => {
-    if (isToJudge && !paused && !reveal) judge();
-  }, [isToJudge, paused, reveal]);
+    if (toJudge && !paused && !reveal) judge(toJudge);
+  }, [toJudge, paused, reveal]);
 
   /* ---------- Help ---------- */
 
@@ -210,7 +211,7 @@ export function usePaint({ round, env, api, pool, drip, friend }: PaintOptions) 
     const drops = PAINTS.flatMap((paint, i) => Array.from({ length: wanted[i] }, () => paint));
     if (step === 0) {
       setStirring(false);
-      setToJudge(false);
+      setToJudge(null);
       setVerdict(null);
       forgetFlights();
       pool.show(NOTHING, []);

@@ -111,7 +111,8 @@ export function usePool(canvas: RefObject<HTMLCanvasElement | null>, spoon: RefO
       stir(done) {
         finish();
         const from = it.stirred;
-        run(STIRRING * (1 - from), (share) => {
+        // Never quite 0: a finger may have done all of it.
+        run(Math.max(1, STIRRING * (1 - from)), (share) => {
           const eased = share * share * (3 - 2 * share);
           it.stirred = from + (1 - from) * eased;
           it.turned = TURNS * it.stirred;

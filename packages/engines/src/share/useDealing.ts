@@ -5,6 +5,7 @@ import type { ShareConfig, ShareRound } from './logic.ts';
 import { allTogether, at, isRestLeft, isShared, missing, move, nextMove, nextThing, placeOf, solutionFrom, type Laid, type Place } from './sharing.ts';
 import { S } from './strings.ts';
 import { placeOfTarget, thingOf } from './Table.tsx';
+import { usePace } from './usePace.ts';
 import { useVoice } from './useVoice.ts';
 
 /** Milliseconds between two things that are dealt out by the button. */
@@ -122,20 +123,23 @@ export function useDealing({ round, env, api }: Pick<StageProps<ShareConfig, Sha
   }, [queue, paused, speed, env.reducedMotion]);
 
   /* The solution, beginning with what lies there. */
-  const [pace, setPace] = useState(0);
-  const prepare = useEffectEvent(() => setPace(showPace(solutionFrom(latest.current, round).length, SHOWING / speed)));
+  const steps = usePace();
+  const prepare = useEffectEvent(() => steps.begin(showPace(solutionFrom(latest.current, round).length, SHOWING / speed)));
   useEffect(() => {
     if (reveal) prepare();
   }, [reveal]);
+  const pace = useEffectEvent(() => steps.pace());
   const show = useEffectEvent(() => {
-    const next = nextMove(latest.current, round);
-    if (next) put(next.thing, next.to);
+    for (let due = steps.due(); due > 0; due--) {
+      const next = nextMove(latest.current, round);
+      if (next) put(next.thing, next.to);
+    }
   });
   useEffect(() => {
-    if (!reveal || pace === 0) return;
-    const timer = setTimeout(show, pace);
+    if (!reveal) return;
+    const timer = setTimeout(show, pace());
     return () => clearTimeout(timer);
-  }, [reveal, pace, laid]);
+  }, [reveal, laid]);
 
   useEnding(isSolved, isHeard, env, api);
   return {

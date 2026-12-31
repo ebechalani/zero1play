@@ -20,7 +20,7 @@ export function Worksheet({ rounds, answers }: WorksheetProps<LightsConfig, Ligh
 }
 
 /** Whoever needs many presses wants to see what happens in between. */
-const tries = (best: number) => (best < 3 ? 2 : 4);
+const tries = (best: number) => (best < 3 ? 3 : 6);
 
 function Exercise({ round, answers }: { round: LightsRound; answers: boolean }) {
   const { t, tn } = useLocale();

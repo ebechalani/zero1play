@@ -138,7 +138,7 @@ function Seat({ person, look, mood, caption, isWord, about, room, reach, isFresh
         {sign && <span key={sign} className="fam-sign" data-sign={sign}><Icon name={sign} /></span>}
       </span>
       <span className={cx('fam-name', isWord && 'fam-word')} style={{ '--wide': wide, '--shift': `${shiftFor(isWord ? Math.min(room * 1.9, letters * 10) : 0, reach).toFixed(0)}px` } as CSSProperties}>
-        <FitText key={caption}>{caption}</FitText>
+        <FitText key={caption} data-full={caption}>{caption}</FitText>
       </span>
     </button>
   );

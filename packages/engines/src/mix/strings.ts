@@ -25,7 +25,6 @@ export const S = defineStrings('mix', {
   lamp: { en: 'Spotlight: {color}', fr: 'Projecteur : {color}', ar: 'الضَّوْء: {color}' },
   brighter: { en: 'Brighter: {color}', fr: 'Plus de lumière : {color}', ar: 'ضَوْءٌ أَقْوَى: {color}' },
   dimmer: { en: 'Dimmer: {color}', fr: 'Moins de lumière : {color}', ar: 'ضَوْءٌ أَضْعَف: {color}' },
-  friend: { en: 'The chameleon', fr: 'Le caméléon', ar: 'الْحِرْبَاء' },
 
   /* For screen readers. */
   goal: { en: 'The colour to make: {color}.', fr: 'La couleur à trouver : {color}.', ar: 'اللَّوْنُ الْمَطْلُوب: {color}.' },

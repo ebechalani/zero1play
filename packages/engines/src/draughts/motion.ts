@@ -1,4 +1,5 @@
 // What flies over the board: a piece on its way, and what it takes on its flight to the plate of the taker.
+import { useEffect, useRef } from 'react';
 import type { Point } from './useCarry.ts';
 
 /** Milliseconds for one hop over a piece, for a walk, and for the flight of a taken piece. */
@@ -41,3 +42,14 @@ export const shake = (element: Element | null | undefined) =>
   element?.animate([0, -9, 9, -5, 5, 0].map((x) => ({ transform: `translateX(${x}%)` })), { duration: 380, easing: 'ease-out' });
 export const hopUp = (element: Element | null | undefined) =>
   element?.animate(['none', 'translateY(-16%) scale(1.05)', 'none'].map((transform) => ({ transform })), { duration: 360, easing: 'ease-out' });
+
+/** Sounds that come with the hops. They fall silent when something new begins, and when the board goes. */
+export function useTimers() {
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const stop = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  };
+  useEffect(() => stop, []);
+  return { stop, after: (ms: number, what: () => void) => void timers.current.push(setTimeout(what, ms)) };
+}

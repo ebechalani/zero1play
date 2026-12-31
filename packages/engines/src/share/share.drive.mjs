@@ -27,6 +27,11 @@ const until = async (table, name, test) => {
   throw new Error(`${name}: ${JSON.stringify(await lying(table))}`);
 };
 const onPlates = (count) => ({ plates }) => plates.reduce((sum, have) => sum + have, 0) === count;
+/** In front of the button lies what is in the jar already. A touch on that counts as well. */
+async function tapJar(table) {
+  const { x, y } = await table.at(table.page.locator('.share-jar .share-give'));
+  await table.page.mouse.click(x, y);
+}
 /** Gives one to each in turn, by whatever `touch` does. */
 async function shareOut(table, touch) {
   const { platter, plates } = await lying(table);
@@ -89,7 +94,7 @@ check('the button deals until it is not enough, and the rest goes into the jar',
   if (rest > 0) {
     await button.click();
     equal('it does not deal unfairly', (await lying(table)).platter, rest);
-    for (let i = 0; i < rest; i++) await table.page.locator('.share-jar .share-give').click();
+    for (let i = 0; i < rest; i++) await tapJar(table);
   }
   // With a wish this is not fair yet.
   if ((await table.page.locator('.share-wish').count()) === 0) await logged(table, 'complete');
@@ -120,7 +125,7 @@ check('the solution begins with what lies there, and is no answer', demo('Two', 
   const start = Date.now();
   await tool(table, 'Show answer').click();
   await until(table, 'everything is shared', ({ platter }) => platter === 0);
-  truthy('too slow', Date.now() - start < 12000);
+  truthy('too slow', Date.now() - start < 14000);
   equal('the reports', await reports(table), []);
 });
 

@@ -33,10 +33,10 @@ export function TenPairs({ round: { numbers, answer }, env, api }: StageProps<Su
   const [isHeard, setHeard] = useState(false);
   useEnding(isSolved, isHeard, env, api);
   useEffect(() => {
-    if (!isSolved) return;
+    if (!isSolved || env.paused) return;
     const timer = setTimeout(() => setHeard(true), LOOK / env.speed);
     return () => clearTimeout(timer);
-  }, [isSolved, env.speed]);
+  }, [isSolved, env.paused, env.speed]);
 
   const isShown = isSolved || env.reveal;
   const isAsking = !isShown && !env.paused;

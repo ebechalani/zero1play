@@ -3,7 +3,7 @@ import { DragArea, DragPiece, DropTarget, useStageSize, type StageProps } from '
 import { useLocale } from '@zero1/i18n';
 import type { Load } from './loads.ts';
 import type { TrainConfig, TrainRound } from './logic.ts';
-import { AIR, BED, EDGE, GAP, planRoom, TALL } from './plan.ts';
+import { AIR, BED, EDGE, GAP, planRoom, planSign, TALL } from './plan.ts';
 import { Shed } from './Shed.tsx';
 import { Station, Train, type Move } from './Station.tsx';
 import { NAMES, S } from './strings.ts';
@@ -16,7 +16,7 @@ const OURS: Record<Phase, Move> = { look: 'away', leaving: 'away', build: 'in', 
 
 export function Stage({ config, round, env, api }: StageProps<TrainConfig, TrainRound>) {
   const { t, n } = useLocale();
-  const { train, shed, task } = round;
+  const { train, shed, task, isMixed } = round;
   const table = useRef<HTMLDivElement>(null);
   const size = useStageSize(table);
 
@@ -34,7 +34,9 @@ export function Stage({ config, round, env, api }: StageProps<TrainConfig, Train
   const wagon = (id: string) => <Wagon {...(hasPictures ? { resource: env.resource(id) } : { load: id as Load })} paint={everybody.indexOf(id)} />;
   const isCounted = task === 'backwards';
 
-  const room = size.width > 0 ? planRoom(size, { wagons: train.length, shed: shed.length, scale: env.scale }) : null;
+  const hasSign = isMixed || task !== 'same';
+  const { letters, high } = planSign(size.width, env.scale);
+  const room = size.width > 0 ? planRoom(size, { wagons: train.length, shed: shed.length, scale: env.scale, sign: hasSign ? high : 0 }) : null;
   const style = room && ({ '--u': `${room.unit}px`, '--tall': TALL, '--gap': GAP, '--bed': BED, '--air': AIR, '--way': `${size.width}px`, '--edge': `${EDGE}px`, '--speed': env.speed } as CSSProperties);
   const loco = (isWaving: boolean) => <Locomotive friend={env.friend} isWaving={isWaving} onTouch={game.greet} />;
 
@@ -53,6 +55,11 @@ export function Stage({ config, round, env, api }: StageProps<TrainConfig, Train
         {room && (
           <>
             <Station rows={room.rows.length} isRolling={phase !== 'build' || isDriving}>
+              {game.sign && !isWhole && (
+                <p key={game.sign} className="train-sign" style={{ fontSize: letters }}>
+                  {game.sign}
+                </p>
+              )}
               <Train layer="model" label={t(S.station)} rows={room.rows} move={MODEL[phase]} engine={loco(false)} isThere={() => true} numberOf={isCounted ? (place) => n(train.length - place) : undefined}>
                 {(place) => (
                   <button type="button" className="train-touch" data-wagon={place} aria-label={t(S.wagon, { n: n(place + 1), name: nameOf(train[place]) })} onClick={() => game.touch('model', place, train[place])}>

@@ -30,6 +30,6 @@ export const K = defineStrings('app.pictures', {
 
 /** Seen by grown-ups. */
 export const S = defineStrings('app.pictures.info', {
-  notDeleted: { en: 'The picture could not be deleted', fr: 'L’image n’a pas pu être supprimée', ar: 'تعذّر حذف الصورة' },
-  tryAgain: { en: 'Please try again.', fr: 'Veuillez réessayer.', ar: 'يُرجى المحاولة مرة أخرى.' },
+  notDeleted: { en: 'The picture could not be deleted', fr: 'L’image n’a pas pu être supprimée', ar: 'تعذر حذف الصورة' },
+  tryAgain: { en: 'Please try again.', fr: 'Veuillez réessayer.', ar: 'يرجى المحاولة مرة أخرى.' },
 });

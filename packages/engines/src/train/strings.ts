@@ -10,7 +10,6 @@ export const S = defineStrings('train', {
   again: { en: 'Look at the train again', fr: 'Revoir le train', ar: 'لِنَرَ الْقِطَارَ مَرَّةً أُخْرَى' },
   wagon: { en: '{n}: {name}', fr: '{n} : {name}', ar: '{n}: {name}' },
   place: { en: 'place {n}', fr: 'place {n}', ar: 'الْمَكَانُ {n}' },
-  covered: { en: '{n}: covered', fr: '{n} : couvert', ar: '{n}: مُغَطَّاة' },
   howTo: {
     en: 'Press Enter to put it into the place that is waiting.',
     fr: 'La touche Entrée met le wagon à la place qui attend.',
@@ -23,6 +22,9 @@ export const S = defineStrings('train', {
   whole: { en: 'The train is ready.', fr: 'Le train est prêt.', ar: 'الْقِطَارُ جَاهِز.' },
   next: { en: 'Place {n} is waiting for: {name}.', fr: 'La place {n} attend : {name}.', ar: 'الْمَكَانُ {n} يَنْتَظِر: {name}.' },
   backwards: { en: 'Now backwards: the last wagon comes first!', fr: 'Maintenant à l’envers : le dernier wagon passe devant !', ar: 'وَالْآنَ بِالْعَكْس: الْعَرَبَةُ الْأَخِيرَةُ تَأْتِي أَوَّلًا!' },
+  thenSame: { en: 'Then we build it again!', fr: 'Ensuite, on le reconstruit !', ar: 'ثُمَّ نَبْنِيهِ مِنْ جَدِيد!' },
+  thenBackwards: { en: 'Then we build it backwards!', fr: 'Ensuite, on le reconstruit à l’envers !', ar: 'ثُمَّ نَبْنِيهِ بِالْعَكْس!' },
+  thenNeighbours: { en: 'Who is behind whom?', fr: 'Qui est derrière qui ?', ar: 'مَنْ يَقِفُ خَلْفَ مَنْ؟' },
   behind: { en: 'What was behind this wagon?', fr: 'Qu’est-ce qu’il y avait derrière ce wagon ?', ar: 'مَاذَا كَانَ خَلْفَ هٰذِهِ الْعَرَبَة؟' },
   before: { en: 'What was in front of this wagon?', fr: 'Qu’est-ce qu’il y avait devant ce wagon ?', ar: 'مَاذَا كَانَ أَمَامَ هٰذِهِ الْعَرَبَة؟' },
 });
@@ -53,9 +55,9 @@ export const NAMES = defineStrings('train.loads', {
 
 export const PAPER = defineStrings('train.paper', {
   todo: {
-    en: 'Look at the train and cover it with your hand or a sheet. Then write the place of each wagon: 1, 2, 3 … Those that were not there stay empty.',
-    fr: 'Regarde le train, puis cache-le avec une feuille. Écris ensuite la place de chaque wagon : 1, 2, 3… Ceux qui n’y étaient pas restent vides.',
-    ar: 'نَنْظُرُ إِلَى الْقِطَارِ ثُمَّ نُغَطِّيهِ بِوَرَقَة. بَعْدَ ذٰلِكَ نَكْتُبُ مَكَانَ كُلِّ عَرَبَة: 1، 2، 3… وَنَتْرُكُ مَا لَمْ يَكُنْ فِي الْقِطَارِ فَارِغًا.',
+    en: 'Look at the train and cover it with your hand or a sheet. Then write the place of each wagon: {a}, {b}, {c} … Those that were not there stay empty.',
+    fr: 'Regarde le train, puis cache-le avec une feuille. Écris ensuite la place de chaque wagon : {a}, {b}, {c}… Ceux qui n’y étaient pas restent vides.',
+    ar: 'نَنْظُرُ إِلَى الْقِطَارِ ثُمَّ نُغَطِّيهِ بِوَرَقَة. بَعْدَ ذٰلِكَ نَكْتُبُ مَكَانَ كُلِّ عَرَبَة: {a}، {b}، {c}… وَنَتْرُكُ مَا لَمْ يَكُنْ فِي الْقِطَارِ فَارِغًا.',
   },
   cover: { en: 'Cover the train up to this line.', fr: 'Cache le train jusqu’à cette ligne.', ar: 'نُغَطِّي الْقِطَارَ حَتَّى هٰذَا الْخَطّ.' },
 });

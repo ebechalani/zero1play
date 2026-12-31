@@ -29,11 +29,11 @@ interface SkyProps {
 
 export function Sky({ plan, seed, dark, windows, isAsleep, isCalm, onMoon }: SkyProps) {
   const stars = useMemo(() => {
-    const { width, height, roof, wall, ground, moon, trees, tool } = plan;
+    const { width, height, roof, wall, ground, moon, sign, trees, tool } = plan;
     const rng = createRng(seed);
     const isFree = (x: number, y: number) =>
       (y < roof.y - 8 || x < wall.x - 14 - Math.max(0, y - roof.y) * 0.2 || x > wall.x + wall.w + 14) &&
-      [{ ...moon, r: moon.r * 1.4 }, ...trees].every((one) => Math.hypot(x - one.x, y - one.y) > one.r + 8) && !(x > width - tool * 1.6 && y < tool * 1.6);
+      [{ ...moon, r: moon.r * 1.4 }, { ...sign, r: sign.r * 1.2 }, ...trees].every((one) => Math.hypot(x - one.x, y - one.y) > one.r + 8) && !(x > width - tool * 1.6 && y < tool * 1.6);
     const found: { x: number; y: number; r: number; turn: number }[] = [];
     // On a narrow screen there is little sky, and then there are fewer stars.
     for (let i = 0; i < 400 && found.length < windows + 5; i++) {

@@ -45,7 +45,6 @@ const PICTURES: Record<string, LocalizedText> = defineStrings('odd-one-out.reaso
   'covering:feathers': { en: 'These have feathers.', fr: 'Ces animaux ont des plumes.', ar: 'كُلُّهَا لَهَا رِيش.' },
   'covering:scales': { en: 'These have scales.', fr: 'Ces animaux ont des écailles.', ar: 'كُلُّهَا لَهَا حَرَاشِف.' },
   'covering:shell': { en: 'These have a hard shell.', fr: 'Ces animaux ont une carapace ou une coquille.', ar: 'كُلُّهَا لَهَا غِطَاءٌ صُلْب.' },
-  'covering:skin': { en: 'These have bare skin.', fr: 'Ces animaux ont la peau nue.', ar: 'كُلُّهَا بِلَا رِيشٍ وَلَا حَرَاشِف.' },
   'legs:0': { en: 'These have no legs.', fr: 'Ces animaux n’ont pas de pattes.', ar: 'كُلُّهَا بِلَا أَرْجُل.' },
   'legs:2': { en: 'These have two legs.', fr: 'Ces animaux ont deux pattes.', ar: 'لِكُلٍّ مِنْهَا رِجْلَان.' },
   'legs:4': { en: 'These have four legs.', fr: 'Ces animaux ont quatre pattes.', ar: 'لِكُلٍّ مِنْهَا أَرْبَعُ أَرْجُل.' },
