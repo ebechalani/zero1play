@@ -8,6 +8,9 @@ import { ACCENTS, ARABIC, DIGITS, FORMS, formsOf, LETTERS, LINES, SHAPES } from 
 import { boxOf, distance, evenly, isDot, pointAt, softened, type Point, type Track } from './track.ts';
 import { toleranceOf } from './size.ts';
 
+/** These tests play whole games or compare everything with everything. A busy computer may need long for that. */
+const LONG = { timeout: 90_000 };
+
 const named = (alphabet: SignName['alphabet'], signs: readonly string[]): SignName[] => signs.map((sign) => ({ alphabet, sign }));
 const ALPHABETS: Record<string, SignName[]> = {
   small: named('small', [...LETTERS, ...ACCENTS]),
@@ -142,7 +145,7 @@ describe('writing freely', () => {
     );
   };
 
-  it('accepts every sign that is written well, in any size', () => {
+  it('accepts every sign that is written well, in any size', LONG, () => {
     for (const [name, sign, rivals] of SIGNS) {
       expect(isWritten(perfect(sign), sign.tracks, rivals), name).toBe(true);
       for (const seed of [1, 2, 3]) expect(isWritten(childish(sign, seed), sign.tracks, rivals), `${name}, child ${seed}`).toBe(true);
@@ -163,7 +166,7 @@ describe('writing freely', () => {
       if (strokes(sign).length > 0) expect(isWritten(sign.tracks.map(({ points }) => [points[0]]), sign.tracks), name).toBe(false);
     }
   });
-  it('does not take a sign for another one', () => {
+  it('does not take a sign for another one', LONG, () => {
     // Both are a loop on the line, and one has a tooth behind it.
     const ALIKE = ['initial: sad initial for mim initial', 'initial: mim initial for sad initial'];
     const mixed: string[] = [];

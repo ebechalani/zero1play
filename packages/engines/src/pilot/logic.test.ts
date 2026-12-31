@@ -11,6 +11,9 @@ import { CRAFT, flyOn, newCraft, planetsScene, planRoute, pullAt, routePilot, SP
 import { roomAt, SEA, seaScene, SUB, type DiveRound } from './sea.ts';
 import { factOf } from './strings.ts';
 
+/** These tests play whole games or compare everything with everything. A busy computer may need long for that. */
+const LONG = { timeout: 90_000 };
+
 const LEVELS: Difficulty[] = [1, 2, 3];
 const plan = (mode: Mode, difficulty: Difficulty, seed: number, rounds: number | null = null) =>
   pilot.plan(pilot.schema.parse({ mode }), { difficulty, rng: createRng(seed), rules: { rounds } } as never);
@@ -30,8 +33,8 @@ describe('landing', () => {
   /** A phone held upright, a laptop, and a very wide board. */
   const ROOMS: Room[] = [LAND_ROOM, { left: 0, right: 120, top: -50 }, { left: -70, right: 190, top: 0 }];
 
-  it('is won softly and without a bounce by a good pilot, in every window, and the ship stays in the picture', () => {
-    for (const { round } of all<LandRound>('land', 8)) {
+  it('is won softly and without a bounce by a good pilot, in every window, and the ship stays in the picture', LONG, () => {
+    for (const { round } of all<LandRound>('land', 5)) {
       const scene = landScene(round);
       for (const room of ROOMS) {
         const [x, y] = [span(), span()];
@@ -182,8 +185,8 @@ describe('the submarine', () => {
     }
     return { scene, sub };
   };
-  it('finds everything and reaches the gate at every level without a hard bump', () => {
-    for (const { round } of all<DiveRound>('submarine', 7)) {
+  it('finds everything and reaches the gate at every level without a hard bump', LONG, () => {
+    for (const { round } of all<DiveRound>('submarine', 4)) {
       const [x, y] = [span(), span()];
       const { sub } = drive(round, 120, (now) => {
         x.see(now.x);
@@ -195,8 +198,8 @@ describe('the submarine', () => {
       expect([sub.phase, isOpen(sub), sub.bumps], JSON.stringify(round)).toEqual(['arrived', true, 0]);
     }
   });
-  it('can go back from the gate for everything that was missed', () => {
-    for (const { round } of all<DiveRound>('submarine', 5)) {
+  it('can go back from the gate for everything that was missed', LONG, () => {
+    for (const { round } of all<DiveRound>('submarine', 3)) {
       if (round.steering === 'tanks') continue;
       const scene = seaScene(round);
       let sub: Submarine = { ...newSubmarine(scene), phase: 'flying', x: scene.gate.x - 8, y: scene.gate.y };

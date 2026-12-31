@@ -20,7 +20,7 @@ const S = defineStrings('circuit.paper', {
   choose: { en: 'What closes the circuit? Circle it, then draw it in the gap.', fr: 'Qu’est-ce qui ferme le circuit ? Entoure-le, puis dessine-le à sa place.', ar: 'مَاذَا يُغْلِقُ الدَّائِرَة؟ نُحِيطُهُ بِدَائِرَةٍ ثُمَّ نَرْسُمُهُ فِي مَكَانِه.' },
   draw: { en: 'Draw the missing parts, so that the circuit works.', fr: 'Dessine les pièces qui manquent pour que le circuit fonctionne.', ar: 'نَرْسُمُ الْقِطَعَ النَّاقِصَةَ لِتَعْمَلَ الدَّائِرَة.' },
   many: { en: 'There are several right answers. This is one of them.', fr: 'Il y a plusieurs bonnes réponses. En voici une.', ar: 'هُنَاكَ أَكْثَرُ مِنْ إِجَابَةٍ صَحِيحَة. هٰذِهِ إِحْدَاهَا.' },
-  tables: { en: 'When does the lamp shine? Fill in 1 for yes and 0 for no.', fr: 'Quand la lampe brille-t-elle ? Écris 1 pour oui et 0 pour non.', ar: 'مَتَى يُضِيءُ الْمِصْبَاح؟ نَكْتُبُ {one} لِنَعَمْ وَ{zero} لِلَا.' },
+  tables: { en: 'When does the lamp shine? Fill in {one} for yes and {zero} for no.', fr: 'Quand la lampe brille-t-elle ? Écris {one} pour oui et {zero} pour non.', ar: 'مَتَى يُضِيءُ الْمِصْبَاح؟ نَكْتُبُ {one} لِنَعَمْ وَ{zero} لِلَا.' },
   door: { en: 'Which door fits the table? Tick it.', fr: 'Quelle porte va avec le tableau ? Coche-la.', ar: 'أَيُّ بَابٍ يُنَاسِبُ الْجَدْوَل؟ نَضَعُ عَلَامَةً عَلَيْه.' },
 });
 

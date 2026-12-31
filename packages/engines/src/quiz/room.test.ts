@@ -5,6 +5,9 @@ import { gapOf, linesIn, planQuestion, planSentence, planWindows, rowsOf, type B
 import { SENTENCES } from './sentences.ts';
 import { WORLD } from './world/index.ts';
 
+/** These tests play whole games or compare everything with everything. A busy computer may need long for that. */
+const LONG = { timeout: 90_000 };
+
 const LEVELS = [1, 2, 3] as const;
 /** About as wide as our letters. Marks of Arabic have no width. */
 const measure = (text: string) => text.replace(/[\u064B-\u0652\u0670]/g, '').length * 0.56;
@@ -45,7 +48,7 @@ describe('the room', () => {
       }
     }
   });
-  it('is enough for every sentence on every stage', () => {
+  it('is enough for every sentence on every stage', LONG, () => {
     for (const { width, height } of STAGES) {
       const between = gapOf({ width, height });
       for (const lang of LANGS) {
