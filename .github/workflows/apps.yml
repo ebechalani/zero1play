@@ -188,13 +188,24 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           android="$ANDROID_HOME/cmdline-tools/latest/bin"
+          adb="$ANDROID_HOME/platform-tools/adb"
           (yes || true) | "$android/sdkmanager" --install emulator platform-tools "$SYSTEM_IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$android/avdmanager" create avd --name tablet --device pixel_tablet --package "$SYSTEM_IMAGE"
           nohup "$ANDROID_HOME/emulator/emulator" -avd tablet -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > tablet.log 2>&1 &
+          tablet=$!
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 1; done'
+          for second in $(seq 600); do
+            kill -0 $tablet || { cat tablet.log; exit 1; }
+            [ "$(timeout 5 "$adb" shell getprop sys.boot_completed 2> /dev/null)" = 1 ] && exit 0
+            sleep 1
+          done
+          tail -50 tablet.log
+          exit 1
         env:
           SYSTEM_IMAGE: system-images;android-36;google_apis;x86_64
+          # Said to both programs, because by themselves they look in different folders.
+          ANDROID_AVD_HOME: ${{ runner.temp }}/tablets
       - name: Install the app and play
         run: npx playwright test --config tests/installers/playwright.config.ts
         env:
