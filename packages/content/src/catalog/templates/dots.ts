@@ -15,9 +15,9 @@ const templates: TemplateDraft[] = [
     id: 'join-the-numbers', engineId: 'dots', group: 'math', preset: { mode: 'numbers' },
     name: text('Dot to dot with numbers', 'Points à relier avec des nombres', 'لِنَصِلِ الْأَعْدَاد'),
     description: text(
-      'Children join 1, 2, 3 … up to 26 in the right order, and a picture appears.',
-      'Les enfants relient 1, 2, 3… jusqu’à 26 dans l’ordre, et une image apparaît.',
-      'يصل الأطفال بين 1، 2، 3… حتى 26 بالترتيب، فتظهر صورة.',
+      'Children join 1, 2, 3 … in the right order, and a picture appears. At the third level, counting begins somewhere else, for example at 23.',
+      'Les enfants relient 1, 2, 3… dans l’ordre, et une image apparaît. Au troisième niveau, on commence plus loin, par exemple à 23.',
+      'يصل الأطفال بين 1، 2، 3… بالترتيب، فتظهر صورة. وفي المستوى الثالث يبدأ العدّ من عدد آخر، مثل 23.',
     ),
   },
   {
@@ -33,9 +33,9 @@ const templates: TemplateDraft[] = [
     id: 'join-in-steps', engineId: 'dots', group: 'math', preset: { mode: 'steps' },
     name: text('Dot to dot in steps', 'Points à relier par bonds', 'لِنَصِلِ النِّقَاطَ بِالْقَفْز'),
     description: text(
-      'The numbers go up by 2, 3, 5 or 10, or count backwards. This prepares for the times tables.',
-      'Les nombres avancent de 2, 3, 5 ou 10, ou bien à rebours. Une préparation aux tables de multiplication.',
-      'تزيد الأعداد 2 أو 3 أو 5 أو 10 في كل مرة، أو تتناقص. يمهّد هذا لجداول الضرب.',
+      'The numbers go up by 2, by 5, by 10 or by any other number up to 10, or count backwards. You choose the times table that is practised.',
+      'Les nombres avancent de 2, de 5, de 10 ou d’un autre nombre jusqu’à 10, ou bien à rebours. Vous choisissez la table de multiplication à travailler.',
+      'تزيد الأعداد 2 أو 5 أو 10 أو أي عدد آخر حتى 10 في كل مرة، أو تتناقص. ويمكن اختيار جدول الضرب المطلوب.',
     ),
   },
 ];

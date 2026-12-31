@@ -100,7 +100,7 @@ export const maze: EngineLogic<MazeConfig, MazeRound> = {
   resourceIds: ({ walkerId, goalId, itemId }) => [...new Set([walkerId, goalId, itemId].filter((id) => id !== null))],
 
   slots: [
-    { id: 'walker', label: text('Who walks', 'Qui marche', 'من يمشي'), help: text('Empty: Zero or One.', 'Sans image : Zero ou One.', 'فارغ: زيرو أو ون.'), kinds: ['animal', 'character', 'object'], ...single('walkerId') },
+    { id: 'walker', label: text('Who walks', 'Qui marche', 'من يمشي'), help: text('Empty: Zero or One.', 'Sans image : Zéro ou One.', 'فارغ: زيرو أو ون.'), kinds: ['animal', 'character', 'object'], ...single('walkerId') },
     { id: 'goal', label: text('What waits at the end', 'Ce qui attend à l’arrivée', 'ما ينتظر في النهاية'), help: text('Empty: a house, a picnic, a pearl or a star.', 'Sans image : une maison, un pique-nique, une perle ou une étoile.', 'فارغ: بيت أو نزهة أو لؤلؤة أو نجمة.'), kinds: ['object', 'animal', 'character', 'symbol', 'shape', 'number', 'letter'], ...single('goalId') },
     { id: 'item', label: text('Things to collect', 'Objets à ramasser', 'أشياء للجمع'), help: text('Empty: something that suits the maze.', 'Sans image : un objet assorti au labyrinthe.', 'فارغ: شيء يناسب المتاهة.'), kinds: ['object', 'symbol', 'shape', 'number', 'letter'], ...single('itemId') },
   ],

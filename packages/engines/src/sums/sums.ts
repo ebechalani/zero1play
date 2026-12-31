@@ -46,9 +46,11 @@ interface Candidate extends Sum {
 /** Every sum with this sign. The large numbers of a level would be boring if they were all as small as at the level before. */
 function pool(sign: Sign, { upTo, tables }: SumLimits): Candidate[] {
   if (sign === 'plus' || sign === 'minus') {
-    const least = upTo > 10 ? Math.floor(upTo / 5) + 1 : 2;
+    const isLarge = upTo > 10;
+    const least = isLarge ? Math.ceil(upTo * 0.3) : 2;
+    const one = isLarge ? 2 : 1;
     return range(least, upTo).flatMap((total) =>
-      range(1, total - 1).map((b): Candidate => {
+      range(one, total - one).map((b): Candidate => {
         const [a, answer] = sign === 'plus' ? [total - b, total] : [total, total - b];
         return { a, sign, b, answer, step: stepOfPlus(total - b, b) };
       }),

@@ -11,7 +11,7 @@ import { ORDERS, S } from './strings.ts';
 type Buttons = NonNullable<StagePlan['buttons']>;
 const capOf = (size: number) => ({ '--cap': `${size}px`, '--lip': `${size * LIP}px`, fontSize: size * 0.4 }) as CSSProperties;
 const styleOf = ({ x, y, width, height, size, gap, tray }: Buttons) =>
-  ({ insetInlineStart: x, top: y, width, height, gap, padding: tray, ...capOf(size) }) as CSSProperties;
+  ({ left: x, top: y, width, height, gap, padding: tray, ...capOf(size) }) as CSSProperties;
 
 /** Whoever keeps "forward" pressed wants to go on. The first step comes at once, the others after this time and then at every beat. */
 const HOLD = 420;
@@ -32,7 +32,6 @@ export function OrderPad({ buttons, wanted, onOrder }: OrderPadProps) {
     order.current = onOrder;
   });
   const held = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const wasDown = useRef(false);
   const release = () => clearTimeout(held.current);
   useEffect(() => release, []);
   const goOn = () => {
@@ -54,7 +53,6 @@ export function OrderPad({ buttons, wanted, onOrder }: OrderPadProps) {
           // A finger or a mouse is heard when it comes down, as on a remote control. A click without that comes from a key.
           onPointerDown={(event) => {
             if (event.button !== 0) return;
-            wasDown.current = true;
             onOrder(name, false);
             release();
             if (name === 'forward') held.current = setTimeout(goOn, HOLD);
@@ -63,9 +61,8 @@ export function OrderPad({ buttons, wanted, onOrder }: OrderPadProps) {
           onPointerLeave={release}
           onPointerCancel={release}
           onContextMenu={(event) => event.preventDefault()}
-          onClick={() => {
-            if (!wasDown.current) onOrder(name, false);
-            wasDown.current = false;
+          onClick={(event) => {
+            if (event.detail === 0) onOrder(name, false);
           }}
         />
       ))}

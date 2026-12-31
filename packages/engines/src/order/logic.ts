@@ -117,7 +117,7 @@ const inOrderOf = <T>(order: readonly T[], drawn: T[], sorts: boolean) => (sorts
 
 const INSTRUCTIONS: Record<OrderConfig['mode'], LocalizedText> = {
   numbers: text('Put the numbers on the train, one after the other.', 'Mets les nombres sur le train, dans l’ordre.', 'نَضَعُ الْأَعْدَادَ عَلَى الْقِطَارِ بِالتَّرْتِيب.'),
-  letters: text('Put the letters in the order of the alphabet.', 'Mets les lettres dans l’ordre de l’alphabet.', 'نَضَعُ حُرُوفَ الْهِجَاءِ بِالتَّرْتِيب.'),
+  letters: text('Line them up as in the alphabet: A, B, C!', 'Range-les comme dans l’alphabet : A, B, C !', 'نُرَتِّبُ بِحَسَبِ حُرُوفِ الْهِجَاءِ: أَلِف، بَاء، تَاء!'),
   sentence: text('Make a sentence with the words.', 'Fais une phrase avec les mots.', 'نُكَوِّنُ جُمْلَةً مِنَ الْكَلِمَات.'),
   story: text('What comes first? Put the pictures in order.', 'Qu’est-ce qui vient d’abord ? Mets les images dans l’ordre.', 'مَاذَا يَأْتِي أَوَّلًا؟ نُرَتِّبُ الصُّوَر.'),
   history: text('What happened first, and what came later?', 'Qu’est-ce qui s’est passé d’abord, et ensuite ?', 'مَاذَا حَدَثَ أَوَّلًا، وَمَاذَا حَدَثَ بَعْدَ ذٰلِك؟'),

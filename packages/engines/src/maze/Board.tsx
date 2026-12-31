@@ -68,7 +68,7 @@ export function Board({ round, env, maze, plan, movers, board, place, heading, f
       data-look={look}
       data-dark={isDark || undefined}
       data-won={isWon || undefined}
-      style={{ insetInlineStart: box.x, top: box.y, width: box.width, height: box.height, '--c': `${size}px`, '--rim-side': `${RIM.side * size}px`, '--rim-top': `${RIM.top * size}px`, '--rim-bottom': `${RIM.bottom * size}px` } as CSSProperties}
+      style={{ left: box.x, top: box.y, width: box.width, height: box.height, '--c': `${size}px`, '--rim-side': `${RIM.side * size}px`, '--rim-top': `${RIM.top * size}px`, '--rim-bottom': `${RIM.bottom * size}px` } as CSSProperties}
       {...rest}
     >
       <Ground maze={maze} view={view} look={look} />

@@ -37,12 +37,29 @@ function straight(maze: Maze, from: number, heading: number, isGateOpen: boolean
   return way;
 }
 
-/** The next steps of a friend who is pulled by a finger, where 0.5, 0.5 is the middle of the first place: around the next corners, and otherwise as near as one step can bring it. */
-export function follow(maze: Maze, from: number, finger: Point, isGateOpen: boolean): number[] {
+/** The place under a finger, or the nearest one when it has left the maze. 0.5, 0.5 is the middle of the first place. */
+function placeUnder({ cols, rows }: Maze, { x, y }: Point): number {
   const clamp = (value: number, count: number) => Math.min(count - 1, Math.max(0, Math.floor(value)));
-  const under = clamp(finger.y, maze.rows) * maze.cols + clamp(finger.x, maze.cols);
-  const way = shortWay(maze, from, under, isGateOpen);
+  return clamp(y, rows) * cols + clamp(x, cols);
+}
+
+/** Where the finger went, as long as it kept to the corridors. So a quick finger does not lose its friend. What it takes back is forgotten. */
+export function traceOn(maze: Maze, trail: readonly number[], finger: Point, isGateOpen: boolean): number[] {
+  const under = placeUnder(maze, finger);
+  const back = trail.indexOf(under);
+  if (back >= 0) return trail.slice(0, back + 1);
+  const more = trail.length > 0 ? shortWay(maze, trail.at(-1)!, under, isGateOpen) : null;
+  // Around a loop it may cross its own way.
+  const on = more?.findLast((place) => trail.includes(place));
+  return on === undefined ? [...trail, ...(more ?? [])] : [...trail.slice(0, trail.indexOf(on) + 1), ...more!.slice(more!.indexOf(on) + 1)];
+}
+
+/** The next steps of a friend who is pulled by a finger: around the next corners, then where the finger went, and otherwise as near as one step can bring it. */
+export function follow(maze: Maze, from: number, finger: Point, isGateOpen: boolean, trail: readonly number[] = []): number[] {
+  const way = shortWay(maze, from, placeUnder(maze, finger), isGateOpen);
   if (way) return way;
+  const on = trail.indexOf(from);
+  if (on >= 0 && on < trail.length - 1) return trail.slice(on + 1);
   let best = { to: -1, far: away(maze, from, finger) - GAIN };
   for (const heading of exits(maze, from)) {
     const to = stepFrom(maze, from, heading, isGateOpen);

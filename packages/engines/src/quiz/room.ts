@@ -1,0 +1,253 @@
+// Room for everything: which letters, which cards, and whether the board stands above or beside them. Pure, so it can be tested.
+
+/** The width of a text on one line, in the height of its letters. */
+export type Measure = (text: string) => number;
+export interface Box {
+  width: number;
+  height: number;
+}
+
+/** Texts are measured a little too narrow, because a browser rounds. */
+const SPARE = 1.03;
+
+/** How many lines a text needs, or Infinity when a word is wider than the room. */
+export function linesIn(text: string, room: number, measure: Measure): number {
+  const space = measure(' ');
+  let [lines, used] = [1, 0];
+  for (const word of text.split(/\s+/)) {
+    const width = measure(word) * SPARE;
+    if (width > room) return Infinity;
+    if (used > 0 && used + space + width > room) [lines, used] = [lines + 1, width];
+    else used += (used > 0 ? space : 0) + width;
+  }
+  return lines;
+}
+
+/** Sizes of letters that are tried, from big to small. */
+const STEP = 0.95;
+const SMALLEST = 9;
+
+/** The biggest letters with which every one of these texts fits into the box. */
+export function fontFor(texts: readonly string[], { width, height }: Box, line: number, max: number, measure: Measure): number {
+  for (let size = max; size > SMALLEST; size *= STEP) {
+    if (texts.every((text) => linesIn(text, width / size, measure) * size * line <= height)) return size;
+  }
+  return SMALLEST;
+}
+
+export const GAP = 16;
+/** The frame of the board, and its button. */
+export const frameOf = ({ width, height }: Box) => Math.min(26, Math.max(13, Math.min(width, height) * 0.09));
+export const buttonOf = ({ height }: Box) => Math.min(84, Math.max(56, height * 0.4));
+
+/** The room for words on a board, beside its button and its picture. */
+export function textRoom(board: Box, picture: number): Box {
+  const frame = frameOf(board);
+  const [width, height] = [board.width - 2 * frame, board.height - 2 * frame];
+  return { width: Math.max(1, width - buttonOf(board) - 3.2 * frame - (picture > 0 ? picture + frame : 0)), height: Math.max(1, height - 0.7 * frame) };
+}
+
+/** A picture stands on the board only when the words keep more than half of it. */
+function pictureOn(board: Box): number {
+  const size = Math.min(board.height - 3 * frameOf(board), 190);
+  return size >= 56 && size < board.width * 0.24 ? size : 0;
+}
+
+interface Halves {
+  isBeside: boolean;
+  board: Box;
+  rest: Box;
+}
+
+/** The board above everything else, or beside it. */
+function* halves({ width, height }: Box, shares: readonly number[]): Generator<Halves> {
+  for (const share of shares) {
+    yield { isBeside: false, board: { width, height: (height - GAP) * share }, rest: { width, height: (height - GAP) * (1 - share) } };
+    yield { isBeside: true, board: { width: (width - GAP) * share, height }, rest: { width: (width - GAP) * (1 - share), height } };
+  }
+}
+const SHARES = [0.26, 0.32, 0.38, 0.44, 0.5, 0.56];
+
+/* ---------- A question with its answers ---------- */
+
+export interface QuestionPlan {
+  isBeside: boolean;
+  board: Box;
+  /** Pixels. 0 when there is no room for one. */
+  picture: number;
+  font: number;
+  cols: number;
+  card: Box;
+  answerFont: number;
+  /** Width and height of the picture on an answer. */
+  answerPicture: number;
+}
+
+interface QuestionWishes extends Box {
+  question: string;
+  answers: readonly string[];
+  hasPicture: boolean;
+  arePictures: boolean;
+  line: number;
+  scale: number;
+  measure: Measure;
+}
+
+const BIGGEST = { question: 50, answer: 38, name: 30 };
+
+export function planQuestion({ width, height, question, answers, hasPicture, arePictures, line, scale, measure }: QuestionWishes): QuestionPlan {
+  let best: QuestionPlan | null = null;
+  let mark = -Infinity;
+  for (const { isBeside, board, rest } of halves({ width, height }, SHARES)) {
+    const picture = hasPicture ? pictureOn(board) : 0;
+    const font = fontFor([question], textRoom(board, picture), line, BIGGEST.question * scale, measure);
+    for (let cols = 1; cols <= answers.length; cols++) {
+      // A last row with one card alone looks forgotten, but a list of them is a list.
+      if (cols > 1 && answers.length % cols === 1) continue;
+      const rows = Math.ceil(answers.length / cols);
+      const cell = { width: Math.min((rest.width - (cols - 1) * GAP) / cols, 620), height: (rest.height - (rows - 1) * GAP) / rows };
+      const card = arePictures ? pictureCard(cell) : { ...cell, height: Math.min(cell.height, 150 * scale) };
+      if (card.width < 60 || card.height < 34) continue;
+      const answerPicture = arePictures ? Math.min(card.width * 0.82, card.height * 0.66) : 0;
+      const room = arePictures ? { width: card.width * 0.9, height: card.height * 0.96 - answerPicture } : answerRoom(card);
+      const answerFont = fontFor(answers, room, arePictures && line < 1.5 ? 1.05 : line, (arePictures ? BIGGEST.name : BIGGEST.answer) * scale, measure);
+      const size = arePictures ? Math.min(answerFont * 1.3, answerPicture / 5) : answerFont;
+      const next = Math.min(font / 1.15, size) + 0.12 * (font + size) + (picture > 0 ? 1 : 0);
+      if (next <= mark) continue;
+      mark = next;
+      best = { isBeside, board, picture, font, cols, card, answerFont, answerPicture };
+    }
+  }
+  return trim(best!, question, line, measure);
+}
+
+/** Upright cards for pictures, never much wider than high. */
+const pictureCard = ({ width, height }: Box): Box => {
+  const side = Math.min(height, 330, width * 1.18);
+  return { width: Math.min(width, side * 1.1), height: side };
+};
+export const badgeOf = (card: Box) => Math.min(58, Math.max(26, card.height * 0.5), card.width * 0.2);
+const answerRoom = (card: Box): Box => {
+  const badge = badgeOf(card);
+  return { width: card.width - badge * 1.5 - card.height * 0.3 - 8, height: card.height * 0.8 };
+};
+
+/** A short question does not need a big empty board, and one line of an answer no high card. */
+function trim(plan: QuestionPlan, question: string, line: number, measure: Measure): QuestionPlan {
+  const frame = frameOf(plan.board);
+  const lines = linesIn(question, textRoom(plan.board, plan.picture).width / plan.font, measure);
+  const needed = Math.max(lines * plan.font * line * 1.25, plan.picture, buttonOf(plan.board)) + 3.2 * frame;
+  const height = plan.isBeside ? Math.min(plan.board.height, needed * 1.7) : Math.min(plan.board.height, needed * 1.12);
+  return { ...plan, board: { ...plan.board, height: Math.max(height, plan.picture + 3 * frame) } };
+}
+
+/* ---------- A sentence of cards ---------- */
+
+export interface SentencePlan {
+  isBeside: boolean;
+  board: Box;
+  font: number;
+  wordFont: number;
+  gap: number;
+  /** Width of every card, and the height of all. */
+  widths: number[];
+  cardHeight: number;
+}
+
+interface SentenceWishes extends Box {
+  /** Everything the board may say in this round. */
+  sayings: readonly string[];
+  words: readonly string[];
+  line: number;
+  scale: number;
+  measure: Measure;
+}
+
+/** Fingers need so much. On a very small stage cards may be a little lower. */
+const TOUCH = { width: 60, height: 48 };
+
+export function planSentence({ width, height, sayings, words, line, scale, measure }: SentenceWishes): SentencePlan {
+  const ems = words.map(measure);
+  let best: SentencePlan | null = null;
+  let mark = -Infinity;
+  for (const { isBeside, board, rest } of halves({ width, height }, SHARES)) {
+    const room = textRoom(board, signOf(board));
+    // The lower part of the board shows how many have been found.
+    const font = fontFor(sayings, { ...room, height: room.height * 0.74 }, line, 44 * scale, measure);
+    for (let wordFont = 60 * scale; wordFont > SMALLEST; wordFont *= STEP) {
+      const widths = ems.map((em) => Math.max(TOUCH.width, em * wordFont * SPARE + 1.1 * wordFont));
+      const cardHeight = Math.max(TOUCH.height, wordFont * (line + 0.75));
+      const gap = Math.max(8, wordFont * 0.32);
+      // The rows are never as full as the room, so that a browser breaks them in the same places.
+      const rows = rowsOf(widths, gap, rest.width - 4);
+      if (rows * cardHeight + (rows - 1) * gap > rest.height || Math.max(...widths) > rest.width - 4) continue;
+      const next = Math.min(font, wordFont * 0.8) + 0.12 * (font + wordFont);
+      if (next > mark) [mark, best] = [next, { isBeside, board, font, wordFont, gap, widths, cardHeight }];
+      break;
+    }
+  }
+  const { board, font } = best!;
+  const height_ = Math.min(board.height, Math.max(font * line * 3.6, 120) + 2.6 * frameOf(board));
+  return { ...best!, board: { ...board, height: height_ } };
+}
+
+/** The sign of a class of words. */
+export const signOf = (board: Box) => Math.min(120, Math.max(44, Math.min(board.height * 0.46, board.width * 0.2)));
+
+function rowsOf(widths: readonly number[], gap: number, room: number): number {
+  let [rows, used] = [1, 0];
+  for (const width of widths) {
+    if (used > 0 && used + gap + width > room) [rows, used] = [rows + 1, width];
+    else used += (used > 0 ? gap : 0) + width;
+  }
+  return rows;
+}
+
+/* ---------- Windows in which words appear ---------- */
+
+export interface WindowPlan {
+  isBeside: boolean;
+  board: Box;
+  panel: Box;
+  cols: number;
+  window: Box;
+  font: number;
+  gap: number;
+}
+
+interface WindowWishes extends Box {
+  words: readonly string[];
+  direction: 'line' | 'column';
+  line: number;
+  scale: number;
+  measure: Measure;
+}
+
+/** Letters that can be read at a glance. A column stays one column as long as they are this big. */
+const GLANCE = 19;
+
+export function planWindows({ width, height, words, direction, line, scale, measure }: WindowWishes): WindowPlan {
+  const widest = Math.max(...words.map(measure)) * SPARE;
+  const plans = [false, true].flatMap((isBeside) => {
+    const panel = isBeside
+      ? { width: Math.min(440, Math.max(210, width * 0.4)), height }
+      : { width, height: Math.min(230, Math.max(width < 520 ? 176 : 118, height * 0.33)) };
+    const board = isBeside ? { width: width - GAP - panel.width, height } : { width, height: height - GAP - panel.height };
+    const frame = frameOf(board);
+    const inner = { width: board.width - 3.4 * frame, height: board.height - 3.4 * frame };
+    const plan = (cols: number): WindowPlan => {
+      const rows = Math.ceil(words.length / cols);
+      // Everything is measured in letters: a window is 1.3 wider than its word, and the gap between two is 0.35.
+      const font = Math.min(54 * scale, inner.width / (cols * (widest + 1.3) + (cols - 1) * 0.35), inner.height / (rows * (line + 0.55) + (rows - 1) * 0.35));
+      const window = { width: Math.min(inner.width, font * (widest + 1.3)), height: font * (line + 0.55) };
+      return { isBeside, board, panel, cols, font, gap: font * 0.35, window };
+    };
+    if (direction === 'column') {
+      const one = plan(1);
+      return one.font >= GLANCE ? [one] : [1, 2, 3].map(plan);
+    }
+    return Array.from({ length: Math.max(1, words.length - 1) }, (_, i) => plan(i + 2));
+  });
+  // With letters of the same size, longer lines look more like reading.
+  return plans.reduce((best, one) => (one.font > best.font * 1.04 || (one.font > best.font * 0.96 && one.cols > best.cols && one.isBeside === best.isBeside) ? one : best));
+}

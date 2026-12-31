@@ -140,8 +140,9 @@
   .mu-names {
     grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr);
   }
-  .mu-names .mu-sheet {
-    max-width: 52rem;
+  /* No wider than the longest row of notes needs. */
+  .mu-names:not([data-low]) .mu-sheet {
+    max-width: 92cqh;
   }
   .mu-names-tray {
     width: 100%;
@@ -201,6 +202,22 @@
       grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
     }
   }
+  /* The title of the song stands above it, while all of it is played. */
+  .mu-with-button[data-concert] {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 0;
+  }
+  .mu-title {
+    padding: 0.1em 0.9em;
+    border-radius: 99rem;
+    background: var(--color-yellow-light);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: clamp(1.125rem, 5.5cqmin, 2.25rem);
+    font-weight: var(--font-weight-bold);
+    text-align: center;
+    animation: mu-pop calc(var(--time) * 0.4) var(--ease-toy);
+  }
   .mu-staves {
     display: grid;
     grid-auto-rows: minmax(0, 1fr);
@@ -247,9 +264,18 @@
     fill: var(--color-coral);
     transform: scale(1.18);
   }
+  /* The ball that hops from dot to dot. */
   .mu-runner {
-    fill: var(--color-coral);
     opacity: 0;
+  }
+  .mu-ball {
+    fill: var(--color-coral);
+    stroke: var(--color-coral-deep);
+    stroke-width: 1.2;
+  }
+  .mu-ball-shine {
+    fill: #fff;
+    opacity: 0.85;
   }
   .mu-mine {
     fill: var(--color-yellow);

@@ -22,7 +22,19 @@ const LONG = [
 /** One picture has lost its file, and one is not in the library at all. */
 const LOST = [named('cow', 'cow', 'vache', 'بَقَرَة', '/art/objects/nowhere.svg'), 'sun'];
 
-type Levels = Partial<MemoryConfig['levels']>;
+/** Things that can be heard. */
+const loud = (id: string, en: string, fr: string, ar: string) => ({ ...named(id, en, fr, ar), sounds: [demoFile(`/sounds/${id}.wav`, { mime: 'audio/wav' })] });
+const LOUD = [
+  loud('frog', 'frog', 'grenouille', 'ضِفْدَع'),
+  loud('bee', 'bee', 'abeille', 'نَحْلَة'),
+  loud('owl', 'owl', 'hibou', 'بُومَة'),
+  loud('train', 'train', 'train', 'قِطَار'),
+  loud('clock', 'clock', 'horloge', 'سَاعَة'),
+  loud('chick', 'chick', 'poussin', 'صُوص'),
+  loud('phone', 'phone', 'téléphone', 'هَاتِف'),
+];
+
+type Levels = Partial<Record<1 | 2 | 3, Partial<MemoryConfig['levels'][1]>>>;
 const always = (pairs: number): Levels => ({ 1: { pairs, rounds: 1 }, 2: { pairs, rounds: 1 }, 3: { pairs, rounds: 1 } });
 
 interface Look {
@@ -31,10 +43,12 @@ interface Look {
   items?: string[];
   levels?: Levels;
   peek?: boolean;
+  against?: MemoryConfig['against'];
+  operation?: MemoryConfig['operation'];
   view?: Pick<EngineView<MemoryConfig, MemoryRound>, 'Stage'>;
 }
-const game = (pairing: MemoryConfig['pairing'], { background, things = THINGS, items = things.map((thing) => (typeof thing === 'string' ? thing : thing.id)), levels, peek, view: other = view }: Look) => () =>
-  <StageHarness view={other} logic={memory} config={{ pairing, items, levels, peek }} resources={things} background={background} />;
+const game = (pairing: MemoryConfig['pairing'], { background, things = THINGS, items = things.map((thing) => (typeof thing === 'string' ? thing : thing.id)), levels, peek, against, operation, view: other = view }: Look) => () =>
+  <StageHarness view={other} logic={memory} config={{ pairing, items, levels, peek, against, operation }} resources={things} background={background} />;
 
 /** Nobody can tell their shadows apart. */
 const ALIKE = [named('flag-france', 'France', 'France', 'فَرَنْسَا'), named('flag-italy', 'Italy', 'Italie', 'إِيطَالِيَا'), 'sun'];
@@ -54,6 +68,24 @@ export const LongWords = game('word', { background: 'bg-classroom', things: LONG
 export const LongNames = game('same', { background: 'bg-classroom', things: LONG });
 
 export const Nothing = game('word', { background: 'bg-winter', things: LOST, items: ['cow', 'sun', 'unicorn'] });
+
+/* The new kinds of pairs. */
+export const Sounds = game('sounds', { background: 'bg-music', things: LOUD });
+export const ManySounds = game('sounds', { background: 'bg-music', things: LOUD, levels: { 1: { pairs: 12 }, 2: { pairs: 12 }, 3: { pairs: 12 } } });
+export const Letters = game('case', { background: 'bg-forest', things: [] });
+export const ManyLetters = game('case', { background: 'bg-forest', things: [], levels: always(12) });
+export const Quantity = game('quantity', { background: 'bg-farm' });
+export const Balls = game('quantity', { background: 'bg-farm', things: [], levels: { 1: { pairs: 12, upTo: 12 }, 2: { pairs: 12, upTo: 15 }, 3: { pairs: 12, upTo: 20 } } });
+export const Plus = game('sum', { background: 'bg-sky', things: [] });
+export const Mixed = game('sum', { background: 'bg-sky', things: [], operation: 'mixed', levels: always(12) });
+
+/* For two. */
+export const WithFriend = game('same', { background: 'bg-park', against: 'friend' });
+export const AgainstZero = game('same', { background: 'bg-park', against: 'zero' });
+export const FewForTwo = game('same', { background: 'bg-park', against: 'zero', levels: always(2) });
+export const ManyForTwo = game('same', { background: 'bg-park', against: 'friend', levels: always(12) });
+export const SumsForTwo = game('sum', { background: 'bg-space', things: [], operation: 'mixed', against: 'zero' });
+export const SoundsForTwo = game('sounds', { background: 'bg-music', things: LOUD, against: 'zero' });
 
 /** A theme that is not among those of the demo library. */
 const themed = (primary: string, pattern: Theme['pattern']) => ({

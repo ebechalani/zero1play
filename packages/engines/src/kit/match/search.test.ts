@@ -73,6 +73,12 @@ describe('the friend', () => {
     expect(blocks).toBeGreaterThan(5);
     expect(blocks).toBeLessThan(28);
   });
+  it('gives advice without chance: of all good places to begin with, the one through which most rows go', () => {
+    const { move, score } = bestMove(three, startOf(THREE, 0), { ...FRIENDS.strong, variety: 0 }, null);
+    expect(move).toBe(4);
+    expect(score).toBeCloseTo(0);
+    expect(bestMove(three, after(three, THREE, [0, 4, 1]), { ...FRIENDS.strong, variety: 0 }, null).move).toBe(2);
+  });
   it('gets better from friend to friend', () => {
     const points = (better: Strength, worse: Strength) => {
       let sum = 0;

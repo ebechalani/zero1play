@@ -267,7 +267,6 @@
     font-weight: 700;
     line-height: 1;
     text-shadow: 0 0.09rem 0 var(--color-turquoise-shade);
-    transform: translate(-50%, -50%);
     transition: opacity 200ms;
     pointer-events: none;
   }

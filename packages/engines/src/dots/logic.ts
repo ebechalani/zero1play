@@ -5,8 +5,8 @@ import { targetsFor, text } from '../kit/pictures.ts';
 import { LIST, PICTURE_IDS, type PictureId } from './list.ts';
 
 export const DOTS_MODES = ['next', 'numbers', 'letters', 'steps'] as const;
-/** Counting by two, three, five or ten, or backwards by one. */
-export const STEPS = ['2', '3', '5', '10', 'back'] as const;
+/** Counting on by so many, or backwards by one. */
+export const STEPS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'back'] as const;
 export const CASES = ['capitals', 'small', 'mixed'] as const;
 type Step = (typeof STEPS)[number];
 type Case = (typeof CASES)[number];
@@ -30,15 +30,15 @@ const zDotsConfig = z
         min: z.number().int().min(5).max(30),
         max: z.number().int().min(5).max(30),
         rounds: z.number().int().min(1).max(20),
-        steps: z.array(z.enum(STEPS)).max(5).transform((steps) => [...new Set(steps)]),
+        steps: z.array(z.enum(STEPS)).max(STEPS.length).transform((steps) => [...new Set(steps)]),
         /** After the first picture, counting no longer begins at one, nor the alphabet with its first letter. */
         later: z.boolean(),
         letters: z.enum(CASES),
       },
       {
         1: { min: 5, max: 9, rounds: 4, steps: ['10', '2'], later: false, letters: 'capitals' },
-        2: { min: 10, max: 18, rounds: 4, steps: ['2', '5', '10'], later: false, letters: 'capitals' },
-        3: { min: 18, max: 30, rounds: 3, steps: ['5', '3', 'back'], later: true, letters: 'mixed' },
+        2: { min: 10, max: 18, rounds: 4, steps: ['2', '5', 'back', '10'], later: false, letters: 'capitals' },
+        3: { min: 18, max: 30, rounds: 3, steps: ['4', '6', '3'], later: true, letters: 'mixed' },
       },
     ),
   })
@@ -117,7 +117,12 @@ const MODE_NAMES: Record<DotsConfig['mode'], LocalizedText> = {
 const STEP_NAMES: Record<Step, LocalizedText> = {
   2: text('By 2', 'De 2 en 2', 'اثنين اثنين'),
   3: text('By 3', 'De 3 en 3', 'ثلاثة ثلاثة'),
+  4: text('By 4', 'De 4 en 4', 'أربعة أربعة'),
   5: text('By 5', 'De 5 en 5', 'خمسة خمسة'),
+  6: text('By 6', 'De 6 en 6', 'ستة ستة'),
+  7: text('By 7', 'De 7 en 7', 'سبعة سبعة'),
+  8: text('By 8', 'De 8 en 8', 'ثمانية ثمانية'),
+  9: text('By 9', 'De 9 en 9', 'تسعة تسعة'),
   10: text('By 10', 'De 10 en 10', 'عشرة عشرة'),
   back: text('Backwards', 'À rebours', 'عدّ تنازلي'),
 };
@@ -141,7 +146,7 @@ export const dots: EngineLogic<DotsConfig, DotsRound> = {
   createConfig: ({ catalog, preset }) => zDotsConfig.parse(startingConfig('dots', catalog, preset)),
   instructions: ({ mode }) =>
     ({
-      next: text('Touch the glowing dots!', 'Touche les points qui brillent !', 'نَلْمِسُ النُّقَاطَ الْمُضِيئَة!'),
+      next: text('Touch the glowing dots!', 'Touche les points qui brillent !', 'نَلْمِسُ النِّقَاطَ الْمُضِيئَة!'),
       numbers: text('Join the numbers in order!', 'Relie les nombres dans l’ordre !', 'نَصِلُ الْأَعْدَادَ بِالتَّرْتِيب!'),
       letters: text('Join the letters in order!', 'Relie les lettres dans l’ordre !', 'نَصِلُ الْحُرُوفَ بِالتَّرْتِيب!'),
       steps: text('Count in steps and join the dots!', 'Compte par bonds et relie les points !', 'نَعُدُّ بِالْقَفْزِ وَنَصِلُ النِّقَاط!'),

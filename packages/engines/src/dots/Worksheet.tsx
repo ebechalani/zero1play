@@ -30,7 +30,7 @@ export function Worksheet({ config: { mode }, rounds }: WorksheetProps<DotsConfi
   );
 }
 
-function Sheet({ round: { mode, picture: id, labels }, height }: { round: DotsRound; height: number }) {
+function Sheet({ round: { mode, picture: id, labels, step }, height }: { round: DotsRound; height: number }) {
   const { t, n } = useLocale();
   const { answers } = useWorksheet();
   const picture = PICTURES[id];
@@ -49,6 +49,12 @@ function Sheet({ round: { mode, picture: id, labels }, height }: { round: DotsRo
 
   return (
     <div className="dt-sheet">
+      {step !== null && (
+        <b dir="ltr">
+          {step < 0 ? '−' : '+'}
+          {n(Math.abs(step))}
+        </b>
+      )}
       <svg
         viewBox={`${-mm(EDGE)} ${-mm(EDGE)} ${picture.width + mm(EDGE * 2)} ${picture.height + mm(EDGE * 2)}`}
         style={{ width: `${picture.width * zoom + EDGE * 2}mm`, height: `${picture.height * zoom + EDGE * 2}mm` }}

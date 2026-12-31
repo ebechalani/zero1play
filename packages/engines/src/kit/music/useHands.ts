@@ -106,7 +106,11 @@ export function useHands<Box extends HTMLElement>({ onPlay, disabled = false, gl
         setStop(next);
         event.currentTarget.querySelector<HTMLElement>(`[data-pitch="${next}"]`)?.focus();
       },
-      onKeyUp: (event: KeyboardEvent<Box>) => held.current.has(event.code) && hold(event.code, null),
+      onKeyUp(event: KeyboardEvent<Box>) {
+        // Some browsers would click when the space bar goes up, and the note would sound twice.
+        if (event.key === ' ') event.preventDefault();
+        if (held.current.has(event.code)) hold(event.code, null);
+      },
     },
   };
 }

@@ -42,7 +42,8 @@ const wallpaper = (pattern: Pattern) =>
   svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" width="${SIZE}" height="${SIZE}"><g fill="none" stroke="#fff" stroke-linecap="round" opacity=".3">${PATTERNS[pattern]()}</g></svg>`);
 
 /** Without a theme every round takes another colour out of the toy box. */
-const TOYS = ['blue', 'purple', 'coral', 'turquoise', 'orange', 'leaf', 'pink'] as const satisfies Paint[];
+type Toy = Exclude<Paint, `#${string}`>;
+const TOYS: readonly Toy[] = ['blue', 'purple', 'coral', 'turquoise', 'orange', 'leaf', 'pink'];
 
 export interface Back {
   paint: Paint;
@@ -52,9 +53,9 @@ export interface Back {
   wallpaper: string;
 }
 
-export function backFor(theme: StageEnv['theme'], roundIndex: number): Back {
+export function backFor(theme: StageEnv['theme'], roundIndex: number, toys = TOYS): Back {
   const color = theme?.palette.primary;
-  const toy = TOYS[roundIndex % TOYS.length];
+  const toy = toys[roundIndex % toys.length];
   const look = color?.startsWith('#') ? { paint: color as Paint, edge: `color-mix(in oklab, ${color} 74%, black)` } : { paint: toy, edge: `var(--color-${toy}-deep)` };
   return { ...look, wallpaper: `url("${wallpaper(theme?.pattern ?? 'rings')}")` };
 }

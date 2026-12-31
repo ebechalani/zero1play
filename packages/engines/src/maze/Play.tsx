@@ -50,9 +50,12 @@ export function Play({ round, isFirst, env, api, plan, onPlay }: PlayProps) {
   const [isWon, setWon] = useState(false);
   const [dots, setDots] = useState<number[]>([]);
   const [inviting, setInviting] = useState<'hand' | 'places' | null>(isSteered ? null : 'hand');
-  const [isLit, setLit] = useState(false);
+  // A night begins with a look at the whole maze. Who knows the game well does without it.
+  const [isLit, setLit] = useState(mode === 'dark' && (isFirst || env.difficulty < 3));
   const [oil, setOil] = useState(1);
-  /** Nobody has given an order yet. */
+  /** The lantern was used, or this is not the first round any more. */
+  const [knowsLantern, setKnowsLantern] = useState(!isFirst);
+  /** Nobody has given an order yet, or somebody touched the maze instead of the buttons. */
   const [isNew, setNew] = useState(true);
   const [limit] = useState(() => {
     const [times, more] = FINE[mode];
@@ -183,7 +186,8 @@ export function Play({ round, isFirst, env, api, plan, onPlay }: PlayProps) {
       move(null);
       api.sfx('tap');
       setFace('happy');
-      if (!isSteered) setInviting('places');
+      if (isSteered) setNew(true);
+      else setInviting('places');
     },
     onBump: bump,
     onLost: () => setInviting('places'),
@@ -202,6 +206,7 @@ export function Play({ round, isFirst, env, api, plan, onPlay }: PlayProps) {
     api.sfx('unlock');
     setLit(true);
     setOil(0);
+    setKnowsLantern(true);
     return true;
   };
   // The light waits while the game is paused.
@@ -273,7 +278,7 @@ export function Play({ round, isFirst, env, api, plan, onPlay }: PlayProps) {
         {...lead}
       />
       {plan.buttons && isSteered && <OrderPad buttons={plan.buttons} wanted={wanted} onOrder={order} />}
-      {plan.buttons && mode === 'dark' && <Lantern buttons={plan.buttons} isLit={isLit} oil={oil} isCalling={env.hint > 0 && oil === 1 && isActive} still={env.reducedMotion} onLight={light} />}
+      {plan.buttons && mode === 'dark' && <Lantern buttons={plan.buttons} isLit={isLit} oil={oil} isCalling={isActive && !isLit && oil === 1 && (env.hint > 0 || (!knowsLantern && marks.length > 1))} still={env.reducedMotion} onLight={light} />}
     </>
   );
 }

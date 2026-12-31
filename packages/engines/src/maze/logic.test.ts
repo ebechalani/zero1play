@@ -4,7 +4,7 @@ import { STEP } from '@zero1/engine-sdk/shared/loop.ts';
 import { leastPlace, planStage, RIM, type Mode } from './layout.ts';
 import { maze as logic, zMazeConfig, type MazeRound } from './logic.ts';
 import { beside, cornersOf, distances, exits, HEADINGS, inventMaze, isOpen, ordersTo, stepFrom, turn, viewOf, wayTo, type Maze } from './maze.ts';
-import { follow, headingOf, inSight, isDeadEnd, runAlong, walkTo } from './steer.ts';
+import { follow, headingOf, inSight, isDeadEnd, runAlong, traceOn, walkTo } from './steer.ts';
 import { advance, isBusy, isGateOpen, startWalk, type News, type Walk } from './walk.ts';
 
 const SEEDS = Array.from({ length: 16 }, (_, i) => i + 1);
@@ -122,6 +122,26 @@ describe('a friend who is led', () => {
           for (let tick = 0; tick < 60; tick++) advance(maze, walk, STEP, 6);
         }
         expect(walk.place).toBe(maze.goal);
+      }
+    }
+  });
+  it('goes where a finger went that was much too quick, and forgets what it took back', () => {
+    for (const difficulty of LEVELS) {
+      for (const seed of SEEDS) {
+        const { mazes: [drawn] } = roundsOf({}, difficulty, seed)[0];
+        const maze = { ...drawn, items: [] };
+        const at = (place: number) => ({ x: (place % maze.cols) + 0.5, y: Math.floor(place / maze.cols) + 0.5 });
+        const way = [maze.start, ...wayTo(maze, { place: maze.start })];
+        const walk = startWalk(maze);
+        walk.trail = [maze.start];
+        // To the goal, half of the way back, and to the goal again, before the friend has made one step.
+        const half = Math.floor(way.length / 2);
+        for (const place of [...way, ...way.slice(half).reverse(), ...way.slice(half)]) walk.trail = traceOn(maze, walk.trail, at(place), true);
+        expect(walk.trail).toEqual(way);
+        walk.finger = at(maze.goal);
+        for (let tick = 0; tick < 60 * way.length && walk.place !== maze.goal; tick++) advance(maze, walk, STEP, 6);
+        expect(walk.place).toBe(maze.goal);
+        expect(walk.count).toBe(way.length - 1);
       }
     }
   });

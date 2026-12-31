@@ -50,7 +50,7 @@ function SingingPiano({ env, api, button }: FreeProps & { button: ReactNode }) {
   // On a phone that stands upright there is much room above the piano.
   const above = height - Math.min(height * 0.72, width * LONGEST);
   return (
-    <div ref={stage} className="mu-stage mu-free" data-low={width > height * 1.9 || undefined} style={{ '--above': `${above}px` } as CSSProperties}>
+    <div ref={stage} dir="ltr" className="mu-stage mu-free" data-low={width > height * 1.9 || undefined} style={{ '--above': `${above}px` } as CSSProperties}>
       <Choir pitches={whiteKeys(MIDDLE_C, TOP)} inTwoRows={above > width * 0.3 + BUTTON} singing={singing} onPlay={(pitch) => env.paused || play(pitch)} />
       {button}
       <div className="mu-instrument">

@@ -90,7 +90,7 @@ export function useWalker({ env, maze, plan, friend, car, light, onNews, onRest 
     showWay(turns: boolean) {
       const from = standing();
       const now = walk.current;
-      now.finger = null;
+      [now.finger, now.trail] = [null, []];
       [now.way, now.orders] = turns ? [[], ordersTo(maze, from)] : [wayTo(maze, from), []];
       pace.current = Math.max(paceIn(maze, 0), (now.way.length + now.orders.length) / SHOWN_IN / env.speed);
       setAwake(true);

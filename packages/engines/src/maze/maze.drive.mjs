@@ -108,6 +108,30 @@ check('only the arrow keys', `${GAME}Garden&level=3&round=1&speed=2`, async (tab
   await finished(table, maze.items.length);
 });
 
+check('arrow keys that are pressed quicker than the friend walks', `${GAME}Garden&level=2&round=1`, async (table) => {
+  const { maze, view } = await mazeOf(table);
+  let from = maze.start;
+  const way = wayTo(maze, { place: maze.start }).slice(0, 3);
+  for (const place of way) {
+    await table.page.keyboard.press(ARROWS[view.heading(headingTo(maze, from, place))]);
+    from = place;
+  }
+  await arrives(table, view, way.at(-1));
+});
+
+check('a quick finger draws the way, and the friend walks it', `${GAME}Garden&level=1&round=3`, async (table) => {
+  const { maze, view } = await mazeOf(table);
+  await table.touch('touchStart', await middleOf(table, view, maze.start));
+  for (const place of wayTo(maze, { place: maze.start })) await table.touch('touchMove', await middleOf(table, view, place));
+  await table.touch('touchEnd');
+  await finished(table, 0);
+}, PHONE);
+
+check('in Arabic nothing lies on top of the maze', `${GAME}Night&level=3&lang=ar`, async (table) => {
+  const [board, lantern] = [await table.page.locator('.mz-board').boundingBox(), await table.page.locator('.mz-lantern').boundingBox()];
+  truthy('the lantern stands beside the board', lantern.x >= board.x + board.width || lantern.y >= board.y + board.height);
+});
+
 check('a wall stops the friend and nothing else happens', `${GAME}Garden&level=1`, async (table) => {
   const { maze, view } = await mazeOf(table);
   const shut = [0, 1, 2, 3].find((heading) => !exits(maze, maze.start).includes(heading));
@@ -161,6 +185,8 @@ check('three orders with keys only', `${GAME}Turns&level=1&lang=fr`, async (tabl
 
 check('the lantern shows everything for a moment, then it needs steps', `${GAME}Night&level=2&round=1`, async (table) => {
   const lantern = table.page.locator('.mz-lantern');
+  // It begins with a look at everything.
+  await table.page.waitForSelector('.mz-dusk:not([data-lit])');
   await lantern.click();
   await table.page.waitForSelector('.mz-dusk[data-lit]');
   await table.page.waitForSelector('.mz-dusk:not([data-lit])');

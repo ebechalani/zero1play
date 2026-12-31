@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { setLevel, startingConfig, zLevels } from '../kit/config.ts';
 import { targetsFor, text } from '../kit/pictures.ts';
 import { countBeats, RHYTHMS } from './rhythm.ts';
-import { SONGS, tuneOf, tunesFor, type Song } from './tunes.ts';
+import { linesFor, SONGS, songsFor, tuneOf, type Song } from './tunes.ts';
 
 export const MUSIC_MODES = ['echo', 'free', 'names', 'read', 'rhythm'] as const;
 export type MusicMode = (typeof MUSIC_MODES)[number];
@@ -58,7 +58,7 @@ export type MusicRound =
   | { mode: 'echo'; bars: number[]; tune: number[]; /** How long it is at first. It grows while all goes well. */ start: number; /** So many notes light up. */ lights: number }
   | { mode: 'free' }
   | { mode: 'names'; clef: 'treble' | 'bass'; pitches: number[]; choices: number[]; help: boolean }
-  | { mode: 'read'; tuneId: string; help: boolean }
+  | { mode: 'read'; tuneId: string; help: boolean; /** With the last line of a song: all lines that were played, to hear them together. */ song?: string[] }
   | { mode: 'rhythm'; pattern: string };
 export type RoundOf<Mode extends MusicMode> = Extract<MusicRound, { mode: Mode }>;
 
@@ -114,10 +114,16 @@ function planNames(rng: Rng, count: number, difficulty: Difficulty, { notes, hel
   });
 }
 
+/** Whole songs, one line in every round. */
 function planRead(config: MusicConfig, { rng, rules, difficulty }: PlanContext, count: number, { notes, help }: LevelConfig): RoundOf<'read'>[] {
-  const chosen = targetsFor(rng, tunesFor(config.songs, difficulty, notes), count, rules.shuffle);
-  if (rules.shuffle) chosen.sort((a, b) => a.notes.length - b.notes.length);
-  return chosen.map(({ id }) => ({ mode: 'read', tuneId: id, help }));
+  const songs = songsFor(config.songs, difficulty, notes);
+  const order = rules.shuffle ? rng.shuffle(songs) : songs;
+  const rounds: RoundOf<'read'>[] = [];
+  for (let i = 0; rounds.length < count; i++) {
+    const lines = linesFor(order[i % order.length]!, count - rounds.length).map(({ id }) => id);
+    lines.forEach((tuneId, at) => rounds.push({ mode: 'read', tuneId, help, ...(at > 0 && at === lines.length - 1 && { song: lines }) }));
+  }
+  return rounds;
 }
 
 function planRhythm({ rng, rules, difficulty }: PlanContext, count: number, { notes }: LevelConfig): RoundOf<'rhythm'>[] {
@@ -154,11 +160,11 @@ export const music: EngineLogic<MusicConfig, MusicRound> = {
   createConfig: ({ catalog, preset }) => zMusicConfig.parse(startingConfig('music', catalog, preset)),
   instructions: ({ mode }) =>
     ({
-      echo: text('Listen, then play the same.', 'Écoute, puis joue pareil.', 'نَسْتَمِعُ، ثُمَّ نَعْزِفُ مِثْلَهُ.'),
+      echo: text('Listen, then play the same.', 'Écoute, puis rejoue la mélodie.', 'نَسْتَمِعُ إِلَى اللَّحْنِ، ثُمَّ نَعْزِفُهُ.'),
       free: text('Play what you like!', 'Joue ce que tu veux !', 'لِنَعْزِفْ مَا نُحِبُّ!'),
       names: text('What is this note called?', 'Comment s’appelle cette note ?', 'مَا اسْمُ هٰذِهِ النُّوتَةِ؟'),
       read: text('Play one note after the other.', 'Joue les notes, l’une après l’autre.', 'نَعْزِفُ نُوتَةً بَعْدَ نُوتَة.'),
-      rhythm: text('Listen, then drum the same.', 'Écoute, puis tape pareil.', 'نَسْتَمِعُ، ثُمَّ نَقْرَعُ مِثْلَهُ.'),
+      rhythm: text('Listen, then drum the same.', 'Écoute, puis refais le rythme.', 'نَسْتَمِعُ إِلَى الْإِيقَاعِ، ثُمَّ نَقْرَعُهُ.'),
     })[mode],
   resourceIds: () => [],
   slots: [],
