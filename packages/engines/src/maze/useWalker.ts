@@ -55,7 +55,10 @@ export function useWalker({ env, maze, plan, friend, car, light, onNews, onRest 
     const now = walk.current;
     if (!isBusy(now)) return;
     const lag = now.finger ? Math.max(0, Math.hypot(...lagOf(now)) - 1.2) : 0;
+    const { spin } = now;
     const news = advance(maze, now, STEP, pace.current ?? paceIn(maze, lag));
+    // The next turn may begin before anything is drawn.
+    if (news?.type === 'turned') angle.current += spin * 90;
     if (news) tell(news);
     if (isBusy(now)) return;
     rest();

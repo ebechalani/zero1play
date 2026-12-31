@@ -77,7 +77,7 @@ export function Card({ topic, id, tale, from, env, isTelling, onAgain, onClose }
             <ul className="di-traits">
               {tale.traits.map(({ key, words, iconId, color }) => (
                 <li key={key}>
-                  <span style={{ '--paint': color } as CSSProperties}>{iconId && env.resource(iconId) && <Picture resource={env.resource(iconId)} alt="" />}</span>
+                  <span style={{ '--paint': color } as CSSProperties}>{iconId ? <Picture resource={env.resource(iconId)} alt="" /> : !color && <Icon name="star" />}</span>
                   {words}
                 </li>
               ))}

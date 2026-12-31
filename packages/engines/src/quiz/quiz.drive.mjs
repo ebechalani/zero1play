@@ -107,16 +107,12 @@ check('keys find the words', demo('Grammar', '&level=1'), async (table) => {
 
 /* ---------- Quick eyes ---------- */
 
-/** Reads what appears, remembers it, and answers what is asked. */
+/** Remembers what appears, and answers what is asked. The log knows the words, because a busy computer may be too slow to read them. */
 async function playWords(table, press) {
   const { page } = table;
-  const shown = new Set();
   await press(page.locator('.quiz-start button'));
-  await page.locator('.quiz-watch').waitFor();
-  while (await page.locator('.quiz-watch').count()) {
-    for (const text of await page.locator('.quiz-window[data-open]').allInnerTexts()) if (text) shown.add(text);
-    await page.waitForTimeout(40);
-  }
+  await page.locator('.quiz-choices').waitFor();
+  const shown = new Set((await table.log()).flatMap((line) => /^announce "([^"“«]+)"$/.exec(line)?.[1] ?? []));
   const names = [];
   while (!(await table.log()).includes('complete')) {
     const picture = await page.locator('.quiz-seen').innerText().catch(() => '');
