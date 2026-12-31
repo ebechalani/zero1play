@@ -420,9 +420,9 @@
     padding: 7cqh 0;
     padding-inline-end: 5cqh;
   }
-  .nh-words {
-    display: flex;
-    align-items: center;
+  .nh-side > .nh-words {
+    justify-items: start;
+    text-align: start;
     height: 54cqh;
     font-size: clamp(1rem, 30cqh, 2.125rem);
     font-weight: var(--font-weight-semibold);
@@ -543,7 +543,8 @@
     padding: 1cqh 6cqw;
   }
   .nh-stage[data-wide] .nh-words {
-    justify-content: center;
+    justify-items: center;
+    text-align: center;
     width: 100%;
     height: clamp(1.75rem, 21cqh, 8rem);
     font-size: clamp(1rem, min(14cqw, 11cqh), 2.25rem);

@@ -77,7 +77,7 @@ export function interestOf({ pixels }: Look, { x, y }: Spot, radius: number): nu
 }
 
 /** A tricky detail still shows at least this much of what the best one shows. */
-const ENOUGH = 0.55;
+const ENOUGH = 0.45;
 
 /** The point that shows the most. Or, for sharp eyes, the one that shows the least and still enough. */
 export function bestPoint(look: Look | null | undefined, points: readonly Spot[], radius: number, isTricky = false): Spot {

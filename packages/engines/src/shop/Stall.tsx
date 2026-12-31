@@ -6,8 +6,8 @@ import type { Box } from './layout.ts';
 export const placeAt = ({ x, y, width, height }: Box): CSSProperties => ({ left: x, top: y, width, height });
 
 /** A price on a string. */
-export const Tag = ({ children }: { children: ReactNode }) => (
-  <span className="shop-tag"><i /><b>{children}</b></span>
+const Tag = ({ price }: { price: string }) => (
+  <span className="shop-tag" style={{ '--digits': price.length + 1.5 } as CSSProperties}><i /><b>{price}</b></span>
 );
 
 /** Something to buy, with its price. */
@@ -15,7 +15,7 @@ export function Good({ resource, price, className }: { resource: Resource | unde
   return (
     <span className={className ? `shop-good ${className}` : 'shop-good'}>
       <Picture resource={resource} alt="" />
-      <Tag>{price}</Tag>
+      <Tag price={price} />
     </span>
   );
 }

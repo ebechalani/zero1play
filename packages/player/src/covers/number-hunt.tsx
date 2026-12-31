@@ -65,16 +65,16 @@ const Face = () => (
   </g>
 );
 
-/** The rule in the flower, and what stands on the four stones around it. */
+/** The rule in the flower, and what stands on the stones around it. */
 const RULES: Record<string, { rule: readonly Part[]; stones: readonly (readonly Part[])[] }> = {
-  equal: { rule: ['=', 8], stones: [[5, '+', 3], [6, '+', 1], [2, '+', 6], [4, '+', 4]] },
-  'not-equal': { rule: ['≠', 8], stones: [[5, '+', 3], [9, '−', 2], [2, '+', 6], [4, '+', 4]] },
-  multiples: { rule: ['×', 3], stones: [[12], [7], [9], [21]] },
-  factors: { rule: [24, '÷'], stones: [[6], [5], [3], [8]] },
-  primes: { rule: [], stones: [[7], [9], [11], [5]] },
+  equal: { rule: ['=', 8], stones: [[5, '+', 3], [6, '+', 1], [4, '+', 4]] },
+  'not-equal': { rule: ['≠', 8], stones: [[5, '+', 3], [9, '−', 2], [4, '+', 4]] },
+  multiples: { rule: ['×', 3], stones: [[12], [7], [21]] },
+  factors: { rule: [24, '÷'], stones: [[6], [5], [8]] },
+  primes: { rule: [], stones: [[7], [9], [11]] },
 };
 
-const CAN_PLACE: CSSProperties = { position: 'absolute', left: 'calc(50% + 24cqw)', top: 'calc(50% - 33cqw)', width: '27cqw' };
+const CAN_PLACE: CSSProperties = { position: 'absolute', left: 'calc(50% + 19cqw)', top: 'calc(50% - 31cqw)', width: '29cqw' };
 
 function Cover({ config }: CoverProps) {
   const { rule, stones } = RULES[config.rule] ?? RULES.equal;
@@ -104,11 +104,10 @@ function Cover({ config }: CoverProps) {
         <rect x="7" y="7" width="106" height="63" rx="14" fill="url(#nhc-wood)" />
         <rect x="10.5" y="10.5" width="99" height="56" rx="11" fill="url(#nhc-lawn)" />
         <rect x="43" y="10.5" width="34" height="56" fill="#FFF" opacity=".12" />
-        <Stone x={27} y={24} parts={stones[0]} />
-        <Stone x={93} y={24} parts={stones[1]} />
-        <Stone x={27} y={52} parts={stones[2]} />
-        <Stone x={93} y={52} parts={stones[3]} />
-        <g transform="translate(60 40)">
+        <Stone x={26} y={24} parts={stones[0]} />
+        <Stone x={26} y={52} parts={stones[1]} />
+        <Stone x={94} y={52} parts={stones[2]} />
+        <g transform="translate(60 38) scale(.84)">
           <Flower paint={config.rule === 'not-equal' ? 'coral' : 'pink'}>{rule.length > 0 ? <g transform="translate(0 -.8)"><Written parts={rule} size={17} /></g> : <Face />}</Flower>
         </g>
       </Scene>

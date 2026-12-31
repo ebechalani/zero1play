@@ -46,7 +46,7 @@ function isOpen(things: readonly Thing[], index: number, { x, y }: Spot): boolea
 export function planDetail(rng: Rng, things: readonly Thing[], wish: DetailWish, asked: ReadonlySet<string>): Detail {
   const all = rng.shuffle(things.map((_, index) => index));
   const target = all.find((index) => !asked.has(things[index].id)) ?? all[0];
-  const radius = round(0.42 - 0.26 * wish.subtle);
+  const radius = round(0.42 - 0.28 * wish.subtle);
   /** The smaller the detail, the further from the middle it can lie. */
   const range = 0.4 - radius * 0.75;
   const points: Spot[] = [];
