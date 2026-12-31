@@ -83,6 +83,7 @@ describe.each(engines.map((engine) => [engine.id, engine] as const))('%s', (_, e
           setting.type === 'toggle' ? setting.set(config, !setting.get(config, level), level)
           : setting.type === 'number' ? setting.set(config, setting.max, level)
           : setting.type === 'choice' ? setting.set(config, setting.options.at(-1)!.value, level)
+          : setting.type === 'lines' ? setting.set(config, setting.get(config, level).slice(0, 1), level)
           : setting.set(config, [setting.options[0].value], level);
         const saved = engine.schema.parse(next);
         const value = setting.get(saved, level);

@@ -2,7 +2,7 @@ import type { MouseEvent } from 'react';
 import { Icon } from '@zero1/art';
 import type { Difficulty } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
-import { Chip, Field, NumberField, RadioCards, SelectField, Toggle } from '@zero1/ui';
+import { Chip, Field, LinesField, NumberField, RadioCards, SelectField, Toggle } from '@zero1/ui';
 import { isMainChoice, isOwn, type Setting, type Settings } from './presets.ts';
 import { S } from './strings.ts';
 
@@ -22,12 +22,13 @@ export function SettingControl(props: SettingControlProps) {
   const { t, n } = useLocale();
   const words = (value: unknown): string => {
     if (setting.type === 'number') return n(value as number);
+    if (setting.type === 'lines') return t(S.word, { value: (value as string[]).join(' · ') || '–' });
     const names = setting.type === 'toggle' ? [t(value ? S.valueOn : S.valueOff)] : [value].flat().map((one) => t(setting.options.find((option) => option.value === one)?.label));
     return t(S.word, { value: names.join(' · ') });
   };
   const putBack = ({ currentTarget }: MouseEvent) => {
     // The button goes away, and the keyboard stays with the setting.
-    currentTarget.parentElement!.querySelector<HTMLElement>('input, select, .z1-chip-main')?.focus();
+    currentTarget.parentElement!.querySelector<HTMLElement>('input, select, textarea, .z1-chip-main')?.focus();
     onChange(setting.get(usual, level));
   };
   return (
@@ -55,6 +56,8 @@ function Control({ setting, level, now, onChange, hiddenLabel }: SettingControlP
       const field = { ...texts, value: setting.get(now, level), onChange, options: setting.options.map(({ value, label }) => ({ value, label: t(label) })) };
       return isMainChoice(setting) ? <RadioCards {...field} columns={2} /> : <SelectField {...field} />;
     }
+    case 'lines':
+      return <LinesField {...texts} lines={setting.lines} letters={setting.letters} placeholder={t(setting.example)} value={setting.get(now, level)} onChange={onChange} />;
     case 'multi': {
       const chosen = setting.get(now, level);
       return (

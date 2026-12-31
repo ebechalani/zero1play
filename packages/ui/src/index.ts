@@ -16,6 +16,7 @@ export * from './actions/Kbd.tsx';
 export * from './actions/Spinner.tsx';
 
 export * from './forms/Field.tsx';
+export { LinesField, type LinesFieldProps } from './forms/LinesField.tsx';
 export { SearchField, TextArea, TextField, type SearchFieldProps, type TextAreaProps, type TextFieldProps } from './forms/TextField.tsx';
 export { NumberField, type NumberFieldProps } from './forms/NumberField.tsx';
 export * from './forms/SelectField.tsx';

@@ -120,6 +120,17 @@ export type SettingSpec<Config> = {
       get(config: Config, level: Difficulty): string[];
       set(config: Config, value: string[], level: Difficulty): Config;
     }
+  | {
+      /** Short texts that somebody writes, one in each line, such as questions with their answers. */
+      type: 'lines';
+      /** Stands in the empty field and shows how a line looks. */
+      example?: LocalizedText;
+      /** The most lines, and the most letters in each of them. */
+      lines: number;
+      letters: number;
+      get(config: Config, level: Difficulty): string[];
+      set(config: Config, value: string[], level: Difficulty): Config;
+    }
 );
 
 export interface ConfigIssue {

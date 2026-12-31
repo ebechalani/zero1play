@@ -1,6 +1,6 @@
 import type { SettingSpec } from '@zero1/core';
 import { LEVEL_NAMES, LEVELS, useLocale } from '@zero1/i18n';
-import { Chip, Field, NumberField, RadioCards, Segmented, SelectField, Toggle } from '@zero1/ui';
+import { Chip, Field, LinesField, NumberField, RadioCards, Segmented, SelectField, Toggle } from '@zero1/ui';
 import { useEditor } from './context.ts';
 import { Fold } from './Fold.tsx';
 import { S } from './strings.ts';
@@ -67,6 +67,8 @@ function Setting({ spec }: { spec: SettingSpec<any> }) {
       if (spec.level || spec.advanced) return <SelectField {...texts} value={spec.get(config, level)} onChange={set} options={options} />;
       return <RadioCards {...texts} value={spec.get(config, level)} onChange={set} options={options} />;
     }
+    case 'lines':
+      return <LinesField {...texts} lines={spec.lines} letters={spec.letters} placeholder={t(spec.example)} value={spec.get(config, level)} onChange={(value) => setConfig(spec.set(config, value, level), kind)} />;
     case 'multi': {
       const chosen = spec.get(config, level);
       return (
