@@ -19,19 +19,28 @@ import { jigsaw } from './jigsaw/logic.ts';
 import { tangram } from './tangram/logic.ts';
 import { differences } from './differences/logic.ts';
 import { paint } from './paint/logic.ts';
+import { gridPaint } from './grid-paint/logic.ts';
+import { crane } from './crane/logic.ts';
 import { where } from './where/logic.ts';
 import { football } from './football/logic.ts';
+import { balance } from './balance/logic.ts';
+import { codes } from './codes/logic.ts';
 import { order } from './order/logic.ts';
+import { flight } from './flight/logic.ts';
 import { treasure } from './treasure/logic.ts';
 import { circuit } from './circuit/logic.ts';
 import { pilot } from './pilot/logic.ts';
 import { shop } from './shop/logic.ts';
 import { fractions } from './fractions/logic.ts';
+import { sudoku } from './sudoku/logic.ts';
 import { numberLine } from './number-line/logic.ts';
 import { discover } from './discover/logic.ts';
 import { quiz } from './quiz/logic.ts';
 import { numberHunt } from './number-hunt/logic.ts';
+import { reach } from './reach/logic.ts';
+import { letters } from './letters/logic.ts';
 import { sums } from './sums/logic.ts';
+import { columns } from './columns/logic.ts';
 
 /** Every engine this version of the app can run. Adding an engine means adding a line here and in `views.ts`. */
 export const ENGINES: Readonly<Record<EngineId, EngineLogic>> = {
@@ -54,19 +63,28 @@ export const ENGINES: Readonly<Record<EngineId, EngineLogic>> = {
   tangram,
   differences,
   paint,
+  'grid-paint': gridPaint,
+  crane,
   where,
   football,
+  balance,
+  codes,
   order,
+  flight,
   treasure,
   circuit,
   pilot,
   shop,
   fractions,
+  sudoku,
   'number-line': numberLine,
   discover,
   quiz,
   'number-hunt': numberHunt,
+  reach,
+  letters,
   sums,
+  columns,
 };
 
 /** Engine versions, for checking whether downloaded content can run here. */

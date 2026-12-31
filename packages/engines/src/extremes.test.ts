@@ -8,7 +8,7 @@ import type { Trial } from './extremes.worker.ts';
 
 const THREADS = 2;
 /** Even a very busy computer has made the rounds of one game by then. */
-const PATIENCE = 20_000;
+const PATIENCE = 30_000;
 
 const problemsOf = (templates: string[]) =>
   new Promise<string[]>((resolve) => {

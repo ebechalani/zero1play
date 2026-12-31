@@ -1,0 +1,569 @@
+@layer theme, base, components, utilities;
+
+/* A wooden board that leans under the hand, and a big joystick. The board is never mirrored by the
+   language, and the sun is always at the upper left, so everything here uses `left` and `top`.
+   `--c` is the size of one place. */
+@layer components {
+  .bl-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4375rem;
+    height: 100%;
+  }
+  .bl-stage[data-beside] {
+    flex-direction: row;
+    gap: 0.875rem;
+  }
+  .bl-stage[data-beside] > .bl-room {
+    flex: 1;
+  }
+  .bl-room {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+  }
+  .bl-side {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    flex-shrink: 0;
+  }
+  .bl-stage[data-beside] > .bl-side {
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-inline-end: 0.75rem;
+  }
+
+  /* ---------- The board ---------- */
+
+  .bl-seat {
+    --w: calc(var(--c) * (var(--cols) + 2 * var(--frame)));
+    --h: calc(var(--c) * (var(--rows) + 2 * var(--frame)));
+    position: relative;
+    width: var(--w);
+    height: var(--h);
+    margin: calc(var(--c) * 0.1);
+    perspective: calc(var(--c) * 15);
+    cursor: grab;
+    touch-action: none;
+  }
+  .bl-seat:active {
+    cursor: grabbing;
+  }
+  .bl-shadow,
+  .bl-tray,
+  .bl-frame,
+  .bl-land {
+    position: absolute;
+    inset: 0;
+    border-radius: calc(var(--c) * 0.46);
+  }
+  .bl-shadow {
+    inset: calc(var(--c) * 0.1);
+    background: rgb(30 42 90 / 0.28);
+    box-shadow: 0 0 calc(var(--c) * 0.24) calc(var(--c) * 0.1) rgb(30 42 90 / 0.28);
+  }
+  .bl-tray {
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .bl-frame {
+    background: linear-gradient(135deg, #ffdca0, var(--color-wood) 34%, var(--color-wood-deep));
+    box-shadow:
+      inset 0 calc(var(--c) * 0.035) 0 rgb(255 255 255 / 0.6),
+      inset calc(var(--c) * 0.03) 0 0 rgb(255 255 255 / 0.32),
+      inset calc(var(--c) * -0.03) calc(var(--c) * -0.05) 0 rgb(142 90 52 / 0.42),
+      0 calc(var(--c) * 0.06) 0 #ad713c,
+      0 calc(var(--c) * 0.12) 0 var(--color-wood-shade);
+  }
+  /* A light spot where the sun meets the rounded wood. */
+  .bl-frame::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--c) * 0.42);
+    top: calc(var(--c) * 0.11);
+    width: calc(var(--c) * 0.9);
+    height: calc(var(--c) * 0.085);
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.75);
+  }
+  .bl-land {
+    inset: calc(var(--c) * var(--frame));
+    border-radius: calc(var(--c) * 0.26);
+    transform-style: preserve-3d;
+  }
+  /* The rim around the floor: dark where it falls off, light where the sun hits the other side. */
+  .bl-land:nth-child(2)::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--c) * -0.055);
+    border-radius: calc(var(--c) * 0.3);
+    background: linear-gradient(135deg, #a8693a, #c98a4b 45%, #ffedc8);
+  }
+  .bl-high {
+    transform: translateZ(calc(var(--c) * 0.1));
+    pointer-events: none;
+  }
+  .bl-higher {
+    transform: translateZ(calc(var(--c) * 0.16));
+    pointer-events: none;
+  }
+  .bl-floor {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .bl-walls {
+    --rim: calc(var(--c) * var(--frame) * 0.3);
+    position: absolute;
+    left: calc(var(--rim) * -1);
+    top: calc(var(--rim) * -1);
+    width: calc(100% + 2 * var(--rim));
+    height: calc(100% + 2 * var(--rim));
+  }
+
+  /* ---------- What stands on it ---------- */
+
+  .bl-number,
+  .bl-opener,
+  .bl-flag,
+  .bl-print,
+  .bl-glow,
+  .bl-gate,
+  .bl-bridge {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--c);
+    height: var(--c);
+    margin: calc(var(--c) * -0.5) 0 0 calc(var(--c) * -0.5);
+    transform: translate(calc(var(--x) * var(--c)), calc(var(--y) * var(--c)));
+    font-style: normal;
+  }
+
+  /* A number is a soft button that the ball presses into the floor. */
+  .bl-number > b {
+    position: absolute;
+    inset: 11% 11% 15%;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 26%, #c4d9ff, #6b9bff 46%, #3f78f2);
+    box-shadow:
+      inset calc(var(--c) * -0.03) calc(var(--c) * -0.04) calc(var(--c) * 0.05) rgb(27 70 184 / 0.5),
+      0 calc(var(--c) * 0.055) 0 var(--color-blue-deep),
+      calc(var(--c) * 0.05) calc(var(--c) * 0.11) calc(var(--c) * 0.05) rgb(142 90 52 / 0.42);
+    color: var(--color-white);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: calc(var(--c) * 0.47);
+    line-height: 1;
+    text-shadow: 0 calc(var(--c) * 0.022) 0 var(--color-blue-shade);
+    transition:
+      transform calc(220ms / var(--z1-speed, 1)) var(--ease-toy);
+  }
+  .bl-number[data-long='2'] > b {
+    font-size: calc(var(--c) * 0.4);
+  }
+  .bl-number[data-long='3'] > b {
+    font-size: calc(var(--c) * 0.31);
+  }
+  .bl-number[data-found] > b {
+    background: radial-gradient(circle at 34% 26%, #fff3c4, #ffd45c 50%, var(--color-yellow));
+    box-shadow:
+      inset calc(var(--c) * 0.03) calc(var(--c) * 0.04) calc(var(--c) * 0.05) rgb(201 98 15 / 0.42),
+      0 0 0 calc(var(--c) * 0.02) rgb(201 98 15 / 0.35);
+    color: var(--color-ink);
+    text-shadow: none;
+    transform: translateY(calc(var(--c) * 0.04)) scale(0.92);
+  }
+
+  .bl-opener::before {
+    content: '';
+    position: absolute;
+    inset: 13%;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffffff, #d5def7);
+    box-shadow:
+      0 calc(var(--c) * 0.03) 0 #a9b7e2,
+      calc(var(--c) * 0.04) calc(var(--c) * 0.07) calc(var(--c) * 0.04) rgb(142 90 52 / 0.4);
+  }
+  .bl-opener > b {
+    position: absolute;
+    inset: 22% 22% 28%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 26%, #ffe0bd, var(--color-orange) 52%, var(--color-orange-deep));
+    box-shadow: 0 calc(var(--c) * 0.075) 0 var(--color-orange-shade);
+    transition: transform calc(200ms / var(--z1-speed, 1)) var(--ease-toy);
+  }
+  .bl-opener > b::after {
+    content: '';
+    position: absolute;
+    inset: 30%;
+    border-radius: 50%;
+    border: calc(var(--c) * 0.05) solid #fff;
+  }
+  .bl-opener[data-pressed] > b {
+    background: radial-gradient(circle at 34% 26%, var(--color-leaf-light), var(--color-leaf) 52%, var(--color-leaf-deep));
+    box-shadow: 0 calc(var(--c) * 0.015) 0 var(--color-leaf-shade);
+    transform: translateY(calc(var(--c) * 0.055));
+  }
+
+  /* The gate: the same orange as the button that opens it. */
+  .bl-gate {
+    width: calc(var(--c) * 1.06);
+    height: calc(var(--c) * 0.24);
+    margin: calc(var(--c) * -0.12) 0 0 calc(var(--c) * -0.53);
+  }
+  .bl-gate[data-lies='y'] {
+    width: calc(var(--c) * 0.24);
+    height: calc(var(--c) * 1.06);
+    margin: calc(var(--c) * -0.53) 0 0 calc(var(--c) * -0.12);
+  }
+  .bl-gate > b {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(var(--c) * 0.24);
+    height: calc(var(--c) * 0.24);
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 26%, #ffe0bd, var(--color-orange) 55%, var(--color-orange-deep));
+    box-shadow: calc(var(--c) * 0.015) calc(var(--c) * 0.045) 0 var(--color-orange-shade);
+  }
+  .bl-gate > b:last-child {
+    left: auto;
+    top: auto;
+    right: 0;
+    bottom: 0;
+  }
+  .bl-gate-bar {
+    --along: 90deg;
+    position: absolute;
+    inset: calc(var(--c) * 0.045);
+    border-radius: 99px;
+    background:
+      linear-gradient(calc(var(--along) + 90deg), rgb(255 255 255 / 0.55), transparent 45%, rgb(164 61 18 / 0.35)),
+      repeating-linear-gradient(var(--along), var(--color-orange) 0 calc(var(--c) * 0.13), #fff calc(var(--c) * 0.13) calc(var(--c) * 0.26));
+    box-shadow: calc(var(--c) * 0.05) calc(var(--c) * 0.08) calc(var(--c) * 0.03) rgb(142 90 52 / 0.4);
+    transform-origin: 0 0;
+    transition:
+      transform calc(520ms / var(--z1-speed, 1)) var(--ease-glide),
+      opacity calc(520ms / var(--z1-speed, 1));
+  }
+  .bl-gate[data-lies='y'] > .bl-gate-bar {
+    --along: 180deg;
+  }
+  .bl-gate[data-open][data-lies='x'] > .bl-gate-bar {
+    transform: scaleX(0.12);
+    opacity: 0;
+  }
+  .bl-gate[data-open][data-lies='y'] > .bl-gate-bar {
+    transform: scaleY(0.12);
+    opacity: 0;
+  }
+
+  /* A raft of planks. The rails show where it is safe. */
+  .bl-bridge {
+    --long: calc(var(--c) * 1.14);
+    --broad: calc(var(--c) * 1.02);
+    width: var(--long);
+    height: var(--broad);
+    margin: calc(var(--broad) / -2) 0 0 calc(var(--long) / -2);
+    border-radius: calc(var(--c) * 0.14);
+    background:
+      linear-gradient(rgb(255 255 255 / 0.5), transparent 30%),
+      repeating-linear-gradient(90deg, #f5c98a 0 calc(var(--c) * 0.21), #b9793e calc(var(--c) * 0.21) calc(var(--c) * 0.228));
+    box-shadow:
+      inset 0 calc(var(--c) * 0.1) 0 calc(var(--c) * -0.02) #ffe3b4,
+      inset 0 calc(var(--c) * -0.1) 0 calc(var(--c) * -0.02) #ffe3b4,
+      0 calc(var(--c) * 0.05) 0 #8e5a34,
+      calc(var(--c) * 0.04) calc(var(--c) * 0.12) calc(var(--c) * 0.06) rgb(20 50 120 / 0.45);
+  }
+  .bl-bridge[data-cross='y'] {
+    width: var(--broad);
+    height: var(--long);
+    margin: calc(var(--long) / -2) 0 0 calc(var(--broad) / -2);
+    background:
+      linear-gradient(90deg, rgb(255 255 255 / 0.5), transparent 30%),
+      repeating-linear-gradient(180deg, #f5c98a 0 calc(var(--c) * 0.21), #b9793e calc(var(--c) * 0.21) calc(var(--c) * 0.228));
+    box-shadow:
+      inset calc(var(--c) * 0.1) 0 0 calc(var(--c) * -0.02) #ffe3b4,
+      inset calc(var(--c) * -0.1) 0 0 calc(var(--c) * -0.02) #ffe3b4,
+      0 calc(var(--c) * 0.05) 0 #8e5a34,
+      calc(var(--c) * 0.04) calc(var(--c) * 0.12) calc(var(--c) * 0.06) rgb(20 50 120 / 0.45);
+  }
+
+  /* Flags stand with their foot beside the way, so the ball can still be seen. */
+  .bl-flag > svg {
+    --cloth: #c9d5f2;
+    --cloth-shade: #a9b7e2;
+    position: absolute;
+    left: 28%;
+    bottom: 34%;
+    width: 60%;
+    overflow: visible;
+    transform-origin: 22% 92%;
+    transition: transform calc(420ms / var(--z1-speed, 1)) var(--ease-toy);
+  }
+  .bl-flag:not(.bl-goal, [data-up]) > svg {
+    transform: rotate(16deg) scale(0.86);
+  }
+  .bl-flag[data-up] > svg {
+    --cloth: var(--color-leaf);
+    --cloth-shade: var(--color-leaf-deep);
+  }
+  .bl-flag:not(.bl-goal)::before {
+    content: '';
+    position: absolute;
+    inset: 22%;
+    border-radius: 50%;
+    border: calc(var(--c) * 0.055) solid rgb(133 147 196 / 0.6);
+  }
+  .bl-flag[data-up]::before {
+    border-color: var(--color-leaf);
+  }
+  .bl-goal > svg {
+    --cloth: var(--color-coral);
+    --cloth-shade: var(--color-coral-deep);
+    left: 45%;
+    bottom: 48%;
+    width: 64%;
+  }
+  .bl-cloth {
+    transform-origin: 20px 30px;
+    animation: bl-wave calc(1.5s / var(--z1-speed, 1)) ease-in-out infinite alternate;
+  }
+  .bl-cloth-base {
+    fill: var(--cloth);
+  }
+  .bl-cloth-shade {
+    fill: var(--cloth-shade);
+  }
+  .bl-goal[data-reached] .bl-cloth {
+    animation-duration: calc(0.25s / var(--z1-speed, 1));
+  }
+  @keyframes bl-wave {
+    from { transform: skewY(-5deg) scaleX(1.02); }
+    to { transform: skewY(6deg) scaleX(0.9); }
+  }
+
+  .bl-print {
+    color: var(--color-purple);
+    animation: bl-print calc(260ms / var(--z1-speed, 1)) calc(var(--i) * 90ms / var(--z1-speed, 1)) var(--ease-glide) backwards;
+  }
+  .bl-print > svg {
+    position: absolute;
+    left: 39%;
+    top: 32%;
+    width: 22%;
+    transform: rotate(var(--turn)) translateX(calc(var(--side) * var(--c) * 0.14));
+  }
+  .bl-glow::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: calc(var(--c) * 0.08) solid var(--color-yellow);
+    background: radial-gradient(closest-side, rgb(255 240 150 / 0.2) 40%, rgb(255 214 70 / 0.75));
+    box-shadow: 0 0 calc(var(--c) * 0.16) calc(var(--c) * 0.05) rgb(255 224 90 / 0.9);
+    animation: bl-glow calc(1.4s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  @keyframes bl-print {
+    from { opacity: 0; }
+  }
+
+  /* ---------- The ball ---------- */
+
+  .bl-ball,
+  .bl-ball-shadow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(var(--c) * 0.55);
+    height: calc(var(--c) * 0.55);
+    margin: calc(var(--c) * -0.275) 0 0 calc(var(--c) * -0.275);
+  }
+  .bl-ball-shadow {
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(110 58 30 / 0.62) 62%, transparent);
+    transform-origin: 50% 50%;
+  }
+  .bl-ball-drawing {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .bl-ball-drawing:not([data-mood='laughing']) :is(.bl-laugh, .bl-eyes-shut),
+  .bl-ball-drawing:not([data-mood='happy']) .bl-smile,
+  .bl-ball-drawing:not([data-mood='surprised']) .bl-oh,
+  .bl-ball-drawing[data-mood='laughing'] .bl-eyes {
+    display: none;
+  }
+
+  /* ---------- The joystick ---------- */
+
+  .bl-stick {
+    position: relative;
+    flex-shrink: 0;
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffffff, #dfe7fb 55%, #b7c4e6);
+    box-shadow:
+      inset 0 calc(var(--s) * 0.015) 0 #fff,
+      0 calc(var(--s) * 0.04) 0 #8593c4,
+      0 calc(var(--s) * 0.09) calc(var(--s) * 0.08) rgb(30 42 90 / 0.3);
+    cursor: grab;
+    touch-action: none;
+  }
+  .bl-stick:active {
+    cursor: grabbing;
+  }
+  .bl-stick-base {
+    position: absolute;
+    inset: 7%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 42%, #2a3a7c, #3f58ad 70%, #5f7bd6);
+    box-shadow: inset 0 calc(var(--s) * 0.03) calc(var(--s) * 0.03) rgb(20 26 70 / 0.6);
+  }
+  .bl-stick-base path {
+    opacity: 0.8;
+  }
+  .bl-knob {
+    position: absolute;
+    inset: 24%;
+    will-change: transform;
+  }
+  .bl-knob > i {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 27%, #ffc2b8, var(--color-coral) 46%, var(--color-coral-deep) 88%);
+    box-shadow:
+      0 calc(var(--s) * 0.03) 0 var(--color-coral-shade),
+      0 calc(var(--s) * 0.06) calc(var(--s) * 0.05) rgb(15 20 60 / 0.5);
+  }
+  .bl-knob > i::before {
+    content: '';
+    position: absolute;
+    left: 20%;
+    top: 15%;
+    width: 30%;
+    height: 16%;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.85);
+    transform: rotate(-30deg);
+  }
+  /* Nobody has touched it yet: it shows what it wants, towards the first piece of the way. */
+  .bl-stick[data-invites]::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--s) * -0.045);
+    border-radius: 50%;
+    border: calc(var(--s) * 0.045) solid var(--color-yellow);
+    animation: bl-glow calc(1.8s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .bl-stick[data-invites] .bl-knob > i {
+    animation: bl-invite calc(1.8s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  @keyframes bl-glow {
+    0%, 100% { opacity: 0.35; transform: scale(0.98); }
+    45% { opacity: 1; transform: scale(1.03); }
+  }
+  @keyframes bl-invite {
+    0%, 12%, 88%, 100% { transform: none; }
+    38%, 62% { transform: translate(calc(var(--ix) * var(--s) * 0.17), calc(var(--iy) * var(--s) * 0.17)); }
+  }
+
+  .bl-tilt {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 26%, var(--light), var(--base) 70%);
+    box-shadow:
+      0 0.3rem 0 var(--deep),
+      0 0.6rem 0.8rem rgb(30 42 90 / 0.25);
+    color: var(--label);
+    touch-action: manipulation;
+  }
+  .bl-tilt[aria-pressed='true'] {
+    transform: translateY(0.2rem);
+    box-shadow: 0 0.1rem 0 var(--deep);
+  }
+  .bl-tablet {
+    width: 74%;
+  }
+  .bl-tablet-glass {
+    fill: #e4edff;
+  }
+
+  /* ---------- The numbers in their order ---------- */
+
+  .bl-row {
+    display: grid;
+    grid-template-columns: repeat(var(--line), var(--bead));
+    gap: 0.25rem 0;
+    margin: 0;
+    padding: 0.3125rem 0.4375rem;
+    border-radius: calc(var(--bead) / 2 + 0.375rem);
+    background: rgb(255 252 245 / 0.94);
+    box-shadow: 0 0.1875rem 0 rgb(30 42 90 / 0.16), 0 0.375rem 0.75rem rgb(30 42 90 / 0.14);
+    list-style: none;
+  }
+  .bl-row li {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--bead);
+    height: var(--bead);
+    color: var(--color-ink-2);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: max(1rem, calc(var(--bead) * 0.5));
+    line-height: 1;
+    isolation: isolate;
+  }
+  .bl-row li[data-long='2'] {
+    font-size: calc(var(--bead) * 0.48);
+  }
+  .bl-row li[data-long='3'] {
+    font-size: calc(var(--bead) * 0.38);
+  }
+  .bl-row li::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 6%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, #d5def7, #e9effc);
+    box-shadow: inset 0 0.125rem 0.125rem rgb(30 42 90 / 0.18);
+  }
+  .bl-row li[data-next]::before {
+    background: #fff;
+    box-shadow: 0 0 0 calc(var(--bead) * 0.08) var(--color-blue);
+  }
+  .bl-row li[data-found] {
+    color: var(--color-ink);
+  }
+  .bl-row li[data-found]::before {
+    background: radial-gradient(circle at 34% 26%, #fff3c4, #ffd45c 50%, var(--color-yellow));
+    box-shadow: 0 0.125rem 0 var(--color-yellow-deep);
+  }
+
+  /* ---------- Calm ---------- */
+
+  .bl-stage[data-calm] :is(.bl-cloth, .bl-print, .bl-glow::before, .bl-knob > i, .bl-stick::before) {
+    animation: none;
+  }
+  .bl-stage[data-calm] :is(.bl-flag > svg, .bl-number > b, .bl-opener > b, .bl-gate-bar) {
+    transition: none;
+  }
+}

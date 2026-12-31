@@ -11,19 +11,28 @@ import jigsaw from './jigsaw.ts';
 import tangram from './tangram.ts';
 import differences from './differences.ts';
 import paint from './paint.ts';
+import gridPaint from './grid-paint.ts';
+import crane from './crane.ts';
 import where from './where.ts';
 import football from './football.ts';
+import balance from './balance.ts';
+import codes from './codes.ts';
 import order from './order.ts';
+import flight from './flight.ts';
 import treasure from './treasure.ts';
 import circuit from './circuit.ts';
 import pilot from './pilot.ts';
 import shop from './shop.ts';
 import fractions from './fractions.ts';
+import sudoku from './sudoku.ts';
 import numberLine from './number-line.ts';
 import discover from './discover.ts';
 import quiz from './quiz.ts';
 import numberHunt from './number-hunt.ts';
+import reach from './reach.ts';
+import letters from './letters.ts';
 import sums from './sums.ts';
+import columns from './columns.ts';
 import memory from './memory.ts';
 
 export const GAMES: ActivitySeed[] = [
@@ -38,18 +47,27 @@ export const GAMES: ActivitySeed[] = [
   ...tangram,
   ...differences,
   ...paint,
+  ...gridPaint,
+  ...crane,
   ...where,
   ...football,
+  ...balance,
+  ...codes,
   ...order,
+  ...flight,
   ...treasure,
   ...circuit,
   ...pilot,
   ...shop,
   ...fractions,
+  ...sudoku,
   ...numberLine,
   ...discover,
   ...quiz,
   ...numberHunt,
+  ...reach,
+  ...letters,
   ...sums,
+  ...columns,
   ...memory,
 ];

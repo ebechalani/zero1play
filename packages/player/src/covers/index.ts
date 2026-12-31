@@ -20,19 +20,28 @@ import { cover as jigsaw } from './jigsaw.tsx';
 import { cover as tangram } from './tangram.tsx';
 import { cover as differences } from './differences.tsx';
 import { cover as paint } from './paint.tsx';
+import { cover as gridPaint } from './grid-paint.tsx';
+import { cover as crane } from './crane.tsx';
 import { cover as where } from './where.tsx';
 import { cover as football } from './football.tsx';
+import { cover as balance } from './balance.tsx';
+import { cover as codes } from './codes.tsx';
 import { cover as order } from './order.tsx';
+import { cover as flight } from './flight.tsx';
 import { cover as treasure } from './treasure.tsx';
 import { cover as circuit } from './circuit.tsx';
 import { cover as pilot } from './pilot.tsx';
 import { cover as shop } from './shop.tsx';
 import { cover as fractions } from './fractions.tsx';
+import { cover as sudoku } from './sudoku.tsx';
 import { cover as numberLine } from './number-line.tsx';
 import { cover as discover } from './discover.tsx';
 import { cover as quiz } from './quiz.tsx';
 import { cover as numberHunt } from './number-hunt.tsx';
+import { cover as reach } from './reach.tsx';
+import { cover as letters } from './letters.tsx';
 import { cover as sums } from './sums.tsx';
+import { cover as columns } from './columns.tsx';
 
 export const COVERS: Readonly<Record<EngineId, EngineCover>> = {
   'drag-drop': dragDrop,
@@ -54,19 +63,28 @@ export const COVERS: Readonly<Record<EngineId, EngineCover>> = {
   tangram,
   differences,
   paint,
+  'grid-paint': gridPaint,
+  crane,
   where,
   football,
+  balance,
+  codes,
   order,
+  flight,
   treasure,
   circuit,
   pilot,
   shop,
   fractions,
+  sudoku,
   'number-line': numberLine,
   discover,
   quiz,
   'number-hunt': numberHunt,
+  reach,
+  letters,
   sums,
+  columns,
 };
 
 /** Undefined for engines that this version of the app does not know. */

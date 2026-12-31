@@ -15,19 +15,28 @@ import jigsaw from './templates/jigsaw.ts';
 import tangram from './templates/tangram.ts';
 import differences from './templates/differences.ts';
 import paint from './templates/paint.ts';
+import gridPaint from './templates/grid-paint.ts';
+import crane from './templates/crane.ts';
 import where from './templates/where.ts';
 import football from './templates/football.ts';
+import balance from './templates/balance.ts';
+import codes from './templates/codes.ts';
 import order from './templates/order.ts';
+import flight from './templates/flight.ts';
 import treasure from './templates/treasure.ts';
 import circuit from './templates/circuit.ts';
 import pilot from './templates/pilot.ts';
 import shop from './templates/shop.ts';
 import fractions from './templates/fractions.ts';
+import sudoku from './templates/sudoku.ts';
 import numberLine from './templates/number-line.ts';
 import discover from './templates/discover.ts';
 import quiz from './templates/quiz.ts';
 import numberHunt from './templates/number-hunt.ts';
+import reach from './templates/reach.ts';
+import letters from './templates/letters.ts';
 import sums from './templates/sums.ts';
+import columns from './templates/columns.ts';
 import memory from './templates/memory.ts';
 
 const templates: TemplateDraft[] = [
@@ -43,19 +52,28 @@ const templates: TemplateDraft[] = [
   ...tangram,
   ...differences,
   ...paint,
+  ...gridPaint,
+  ...crane,
   ...where,
   ...football,
+  ...balance,
+  ...codes,
   ...order,
+  ...flight,
   ...treasure,
   ...circuit,
   ...pilot,
   ...shop,
   ...fractions,
+  ...sudoku,
   ...numberLine,
   ...discover,
   ...quiz,
   ...numberHunt,
+  ...reach,
+  ...letters,
   ...sums,
+  ...columns,
   ...memory,
 ];
 

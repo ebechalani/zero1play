@@ -3,6 +3,12 @@
 <!-- The page with the installers shows the part of its version (tools/release.ts). It is written for teachers and
 parents: what is possible now, and not how it was built. The newest version stands first. -->
 
+## 0.4.0
+
+- **145 kinds of games**, and 224 games on the islands. There are a toy crane, a ball on a tilting board,
+  flights in a balloon and a plane, pictures made of squares, sums in columns with a pencil, Braille, Morse and
+  Roman numbers, sudoku with pictures and numbers, and games with letters and words.
+
 ## 0.3.0
 
 - **118 kinds of games**, and 191 games on the islands. There are mazes in the garden and at night, jigsaws
