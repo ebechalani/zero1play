@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Icon } from '@zero1/art';
-import { newId, nowIso, usedResourceIds, type Activity, type Template } from '@zero1/core';
+import { newId, nowIso, slotsIn, usedResourceIds, type Activity, type Template } from '@zero1/core';
 import { useLibrary } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { ActivityCover, engineIcon } from '@zero1/player';
@@ -42,6 +42,7 @@ export function Games({ onAnother }: { onAnother?(activity: Activity): void }) {
       if (template.id === activity.templateId) return { template, activity };
       if (engines[template.engineId].slots.length === 0) return [];
       const other = inAnotherGame(editor, template, context)!;
+      if (slotsIn(engines[template.engineId], other.config).length === 0) return [];
       // A game that takes none of these pictures, such as chess, would be a game without anything of the teacher.
       return pictures.size === 0 || usedResourceIds(other, engines).some((id) => pictures.has(id)) ? { template, activity: other } : [];
     });

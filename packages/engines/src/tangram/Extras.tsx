@@ -15,18 +15,21 @@ interface RingProps {
   isCalling: boolean;
   /** Only the slanted piece has another side. */
   flip: { label: string; onFlip(): void } | null;
+  /** Where the button to flip it stands when there is room: in the tray no other piece lies on its left. */
+  side: 'left' | 'right';
   /** The size of the stage. */
   width: number;
   height: number;
 }
 
 /** Two arrows around the chosen piece: one more tap turns it. */
-export function Ring({ at, radius, isCalling, flip, width, height }: RingProps) {
+export function Ring({ at, radius, isCalling, flip, side, width, height }: RingProps) {
   const press = usePress(() => flip?.onFlip());
   const size = Math.min(64, Math.max(48, Math.min(width, height) * 0.11));
   // The button stands beside the ring, in the gap between its arrows, and never leaves the stage.
   const away = radius + size * 0.42;
-  const left = Math.max(4, at.x + away + size / 2 < width ? at.x + away - size / 2 : at.x - away - size / 2);
+  const [before, after] = [at.x - away - size / 2, at.x + away - size / 2];
+  const left = Math.max(4, side === 'right' && after + size < width ? after : before);
   const top = Math.min(height - size - 4, Math.max(4, at.y - size / 2));
   return (
     <>

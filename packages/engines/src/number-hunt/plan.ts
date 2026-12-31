@@ -49,6 +49,9 @@ function fill<T>(rng: Rng, items: readonly T[], count: number): T[] {
   return taken;
 }
 
+/** False for 13 when there is nothing but times. */
+export const canMake = ({ signs, upTo, target }: Pick<GardenWish, 'signs' | 'upTo' | 'target'>) => target === 0 || signs.some((sign) => sumsMaking(target, sign, Math.max(upTo, target)).length > 0);
+
 const sumsOf = (value: number, { signs, upTo }: GardenWish) => signs.map((sign) => sumsMaking(value, sign, upTo));
 
 /** Sums that make this number, all kinds of them in turn. */
@@ -142,8 +145,8 @@ function countsFor(stones: number): [number, number] {
 export function planGardens(rng: Rng, wish: GardenWish, rounds: number, shuffle: boolean): GardenRound[] {
   const { rule, cols, rows, hasSnail } = wish;
   const [least, most] = countsFor(cols * rows);
-  // Whoever asks for a number gets it, also when it is above the limit.
-  const wished = { ...wish, upTo: Math.max(wish.upTo, wish.target) };
+  // Whoever asks for a number gets it, also when it is above the limit, or when its sums need another sign.
+  const wished = { ...wish, upTo: Math.max(wish.upTo, wish.target), signs: canMake(wish) ? wish.signs : [...wish.signs, 'plus' as const] };
   return numbersFor(rng, wished, least, rounds, shuffle).map((number, i): GardenRound => {
     const share = rounds > 1 ? i / (rounds - 1) : 0;
     const quest: Quest = { rule, number };

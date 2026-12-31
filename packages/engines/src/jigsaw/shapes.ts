@@ -25,11 +25,22 @@ export interface Cut extends Grid {
 /** How far a knob stands out, measured by the shorter side of a piece. */
 export const KNOB = 0.225;
 
+/** Straight, knob or hole on each of the four sides, clockwise from the top. */
+export function sidesOf({ cols, rows, right, below }: Cut, piece: number): string {
+  const [col, row] = [piece % cols, Math.floor(piece / cols)];
+  return [row > 0 ? -below[piece - cols].side : 0, col < cols - 1 ? right[piece].side : 0, row < rows - 1 ? below[piece].side : 0, col > 0 ? -right[piece - 1].side : 0].join();
+}
+
+/** No two pieces have knobs on the same sides: also in a blue sky, the shape tells where a piece belongs. */
 export function cutPicture(seed: number, { cols, rows }: Grid): Cut {
   const rng = createRng(seed);
+  const count = cols * rows;
   const seam = (): Seam => ({ side: rng.next() < 0.5 ? 1 : -1, shift: (rng.next() - 0.5) * 0.14, size: 0.94 + rng.next() * 0.14 });
-  const seams = () => Array.from({ length: cols * rows }, seam);
-  return { cols, rows, right: seams(), below: seams() };
+  const seams = () => Array.from({ length: count }, seam);
+  for (;;) {
+    const cut: Cut = { cols, rows, right: seams(), below: seams() };
+    if (new Set(Array.from({ length: count }, (_, piece) => sidesOf(cut, piece))).size === count) return cut;
+  }
 }
 
 type Point = readonly [along: number, out: number];

@@ -1,6 +1,6 @@
 // The whole starter collection, played through the engines the way children will meet it.
 import { describe, expect, it } from 'vitest';
-import { checkActivity, composePacks, LANGS, planActivity, type Activity, type AdminItem, type Difficulty, type EngineRegistry, type FileRef, type Resource } from '@zero1/core';
+import { checkActivity, composePacks, createActivity, LANGS, planActivity, slotToFill, type Activity, type AdminItem, type Difficulty, type EngineRegistry, type FileRef, type Resource } from '@zero1/core';
 import { unvowelledWords } from '@zero1/i18n/vowels.ts';
 import { CATALOG, starterItems } from '@zero1/content';
 import { CORE_RESOURCES, PACK_RESOURCES } from '@zero1/content/resources/index.ts';
@@ -38,6 +38,17 @@ describe('every game of the starter collection', () => {
     const used = new Set(activities.map((activity) => activity.templateId));
     expect(CATALOG.templates.filter((template) => template.enabled && !used.has(template.id)).map(({ id }) => id)).toEqual([]);
   });
+});
+
+it('asks a teacher for pictures only where a new game cannot begin without them', () => {
+  const stuck = CATALOG.templates.filter((template) => {
+    const about = { engine: engines[template.engineId], template, catalog: CATALOG };
+    if (slotToFill(about)) return false;
+    const activity = createActivity({ ...about, resources: [], lang: 'en', now, id: 'act_new' });
+    return checkActivity(activity, library, engines).some(({ level }) => level === 'error');
+  });
+  // Nobody but the teacher can write these questions.
+  expect(stuck.map(({ id }) => id)).toEqual(['my-own-questions']);
 });
 
 it('makes complete packs without a single problem', () => {

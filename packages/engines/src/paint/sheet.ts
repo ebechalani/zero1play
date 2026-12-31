@@ -75,6 +75,8 @@ export class Sheet {
   /** Gives the sheet the size of its place. A painting keeps its shape and grows with it. */
   fit(width: number, height: number): void {
     const { canvas, ctx } = this;
+    // Somebody is painting. The sheet is asked again as soon as the finger is lifted.
+    if (this.touched) return;
     const isNew = this.isBlank && !this.canUndo;
     if (canvas.width === width && canvas.height === height) return;
     if (!isNew && width < canvas.width * GROWS) return;

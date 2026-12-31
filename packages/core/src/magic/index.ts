@@ -5,6 +5,7 @@ export {
   duplicateActivity,
   freezeActivity,
   sharedAges,
+  slotToFill,
   usedResourceIds,
   type CreateActivityInput,
 } from './activity.ts';

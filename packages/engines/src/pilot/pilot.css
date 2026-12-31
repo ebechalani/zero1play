@@ -584,8 +584,8 @@
     position: absolute;
     left: 0;
     top: 0;
-    width: calc(var(--u) * 1.15);
-    height: calc(var(--u) * 1.15);
+    width: calc(var(--u) * 1.35);
+    height: calc(var(--u) * 1.35);
     pointer-events: none;
   }
   .pi-compass svg {

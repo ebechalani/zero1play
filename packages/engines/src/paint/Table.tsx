@@ -1,4 +1,4 @@
-import { useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Drawing, Icon, type IconName } from '@zero1/art';
 import { usePress, useStageSize, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
@@ -66,6 +66,11 @@ export function Table({ env, tray, trayKind, trayLabel, tools, toolsLabel, comma
     [width, height, count, tools.length, commands.length, aspect, env.scale],
   );
   const { isFramed, tooEarly } = finish;
+  // The last step is taken back, and its button goes to sleep: whoever works with keys paints on from the sheet.
+  useLayoutEffect(() => {
+    const active = document.activeElement;
+    if (active instanceof HTMLButtonElement && active.disabled && stage.current?.contains(active)) sheet.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
+  });
   return (
     <div ref={stage} className="pt-stage" data-framed={isFramed || undefined} style={{ '--z1-speed': env.speed } as CSSProperties}>
       {plan && (

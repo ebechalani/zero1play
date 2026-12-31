@@ -41,9 +41,9 @@ export function Compass({ ref, sight, isWhale }: { ref: Ref<HTMLDivElement>; sig
   return (
     <div ref={ref} className="pi-compass" data-to={sight?.side}>
       {sight && (
-        <svg viewBox="-13 -13 26 26" aria-hidden="true">
+        <svg viewBox="-15 -15 30 30" aria-hidden="true">
           <g className="pi-compass-nudge">
-            <path d="M4.6 -7.4 L12 0 L4.6 7.4 Z" fill={VINYL.yellow[1]} stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" transform={sight.side === 'left' ? 'rotate(180)' : undefined} />
+            <path d="M4.4 -9 L14 0 L4.4 9 Z" fill={VINYL.yellow[1]} stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" transform={sight.side === 'left' ? 'rotate(180)' : undefined} />
             <circle cy="0.9" r="8.6" fill="#141C44" opacity="0.28" />
             <circle r="8.4" fill="#fff" />
             <circle r="7.2" fill="#D8F7FF" />

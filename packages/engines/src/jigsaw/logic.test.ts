@@ -2,7 +2,7 @@ import { createRng, EMPTY_CATALOG, zResource, type Difficulty, type PlanContext 
 import { describe, expect, it } from 'vitest';
 import { cellAspect, chooseGrid, countOf, GRIDS, gridFor, serve, setTable, SMALLEST } from './layout.ts';
 import { jigsaw, type JigsawRound } from './logic.ts';
-import { cutPicture, KNOB, neighbours, outline, straightSides } from './shapes.ts';
+import { cutPicture, KNOB, neighbours, outline, sidesOf, straightSides } from './shapes.ts';
 import { afterMove, isSolved, mix, movable, move, pushed, search, solvedBoard, wayHome } from './slide.ts';
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1);
@@ -82,6 +82,14 @@ describe('the cut', () => {
       const all = numbers(outline(cut, piece, 100, 100));
       expect(Math.min(...all)).toBeGreaterThanOrEqual(-100 * KNOB);
       expect(Math.max(...all)).toBeLessThanOrEqual(100 + 100 * KNOB);
+    }
+  });
+  it('makes no two pieces of the same shape, so that only one of them is right', () => {
+    for (const grid of GRIDS) {
+      for (const seed of SEEDS) {
+        const cut = cutPicture(seed, grid);
+        expect(new Set(Array.from({ length: countOf(grid) }, (_, piece) => sidesOf(cut, piece))).size, `${grid.cols} x ${grid.rows}, ${seed}`).toBe(countOf(grid));
+      }
     }
   });
   it('knows corners and neighbours', () => {
@@ -181,6 +189,21 @@ describe('the sliding puzzle', () => {
   it('finds the shortest way', () => {
     expect(search([1, 2, 3, 4, 0, 5, 7, 8, 6], 3)).toEqual([5, 6]);
     expect(search(solvedBoard(3, 3), 3)).toEqual([]);
+  });
+  it('finds a short way also for somebody who is completely lost', () => {
+    const rng = createRng(5);
+    for (let lost = 0; lost < 5; lost++) {
+      let { board, solution }: { board: readonly number[]; solution: readonly number[] } = mix(rng, 4, 4, 26);
+      for (let i = 0; i < 400; i++) {
+        const tile = rng.pick(movable(board, 4));
+        board = move(board, 4, tile);
+        solution = afterMove(solution, tile);
+      }
+      const way = wayHome(board, 4, solution);
+      expect(isSolved(play(board, 4, way))).toBe(true);
+      expect(way.length).toBeLessThan(solution.length);
+      expect(way.length).toBeLessThan(200);
+    }
   });
   it('pushes whole rows and columns, and nothing else', () => {
     const board = [1, 2, 3, 4, 5, 6, 7, 8, 0];

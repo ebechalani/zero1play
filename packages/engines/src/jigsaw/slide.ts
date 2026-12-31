@@ -67,23 +67,30 @@ export function mix(rng: Rng, cols: number, rows: number, moves: number): Mixed 
 /** The solution after somebody moved a tile: one step shorter, or one step longer because the tile has to go back. */
 export const afterMove = (solution: readonly number[], tile: number): number[] => (solution[0] === tile ? solution.slice(1) : [tile, ...solution]);
 
-const PATIENCE = 12_000;
+const PATIENCE = 8000;
+/** Somebody in a hurry walks towards the picture and does not look at every detour. First without any, then with more and more. */
+const HURRIES = [1, 5, 10, 40];
 
-/** The shortest solution, or null when it cannot be found quickly. */
-export function search(start: Board, cols: number, patience = PATIENCE): number[] | null {
+/** The shortest solution, or null when it cannot be found quickly. In a `hurry` it is found sooner, but it can be longer. */
+export function search(start: Board, cols: number, patience = PATIENCE, hurry = 1): number[] | null {
   interface Step {
     board: Board;
     tile: number;
     before: Step | null;
     cost: number;
   }
-  /** Steps by the length that their solution has at least. */
+  /** Steps by the length that their solution has at least, the most promising ones first. */
   const waiting: Step[][] = [];
-  const add = (step: Step) => (waiting[step.cost + distance(step.board, cols)] ??= []).push(step);
+  let length = 0;
+  const add = (step: Step) => {
+    const promise = step.cost + hurry * distance(step.board, cols);
+    (waiting[promise] ??= []).push(step);
+    length = Math.min(length, promise);
+  };
   const seen = new Set<string>();
   add({ board: start, tile: 0, before: null, cost: 0 });
-  for (let length = 0; length < waiting.length; length++) {
-    for (let step = waiting[length]?.pop(); step; step = waiting[length].pop()) {
+  for (; length < waiting.length; length++) {
+    for (let step = waiting[length]?.pop(); step; step = waiting[length]?.pop()) {
       const key = step.board.join();
       if (seen.has(key)) continue;
       seen.add(key);
@@ -101,8 +108,11 @@ export function search(start: Board, cols: number, patience = PATIENCE): number[
   return null;
 }
 
-/** The best known way to the picture. `known` always leads there, and it is used where the search takes too long. */
+/** The best known way to the picture. `known` always leads there, and it is used when no shorter one is found. */
 export function wayHome(board: Board, cols: number, known: readonly number[]): readonly number[] {
-  const found = search(board, cols);
-  return found && found.length < known.length ? found : known;
+  for (const hurry of HURRIES) {
+    const found = search(board, cols, PATIENCE, hurry);
+    if (found) return found.length < known.length ? found : known;
+  }
+  return known;
 }

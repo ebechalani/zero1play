@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
-import { createActivity, duplicateActivity, nowIso, type Activity } from '@zero1/core';
+import { createActivity, duplicateActivity, nowIso, slotToFill, type Activity } from '@zero1/core';
 import { useLibrary } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { ActivityEditor, ResourcePicker, type EditorPanel } from '@zero1/studio';
@@ -38,7 +38,7 @@ function ActivityPage({ id, templateId }: { id: string; templateId: string | und
   const [params, setParams] = useSearchParams();
   const template = library.catalog.templates.find((one) => one.id === templateId);
   const engine = template && engines[template.engineId];
-  const slot = engine?.slots.find(({ min }) => min > 0);
+  const slot = engine && slotToFill({ engine, template, catalog: library.catalog });
   const chosen = params.get('with');
   if (templateId && !engine) return <NotFound back={BACK} />;
   if (slot && chosen === null) {

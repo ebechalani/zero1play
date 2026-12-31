@@ -32,6 +32,8 @@ interface Position {
   board: Board;
   /** A way to the whole picture. */
   way: readonly number[];
+  /** Nobody has to look for a better way: it was found, and followed since. */
+  isBest?: boolean;
 }
 /** A tile that follows a finger, with everything it pushes. */
 interface Pull {
@@ -65,10 +67,10 @@ export function Slide({ config, round, env, api }: Omit<StageProps<JigsawConfig,
   const isMixing = mixed < round.solution.length && !env.reveal;
   const { reveal, speed, reducedMotion, hint } = env;
   useEffect(() => {
-    if (!isMixing || !painter) return;
+    if (!isMixing || !painter || env.paused) return;
     const timer = setTimeout(() => setMixed(mixed + 1), (mixed === 0 ? BEFORE_MIXING : MIXING / round.solution.length) / speed);
     return () => clearTimeout(timer);
-  }, [isMixing, mixed, painter, round, speed]);
+  }, [isMixing, mixed, painter, round, speed, env.paused]);
 
   // One more hint shows one more step.
   const [seenHint, setSeenHint] = useState(0);
@@ -77,7 +79,7 @@ export function Slide({ config, round, env, api }: Omit<StageProps<JigsawConfig,
     setHelpedAt(moves);
   }
   const isHelping = !isWhole && !reveal && !isMixing && (hint > 1 || (hint === 1 && helpedAt === moves));
-  const best = useMemo(() => (isHelping || reveal ? wayHome(position.board, cols, position.way) : null), [isHelping, reveal, position, cols]);
+  const best = useMemo(() => (!isHelping && !reveal ? null : position.isBest ? position.way : wayHome(position.board, cols, position.way)), [isHelping, reveal, position, cols]);
 
   const steps = reveal && best ? best.length : 0;
   useEffect(() => {
@@ -110,8 +112,8 @@ export function Slide({ config, round, env, api }: Omit<StageProps<JigsawConfig,
   };
 
   const slide = (tiles: readonly number[]) => {
-    const start: Position = best ? { ...position, way: best } : position;
-    const now = tiles.reduce<Position>(({ board, way }, tile) => ({ board: move(board, cols, tile), way: afterMove(way, tile) }), start);
+    const start: Position = best ? { ...position, way: best, isBest: true } : position;
+    const now = tiles.reduce<Position>(({ board, way, isBest }, tile) => ({ board: move(board, cols, tile), way: afterMove(way, tile), isBest: isBest && way[0] === tile }), start);
     const count = moves + tiles.length;
     setPosition(now);
     setMoves(count);
@@ -119,12 +121,12 @@ export function Slide({ config, round, env, api }: Omit<StageProps<JigsawConfig,
     api.announce(t(S.moved, { n: n(tiles.at(-1)!) }));
     const budget = budgetFor(round.solution.length);
     if (isSolved(now.board)) {
-      if (count <= budget) api.attempt({ question: 'way', correct: true });
+      if (count <= budget) api.attempt({ question: 'way', correct: true, quiet: true });
       api.attempt({ question: 'picture', correct: true });
       finish();
     } else if (moves <= budget && count > budget) {
-      // Kind words, and the light bulb is near.
-      api.attempt({ question: 'way', correct: false });
+      // It only counts for the stars. No move is wrong, so nobody says so.
+      api.attempt({ question: 'way', correct: false, quiet: true });
     }
   };
 
@@ -152,8 +154,8 @@ export function Slide({ config, round, env, api }: Omit<StageProps<JigsawConfig,
   };
   const down = (tile: number) => (event: PointerEvent<HTMLButtonElement>) => {
     if (event.button !== 0 || pull.current) return;
-    if (isMixing) return setMixed(round.solution.length);
     if (!canPlay) return;
+    if (isMixing) return setMixed(round.solution.length);
     event.currentTarget.setPointerCapture(event.pointerId);
     pull.current = { pointerId: event.pointerId, tile, from: { x: event.clientX, y: event.clientY }, tiles: pushed(board, cols, tile), towards: directionOf(tile), share: 0 };
   };
@@ -173,6 +175,8 @@ export function Slide({ config, round, env, api }: Omit<StageProps<JigsawConfig,
     if (!canPlay || event.type === 'pointercancel') return;
     const wasTap = Math.hypot(event.clientX - held.from.x, event.clientY - held.from.y) < TREMBLE;
     if (wasTap || held.share > FAR_ENOUGH) press(held.tile);
+    // Pulled to where there is no room.
+    else if (held.share === 0) refuse(held.tile);
   };
   const key = (event: KeyboardEvent) => {
     const arrow = ARROWS[event.key];

@@ -5,9 +5,13 @@ import type { Control, Held } from './flight.ts';
 const KEYS: Record<string, Control> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 /** A press without a finger and without a key, as screen readers make it, holds for so many milliseconds. */
 const PULSE = 450;
+/** Steps of the clock for which the shortest tap holds at least. On a slow computer it would be over before anybody looked. */
+const TAP = 12;
 
 export interface Hands {
   held: RefObject<Held>;
+  /** What is held now, for one step of the clock. */
+  read(): Held;
   /** For the button of one control. */
   bind(control: Control): object;
 }
@@ -25,6 +29,8 @@ export interface HandsOptions {
 
 export function useHands({ root, controls, space, disabled, onDown }: HandsOptions): Hands {
   const held = useRef<Held>({});
+  /** For how many steps a new press still counts, whatever the finger does. */
+  const fresh = useRef(new Map<Control, number>());
   /** Which finger or key holds what. */
   const by = useRef(new Map<string, Control>());
 
@@ -35,12 +41,14 @@ export function useHands({ root, controls, space, disabled, onDown }: HandsOptio
   const grab = (who: string, control: Control) => {
     if (disabled || by.current.get(who) === control) return;
     by.current.set(who, control);
+    fresh.current.set(control, TAP);
     tell();
     onDown(control);
   };
   const letGo = (who: string) => by.current.delete(who) && tell();
   const letAllGo = useEffectEvent(() => {
     by.current.clear();
+    fresh.current.clear();
     tell();
   });
 
@@ -72,8 +80,18 @@ export function useHands({ root, controls, space, disabled, onDown }: HandsOptio
 
   const lift = ({ pointerId }: PointerEvent) => void letGo(`finger ${pointerId}`);
   const hush = (event: SyntheticEvent) => event.preventDefault();
+  const read = () => {
+    const now = { ...held.current };
+    for (const [control, steps] of fresh.current) {
+      now[control] = true;
+      if (steps > 1) fresh.current.set(control, steps - 1);
+      else fresh.current.delete(control);
+    }
+    return now;
+  };
   return {
     held,
+    read,
     bind: (control) => ({
       onPointerDown(event: PointerEvent<HTMLElement>) {
         if (event.button > 0) return;

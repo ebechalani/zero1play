@@ -25,13 +25,17 @@ const RED = { color: '#EF4343', light: '#FF9C8F', deep: '#C9283C' };
 const GREEN = { color: '#5FC458', light: '#B6EFA2', deep: '#2E9E5B' };
 const BLUE = { color: '#2563EB', light: '#8DB2FF', deep: '#1B46B8' };
 
-function Free() {
+function Free({ hasStamps }: { hasStamps: boolean }) {
   const bands = ['#EF4343', '#FF9640', '#FFCB2E', '#5FC458', '#3E9BEA', '#8B5CF6'];
   return (
     <Sheet>
-      <circle cx="35" cy="22" r="6.5" fill="#FFCB2E" />
-      <path d="M35 11.6v2M35 30.4v2M24.6 22h2M43.4 22h2M27.6 14.6l1.5 1.5M42.4 14.6l-1.5 1.5M27.6 29.4l1.5-1.5M42.4 29.4l-1.5-1.5" stroke="#FFCB2E" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M31 20q1.4-2.6 4-2.8" fill="none" stroke="#FFF3C4" strokeWidth="1.6" strokeLinecap="round" />
+      {!hasStamps && (
+        <>
+          <circle cx="35" cy="22" r="6.5" fill="#FFCB2E" />
+          <path d="M35 11.6v2M35 30.4v2M24.6 22h2M43.4 22h2M27.6 14.6l1.5 1.5M42.4 14.6l-1.5 1.5M27.6 29.4l1.5-1.5M42.4 29.4l-1.5-1.5" stroke="#FFCB2E" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M31 20q1.4-2.6 4-2.8" fill="none" stroke="#FFF3C4" strokeWidth="1.6" strokeLinecap="round" />
+        </>
+      )}
       {bands.map((color, i) => (
         <path key={color} d={`M${33 + i * 2.9} 59A${27.5 - i * 2.9} ${27.5 - i * 2.9} 0 0 1 ${88 - i * 2.9} 59`} fill="none" stroke={color} strokeWidth="3.3" strokeLinecap="round" />
       ))}
@@ -144,14 +148,21 @@ function Wheels() {
   );
 }
 
-const COVERS = { free: Free, 'color-in': ColorIn, mirror: Mirror, wheels: Wheels };
+const COVERS = { 'color-in': ColorIn, mirror: Mirror, wheels: Wheels };
 
-function Cover({ config }: CoverProps) {
-  const Look = COVERS[config.mode as keyof typeof COVERS] ?? Free;
+/** Where the first two pictures were stamped, above both ends of the rainbow. */
+const STAMPED = [{ x: 19, y: 9, turn: -8 }, { x: 72, y: 5, turn: 7 }];
+
+function Cover({ config, pictures, show }: CoverProps) {
+  const Look = COVERS[config.mode as keyof typeof COVERS];
+  const stamps = Look ? [] : pictures.filter(({ kind }) => kind !== 'background').slice(0, STAMPED.length);
   return (
-    <Scene>
-      <Look />
-    </Scene>
+    <>
+      <Scene>{Look ? <Look /> : <Free hasStamps={stamps.length > 0} />}</Scene>
+      {stamps.map((picture, i) => (
+        <At key={picture.id} size={21} {...STAMPED[i]}>{show(picture)}</At>
+      ))}
+    </>
   );
 }
 

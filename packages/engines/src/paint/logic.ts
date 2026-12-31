@@ -251,7 +251,17 @@ export const paint: EngineLogic<PaintConfig, PaintRound> = {
     },
   ],
 
-  validate: () => [],
+  validate: ({ mode, paper, sceneIds }) =>
+    mode === 'free' && paper === 'scene' && sceneIds.length === 0
+      ? [{
+          level: 'warning', slotId: 'scenes',
+          message: text(
+            'Choose a scene, or the painting begins on white paper.',
+            'Choisissez un décor, sinon la peinture commence sur du papier blanc.',
+            'اختر مشهدًا، وإلا بدأ الرسم على ورقة بيضاء.',
+          ),
+        }]
+      : [],
   plan: (config, ctx) => {
     const level = forLevel(config.levels, ctx.difficulty);
     const rounds = clamp(ctx.rules.rounds ?? level.rounds, 1, 50);

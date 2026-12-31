@@ -106,4 +106,9 @@ export const PAPER = defineStrings('tangram.paper', {
   },
   cut: { en: 'Cut out the seven pieces. One set is for a friend.', fr: 'Découpe les sept pièces. Un des deux jeux est pour un ami.', ar: 'نَقُصُّ الْقِطَعَ السَّبْع. إِحْدَى الْمَجْمُوعَتَيْنِ لِصَدِيق.' },
   glue: { en: 'Cut out the pieces and glue them in their places.', fr: 'Découpe les pièces et colle-les à leur place.', ar: 'نَقُصُّ الْقِطَعَ وَنُلْصِقُهَا فِي أَمَاكِنِهَا.' },
+  glueSome: {
+    en: 'Cut out the pieces and glue them in their places. Some are left over.',
+    fr: 'Découpe les pièces et colle-les à leur place. Il y en a en trop.',
+    ar: 'نَقُصُّ الْقِطَعَ وَنُلْصِقُهَا فِي أَمَاكِنِهَا. هُنَاكَ قِطَعٌ زَائِدَة.',
+  },
 });

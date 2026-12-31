@@ -8,7 +8,7 @@ const games: ActivitySeed[] = [
     resources: [],
   },
   {
-    id: 'four-in-a-row', world: 'game-garden', template: 'four-in-a-row', ages: [6, 12], skills: ['think-ahead', 'planning'],
+    id: 'four-in-a-row', world: 'game-garden', template: 'four-in-a-row', ages: [6, 12], level: 2, mastery: true, skills: ['think-ahead', 'planning'],
     title: text('Four in a row', 'Quatre en ligne', 'أَرْبَعَةٌ فِي صَفّ'),
     resources: [],
   },
