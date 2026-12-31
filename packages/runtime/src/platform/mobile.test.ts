@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { Filesystem } from '@capacitor/filesystem';
 import { detectPlatform } from './index.ts';
 import type { OpenedFile } from './types.ts';
 
@@ -9,6 +10,8 @@ const native = vi.hoisted(() => ({
   written: [] as { path: string; data: string; directory: string; recursive: boolean }[],
   /** What lies in the folder for other apps. */
   outbox: [] as string[],
+  /** Folders that were to be deleted and were not there. A tablet writes each of them into its log. */
+  missed: [] as string[],
   share: (async () => {}) as (options: { title: string; files: string[] }) => Promise<void>,
   launchedWith: undefined as { url: string } | undefined,
   system: 'ios',
@@ -36,8 +39,14 @@ vi.mock('@capacitor/filesystem', () => ({
       native.outbox.push(file.path);
       return { uri: `file:///cache/${file.path}` };
     },
+    async readdir() {
+      return { files: [{ name: 'WebView' }, ...native.outbox.map((file) => ({ name: file.split('/')[0] }))] };
+    },
     async rmdir({ path }: { path: string }) {
-      if (native.outbox.length === 0) throw new Error('Folder does not exist');
+      if (native.outbox.length === 0) {
+        native.missed.push(path);
+        throw new Error('Folder does not exist');
+      }
       native.outbox = native.outbox.filter((file) => !file.startsWith(`${path}/`));
     },
   },
@@ -87,7 +96,22 @@ describe('the tablet app', () => {
     await platform.saveFile({ name: 'Moon.png', bytes, mime: 'image/png' });
     expect(native.outbox).toEqual(['outbox/Moon.png']);
     await detectPlatform();
+    await settle();
     expect(native.outbox).toEqual([]);
+    // Nothing is there now, and nothing is asked for.
+    await detectPlatform();
+    await settle();
+    expect(native.missed).toEqual([]);
+  });
+
+  it('hands a file over even if the old copies cannot be deleted', async () => {
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const listing = vi.spyOn(Filesystem, 'readdir').mockRejectedValue(new Error('No access'));
+    const platform = await detectPlatform();
+    expect(await platform.saveFile({ name: 'Sun.png', bytes, mime: 'image/png' })).toBe('shared');
+    expect(warned).toHaveBeenCalledTimes(2);
+    listing.mockRestore();
+    warned.mockRestore();
   });
 
   it('opens the file it was started with, but only once', async () => {
