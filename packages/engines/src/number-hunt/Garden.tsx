@@ -6,7 +6,7 @@ import { useLocale } from '@zero1/i18n';
 import { BUTTERFLY, CAN, HAND, SNAIL } from './drawings.ts';
 import { spotOf, stoneAt } from './ground.ts';
 import { Lawn } from './Lawn.tsx';
-import type { Plot } from './layout.ts';
+import type { Plot, Spot } from './layout.ts';
 import type { GardenRound } from './plan.ts';
 import { Shapes } from './shapes.tsx';
 import { at, Label, StoneButton } from './StoneButton.tsx';
@@ -43,6 +43,14 @@ interface GardenProps {
   /** A finger or the mouse is pulled over the stones. */
   onLead(stone: number): void;
 }
+
+/** What is said about a stone stands below it, or above the friend in the last row. It never leaves the garden. */
+const sideOf = (x: number, cols: number) => (x < (cols - 1) / 3 ? 'start' : x > ((cols - 1) * 2) / 3 ? 'end' : undefined);
+const remarkAt = ({ x, y }: Spot, { cols, rows, width, height }: Plot): CSSProperties => {
+  const side = sideOf(x, cols);
+  const top = y < rows - 1 ? (y + 1) * height : (y - 0.62) * height;
+  return side ? { top, left: 0, width: cols * width } : { top, left: (x - cols) * width, width: (2 * cols + 1) * width };
+};
 
 /** The garden looks the same in every language. */
 export function Garden({ round, plot, names, flowers, tried, call, friend, snail, hasRestingSnail, pours, remark, isBlooming, isCalm, onPress, onLead }: GardenProps) {
@@ -122,13 +130,9 @@ export function Garden({ round, plot, names, flowers, tried, call, friend, snail
         )}
         {call?.kind === 'invite' && thing('nh-hand', call.stone, <Drawing svg={HAND} />)}
         {remark && (
-          <Caption
-            key={remark.count}
-            className="nh-remark"
-            style={at(spot(remark.stone))}
-          >
-            <bdi data-right={remark.isRight || undefined}>{remark.text}</bdi>
-          </Caption>
+          <span key={remark.count} className="nh-remark" data-place={sideOf(spot(remark.stone).x, cols)} style={remarkAt(spot(remark.stone), plot)}>
+            <Caption><bdi data-right={remark.isRight || undefined}>{remark.text}</bdi></Caption>
+          </span>
         )}
       </div>
       {hasRestingSnail && <span className="nh-resting" aria-hidden="true"><Drawing svg={SNAIL} /></span>}

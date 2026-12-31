@@ -190,6 +190,38 @@ check('two fingers move two pieces', `${DEMO}&name=First&level=2`, async ({ page
   equal('both lie in the figure', (await pieces(page)).filter(({ on }) => on === 'figure').length, 2);
 }, PHONE);
 
+check('tangram: ten quick taps, and the tablet is turned in the middle', `${DEMO}&name=Game&level=3`, async ({ page, mouse, settled }) => {
+  const { place, id } = await hinted(page);
+  const [start] = (await pieces(page)).filter((piece) => piece.id === id);
+  // Eight taps are a whole turn, so sixteen change nothing.
+  for (let i = 0; i < 16; i++) await page.mouse.click(start.x, start.y);
+  equal('it looks as before', (await formOf(page, id)).form, start.form);
+  await turnUntilRight(page, id, place, () => page.mouse.click(start.x, start.y), () => {});
+  await settled();
+  await mouse(await formOf(page, id), place);
+  await settled();
+  await page.setViewportSize({ width: 600, height: 960 });
+  await page.waitForTimeout(400);
+  equal('it still lies in the figure', (await formOf(page, id)).on, 'figure');
+  const field = await page.locator('.tg-field').first().boundingBox();
+  const { x, y } = await formOf(page, id);
+  truthy('on the board', x > field.x && x < field.x + field.width && y > field.y && y < field.y + field.height);
+});
+
+check('tangram: the button to flip lies on no other piece', `${DEMO}&name=Game&level=3`, async ({ page }) => {
+  for (const [width, height] of [[390, 844], [844, 390], [1024, 768], [1366, 768]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(400);
+    const all = await pieces(page);
+    const slant = all.find(({ id }) => id === 'piece-6');
+    if (!(await page.locator('.tg-flip').count())) await page.mouse.click(slant.x, slant.y);
+    await page.waitForSelector('.tg-flip');
+    // Whoever touches the middle of a piece gets that piece.
+    const hit = await page.evaluate((all) => all.filter(({ id, x, y }) => document.elementFromPoint(x, y)?.closest('button')?.dataset.piece !== id).map(({ id }) => id), all);
+    equal(`${width} x ${height}`, hit, []);
+  }
+});
+
 check('nothing moves during a pause', `${DEMO}&name=First&paused=1`, async ({ page, log, mouse }) => {
   const [{ piece, place }] = await pairs(page);
   await mouse(piece, place);

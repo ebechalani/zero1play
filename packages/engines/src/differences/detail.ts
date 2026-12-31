@@ -7,8 +7,10 @@ export interface Detail {
   target: number;
   /** Half of the detail, as a share of the thing. */
   radius: number;
-  /** Middles of details that are worth a look, from the middle of the thing and as shares of it. The stage takes the first one that shows something. */
+  /** Middles of details that are worth a look, from the middle of the thing and as shares of it. The stage chooses, because only the picture itself tells what can be seen there. */
   points: Spot[];
+  /** For sharp eyes: it is the point that tells less, a patch of fur and not a face. */
+  isTricky: boolean;
   /** The things that are marked as possible answers. Empty: it can be anywhere. */
   marks: number[];
   /** Quarters by which the detail is turned. */
@@ -27,6 +29,9 @@ export interface DetailWish {
 /** Units between two marks, so that their rings hardly touch each other. When there is no room for that, they may come closer. */
 const APART = 1.05;
 
+/** Only the highest level is as subtle as this. */
+const TRICKY = 0.65;
+
 /** Is this point of the thing in front of everything else? */
 function isOpen(things: readonly Thing[], index: number, { x, y }: Spot): boolean {
   const { x: middle, y: foot, size } = things[index];
@@ -41,7 +46,7 @@ function isOpen(things: readonly Thing[], index: number, { x, y }: Spot): boolea
 export function planDetail(rng: Rng, things: readonly Thing[], wish: DetailWish, asked: ReadonlySet<string>): Detail {
   const all = rng.shuffle(things.map((_, index) => index));
   const target = all.find((index) => !asked.has(things[index].id)) ?? all[0];
-  const radius = round(0.42 - 0.24 * wish.subtle);
+  const radius = round(0.42 - 0.26 * wish.subtle);
   /** The smaller the detail, the further from the middle it can lie. */
   const range = 0.4 - radius * 0.75;
   const points: Spot[] = [];
@@ -58,5 +63,5 @@ export function planDetail(rng: Rng, things: readonly Thing[], wish: DetailWish,
       if (!marks.includes(index) && marks.every((other) => distance(things[index], things[other]) >= gap)) marks.push(index);
     }
   }
-  return { target, radius, points, marks: marks.sort((a, b) => a - b), turns: wish.canTurn ? rng.pick([1, 2, 3]) : 0 };
+  return { target, radius, points, isTricky: wish.subtle > TRICKY, marks: marks.sort((a, b) => a - b), turns: wish.canTurn ? rng.pick([1, 2, 3]) : 0 };
 }

@@ -25,7 +25,7 @@ interface RingProps {
 /** Two arrows around the chosen piece: one more tap turns it. */
 export function Ring({ at, radius, isCalling, flip, side, width, height }: RingProps) {
   const press = usePress(() => flip?.onFlip());
-  const size = Math.min(64, Math.max(48, Math.min(width, height) * 0.11));
+  const size = Math.min(84, Math.max(48, Math.min(width, height) * 0.11));
   // The button stands beside the ring, in the gap between its arrows, and never leaves the stage.
   const away = radius + size * 0.42;
   const [before, after] = [at.x - away - size / 2, at.x + away - size / 2];

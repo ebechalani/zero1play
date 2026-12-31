@@ -14,7 +14,7 @@ const templates: TemplateDraft[] = [
   {
     id: 'find-the-detail', engineId: 'differences', group: 'logic',
     preset: { mode: 'detail', levels: { 1: { rounds: 5 }, 2: { rounds: 6 }, 3: { rounds: 7 } } },
-    name: text('Find the detail', 'Trouve le détail', 'أَيْنَ هَذَا الْجُزْء؟'),
+    name: text('Find the detail', 'Trouve le détail', 'أَيْنَ هٰذَا الْجُزْء؟'),
     description: text(
       'Children see a small piece of a picture enlarged and look for it in the whole picture.',
       'Les enfants voient un petit morceau d’image agrandi et le cherchent dans l’image entière.',

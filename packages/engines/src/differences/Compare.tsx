@@ -6,6 +6,7 @@ import { clamp } from '../kit/pictures.ts';
 import { changeAt, pictureOf, placesOf, type Change } from './changes.ts';
 import { PEARL, RING } from './drawings.ts';
 import { Glass, type GlassHandle } from './Glass.tsx';
+import { hop, hopAll } from './hop.ts';
 import { goToNeighbour } from './keys.ts';
 import { circleOf, FINGER, Landscape, Quarter, squareOf } from './Landscape.tsx';
 import { planAlbum } from './layout.ts';
@@ -17,6 +18,8 @@ import { S } from './strings.ts';
 const SIDES = [0, 1] as const;
 /** So many blind taps within this time make the glass dizzy, for a moment. */
 const BLIND = { taps: 4, within: 2400, pause: 1100 };
+/** A finger has gone. For so long the glasses stay to shake their heads, then the pictures are free again. */
+const LINGER = 1300;
 /** After so many misses in a row, one difference counts as found with some trouble. */
 const TROUBLE = 5;
 
@@ -61,35 +64,40 @@ export function Compare({ round, env, api }: StageProps<DifferencesConfig, TwoRo
   const [isDizzy, setDizzy] = useState(false);
   const misses = useRef<{ times: number[]; row: number }>({ times: [], row: 0 });
   const wake = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(wake.current), []);
+  const leave = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(
+    () => () => {
+      clearTimeout(wake.current);
+      clearTimeout(leave.current);
+    },
+    [],
+  );
 
   /** Both glasses look at the same place, so that the eye can compare. */
-  const aim = useCallback((x: number, y: number) => glasses.current.forEach((glass) => (glass?.moveTo(x, y), glass?.show(true))), []);
+  const aim = useCallback((x: number, y: number) => {
+    clearTimeout(leave.current);
+    glasses.current.forEach((glass) => (glass?.moveTo(x, y), glass?.show(true)));
+  }, []);
+  const putAway = () => glasses.current.forEach((glass) => glass?.show(false));
   const pointOf = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     return { x: ((event.clientX - box.left) / box.width) * width, y: ((event.clientY - box.top) / box.height) * height };
   };
   const isInside = ({ x, y }: { x: number; y: number }) => x >= 0 && y >= 0 && x <= width && y <= height;
 
-  /** Whatever is touched hops, in both pictures. */
-  const hop = (at: number) => {
-    if (env.reducedMotion) return;
-    for (const one of stage.current!.querySelectorAll(`.df-thing[data-at="${at}"] > .df-body > *`)) {
-      one.animate([{ transform: 'none' }, { transform: 'scale(1.06, 0.93)' }, { transform: 'translateY(-13%) scale(0.97, 1.05)' }, { transform: 'scale(1.04, 0.96)' }, { transform: 'none' }], { duration: 520 / env.speed, easing: 'ease-out' });
-    }
-  };
-
   const find = (index: number, side: 0 | 1) => {
-    if (found.includes(index)) return hop(changes![index].at);
+    if (found.includes(index)) return hop(stage.current, changes![index].at, env);
     const { at, edit } = changes![index];
     const resource = env.resource(things[at].id);
     misses.current = { times: [], row: 0 };
     api.attempt({ question: `${index}`, correct: true, resourceId: resource?.id });
     api.announce(`${t(edit.kind === 'gone' ? S.gone : S.found, { name: t(resource?.name) })} ${t(S.progress, { n: n(found.length + 1), count: n(count) })}`);
     api.sparkle(windows.current[side]!.querySelector(`[data-spot="${index}"]`));
-    hop(at);
+    hop(stage.current, at, env);
     setFound([...found, index]);
-    if (found.length + 1 === count) api.complete();
+    if (found.length + 1 < count) return;
+    hopAll(stage.current, things, env);
+    api.complete();
   };
 
   /** Nothing is different here. That is no mistake, but tapping everywhere does not help either. */
@@ -120,7 +128,7 @@ export function Compare({ round, env, api }: StageProps<DifferencesConfig, TwoRo
       const { left, top, side: edge } = squareOf(thing, width, height);
       return point.x >= left && point.x <= left + edge && point.y >= top && point.y <= top + edge;
     });
-    if (front) hop(front.at);
+    if (front) hop(stage.current, front.at, env);
     miss(time);
   };
 
@@ -174,7 +182,11 @@ export function Compare({ round, env, api }: StageProps<DifferencesConfig, TwoRo
                 const point = pointOf(event);
                 if (event.button === 0 && isInside(point)) look(point, side, event.timeStamp);
               }}
-              onPointerLeave={(event) => event.pointerType === 'mouse' && glasses.current.forEach((glass) => glass?.show(false))}
+              onPointerLeave={(event) => {
+                if (event.pointerType === 'mouse') return putAway();
+                clearTimeout(leave.current);
+                leave.current = setTimeout(putAway, LINGER / env.speed);
+              }}
             >
               <Landscape place={env.resource(placeId ?? '')} things={pictures[side]} resource={env.resource} width={width} height={height}>
                 {helped?.level === 1 && <Quarter thing={helped.places[0]} />}

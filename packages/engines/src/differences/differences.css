@@ -140,6 +140,10 @@
   .df-thing:not([data-floats]) .z1-picture > img {
     object-position: 50% 100%;
   }
+  /* A picture that comes a moment later than the others would be a difference that is none. */
+  .df-thing .z1-picture > img {
+    transition: none;
+  }
 
   /* ---------- What was found, and hints ---------- */
 
@@ -268,18 +272,21 @@
     transform-origin: 0 0;
   }
 
-  /* Until somebody plays, both glasses wander over the pictures together: look here, and there. */
+  /* Until somebody plays, both glasses wander over the pictures together: look here, and there.
+     Then they step aside for a while, because they cover what somebody is looking for. */
   .df-album > .df-window .df-glass[data-inviting]:not([data-shown]) {
     left: 50%;
     top: 46%;
   }
   .df-glass[data-inviting]:not([data-shown]) .df-glass-body {
-    animation: df-wander calc(7s / var(--z1-speed, 1)) ease-in-out infinite;
+    animation: df-wander calc(18s / var(--z1-speed, 1)) ease-in-out infinite;
   }
   @keyframes df-wander {
-    0%, 100% { transform: translate(0, 0); }
-    22%, 32% { transform: translate(-3.5rem, -1.25rem); }
-    55%, 65% { transform: translate(3.5rem, 1.5rem); }
+    0% { transform: translate(0, 0); }
+    10%, 15% { transform: translate(-3.5rem, -1.25rem); }
+    25%, 30% { transform: translate(3.5rem, 1.5rem); }
+    36% { opacity: 1; transform: translate(3.5rem, 1.5rem); }
+    39%, 95% { opacity: 0; transform: translate(0, 0); }
   }
   /* In its place it asks to be taken. */
   .df-glass[data-inviting][data-shown] .df-glass-body {

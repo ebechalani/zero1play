@@ -4,6 +4,7 @@ import { useMarks, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { RING } from './drawings.ts';
 import { Glass, type GlassHandle } from './Glass.tsx';
+import { hop, hopAll } from './hop.ts';
 import { goToNeighbour } from './keys.ts';
 import { circleOf, FINGER, Landscape, Quarter, squareOf } from './Landscape.tsx';
 import { planBench } from './layout.ts';
@@ -22,11 +23,12 @@ interface Hold {
   start: { x: number; y: number };
   /** From the finger to the middle of the lens. */
   offset: { x: number; y: number };
+  isOnGlass: boolean;
   isDrag: boolean;
 }
 
 export function Detail({ round, env, api }: StageProps<DifferencesConfig, DetailRound>) {
-  const { placeId, marks, target, radius, points, turns } = round;
+  const { placeId, marks, target, radius, points, isTricky, turns } = round;
   const { t, n } = useLocale();
   const stage = useRef<HTMLDivElement>(null);
   const size = useStageSize(stage);
@@ -37,7 +39,7 @@ export function Detail({ round, env, api }: StageProps<DifferencesConfig, Detail
   const wantedResource = env.resource(wanted.id);
 
   const looks = useLooks([wantedResource]);
-  const point = useMemo(() => looks && bestPoint(looks(wantedResource), points, radius), [looks, wantedResource, points, radius]);
+  const point = useMemo(() => looks && bestPoint(looks(wantedResource), points, radius, isTricky), [looks, wantedResource, points, radius, isTricky]);
   const isThere = useAllThere(stage, point !== undefined && width > 1);
 
   const [isFound, setFound] = useState(false);
@@ -86,7 +88,9 @@ export function Detail({ round, env, api }: StageProps<DifferencesConfig, Detail
 
   const answer = (at: number | null) => {
     if (!isActive) return;
+    if (at !== null) hop(stage.current, at, env);
     if (at === target) {
+      hopAll(stage.current, things, env);
       setFound(true);
       hold.current = null;
       setHeld(false);
@@ -132,7 +136,7 @@ export function Detail({ round, env, api }: StageProps<DifferencesConfig, Detail
     event.currentTarget.setPointerCapture(event.pointerId);
     // Whoever takes the glass keeps it where it was taken. On the picture it comes to the finger, and a little above it.
     const offset = isOnGlass ? { x: home.x - at.x, y: home.y - at.y } : { x: 0, y: event.pointerType === 'touch' ? -lens * 0.62 : 0 };
-    hold.current = { id: event.pointerId, start: at, offset, isDrag: false };
+    hold.current = { id: event.pointerId, start: at, offset, isOnGlass, isDrag: false };
     setTouched(true);
     if (isOnGlass) {
       setHeld(true);
@@ -153,8 +157,7 @@ export function Detail({ round, env, api }: StageProps<DifferencesConfig, Detail
     if (!held || held.id !== event.pointerId) return;
     hold.current = null;
     const at = pointOf(event);
-    const isOnGlass = held.offset.x !== 0;
-    if (!isActive || event.type === 'pointercancel' || (!held.isDrag && isOnGlass)) return goHome();
+    if (!isActive || event.type === 'pointercancel' || (!held.isDrag && held.isOnGlass)) return goHome();
     const spot = held.isDrag ? { x: at.x + held.offset.x, y: at.y + held.offset.y } : at;
     // Beside the picture: somebody changed their mind.
     if (spot.x < 0 || spot.y < 0 || spot.x > width || spot.y > height) return goHome();

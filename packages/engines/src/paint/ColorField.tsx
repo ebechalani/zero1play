@@ -18,8 +18,8 @@ interface Splash {
 }
 /** Drops fly to all sides, not all equally far. */
 const DROPS = Array.from({ length: 8 }, (_, i) => ({ angle: i * 45 + (i % 3) * 9, far: [46, 62, 38][i % 3], r: [6, 4, 7.5][i % 3] }));
-/** A finger that lands just beside a field smaller than this means the field. Pixels of the screen. */
-const SMALL = 38;
+/** A finger that lands just beside a field smaller than this means the field. Square pixels of the screen. */
+const SMALL = 38 ** 2;
 const NEARBY = 13;
 
 const fieldAt = (x: number, y: number): number | null => {
@@ -51,9 +51,10 @@ export function ColorField({ picture, label, paints, color, isOff, isCalm, invit
   const svg = () => holder.current!.querySelector('svg')!;
   const placeOf = (index: number) => (anchors.current ??= findAnchors(svg(), fieldAt)).get(index);
 
+  /** What counts is the part that can be seen: most of a leg can lie under a shell. */
   const isSmall = (index: number) => {
-    const { width, height } = holder.current!.querySelector(`[data-field="${index}"]`)!.getBoundingClientRect();
-    return Math.min(width, height) < SMALL;
+    const { width, height } = svg().getBoundingClientRect();
+    return (placeOf(index)?.seen ?? 0) * width * height < SMALL;
   };
   /** Small fields are helped a little: what lies next to them is large enough anyway. */
   const meantField = (x: number, y: number): number | null => {
@@ -104,7 +105,7 @@ export function ColorField({ picture, label, paints, color, isOff, isCalm, invit
   const findTip = useEffectEvent(() => {
     placeOf(0);
     const [cx, cy] = [picture.width / 2, picture.height / 2];
-    const best = [...anchors.current!.values()].sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - a.seen / 2 - (Math.hypot(b.x - cx, b.y - cy) - b.seen / 2))[0];
+    const best = [...anchors.current!.values()].sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - a.seen * 1500 - (Math.hypot(b.x - cx, b.y - cy) - b.seen * 1500))[0];
     setTip(best ?? null);
   });
   useEffect(() => {

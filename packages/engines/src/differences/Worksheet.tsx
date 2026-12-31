@@ -76,7 +76,7 @@ function DetailExercise({ round, env, answers }: { round: DetailRound; env: Env;
             placeId={round.placeId}
             things={things}
             target={target}
-            point={bestPoint(looks(resource), round.points, round.radius)}
+            point={bestPoint(looks(resource), round.points, round.radius, round.isTricky)}
             radius={round.radius}
             turns={round.turns}
             resource={env.resource}

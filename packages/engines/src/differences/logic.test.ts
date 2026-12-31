@@ -146,6 +146,7 @@ describe('a detail', () => {
     const size = (level: Difficulty) => Math.max(...detailRounds(POOLS[0], level, 3).map(({ radius }) => radius));
     expect(size(1)).toBeGreaterThan(size(2));
     expect(size(2)).toBeGreaterThan(size(3));
+    for (const { round, difficulty } of DETAIL) expect(round.isTricky).toBe(difficulty === 3);
   });
 });
 
@@ -176,6 +177,10 @@ describe('what a picture tells', () => {
     expect(interestOf(flag, { x: -0.3, y: 0 }, 0.1)).toBeCloseTo(0);
     expect(bestPoint(flag, [{ x: -0.3, y: 0 }, { x: 0, y: 0 }, { x: 0.3, y: 0.1 }], 0.15)).toEqual({ x: 0, y: 0 });
     expect(bestPoint(null, [{ x: 0.1, y: 0.2 }], 0.15)).toEqual({ x: 0.1, y: 0.2 });
+    // For sharp eyes it shows less, but never nothing.
+    const [middle, beside, nothing] = [{ x: 0, y: 0 }, { x: 0.1, y: 0 }, { x: -0.3, y: 0 }];
+    expect(bestPoint(flag, [middle, beside, nothing], 0.15)).toEqual(middle);
+    expect(bestPoint(flag, [middle, beside, nothing], 0.15, true)).toEqual(beside);
   });
 });
 

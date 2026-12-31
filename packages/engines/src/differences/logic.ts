@@ -88,8 +88,8 @@ export const differences: EngineLogic<DifferencesConfig, DifferencesRound> = {
   createConfig,
   instructions: ({ mode }) =>
     mode === 'detail'
-      ? text('Where is this in the picture?', 'Où est ce détail dans l’image ?', 'أَيْنَ هَذَا فِي الصُّورَة؟')
-      : text('What is different? Tap it!', 'Qu’est-ce qui est différent ? Touche-le !', 'مَا الْمُخْتَلِفُ بَيْنَ الصُّورَتَيْن؟'),
+      ? text('Where is this in the picture?', 'Où est ce détail dans l’image ?', 'أَيْنَ هٰذَا فِي الصُّورَة؟')
+      : text('What is different? Tap it!', 'Qu’est-ce qui est différent ? Touche-le !', 'مَا الْمُخْتَلِفُ بَيْنَ الصُّورَتَيْن؟ لِنَلْمِسْه!'),
   resourceIds: ({ items, places }) => [...items, ...places],
 
   slots: [

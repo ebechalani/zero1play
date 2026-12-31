@@ -153,8 +153,10 @@ check('detail: a finger taps, first at the wrong place', `${DEMO}&name=Detail&la
   await isReady(page);
   const right = await target(page).getAttribute('data-target');
   const wrong = await middle(page.locator(`.df-mark:not([data-mark="${right}"])`).first());
+  // It is over quickly, so somebody has to look out for it before.
+  const shaken = page.waitForSelector('.df-mark[data-state="retry"]');
   await page.touchscreen.tap(wrong.x, wrong.y);
-  equal('it shakes its head', await page.locator('.df-mark[data-state="retry"]').count(), 1);
+  truthy('it shakes its head', await shaken);
   equal('one mistake', (await log()).filter((line) => line.includes('retry')).length, 1);
   const at = await middle(target(page));
   await page.touchscreen.tap(at.x, at.y);
