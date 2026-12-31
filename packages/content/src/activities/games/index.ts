@@ -22,6 +22,8 @@ import flight from './flight.ts';
 import treasure from './treasure.ts';
 import circuit from './circuit.ts';
 import pilot from './pilot.ts';
+import lab from './lab.ts';
+import clock from './clock.ts';
 import shop from './shop.ts';
 import fractions from './fractions.ts';
 import sudoku from './sudoku.ts';
@@ -34,6 +36,7 @@ import discover from './discover.ts';
 import quiz from './quiz.ts';
 import numberHunt from './number-hunt.ts';
 import reach from './reach.ts';
+import chess from './chess.ts';
 import letters from './letters.ts';
 import sums from './sums.ts';
 import columns from './columns.ts';
@@ -63,6 +66,8 @@ export const GAMES: ActivitySeed[] = [
   ...treasure,
   ...circuit,
   ...pilot,
+  ...lab,
+  ...clock,
   ...shop,
   ...fractions,
   ...sudoku,
@@ -75,6 +80,7 @@ export const GAMES: ActivitySeed[] = [
   ...quiz,
   ...numberHunt,
   ...reach,
+  ...chess,
   ...letters,
   ...sums,
   ...columns,

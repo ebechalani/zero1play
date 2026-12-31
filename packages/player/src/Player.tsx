@@ -11,7 +11,7 @@ import {
   type SessionSnapshot,
 } from '@zero1/core';
 import { useAudio, type AudioEngine } from '@zero1/audio';
-import { CharacterView, LibraryProvider, SceneBackdrop } from '@zero1/engine-sdk';
+import { ANSWER_TIME, CharacterView, LibraryProvider, SceneBackdrop } from '@zero1/engine-sdk';
 import { LocaleProvider, useLocale } from '@zero1/i18n';
 import { KidDialog, Plate, RingProgress, RoundButton, SpeechBubble, Spinner, ToyButton } from '@zero1/ui';
 import { useStore } from 'zustand';
@@ -32,8 +32,6 @@ import './player.css';
 /** Help is offered after this long without a touch. Whoever keeps trying is left alone for longer. */
 const QUIET_MS = 22_000;
 const BUSY_MS = 66_000;
-/** A shown answer stays this long, unless the child goes on earlier. */
-const ANSWER_MS = 7000;
 /** So long a game has for giving a tip in its own words. After that the friend says the usual sentence. */
 const HINT_MS = 250;
 
@@ -222,7 +220,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
     if (phase !== 'answer' || paused) return;
     void companion.tell({ text: K.shown, expression: 'explaining' });
     if (relaxed) return;
-    const timer = setTimeout(() => game.next(), ANSWER_MS);
+    const timer = setTimeout(() => game.next(), ANSWER_TIME);
     return () => clearTimeout(timer);
   }, [phase, paused, roundIndex, relaxed, game, companion]);
 

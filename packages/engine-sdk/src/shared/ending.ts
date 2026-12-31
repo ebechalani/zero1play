@@ -29,3 +29,11 @@ export function useEnding(isRight: boolean, isHeard: boolean, { paused, reveal }
     api.complete();
   }, [isRight, isHeard, paused, reveal, api]);
 }
+
+/** The player leaves a shown solution on the screen for so many milliseconds. Then it goes on by itself. */
+export const ANSWER_TIME = 7000;
+/** A moment to look up before the first step, and one to see that everything is there after the last. */
+const LOOKING = 1500;
+
+/** The time for every step of a shown solution: as long as wished, but also a long one is over before the player goes on. */
+export const showPace = (steps: number, wished: number) => Math.min(wished, (ANSWER_TIME - LOOKING) / Math.max(1, steps));

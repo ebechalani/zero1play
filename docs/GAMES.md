@@ -2,7 +2,7 @@
 
 <!-- Made by `npm run games` from the catalogue and the engines. Do not write here: a test compares. -->
 
-**161 kinds of games on 45 engines**, as teachers see them under "Choose a game to begin".
+**171 kinds of games on 48 engines**, as teachers see them under "Choose a game to begin".
 Each has three levels, three languages, and works with a finger, a mouse or keys. What all of them have in
 common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 
@@ -33,6 +33,9 @@ common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 | **Numbers in order** | Children load number tiles onto a train, from small to large and later from large to small. Negative and decimal numbers are possible. | `order` |
 | **Fly through the numbers** | Children fly from cloud to cloud and collect the numbers one after the other. | `flight` |
 | **Fly in steps** | Children count by 2, by 5, by 10 or backwards. You can also choose a times table. | `flight` |
+| **Read the clock** | A clock with hands shows a time, and children find it in digits or in words: first full and half hours, then five-minute steps, and finally every minute with times such as 15:40. | `clock` |
+| **Set the clock** | Children read or hear a time and turn the hands with a finger, with buttons or with keys. As in a real clock, the short hand moves along with the long one. | `clock` |
+| **What time will it be?** | Time goes by between breakfast, school, the playground and bed. Children work out what time it will be in half an hour, in twenty minutes, or later than the next full hour. | `clock` |
 | **Going shopping** | Children pay a price with coins and notes. Choose toy money, euros, dollars or Lebanese pounds, with or without cents. | `shop` |
 | **Giving change** | A friend pays with a larger coin or note. Children count on from the price and give back the change. | `shop` |
 | **What can we buy?** | Children compare prices with what is in the purse, add prices, and look for things that cost exactly all the money. | `shop` |
@@ -134,6 +137,10 @@ common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 | **Kick the ball** | Children pull the ball back, see where it will go and how hard, and shoot. First at a big goal, then around cones and past a keeper, and at the top level off the boards. | `football` |
 | **Shoot and catch for two** | Two children play at one screen. One shoots, the other moves the keeper with a finger or with the keys A and D. A goal counts for one, a caught ball for the other. | `football` |
 | **Roll the ball** | Children tilt a wooden board and lead a ball past holes and walls to the flag. You choose the boards and the speed of the ball. | `balance` |
+| **Meet the chess pieces** | One chess piece collects stars in as few moves as possible. That is how children learn how every piece moves, first alone, then around rocks and past guards. You choose the pieces. | `chess` |
+| **Battle of the pawns** | A first match with pawns only, later with kings as well: whoever brings a pawn to the other side first wins. Against a friend on the screen or between two children. | `chess` |
+| **Checkmate puzzles** | Find the one move that catches the king. On the first two levels in one move, on the third in two moves. For children who know how the pieces move. Can also be printed. | `chess` |
+| **Chess** | The whole game with all its rules, against a friend on the screen or between two children. The board shows where each piece can go. On the first level the friend plays carelessly and says so before a big piece is lost. | `chess` |
 | **Memory for two** | Two children take turns, or a child plays against the friend on the screen. A pair gives another turn, and whoever finds more pairs wins. | `memory` |
 
 ## Science and the world
@@ -146,6 +153,9 @@ common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 | **Land softly** | Children brake a falling spaceship with its engine and land it on the Moon, on Mars and on the Earth. | `pilot` |
 | **Past the planets** | Children steer a spaceship past planets that pull it, all the way to the space station. | `pilot` |
 | **Dive with the submarine** | Children let water into the tanks to sink and press it out with air to rise. Later they work the propeller and the rudder as well. | `pilot` |
+| **The journey of water** | Children send a drop round the water cycle: the sun warms the sea, the wind pushes the cloud, rain and snow fall, and through the water tower and the sewage works everything comes back to the sea. | `lab` |
+| **The canal lock** | Children lift and lower boats with nothing but water. They open gates and sluices in the right order and see why a gate only opens when the water is equally high on both sides. | `lab` |
+| **Power for the town** | Children light up a small town with sun, wind and water. What is made and what is used have to match, also when clouds come, the wind stops and evening falls. | `lab` |
 | **The big puzzle of the world** | Children put the continents, and later the oceans, in their place on a map of the world, and then find them by their names. | `map` |
 | **Find the country** | Children put countries into the map like pieces of a puzzle and find them by their names. Choose the part of the world. The first round begins with Lebanon wherever it is on the map. Only members of the United Nations are asked for. | `map` |
 | **My Lebanon** | Children put together the map of Lebanon from eight governorates and later find their capitals. The borders are simplified, and Keserwan-Jbeil, a governorate of its own since 2017, is still shown as a part of Mount Lebanon. | `map` |
@@ -249,6 +259,8 @@ default, so a game is ready as soon as it has been chosen.
 | `treasure` | Treasures: none or up to 60 | How to search, What the stones tell ●, Stones in a row ●, Rows of stones ●, How the map tells a place ●, What the cards show ●, Longest way, in parts ●, Treasures on a map ●, Columns of the map ●, Rows of the map ●, Rounds ● |
 | `circuit` | none | What children do, Tasks ●, Task ●, Gates ●, Parts to build with ●, Rounds ● |
 | `pilot` | none | What children steer, Rounds ●, Where the ship lands ●, Steer sideways too ●, Size of the landing place ●, Hills around it ●, The landing place moves ●, Planets on the way ●, What children work ●, Shells to collect ●, A cave on the way ● |
+| `lab` | none | World, Show the next step ●, Tasks ●, Tasks ●, Tasks ● |
+| `clock` | none | Game, Times ●, How children answer ●, How a time is written ●, 24 hours, such as 15:40 ●, Pass the full hour ●, Numbers on the clock ●, Minutes around the clock ●, Rounds ● |
 | `shop` | Goods in the shop: 1 to 60 | What children do, Money ●, Prices with cents ●, Largest amount ●, Show the sum so far ●, Questions ●, Rounds ●, A star for few coins ●, Coins and notes in the purse ●, Things on the shelf ● |
 | `fractions` | none | Game, What is divided, Questions, Most parts of a whole ●, Other names of the same amount ●, More than one whole ●, Cards to choose from ●, Numbers without pictures ●, Numbers up to ●, Rounds ● |
 | `sudoku` | Pictures: 4 to 12 | Calculate as well, Signs, Size of the board ●, Empty squares ●, Size of the board ●, Calculations ●, Puzzles ● |
@@ -261,6 +273,7 @@ default, so a game is ready as soon as it has been chosen.
 | `quiz` | Words from pictures: none or up to 120 | What the game asks, Topics, Word classes, Read questions and answers aloud, Where the words appear, Answers to choose from ●, Words in a list ●, Pace of the words ●, Questions after each list ●, Rounds ● |
 | `number-hunt` | none | What children look for, Kinds of sums ●, Number on the sign ●, Largest number ●, Multiples of ●, Numbers to divide ●, Largest number ●, Size of the garden ●, A sleepy snail ●, Gardens ● |
 | `reach` | none | Game, Most stones in a round ●, Signs besides plus ●, Signs besides plus ●, Largest number to reach ●, What children do ●, Arrows ●, Number to reach ●, Rounds ● |
+| `chess` | none | Game, Pieces ●, Stars at the end ●, Rocks in the way ●, Guards ●, Puzzles ●, How the friend plays ●, Warn before a big piece is lost ●, With kings ●, Squares on each side ●, Puzzles or matches ●, Letters and numbers at the edge |
 | `letters` | Pictures: 1 to 120 | What children do, Missing letters ●, Choose from the whole keyboard ●, Letters to choose from ●, What is known about the word ●, What to look for ●, Your own letters, Balloons ●, Letters of the longest word ●, Letters of the longest word ●, The word can be seen faintly ●, Letters too many ●, Rounds ● |
 | `sums` | Things for the hat: none or up to 40 | Game, Kinds of sums, Largest number ●, Times tables ●, How children answer ●, Against my own best, Sums in one flight ●, Flights ●, What children do ●, What happens at the hat ●, Two kinds of things ●, Most things in the hat ●, Rounds ● |
 | `columns` | none | Kind of sum, When the digit above is too small, Your own sums, Most digits ●, With carrying or borrowing ●, Sometimes three numbers ●, The game leads from column to column ●, Blocks show what happens ●, Number of sums ● |

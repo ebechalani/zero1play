@@ -31,6 +31,8 @@ import { cover as flight } from './flight.tsx';
 import { cover as treasure } from './treasure.tsx';
 import { cover as circuit } from './circuit.tsx';
 import { cover as pilot } from './pilot.tsx';
+import { cover as lab } from './lab.tsx';
+import { cover as clock } from './clock.tsx';
 import { cover as shop } from './shop.tsx';
 import { cover as fractions } from './fractions.tsx';
 import { cover as sudoku } from './sudoku.tsx';
@@ -43,6 +45,7 @@ import { cover as discover } from './discover.tsx';
 import { cover as quiz } from './quiz.tsx';
 import { cover as numberHunt } from './number-hunt.tsx';
 import { cover as reach } from './reach.tsx';
+import { cover as chess } from './chess.tsx';
 import { cover as letters } from './letters.tsx';
 import { cover as sums } from './sums.tsx';
 import { cover as columns } from './columns.tsx';
@@ -78,6 +81,8 @@ export const COVERS: Readonly<Record<EngineId, EngineCover>> = {
   treasure,
   circuit,
   pilot,
+  lab,
+  clock,
   shop,
   fractions,
   sudoku,
@@ -90,6 +95,7 @@ export const COVERS: Readonly<Record<EngineId, EngineCover>> = {
   quiz,
   'number-hunt': numberHunt,
   reach,
+  chess,
   letters,
   sums,
   columns,

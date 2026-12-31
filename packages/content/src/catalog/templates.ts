@@ -26,6 +26,8 @@ import flight from './templates/flight.ts';
 import treasure from './templates/treasure.ts';
 import circuit from './templates/circuit.ts';
 import pilot from './templates/pilot.ts';
+import lab from './templates/lab.ts';
+import clock from './templates/clock.ts';
 import shop from './templates/shop.ts';
 import fractions from './templates/fractions.ts';
 import sudoku from './templates/sudoku.ts';
@@ -38,6 +40,7 @@ import discover from './templates/discover.ts';
 import quiz from './templates/quiz.ts';
 import numberHunt from './templates/number-hunt.ts';
 import reach from './templates/reach.ts';
+import chess from './templates/chess.ts';
 import letters from './templates/letters.ts';
 import sums from './templates/sums.ts';
 import columns from './templates/columns.ts';
@@ -68,6 +71,8 @@ const templates: TemplateDraft[] = [
   ...treasure,
   ...circuit,
   ...pilot,
+  ...lab,
+  ...clock,
   ...shop,
   ...fractions,
   ...sudoku,
@@ -80,6 +85,7 @@ const templates: TemplateDraft[] = [
   ...quiz,
   ...numberHunt,
   ...reach,
+  ...chess,
   ...letters,
   ...sums,
   ...columns,

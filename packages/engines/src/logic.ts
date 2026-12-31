@@ -30,6 +30,8 @@ import { flight } from './flight/logic.ts';
 import { treasure } from './treasure/logic.ts';
 import { circuit } from './circuit/logic.ts';
 import { pilot } from './pilot/logic.ts';
+import { lab } from './lab/logic.ts';
+import { clock } from './clock/logic.ts';
 import { shop } from './shop/logic.ts';
 import { fractions } from './fractions/logic.ts';
 import { sudoku } from './sudoku/logic.ts';
@@ -42,6 +44,7 @@ import { discover } from './discover/logic.ts';
 import { quiz } from './quiz/logic.ts';
 import { numberHunt } from './number-hunt/logic.ts';
 import { reach } from './reach/logic.ts';
+import { chess } from './chess/logic.ts';
 import { letters } from './letters/logic.ts';
 import { sums } from './sums/logic.ts';
 import { columns } from './columns/logic.ts';
@@ -78,6 +81,8 @@ export const ENGINES: Readonly<Record<EngineId, EngineLogic>> = {
   treasure,
   circuit,
   pilot,
+  lab,
+  clock,
   shop,
   fractions,
   sudoku,
@@ -90,6 +95,7 @@ export const ENGINES: Readonly<Record<EngineId, EngineLogic>> = {
   quiz,
   'number-hunt': numberHunt,
   reach,
+  chess,
   letters,
   sums,
   columns,

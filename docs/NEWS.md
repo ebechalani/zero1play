@@ -3,6 +3,12 @@
 <!-- The page with the installers shows the part of its version (tools/release.ts). It is written for teachers and
 parents: what is possible now, and not how it was built. The newest version stands first. -->
 
+## 0.6.0
+
+- **171 kinds of games**, and 252 games on the islands. There is chess, from the first moves of every
+  piece to a whole match, a clock to read and to set, and a little lab: a boat in a lock, light for a town, and
+  the journey of water.
+
 ## 0.5.0
 
 - **161 kinds of games**, and 242 games on the islands. There are maps of the world and of Lebanon,
