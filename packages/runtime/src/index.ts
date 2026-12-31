@@ -2,6 +2,7 @@ export * from './app.ts';
 export type { MissingResource, PackPointer } from './gaps.ts';
 export * from './library.ts';
 export * from './notes.ts';
+export * from './pictures.ts';
 export * from './pin.ts';
 export * from './platform/index.ts';
 export * from './profiles.ts';

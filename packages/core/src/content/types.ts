@@ -137,6 +137,8 @@ export interface StorageReport {
   shared: number;
   /** Pictures and recordings in saved activities, lessons and stories, also when a pack has them too. */
   activities: number;
+  /** What children have painted. */
+  pictures: number;
   /** Unfinished downloads and files that nobody uses any more. */
   other: number;
   total: number;
@@ -195,5 +197,10 @@ export interface ContentManager {
    * not yet mentioned by a saved document have to be named by `protectedFiles`.
    */
   cleanUp(): Promise<Cleaned>;
+  /**
+   * Deletes these files, except for those that somebody still needs. For work that has just
+   * been deleted: what cannot go now, because of another window, goes with a later clean-up.
+   */
+  forget(hashes: Iterable<string>): Promise<void>;
   storageReport(): Promise<StorageReport>;
 }

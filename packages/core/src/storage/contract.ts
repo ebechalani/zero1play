@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { zActivity, zAttempt, zProfile, zSavedSession, type Activity, type Mime, type Profile } from '../schema/index.ts';
+import { zActivity, zAlbumPicture, zAttempt, zProfile, zSavedSession, type Activity, type AlbumPicture, type Mime, type Profile } from '../schema/index.ts';
 import { sha256, toBytes, type Bytes } from '../util/hash.ts';
 import type { ZeroStorage } from './types.ts';
 
@@ -79,6 +79,7 @@ export function describeStorage(
       beforeEach(async () => {
         await storage.docs('attempts').putMany([attempt('1', 'maya', 'farm'), attempt('2', 'sami', 'farm'), attempt('3', 'maya', 'space')]);
         await storage.docs('sessions').put(session('maya', 'farm'));
+        await storage.docs('pictures').putMany([picture('p1', 'maya'), picture('p2', 'sami'), picture('p3', 'maya')]);
         await storage.docs('activities').putMany([activity('farm', 'teacher'), activity('space', 'zero1'), activity('sea', 'imported')]);
       });
 
@@ -89,6 +90,7 @@ export function describeStorage(
         expect(await attempts.findBy('profileId', 'nobody')).toEqual([]);
         expect(await storage.docs('sessions').findBy('profileId', 'maya')).toEqual([session('maya', 'farm')]);
         expect(ids(await storage.docs('activities').findBy('origin', 'teacher'))).toEqual(['farm']);
+        expect(await storage.docs('pictures').findBy('profileId', 'maya')).toEqual([picture('p1', 'maya'), picture('p3', 'maya')]);
       });
 
       it('follows changes', async () => {
@@ -398,6 +400,8 @@ const attempt = (id: string, profileId: string, activityId: string) =>
     finishedAt: NOW, durationMs: 60_000, completed: true, rounds: 4, accuracy: 0.75, stars: 2,
   });
 
+const picture = (id: string, profileId: string): AlbumPicture =>
+  zAlbumPicture.parse({ id, profileId, activityId: 'paint', at: '2026-05-04T09:00:00.000Z', hash: 'a'.repeat(64), mime: 'image/webp', bytes: 5, width: 1400, height: 1000 });
 const session = (profileId: string, activityId: string) =>
   zSavedSession.parse({
     ...play, id: `${profileId}:${activityId}`, profileId, activityId,

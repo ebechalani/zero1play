@@ -16,6 +16,7 @@ import { createAudioEngine, type AudioEngine } from '@zero1/audio';
 import { createHeldFiles } from './held-files.ts';
 import { createAppLibrary, type AppLibrary } from './library.ts';
 import { createNotes, hasOtherFacts, type NotesStore } from './notes.ts';
+import { createPictures, type PicturesStore } from './pictures.ts';
 import { createPinGuard, type PinGuard } from './pin.ts';
 import type { OpenedStorage, Platform } from './platform/index.ts';
 import { createProfiles, type ProfilesStore } from './profiles.ts';
@@ -68,6 +69,8 @@ export interface Zero1App {
   settings: SettingsStore;
   profiles: ProfilesStore;
   progress: ProgressStore;
+  /** What the active child has painted. */
+  pictures: PicturesStore;
   workshop: WorkshopStore;
   notes: NotesStore;
   pin: PinGuard;
@@ -143,10 +146,11 @@ export async function createApp(options: AppOptions): Promise<Zero1App> {
     if (hasOtherFacts(state.notes, before.notes)) library.setContent(content.getState().installed, state.notes);
   });
 
-  const profiles = await createProfiles(storage);
+  const profiles = await createProfiles(storage, content.forget);
   const progress = createProgress(storage, profiles, library);
   const workshop = await createWorkshop({ storage, library, content, held, engines, appVersion, lang: () => settings.getState().lang });
   await progress.reload();
+  const pictures = await createPictures({ storage, profiles, held, content });
 
   /** A browser can have the app open in several windows. Whoever comes back to this one finds what was done in another. */
   const catchUp = () => {
@@ -224,6 +228,7 @@ export async function createApp(options: AppOptions): Promise<Zero1App> {
     settings,
     profiles,
     progress,
+    pictures,
     workshop,
     notes,
     pin: createPinGuard(storage),

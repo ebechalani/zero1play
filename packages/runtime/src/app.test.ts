@@ -16,7 +16,7 @@ const activityIds = (app: Zero1App) => app.library.activities().map(({ id }) => 
 
 /** Everything that is stored, to see whether anything is. */
 async function contentsOf(storage: ZeroStorage) {
-  const stores = ['profiles', 'attempts', 'sessions', 'activities', 'revisions', 'sequences', 'missions', 'packs', 'previousPacks', 'notes', 'collections'] as const;
+  const stores = ['profiles', 'attempts', 'sessions', 'activities', 'revisions', 'sequences', 'missions', 'packs', 'previousPacks', 'notes', 'collections', 'pictures'] as const;
   const documents = await Promise.all(stores.map(async (name) => (await storage.docs(name).getAll()).map(({ id }) => `${name}/${id}`)));
   const keys = ['settings', 'active-profile', 'pin-guard', 'cleaned-at', 'news-seen'];
   const values = await Promise.all(keys.map(async (key) => ((await storage.kv.get(key)) === undefined ? [] : [key])));

@@ -117,10 +117,17 @@ describe('IndexedDB storage, inside', () => {
       },
     });
     await db.put('kv', 'kept', 'work');
+    await db.put('profiles', { id: 'maya', name: 'Maya' });
+    await db.put('attempts', { id: 'a', profileId: 'maya', activityId: 'farm' });
     db.close();
 
     const upgraded = await openIndexedDbStorage({ name: old });
     expect(await upgraded.kv.get('work')).toBe('kept');
+    expect(await upgraded.docs('profiles').getAll()).toEqual([{ id: 'maya', name: 'Maya' }]);
+    expect(await upgraded.docs('attempts').findBy('profileId', 'maya')).toHaveLength(1);
+    // The album came with version 2.
+    await upgraded.docs('pictures').put({ id: 'p', profileId: 'maya' } as never);
+    expect(await upgraded.docs('pictures').findBy('profileId', 'maya')).toHaveLength(1);
     const stores = connection().transaction(STORE_NAMES);
     for (const store of STORE_NAMES) expect([...stores.objectStore(store).indexNames]).toEqual([...STORE_INDEXES[store]].sort());
     await upgraded.close();

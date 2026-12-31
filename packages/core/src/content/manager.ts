@@ -88,6 +88,7 @@ export function createContentManager(options: ContentManagerOptions): ContentMan
         if (deleted.files > 0) await shelf.refresh();
         return deleted;
       }),
+    forget: (hashes) => change(async () => void (await sweep(shelf, new Set(hashes)))),
     storageReport: () => change(() => measureStorage(shelf)),
   };
 }

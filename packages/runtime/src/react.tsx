@@ -4,6 +4,7 @@ import { LocaleProvider } from '@zero1/i18n';
 import { useStore } from 'zustand';
 import type { Zero1App } from './app.ts';
 import type { NotesState } from './notes.ts';
+import type { PicturesState } from './pictures.ts';
 import type { Signal } from './platform/index.ts';
 import type { ProfilesState } from './profiles.ts';
 import type { ProgressState } from './progress.ts';
@@ -42,6 +43,7 @@ export function AppProvider({ app, children }: { app: Zero1App; children: ReactN
 export const useSettings = <T,>(select: (settings: Settings) => T): T => useStore(useApp().settings, select);
 export const useProfiles = <T,>(select: (state: ProfilesState) => T): T => useStore(useApp().profiles, select);
 export const useProgress = <T,>(select: (state: ProgressState) => T): T => useStore(useApp().progress, select);
+export const usePictures = <T,>(select: (state: PicturesState) => T): T => useStore(useApp().pictures, select);
 export const useWorkshop = <T,>(select: (state: WorkshopState) => T): T => useStore(useApp().workshop, select);
 /** Another number each time that another window of the app has changed this. As the key of an editor it makes it start again with the newest state. */
 export const useChangedElsewhere = (id: string): number => useStore(useApp().workshop.changedElsewhere, (times) => times[id] ?? 0);

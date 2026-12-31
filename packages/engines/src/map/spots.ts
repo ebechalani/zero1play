@@ -2,7 +2,6 @@
 import type { Size } from '@zero1/engine-sdk';
 import { FINGER } from './layout.ts';
 
-
 export interface SpotWish {
   id: string;
   x: number;

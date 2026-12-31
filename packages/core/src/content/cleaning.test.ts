@@ -136,7 +136,7 @@ describe('saved work that depends on a pack', () => {
 describe('cleaning up', () => {
   it('never touches anything that is in use', async () => {
     const stores = {
-      profiles: 0, attempts: 0, sessions: 0, activities: 1, revisions: 1, sequences: 1, missions: 1, packs: 0, previousPacks: 0, notes: 1, collections: 1,
+      profiles: 0, attempts: 0, sessions: 0, activities: 1, revisions: 1, sequences: 1, missions: 1, packs: 0, previousPacks: 0, notes: 1, collections: 1, pictures: 1,
     };
     for (const [name, isPossible] of Object.entries(stores)) {
       if (!isPossible) continue;
@@ -165,6 +165,20 @@ describe('cleaning up', () => {
     // Three pictures and the manifest of the zoo.
     expect(await app.cleanUp()).toMatchObject({ files: 4 });
     expect(await storedPictures(device.storage)).toEqual(['pig']);
+  });
+
+  it('forgets the files that are named, unless somebody needs them, and nothing else', async () => {
+    let isShared = false;
+    const [mine, everybodys, held, rest] = await store('mine', 'everybodys', 'held', 'rest');
+    app = await device.open({ protectedFiles: async () => [held.hash], isShared: async () => isShared });
+    await device.storage.docs('pictures').put({ id: 'p', profileId: 'sami', hash: everybodys.hash } as never);
+    const kept = (await storedPictures(device.storage)).filter((name) => name !== 'mine');
+    await app.forget([mine, everybodys, held].map(({ hash }) => hash));
+    expect(await storedPictures(device.storage)).toEqual(kept);
+    expect(kept).toEqual(expect.arrayContaining(['everybodys', 'held', 'rest']));
+    isShared = true;
+    await app.forget([rest.hash]);
+    expect(await storedPictures(device.storage)).toEqual(kept);
   });
 
   it('keeps a stored file that somebody begins to use in the meantime', async () => {
@@ -253,13 +267,16 @@ describe('the storage report', () => {
     const [voice] = await store('voice', 'garbage');
     await saveActivity('mine', ['owl'], { voice: { en: voice } });
     const manifestBytes = Object.fromEntries(app.getState().installed.map(({ id, summary }) => [id, summary.manifest.bytes]));
+    const [painting] = await store('painting');
+    await device.storage.docs('pictures').put({ id: 'p', profileId: 'maya', hash: painting.hash } as never);
     const report = await app.storageReport();
     expect(report).toEqual({
       packs: [{ id: CORE_PACK_ID, bytes: 0 }, { id: 'farm', bytes: manifestBytes.farm }, { id: 'zoo', bytes: manifestBytes.zoo + 100 }],
       shared: 100,
       activities: 200,
+      pictures: 100,
       other: 100,
-      total: manifestBytes.farm + manifestBytes.zoo + 500,
+      total: manifestBytes.farm + manifestBytes.zoo + 600,
     });
   });
 

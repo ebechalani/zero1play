@@ -1,0 +1,370 @@
+@layer theme, base, components, utilities;
+
+/* The board looks the same in every language, and its light comes from the upper left, so everything on
+   it uses `left` on purpose. `--u` is the way from one place to the next, `--rim` the wood around them. */
+@layer components {
+  .ml-stage {
+    position: absolute;
+    inset: 0;
+  }
+  .ml-table {
+    --wood: calc((var(--span) + 2 * var(--rim)) * var(--u));
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+  .ml-table[data-racks='beside'][data-turned] {
+    flex-direction: row-reverse;
+  }
+  .ml-table[data-racks='ends'] {
+    flex-direction: column-reverse;
+  }
+  .ml-area {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: var(--wood);
+    height: calc(var(--wood) + 0.1 * var(--u));
+  }
+  .ml-wood,
+  .ml-wood > *,
+  .ml-lines {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+  }
+  .ml-wood::before {
+    content: '';
+    position: absolute;
+    inset: 6% -2% -3.5% 2%;
+    border-radius: calc(var(--rim) * var(--u));
+    background: radial-gradient(closest-side, rgb(30 42 90 / 0.5) 80%, rgb(30 42 90 / 0));
+  }
+
+  /* ---------- Light on the lines ---------- */
+
+  .ml-lines {
+    height: var(--wood);
+    overflow: visible;
+    pointer-events: none;
+  }
+  .ml-lines path {
+    fill: none;
+    stroke-linecap: round;
+  }
+  .ml-lines [data-kind='mill'] {
+    stroke: #fbbf24;
+    animation: ml-glow calc(1.1s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .ml-lines [data-kind='mill'] > :first-child {
+    stroke-width: 0.34;
+    opacity: 0.55;
+  }
+  .ml-lines [data-kind='mill'] > :last-child {
+    stroke: #fff3b0;
+    stroke-width: 0.14;
+  }
+  .ml-lines [data-kind='almost'] {
+    stroke: #1f9bf0;
+    animation: ml-glow calc(1.8s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .ml-lines [data-kind='almost'][data-side='1'] {
+    stroke: #ff7f1f;
+  }
+  .ml-lines [data-kind='almost'] > :first-child {
+    stroke-width: 0.26;
+    opacity: 0.4;
+  }
+  .ml-lines [data-kind='almost'] > :last-child {
+    stroke-width: 0.1;
+  }
+  .ml-lines [data-kind='way'] {
+    stroke: #5cc45a;
+  }
+  .ml-lines [data-kind='way'] > :first-child {
+    stroke-width: 0.24;
+    opacity: 0.45;
+  }
+  .ml-lines [data-kind='way'] > :last-child {
+    stroke-width: 0.1;
+  }
+  .ml-lines [data-kind='tip'] {
+    stroke: #fbbf24;
+  }
+  .ml-lines [data-kind='tip'] > :first-child {
+    stroke-width: 0.3;
+    opacity: 0.5;
+  }
+  .ml-lines [data-kind='tip'] > :last-child {
+    stroke: #fff3b0;
+    stroke-width: 0.12;
+  }
+
+  /* ---------- Places and pieces ---------- */
+
+  .ml-place,
+  .ml-piece,
+  .ml-lid {
+    position: absolute;
+    left: calc((var(--rim) + var(--x) - 0.5) * var(--u));
+    top: calc((var(--rim) + var(--y) - 0.5) * var(--u));
+    display: grid;
+    place-items: center;
+    width: var(--u);
+    height: var(--u);
+  }
+  .ml-place {
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    touch-action: none;
+  }
+  .ml-area[data-open] .ml-place {
+    cursor: pointer;
+  }
+  .ml-place:focus-visible {
+    z-index: 5;
+    outline: none;
+  }
+  .ml-place:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--u) * (1 - var(--piece)) / 2 - 0.25rem);
+    border-radius: 50%;
+    outline: 0.3125rem solid var(--color-ink);
+    box-shadow: 0 0 0 0.1875rem var(--color-white), inset 0 0 0 0.1875rem var(--color-white);
+  }
+  .ml-spot,
+  .ml-body {
+    position: relative;
+    display: block;
+    width: calc(var(--piece) * var(--u));
+    height: calc(var(--piece) * var(--u));
+  }
+  .ml-spot .ml-ghost {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+  .ml-place:focus-visible .ml-ghost {
+    opacity: 0.6;
+  }
+  @media (hover: hover) {
+    .ml-place:hover .ml-ghost {
+      opacity: 0.6;
+    }
+  }
+  /* Before the first move a wave of pieces runs over the places: here one can go. */
+  .ml-area[data-invites] .ml-ghost {
+    animation: ml-wave calc(3s / var(--z1-speed, 1)) ease-in-out calc(var(--i) * 90ms / var(--z1-speed, 1)) infinite;
+  }
+  .ml-pieces {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .ml-piece[data-lifted] {
+    z-index: 2;
+  }
+  .ml-piece[data-held],
+  .ml-waits[data-held] {
+    z-index: 9;
+  }
+  .ml-piece[data-safe] {
+    opacity: 0.62;
+  }
+  /* These can be taken. */
+  .ml-piece[data-take]::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--u) * (1 - var(--piece)) / 2 - var(--u) * 0.1);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #ffffff 74%, #ff6b6b 76% 92%, rgb(255 107 107 / 0));
+    animation: ml-glow calc(1s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .ml-piece[data-take] .ml-body {
+    animation: ml-tremble calc(900ms / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .ml-body[data-leans] {
+    animation: ml-lean calc(1.9s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .ml-wings {
+    position: absolute;
+    left: -38%;
+    top: -14%;
+    width: 176%;
+    max-width: none;
+    animation: ml-flap calc(1.2s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .ml-lid {
+    z-index: 4;
+    pointer-events: none;
+  }
+  .ml-lid > * {
+    width: calc(var(--u) * 0.7);
+  }
+  .ml-sails {
+    position: absolute;
+    left: calc((var(--rim) + var(--span) / 2 - 0.62) * var(--u));
+    top: calc((var(--rim) + var(--span) / 2 - 0.62) * var(--u));
+    width: calc(1.24 * var(--u));
+    pointer-events: none;
+  }
+  .ml-sails > * {
+    display: block;
+    width: 100%;
+  }
+  .ml-sails[data-turns] {
+    animation: ml-turn calc(2.4s / var(--z1-speed, 1)) cubic-bezier(0.2, 0.6, 0.3, 1);
+  }
+
+  /* ---------- Where the pieces wait ---------- */
+
+  .ml-side {
+    position: relative;
+    display: flex;
+    flex: none;
+  }
+  .ml-side:has([data-held]) {
+    z-index: 2;
+  }
+  .ml-table[data-racks='beside'] > .ml-side {
+    height: var(--wood);
+  }
+  .ml-rack {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+  }
+  .ml-side > .ml-rack {
+    --size: calc(var(--slot) * var(--u));
+    width: calc((var(--slot) + 0.16) * var(--u));
+    height: 100%;
+    flex-direction: column;
+    padding-block: calc(var(--u) * 0.06);
+    border-radius: 999px;
+    background: linear-gradient(105deg, #ffe3b3, #edb468 45%, #cb8a43);
+    box-shadow:
+      inset 0 0.125rem 0.0625rem rgb(255 255 255 / 0.8),
+      0 calc(var(--u) * 0.08) 0 #8e5a34,
+      0 calc(var(--u) * 0.16) calc(var(--u) * 0.14) rgb(30 42 90 / 0.35);
+  }
+  .ml-table[data-racks='ends'] .ml-rack {
+    flex-direction: row;
+    width: var(--wood);
+    height: calc((var(--slot) + 0.16) * var(--u));
+    padding-block: 0;
+    padding-inline: calc(var(--u) * 0.06);
+  }
+  .ml-slot {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+  }
+  .ml-slot::before {
+    content: '';
+    position: absolute;
+    inset: 8%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 62% 68%, #d9a05f, #b9783f 62%, #96592a);
+    box-shadow: 0.0625rem 0.0938rem 0 rgb(255 241 207 / 0.8);
+  }
+  .ml-waits {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 90%;
+    height: 90%;
+    touch-action: none;
+  }
+  .ml-side .ml-waits[data-next] {
+    cursor: grab;
+  }
+  .ml-waits[data-next] > .mt-piece {
+    animation: ml-ready calc(1.4s / var(--z1-speed, 1)) ease-in-out infinite;
+  }
+  .ml-waits[data-taken] {
+    width: 74%;
+    height: 74%;
+  }
+  /* On the plate of a phone there is room for two short rows. */
+  .mt-extra > .ml-rack {
+    --size: calc(var(--seat) * 0.33);
+    display: grid;
+    grid-template-rows: repeat(2, auto);
+    grid-auto-flow: column;
+    gap: 0.0625rem;
+  }
+  .mt-extra .ml-waits {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ---------- The past ---------- */
+
+  .ml-history {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 6;
+    width: 82%;
+    margin: 0;
+    padding: 0.7em 1em;
+    border-radius: 1.2em;
+    background: linear-gradient(150deg, #fffdf6, #ffeecb);
+    box-shadow: 0 0.25rem 0 #d9ae7c, 0 0.875rem 1.5rem rgb(30 42 90 / 0.4);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: clamp(1.125rem, calc(var(--wood) * 0.052), 1.875rem);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.3;
+    text-align: center;
+    text-wrap: balance;
+    transform: translate(-50%, -50%);
+    animation: ml-appear calc(400ms / var(--z1-speed, 1)) ease-out backwards;
+  }
+  .ml-history:lang(ar) {
+    line-height: 1.7;
+  }
+
+  /* ---------- Motion ---------- */
+
+  @keyframes ml-glow {
+    50% { opacity: 0.5; }
+  }
+  @keyframes ml-wave {
+    0%, 30%, 100% { opacity: 0; transform: scale(0.8); }
+    12% { opacity: 0.75; transform: none; }
+  }
+  @keyframes ml-tremble {
+    0%, 60%, 100% { transform: none; }
+    15% { transform: rotate(-7deg); }
+    30% { transform: rotate(7deg); }
+    45% { transform: rotate(-4deg); }
+  }
+  @keyframes ml-lean {
+    0%, 55%, 100% { transform: none; }
+    25% { transform: translate(calc(var(--dx) * 20%), calc(var(--dy) * 20%)); }
+  }
+  @keyframes ml-flap {
+    50% { transform: scaleY(0.72) translateY(6%); }
+  }
+  @keyframes ml-turn {
+    from { transform: rotate(-540deg); }
+  }
+  @keyframes ml-ready {
+    50% { transform: translateY(-9%) scale(1.06); }
+  }
+  @keyframes ml-appear {
+    from { opacity: 0; }
+  }
+}

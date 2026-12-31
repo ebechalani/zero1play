@@ -226,6 +226,9 @@ describe('weeks in which everything happens at once', () => {
         if (player) keep(player, null, rewards);
       },
       () => app.progress.saveStoryScene('rocket', rng.pick(['launch', 'moon', null])),
+      // Few different ones, so that children often paint the same.
+      () => app.pictures.keep({ bytes: new TextEncoder().encode(`painting ${rng.int(1, 5)}`), mime: 'image/webp', width: 4, height: 3 }, 'farm'),
+      async () => app.pictures.remove(isIn(app.pictures.getState().pictures)?.id ?? 'none'),
     ];
     const content: (() => Promise<unknown>)[] = [
       publish,
@@ -258,6 +261,10 @@ describe('weeks in which everything happens at once', () => {
       for (const one of stories) await expectWhole(one, storyFiles(one));
 
       const { profiles, activeId } = app.profiles.getState();
+      const painted = await storage.docs('pictures').getAll();
+      expect(painted.filter(({ profileId }) => !profiles.some(({ id }) => id === profileId))).toEqual([]);
+      expect(byId([...app.pictures.getState().pictures])).toEqual(painted.filter(({ profileId }) => profileId === activeId));
+      expect(await storage.blobs.missing(painted.map(({ hash }) => hash))).toEqual([]);
       if (activeId) expect(app.progress.getState().attempts).toEqual(await app.progress.attemptsOf(activeId));
       // On a full device the app forgets at the next start who the guest was, and who has played last. Nothing else.
       const childrenIn = (list: readonly Profile[]) => byId(list.filter(({ guest }) => !guest)).map((child) => ({ ...child, lastPlayedAt: '' }));
@@ -302,7 +309,7 @@ describe('weeks in which everything happens at once', () => {
     await app.workshop.mend();
     await app.content.cleanUp();
     await expectInOrder();
-    const documents = await Promise.all((['activities', 'revisions', 'sequences', 'missions', 'packs', 'previousPacks'] as const).map((name) => storage.docs(name).getAll()));
+    const documents = await Promise.all((['activities', 'revisions', 'sequences', 'missions', 'packs', 'previousPacks', 'pictures'] as const).map((name) => storage.docs(name).getAll()));
     const needed = collectHashes(documents);
     expect((await storage.blobs.list()).filter(({ hash }) => !needed.has(hash))).toEqual([]);
   });

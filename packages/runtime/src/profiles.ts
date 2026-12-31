@@ -53,7 +53,8 @@ export interface ProfilesStore extends StoreApi<ProfilesState> {
   beforeSwitch(prepare: (id: string | null) => Promise<() => void>): void;
 }
 
-export async function createProfiles(storage: ZeroStorage): Promise<ProfilesStore> {
+/** `forget` deletes the files of somebody who is gone, unless somebody else needs them. */
+export async function createProfiles(storage: ZeroStorage, forget: (hashes: string[]) => Promise<void>): Promise<ProfilesStore> {
   const read = async () => (await storage.docs('profiles').getAll()).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   /** Children that a full device has no room for. They are gone when the app closes. */
   const unsaved = new Set<string>();
@@ -107,18 +108,21 @@ export async function createProfiles(storage: ZeroStorage): Promise<ProfilesStor
     }
   };
   /** Everything that a child has left on this device. */
-  const traces = async (id: string): Promise<WriteOp[]> => {
-    const [attempts, sessions] = await Promise.all([
+  const traces = async (id: string): Promise<{ ops: WriteOp[]; files: string[] }> => {
+    const [attempts, sessions, pictures] = await Promise.all([
       storage.docs('attempts').findBy('profileId', id),
       storage.docs('sessions').findBy('profileId', id),
+      storage.docs('pictures').findBy('profileId', id),
     ]);
-    return [
+    const ops: WriteOp[] = [
       { store: 'profiles', delete: id },
       ...attempts.map((attempt): WriteOp => ({ store: 'attempts', delete: attempt.id })),
       ...sessions.map((session): WriteOp => ({ store: 'sessions', delete: session.id })),
+      ...pictures.map((picture): WriteOp => ({ store: 'pictures', delete: picture.id })),
       { kv: missionsKey(id), value: undefined },
       { kv: storiesKey(id), value: undefined },
     ];
+    return { ops, files: pictures.map(({ hash }) => hash) };
   };
 
   const api: Omit<ProfilesStore, keyof StoreApi<ProfilesState>> = {
@@ -155,13 +159,18 @@ export async function createProfiles(storage: ZeroStorage): Promise<ProfilesStor
         if (profile) accept(profile);
         await remember(id, profile);
       }),
-    remove: (id) =>
-      inTurn(async () => {
+    async remove(id) {
+      const files = await inTurn(async () => {
         const { activeId: active } = store.getState();
         const isActive = active === id;
-        await write([...(await traces(id)), ...(isActive ? [{ kv: ACTIVE_KEY, value: undefined }] : [])]);
+        const left = await traces(id);
+        await write([...left.ops, ...(isActive ? [{ kv: ACTIVE_KEY, value: undefined }] : [])]);
         await switchTo(isActive ? null : active, { profiles: store.getState().profiles.filter((profile) => profile.id !== id) });
-      }),
+        return left.files;
+      });
+      // The child is gone in any case. If this fails, the next clean-up gets the files.
+      if (files.length > 0) await forget(files).catch((error: unknown) => console.error('The files of a child could not be deleted yet.', error));
+    },
     playAsGuest: (avatar) =>
       inTurn(async () => {
         const { profiles: all } = store.getState();

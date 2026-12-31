@@ -32,7 +32,11 @@ const createMissingStores: Upgrade = (db, tx) => {
  * Steps only ever add. An older version of the app, in another tab or after a
  * rollback, keeps working on a database that a newer one has upgraded.
  */
-const UPGRADES: Upgrade[] = [createMissingStores];
+const UPGRADES: Upgrade[] = [
+  createMissingStores,
+  // The album of the children: `pictures`.
+  createMissingStores,
+];
 
 async function openDatabase(name: string, onLost: () => void): Promise<Database> {
   const open = (version?: number) =>

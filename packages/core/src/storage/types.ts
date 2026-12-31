@@ -1,6 +1,7 @@
 import type {
   Activity,
   ActivityRevision,
+  AlbumPicture,
   Attempt,
   InstalledPack,
   LocalCollection,
@@ -27,6 +28,8 @@ export interface StoreTypes {
   previousPacks: InstalledPack;
   notes: ResourceNote;
   collections: LocalCollection;
+  /** What children have painted. */
+  pictures: AlbumPicture;
 }
 export type StoreName = keyof StoreTypes;
 
@@ -43,6 +46,7 @@ export const STORE_INDEXES: { [K in StoreName]: (keyof StoreTypes[K] & string)[]
   previousPacks: [],
   notes: [],
   collections: [],
+  pictures: ['profileId'],
 };
 export const STORE_NAMES = Object.keys(STORE_INDEXES) as StoreName[];
 
