@@ -11,6 +11,7 @@ import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
+import { picturesReady } from '../../tools/lib/browser.mjs';
 import { goTo } from '../e2e/computers.ts';
 import { begin, openPresents, playMemory } from '../e2e/people.ts';
 
@@ -69,8 +70,12 @@ async function openOnAndroid(): Promise<OpenApp> {
 /** What the app complained about. */
 const errors: string[] = [];
 async function photograph(page: Page, name: string) {
-  // A computer without a graphics card needs a moment until every drawing is there.
-  await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode().catch(() => {}))));
+  const since = performance.now();
+  await picturesReady(page, { timeout: 60_000 });
+  // What a slow computer keeps a child waiting for.
+  console.log(`${name}: every drawing was there after ${((performance.now() - since) / 1000).toFixed(1)} s`);
+  expect(await page.locator('img[data-drawing]').count(), 'drawings that never came').toBe(0);
+  // And a moment for the screen to show them.
   await new Promise((done) => setTimeout(done, 1_000));
   writeFileSync(join(PICTURES, `${name}.jpg`), await page.screenshot({ type: 'jpeg', quality: 70, scale: 'css' }));
 }
