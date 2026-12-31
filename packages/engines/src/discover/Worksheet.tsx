@@ -40,11 +40,14 @@ function Words({ things, env }: Paper & { things: string[] }) {
   );
 }
 
-/** Every word stands somewhere else than its picture, and not simply one row further. */
-const apart = (ids: string[]) => {
-  const step = ids.length > 4 ? 2 : 1;
-  return ids.map((_, i) => ids[(i + step) % ids.length]).map((id, i, all) => (ids.length > 4 && i % 2 === 0 && all[i + 1] && all[i + 1] !== ids[i] && id !== ids[i + 1] ? all[i + 1] : ids.length > 4 && i % 2 === 1 && all[i - 1] !== ids[i] && all[i] !== ids[i - 1] ? all[i - 1] : id));
-};
+/** Every word stands somewhere else than its picture, and the lines cross each other. */
+function apart(ids: string[]): string[] {
+  const mixed = [...ids.filter((_, i) => i % 2 === 1), ...ids.filter((_, i) => i % 2 === 0)];
+  const last = ids.length - 1;
+  // With an odd number the last word would stand beside its own picture.
+  if (mixed[last] === ids[last]) [mixed[0], mixed[last]] = [mixed[last], mixed[0]];
+  return mixed;
+}
 
 /** Questions that need no ears. */
 const isWritten = (round: DiscoverRound): round is AskRound => round.kind === 'ask' && (round.type === 'riddle' || round.type === 'after');
@@ -82,7 +85,7 @@ function Planets({ things, rounds, env }: Paper & { things: string[] }) {
             {asks.map((ask, i) => (
               <li key={i}>
                 <p>
-                  <b>{n(i + 1)}</b> {sentenceOf(ask, { ...env } as Parameters<typeof sentenceOf>[1], t, null)}
+                  <b>{n(i + 1)}</b> {sentenceOf(ask, env, t, null)}
                 </p>
                 <div>
                   {ask.choices.filter((id) => isPlanet(id) || id === ask.answer).map((id) => (

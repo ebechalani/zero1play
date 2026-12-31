@@ -145,8 +145,9 @@ export function* think<State, Move>(rules: Rules<State, Move>, state: State, str
       found.push({ move, score });
       best = Math.max(best, score);
     }
-    // The first one was the best so far. Without it the others say nothing.
-    if (found.length > 0) ranking = [...found, ...(depth === 1 || !isTired ? [] : ranking.filter(({ move }) => !found.some((entry) => entry.move === move)))].sort((a, b) => b.score - a.score);
+    // The best one so far was looked at first, so an unfinished turn is worth something as well. Those it did
+    // not come to are left out: of them we only know that they were not good enough the last time, not how bad.
+    if (found.length > 0) ranking = found.sort((a, b) => b.score - a.score);
     if (isTired || !isCut || isDecided(ranking[0]!.score)) break;
   }
   const { score } = ranking[0]!;
