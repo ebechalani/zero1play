@@ -34,7 +34,9 @@ interface OpenApp {
 }
 
 async function openOnWindows(program: string): Promise<OpenApp> {
-  spawn(program, { stdio: 'ignore', env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` } });
+  // A variable would do for an ordinary user. For administrators, such as those of GitHub, only this place counts.
+  run('reg', 'add', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments', '/v', 'zero1-play.exe', '/d', `--remote-debugging-port=${PORT}`, '/f');
+  spawn(program, { stdio: 'ignore' });
   let page: Page | undefined;
   await expect(async () => {
     const browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
