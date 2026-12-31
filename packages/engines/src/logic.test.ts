@@ -107,7 +107,8 @@ describe.each(engines.map((engine) => [engine.id, engine] as const))('%s', (_, e
   });
   it('suggests activities that can be played as they are', () => {
     const { ideas } = engine.suggest({ resources: RESOURCES, catalog: CATALOG, lang: 'en' });
-    expect(ideas.length).toBeGreaterThan(0);
+    // A game without places for pictures, such as chess, cannot be made from them.
+    if (engine.slots.length > 0) expect(ideas.length).toBeGreaterThan(0);
     for (const idea of ideas) {
       const config = engine.schema.parse(idea.config);
       expect(engine.validate(config, context(1)).filter((issue) => issue.level === 'error'), idea.id).toEqual([]);

@@ -20,6 +20,20 @@ const STAGE_OF: Record<EngineId, LearningStage> = {
   'match-words': 'write',
   // Giving a robot orders is writing too, in a language of arrows.
   'robot-grid': 'write',
+  'line-up': 'sort',
+  typing: 'write',
+  music: 'discover',
+  pointer: 'discover',
+  trace: 'write',
+  maze: 'write',
+  dots: 'count',
+  jigsaw: 'match',
+  tangram: 'match',
+  differences: 'match',
+  paint: 'discover',
+  'grid-paint': 'match',
+  crane: 'match',
+  where: 'discover',
 };
 
 /** Where an engine belongs in a lesson. Engines this version does not know go to the middle. */

@@ -11,6 +11,20 @@ const LOADERS: Readonly<Record<EngineId, () => Promise<{ view: EngineView }>>> =
   pattern: () => import('./pattern/view.ts'),
   'listen-select': () => import('./listen-select/view.ts'),
   'robot-grid': () => import('./robot-grid/view.ts'),
+  'line-up': () => import('./line-up/view.ts'),
+  typing: () => import('./typing/view.ts'),
+  music: () => import('./music/view.ts'),
+  pointer: () => import('./pointer/view.ts'),
+  trace: () => import('./trace/view.ts'),
+  maze: () => import('./maze/view.ts'),
+  dots: () => import('./dots/view.ts'),
+  jigsaw: () => import('./jigsaw/view.ts'),
+  tangram: () => import('./tangram/view.ts'),
+  differences: () => import('./differences/view.ts'),
+  paint: () => import('./paint/view.ts'),
+  'grid-paint': () => import('./grid-paint/view.ts'),
+  crane: () => import('./crane/view.ts'),
+  where: () => import('./where/view.ts'),
 };
 
 const loaded = new Map<string, Promise<EngineView>>();

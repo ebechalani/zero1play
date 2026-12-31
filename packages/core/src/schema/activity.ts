@@ -12,6 +12,20 @@ export const ENGINE_IDS = [
   'pattern',
   'listen-select',
   'robot-grid',
+  'line-up',
+  'typing',
+  'music',
+  'pointer',
+  'trace',
+  'maze',
+  'dots',
+  'jigsaw',
+  'tangram',
+  'differences',
+  'paint',
+  'grid-paint',
+  'crane',
+  'where',
 ] as const;
 /** Engines that ship with the app. Stored activities use a plain string, so newer engines never break older apps. */
 export type EngineId = (typeof ENGINE_IDS)[number];

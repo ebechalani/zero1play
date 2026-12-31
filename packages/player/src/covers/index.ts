@@ -1,0 +1,53 @@
+// What every kind of game shows on its covers. A new engine adds a file here and a line below.
+import type { EngineId } from '@zero1/core';
+import { cover as counting } from './counting.tsx';
+import { cover as dragDrop } from './drag-drop.tsx';
+import { cover as listenSelect } from './listen-select.tsx';
+import { cover as matchWords } from './match-words.tsx';
+import { cover as memory } from './memory.tsx';
+import type { EngineCover } from './parts.tsx';
+import { cover as pattern } from './pattern.tsx';
+import { cover as robotGrid } from './robot-grid.tsx';
+import { cover as sorting } from './sorting.tsx';
+import { cover as lineUp } from './line-up.tsx';
+import { cover as typing } from './typing.tsx';
+import { cover as music } from './music.tsx';
+import { cover as pointer } from './pointer.tsx';
+import { cover as trace } from './trace.tsx';
+import { cover as maze } from './maze.tsx';
+import { cover as dots } from './dots.tsx';
+import { cover as jigsaw } from './jigsaw.tsx';
+import { cover as tangram } from './tangram.tsx';
+import { cover as differences } from './differences.tsx';
+import { cover as paint } from './paint.tsx';
+import { cover as gridPaint } from './grid-paint.tsx';
+import { cover as crane } from './crane.tsx';
+import { cover as where } from './where.tsx';
+
+export const COVERS: Readonly<Record<EngineId, EngineCover>> = {
+  'drag-drop': dragDrop,
+  memory,
+  counting,
+  'match-words': matchWords,
+  sorting,
+  pattern,
+  'listen-select': listenSelect,
+  'robot-grid': robotGrid,
+  'line-up': lineUp,
+  typing,
+  music,
+  pointer,
+  trace,
+  maze,
+  dots,
+  jigsaw,
+  tangram,
+  differences,
+  paint,
+  'grid-paint': gridPaint,
+  crane,
+  where,
+};
+
+/** Undefined for engines that this version of the app does not know. */
+export const coverOf = (engineId: string): EngineCover | undefined => (Object.hasOwn(COVERS, engineId) ? COVERS[engineId as EngineId] : undefined);

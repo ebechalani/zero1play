@@ -229,7 +229,8 @@ function Controls({ game, steps, index, onActivity, onLeave, onGroup, onRestart,
     const onKey = (event: KeyboardEvent) => {
       const typing = event.target instanceof HTMLElement && event.target.closest('input, textarea, dialog');
       const action = keys[event.key];
-      if (!action || typing || event.ctrlKey || event.metaKey || event.altKey) return;
+      // A game that listens to letters has had its turn already.
+      if (!action || typing || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
       event.preventDefault();
       latest.current[action]();
     };
@@ -267,9 +268,9 @@ function Controls({ game, steps, index, onActivity, onLeave, onGroup, onRestart,
       </div>
       <div>
         <Control icon="previous" label={t(S.previousRound)} disabled={isOver || roundIndex === 0} onClick={actions.previous} />
-        <Control icon="hint" label={t(S.hint)} text={t(S.hint)} disabled={phase !== 'playing'} pressed={hint > 0 && phase === 'playing'} onClick={actions.hint} />
+        <Control icon="hint" label={t(S.hint)} text={t(S.hint)} disabled={phase !== 'playing' || game.helps === 'none'} pressed={hint > 0 && phase === 'playing'} onClick={actions.hint} />
         <span className="present-round">{t(S.round, { n: n(roundIndex + 1), count: n(roundCount) })}</span>
-        <Control icon="answer" label={t(S.answer)} text={t(S.answerShort)} disabled={phase !== 'playing'} onClick={actions.answer} />
+        <Control icon="answer" label={t(S.answer)} text={t(S.answerShort)} disabled={phase !== 'playing' || game.helps !== 'answer'} onClick={actions.answer} />
         <Control icon="next" label={t(roundIndex + 1 < roundCount ? S.nextRound : S.finish)} disabled={isOver} call={isSolved} onClick={next} />
       </div>
       <div>

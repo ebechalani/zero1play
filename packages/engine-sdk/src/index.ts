@@ -36,6 +36,7 @@ export { RopeBoard, type RopeBoardProps, type RopeEnd, type RopeSide } from './c
 export { useReducedMotion } from './shared/motion.ts';
 export { FitText } from './shared/FitText.tsx';
 export { heard, useEnding } from './shared/ending.ts';
+export { STEP, useGameLoop, type GameLoop } from './shared/loop.ts';
 export { usePress } from './shared/press.ts';
 
 /* Paper. */

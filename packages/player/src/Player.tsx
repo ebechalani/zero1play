@@ -238,7 +238,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   }, [phase, roundIndex, run]);
 
   // Nobody has to be stuck: after a while without an answer, help is offered, once per round.
-  const canHelp = activity.rules.hints && phase === 'playing' && !roundSolved;
+  const canHelp = game.helps !== 'none' && phase === 'playing' && !roundSolved;
   useEffect(() => setOffersHelp(false), [roundIndex, run, hint]);
   useEffect(() => {
     if (!canHelp || paused || relaxed || quiet || hint > 0) return;
@@ -295,7 +295,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
                 <RingProgress className="zp-rounds" count={state.roundCount} value={roundIndex + (phase === 'playing' ? 0 : 1)} />
                 <div className="zp-tools">
                   <TimeLeft game={game} />
-                  {activity.rules.hints && (
+                  {game.helps !== 'none' && (
                     <RoundButton
                       icon="hint"
                       label={t(K.help)}
@@ -428,6 +428,7 @@ const sleepy = (audio: AudioEngine, isAwake: () => boolean): AudioEngine =>
       if (key === 'say') return (...line: Parameters<AudioEngine['say']>) => (isAwake() ? target.say(...line) : Promise.resolve('none'));
       if (key === 'playUrl') return (...sound: Parameters<AudioEngine['playUrl']>) => (isAwake() ? target.playUrl(...sound) : Promise.resolve(false));
       if (key === 'sfx') return (...sound: Parameters<AudioEngine['sfx']>) => void (isAwake() && target.sfx(...sound));
+      if (key === 'note') return (...sound: Parameters<AudioEngine['note']>) => void (isAwake() && target.note(...sound));
       const value = Reflect.get(target, key, target);
       return typeof value === 'function' ? value.bind(target) : value;
     },

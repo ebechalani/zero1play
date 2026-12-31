@@ -20,6 +20,7 @@ export const LEVELS = dictionary<'1' | '2' | '3'>({
   3: 'hard harder difficult challenging difficile difficiles صعب صعبة',
 });
 
+/** Only for games that are made from pictures. Nobody can ask for chess with fruits. */
 export const ENGINE_WORDS = dictionary<EngineId>({
   counting:
     'count counting number numbers how_many addition additions subtraction compter compte comptent comptage dénombrer dénombrement nombre nombres chiffre chiffres combien additionner soustraction soustractions soustraire calcul calculer عد أعداد رقم أرقام كم حساب جمع',

@@ -82,6 +82,6 @@ export function wordMap<T>(lists: () => readonly (readonly [T, string])[]): Word
 }
 
 /** `{ fr: 'french français', … }` finds the id that a word stands for. */
-export function dictionary<T extends string>(lists: Record<T, string>): WordMap<T> {
+export function dictionary<T extends string>(lists: Partial<Record<T, string>>): WordMap<T> {
   return wordMap(() => Object.entries(lists) as [T, string][]);
 }

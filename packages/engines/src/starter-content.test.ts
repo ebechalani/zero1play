@@ -24,7 +24,7 @@ const resources = new Map(of<Resource>('resource').map((resource) => [resource.i
 const library = { resource: (id: string) => resources.get(id), catalog: CATALOG };
 
 describe('every game of the starter collection', () => {
-  it.each(activities.map((activity) => [activity.id, activity] as const))('%s has nothing to complain about, at any level, in any of its languages', (_, activity) => {
+  it.each(activities.map((activity) => [activity.engine.id, activity.id, activity] as const))('%s: %s has nothing to complain about, at any level, in any of its languages', (_, __, activity) => {
     expect(checkActivity(activity, library, ENGINES).map(({ message }) => message.en)).toEqual([]);
     for (const lang of activity.languages) {
       for (const difficulty of [1, 2, 3] as Difficulty[]) {

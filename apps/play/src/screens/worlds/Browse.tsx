@@ -2,7 +2,7 @@ import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState, type CSSP
 import { flushSync } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router';
 import { Icon, Mascot, type IconName } from '@zero1/art';
-import { bestStars, CORE_PACK_ID, duplicateStory, LANG_INFO, storyLangs, storyResourceIds, usedResourceIds, type Activity, type Lang, type Mission } from '@zero1/core';
+import { bestStars, CORE_PACK_ID, duplicateStory, isPrintable, LANG_INFO, storyLangs, storyResourceIds, usedResourceIds, type Activity, type Lang, type Mission } from '@zero1/core';
 import { useLocale, YEARS, YEARS_FROM } from '@zero1/i18n';
 import { ActivityCover, ENGINE_NAMES, LessonCover, StoryCover } from '@zero1/player';
 import { useApp, useContent, usePlayLang, useProgress } from '@zero1/runtime';
@@ -256,7 +256,7 @@ function GameCard({ activity, stars, here, tools }: { activity: Activity; stars:
       reached={stars !== undefined && <Stars value={stars} size="sm" />}
       entries={[
         { label: t(S.present), icon: 'present', to: paths.present(activity.id, here) },
-        { label: t(S.print), icon: 'print', to: paths.worksheet(activity.id, here) },
+        ...(isPrintable(activity, app.engines) ? [{ label: t(S.print), icon: 'print' as const, to: paths.worksheet(activity.id, here) }] : []),
       ]}
       onCopy={async () => paths.studio((await app.workshop.duplicate(activity)).id)}
     />

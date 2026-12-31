@@ -1,5 +1,5 @@
 import type { Activity } from '@zero1/core';
-import { LANG_INFO } from '@zero1/core';
+import { isPrintable, LANG_INFO } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
 import { ActivityCover, ENGINE_NAMES } from '@zero1/player';
 import { useApp } from '@zero1/runtime';
@@ -74,7 +74,7 @@ export function ActivityItem({ activity, selected, onSelect, onVersions, onRemov
           trigger={<IconButton icon="more" label={t(S.more, { name })} className="ms-auto" />}
           entries={[
             { label: t(S.present), icon: 'present', onSelect: () => void go(paths.present(activity.id, paths.activities)) },
-            { label: t(S.print), icon: 'print', onSelect: () => void go(paths.worksheet(activity.id, paths.activities)) },
+            isPrintable(activity, app.engines) && { label: t(S.print), icon: 'print', onSelect: () => void go(paths.worksheet(activity.id, paths.activities)) },
             { label: t(S.export), icon: 'export', hint: t(S.exportHint), onSelect: () => void saving.activities([activity]) },
             'line',
             { label: t(S.duplicate), icon: 'duplicate', onSelect: () => void attempt(() => app.workshop.duplicate(activity), t(S.copied)) },
