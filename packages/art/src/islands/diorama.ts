@@ -2,7 +2,7 @@
  * Tools for the little worlds of the map: one camera that looks slightly down,
  * thick island bases, and solid letters, digits and buildings with real depth.
  *
- * Everything on an island shares these rules, so twelve islands look like one set:
+ * Everything on an island shares these rules, so all islands look like one set:
  * a circle on the ground is `TILT` times as high as it is wide, buildings are
  * turned a little so that their shaded right side shows, and the sun is upper left.
  */

@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { createRng, EMPTY_CATALOG, zAttribute, zResource, type Catalog, type Difficulty, type EngineLogic, type PlanContext, type Resource } from '@zero1/core';
 import { ordersIn, unvowelledWords } from '@zero1/i18n';
 import { describe, expect, it } from 'vitest';
@@ -37,6 +38,11 @@ const engines = Object.values(ENGINES);
 const LEVELS = [1, 2, 3] as const;
 const make = (engine: EngineLogic, preset?: Record<string, unknown>, resources = RESOURCES) => engine.createConfig({ resources, catalog: CATALOG, preset });
 const rounds = <R>(engine: EngineLogic, config: unknown, difficulty: Difficulty = 1, seed = 7, rules = {}) => engine.plan(config, context(difficulty, seed, rules)) as R[];
+
+it('loads without a screen, as on the server that checks the games', () => {
+  const load = `await import(${JSON.stringify(new URL('./logic.ts', import.meta.url).href)})`;
+  expect(spawnSync(process.execPath, ['--input-type=module', '--eval', load], { encoding: 'utf8' }).stderr).toBe('');
+});
 
 describe.each(engines.map((engine) => [engine.id, engine] as const))('%s', (_, engine) => {
   it('makes a ready game from any handful of pictures, at every level', () => {
@@ -83,6 +89,7 @@ describe.each(engines.map((engine) => [engine.id, engine] as const))('%s', (_, e
           setting.type === 'toggle' ? setting.set(config, !setting.get(config, level), level)
           : setting.type === 'number' ? setting.set(config, setting.max, level)
           : setting.type === 'choice' ? setting.set(config, setting.options.at(-1)!.value, level)
+          : setting.type === 'lines' ? setting.set(config, setting.get(config, level).slice(0, 1), level)
           : setting.set(config, [setting.options[0].value], level);
         const saved = engine.schema.parse(next);
         const value = setting.get(saved, level);
@@ -107,7 +114,8 @@ describe.each(engines.map((engine) => [engine.id, engine] as const))('%s', (_, e
   });
   it('suggests activities that can be played as they are', () => {
     const { ideas } = engine.suggest({ resources: RESOURCES, catalog: CATALOG, lang: 'en' });
-    expect(ideas.length).toBeGreaterThan(0);
+    // A game without places for pictures, such as chess, cannot be made from them.
+    if (engine.slots.length > 0) expect(ideas.length).toBeGreaterThan(0);
     for (const idea of ideas) {
       const config = engine.schema.parse(idea.config);
       expect(engine.validate(config, context(1)).filter((issue) => issue.level === 'error'), idea.id).toEqual([]);

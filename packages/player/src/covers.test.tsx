@@ -53,5 +53,5 @@ it('shows on the cover of every game what it is about, and never a lost picture'
   const covers = [...container.children];
   expect(covers.length).toBeGreaterThan(140);
   expect(covers.filter((cover) => cover.querySelector('.z1-picture-lost')).map(({ id }) => id)).toEqual([]);
-  expect(covers.filter((cover) => !cover.querySelector('.z1-cover-things .z1-picture img')).map(({ id }) => id)).toEqual([]);
+  expect(covers.filter((cover) => !cover.querySelector('.z1-cover-things :is(.z1-picture img, .z1-cover-drawing > *)')).map(({ id }) => id)).toEqual([]);
 });

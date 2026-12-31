@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { games } from './games.ts';
 import { Icon, ICON_NAMES, type IconName } from './Icon.tsx';
 
 /** Every icon with its name. */
@@ -9,6 +10,22 @@ export function All() {
         <figure key={name} className="flex flex-col items-center gap-1.5">
           <Icon name={name} size={48} />
           <figcaption className="text-center text-xs font-bold text-ink-3">{name}</figcaption>
+        </figure>
+      ))}
+    </main>
+  );
+}
+
+/** The signs of the games on white and on blue, big, as on a card and as in a list. */
+export function Games() {
+  const row = (name: IconName) => [96, 48, 24].map((size) => <Icon key={size} name={name} size={size} />);
+  return (
+    <main className="grid grid-cols-[repeat(auto-fill,minmax(212px,1fr))] gap-3 bg-white p-4">
+      {(Object.keys(games) as IconName[]).map((name) => (
+        <figure key={name}>
+          <div className="flex items-center justify-center gap-3 pb-2 text-ink">{row(name)}</div>
+          <div className="flex items-center justify-center gap-3 rounded-2xl bg-blue py-2 text-white">{row(name)}</div>
+          <figcaption className="pt-1 text-center text-sm font-bold text-ink-3">{name}</figcaption>
         </figure>
       ))}
     </main>

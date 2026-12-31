@@ -20,7 +20,7 @@ describe('layPage', () => {
     const parts = (count: number, rtl = false) => Array.from({ length: partsOf(count, room).pages }, (_, page) => layPage(count, page, { ...room, rtl }));
 
     it(`keeps every stop inside and apart from the others on a ${name}`, () => {
-      for (const count of [3, 7, 12]) {
+      for (const count of [3, 7, 12, 64]) {
         for (const { points, size, hasDots } of parts(count)) {
           expect(size).toBeGreaterThanOrEqual(72);
           for (const { x, y } of points) {
@@ -36,7 +36,7 @@ describe('layPage', () => {
     });
 
     it(`has a place for the arrows on a ${name} where they cover no game`, () => {
-      for (const count of [8, 9, 10, 12, 17]) {
+      for (const count of [8, 9, 10, 12, 17, 64]) {
         for (const rtl of [false, true]) {
           const all = parts(count, rtl);
           expect(all.map(({ back }) => back !== null)).toEqual(all.map((_, i) => i > 0));
@@ -56,9 +56,22 @@ describe('layPage', () => {
     });
   }
 
+  it('has a dot for every part only where all of them fit side by side', () => {
+    for (const { name, ...room } of SCREENS) {
+      for (const count of [9, 17, 30, 64, 120]) {
+        const { pages, hasDots, buttons } = layPage(count, 0, room);
+        expect(hasDots && pages * 64 > room.width, `${count} games on a ${name}`).toBe(false);
+        // Nothing keeps a place free for dots that are not there.
+        expect(buttons.length, `${count} games on a ${name}`).toBe(hasDots ? 2 : 1);
+      }
+    }
+    expect(layPage(64, 0, { width: 1175, height: 547, before: 96, after: 96 }).hasDots).toBe(true);
+    expect(layPage(64, 0, { width: 336, height: 550, before: 27, after: 27 }).hasDots).toBe(false);
+  });
+
   it('shows every game once', () => {
     for (const { name: _, ...room } of SCREENS) {
-      for (let count = 0; count < 20; count++) {
+      for (const count of [...Array(20).keys(), 64]) {
         const { pages } = partsOf(count, room);
         const shown = Array.from({ length: pages }, (_, page) => layPage(count, page, room)).flatMap(({ first, points }) => points.map((_, i) => first + i));
         expect(shown).toEqual(Array.from({ length: count }, (_, i) => i));

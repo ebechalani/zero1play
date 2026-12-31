@@ -1,4 +1,17 @@
 import type { Lang } from '@zero1/core';
+import type { TimbreName } from './synth/timbres.ts';
+
+/** Everything that can play a melody or a rhythm. */
+export type Instrument = TimbreName;
+
+export interface NoteOptions {
+  /** Default `keys`, a soft piano. */
+  instrument?: Instrument;
+  /** How long the key is held. Default 0.6. */
+  seconds?: number;
+  /** 0 to 1. Default 1. */
+  volume?: number;
+}
 
 /** Every sound effect in the app. All of them are synthesised, so there is nothing to download or license. */
 export const SFX_NAMES = [
@@ -55,6 +68,8 @@ export interface AudioEngine {
   readonly settings: AudioSettings;
   update(settings: Partial<AudioSettings>): void;
   sfx(name: SfxName, options?: { rate?: number; volume?: number }): void;
+  /** Plays one note at once. `pitch` counts in semitones as pianos do: 60 is middle C, 72 the C above it. */
+  note(pitch: number, options?: NoteOptions): void;
   /** Resolves when speaking ends or is interrupted. Never rejects. */
   say(text: string, lang: Lang, options?: SayOptions): Promise<SpokenBy>;
   /**

@@ -1,14 +1,18 @@
 import { useMemo, useState } from 'react';
 import { Icon } from '@zero1/art';
-import { newId, nowIso, type Activity, type Template } from '@zero1/core';
+import { newId, nowIso, usedResourceIds, type Activity, type Template } from '@zero1/core';
 import { useLibrary } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { ActivityCover, engineIcon } from '@zero1/player';
 import { Button, Dialog } from '@zero1/ui';
 import { useStudio } from '../host.tsx';
+import { S as K } from '../kinds/strings.ts';
 import { useEditor } from './context.ts';
-import { inAnotherGame } from './draft.ts';
+import { inAnotherGame, picturesOf } from './draft.ts';
 import { S } from './strings.ts';
+
+/** So many games are shown before somebody asks for all of them. */
+const FIRST = 12;
 
 /** The templates that can be used, in their order. */
 export const useTemplates = (): Template[] => {
@@ -26,13 +30,21 @@ export function Games({ onAnother }: { onAnother?(activity: Activity): void }) {
   const editor = useEditor();
   const { activity, library, lang, change } = editor;
   const { engines } = useStudio();
-  const { t } = useLocale();
+  const { t, n } = useLocale();
   const templates = useTemplates();
+  const [isAll, setAll] = useState(false);
   const [chosen, setChosen] = useState<{ template: Template; activity: Activity } | null>(null);
   const [open, setOpen] = useState(false);
   const covers = useMemo(() => {
     const context = { engines, library, lang, id: activity.id, now: nowIso() };
-    return templates.map((template) => ({ template, activity: template.id === activity.templateId ? activity : inAnotherGame(editor, template, context)! }));
+    const pictures = new Set(picturesOf(editor, library).map(({ id }) => id));
+    return templates.flatMap((template) => {
+      if (template.id === activity.templateId) return { template, activity };
+      if (engines[template.engineId].slots.length === 0) return [];
+      const other = inAnotherGame(editor, template, context)!;
+      // A game that takes none of these pictures, such as chess, would be a game without anything of the teacher.
+      return pictures.size === 0 || usedResourceIds(other, engines).some((id) => pictures.has(id)) ? { template, activity: other } : [];
+    });
     // Only the pictures and the scene decide how the covers look.
   }, [templates, activity.config, activity.scene, activity.templateId, library, engines]);
 
@@ -45,7 +57,7 @@ export function Games({ onAnother }: { onAnother?(activity: Activity): void }) {
     <div className="ed-games">
       <p>{t(S.otherGamesText)}</p>
       <ul>
-        {covers.map((cover) => {
+        {(isAll ? covers : covers.slice(0, FIRST)).map((cover) => {
           const current = cover.template.id === activity.templateId;
           return (
             <li key={cover.template.id}>
@@ -61,6 +73,11 @@ export function Games({ onAnother }: { onAnother?(activity: Activity): void }) {
           );
         })}
       </ul>
+      {!isAll && covers.length > FIRST && (
+        <Button className="ed-games-more" onClick={() => setAll(true)}>
+          {t(K.allOf, { count: n(covers.length) })}
+        </Button>
+      )}
       <Dialog
         open={open}
         onClose={close}

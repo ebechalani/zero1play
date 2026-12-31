@@ -39,7 +39,7 @@ export function worldActivities(app: Pick<Zero1App, 'library' | 'workshop'>, wor
 
 export interface Stop {
   activity: Activity;
-  /** The first one that is not done yet is `next`. The others after it come `later`. */
+  /** One that is not done yet is `next`. The others come `later`. */
   state: 'done' | 'next' | 'later';
   stars: number;
 }
@@ -47,11 +47,14 @@ export interface Stop {
 /**
  * The path through a world or a lesson. In a world the child chooses: every game can be played, and
  * the next one only glows. In a lesson the teacher has chosen: the steps open one after the other.
+ * A world begins with games for the youngest. Somebody who is `age` years old goes on with the first
+ * open game for that age.
  */
-export function pathOf(activities: Activity[], attempts: readonly Attempt[]): Stop[] {
+export function pathOf(activities: Activity[], attempts: readonly Attempt[], age: number | null = null): Stop[] {
   const best = bestStars(attempts);
   const isDone = (activity: Activity) => best.has(activity.id);
-  const next = activities.find((activity) => !isDone(activity));
+  const open = activities.filter((activity) => !isDone(activity));
+  const next = (age !== null && open.find(({ ageRange: [from, to] }) => from <= age && age <= to)) || open[0];
   return activities.map((activity) => ({
     activity,
     stars: best.get(activity.id) ?? 0,
@@ -65,10 +68,11 @@ export function useWorldPath(worldId: string): Stop[] {
   const lang = usePlayLang();
   const attempts = useProgress((state) => state.attempts);
   const own = useWorkshop((state) => state.activities);
+  const age = useActiveProfile()?.age ?? null;
   return useMemo(
-    () => pathOf(worldActivities(app, worldId, lang), attempts),
+    () => pathOf(worldActivities(app, worldId, lang), attempts, age),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the revision and the own activities stand for what the app returns
-    [app, library.revision, worldId, lang, attempts, own],
+    [app, library.revision, worldId, lang, attempts, age, own],
   );
 }
 

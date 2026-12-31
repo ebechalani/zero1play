@@ -1,7 +1,7 @@
 import { Suspense, use, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 import { Mascot } from '@zero1/art';
-import { ActivityUnplayable, LANG_INFO, planActivity, type Activity, type Difficulty, type Lang, type PlannedActivity } from '@zero1/core';
+import { ActivityUnplayable, isPrintable, LANG_INFO, planActivity, type Activity, type Difficulty, type Lang, type PlannedActivity } from '@zero1/core';
 import { WorksheetProvider } from '@zero1/engine-sdk';
 import { loadEngineView } from '@zero1/engines/views.ts';
 import { defineStrings, LEVEL_NAMES, LEVELS, LocaleProvider, useLocale } from '@zero1/i18n';
@@ -62,6 +62,7 @@ function Worksheet({ activity, onBack }: { activity: Activity; onBack(origin: El
   const { revision } = library;
 
   const planned = useMemo<PlannedActivity | null>(() => {
+    if (!isPrintable(activity, app.engines)) return null;
     try {
       const wanted = { ...activity, rules: { ...activity.rules, rounds: count ?? activity.rules.rounds } };
       return planActivity(wanted, app.engines, library, { lang, numerals, difficulty: level, seed });
@@ -121,7 +122,7 @@ function Pages({ activity, planned: { config, rounds }, level, answers }: { acti
   const { lang, dir, numerals, t } = useLocale();
   const library = useLibraryContent();
   const env = { lang, dir, numerals, difficulty: level, catalog: library.catalog, resource: (id: string) => library.resource(id) ?? activity.snapshots.find((resource) => resource.id === id) };
-  return (
+  return Exercises && (
     <WorksheetProvider title={t(activity.title)} instruction={t(instructionOf(activity, config, lang))} answers={answers}>
       <Exercises config={config} rounds={rounds} env={env} answers={answers} />
     </WorksheetProvider>

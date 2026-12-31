@@ -63,6 +63,7 @@ export const TRACK_NAMES: Record<MusicTrack, Text> = {
   'life-city': text('Life City', 'La ville de tous les jours', 'مدينة الحياة'),
   'robotics-factory': text('Robotics Factory', "L'usine à robots", 'مصنع الروبوتات'),
   'digital-heroes': text('Digital Heroes', 'Les héros du numérique', 'أبطال العالم الرقمي'),
+  'game-garden': text('Game Garden', 'Le jardin des jeux', 'حديقة الألعاب'),
   'my-classroom': text('My Classroom', 'Ma classe', 'صفّي'),
   calm: text('Quiet time', 'Moment calme', 'وقت الهدوء'),
 };

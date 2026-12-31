@@ -86,6 +86,12 @@ function withoutRepeats(issues: readonly ConfigIssue[]): ConfigIssue[] {
   return [...seen.values()].sort((a, b) => Number(b.level === 'error') - Number(a.level === 'error'));
 }
 
+/** Whether this activity also makes sense on paper. */
+export function isPrintable(activity: Activity, engines: EngineRegistry): boolean {
+  const read = readConfig(activity, engines);
+  return read.ok && (read.engine.printable?.(read.config) ?? true);
+}
+
 /** Thrown when an activity cannot be played at all. `issue.message` can be shown as it is. */
 export class ActivityUnplayable extends Error {
   readonly issue: ConfigIssue;
@@ -106,6 +112,7 @@ export interface PlanOptions {
 }
 
 export interface PlannedActivity {
+  engine: EngineLogic;
   /** Complete, up to date, and ready to hand to the stage. */
   config: unknown;
   /** Empty when the content is not enough for a single round. */
@@ -126,7 +133,7 @@ export function planActivity(activity: Activity, engines: EngineRegistry, librar
     catalog: library.catalog,
     resource: pinned(activity, library),
   });
-  return { config: read.config, rounds };
+  return { engine: read.engine, config: read.config, rounds };
 }
 
 /** Engines know how many rounds a level has. A number that the teacher chose is met exactly, whatever the engine planned. */

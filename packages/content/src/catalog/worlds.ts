@@ -1,4 +1,4 @@
-// The twelve worlds. The tagline is what the companion says when a child opens a world, so
+// All the worlds. The tagline is what the companion says when a child opens a world, so
 // it invites the child to do something. The discoveries are small pictures hidden in the
 // scene, at the sides and at the bottom where the path does not cover them. Each one tells
 // a true fact that a six-year-old wants to pass on at dinner, and never the one that the
@@ -520,6 +520,51 @@ const worlds: World[] = [
           'A long password is a strong password. Three funny words in a row are easy to remember!',
           "Un mot de passe long est un mot de passe solide. Trois mots rigolos à la suite, c'est facile à retenir !",
           'كَلِمَةُ السِّرِّ الطَّوِيلَةُ قَوِيَّة. وَثَلَاثُ كَلِمَاتٍ مُضْحِكَةٍ مُتَتَالِيَةٍ يَسْهُلُ تَذَكُّرُهَا!',
+        ),
+      },
+    ],
+  },
+  {
+    id: 'game-garden',
+    name: text('Game Garden', 'Le jardin des jeux', 'حَدِيقَةُ الْأَلْعَاب'),
+    tagline: text(
+      'Play against a friend, think ahead and aim well!',
+      'Joue avec tes amis, réfléchis bien et vise juste !',
+      'لِنَلْعَبْ مَعَ الْأَصْدِقَاءِ وَنُفَكِّرْ جَيِّدًا وَنُصَوِّبْ بِدِقَّة!',
+    ),
+    palette: { primary: '#6DB33F', secondary: '#C98A4B', accent: '#FF6B6B' },
+    backgroundId: 'bg-games',
+    discoveries: [
+      {
+        picture: 'horse', at: [0.91, 0.66],
+        fact: text(
+          'In chess, only the horse may jump over the other pieces!',
+          'Aux échecs, seul le cheval a le droit de sauter par-dessus les autres pièces !',
+          'فِي الشِّطْرَنْجِ، الْحِصَانُ وَحْدَهُ يَقْفِزُ فَوْقَ الْقِطَعِ الْأُخْرَى!',
+        ),
+      },
+      {
+        picture: 'elephant', at: [0.05, 0.86],
+        fact: text(
+          'One chess piece is a bishop in English, a fool in French, and an elephant in Arabic!',
+          "Aux échecs, le fou s'appelle « évêque » en anglais et « éléphant » en arabe !",
+          'فِي الشِّطْرَنْجِ قِطْعَةٌ اسْمُهَا الْفِيل. بِالْإِنْكِلِيزِيَّةِ اسْمُهَا الْأُسْقُفُ، وَبِالْفَرَنْسِيَّةِ اسْمُهَا الْمُهَرِّج!',
+        ),
+      },
+      {
+        picture: 'ball', at: [0.73, 0.79],
+        fact: text(
+          'The famous black and white football is made of thirty-two pieces: twelve black ones and twenty white ones!',
+          'Le célèbre ballon de football noir et blanc a trente-deux morceaux : douze noirs et vingt blancs !',
+          'كُرَةُ الْقَدَمِ السَّوْدَاءُ وَالْبَيْضَاءُ مَصْنُوعَةٌ مِنَ اثْنَتَيْنِ وَثَلَاثِينَ قِطْعَة: اثْنَتَا عَشْرَةَ سَوْدَاءُ وَعِشْرُونَ بَيْضَاء!',
+        ),
+      },
+      {
+        picture: 'sheep', at: [0.36, 0.8],
+        fact: text(
+          'Before there were lawnmowers, hungry sheep kept the grass of playing fields short!',
+          "Avant les tondeuses, c'étaient des moutons affamés qui gardaient l'herbe des terrains de jeu bien courte !",
+          'قَبْلَ اخْتِرَاعِ آلَةِ جَزِّ الْعُشْبِ، كَانَتِ الْخِرَافُ الْجَائِعَةُ تُبْقِي عُشْبَ الْمَلَاعِبِ قَصِيرًا!',
         ),
       },
     ],

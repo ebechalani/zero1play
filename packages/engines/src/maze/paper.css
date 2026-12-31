@@ -1,0 +1,95 @@
+@layer theme, base, components, utilities;
+
+/* The worksheet. All lengths are millimetres. */
+@layer components {
+  /* ---------- On paper ---------- */
+
+  .mz-paper {
+    display: grid;
+    flex: 1;
+    align-content: space-evenly;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9mm;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mz-paper[data-single] {
+    grid-template-columns: 1fr;
+  }
+  .mz-paper > li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4mm;
+  }
+  /* The third of three stands in the middle. */
+  .mz-paper:not([data-single]) > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .mz-paper[data-single] > li > b {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+  }
+  .mz-paper > li > b {
+    align-self: flex-start;
+    display: grid;
+    place-items: center;
+    width: 8.5mm;
+    height: 8.5mm;
+    border: 0.5mm solid currentColor;
+    border-radius: 50%;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+  }
+  .mz-paper-maze {
+    position: relative;
+  }
+  .mz-paper-maze > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: #d5f0cf;
+    stroke-width: 11;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .mz-paper-maze > svg > [data-edge] {
+    stroke: var(--color-ink);
+    stroke-width: 19;
+  }
+  .mz-paper-maze > svg > [data-way] {
+    stroke: var(--color-coral);
+    stroke-width: 9;
+  }
+  .mz-paper-maze > span {
+    position: absolute;
+    display: grid;
+    place-items: center;
+  }
+  .mz-paper-maze > span > * {
+    max-width: 100%;
+    height: 100%;
+  }
+  .mz-circles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.5mm;
+    margin: 0;
+  }
+  .mz-circles > i {
+    display: grid;
+    place-items: center;
+    width: 9mm;
+    height: 9mm;
+    border: 0.4mm solid var(--color-ink);
+    border-radius: 50%;
+    font-size: 6mm;
+  }
+}

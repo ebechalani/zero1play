@@ -2,6 +2,7 @@ import { createCounter } from './counting.ts';
 import { microphone } from './microphone.ts';
 import { createMixer, type Mixer } from './mixer.ts';
 import { createMusicPlayer, type MusicPlayer } from './music/player.ts';
+import { createNoteBox } from './notes.ts';
 import { changeSettings, DEFAULT_AUDIO_SETTINGS } from './settings.ts';
 import { createSilentEngine } from './silent.ts';
 import { createSoundbox } from './soundbox.ts';
@@ -58,6 +59,7 @@ export function createAudioEngine(options: AudioEngineOptions = {}): AudioEngine
   let fanfareTimer: ReturnType<typeof setTimeout> | undefined;
   const lastPlayed = new Map<SfxName, number>();
   const soundbox = createSoundbox();
+  const noteOf = createNoteBox();
   const counter = createCounter();
   const speech = options.speech === undefined ? browserSpeech() : options.speech;
   const device = speech && createDeviceSpeaker(speech);
@@ -134,6 +136,14 @@ export function createAudioEngine(options: AudioEngineOptions = {}): AudioEngine
       const climb = name === 'count' && rate === undefined ? counter.next() : 0;
       const shift = rate === undefined ? climb : Math.max(-24, Math.min(24, Math.round(12 * Math.log2(rate)) || 0));
       playEffect(studio, name, shift, volume);
+    },
+    note(pitch, { instrument = 'keys', seconds = 0.6, volume = 1 } = {}) {
+      if (!studio || quiet() || settings.effects === 0 || microphone.active) return;
+      const { context, mixer } = studio;
+      if (context.state !== 'running' && performance.now() - wokenAt > WAKE_LIMIT_MS) return;
+      const source = new AudioBufferSourceNode(context, { buffer: noteOf(instrument, pitch, seconds) });
+      source.connect(new GainNode(context, { gain: volume })).connect(mixer.effects);
+      source.start();
     },
     say: (text, lang, sayOptions) => (quiet() || microphone.active ? Promise.resolve('none') : voice.say(text, lang, sayOptions)),
     playUrl: (url, playOptions) => (quiet() || microphone.active ? Promise.resolve(false) : voice.playUrl(url, playOptions)),

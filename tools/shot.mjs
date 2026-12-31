@@ -50,6 +50,8 @@ async function shoot(browser, width, height) {
   page.on('pageerror', (error) => errors.push(`page error: ${error.message}`));
   page.on('console', (message) => message.type() === 'error' && errors.push(`console: ${message.text()}`));
   await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+  // The dev server also tells this page about half-written files that somebody else is working on.
+  await page.addStyleTag({ content: 'vite-error-overlay { display: none !important; }' });
   // On a busy computer the first render can come seconds after the page has loaded.
   const isEmpty = () => (document.getElementById('root')?.childElementCount ?? 1) === 0;
   await page.waitForFunction(() => (document.getElementById('root')?.childElementCount ?? 1) > 0, null, { timeout: 20000 }).catch(() => {});

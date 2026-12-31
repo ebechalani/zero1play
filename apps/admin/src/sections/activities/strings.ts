@@ -1,4 +1,3 @@
-import type { Template } from '@zero1/core';
 import { definePlural, defineStrings, type Phrase } from '@zero1/i18n';
 import { ENGINE_NAMES } from '@zero1/player';
 
@@ -41,12 +40,6 @@ export const S = defineStrings('admin.activities', {
   chooseTitle: { en: 'Which game shall it be?', fr: 'Quel jeu voulez-vous créer ?', ar: 'أي لعبة تريد؟' },
   chooseText: { en: 'Choose a kind of game, then its pictures. Everything can be changed afterwards.', fr: 'Choisissez un type de jeu, puis ses images. Tout reste modifiable ensuite.', ar: 'اختر نوع اللعبة ثم صورها. يمكن تغيير كل شيء لاحقًا.' },
   forWorld: { en: 'For “{name}”', fr: 'Pour « {name} »', ar: 'لعالم "{name}"' },
-  matching: { en: 'Match and remember', fr: 'Associer et mémoriser', ar: 'مطابقة وتذكّر' },
-  math: { en: 'Numbers', fr: 'Nombres', ar: 'أعداد' },
-  language: { en: 'Words and sounds', fr: 'Mots et sons', ar: 'كلمات وأصوات' },
-  logic: { en: 'Sort and think', fr: 'Trier et réfléchir', ar: 'تصنيف وتفكير' },
-  coding: { en: 'First steps in coding', fr: 'Premiers pas en programmation', ar: 'خطوات أولى في البرمجة' },
-  digital: { en: 'Computers and safety', fr: 'Numérique et sécurité', ar: 'الحاسوب والأمان' },
 
   // Zero1 Magic
   magic: { en: 'Zero1 Magic', fr: 'Magie Zero1', ar: 'سحر زيرو ون' },
@@ -92,15 +85,6 @@ export const S = defineStrings('admin.activities', {
 
 /** What a kind of game is called. An activity may come from one that this portal does not know. */
 export const gameName = (engineId: string): Phrase => (ENGINE_NAMES as Partial<Record<string, Phrase>>)[engineId] ?? S.unknownGame;
-
-export const GROUPS: readonly { id: Template['group']; name: Phrase }[] = [
-  { id: 'matching', name: S.matching },
-  { id: 'math', name: S.math },
-  { id: 'language', name: S.language },
-  { id: 'logic', name: S.logic },
-  { id: 'coding', name: S.coding },
-  { id: 'digital', name: S.digital },
-];
 
 export const P = {
   chosen: definePlural('admin.activities.chosen', {

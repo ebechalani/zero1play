@@ -4,9 +4,10 @@ import { usedResourceIds, type Activity } from '@zero1/core';
 import { useLibrary } from '@zero1/engine-sdk';
 import { ENGINES } from '@zero1/engines/logic.ts';
 import { definePlural, defineStrings, useLocale } from '@zero1/i18n';
-import { ActivityCover, ENGINE_NAMES } from '@zero1/player';
+import { ActivityCover } from '@zero1/player';
 import { Button, Dialog, EmptyState, SearchField, Segmented, SelectField } from '@zero1/ui';
 import { matches, NO_FILTER, searchText } from './activity-filter.ts';
+import { useKindsIn } from './kinds/useKindsIn.ts';
 import './activity-picker.css';
 
 const S = defineStrings('studio.activities', {
@@ -72,6 +73,7 @@ function Picker({ open, onClose, onPick, groups, single = false }: ActivityPicke
     [group, library],
   );
   const shown = all.filter(({ activity, text }) => matches(activity, text, wanted));
+  const kinds = useKindsIn(group.activities);
   const worlds = library.catalog.worlds.filter((world) => group.activities.some((activity) => activity.worldId === world.id));
   const change = (part: Partial<typeof filter>) => setFilter((old) => ({ ...old, ...part }));
   const toggle = (id: string) => setChosen((ids) => (single ? [id] : ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]));
@@ -105,7 +107,7 @@ function Picker({ open, onClose, onPick, groups, single = false }: ActivityPicke
               value={group.id}
               onChange={(id) => {
                 setGroupId(id);
-                change({ worldId: '' });
+                change({ worldId: '', engineId: '' });
               }}
               options={groups.map(({ id, label }) => ({ value: id, label }))}
             />
@@ -125,7 +127,7 @@ function Picker({ open, onClose, onPick, groups, single = false }: ActivityPicke
             label={t(S.kind)}
             value={filter.engineId}
             onChange={(engineId) => change({ engineId })}
-            options={[{ value: '', label: t(S.allKinds) }, ...Object.entries(ENGINE_NAMES).map(([value, name]) => ({ value, label: t(name) }))]}
+            options={[{ value: '', label: t(S.allKinds) }, ...kinds]}
           />
         </div>
         {shown.length === 0 ? (

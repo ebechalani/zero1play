@@ -191,6 +191,7 @@ function Controls({ game, steps, index, onActivity, onLeave, onGroup, onRestart,
   const isOver = phase === 'finished';
   const isSolved = !isOver && (roundSolved || phase === 'answer');
   const hasNote = Boolean(t(steps[index]?.note));
+  const [notesShown, setNotesShown] = useState(false);
 
   const next = () => {
     const { phase: now, roundIndex: at, roundSolved: isRight } = game.getState();
@@ -229,7 +230,8 @@ function Controls({ game, steps, index, onActivity, onLeave, onGroup, onRestart,
     const onKey = (event: KeyboardEvent) => {
       const typing = event.target instanceof HTMLElement && event.target.closest('input, textarea, dialog');
       const action = keys[event.key];
-      if (!action || typing || event.ctrlKey || event.metaKey || event.altKey) return;
+      // A game that listens to letters has had its turn already.
+      if (!action || typing || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
       event.preventDefault();
       latest.current[action]();
     };
@@ -267,9 +269,9 @@ function Controls({ game, steps, index, onActivity, onLeave, onGroup, onRestart,
       </div>
       <div>
         <Control icon="previous" label={t(S.previousRound)} disabled={isOver || roundIndex === 0} onClick={actions.previous} />
-        <Control icon="hint" label={t(S.hint)} text={t(S.hint)} disabled={phase !== 'playing'} pressed={hint > 0 && phase === 'playing'} onClick={actions.hint} />
+        <Control icon="hint" label={t(S.hint)} text={t(S.hint)} disabled={phase !== 'playing' || game.helps === 'none'} pressed={hint > 0 && phase === 'playing'} onClick={actions.hint} />
         <span className="present-round">{t(S.round, { n: n(roundIndex + 1), count: n(roundCount) })}</span>
-        <Control icon="answer" label={t(S.answer)} text={t(S.answerShort)} disabled={phase !== 'playing'} onClick={actions.answer} />
+        <Control icon="answer" label={t(S.answer)} text={t(S.answerShort)} disabled={phase !== 'playing' || game.helps !== 'answer'} onClick={actions.answer} />
         <Control icon="next" label={t(roundIndex + 1 < roundCount ? S.nextRound : S.finish)} disabled={isOver} call={isSolved} onClick={next} />
       </div>
       <div>
@@ -281,31 +283,38 @@ function Controls({ game, steps, index, onActivity, onLeave, onGroup, onRestart,
         {(steps.length > 1 || hasNote) && (
           <Popover label={t(S.lesson)} side="top" align="end" trigger={<Control icon="lesson" label={t(hasNote ? S.lessonNote : S.lesson)} data-note={hasNote || undefined} />}>
             {(close) => (
-              <ol className="present-lesson">
-                {steps.map(({ activity, note }, at) => (
-                  <li key={`${at}:${activity.id}`}>
-                    <button
-                      type="button"
-                      aria-current={at === index || undefined}
-                      onClick={() => {
-                        close();
-                        onActivity(at);
-                      }}
-                    >
-                      <ActivityCover activity={activity} plain className="present-cover" />
-                      <span>
-                        {n(at + 1)}. {t(activity.title)}
-                        {at === index && <small>{t(S.now)}</small>}
-                        {t(note) && (
-                          <span className="present-note" dir="auto">
-                            {t(note)}
-                          </span>
-                        )}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ol>
+              <>
+                <ol className="present-lesson">
+                  {steps.map(({ activity, note }, at) => (
+                    <li key={`${at}:${activity.id}`}>
+                      <button
+                        type="button"
+                        aria-current={at === index || undefined}
+                        onClick={() => {
+                          close();
+                          onActivity(at);
+                        }}
+                      >
+                        <ActivityCover activity={activity} plain className="present-cover" />
+                        <span>
+                          {n(at + 1)}. {t(activity.title)}
+                          {at === index && <small>{t(S.now)}</small>}
+                          {notesShown && t(note) && (
+                            <span className="present-note" dir="auto">
+                              {t(note)}
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+                {steps.some(({ note }) => t(note)) && (
+                  <Button size="sm" variant="quiet" icon={notesShown ? 'eye-off' : 'eye'} className="present-notes" onClick={() => setNotesShown(!notesShown)}>
+                    {t(notesShown ? S.hideNotes : S.showNotes)}
+                  </Button>
+                )}
+              </>
             )}
           </Popover>
         )}

@@ -12,7 +12,7 @@ import type {
   ResourceKind,
   Theme,
 } from '@zero1/core';
-import type { SfxName, SpokenBy } from '@zero1/audio';
+import type { NoteOptions, SfxName, SpokenBy } from '@zero1/audio';
 
 /** What a stage knows about the world around it. Read-only. */
 export interface StageEnv {
@@ -66,6 +66,8 @@ export interface StageApi {
   /** Plays the resource's own sound. Resolves to false when it has none, or when nothing could be heard. */
   playSound(resource: Resource): Promise<boolean>;
   sfx(name: SfxName): void;
+  /** Plays one note of an instrument: 60 is middle C, 72 the C above it. */
+  note(pitch: number, options?: NoteOptions): void;
   /** A small burst of stars on top of an element. */
   sparkle(target: Element | null): void;
   /** Lets the companion react. */
@@ -119,6 +121,7 @@ export interface ContentEditorProps<Config = any> {
 export interface EngineView<Config = any, Round = any> {
   engineId: EngineId;
   Stage: ComponentType<StageProps<Config, Round>>;
-  Worksheet: ComponentType<WorksheetProps<Config, Round>>;
+  /** Missing when the engine's `printable` always answers no. */
+  Worksheet?: ComponentType<WorksheetProps<Config, Round>>;
   ContentEditor?: ComponentType<ContentEditorProps<Config>>;
 }

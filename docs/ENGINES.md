@@ -20,13 +20,16 @@ all rounds ─→ Worksheet ─→ paper
 
 An engine has two halves. The logic has no user interface, so it also runs on the
 server, in the admin portal and in tests. The view is React and is downloaded when the
-game is first played.
+game is first played. The logic of all games is loaded when the app starts, so it is kept
+small: big tables (strokes of letters, tunes, maps) belong in files that only the stage and
+the worksheet import, and a round holds an id.
 
 ```
 packages/engines/src/<id>/
   logic.ts           EngineLogic: configuration, rounds, checks, ideas
   Stage.tsx          one round on the screen
-  Worksheet.tsx      the same rounds on paper
+  strings.ts         words on the stage and on paper, in three languages
+  Worksheet.tsx      the same rounds on paper, when paper makes sense
   Editor.tsx         only when the content is more than lists of pictures
   view.ts            joins the visible parts
   <id>.demo.tsx      demos for the workbench
@@ -48,10 +51,12 @@ round, saving. A stage renders one round and reports what happened.
 | `createConfig` | A playable configuration from chosen pictures and the preset of a template. | `startingConfig` from the kit merges the preset with the administrator's level settings. |
 | `instructions` | One spoken sentence for children, in three languages. | Arabic is fully vowelled and says what we do ("نَعُدُّ"), never what one boy has to do ("عُدَّ"). It may depend on the configuration. |
 | `resourceIds` | Every resource the configuration mentions. | Forget one, and it is missing in saved activities, downloads and exports. |
-| `slots` | Where the teacher puts pictures in the studio. | `get` and `set` return new objects. `set(config, ids, resource)` can look up what is known about a new picture, for example to put it into the right basket. |
-| `settings` | Toggles, numbers and choices in the studio. | `level: true` for settings that differ per difficulty. |
+| `slots` | Where the teacher puts pictures in the studio. Empty for games that are not about pictures, such as a maze: `suggest` then has no ideas. | `get` and `set` return new objects. `set(config, ids, resource)` can look up what is known about a new picture, for example to put it into the right basket. |
+| `settings` | What teachers can change in the studio: a `toggle`, a `number`, a `choice`, several of them (`multi`), or `lines` of their own words. | `level: true` for settings that differ per difficulty. |
 | `validate` | What would make the game unplayable (`error`) or confusing (`warning`). | Say what to do about it: "Add 2 more pictures." |
 | `plan` | Builds the rounds. | See below. |
+| `help` | What the light bulb does. `answer`: two hints, and then the solution. `tips`: a good idea as often as somebody asks, and never a solution, for board games and games of skill. `none`: free play has no light bulb. | Without it: `answer`. Only then does a stage ever see `env.reveal`. |
+| `printable` | False when the game makes no sense on paper, such as rolling a ball. | Without it, everything can be printed. A view whose engine always says no needs no `Worksheet`. |
 | `suggest` | Ideas for Zero1 Magic: which games can these pictures become, and which facts are missing for more? | Every idea must be playable as it is. |
 | `retheme` | Swaps pictures that are only decoration for those of a theme. | Leave it out when the pictures are what is being learned. |
 | `migrate` | Brings an old configuration up to date. | See section 8. |
@@ -105,9 +110,15 @@ mounted afresh for every round, so its state simply starts with `useState`.
 | `markSolved()` | Everything is right, but the game still says or shows something before `complete()`. A child who leaves in this moment keeps the round. `useEnding` calls it for you. |
 | `say(text)`, `sayResource(resource)`, `playSound(resource)` | Speak or play. They return promises. The friend is never cut off: words and sounds of the game wait for the end of their line. `playSound` resolves to false when a resource has no sound or nothing could be heard. |
 | `sfx(name)` | Small sounds such as `flip` or `drop`. Not for right and wrong, which the player plays. |
+| `note(pitch, { instrument, seconds, volume })` | One note of an instrument, at once. 60 is middle C, 72 the C above it. The instruments are listed in `packages/audio/src/synth/timbres.ts`. |
 | `sparkle(element)` | A burst of stars on an element |
 | `mascot(expression, ms?)` | Lets the companion react |
 | `announce(text)` | Tells screen readers what happened |
+
+**Which questions to report.** One for each thing that can be right the first time: a letter,
+a sum, a picture in its basket. A game with an unclear success (steering a boat, a match
+against a friend) reports a few that mean something, so that whoever finishes has one star,
+whoever does it well has three, and nobody gets hundreds of questions into their progress.
 
 ### Worksheet and ContentEditor
 
@@ -123,7 +134,7 @@ of the same kind that follow each other quickly become one step.
 
 "Odd one out" shows a few pictures of one category and one of another. Three short
 files, and it works with a mouse, fingers, keys, screen readers, in three languages, on
-every screen and on paper.
+every screen and on paper. (This is its smallest form. The one in the repository can do more.)
 
 ```ts
 // packages/engines/src/odd-one-out/logic.ts
@@ -394,6 +405,14 @@ Pieces have softly rounded corners. A game with round ones sets `--piece-round: 
 the piece and its `.z1-drag-body`, so that the focus ring, the sign and the empty place
 are round as well.
 
+### Things that move by themselves
+
+`useGameLoop({ runs, speed, step, draw })` is the clock of games with a ball, a boat or
+falling letters. `step` moves the world on by exactly `STEP` seconds, so a game behaves the
+same on every machine; `draw` writes `style.transform` of a few elements, once for every
+picture of the screen. Keep the world in a ref and `step` in a pure function without React,
+so that a test can play the game. Never set React state sixty times a second.
+
 ### Pictures and characters
 
 | Part | Props |
@@ -513,13 +532,17 @@ ending, a window that turns, and the teacher's editor.
 2. Add the id to `ENGINE_IDS` in `packages/core/src/schema/activity.ts`.
 3. Run `npx tsc -p tsconfig.json`. It names every other place that has to know the new
    engine: the registry (`logic.ts` and `views.ts` in `packages/engines/src`), its place in
-   a lesson (`packages/core/src/magic/lesson.ts`), and its icon and name
-   (`packages/player/src/ActivityCover.tsx`). A cover of its own, in the same file, is
-   optional.
-4. Add at least one template, or nobody will find the game.
+   a lesson (`packages/core/src/magic/lesson.ts`), and its sign and picture on the cards
+   (`packages/player/src/covers/<id>.tsx`, entered in `index.ts` beside it; `Scene` in
+   `parts.tsx` is a free drawing).
+4. Add at least one template, or nobody will find the game. The words that Zero1 Magic
+   understands for a kind of game are in `packages/core/src/magic/vocabulary.ts`.
+5. Add at least one ready-made game for children in `packages/content/src/activities/games/<id>.ts`.
+   Every template needs one, and a test asks for it.
 
 **A template** is data: an engine, a preset and words for teachers. It needs no code.
-Those that ship with the app are in `packages/content/src/catalog/templates.ts`:
+Those that ship with the app are in `packages/content/src/catalog/templates/`, one file for
+each engine:
 
 ```ts
 {

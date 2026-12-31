@@ -58,7 +58,7 @@ describe.each(PARTS)('%s', (part) => {
 describe('pictures and parts that belong together', () => {
   const unknown = (ids: (string | null | undefined)[]) => ids.filter((id) => id && !PICTURES.has(id));
 
-  it('worlds: all twelve in their order, with three to five discoveries that do not hide behind the path', async () => {
+  it('worlds: every one in its place, with three to five discoveries that do not hide behind the path', async () => {
     const worlds = await load('worlds');
     expect(worlds.map((world) => world.id)).toEqual([...WORLD_IDS]);
     for (const world of worlds) {

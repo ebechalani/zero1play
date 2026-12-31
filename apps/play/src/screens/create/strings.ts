@@ -1,5 +1,4 @@
-import type { Template } from '@zero1/core';
-import { definePlural, defineStrings, type Phrase } from '@zero1/i18n';
+import { definePlural, defineStrings } from '@zero1/i18n';
 
 export const S = defineStrings('app.create', {
   title: { en: 'Create', fr: 'Créer', ar: 'إنشاء' },
@@ -17,13 +16,6 @@ export const S = defineStrings('app.create', {
   goneText: { en: 'It was deleted, or it was made on another computer.', fr: 'Elle a été supprimée ou créée sur un autre ordinateur.', ar: 'حُذف أو أُنشئ على جهاز آخر.' },
   noTemplate: { en: 'This game is not available here', fr: 'Ce jeu n’est pas disponible ici', ar: 'هذه اللعبة غير متاحة هنا' },
   failed: { en: 'That could not be saved', fr: 'L’enregistrement a échoué', ar: 'تعذّر الحفظ' },
-
-  matching: { en: 'Match and remember', fr: 'Associer et mémoriser', ar: 'مطابقة وتذكّر' },
-  math: { en: 'Numbers', fr: 'Nombres', ar: 'أعداد' },
-  language: { en: 'Words and sounds', fr: 'Mots et sons', ar: 'كلمات وأصوات' },
-  logic: { en: 'Sort and think', fr: 'Trier et réfléchir', ar: 'تصنيف وتفكير' },
-  coding: { en: 'First steps in coding', fr: 'Premiers pas en programmation', ar: 'خطوات أولى في البرمجة' },
-  digital: { en: 'Computers and safety', fr: 'Numérique et sécurité', ar: 'الحاسوب والأمان' },
 
   finish: { en: 'Finish', fr: 'Terminer', ar: 'إنهاء' },
   finished: { en: 'Your game is ready', fr: 'Votre jeu est prêt', ar: 'لعبتك جاهزة' },
@@ -81,13 +73,3 @@ export const MADE = definePlural('app.create.made', {
   fr: { one: '{count} nouveau jeu dans « Mes activités »', other: '{count} nouveaux jeux dans « Mes activités »' },
   ar: { one: 'لعبة جديدة في "أنشطتي"', two: 'لعبتان جديدتان في "أنشطتي"', few: '{count} ألعاب جديدة في "أنشطتي"', many: '{count} لعبة جديدة في "أنشطتي"', other: '{count} لعبة جديدة في "أنشطتي"' },
 });
-
-/** In the order of the gallery. */
-export const GROUPS: readonly { id: Template['group']; name: Phrase }[] = [
-  { id: 'matching', name: S.matching },
-  { id: 'math', name: S.math },
-  { id: 'language', name: S.language },
-  { id: 'logic', name: S.logic },
-  { id: 'coding', name: S.coding },
-  { id: 'digital', name: S.digital },
-];

@@ -15,6 +15,7 @@ export function createSilentEngine(settings: Partial<AudioSettings> = {}): Audio
       current = changeSettings(current, change);
     },
     sfx: nothing,
+    note: nothing,
     say: () => Promise.resolve('none'),
     playUrl: () => Promise.resolve(false),
     stopVoice: nothing,

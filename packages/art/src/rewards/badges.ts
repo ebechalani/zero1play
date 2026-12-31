@@ -734,6 +734,35 @@ export default {
       });
     }),
 
+  'badge-games': () =>
+    draw('reward-badge-games', (a) => {
+      const { coral, yellow, orange } = RAMPS;
+      const green: Ramp = { light: '#C6F29A', base: '#6CCB62', deep: '#33A45C', shade: '#15694E' };
+      const cream: Ramp = { light: '#FFFFFF', base: '#FFF3D9', deep: '#EBCB98', shade: '#B98F5E' };
+      // A tower of the chess board, seen from above: twelve battlements in the two colours of the squares.
+      const slice = (i: number, r: number, from: number, to: number) => `L${at(r, (i + from) * 30)}L${at(r, (i + to) * 30)}`;
+      const wall = `M${Array.from({ length: 12 }, (_, i) => slice(i, 226, 0.06, 0.62) + slice(i, 196, 0.68, 1)).join('').slice(1)}Z`;
+      plate(a, wall, green, { px: 6, inside: () => {
+        for (let i = 0; i < 12; i += 2) a.flat(`M${CX} ${CY}${slice(i, 260, -0.16, 0.84)}Z`, a.linear([[0, cream.light], [0.5, cream.base], [1, cream.deep]], 55));
+      } });
+      hollow(a, { light: '#8BE7A8', base: '#1E9A6B', deep: '#0F7159', shade: '#094C45' });
+      zero(a, coral);
+      const foot = (d: string, paint: Paint, px: number) => {
+        cast(a, d, '#053B33', 0.5, [8, 12]);
+        mass(a, d, paint, px, { bevel: 3 });
+      };
+      // Two draughtsmen and the crowned One.
+      for (const [x, y, paint] of [[-50, 58, 'snow'], [54, 66, 'coral']] as const) {
+        foot(`M${CX + x - 34} ${CY + y - 10}V${CY + y + 6}A34 15 0 0 0 ${CX + x + 34} ${CY + y + 6}V${CY + y - 10}Z`, paint, 5);
+        a.dot(CX + x, CY + y - 10, 34, 15, rampFor(paint).light).dot(CX + x, CY + y - 10, 22, 9, rampFor(paint).deep, 0.55).dot(CX + x, CY + y - 8.5, 21, 8, rampFor(paint).base);
+      }
+      foot(put('M-44 92C-48 70 -36 62 -24 58C-15 40 -17 6 -20 -26L20 -26C17 6 15 40 24 58C36 62 48 70 44 92Q0 104 -44 92Z', CX + 2, CY), yellow, 8);
+      a.shine(CX - 10, CY + 10, 4.5, 24, 4, 0.7);
+      mass(a, bar(CX - 28, CY - 34, 60, 17, 8), orange, 4);
+      foot(put('M-27 -36L-42 -80C-43 -86 -37 -88 -33 -84L-17 -66L-5 -96C-3 -101 3 -101 5 -96L17 -66L33 -84C37 -88 43 -86 42 -80L27 -36Z', CX + 2, CY), yellow, 5);
+      for (const [x, y] of [[-42, -86], [0, -102], [42, -86]] as const) a.ball(CX + 2 + x, CY + y, 8.5, 8.5, 'coral');
+    }),
+
   'badge-never-give-up': () =>
     draw('reward-badge-never-give-up', (a) => {
       const { red, turquoise, bark } = RAMPS;

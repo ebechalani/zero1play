@@ -1,0 +1,132 @@
+import { useState, type CSSProperties } from 'react';
+import { DragArea, DragPiece, DropTarget, StageLayout, Tile, useMarks, type Drop, type StageProps } from '@zero1/engine-sdk';
+import { useLocale } from '@zero1/i18n';
+import type { CodesConfig, CodesRound } from './logic.ts';
+import { ExplainedNumeral, Numeral, RomanClock, StickPile } from './numerals.tsx';
+import { Panel } from './Panel.tsx';
+import { reasonAgainst, toRoman, WORTH, worthOf, type Reason, type Stone } from './roman.ts';
+import { S } from './strings.ts';
+import { useKeys, useSaidEnding, useToldSolution } from './useRound.ts';
+
+type Props = Omit<StageProps<CodesConfig>, 'round'> & { round: Extract<CodesRound, { kind: 'write-roman' }> };
+
+const ROW = 'row';
+
+/** Puts stones in a row until they are the number, the way the Romans did. */
+export function WriteRoman({ round: { value, stones, look, counts }, env, api }: Props) {
+  const { t, n } = useLocale();
+  const numeral = toRoman(value);
+  const [row, setRow] = useState('');
+  const [reason, setReason] = useState<Reason | null>(null);
+  const marks = useMarks(env.speed);
+  const isSolved = row === numeral;
+  const isOver = isSolved || env.reveal;
+
+  useSaidEnding(isSolved, () => api.say(n(value)), env, api);
+  useToldSolution(env.reveal, t(S.shown, { name: numeral }), api);
+
+  const textOf = (reason: Reason) =>
+    reason.kind === 'before' ? t(S.before, { small: reason.part[0], big: reason.part[1], n: n(reason.value) }) : reason.kind === 'bigFirst' ? t(S.bigFirst) : t(S.tooMuch, { n: n(reason.worth) });
+
+  const put = (stone: Stone, element: Element | null) => {
+    if (isOver || env.paused) return false;
+    const next = row + stone;
+    if (!numeral.startsWith(next)) {
+      api.attempt({ question: 'numeral', correct: false });
+      const why = reasonAgainst(value, row.length, stone);
+      setReason(why);
+      api.announce(textOf(why));
+      return false;
+    }
+    setReason(null);
+    setRow(next);
+    api.announce(counts ? `${next}. ${t(S.soFar, { n: n(worthOf(next)) })}` : next);
+    if (next !== numeral) return true;
+    api.attempt({ question: 'numeral', correct: true });
+    api.sparkle(element);
+    return true;
+  };
+  const drop = ({ pieceId, target }: Drop) => put(pieceId as Stone, target);
+  useKeys(!isOver && !env.paused, ({ key }) => {
+    const stone = stones.find((stone) => stone === key.toUpperCase());
+    if (!stone) return false;
+    if (!put(stone, document.querySelector(`[data-target="${ROW}"]`))) marks.flash(stone, 'retry');
+    return true;
+  });
+
+  const shown = env.reveal ? numeral : row;
+  const rows = numeral.length > 9 ? 2 : 1;
+  const next = !isOver && env.hint > 1 ? numeral[row.length] : undefined;
+  return (
+    <DragArea env={env} api={{ sfx: api.sfx, announce: () => {} }} onDrop={drop} placeFor={() => ROW} help={t(S.howToStones)} className="codes-area" dir="ltr">
+      <StageLayout
+        env={env}
+        question={{
+          count: 1,
+          aspect: look === 'plain' ? 1.55 : 1.35,
+          max: 640,
+          children: (
+            <Panel look="build">
+              <div className="codes-build-top">
+                {look === 'clock' && <RomanClock hour={value} isMissing={!isOver} className="codes-clock" />}
+                <span className="codes-goal">
+                  <b>{n(value)}</b>
+                  {look === 'sticks' && <StickPile value={value} className="codes-pile" />}
+                </span>
+              </div>
+              <DropTarget id={ROW} label={t(S.row)} className="codes-row" dir="ltr" data-solved={isOver || undefined} style={{ '--rows': rows, '--per-row': Math.ceil(numeral.length / rows) } as CSSProperties}>
+                {/* Sized for the finished numeral, so that no stone changes its size on the way. */}
+                {[...shown].map((stone, i) => (
+                  <span key={i} className="codes-stone">
+                    <Numeral text={stone} />
+                  </span>
+                ))}
+                {!isOver && <i className="codes-place" />}
+              </DropTarget>
+              <span className="codes-why" aria-hidden>
+                {reason ? (
+                  <Why reason={reason} text={textOf(reason)} />
+                ) : env.hint > 0 && !isOver ? (
+                  <Sum value={value} />
+                ) : isOver ? (
+                  <Sum value={value} />
+                ) : (
+                  counts && row !== '' && <b dir="ltr">= {n(worthOf(row))}</b>
+                )}
+              </span>
+            </Panel>
+          ),
+        }}
+        tray={{
+          count: stones.length,
+          max: stones.length > 3 ? 96 : 130,
+          children: stones.map((stone) => (
+            <DragPiece key={stone} id={stone} label={`${stone}, ${n(WORTH[stone])}`} copy disabled={isOver}>
+              <Tile paint="#f2c078" className="codes-stone-tile" state={stone === next ? 'hint' : marks.of(stone)}>
+                <Numeral text={stone} />
+                {counts && <small>{n(WORTH[stone])}</small>}
+              </Tile>
+            </DragPiece>
+          )),
+        }}
+      />
+    </DragArea>
+  );
+}
+
+/** What the number is made of, in the order of the stones: 40 + 5 + 1 + 1. */
+const Sum = ({ value }: { value: number }) => {
+  const { n } = useLocale();
+  const parts = [...String(value)].map((digit, i, all) => Number(digit) * 10 ** (all.length - 1 - i)).filter((part) => part > 0);
+  return <b dir="ltr">{parts.length > 1 ? `${parts.map(n).join(' + ')} = ${n(value)}` : n(value)}</b>;
+};
+
+/** Why a stone does not come next, as a picture and in words. */
+function Why({ reason, text }: { reason: Reason; text: string }) {
+  return (
+    <span className="codes-reason">
+      {reason.kind === 'before' && <ExplainedNumeral value={reason.value} below={reason.value < 10 ? 'sticks' : null} className="codes-reason-picture" />}
+      <span>{text}</span>
+    </span>
+  );
+}

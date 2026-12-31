@@ -23,6 +23,9 @@ export const S = defineStrings('app.present', {
   show: { en: 'Show the controls', fr: 'Afficher les commandes', ar: 'إظهار الأدوات' },
   lesson: { en: 'Activities of this lesson', fr: 'Activités de cette leçon', ar: 'أنشطة هذا الدرس' },
   lessonNote: { en: 'Activities of this lesson. There is a note for you.', fr: 'Activités de cette leçon. Il y a une note pour vous.', ar: 'أنشطة هذا الدرس. توجد ملاحظة لك.' },
+  // The class sees the same screen, so notes wait until the teacher asks for them.
+  showNotes: { en: 'Show my notes', fr: 'Afficher mes notes', ar: 'إظهار ملاحظاتي' },
+  hideNotes: { en: 'Hide my notes', fr: 'Masquer mes notes', ar: 'إخفاء ملاحظاتي' },
   nextActivity: { en: 'Next activity', fr: 'Activité suivante', ar: 'النشاط التالي' },
   now: { en: 'now', fr: 'en cours', ar: 'الآن' },
 

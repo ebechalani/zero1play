@@ -36,6 +36,7 @@ export { RopeBoard, type RopeBoardProps, type RopeEnd, type RopeSide } from './c
 export { useReducedMotion } from './shared/motion.ts';
 export { FitText } from './shared/FitText.tsx';
 export { heard, useEnding } from './shared/ending.ts';
+export { STEP, useGameLoop, type GameLoop } from './shared/loop.ts';
 export { usePress } from './shared/press.ts';
 
 /* Paper. */
@@ -43,3 +44,6 @@ export { useWorksheet, WorksheetProvider, type WorksheetFacts } from './workshee
 export { ExercisePages, WorksheetPage, type ExercisePagesProps, type WorksheetPageProps } from './worksheet/WorksheetPage.tsx';
 export { AnswerBox, CutCards, CutLine, JoinColumns, PictureBox, TickCircle, WritingLine } from './worksheet/parts.tsx';
 export type { AnswerBoxProps, CutCardsProps, JoinColumnsProps, PictureBoxProps, WritingLineProps } from './worksheet/parts.tsx';
+
+/* Writing: a keyboard and digits to touch, and the real keyboard. */
+export * from './pads/index.ts';

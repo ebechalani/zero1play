@@ -17,6 +17,7 @@ import { RewardDialog } from '../../parts/RewardDialog.tsx';
 import { PlayerBadge, ScreenHead } from '../../parts/ScreenHead.tsx';
 import { Missing } from '../play/Missing.tsx';
 import { Classroom } from './Classroom.tsx';
+import { placeOf } from './place.ts';
 import { K } from './strings.ts';
 import '@zero1/player/world/world.css';
 
@@ -44,6 +45,7 @@ function Inside({ world, companion, onBack }: { world: World; companion: string;
   const library = useLibrary();
   const { t, n } = useLocale();
   const speak = useSpeak();
+  const go = useGo();
   const { reducedMotion } = usePlayerSettings();
   const { effects, layer } = useEffects(!reducedMotion, useWorldColors(world.id));
   const found = useActiveProfile()?.surprises ?? [];
@@ -89,6 +91,9 @@ function Inside({ world, companion, onBack }: { world: World; companion: string;
       <main className="h-full">
         <SceneBackdrop resource={world.backgroundId ? library.resource(world.backgroundId) : undefined} className="world" style={{ '--world': world.palette.primary } as CSSProperties}>
           <ScreenHead onBack={onBack} title={t(world.name)}>
+            {stops.length > 0 && (
+              <RoundButton icon="grid" color="white" label={t(K.allHere)} onClick={(event) => void go(placeOf({ worldId: world.id, from: paths.world(world.id) }), { origin: event })} />
+            )}
             {world.surprises.length > 0 && (
               <span className="world-found" role="img" aria-label={t(K.discoveries, { done: n(discovered), count: n(world.surprises.length) })}>
                 <Icon name="search" />

@@ -1,0 +1,17 @@
+// Ways across the screen, from left to right. They fill a square of 100 and stretch with the screen.
+import type { Line } from '../signs.ts';
+
+export const LINES: Record<Line, string> = {
+  straight: 'M0 50L100 50',
+  slope: 'M0 88C30 80 70 20 100 12',
+  hill: 'M0 88C30 88 26 10 50 10C74 10 70 88 100 88',
+  wave: 'M0 50C12 4 36 4 50 50C64 96 88 96 100 50',
+  waves: 'M0 84C14 84 11 16 25 16C39 16 36 84 50 84C64 84 61 16 75 16C89 16 86 84 100 84',
+  zigzag: 'M0 84L25 16L50 84L75 16L100 84',
+  stairs: 'M0 92L20 92L20 65L45 65L45 38L72 38L72 10L100 10',
+  loop: 'M0 86C40 86 78 74 76 38C74 2 26 2 24 38C22 74 60 86 100 86',
+  bounce: 'M0 88C2 0 24 0 27 88C30 14 47 14 50 88C53 30 68 30 71 88C74 48 84 48 86 88C88 72 96 76 100 88',
+  loops: 'M0 86C22 86 41 66 41 38C41 6 13 6 13 38C13 70 36 86 52 86C76 86 91 66 91 38C91 6 63 6 63 38C63 70 82 86 100 86',
+  castle: 'M0 88L0 40L16 40L16 14L34 14L34 58L50 58L50 14L68 14L68 58L84 58L84 14L100 14L100 88',
+  spiral: 'M4 50A46 46 0 1 96 50A37 37 0 1 22 50A28 28 0 1 78 50A19 19 0 1 40 50A10 10 0 1 60 50',
+};

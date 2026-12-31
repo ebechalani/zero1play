@@ -1,0 +1,390 @@
+@layer theme, base, components, utilities;
+
+/* Words, free play, the white page, and paper. */
+@layer components {
+  /* ---------- A picture and its word ---------- */
+
+  .ty-words {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: min(0.75rem, 2vh);
+    width: 100%;
+    height: 100%;
+    padding: 0.25rem 0.5rem;
+  }
+  .ty-words[data-wide] {
+    flex-direction: row;
+    gap: 1.5rem;
+  }
+  .ty-picture {
+    flex: 1 1 0;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    max-width: 100%;
+    aspect-ratio: 1;
+    padding: 2%;
+    border: 0;
+    border-radius: 24%;
+    background: linear-gradient(to bottom, #fff, var(--color-snow));
+    box-shadow:
+      0 0.375rem 0 #bccaf0,
+      0 0.75rem 1rem rgb(42 63 140 / 0.18);
+    touch-action: manipulation;
+    transition: transform 180ms var(--ease-toy);
+  }
+  .ty-words[data-wide] > .ty-picture {
+    flex: none;
+    height: min(100%, 40cqw, 22rem);
+  }
+  .ty-picture:active {
+    transform: scale(0.95);
+  }
+  .ty-picture > * {
+    width: 100%;
+    height: 100%;
+  }
+  .ty-writing {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--slot) * 0.16);
+  }
+  .ty-model {
+    min-height: 1rem;
+    transition:
+      opacity 300ms,
+      transform 300ms var(--ease-toy);
+  }
+  /* Below a picture the word lies on its edge, so that it takes no room from the picture. */
+  .ty-words:not([data-wide]) .ty-model {
+    position: absolute;
+    bottom: 100%;
+    z-index: 1;
+  }
+  .ty-model:not([data-shown]) {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  .ty-model:empty {
+    display: none;
+  }
+  .ty-word {
+    display: flex;
+    gap: calc(var(--slot) * 0.12);
+    padding: calc(var(--slot) * 0.1);
+  }
+  .ty-slot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--slot);
+    height: calc(var(--slot) * 1.18);
+    border-radius: calc(var(--slot) * 0.26);
+    background: color-mix(in srgb, var(--color-white) 84%, transparent);
+    box-shadow: inset 0 calc(var(--slot) * 0.06) calc(var(--slot) * 0.08) rgb(42 63 140 / 0.24);
+    color: rgb(35 42 92 / 0.34);
+  }
+  .ty-slot > b,
+  .ty-given {
+    font-family: var(--font-display);
+    font-size: calc(var(--slot) * 0.82);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.2;
+  }
+  .ty-slot > b:lang(ar) {
+    font-size: calc(var(--slot) * 0.7);
+    line-height: 1.5;
+  }
+  .ty-given {
+    align-self: center;
+    color: var(--color-ink);
+  }
+  .ty-given[data-space] {
+    width: calc(var(--slot) * 0.3);
+  }
+  .ty-slot[data-there] {
+    background: linear-gradient(to bottom, var(--color-leaf-light), #7ad672);
+    box-shadow:
+      0 calc(var(--slot) * 0.07) 0 var(--color-leaf-deep),
+      inset 0 0.125rem 0.0625rem rgb(255 255 255 / 0.6);
+    color: var(--color-ink);
+    animation: ty-set calc(320ms / var(--z1-speed, 1)) var(--ease-toy);
+  }
+  .ty-slot[data-next] {
+    background: var(--color-white);
+    outline: calc(var(--slot) * 0.09) solid var(--color-yellow);
+    color: rgb(35 42 92 / 0.55);
+  }
+  .ty-slot > b[data-shake] {
+    animation: ty-shake calc(400ms / var(--z1-speed, 1)) ease-in-out;
+  }
+  .ty-words[data-done] .ty-word {
+    animation: ty-cheer calc(600ms / var(--z1-speed, 1)) var(--ease-toy);
+  }
+
+  /* ---------- Any key ---------- */
+
+  .ty-free {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+    height: 100%;
+    padding: 0.25rem 0.5rem;
+  }
+  .ty-show {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+  }
+  .ty-huge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--room) * 0.06);
+    padding: 0;
+    border: 0;
+    border-radius: 2rem;
+    background: none;
+    touch-action: manipulation;
+  }
+  .ty-sign {
+    display: grid;
+    place-items: center;
+    min-width: calc(var(--room) * 0.7);
+    height: calc(var(--room) * 0.76);
+    padding-inline: calc(var(--room) * 0.05);
+    border-radius: calc(var(--room) * 0.18);
+    background: linear-gradient(150deg, var(--light), var(--base) 45%, color-mix(in oklab, var(--deep) 45%, var(--base)));
+    box-shadow:
+      0 calc(var(--room) * 0.035) 0 var(--deep),
+      0 calc(var(--room) * 0.06) calc(var(--room) * 0.06) color-mix(in srgb, var(--shade) 30%, transparent),
+      inset 0 calc(var(--room) * 0.012) calc(var(--room) * 0.01) rgb(255 255 255 / 0.6);
+    color: var(--label);
+    font-family: var(--font-display);
+    font-size: calc(var(--room) * 0.6);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+    animation: ty-boing calc(620ms / var(--z1-speed, 1)) var(--ease-toy);
+  }
+  .ty-sign:lang(ar) {
+    padding-bottom: 0.3em;
+    font-size: calc(var(--room) * 0.5);
+  }
+  .ty-things {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 1fr);
+    gap: 4%;
+    width: calc(var(--room) * 0.72);
+  }
+  .ty-things > span {
+    aspect-ratio: 1;
+    animation: ty-boing calc(480ms / var(--z1-speed, 1)) var(--ease-toy) backwards;
+    animation-delay: calc((140ms + var(--i) * 90ms) / var(--z1-speed, 1));
+  }
+  .ty-things > span > * {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .ty-things i {
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 26%, var(--light), var(--base) 60%, var(--deep));
+  }
+  .ty-below {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 4rem;
+  }
+  .ty-shelf {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 0;
+    max-width: 30rem;
+    height: 3rem;
+    padding-inline: 0.5rem;
+    border-radius: 99px;
+    background: linear-gradient(to bottom, var(--color-wood-light), var(--color-wood));
+    box-shadow: 0 0.3rem 0 var(--color-wood-deep);
+  }
+  .ty-shelf > b {
+    display: grid;
+    place-items: center;
+    flex: 0 1 2.6rem;
+    min-width: 0;
+    height: 2.5rem;
+    margin-top: -0.9rem;
+    border-radius: 0.8rem;
+    background: linear-gradient(to bottom, var(--light), var(--base));
+    box-shadow: 0 0.2rem 0 var(--deep);
+    color: var(--label);
+    font: var(--font-weight-semibold) 1.5rem / 1 var(--font-display);
+  }
+  .ty-shelf > b:last-child {
+    animation: ty-boing calc(420ms / var(--z1-speed, 1)) var(--ease-toy);
+  }
+
+  /* ---------- The white page ---------- */
+
+  .ty-write {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+    height: 100%;
+    padding: 0.25rem 0.5rem;
+  }
+  .ty-write[data-tools='column'],
+  .ty-write[data-tools='block'] {
+    flex-direction: row;
+  }
+  .ty-sheet {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    padding: 0.75rem 1rem;
+    border-radius: 1.5rem;
+    background: linear-gradient(to bottom, #fff, #fbfcff);
+    box-shadow:
+      0 0.375rem 0 #bccaf0,
+      0 0.75rem 1rem rgb(42 63 140 / 0.18);
+  }
+  .ty-sheet:has(:focus-visible) {
+    outline: 0.25rem solid var(--focus);
+  }
+  .ty-paper {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    outline: none;
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    line-height: 1.3;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .ty-paper:lang(ar) {
+    line-height: 1.6;
+  }
+  .ty-caret {
+    display: inline-block;
+    width: 0.09em;
+    height: 0.95em;
+    margin-inline-start: 0.05em;
+    border-radius: 99px;
+    background: var(--color-orange);
+    vertical-align: -0.14em;
+    animation: ty-caret calc(1.1s / var(--z1-speed, 1)) steps(2, jump-none) infinite;
+  }
+  .ty-tools {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .ty-write[data-tools='column'] > .ty-tools,
+  .ty-write[data-tools='block'] > .ty-tools {
+    display: grid;
+    align-content: center;
+  }
+  .ty-write[data-tools='block'] > .ty-tools {
+    grid-template-columns: auto auto;
+  }
+  .ty-size {
+    width: 4rem;
+  }
+  .ty-size > * {
+    padding-inline: 0;
+  }
+  .ty-size small {
+    font-size: 1rem;
+  }
+  .ty-size big {
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  /* ---------- Paper ---------- */
+
+  .ty-boxes {
+    display: flex;
+    align-items: center;
+    gap: 1.5mm;
+    margin-inline-start: 6mm;
+  }
+  .ty-boxes > span {
+    display: grid;
+    place-items: center;
+    width: var(--box);
+    height: calc(var(--box) * 1.2);
+    border: 0.4mm solid #333;
+    border-radius: 2mm;
+  }
+  .ty-boxes > * {
+    font: 600 calc(var(--box) * 0.75) / 1.2 var(--font-display);
+  }
+  .ty-boxes > b {
+    min-width: 3mm;
+    text-align: center;
+  }
+  .ty-boxes > [data-trace] {
+    color: #b5b5b5;
+  }
+
+  @keyframes ty-set {
+    from {
+      transform: translateY(-30%) scale(1.25);
+    }
+  }
+  @keyframes ty-shake {
+    25% {
+      transform: translateX(-12%);
+    }
+    75% {
+      transform: translateX(12%);
+    }
+  }
+  @keyframes ty-cheer {
+    40% {
+      transform: translateY(-10%) scale(1.06);
+    }
+  }
+  @keyframes ty-boing {
+    from {
+      transform: scale(0.2);
+      opacity: 0;
+    }
+    55% {
+      transform: scale(1.12, 0.92);
+      opacity: 1;
+    }
+    78% {
+      transform: scale(0.95, 1.06);
+    }
+  }
+  @keyframes ty-caret {
+    50% {
+      opacity: 0.1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ty-words *,
+    .ty-words[data-done] .ty-word,
+    .ty-free *,
+    .ty-caret {
+      animation: none !important;
+    }
+  }
+}

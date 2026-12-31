@@ -653,6 +653,63 @@ export default {
       for (const t of spots.filter((t) => t <= 180)) puff(t);
     }),
 
+  'table-games': () =>
+    draw('reward-table-games', (a) => {
+      const GRASS: Ramp = { light: '#B9EE90', base: '#63C765', deep: '#2F9F5C', shade: '#15694E' };
+      // The top is a square that reaches away from us: `u` runs across it, `v` from the front to the back.
+      const spot = (u: number, v: number): Pt => {
+        const near = 1 / (1 + v * 0.56);
+        return [256 + (u - 0.5) * 440 * near, 306 - ((1 - near) / 0.359) * 92];
+      };
+      const field = (u: number, v: number, w: number, h = w) => `M${[[u, v], [u, v + h], [u + w, v + h], [u + w, v]].map(([x, y]) => list(...spot(x, y))).join('L')}Z`;
+
+      for (const [x, foot] of [[140, 132], [372, 380]] as const) leg(a, x, 250, foot, far(CORAL), { floor: 440, w: 28, wood: far(WOOD) });
+      const drawer = roundRect(70, 316, 372, 66, 14);
+      mass(a, drawer, WOOD, 6, () => a.flat('M40 300H480V340H40Z', WOOD.shade, 0.3));
+      mass(a, roundRect(166, 336, 180, 38, 9), SUN, 4);
+      handle(a, 256, 348, 13, SUN.shade);
+      for (const [x, foot] of [[70, 58], [442, 454]] as const) leg(a, x, 312, foot, CORAL, { w: 36, share: 0.26 });
+
+      const [[l, front], [r]] = [spot(0, 0), spot(1, 0)];
+      const [[bl, back], [br]] = [spot(0, 1), spot(1, 1)];
+      const round = `M${list(bl + 12, back)}H${fix(br - 12)}Q${list(br + 2, back, br + 8, back + 12)}L${list(r + 4, front - 8)}Q${list(r + 10, front, r + 8, front + 12)}Q${list(r + 6, front + 26, r - 10, front + 26)}H${fix(l + 10)}Q${list(l - 6, front + 26, l - 8, front + 12)}Q${list(l - 10, front, l - 4, front - 8)}L${list(bl - 8, back + 12)}Q${list(bl - 2, back, bl + 12, back)}Z`;
+      mass(a, round, WOOD, 6, () => a.flat(`M0 ${fix(front + 2)}H512V400H0Z`, WOOD.deep, 0.65));
+      gleam(a, `M${list(l + 4, front)}H${fix(r - 4)}`, 4, 0.7);
+      a.flat(field(0.07, 0.08, 0.86, 0.84), LINEN.base);
+      const [size, deep] = [0.86 / 8, 0.84 / 8];
+      const squares = Array.from({ length: 64 }, (_, i) => i).filter((i) => (i + Math.floor(i / 8)) % 2);
+      a.flat(squares.map((i) => field(0.07 + (i % 8) * size, 0.08 + Math.floor(i / 8) * deep, size, deep)).join(''), a.linear([[0, GRASS.base], [1, GRASS.deep]], 40));
+
+      /** A round piece of wood that lies on the board. */
+      const disc = (u: number, v: number, paint: Paint, rx = 27, h = 13) => {
+        const [x, y] = spot(u, v);
+        const p = rampFor(paint);
+        const ry = rx * 0.4;
+        a.dot(x + 8, y + 5, rx * 1.05, ry * 1.05, GRASS.shade, 0.35);
+        a.flat(wall(x, y - h, y, rx, ry), rod(a, paint));
+        a.dot(x, y - h, rx, ry, mix(p.base, p.light, 0.55)).dot(x, y - h, rx * 0.62, ry * 0.6, p.deep, 0.6).dot(x, y - h + 1.4, rx * 0.58, ry * 0.52, p.base);
+      };
+      disc(0.29, 0.86, 'snow', 21, 10);
+      disc(0.55, 0.8, CORAL, 21, 10);
+      disc(0.55, 0.36, 'snow', 25, 12);
+
+      // Zero and One play against each other.
+      const [zx, zy] = spot(0.23, 0.36);
+      disc(0.23, 0.36, CORAL, 46, 18);
+      a.flat(wall(zx, zy - 30, zy - 16, 30, 11), rod(a, CORAL)).dot(zx, zy - 30, 30, 11, CORAL.light);
+      a.ring(zx, zy - 92, 47, 62, 27, CORAL);
+      const [ox, oy] = spot(0.8, 0.44);
+      disc(0.8, 0.44, SUN, 42, 17);
+      mass(a, `M${ox - 28} ${oy - 18}C${ox - 14} ${oy - 34} ${ox - 15} ${oy - 70} ${ox - 18} ${oy - 104}H${ox + 18}C${ox + 15} ${oy - 70} ${ox + 14} ${oy - 34} ${ox + 28} ${oy - 18}Q${ox} ${oy - 8} ${ox - 28} ${oy - 18}Z`, SUN, 7);
+      a.shine(ox - 8, oy - 66, 4, 20, 3, 0.75);
+      const crown = `M${ox - 24} ${oy - 110}L${ox - 36} ${oy - 144}Q${ox - 37} ${oy - 151} ${ox - 30} ${oy - 148}L${ox - 14} ${oy - 134}L${ox - 4} ${oy - 160}Q${ox} ${oy - 166} ${ox + 4} ${oy - 160}L${ox + 14} ${oy - 134}L${ox + 30} ${oy - 148}Q${ox + 37} ${oy - 151} ${ox + 36} ${oy - 144}L${ox + 24} ${oy - 110}Z`;
+      mass(a, crown, GOLD, 5);
+      a.flat(roundRect(ox - 27, oy - 117, 54, 16, 8), rod(a, CORAL));
+      for (const [dx, dy] of [[-36, -150], [0, -166], [36, -150]] as const) a.ball(ox + dx, oy + dy, 7, 7, 'coral');
+      disc(0.42, 0.1, SUN, 29, 13);
+      disc(0.42, 0.1, SUN, 29, 26);
+    }),
+
   'lamp-moon': () =>
     draw('reward-lamp-moon', (a) => {
       const pale: Ramp = { light: '#FFFBE4', base: '#FFE48F', deep: '#F8B848', shade: SUN.shade };

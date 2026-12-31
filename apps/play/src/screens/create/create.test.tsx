@@ -167,7 +167,7 @@ it('keeps what was there before every visit, however soon somebody comes back', 
 it('says so when a game or a template is not here', async () => {
   const opened = await open('/create/edit/elsewhere');
   await heading('This activity is not on this device');
-  opened.go('/create/new/chess');
+  opened.go('/create/new/no-such-game');
   await heading('This game is not available here');
 }, 60_000);
 
