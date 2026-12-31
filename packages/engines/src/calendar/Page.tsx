@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { stripTashkeel } from '@zero1/core';
 import { Icon } from '@zero1/art';
 import { FitText, usePress, type StageEnv } from '@zero1/engine-sdk';
 import { columnOf, lengthOf, monthOf, placeOf, rowsOf, seasonOf, WEEK, weekdayOf, weekFrom, yearOf, type FirstDay } from './dates.ts';
@@ -56,7 +57,10 @@ export function Page({ room, rows, env, words, page, pages, firstDay, dayLook, h
   const landing = useRef<number | null>(null);
   const days = lengthOf(page);
   const first = placeOf({ page, day: 1 }, firstDay).column;
-  const isShort = cell.width < 92;
+  // A long name in a narrow column would be tiny, and every name a size of its own.
+  const isShort = cell.width < 128;
+  const heads = weekFrom(firstDay).map((weekday) => ({ weekday, name: t(isShort ? words.shortDay(weekday) : words.day(weekday)) }));
+  const longest = Math.max(...heads.map(({ name }) => stripTashkeel(name).length));
   const month = monthOf(page);
   const canTurn = (by: Turn) => (by < 0 ? page > pages[0] : page < pages[1]);
   const isLocked = env.paused || env.reveal;
@@ -124,13 +128,13 @@ export function Page({ room, rows, env, words, page, pages, firstDay, dayLook, h
         <TurnButton by={1} label={t(S.turnOn)} isThere={pages[0] < pages[1]} isOff={!canTurn(1)} isCalling={callTurn === 1} onTurn={onTurn} />
       </div>
       <div key={page} ref={sheet} className="cal-sheet" onKeyDown={walk}>
-        <div className="cal-heads" data-calling={headsCall || undefined}>
-          {weekFrom(firstDay).map((weekday, column) => (
+        <div className="cal-heads" data-calling={headsCall || undefined} style={{ '--letters': longest } as CSSProperties}>
+          {heads.map(({ weekday, name }, column) => (
             <Pressed
               key={weekday} className="cal-head" data-head={weekday} data-state={headState?.(weekday) ?? 'idle'} data-lane={lane?.column === column || undefined}
               aria-label={t(words.day(weekday))} tabIndex={weekday === weekdayOf({ page, day: Math.min(cursor, days) }) ? 0 : -1} onPress={(head) => onHead(weekday, head)}
             >
-              <span className="cal-head-cap"><FitText>{t(isShort ? words.shortDay(weekday) : words.day(weekday))}</FitText></span>
+              <span className="cal-head-cap"><FitText>{name}</FitText></span>
             </Pressed>
           ))}
         </div>

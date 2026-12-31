@@ -1,5 +1,5 @@
-import { Fragment, useEffect, useEffectEvent, useRef, type CSSProperties } from 'react';
-import { FitPieces, Tile, useChoices, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { Fragment, useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react';
+import { FitPieces, heard, Tile, useChoices, useEnding, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { clamp } from '../kit/pictures.ts';
 import type { PickRound, ShopConfig } from './logic.ts';
@@ -19,7 +19,15 @@ export function Choice({ round, env, api }: Pick<StageProps<ShopConfig, PickRoun
   const { width, height } = useStageSize(stage);
   const isAdding = task === 'total';
   const ids = isAdding ? sums.map((sum) => `${sum}`) : goods.map((_, i) => `${i}`);
-  const choices = useChoices({ env, api, ids, answerId: `${answer}`, question: task });
+  const [isHeard, setHeard] = useState(false);
+  /** What was chosen is said once more, with its price. */
+  const onRight = () => {
+    const said = isAdding ? words.say(answer) : nameOf(answer);
+    api.announce(said);
+    void heard(api.say(said), env.speed).then(() => setHeard(true));
+  };
+  const choices = useChoices({ env, api, ids, answerId: `${answer}`, question: task, onRight });
+  useEnding(choices.isSolved, isHeard, env, api);
 
   const begin = useEffectEvent(() => {
     void api.say(spoken(S[task]));

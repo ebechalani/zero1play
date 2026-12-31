@@ -41,7 +41,7 @@ export function Place({ round, env, api }: StageProps<NumberLineConfig, PlaceRou
   const box = useRef<HTMLDivElement>(null);
   const flag = useRef<HTMLDivElement>(null);
   /** The finger: where it is, and how far beside the pole it took hold of the flag. */
-  const finger = useRef<{ x: number; startX: number; grab: number; hasMoved: boolean } | null>(null);
+  const finger = useRef<{ id: number; x: number; startX: number; grab: number; hasMoved: boolean } | null>(null);
   const size = useStageSize(box);
   const shows = (mark: number) => showsNumber({ ...round, mode: 'place' }, mark);
   const letters = Math.max(...marksOf(line).filter(shows).map((mark) => write(mark).length));
@@ -94,7 +94,7 @@ export function Place({ round, env, api }: StageProps<NumberLineConfig, PlaceRou
   /** A finger that waits at the end of a cut ruler walks along it. */
   const [walk, setWalk] = useState(0);
   useEffect(() => {
-    if (walk === 0 || !isHeld || !shape) return;
+    if (walk === 0 || !isHeld || !shape || env.paused) return;
     const timer = setInterval(() => setPushed((before) => Math.min(shape.length - size.width, Math.max(0, before + walk * shape.gap))), WALK / env.speed);
     return () => clearInterval(timer);
   });
@@ -108,7 +108,7 @@ export function Place({ round, env, api }: StageProps<NumberLineConfig, PlaceRou
     if (isClosed || !shape || finger.current || event.button !== 0 || (event.target as Element).closest('.nl-end')) return;
     const x = xIn(event);
     const isOnFlag = flag.current!.contains(event.target as Node);
-    finger.current = { x, startX: x, grab: isOnFlag ? x + push - flagX : 0, hasMoved: !isOnFlag };
+    finger.current = { id: event.pointerId, x, startX: x, grab: isOnFlag ? x + push - flagX : 0, hasMoved: !isOnFlag };
     event.currentTarget.setPointerCapture(event.pointerId);
     setWrong(false);
     setHeld(true);
@@ -116,25 +116,26 @@ export function Place({ round, env, api }: StageProps<NumberLineConfig, PlaceRou
     else follow();
   };
   const drag = (event: PointerEvent<HTMLDivElement>) => {
-    if (!finger.current || !shape) return;
+    if (finger.current?.id !== event.pointerId || !shape || env.paused) return;
     finger.current.x = xIn(event);
     if (Math.abs(finger.current.x - finger.current.startX) > 5) finger.current.hasMoved = true;
     if (!finger.current.hasMoved) return;
     follow();
     setWalk(!shape.isCut ? 0 : finger.current.x < END ? -1 : finger.current.x > size.width - END ? 1 : 0);
   };
-  const lift = (isDropped: boolean) => {
+  /** Only the finger that holds the flag can let it go. */
+  const lift = (event: PointerEvent, isDropped: boolean) => {
     const was = finger.current;
+    if (was?.id !== event.pointerId) return;
     finger.current = null;
     setHeld(false);
     setWalk(0);
-    if (!was) return;
     // Not `at`: the last movement may not have been drawn yet.
     if (isDropped && was.hasMoved && !isClosed) plant(under(was));
-    else if (!isClosed) {
+    else if (!isShown) {
       setAt(null);
       // Only touched: it tells which number it carries.
-      if (isDropped && !was.hasMoved) void api.say(write(value));
+      if (isDropped && !was.hasMoved && !isClosed) void api.say(write(value));
     }
   };
 
@@ -171,7 +172,7 @@ export function Place({ round, env, api }: StageProps<NumberLineConfig, PlaceRou
         ref={box} env={env} shape={shape} push={push} width={size.width}
         friend={value - line.from > lengthOf(line) / 2 ? 'start' : 'end'} mood={isShown ? 'happy' : isWrong ? 'thinking' : 'idle'}
         data-free={!isClosed || undefined} data-held={isHeld || undefined}
-        onPointerDown={down} onPointerMove={drag} onPointerUp={(event) => { drag(event); lift(true); }} onPointerCancel={() => lift(false)}
+        onPointerDown={down} onPointerMove={drag} onPointerUp={(event) => { drag(event); lift(event, true); }} onPointerCancel={(event) => lift(event, false)}
         ends={shape && !isShown && help < 2 && (
           <>
             <End top={shape.top + shape.thick * 0.45} side="start" label={t(S.back)} isOff={push < 1} onPress={() => setPushed(Math.max(0, push - size.width * 0.5))} />

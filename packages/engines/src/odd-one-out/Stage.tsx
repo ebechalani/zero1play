@@ -42,23 +42,30 @@ export function Stage({ round, env, api }: StageProps<OddConfig, OddRound>) {
     await heard(api.say(reason), env.speed);
   });
   const { speed, reveal } = env;
+  /** The sentence at the end is said once, also when somebody opens a menu in the middle of it. */
+  const telling = useRef<Promise<void>>(undefined);
+  const isResting = env.paused && !reveal;
   useEffect(() => {
-    if (now === 'ask' || now === 'over') return;
+    if (now === 'ask' || now === 'over' || isResting) return;
     let isGone = false;
     const goOn = (next: Phase) => !isGone && setPhase(next);
     // The shown solution stays as it is until the player goes on.
-    if (now === 'together') void tell().then(() => !reveal && goOn('bye'));
+    if (now === 'together') void (telling.current ??= tell()).then(() => !reveal && goOn('bye'));
     const timer = now === 'together' ? undefined : setTimeout(goOn, (now === 'found' ? JOY : LEAVING) / speed, now === 'found' ? 'together' : 'over');
     return () => {
       isGone = true;
       clearTimeout(timer);
     };
-  }, [now, speed, reveal]);
+  }, [now, speed, reveal, isResting]);
 
   const others = things.flatMap((_, i) => (i === odd ? [] : i));
   /** The second hint: one that belongs steps aside, best one that nobody has tried. */
   const aside = isAsking && env.hint > 1 ? (others.find((i) => !tried.includes(i)) ?? others[0]) : -1;
-  const help = useEffectEvent(() => void (isAsking && api.say(env.hint === 1 ? question : S.aside)));
+  const help = useEffectEvent(() => {
+    if (!isAsking) return;
+    sounds.stop();
+    void api.say(env.hint === 1 ? question : S.aside);
+  });
   useEffect(() => {
     if (env.hint > 0) help();
   }, [env.hint]);

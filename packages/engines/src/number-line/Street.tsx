@@ -5,7 +5,7 @@ import { AnswerStage } from './AnswerStage.tsx';
 import { HouseToy, type HouseToyProps } from './HouseToy.tsx';
 import type { NumberLineConfig } from './logic.ts';
 import { S } from './strings.ts';
-import type { StreetRound } from './street.ts';
+import { toldAfter, type StreetRound } from './street.ts';
 import { TUNE } from './tune.ts';
 import { useAnswer } from './useAnswer.ts';
 
@@ -34,6 +34,7 @@ export function Street({ round: { houses, gaps, step, choices, answer: kind }, e
   const answering = useAnswer({
     env,
     answer,
+    also: open.map((gap) => houses[gap]),
     onAnswer: (value, tile) => {
       // With two empty houses a number may also belong to the other one.
       const at = open.find((gap) => houses[gap] === value);
@@ -44,7 +45,7 @@ export function Street({ round: { houses, gaps, step, choices, answer: kind }, e
       setChosen(null);
       api.sparkle(street.current?.querySelectorAll('.nl-house')[at] ?? tile);
       if (next.length < gaps.length) void api.say(String(value));
-      else void heard(api.say(houses.join(', ')), env.speed).then(() => setHeard(true));
+      else void heard(api.say(toldAfter(houses, at).join(', ')), env.speed).then(() => setHeard(true));
       return true;
     },
   });

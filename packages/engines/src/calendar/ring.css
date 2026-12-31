@@ -57,6 +57,8 @@
   .cal-steps-hub[data-stacked] { flex-direction: column; gap: 0; padding: calc(var(--hub) * 0.1) calc(var(--hub) * 0.08) calc(var(--hub) * 0.12); }
   .cal-steps-hub[data-stacked] > .cal-steps-text { height: calc(var(--hub) * 0.8); }
   .cal-steps-hub > svg { position: absolute; bottom: calc(var(--hub) * 0.09); right: calc(var(--hub) * 0.1); width: calc(var(--hub) * 0.22); height: calc(var(--hub) * 0.22); color: #1b46b8; }
+  /* Below the words there is no room for it, but beside the number. */
+  .cal-steps-hub[data-stacked] > svg { top: calc(var(--hub) * 0.12); bottom: auto; }
 
   .cal-marker { position: absolute; top: 0; left: 0; z-index: 3; width: 0; height: 0; pointer-events: none; transition: transform calc(260ms / var(--z1-speed, 1)) ease-in-out; }
   .cal-marker > svg { position: absolute; width: calc(var(--piece-h) * 1.02); height: calc(var(--piece-h) * 1.02); left: calc(var(--piece-h) * -0.51); top: calc(var(--piece-h) * -0.58); }

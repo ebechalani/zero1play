@@ -51,7 +51,6 @@ export function useLights({ round, env, api, friend }: { round: LightRound; env:
     if (!isActive || step === old || step < 0 || step > steps) return;
     const before = distance(addLights(latest.current, steps), goal);
     show(lamp, step);
-    api.note(PITCH[LAMPS[lamp]] + step * 12 / steps, { instrument: 'glasspad', seconds: 0.5, volume: step > 0 ? 0.8 : 0.35 });
     // Away from what is needed: a second thought is welcome, but it was not right the first time.
     if (Math.abs(step - wanted[lamp]) > Math.abs(old - wanted[lamp])) api.attempt({ question: LAMPS[lamp], correct: false, quiet: true });
     const color = addLights(latest.current, steps);
@@ -64,6 +63,7 @@ export function useLights({ round, env, api, friend }: { round: LightRound; env:
       api.announce(t(S.mixture, { color: t(COLORS[nameOf(color)]), close: t(S.same) }));
       return void heard(api.say(lessonOf()), speed).then(() => setHeard(true));
     }
+    api.note(PITCH[LAMPS[lamp]] + step * 12 / steps, { instrument: 'glasspad', seconds: 0.5, volume: step > 0 ? 0.8 : 0.35 });
     const isDark = latest.current.every((step) => step === 0);
     const text = isDark ? null : far < tolerance + NEAR ? S.near : far < before ? S.closer : null;
     setVerdict({ text, mood: isDark ? 'curious' : text ? 'hopeful' : 'puzzled' });

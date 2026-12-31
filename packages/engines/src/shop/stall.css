@@ -144,7 +144,7 @@
   }
   .shop-things > .shop-good,
   .shop-good-place {
-    --tag: clamp(1.125rem, min(var(--stall-w) * 0.075, var(--stall-h) * 0.13), 2.5rem);
+    --tag: clamp(1.25rem, min(var(--stall-w) * 0.09, var(--stall-h) * 0.18), 3rem);
     --room: 215;
     flex: 1 1 50%;
     min-width: 0;

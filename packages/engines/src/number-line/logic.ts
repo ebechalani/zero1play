@@ -99,7 +99,7 @@ function misread(rng: Rng, line: Line, value: number, count: number): number[] {
 
 const INSTRUCTIONS = {
   neighbours: text('Which number lives here?', 'Quel nombre habite ici ?', 'أَيُّ عَدَدٍ يَسْكُنُ هُنَا؟'),
-  missing: text('Which numbers live here?', 'Quels nombres habitent ici ?', 'أَيُّ أَعْدَادٍ تَسْكُنُ هُنَا؟'),
+  missing: text('Who is missing in this street?', 'Qui manque dans cette rue ?', 'مَنْ يَنْقُصُ فِي هٰذَا الشَّارِع؟'),
   read: text('Which number is the flag on?', 'Sur quel nombre est le drapeau ?', 'عَلَى أَيِّ عَدَدٍ يَقِفُ الْعَلَم؟'),
   place: text('Where does the flag go?', 'Où va le drapeau ?', 'أَيْنَ مَكَانُ الْعَلَم؟'),
   open: text('Where does this number belong?', 'Où va ce nombre ?', 'أَيْنَ مَكَانُ هٰذَا الْعَدَد؟'),

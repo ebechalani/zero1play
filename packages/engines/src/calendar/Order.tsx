@@ -15,6 +15,8 @@ import { useWords } from './useWords.ts';
 /** So many names are said before the gap. */
 const LEAD = 3;
 const SCALE = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19];
+/** Milliseconds from one piece to the next, when a full ring hops. */
+const WAVE = 150;
 
 /** A place needs another id than the piece that belongs there. */
 const placeOf = (item: number) => `place ${item}`;
@@ -40,10 +42,14 @@ export function Order({ round, config, env, api }: StageProps<CalendarConfig, Or
   const before = next === undefined ? [] : order.slice(Math.max(0, order.indexOf(next) - LEAD), order.indexOf(next));
   const question = words.spoken(S.next, { names: before.map(name).join(env.lang === 'ar' ? '، ' : ', ') });
   const voice = useVoice(env, api, question);
-  // At the end everything hops once, from the top around.
+  const finish = () => voice.end(words.spoken(WHOLE[ring]));
+  // At the end everything hops once, from the top around. Then the whole ring gets its sentence.
   const wave = useHops({
-    steps: order.length, isGoing: isFull, env,
-    onStep: (step) => api.note(60 + SCALE[step - 1], { instrument: 'marimba', seconds: 0.35 }),
+    steps: order.length, isGoing: isFull, env, pace: WAVE,
+    onStep(step) {
+      api.note(60 + SCALE[step - 1], { instrument: 'marimba', seconds: 0.35 });
+      if (step === order.length) finish();
+    },
   });
   useEnding(isFull, voice.isHeard, env, api);
 
@@ -60,7 +66,7 @@ export function Order({ round, config, env, api }: StageProps<CalendarConfig, Or
     api.sparkle(target);
     setPlaced([...placed, piece]);
     setTried([]);
-    if (waiting.length === 1) voice.end(words.spoken(WHOLE[ring]));
+    if (waiting.length === 1 && env.reducedMotion) finish();
     return true;
   };
 

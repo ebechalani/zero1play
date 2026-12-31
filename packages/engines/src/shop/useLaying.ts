@@ -1,7 +1,7 @@
 // The rules of the counter: what lies on the tray, what is too much, and when it is right.
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { LocalizedText } from '@zero1/core';
-import { heard, useEnding, type Drop, type StageApi, type StageEnv } from '@zero1/engine-sdk';
+import { heard, showPace, useEnding, type Drop, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { LayRound } from './rounds.ts';
 import { isNote, sumOf, SYSTEMS } from './money.ts';
@@ -13,7 +13,7 @@ export const TRAY = 'tray';
 export const HOME = 'home';
 type Thing = Laid<string>;
 
-/** Milliseconds between two pieces when the answer is shown, and until the bell asks for a touch. */
+/** Milliseconds between two pieces when the answer is shown (at most), and until the bell asks for a touch. */
 const TELLING = 520;
 const REST = 4500;
 /** Milliseconds to look at the shorter way to pay. */
@@ -45,6 +45,8 @@ export function useLaying({ round, env, api, words, things, tray }: LayingOption
   const [laid, setLaid] = useState<readonly Thing[]>([]);
   const latest = useRef(laid);
   const count = useRef(0);
+  /** The second of two quick fingers finds the round closed, even before it is drawn again. */
+  const isOver = useRef(false);
   const [isRight, setRight] = useState(false);
   const [isHeard, setHeard] = useState(false);
   /** What lay there when the bell rang last, and was not right. Then the sum is no secret any more. */
@@ -87,6 +89,7 @@ export function useLaying({ round, env, api, words, things, tray }: LayingOption
   /* ---------- What children do ---------- */
 
   const finish = () => {
+    isOver.current = true;
     const isFew = fewest !== null && latest.current.length <= fewest;
     api.attempt({ question: task, correct: true });
     api.sparkle(tray());
@@ -96,6 +99,7 @@ export function useLaying({ round, env, api, words, things, tray }: LayingOption
     void heard(Promise.all([say(last), wait(fewest !== null && !isFew ? LOOK / speed : 0)]), speed).then(() => setHeard(true));
   };
   const drop = ({ pieceId, targetId }: Pick<Drop, 'pieceId' | 'targetId'>): boolean | void => {
+    if (isOver.current) return false;
     const lying = latest.current.find(({ id }) => id === pieceId);
     if (lying) {
       // It was only lifted a little and put back.
@@ -112,7 +116,8 @@ export function useLaying({ round, env, api, words, things, tray }: LayingOption
       void say(task === 'spend' ? S.tooDear : S.tooMuch);
       return false;
     }
-    ring(thing.value);
+    // The last one is followed by the sound of a right answer at once.
+    if (!hasSum || now !== goal) ring(thing.value);
     // From a till only a copy goes to the tray.
     put([...latest.current, isTill ? { id: `${pieceId}-${count.current++}`, value: thing.value } : thing]);
     if (!hasSum) return api.announce(t(S.pieces, { n: latest.current.length }));
@@ -121,7 +126,7 @@ export function useLaying({ round, env, api, words, things, tray }: LayingOption
     else void say(words.say(from + now));
   };
   const check = () => {
-    if (!isActive) return;
+    if (!isActive || isOver.current) return;
     api.note(88, { instrument: 'glock', seconds: 0.8 });
     const now = valueOf(latest.current);
     if (now === goal) return finish();
@@ -137,8 +142,8 @@ export function useLaying({ round, env, api, words, things, tray }: LayingOption
 
   const way = isRight ? null : wayTo(laid, supply, goal, isTill);
   const steps = way ? [...way.back, ...way.add] : [];
-  // The first hint shows what comes next, or the sum where it is a secret. The second one shows everything.
-  const wanted = reveal || hint === 0 ? [] : hint > 1 ? steps : hasSum ? steps.slice(0, 1) : [];
+  // The first hint shows what comes next, and the sum where it is a secret. The second one shows everything.
+  const wanted = reveal || hint === 0 ? [] : hint > 1 ? steps : steps.slice(0, 1);
 
   const showNext = useEffectEvent(() => {
     if (!way || steps.length === 0) return;
@@ -148,9 +153,12 @@ export function useLaying({ round, env, api, words, things, tray }: LayingOption
     ring(thing.value);
     put([...laid, isTill ? { id: `${next}-${count.current++}`, value: thing.value } : thing]);
   });
+  /** All steps have the pace of the first one. A long way, also at a slow speed, is over before the player goes on. */
+  const pace = useRef(0);
+  const paceOf = useEffectEvent(() => (pace.current ||= showPace(steps.length, TELLING / speed)));
   useEffect(() => {
     if (!reveal || valueOf(laid) === goal) return;
-    const timer = setTimeout(showNext, TELLING / speed);
+    const timer = setTimeout(showNext, paceOf());
     return () => clearTimeout(timer);
   }, [reveal, laid, goal, speed]);
 

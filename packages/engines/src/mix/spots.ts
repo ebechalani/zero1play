@@ -7,9 +7,9 @@ export type Lamp = (typeof LAMPS)[number];
 export type Lights = readonly number[];
 
 /** The bit of light that is always there in a theatre, so that nobody disappears in the dark. */
-const DARK: Rgb = [0.02, 0.024, 0.06];
-/** Every step of a lamp looks like the same step to our eyes. For that the light has to grow faster and faster. */
-const brightness = (step: number, steps: number) => (step / steps) ** 2.2;
+const DARK: Rgb = [0.014, 0.017, 0.036];
+/** Every step of a lamp looks like about the same step to our eyes: the light grows faster and faster. The first of five can still be seen on a dark tablet. */
+const brightness = (step: number, steps: number) => (step / steps) ** 1.8;
 /** What each lamp really sends out: strong toy colours, and together exactly white. */
 const COLORS: readonly Rgb[] = [
   [0.94, 0.035, 0.03],

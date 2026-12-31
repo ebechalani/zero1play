@@ -37,6 +37,8 @@ export function Stage({ round, roundIndex, roundCount, env, api }: StageProps<Fa
   const [isTold, setTold] = useState(false);
   const isShown = found !== null || env.reveal;
   const isOpen = !isShown && !env.paused;
+  /** A menu is open: nobody walks or talks on behind it. */
+  const isResting = env.paused && !env.reveal;
   const goal = found ?? to;
   const marks = useMarks(env.speed);
   const [tried, setTried] = useState<readonly string[]>([]);
@@ -55,11 +57,11 @@ export function Stage({ round, roundIndex, roundCount, env, api }: StageProps<Fa
   const [walked, setWalked] = useState(0);
   const isWalking = isHelped || isShown;
   useEffect(() => {
-    if (!isWalking || walked >= last) return;
+    if (!isWalking || isResting || walked >= last) return;
     const pace = env.reducedMotion ? 0 : isShown && !env.reveal ? 260 : showPace(way.ids.length + 1, STEP / env.speed);
     const timer = setTimeout(() => setWalked(env.reducedMotion ? last : walked + 1), walked === 0 && !env.reducedMotion ? 200 : pace);
     return () => clearTimeout(timer);
-  }, [isWalking, isShown, walked, last, way.ids.length, env.reveal, env.reducedMotion, env.speed]);
+  }, [isWalking, isResting, isShown, walked, last, way.ids.length, env.reveal, env.reducedMotion, env.speed]);
   const lit = isWalking ? way.ids.slice(0, Math.min(walked, last)) : [];
   const isThere = isShown && walked >= way.ids.length;
 
@@ -83,15 +85,18 @@ export function Stage({ round, roundIndex, roundCount, env, api }: StageProps<Fa
     api.sparkle(element);
     api.announce(words.fact(from, id));
   };
+  const isSaid = useRef(false);
   const finish = useEffectEvent(async () => {
+    if (isSaid.current) return;
+    isSaid.current = true;
     await heard(api.say(aloud.fact(from, goal)), env.speed);
     setTold(true);
   });
   useEffect(() => {
-    if (!isThere) return;
+    if (!isThere || isResting) return;
     const timer = setTimeout(() => void finish(), 350 / env.speed);
     return () => clearTimeout(timer);
-  }, [isThere, env.speed]);
+  }, [isThere, isResting, env.speed]);
 
   const choose = (one: Kin, tile: HTMLElement) => {
     if (!isOpen) return;

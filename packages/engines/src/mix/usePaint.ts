@@ -23,6 +23,12 @@ const HINTS = {
   white: { more: MORE.moreWhite, less: MORE.lessWhite },
   black: { more: MORE.moreBlack, less: MORE.lessBlack },
 };
+/** What two paints make in equal parts, by the paints that are in it. */
+const LESSONS: Record<string, LocalizedText> = {
+  '11000': S.orangePaint, '01100': S.greenPaint, '10100': S.violetPaint,
+  '10010': S.pinkPaint, '01010': S.lightYellowPaint, '00110': S.lightBluePaint,
+  '10001': S.darkRedPaint, '01001': S.olivePaint, '00101': S.darkBluePaint, '00011': S.greyPaint,
+};
 
 const NOTHING: Recipe = PAINTS.map(() => 0);
 const plus = (recipe: Recipe, paint: Paint, by: number): Recipe => recipe.map((drops, i) => drops + by * only(paint)[i]);
@@ -173,7 +179,7 @@ export function usePaint({ round, env, api, pool, drip, friend }: PaintOptions) 
       api.sparkle(friend());
       api.announce(t(S.mixture, { color: t(COLORS[nameOf(color)]), close: t(S.same) }));
       const uses = mixed.map((drops) => (drops > 0 ? 1 : 0)).join('');
-      const lesson = { '11000': S.orangePaint, '01100': S.greenPaint, '10100': S.violetPaint }[uses];
+      const lesson = LESSONS[uses];
       const isPlain = new Set(mixed.filter((drops) => drops > 0)).size === 1;
       const words = lesson && isPlain ? spoken(lesson) : spoken(S.made, { color: spoken(COLORS[nameOf(color)]) });
       void heard(api.say(words), speed).then(() => setHeard(true));

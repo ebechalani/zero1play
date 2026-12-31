@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Resource } from '@zero1/core';
 import type { StageApi, StageEnv } from '@zero1/engine-sdk';
 
@@ -7,10 +7,11 @@ const BEFORE = 700;
 const EACH = 900;
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-/** Plays the sounds of all things, one after the other, as soon as the friend has finished. Returns who is heard now, and how to begin again. */
+/** Plays the sounds of all things, one after the other, as soon as the friend has finished. Returns who is heard now, and how to begin again or stop. */
 export function useSounds(resources: readonly (Resource | undefined)[], isOn: boolean, { speed }: Pick<StageEnv, 'speed'>, api: Pick<StageApi, 'say' | 'playSound' | 'sayResource'>) {
   const [turn, setTurn] = useState(0);
   const [heard, setHeard] = useState<number | null>(null);
+  const stop = useRef(() => {});
   const play = useEffectEvent(async (isGone: () => boolean) => {
     await wait(turn === 0 ? BEFORE / speed : 0);
     if (isGone()) return;
@@ -28,10 +29,12 @@ export function useSounds(resources: readonly (Resource | undefined)[], isOn: bo
     if (!isOn) return;
     let isGone = false;
     void play(() => isGone);
-    return () => {
+    stop.current = () => {
       isGone = true;
       setHeard(null);
     };
+    return () => stop.current();
   }, [isOn, turn]);
-  return { heard, again: () => setTurn(turn + 1) };
+  /** A hint in words is heard alone. */
+  return { heard, again: () => setTurn(turn + 1), stop: () => stop.current() };
 }

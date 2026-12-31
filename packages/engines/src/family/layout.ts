@@ -93,7 +93,7 @@ export interface Tree {
 
 export const BIGGEST = 170;
 /** Names are not smaller than this on a phone. Only below a tiny face they are, because they would hide it. */
-const SMALLEST_LABEL = 17;
+const SMALLEST_LABEL = 22;
 /** Half of a name hangs below the face. Then a ribbon needs some room before the next face begins. */
 const LABEL = 0.23;
 const RIBBON = 0.16;

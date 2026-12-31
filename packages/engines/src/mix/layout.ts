@@ -45,7 +45,7 @@ export function planPaintStage({ width, height, scale, tubes }: { width: number;
     const words = clamp(tall * 0.55, 56, 130);
     bubble = { x: friend.width + GAP, y: (tall - words) / 2, width: Math.min(width - friend.width - GAP, words * 3.4), height: words };
     right = { x: 0, y: tall + GAP, width, height: height - tall - GAP };
-    shelfHeight = clamp(height * 0.31 * bigger, 118, 340);
+    shelfHeight = Math.max(118, Math.min(height * 0.34 * bigger, height * 0.39, 340));
   }
   const shelfWidth = Math.min(right.width, tubes * shelfHeight * 0.56);
   const shelf: Box = { x: right.x + (right.width - shelfWidth) / 2, y: right.y, width: shelfWidth, height: shelfHeight };
@@ -76,7 +76,7 @@ export interface LightPlan {
 
 export function planLightStage({ width, height, scale, hasButtons }: { width: number; height: number; scale: number; hasButtons: boolean }): LightPlan {
   const bigger = Math.sqrt(scale);
-  const column = Math.min(width / 3, 340);
+  const column = Math.min(width / 3, Math.max(340, width * 0.27));
   const button = hasButtons ? Math.min(clamp(height * 0.11 * bigger, 48, 76), Math.max(44, (column - 14) / 2)) : 0;
   const least = 74;
   const isBeside = hasButtons && column >= least + 2 * button + 12;
@@ -87,7 +87,7 @@ export function planLightStage({ width, height, scale, hasButtons }: { width: nu
   const wallHeight = height - front;
   const curtain = Math.min(width * 0.1, 110);
   const tall = Math.min(wallHeight * 0.8, (width * 0.68) / FRIEND);
-  const words = clamp(wallHeight * 0.15, 34, 64);
+  const words = clamp(wallHeight * 0.14, 34, 104);
   const lamps = [0, 1, 2].map((i): Box => ({ x: width / 2 + (i - 1.5) * column, y: height - row, width: column, height: row }));
   return {
     wall: { x: curtain * 0.6, y: 0, width: width - curtain * 1.2, height: wallHeight },

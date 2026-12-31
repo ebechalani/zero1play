@@ -6,6 +6,8 @@ const games: ActivitySeed[] = [
     id: 'two-make-a-new-one', world: 'science-valley', template: 'mix-the-paint', ages: [4, 8], skills: ['mixing-colours'],
     title: text('Two make a new one', 'Deux couleurs en font une autre', 'لَوْنَانِ يَصْنَعَانِ لَوْنًا جَدِيدًا'),
     resources: [],
+    // Always two colours, as the title says. White joins them, and then black.
+    preset: { levels: { 2: { drops: 2, white: true }, 3: { drops: 2, white: true, black: true } } },
   },
   {
     id: 'coloured-spotlights', world: 'science-valley', template: 'mix-the-light', ages: [7, 12], skills: ['mixing-colours'],
