@@ -145,7 +145,7 @@ html[data-font='dyslexic']:not(:lang(ar)) .passport-name { --wide: 0.85; }
 /* As many stamps beside each other as their names have room, and the words of a fact below its picture. */
 @container (width < 29.5rem) { .passport-visas > ul { --columns: 3; } }
 @container (width < 20rem) { .passport-visas > ul { --columns: 2; } }
-@container (width < 18rem) {
+@container (width < 19rem) {
   .passport-facts button { flex-direction: column; justify-content: center; gap: 0.125rem; padding-inline: 0.25rem; font-size: min(1.125rem, 8.25cqw, 6cqh); text-align: center; }
 }
 /* The letters for dyslexia are wider. */
@@ -153,6 +153,7 @@ html[data-font='dyslexic']:not(:lang(ar)) .passport-visas > ul { --least: 74px; 
 @container (width < 40rem) { html[data-font='dyslexic']:not(:lang(ar)) .passport-visas > ul { --columns: 3; --stamp: min((100cqw - 56px) / 3 - 14px, (100cqh - 48px) / 4 - 3.625rem); } }
 @container (width < 26rem) { html[data-font='dyslexic']:not(:lang(ar)) .passport-visas > ul { --columns: 2; } }
 @container (width < 15rem) { html[data-font='dyslexic']:not(:lang(ar)) .passport-visas > ul { --columns: 1; } }
+@container (width < 19rem) { html[data-font='dyslexic']:not(:lang(ar)) .passport-facts button { font-size: min(1.125rem, 7cqw, 6cqh); } }
 @container (width < 24rem) { html[data-font='dyslexic']:not(:lang(ar)) .passport-facts button { flex-direction: column; justify-content: center; gap: 0.125rem; padding-inline: 0.25rem; text-align: center; } }
 @container me (height < 480px) and (width < 52rem) and (orientation: landscape) {
   .passport-facts svg { width: 26px; height: 26px; }

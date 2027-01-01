@@ -189,7 +189,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   /** Somebody wants to hear the task once more. Whoever does that all the time needs something else as well. */
   const repeat = () => {
     isRepeated.current = true;
-    void instruct(offer.current ? [...whole, OFFER] : whole);
+    void instruct(offer.current ? [...whole, { ...OFFER, isLate: () => !offer.current }] : whole);
   };
   /** The friend is still saying what the task is. */
   const isTelling = useEffectEvent(() => {
@@ -282,7 +282,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
 
   // Nobody has to be stuck: after a while without a right answer, help is offered, and then not again until there is one.
   const canHelp = game.helps !== 'none' && phase === 'playing' && !roundSolved;
-  useEffect(() => setOffersHelp(false), [roundIndex, run, hint]);
+  useEffect(() => setOffersHelp(false), [roundIndex, run, hint, state.roundRight]);
   useEffect(() => {
     if (!canHelp || paused || relaxed || quiet || hint > 0) return;
     let startedAt = performance.now();
@@ -299,15 +299,16 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
     };
     const look = () => {
       const now = performance.now();
-      // Whoever still listens is not stuck: a teacher can record a whole minute, and a quiz reads out all its answers.
-      if (audio.speaking || isTelling()) heardAt = now;
+      const { line } = companion.getState();
+      // Whoever still listens or reads is not stuck: a teacher can record a whole minute, and a quiz reads out all its answers.
+      if (audio.speaking || companion.isPlaying() || line) heardAt = now;
       // The time begins when the task is known. But whoever wants to hear it again and again does need help.
       if (isTelling() && !isRepeated.current) startedAt = now;
       const from = Math.max(startedAt, knownAt.current ?? 0);
       const lateAt = from + BUSY_MS / settings.speed;
       const isLate = now >= lateAt;
       // It came after the task, because somebody wanted to hear that once more.
-      if (isLate && companion.getState().line === OFFER.text) return stop();
+      if (isLate && line === OFFER.text) return stop();
       // Nobody is cut off in the middle of a sentence. Until there is a pause, only the light bulb says it.
       offer.current = isLate ? offerNow : null;
       if (isLate) setOffersHelp(true);
@@ -435,8 +436,8 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
                       // After the last try that a teacher allows, the solution is shown.
                       if (outcome !== 'retry' || isQuiet || now !== 'playing') return;
                       if (offer.current) return offer.current();
-                      // Not after every single mistake: a voice that comments on everything is discouraging.
-                      if (roundMistakes % 2 === 0) void companion.tell({ text: choose(activity.feedback.retry, TRY_AGAIN, mistakes >> 1), expression: 'encouraging' });
+                      // Not after every single mistake: a voice that comments on everything is discouraging. And an offer of help is heard to its end.
+                      if (roundMistakes % 2 === 0 && companion.getState().line !== OFFER.text) void companion.tell({ text: choose(activity.feedback.retry, TRY_AGAIN, mistakes >> 1), expression: 'encouraging' });
                     }}
                   />
                 </Suspense>

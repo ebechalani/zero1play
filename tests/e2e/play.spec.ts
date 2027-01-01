@@ -27,6 +27,20 @@ function hiddenAtTheEnd(): string[] {
     return beside !== null && !part.matches('.z1-stars, .zp-reveal') && left < beside.right - edge && right > beside.left + edge && top < beside.bottom && bottom > beside.top;
   });
   const words = hidden.map((part) => part.getAttribute('aria-label') ?? (part.textContent?.trim() || part.className));
+  // The sentence about a present can be read, and its words do not run into each other.
+  const sentence = document.querySelector('.zp-done-text');
+  const text = sentence && (document.createTreeWalker(sentence, NodeFilter.SHOW_TEXT).nextNode() as Text | null);
+  if (text) {
+    const size = parseFloat(getComputedStyle(text.parentElement!).fontSize);
+    if (size < 18) words.push(`letters of ${size} pixels`);
+    const gaps = [...text.data.matchAll(/ /g)].map(({ index }) => {
+      const gap = document.createRange();
+      gap.setStart(text, index);
+      gap.setEnd(text, index + 1);
+      return gap.getBoundingClientRect().width;
+    });
+    if (Math.max(...gaps) < size * 0.15) words.push('no gaps between the words');
+  }
   return end.scrollHeight > end.clientHeight + 1 ? [...words, `${end.scrollHeight - end.clientHeight} pixels to scroll`] : words;
 }
 

@@ -19,6 +19,8 @@
 }
 @media (orientation: portrait) {
   .map { --foot: 5.75rem; }
+  /* In these letters a name can take three lines, and its last one shall not end below the button. */
+  html[data-font='dyslexic']:not(:lang(ar)) .map { --foot: 6.25rem; }
   .map-head { inset: 0; align-content: start; }
   .map-all { position: absolute; inset: auto 0 max(0.625rem, env(safe-area-inset-bottom)); width: max-content; margin-inline: auto; }
 }

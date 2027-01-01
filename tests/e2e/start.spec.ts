@@ -9,7 +9,7 @@ const LARGE = [[1920, 1080], [1366, 768], [1280, 960], [1180, 820], [1024, 768],
 /** Low windows, narrow ones and phones. Here, it may go away as a whole while something else needs the place. */
 const SMALL = [
   [1536, 730], [1366, 640], [1280, 720], [1280, 600], [1024, 640], [768, 1024],
-  [412, 915], [360, 640], [375, 553], [844, 390], [844, 340], [780, 310],
+  [412, 915], [360, 640], [375, 553], [844, 390], [844, 340], [780, 310], [667, 375],
 ] as const;
 /** Letters in the usual size, and larger ones. */
 const LETTERS = [1, 1.15, 1.3, 1.5];
@@ -54,9 +54,9 @@ function placesInTheWay(letters: number): string[] {
   const faults: string[] = [];
   const nameOf = (element: Element) => element.textContent.trim();
   const question = document.querySelector('.home-say:has(.home-faces) .z1-bubble')?.getBoundingClientRect();
-  for (const face of document.querySelectorAll('.home-faces > button')) {
-    const at = face.getBoundingClientRect();
-    if (at.left < 0 || at.right > innerWidth) faults.push(`${nameOf(face)} is not inside the window`);
+  for (const answer of document.querySelectorAll('.home-faces > button, .welcome-actions button')) {
+    const at = answer.getBoundingClientRect();
+    if (at.left < 0 || at.right > innerWidth || at.bottom > innerHeight) faults.push(`${nameOf(answer)} is not inside the window`);
   }
   if (letters > 1) return faults;
   const buttons = document.querySelector('.home-settings')!.getBoundingClientRect();

@@ -228,7 +228,7 @@ html[data-font='dyslexic']:not(:lang(ar)) .home-friend { z-index: 0; }
 .welcome-language[data-usual] { animation: home-invite 3.4s ease-in-out 1s infinite; }
 .welcome-language[data-chosen] { transform: scale(1.14); }
 .welcome-languages:has([data-chosen]) .welcome-language:not([data-chosen]) { transform: scale(0.86); }
-.welcome-companion { z-index: 4; display: grid; justify-items: center; gap: calc(var(--u) * 18); }
+.welcome-companion { z-index: 4; display: grid; justify-content: center; justify-items: center; gap: calc(var(--u) * 18); }
 .welcome-ask { padding: 0.55em 1.2em 0.65em; font-size: max(1.125rem, calc(var(--u) * var(--ask, 28))); }
 .welcome-ask:lang(ar) { padding-block: 0.15em 0.35em; line-height: 1.6; }
 .welcome-picker .companion-figure { height: calc(var(--u) * var(--figure, 292)); }
@@ -508,7 +508,7 @@ html[data-font='dyslexic'] .home-tag > .home-tag-news { font-size: 0.875rem; }
 @container home (aspect-ratio >= 1.45) and (height < 22rem) {
   .home-tag { justify-content: center; min-width: 44px; padding: 0 10px; font-size: 0; font-size-adjust: none; }
   .home-tag > svg { font-size: 1.125rem; }
-  .home-tag > .home-tag-news { font-size: 0.875rem; }
+  .home-tag > .home-tag-news { font-size: 18px; }
 }
 
 /* A phone on its side. */
@@ -554,10 +554,12 @@ html[data-font='dyslexic'] .home-tag > .home-tag-news { font-size: 0.875rem; }
   .welcome-zero { --x: 14; --y: 97; --w: 190; }
   .welcome-one { --x: 86; --y: 97; --w: 190; }
   .welcome-languages { --y: 72; --w: 500; --disc: 134; --hello: 25; }
-  .welcome-companion { --y: 98; --w: 560; --figure: 146; --ask: 18; gap: 0.5rem; }
-  .welcome-companion .companion { gap: 0.5rem; padding-block: 0; font-size: 1.125rem; }
-  .welcome-companion .companion::before { bottom: 2.25rem; height: 1.5rem; }
-  .welcome-actions .z1-toy { --cap: 3rem; font-size: 1.125rem; }
+  /* Large letters may only take so much of the height that the question stays below the edge. */
+  .welcome-companion { --y: 98; --w: 560; --figure: 146; --low: min(1.125rem, 6cqh); gap: 0.5rem; }
+  .welcome-ask { font-size: var(--low); }
+  .welcome-companion .companion { gap: 0.5rem; padding-block: 0; font-size: var(--low); }
+  .welcome-companion .companion::before { bottom: 2em; height: 1.33em; }
+  .welcome-actions .z1-toy { --cap: min(3rem, 15cqh); font-size: var(--low); }
 }
 
 /* ---------- the opening ---------- */

@@ -38,6 +38,8 @@ export interface Companion extends StoreApi<CompanionState> {
   say(text: string, recording?: FileRef | null): Promise<SpokenBy>;
   /** A sound of the game itself, such as an animal. It waits like words. False when nothing could be heard. */
   play(sound: FileRef): Promise<boolean>;
+  /** Such a sound can be heard now. */
+  isPlaying(): boolean;
   /** How often the game itself has wanted to say or play something until now. */
   wishes(): number;
   /** A menu opens, and now only the menu talks. Everybody else waits until the function that this returns is called. */
@@ -70,6 +72,7 @@ export function createCompanion({ audio, lang, spoken, urlOf }: CompanionOptions
   let menu: Promise<void> | null = null;
   let menus = 0;
   let closeMenu = () => {};
+  let sounds = 0;
   let feeling: ReturnType<typeof setTimeout> | undefined;
 
   const find = (file: FileRef | null | undefined) => (file ? urlOf(file).catch(() => null) : Promise.resolve(null));
@@ -119,7 +122,17 @@ export function createCompanion({ audio, lang, spoken, urlOf }: CompanionOptions
       feeling = setTimeout(() => store.setState({ expression: store.getState().line ? 'explaining' : 'idle' }), ms);
     },
     say: (text: string, recording?: FileRef | null) => inTurn<SpokenBy>(recording, (url) => audio.say(text, lang, { recording: url }), 'none'),
-    play: (sound: FileRef) => inTurn(sound, async (url) => url !== null && audio.playUrl(url), false),
+    play: (sound: FileRef) =>
+      inTurn(
+        sound,
+        async (url) => {
+          if (url === null) return false;
+          sounds++;
+          return audio.playUrl(url).finally(() => sounds--);
+        },
+        false,
+      ),
+    isPlaying: () => sounds > 0,
     wishes: () => wish,
     hold() {
       let isOpen = true;

@@ -153,6 +153,10 @@
   .zp[data-tall] .zp-bubble { max-height: 100%; font-size: clamp(1.125rem, min(2.7cqh, 5.2cqw), 1.625rem); text-align: start; }
   .zp[data-tall][data-words='many'] .zp-bubble { font-size: clamp(1.125rem, min(2.2cqh, 4cqw), 1.5rem); }
   .zp[data-tall] .zp-next { order: -1; margin-inline-start: 0.75rem; font-size: 1.5rem; }
+  /* Safari gives prettier lines more of them. Below the game of a phone three have room, and not four. */
+  @container zp (width < 30rem) {
+    .zp[data-tall] .zp-bubble .z1-bubble-text { text-wrap: wrap; }
+  }
   /* On a phone an arrow says it as well, and the words of the friend matter more than hearing them again. */
   @container zp (width < 44rem) {
     .zp[data-tall] .zp-next .z1-toy-cap { width: var(--cap); padding: 0; }
@@ -374,14 +378,14 @@
     .zp-done .z1-stars[data-size] { --star: 16cqh; }
   }
   /* The letters for dyslexia are wider: the friend at the side leaves them more room, */
-  .zp-done { letter-spacing: var(--close-letters, normal); word-spacing: var(--close-words, normal); }
+  .zp-done, .zp-done-text { letter-spacing: var(--close-letters, normal); word-spacing: var(--close-words, normal); }
   html[data-font='dyslexic'] .zp-done:not(:lang(ar)) { font-size-adjust: 0.46; }
   @container zp (aspect-ratio >= 1.35) {
     html[data-font='dyslexic'] .zp-done-friend { inset-inline-start: 3cqw; width: min(16cqw, 42cqh); }
     html[data-font='dyslexic'] .zp-done[data-step='stars'] .zp-done-title { max-width: 60cqw; }
   }
-  /* and on a phone they move closer together. */
-  @container zp (width < 34rem) {
+  /* and on an upright phone they move closer together. */
+  @container zp (width < 34rem) and (aspect-ratio < 1.35) {
     html[data-font='dyslexic'] .zp-done { --gap: clamp(0.25rem, 1.6cqh, 1.25rem); }
     html[data-font='dyslexic'] .zp-done-text { font-size: min(1.25rem, 3.2cqh); }
   }

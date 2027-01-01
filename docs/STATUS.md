@@ -34,7 +34,7 @@ a phone, in English, French and Arabic.
 | The app for Mac (one `.dmg` for both kinds) | Installed and started by a program on macOS 15 (Intel) and on the newest macOS (Apple chip). It stores its first child and keeps running. Nobody has played in it yet, because no program can look into a Mac's window |
 | The app for Linux, as `.deb` and `.AppImage` | Built and used by a program, on a computer without a graphics card: playing, sound, recording a voice, saving, opening files, full screen, printing |
 | Publishing: signed releases, trying the next one, going back | Tests, also against a real Postgres database |
-| Every screen on three devices: nothing sticks out, nothing is cut off, everything is large enough to touch and has a name for screen readers | Test in a browser |
+| Every screen on three devices, and on two with the letters for dyslexia: nothing sticks out, nothing is cut off, everything is large enough to touch and has a name for screen readers | Test in a browser |
 | French and Arabic texts | Read through completely, by Claude and not by a native speaker |
 | Security and privacy | Reviewed. Names of children stay on the device, also when a voice from the internet reads aloud |
 

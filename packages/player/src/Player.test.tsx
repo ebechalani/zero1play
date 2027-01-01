@@ -2,11 +2,12 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { AudioProvider, type AudioEngine } from '@zero1/audio';
 import { CATALOG } from '@zero1/content';
-import { createActivity, type Library } from '@zero1/core';
+import { createActivity, createRng, type Library, type Resource } from '@zero1/core';
 import type { StageApi } from '@zero1/engine-sdk';
 import { ENGINES } from '@zero1/engines/logic.ts';
 import { StrictMode, useEffect } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { readingTime } from './companion.ts';
 import { engineView } from './GameStage.tsx';
 import { Player } from './Player.tsx';
 
@@ -36,20 +37,24 @@ afterEach(() => {
 });
 
 /** A short text takes three seconds. Another one cuts it off, as with a real voice. */
-function voice() {
+function voice(isMute: boolean) {
   const said: string[] = [];
+  /** What nobody has cut off. */
+  const heard: string[] = [];
   let stop = () => {};
   let speaking = false;
-  const say = (text: string) => {
+  const hear = (what: string, isVoice: boolean) => {
     stop();
-    said.push(text);
-    speaking = true;
-    return new Promise<'device'>((resolve) => {
+    speaking = isVoice;
+    return new Promise<void>((resolve) => {
       const end = () => {
         speaking = false;
-        resolve('device');
+        resolve();
       };
-      const timer = setTimeout(end, long.get(text) ?? 3000);
+      const timer = setTimeout(() => {
+        heard.push(what);
+        end();
+      }, long.get(what) ?? 3000);
       stop = () => {
         clearTimeout(timer);
         end();
@@ -57,13 +62,24 @@ function voice() {
       };
     });
   };
-  const audio = { say, stopVoice: () => stop(), sfx() {}, note() {}, music() {}, unlock() {}, get speaking() { return speaking; } } as unknown as AudioEngine;
-  return { said, audio };
+  const say = async (text: string) => {
+    said.push(text);
+    if (isMute) return 'none';
+    await hear(text, true);
+    return 'device';
+  };
+  const playUrl = async () => {
+    await hear(SOUND, false);
+    return true;
+  };
+  const audio = { say, playUrl, stopVoice: () => stop(), sfx() {}, note() {}, music() {}, unlock() {}, get speaking() { return speaking; } } as unknown as AudioEngine;
+  return { said, heard, audio };
 }
 
 const pass = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 const press = (name: RegExp) => act(async () => screen.getByRole('button', { name }).click());
 const TASK = 'Show everybody the way home!';
+const SOUND = 'the sound of a cow';
 const MENU = 'Which level?';
 
 interface Options {
@@ -74,10 +90,12 @@ interface Options {
   isPreview?: boolean;
   /** How many wrong answers a teacher allows in every round. */
   tries?: number;
+  /** The device has no voice for this language. */
+  isMute?: boolean;
 }
 
-async function open({ level = 1, isHidden = false, isPreview = false, tries }: Options = {}) {
-  const { said, audio } = voice();
+async function open({ level = 1, isHidden = false, isPreview = false, tries, isMute = false }: Options = {}) {
+  const { said, heard, audio } = voice(isMute);
   const onExit = vi.fn();
   if (isHidden) vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
   const template = CATALOG.templates.find(({ id }) => id === 'good-night-house')!;
@@ -106,7 +124,7 @@ async function open({ level = 1, isHidden = false, isPreview = false, tries }: O
     if (!isSeen) await act(async () => audio.stopVoice());
     await act(async () => void document.dispatchEvent(new Event('visibilitychange')));
   };
-  return { said, audio, unmount, look, write, onExit };
+  return { said, heard, audio, unmount, look, write, onExit };
 }
 
 it('gives the task again when a menu has cut it off, and only then', async () => {
@@ -227,6 +245,19 @@ it('lets a teacher hear a recording to its end while writing', async () => {
 
 const OFFER = 'Shall I help? Tap the light bulb.';
 
+/** Somebody who hears about one thing after the other for more than a minute, without a pause. */
+async function listening() {
+  const all = await open();
+  for (let i = 0; i < 29; i++) {
+    long.set(`Thing ${i}`, 2400);
+    void all.audio.say(`Thing ${i}`, 'en');
+    await pass(2500);
+  }
+  expect(all.said).not.toContain(OFFER);
+  all.said.length = 0;
+  return all;
+}
+
 it('offers its help when somebody is stuck, and not in the middle of what a teacher has recorded', async () => {
   const { said, unmount } = await open();
   await pass(30_000);
@@ -253,18 +284,6 @@ it('offers its help also to whoever wants to hear the task again and again', asy
 
 it('says the task when somebody wants to hear it, and helps whoever touches the friend after a long time', async () => {
   const friend = () => act(async () => document.querySelector<HTMLElement>('.zp-friend')!.click());
-  const listening = async () => {
-    const all = await open();
-    // Somebody who hears about one thing after the other, without a pause.
-    for (let i = 0; i < 29; i++) {
-      long.set(`Thing ${i}`, 2400);
-      void all.audio.say(`Thing ${i}`, 'en');
-      await pass(2500);
-    }
-    expect(all.said).not.toContain(OFFER);
-    all.said.length = 0;
-    return all;
-  };
   const first = await listening();
   await press(/^Listen/);
   await pass(3500);
@@ -296,8 +315,8 @@ it('lets everybody hear a long recording to its end, also who has touched the fr
 });
 
 it('offers its help to whoever gives one wrong answer after the other, and not again after the next one', async () => {
-  for (const pause of [2000, 12_000]) {
-    const { said, unmount } = await open();
+  for (const pause of [1200, 1700, 2000, 12_000]) {
+    const { said, heard, unmount } = await open();
     let seconds = 0;
     const answer = async () => {
       await act(async () => api.attempt({ question: 'one', correct: false }));
@@ -309,8 +328,95 @@ it('offers its help to whoever gives one wrong answer after the other, and not a
     expect(seconds).toBeLessThan(85);
     for (let i = 0; i < 20; i++) await answer();
     expect(said.filter((words) => words === OFFER)).toHaveLength(1);
+    // The friend says "Try again" after every second mistake, and not in the middle of this.
+    expect(heard).toContain(OFFER);
     unmount();
   }
+});
+
+it('does not offer its help any more to whoever finds the answer while the task is said once more', async () => {
+  const { said } = await listening();
+  await press(/^Listen/);
+  await pass(1000);
+  await act(async () => api.markSolved());
+  await pass(8000);
+  expect(said).toEqual([TASK]);
+});
+
+it('puts its light out when somebody finds something in a long round', async () => {
+  await listening();
+  const light = () => document.querySelector('.zp-help[data-offer]');
+  expect(light()).not.toBeNull();
+  await act(async () => api.attempt({ question: 'one', correct: true }));
+  expect(light()).toBeNull();
+});
+
+it('lets everybody read a sentence to its end where no voice can be heard', async () => {
+  const { said } = await open({ isMute: true });
+  const words = () => document.querySelector('.z1-bubble-text')!.textContent;
+  for (let i = 0; i < 67; i++) {
+    fireEvent.pointerDown(document.querySelector('.zp-stage')!);
+    await pass(1000);
+  }
+  for (let i = 0; i < 2; i++) await act(async () => api.attempt({ question: 'one', correct: false }));
+  const comfort = said.at(-1)!;
+  expect([TASK, OFFER]).not.toContain(comfort);
+  await pass(readingTime(comfort) - 200);
+  expect(words()).toBe(comfort);
+  await pass(4000);
+  expect(words()).toBe(OFFER);
+});
+
+/** What children do in a game, and how often. */
+const HABITS = [
+  { wrong: 5, right: 1, listen: 2, touch: 2, sound: 1 },
+  { wrong: 8, touch: 1 },
+  { wrong: 1, right: 1, listen: 6, touch: 3, sound: 1 },
+  { wrong: 3, right: 2, listen: 1, touch: 6 },
+  { wrong: 10, sound: 1 },
+];
+
+it('offers its help only once and to its end, in whatever way somebody plays', { timeout: 30_000 }, async () => {
+  let offers = 0;
+  for (const [seed, habits] of HABITS.entries()) {
+    const rng = createRng(seed);
+    const { said, audio, unmount } = await open();
+    const deeds = Object.entries(habits).flatMap(([deed, times]) => Array.from({ length: times }, () => deed));
+    const isOffering = () => audio.speaking && document.querySelector('.z1-bubble-text')!.textContent === OFFER;
+    for (let i = 0; i < 90; i++) {
+      const wasOffering = isOffering();
+      const deed = rng.pick(deeds);
+      fireEvent.pointerDown(document.querySelector('.zp-stage')!);
+      if (deed === 'listen') await press(/^Listen/);
+      else if (deed === 'touch') void api.say(`Thing ${i}`);
+      else if (deed === 'sound') void api.playSound({ sounds: [{}] } as unknown as Resource);
+      else await act(async () => api.attempt({ question: `${i}`, correct: deed === 'right' }));
+      await pass(0);
+      if (wasOffering && deed !== 'right' && deed !== 'listen') expect(isOffering()).toBe(true);
+      // After a right answer it may come again.
+      if (deed === 'right') said.length = 0;
+      await pass(rng.int(500, 2500));
+      const now = said.filter((words) => words === OFFER).length;
+      expect(now).toBeLessThan(2);
+      if (now > 0 && deed !== 'right') offers++;
+    }
+    unmount();
+  }
+  expect(offers).toBeGreaterThan(0);
+});
+
+it('lets a sound of the game be heard to its end', async () => {
+  long.set(SOUND, 6000);
+  const { said, heard } = await open();
+  for (let i = 0; i < 9; i++) {
+    fireEvent.pointerDown(document.querySelector('.zp-stage')!);
+    void api.playSound({ sounds: [{}] } as unknown as Resource);
+    await pass(8000);
+  }
+  expect(heard.filter((what) => what === SOUND)).toHaveLength(8);
+  expect(said).not.toContain(OFFER);
+  await pass(3000);
+  expect(said.at(-1)).toBe(OFFER);
 });
 
 it('says only what the solution is after the last try that a teacher allows', async () => {
