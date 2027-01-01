@@ -194,7 +194,7 @@ What the children find:
 | | |
 | --- | --- |
 | **Light bulb** | Gives a hint, then a second one, and then shows the answer. |
-| **Level** | Easy, medium or hard: the button with three bars at the top of the game. The app chooses, and the child may choose too, unless you have chosen a level for this child. |
+| **Level** | Easy, medium or hard: the button with three bars at the top of the game. The app chooses, and the child may choose too, unless you have chosen a level for this child. Only the empty page for writing has no levels. |
 | **Stars** | One to three at the end of each game. They open presents: badges, and things for the child's own room in **My world**. |
 | **Album** | A finished painting is kept. It hangs in the album in **My world**, where the child can look at it, save it as a picture, print it, hang it up in the room, or throw it away. The newest 60 pictures of each child stay. |
 | **Going on later** | A game that was left waits where it was. |
