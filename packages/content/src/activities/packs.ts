@@ -10,7 +10,7 @@ export interface PackSeed {
   lesson: { id: string; title: ReturnType<typeof text>; description: ReturnType<typeof text> };
 }
 
-const VEHICLES = ['car', 'bus', 'bicycle', 'train', 'airplane', 'boat', 'helicopter', 'truck', 'ambulance', 'fire-truck', 'tractor'];
+const VEHICLES = ['car', 'bus', 'bicycle', 'train', 'airplane', 'boat', 'submarine', 'helicopter', 'truck', 'ambulance', 'fire-truck', 'tractor'];
 const PARTS = ['gear', 'battery', 'motor', 'wheel', 'light-bulb', 'robot-arm', 'antenna', 'switch', 'magnet', 'screwdriver', 'sensor'];
 const FARM_ANIMALS = ['cow', 'horse', 'sheep', 'hen', 'duck', 'goat', 'donkey', 'rabbit'];
 

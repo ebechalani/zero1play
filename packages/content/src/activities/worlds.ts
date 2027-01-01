@@ -265,7 +265,7 @@ const WORLDS: WorldSeeds = {
     },
     {
       id: 'land-water-or-air', template: 'sort-baskets', ages: [4, 8], level: 2, skills: ['transport', 'sort-by-attribute'], preset: { attributeId: 'travels', levels: { 3: { count: 8 } } },
-      title: text('Land, water or air?', 'Terre, eau ou air ?', 'بَرٌّ أَمْ مَاءٌ أَمْ جَوّ؟'), resources: ['car', 'bus', 'train', 'bicycle', 'truck', 'boat', 'airplane', 'helicopter', 'drone'],
+      title: text('Land, water or air?', 'Terre, eau ou air ?', 'بَرٌّ أَمْ مَاءٌ أَمْ جَوّ؟'), resources: ['car', 'bus', 'train', 'bicycle', 'truck', 'boat', 'submarine', 'airplane', 'helicopter', 'drone'],
     },
     {
       id: 'travel-words', template: 'word-to-picture', ages: [6, 10], level: 2, skills: ['reading-words', 'famous-places'],

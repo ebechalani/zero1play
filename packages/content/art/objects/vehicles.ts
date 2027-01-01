@@ -586,6 +586,32 @@ export default [
     a.tube('M36 353C90 392 424 372 485 311', 13, wood);
   }),
 
+  object('submarine', (a) => {
+    const { yellow, turquoise, coral, blue } = RAMPS;
+    // The screw and the fins at the tail.
+    for (const y of [274, 362]) mass(a, oval(48, y, 15, 44), coral, 5);
+    mass(a, 'M104 274L74 204C69 191 77 182 90 182L128 182C140 182 148 187 153 198L182 258Z', coral, 7);
+    mass(a, 'M104 362L74 432C69 445 77 454 90 454L128 454C140 454 148 449 153 438L182 378Z', coral, 7);
+    a.ball(58, 318, 19, 17, NIGHT, { shade: 0.12 });
+    // Periscope and tower.
+    a.tube('M330 132L330 66C330 54 337 47 349 47L366 47', 17, STEEL);
+    mass(a, bar(360, 27, 32, 40, 9), NIGHT, 5);
+    mass(a, oval(391, 47, 7, 15), { ...blue, light: '#9CC4FF', base: '#2F7DF5' }, 3);
+    hull(a, 'M214 246L232 158C235 144 244 136 258 136L344 136C358 136 367 143 371 156L398 246Z', yellow, 10, () => a.line('M190 228C224 214 258 206 292 205C330 204 366 208 404 222', yellow.deep, 13, 0.5));
+    mass(a, bar(222, 118, 160, 26, 13), coral, 5);
+    // The body: round at the front, pointed at the tail.
+    hull(a, 'M62 318C98 256 186 212 292 210C402 208 478 256 480 320C482 386 404 434 292 434C186 434 98 380 62 318Z', yellow, 15, (coat) => {
+      coat('M0 352C150 400 360 400 512 346L512 512L0 512Z', turquoise);
+      a.line('M0 352C150 400 360 400 512 346', yellow.shade, 4.5, 0.45);
+    });
+    for (const x of [188, 284, 380]) {
+      a.ring(x, 304, 39, 39, 12, PEARL);
+      a.dot(x, 304, 28, 28, blue.shade);
+      a.dot(x + 1.5, 306, 26, 26, a.radial([[0, '#6FB2FF'], [0.6, '#2F6FF0'], [1, '#1B46B8']], 0.62, 0.7, 0.8));
+      a.shine(x - 12, 292, 11, 6.5, -36, 0.9);
+    }
+    mass(a, 'M232 372L336 372C350 372 355 381 348 391L328 419C323 426 316 429 307 429L259 429C249 429 242 425 238 416L224 387C220 378 223 372 232 372Z', coral, 7);
+  }),
   object('rocket', (a) => {
     const { coral, yellow, blue } = RAMPS;
     const red: Ramp = { ...coral, base: '#FB5A5E', deep: '#D43A55' };
