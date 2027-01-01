@@ -60,12 +60,6 @@ export function Collecting({ round, env, api }: Pick<StageProps<CountingConfig, 
 
   const sayGoal = () => void api.say(spoken(S.goal, { n: answer }));
   const sign = usePress(() => isActive && sayGoal());
-  /* The friend names the number. A teacher who wrote one sentence for all rounds could not. */
-  const begin = useEffectEvent(() => env.ownWords && sayGoal());
-  useEffect(() => {
-    const timer = setTimeout(begin);
-    return () => clearTimeout(timer);
-  }, []);
 
   const tellAnswer = useEffectEvent(() => api.announce(t(S.shown, { n: n(answer) })));
   useEffect(() => {

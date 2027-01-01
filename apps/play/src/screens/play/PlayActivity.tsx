@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { canChangeLevel, chooseLevel, hasLevels, scoreSession, starsByLevel, stepLevel, type Activity, type Difficulty, type KeptPicture, type PlayResult, type Profile, type Reward } from '@zero1/core';
+import { canChangeLevel, chooseLevel, hasLevels, isFree, scoreSession, starsByLevel, stepLevel, type Activity, type Difficulty, type KeptPicture, type PlayResult, type Profile, type Reward } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
 import { Completion, Player } from '@zero1/player';
 import { useApp, usePlayLang } from '@zero1/runtime';
@@ -62,7 +62,7 @@ function Run({ activity, back, onBack, next, onDone, player, level, onAgain }: R
   const [muted, setMuted] = useMuted();
   const mayChange = canChangeLevel(activity, player);
   const mayChoose = mayChange && hasLevels(activity, app.engines);
-  const [difficulty] = useState(() => level ?? chooseLevel({ activity, attempts: app.progress.getState().attempts, profile: player }).difficulty);
+  const [difficulty] = useState(() => level ?? chooseLevel({ activity, attempts: app.progress.getState().attempts, profile: player, isFree: isFree(activity, app.engines) }).difficulty);
   const [resume] = useState(() => {
     const begun = level === null ? app.progress.session(activity.id) : null;
     // A grown-up may have chosen another level since then, and that always wins.

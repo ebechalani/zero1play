@@ -39,7 +39,8 @@ export function Choice({ round, env, api }: Pick<StageProps<ShopConfig, PickRoun
     return () => clearTimeout(timer);
   }, []);
 
-  const nameOf = (i: number) => t(S.good, { name: t(env.resource(goods[i].id)?.name) || t(S.thing), price: words.say(goods[i].price) });
+  /** For the ear, also where the vowel marks are not shown. */
+  const nameOf = (i: number) => spoken(S.good, { name: spoken(env.resource(goods[i].id)?.name) || spoken(S.thing), price: words.say(goods[i].price) });
   const gap = Math.round(clamp(Math.min(width, height) * 0.022, 6, 16));
   const isTall = height > width;
   // What is added up is the picture to look at. What is chosen from needs more room when it is a picture itself.

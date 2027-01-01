@@ -55,6 +55,8 @@ export function useBall({ tracks, tolerance, reach, toUnits, env, api, isShown, 
     finger: null as Point | null,
     /** The finger has lost the ball and has to come down once more. */
     isBarred: false,
+    /** The finger came down while the game was writing. */
+    isWaiting: false,
     hasKey: false,
     pilot: false,
     /** So far the game writes. */
@@ -131,8 +133,8 @@ export function useBall({ tracks, tolerance, reach, toUnits, env, api, isShown, 
     event.currentTarget.setPointerCapture(event.pointerId);
     const finger = toUnits(event);
     const track = tracks[w.stroke];
-    Object.assign(w, { pointer: event.pointerId, finger, isBarred: false, idle: -PATIENCE.again });
     // While the game writes, a finger may wait on the line. It takes the ball as soon as its turn has come.
+    Object.assign(w, { pointer: event.pointerId, finger, isBarred: false, isWaiting: w.pilot, idle: -PATIENCE.again });
     if (w.pilot) return;
     const isClose = distance(pointAt(track, w.at), finger) <= reach || canGrab(track, w.at, finger, tolerance);
     if (!isClose) {
@@ -231,6 +233,11 @@ export function useBall({ tracks, tolerance, reach, toUnits, env, api, isShown, 
       return;
     }
     if (w.pointer === null) w.idle += STEP;
+    // A dot is a tap, and the finger that has waited for it is there already.
+    else if (w.isWaiting && w.finger && isDot(track) && distance(track.points[0], w.finger) <= reach) {
+      w.isWaiting = false;
+      arrive(true);
+    }
   };
 
   const draw = () => {

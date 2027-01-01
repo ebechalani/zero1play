@@ -25,9 +25,10 @@ const still = ({ page }) => page.waitForFunction(() => document.getAnimations().
 const log = async ({ log }, pattern) => (await log()).filter((line) => pattern.test(line));
 const complete = async (table) => {
   await table.page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent === 'complete'));
-  return log(table, /^(attempt|complete)/);
+  return log(table, /^(attempt|solved|complete)/);
 };
-const PERFECT = ['attempt short: correct', 'attempt elegant: correct', 'attempt out: correct', 'complete'];
+/** That it is solved comes first. Otherwise a teacher's limit of tries takes the round away again when there were too many moves. */
+const PERFECT = ['solved', 'attempt short: correct', 'attempt elegant: correct', 'attempt out: correct', 'solved', 'complete'];
 
 /** Pulls a vehicle to its new place, from its middle. */
 const pull = async (table, { vehicle, to }, how, options) => {

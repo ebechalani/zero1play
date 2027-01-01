@@ -69,7 +69,8 @@ export function MeetStage({ config, round, env, api }: StageProps<ChessConfig, M
     if (cell === STAR_CELL) api.sparkle(square);
     api.announce(t(S.holds, { place: placeName(to, size, size), what: cell === STAR_CELL ? t(S.star) : t(NAMES[piece]) }));
     if (isDone(field, stepTo(field, spot, to))) {
-      // Whoever collects everything has done it. The other two questions are about how short the way was.
+      // Whoever collects everything has done it, whatever a teacher allows. The other two questions are about how short the way was.
+      api.markSolved();
       api.attempt({ question: 'stars', correct: true });
       api.attempt({ question: 'short', correct: used + 1 <= best + GOOD, quiet: true });
       api.attempt({ question: 'shortest', correct: used + 1 <= best, quiet: true });

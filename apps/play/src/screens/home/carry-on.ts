@@ -26,8 +26,6 @@ interface Facts {
   nextIn(worldId: string): Activity | undefined;
 }
 
-const backTo = (activity: Activity) => (activity.worldId ? paths.world(activity.worldId) : undefined);
-
 /**
  * First what is new in the classroom, because somebody has made it for this child. Then the game that was
  * left in the middle, then the next stop in the world where the child played last, then in any other world.
@@ -41,7 +39,12 @@ export function chooseCarryOn({ sessions, attempts, made, worlds, activity, next
   const fresh = made.filter(({ isNew }) => isNew);
   const isFresh = (one: Activity) => fresh.some(({ id }) => id === one.id);
   const left = begun.find(isFresh) ?? (fresh.length === 0 ? begun[0] : undefined);
-  if (left) return { what: asGame(left), why: 'game', from: isFresh(left) ? paths.world(CLASSROOM) : backTo(left) };
+  // A game from a file may still name the island where somebody else had it. Here it stands in the classroom.
+  const placeOf = (one: Activity) => (made.some(({ id }) => id === one.id) ? CLASSROOM : one.worldId);
+  if (left) {
+    const world = placeOf(left);
+    return { what: asGame(left), why: 'game', from: world ? paths.world(world) : undefined };
+  }
   if (fresh[0]) return { what: fresh[0], why: 'made', from: paths.world(CLASSROOM) };
   if (attempts.length === 0) return null;
   const played = attempts.flatMap(({ worldId }) => worldId ?? []).reverse();

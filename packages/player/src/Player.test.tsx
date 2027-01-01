@@ -48,8 +48,16 @@ const press = (name: RegExp) => act(async () => screen.getByRole('button', { nam
 const TASK = 'Show everybody the way home!';
 const MENU = 'Which level?';
 
-async function open() {
+interface Options {
+  level?: 1 | 2 | 3;
+  /** The tablet was locked while the game was still loading. */
+  isHidden?: boolean;
+}
+
+async function open({ level = 1, isHidden = false }: Options = {}) {
   const { said, audio } = voice();
+  const onExit = vi.fn();
+  if (isHidden) vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
   const template = CATALOG.templates.find(({ id }) => id === 'good-night-house')!;
   const made = createActivity({ engine: ENGINES.lights, template, catalog: CATALOG, resources: [], lang: 'en', now: '2026-01-01T00:00:00.000Z', id: 'act_1' });
   const library = { catalog: CATALOG, resource: () => undefined, fileUrl: async () => '', subscribe: () => () => {}, revision: 0 } as unknown as Library;
@@ -59,9 +67,9 @@ async function open() {
     <StrictMode>
       <AudioProvider engine={audio}>
         <Player
-          activity={{ ...made, instructions: { en: TASK } }} library={library} lang="en" difficulty={1} companion="zero" seed={3}
+          activity={{ ...made, instructions: { en: TASK } }} library={library} lang="en" difficulty={level} companion="zero" seed={3}
           settings={{ tapMode: false, reducedMotion: true, speed: 1, showWords: true }}
-          muted={false} onMuted={nothing} onFinish={nothing} onExit={nothing} levels={{ stars: {}, onChoose: nothing }}
+          muted={false} onMuted={nothing} onFinish={nothing} onExit={onExit} levels={{ stars: {}, onChoose: nothing }}
         />
       </AudioProvider>
     </StrictMode>
@@ -75,7 +83,7 @@ async function open() {
     if (!isSeen) await act(async () => audio.stopVoice());
     await act(async () => void document.dispatchEvent(new Event('visibilitychange')));
   };
-  return { said, unmount, look };
+  return { said, unmount, look, onExit };
 }
 
 it('gives the task again when a menu has cut it off, and only then', async () => {
@@ -110,6 +118,58 @@ it('gives the task again to whoever was not there when it was told', async () =>
   await look(true);
   await pass(20_000);
   expect(said).toEqual([TASK, TASK]);
+});
+
+it('gives the task to whoever was away when the game began', async () => {
+  const { said, look } = await open({ isHidden: true });
+  await pass(20_000);
+  said.length = 0;
+  await look(true);
+  await pass(20_000);
+  expect(said).toEqual([TASK]);
+});
+
+it('adds what only this round asks for to the sentence of a teacher, and repeats both', async () => {
+  const { said } = await open({ level: 3 });
+  const ROUND = /Let’s (turn off all the lights|light up every window)!$/;
+  await pass(7000);
+  expect(said).toEqual([expect.stringMatching(ROUND)]);
+  said.length = 0;
+  await press(/^Listen/);
+  await pass(7000);
+  expect(said).toEqual([TASK, expect.stringMatching(ROUND)]);
+  // A menu in the middle of the second sentence: whoever cannot read needs both.
+  said.length = 0;
+  await press(/^Listen/);
+  await pass(4000);
+  await press(/Level/);
+  await pass(5000);
+  await press(/^Hard/);
+  await pass(7000);
+  expect(said).toEqual([TASK, expect.stringMatching(ROUND), MENU, TASK, expect.stringMatching(ROUND)]);
+});
+
+it('does not give the task again to whoever stops playing', async () => {
+  const { said, onExit } = await open();
+  await act(async () => document.querySelector<HTMLElement>('.zp-stage')!.click());
+  await press(/^Stop playing/);
+  await pass(5000);
+  said.length = 0;
+  // The page changes a moment later.
+  await press(/^Stop$/);
+  await pass(5000);
+  expect(onExit).toHaveBeenCalledOnce();
+  expect(said).toEqual([]);
+});
+
+it('does not give the task again to whoever has solved it meanwhile', async () => {
+  const { said } = await open();
+  act(() => api.markSolved());
+  await press(/Level/);
+  await pass(5000);
+  await press(/^Easy/);
+  await pass(5000);
+  expect(said).toEqual([MENU]);
 });
 
 it('lets nobody hear any more of a game that was left', async () => {

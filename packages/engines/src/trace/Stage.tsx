@@ -6,7 +6,6 @@ import type { TraceConfig, TraceRound } from './logic.ts';
 import { nameOf } from './name.ts';
 import { Paper } from './Paper.tsx';
 import { Reward } from './Reward.tsx';
-import { HINTS } from './strings.ts';
 import './trace.css';
 
 /** Milliseconds until the name of the sign is said, when a round begins. */
@@ -24,11 +23,6 @@ export function Stage({ config, round, env, api }: StageProps<TraceConfig, Trace
   const [first, second] = pictureIds.map(env.resource);
   /** A child that has tried in vain is led by the hand. */
   const [isLed, setLed] = useState(false);
-  const lead = () => {
-    setLed(true);
-    // With a hint the groove says itself what there is to do.
-    if (env.hint === 0) void api.say(HINTS.ball);
-  };
   const [isDone, setDone] = useState(false);
   const [isHeard, setHeard] = useState(false);
 
@@ -72,7 +66,7 @@ export function Stage({ config, round, env, api }: StageProps<TraceConfig, Trace
     <div className="tr-stage" dir="ltr" data-calm={env.reducedMotion || undefined} data-held={env.held || undefined}>
       <div ref={ref} className="tr-room">
         {size.width > 0 && (isFree
-          ? <Paper {...shared} onGiveUp={lead} />
+          ? <Paper {...shared} onGiveUp={() => setLed(true)} />
           : <Guided {...shared} level={env.difficulty} traveller={isWay ? first : undefined} goal={isWay ? second : undefined} lookLeft={config.lookLeft} isLed={isLed} />)}
       </div>
     </div>

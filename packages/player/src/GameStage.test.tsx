@@ -3,7 +3,7 @@ import { act, cleanup, render } from '@testing-library/react';
 import type { AudioEngine } from '@zero1/audio';
 import { CATALOG } from '@zero1/content';
 import { createActivity, type Activity, type Library } from '@zero1/core';
-import type { StageApi, StageEnv } from '@zero1/engine-sdk';
+import type { StageApi } from '@zero1/engine-sdk';
 import { ENGINES } from '@zero1/engines/logic.ts';
 import { LocaleProvider } from '@zero1/i18n';
 import { Suspense } from 'react';
@@ -14,9 +14,8 @@ import { openGame } from './game.ts';
 import { GameStage } from './GameStage.tsx';
 
 let api: StageApi;
-let env: StageEnv;
-const Stage = (props: { api: StageApi; env: StageEnv }) => {
-  ({ api, env } = props);
+const Stage = (props: { api: StageApi }) => {
+  api = props.api;
   return null;
 };
 vi.mock('@zero1/engines/views.ts', () => ({ loadEngineView: async () => ({ Stage }) }));
@@ -61,14 +60,3 @@ it('makes no sound behind an open menu, whatever the game still does there', asy
   expect(heard()).toEqual([2, 2]);
 });
 
-it('tells a game when a teacher has said in other words what to do', async () => {
-  await play();
-  expect(env.ownWords).toBe(false);
-  cleanup();
-  await play({ instructions: { fr: 'Éteins tout !' } });
-  // The child plays in English, and hears the words of the engine.
-  expect(env.ownWords).toBe(false);
-  cleanup();
-  await play({ instructions: { en: 'Good night, everybody!' } });
-  expect(env.ownWords).toBe(true);
-});

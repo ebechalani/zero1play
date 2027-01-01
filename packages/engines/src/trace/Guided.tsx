@@ -1,5 +1,5 @@
 // The first two levels, and all ways: a ball is led through the groove, and paint follows it.
-import { useId, useState, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useId, useState, type PointerEvent, type ReactNode } from 'react';
 import type { Difficulty, Resource } from '@zero1/core';
 import type { Size, StageApi, StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
@@ -12,6 +12,7 @@ import { lineOf, signOf, type SignName } from './sign.ts';
 import type { Line } from './signs.ts';
 import { toleranceOf, widthOf } from './size.ts';
 import { HINTS, S } from './strings.ts';
+import { isDot } from './track.ts';
 import { useBall } from './useBall.ts';
 import { Beside, Figure, matFor, Middle } from './Way.tsx';
 
@@ -52,9 +53,16 @@ export function Guided({ name, level, stage, env, api, traveller, goal, lookLeft
   const isEasy = level === 1;
   const isGuided = isEasy || isLed || env.hint > 0;
 
+  const tell = (isTap: boolean) => void api.say(isTap ? HINTS.dot : env.hint > 1 ? HINTS.watch : isWay ? HINTS.way : HINTS.ball);
+  const explain = useEffectEvent(() => {
+    // A hint that was asked for says it anyway, and a solution that is being shown leaves nothing to do.
+    if (isLed && env.hint === 0 && !env.paused && !env.reveal) tell(isDot(tracks[0]));
+  });
+  useEffect(explain, []);
+
   const { stroke, isDone, drawing, ball, hand, on } = useBall({
     tracks, tolerance, env, api,
-    onHint: (isDot) => void api.say(env.hint > 1 && !isDot ? HINTS.watch : isDot ? HINTS.dot : isWay ? HINTS.way : HINTS.ball),
+    onHint: tell,
     reach: Math.max(GRIP / unit, isWay ? TALL[level] * 0.7 : 0),
     isShown: isGuided,
     patience: isEasy ? 2 : 1,

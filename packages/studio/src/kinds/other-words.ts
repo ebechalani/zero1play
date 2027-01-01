@@ -1,3 +1,5 @@
+import type { Template } from '@zero1/core';
+
 /*
  * What people also type when they look for a kind of game: its name in another country, an old name,
  * a word from school. Nobody sees these words, only the search reads them. A key is an engine, for
@@ -7,11 +9,9 @@
 const WORDS: Record<string, string> = {
   calendar: 'dates تاريخ',
   clock: 'hours watch heures montre',
-  columns: 'maths mathématiques رياضيات',
-  counting: 'maths mathématiques رياضيات',
   draughts: 'checkers ضامة داما',
   football: 'soccer',
-  fractions: 'decimals maths mathématiques رياضيات',
+  fractions: 'decimals',
   'grid-paint': 'pixels',
   jigsaw: 'بازل',
   lab: 'experiments expériences تجارب',
@@ -21,15 +21,12 @@ const WORDS: Record<string, string> = {
   map: 'geography géographie جغرافيا',
   'match-words': 'reading lecture',
   mill: 'morris merels mérelles',
-  'number-hunt': 'maths mathématiques رياضيات',
-  'number-line': 'maths mathématiques رياضيات',
   paint: 'colouring coloring coloriages',
   pattern: 'sequences',
   'robot-grid': 'programming algorithms programmation algorithmes خوارزميات',
   scales: 'weight weigh measure poids peser mesurer',
   share: 'division divide diviser',
   shop: 'money argent مال نقود متجر دكان',
-  sums: 'maths mathématiques رياضيات',
   tangram: 'geometry géométrie هندسة',
   trace: 'handwriting graphisme',
   typing: 'typing dactylographie طباعة',
@@ -45,6 +42,10 @@ const WORDS: Record<string, string> = {
   'trace-shapes': 'geometry géométrie هندسة',
 };
 
+/** The same for a whole group of kinds. */
+const GROUP_WORDS: Partial<Record<Template['group'], string>> = { math: 'maths mathématiques رياضيات' };
+
 export const KINDS_WITH_OTHER_WORDS = Object.keys(WORDS);
 
-export const otherWords = (engineId: string, templateId: string | null) => [engineId, templateId ?? ''].map((id) => WORDS[id] ?? '').join(' ');
+export const otherWords = (engineId: string, templateId: string | null, group: Template['group'] | undefined) =>
+  [WORDS[engineId], templateId && WORDS[templateId], group && GROUP_WORDS[group]].filter(Boolean).join(' ');

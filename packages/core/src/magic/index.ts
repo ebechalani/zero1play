@@ -11,7 +11,7 @@ export {
 } from './activity.ts';
 export { readConfig, type ReadConfig } from './config.ts';
 export { suggestTitle } from './titles.ts';
-export { ActivityUnplayable, checkActivity, hasLevels, isPrintable, planActivity, type PlannedActivity, type PlanOptions } from './play.ts';
+export { ActivityUnplayable, checkActivity, hasLevels, isFree, isPrintable, planActivity, type PlannedActivity, type PlanOptions } from './play.ts';
 export { applyTheme, fittingTheme, themeSwapsPictures } from './theme.ts';
 export { applyNotes } from './notes.ts';
 export { runMagic, type MagicGap, type MagicInput, type MagicMissing, type MagicResult } from './magic.ts';

@@ -132,6 +132,18 @@ check('a mouse drags to any ring', `${FOUR_RINGS}&lang=ar`, async (table) => {
   equal('the ring that waits for another try', await ringNow(table), rings[1].ring);
 });
 
+/** The place of something in the new room. On a busy computer the stage needs a moment to get used to it. */
+async function afterTurning(table, locator) {
+  await locator.evaluate(async (element) => {
+    for (let still = 0, before = ''; still < 6; ) {
+      await new Promise(requestAnimationFrame);
+      const { x, y } = element.getBoundingClientRect();
+      still = before === `${x} ${y}` ? still + 1 : 0;
+      before = `${x} ${y}`;
+    }
+  });
+  return table.at(locator);
+}
 check('fingers drag, and somebody turns the phone', TWO_RINGS, async (table) => {
   const turn = (width, height) => table.page.setViewportSize({ width, height });
   const [first, second] = await solution(table);
@@ -145,7 +157,7 @@ check('fingers drag, and somebody turns the phone', TWO_RINGS, async (table) => 
   await table.touch('touchStart', from);
   await table.touch('touchMove', { x: from.x, y: from.y - 40 });
   await turn(390, 844);
-  await table.touch('touchMove', await table.at(table.target(first.ring)));
+  await table.touch('touchMove', await afterTurning(table, table.target(first.ring)));
   await table.touch('touchEnd');
   await isSolved(table.page);
   equal('reports', await attempts(table), [second, first].map(({ ring, bead }) => `attempt ${ring}: correct (${bead})`));

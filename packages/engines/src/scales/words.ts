@@ -11,7 +11,7 @@ const NO_BREAK = '\u00A0';
 export function useWeightWords(unit: Unit) {
   const locale = useLocale();
   return useMemo(() => {
-    const { t, n, tn } = locale;
+    const { t, n, spoken, spokenCount } = locale;
     if (unit === 'plain') {
       const write = (amount: number) => n(amount);
       return { write, writeSmall: write, say: write, onWeight: (amount: number) => ({ number: n(amount), sign: '' }) };
@@ -28,8 +28,8 @@ export function useWeightWords(unit: Unit) {
       writeSmall: (amount: number) => `${n(amount)}${NO_BREAK}${t(SIGNS[names.small])}`,
       /** For the ear: 1 kilogram and 250 grams. */
       say(amount: number): string {
-        const [first, second] = parts(amount).map(({ count, name }) => tn(WORDS[name], count));
-        return second === undefined ? first : t(S.both, { large: first, small: second });
+        const [first, second] = parts(amount).map(({ count, name }) => spokenCount(WORDS[name], count));
+        return second === undefined ? first : spoken(S.both, { large: first, small: second });
       },
       /** A weight is either so many large or so many small units. */
       onWeight(amount: number) {

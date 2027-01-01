@@ -48,13 +48,22 @@ describe('searching for activities', () => {
     // "ال" alone, or at the beginning of a name, is no article that can be left out.
     expect(shows('sudoku', 'الس')).toBe(false);
   });
-  it('finds games with numbers under the name of the subject', () => {
-    const shows = (engineId: string, words: string) => {
-      const game = activity('game', { engine: { id: engineId, version: '1.0.0' } });
+  it('finds every game with numbers under the name of the subject', () => {
+    for (const { id, engineId, group } of CATALOG.templates) {
+      const game = activity('game', { engine: { id: engineId, version: '1.0.0' }, templateId: id } as Partial<Activity>);
+      const text = searchText(game, { ...library, catalog: CATALOG } as unknown as Library, []);
+      const found = ['math', 'maths', 'mathématiques', 'رياضيات', 'الرياضيات'].filter((words) => matches(game, text, { ...NO_FILTER, words }));
+      expect(found, id).toHaveLength(group === 'math' ? 5 : 0);
+    }
+  });
+  it('takes only an article for an article', () => {
+    const shows = (title: string, words: string) => {
+      const game = activity('game', { title: { en: 'Game', ar: title } });
       return matches(game, searchText(game, library, []), { ...NO_FILTER, words });
     };
-    for (const engineId of ['sums', 'columns', 'counting', 'fractions', 'number-line']) for (const words of ['math', 'maths', 'mathématiques', 'رياضيات', 'الرياضيات']) expect(shows(engineId, words), `${engineId}: ${words}`).toBe(true);
-    expect(shows('paint', 'maths')).toBe(false);
+    expect(shows('لُعْبَةُ الْأَلْوَان', 'ألوان')).toBe(true);
+    expect(shows('حَيَوَانَاتُ الْمَزْرَعَة', 'ألوان')).toBe(false);
+    expect(shows('حَيَوَانَاتُ الْمَزْرَعَة', 'الحيوانات')).toBe(true);
   });
   it('has other words only for kinds of games that exist', () => {
     const known = new Set<string>([...ENGINE_IDS, ...CATALOG.templates.map(({ id }) => id)]);

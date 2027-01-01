@@ -12,7 +12,8 @@ const until = (table, what, isTrue, about) =>
   });
 const logged = (table, line) => until(table, `the log says "${line}"`, (line) => [...document.querySelectorAll('.z1-harness-log li')].some(({ textContent }) => textContent === line), line);
 const reports = async ({ log }) => (await log()).filter((line) => /^(attempt|solved|complete|ignored)/.test(line));
-const SOLVED = (few = 'correct') => ['attempt tower: correct', `attempt few moves: ${few}`, 'solved', 'complete'];
+/** That it is solved comes first. Otherwise a teacher's limit of tries takes the round away again when there were too many moves. */
+const SOLVED = (few = 'correct') => ['solved', 'attempt tower: correct', `attempt few moves: ${few}`, 'solved', 'complete'];
 
 /** Which rings each stick says it has, from the top to the bottom. */
 const sticks = ({ page }) => page.evaluate(() => [...document.querySelectorAll('.tw-pole')].map((pole) => pole.ariaLabel.replace(/^[^:]*: /, '').replaceAll('the ', '').replaceAll(' ring', '').replace(/, size \d/g, '')));
@@ -197,7 +198,7 @@ check('a menu stops the last ring and its song, and both go on afterwards', demo
   for (const i of [0, 1, 0, 2, 1, 2]) await pole(table, i).click();
   await pause(table);
   equal('lines while the menu is open', await rests(table), 0);
-  equal('the reports', await reports(table), SOLVED().slice(0, 3));
+  equal('the reports', await reports(table), SOLVED().slice(0, 4));
   await table.page.getByRole('button', { name: 'Go on' }).or(table.page.getByRole('button', { name: 'Pause' })).first().click();
   await logged(table, 'complete');
 });

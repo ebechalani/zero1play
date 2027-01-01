@@ -160,6 +160,10 @@ it('offers the same match again when the friend has won, and only the last one c
   hall.do(() => hall.match().again());
   expect(hall.match()).toMatchObject({ count: 0, outcome: null, ending: null });
   await lose();
+  // There is no tip any more. Whoever asks for help hears the question once more.
+  const said = hall.api.say.mock.calls.length;
+  hall.now({ hint: 1 });
+  expect(hall.api.say.mock.calls.slice(said)).toEqual([hall.api.say.mock.calls[0]]);
   hall.do(() => hall.match().goOn());
   hall.do(() => hall.match().goOn());
   expect(answers(hall)).toEqual(['played true', 'not-lost false', 'won false']);

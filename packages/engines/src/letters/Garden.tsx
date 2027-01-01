@@ -47,6 +47,8 @@ export function Garden({ round, env, api }: StageProps<LettersConfig, GuessRound
 
   const finish = (after: Guesses) => {
     const isLucky = !isRaining(after);
+    // The word is found, whatever a teacher allows: with how many clouds is another question.
+    if (isLucky) api.markSolved();
     // Both are told at once: the word was found, and with how many clouds. The rain itself is no reproach, so nothing sounds.
     api.attempt({ question: 'word', correct: isLucky, resourceId: round.resourceId, quiet: !isLucky });
     api.attempt({ question: 'clouds', correct: isLucky && after.misses < FEW, resourceId: round.resourceId, quiet: true });

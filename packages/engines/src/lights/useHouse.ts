@@ -64,6 +64,8 @@ export function useHouse({ round, roundIndex, env, api }: Pick<StageProps<Lights
     setHeard(true);
   };
   const finish = (count: number) => {
+    // It is done, whatever a teacher allows: with how many presses is another question.
+    api.markSolved();
     // The tune is the reward, so no other sound is needed.
     api.attempt({ question: 'house', correct: true, quiet: true });
     api.attempt({ question: 'few presses', correct: count <= fewFor(round.best), quiet: true });

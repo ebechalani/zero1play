@@ -206,6 +206,9 @@ export function useMatch<State, Move>(options: MatchOptions<State, Move>): Match
     void say().then(() => isNewest && setHeardRun(track.run));
     return () => void (isNewest = false);
   }, [isTelling, track.run]);
+  // There is nothing to help with any more. Whoever asks for it hears the question once more.
+  const askAgain = useEffectEvent(() => isChoice && !hasLeft && void api.say(endingText(spoken)));
+  useEffect(() => void (env.hint > 0 && askAgain()), [env.hint]);
   useEnding(isEnded && (!isChoice || hasLeft), hasLeft || heardRun === track.run, env, api);
 
   function play(move: Move, isFriend = false): boolean {

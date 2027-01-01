@@ -18,7 +18,7 @@ const SPOKEN = 620;
 
 export function Names({ round: { clef, pitches, choices, help }, env, api }: StageProps<MusicConfig, RoundOf<'names'>>) {
   const { t, n, listOf, spoken } = useLocale();
-  const { nameOf, sungNameOf } = useNoteNames();
+  const { nameOf, spokenNameOf, sungNameOf } = useNoteNames();
   const stage = useRef<HTMLDivElement>(null);
   const { width, height } = useStageSize(stage);
   const { say, silence } = useWords(api);
@@ -59,7 +59,7 @@ export function Names({ round: { clef, pitches, choices, help }, env, api }: Sta
     perform() {
       // The child has heard the names while playing. Of a shown answer they have to be told.
       const beat = env.reveal ? SPOKEN : BEAT;
-      if (env.reveal) say(listOf(pitches.map(nameOf)));
+      if (env.reveal) say(listOf(pitches.map(spokenNameOf)));
       return {
         cues: pitches.map((pitch, index) => ({ at: index * beat, run: () => (env.reveal || api.note(pitch, SOUND), setSounding(index)) })),
         end: pitches.length * beat + 250,
@@ -89,7 +89,7 @@ export function Names({ round: { clef, pitches, choices, help }, env, api }: Sta
     api.sparkle(tile);
     marks.flash(`${pitch}`, 'correct');
     api.announce(t(S.isCalled, { n: n(at + 1), name: nameOf(asked!) }));
-    say(nameOf(asked!));
+    say(spokenNameOf(asked!));
     setGuess(null);
     setTried([]);
     setAt(at + 1);
@@ -106,7 +106,7 @@ export function Names({ round: { clef, pitches, choices, help }, env, api }: Sta
   const tellHint = useEffectEvent(() => {
     if (isOver || answer === undefined) return;
     setHelped({ at, times: hints + 1 });
-    const offered = choices.filter((pitch) => pitch === answer || (hints === 0 && pitch === decoy)).map(nameOf);
+    const offered = choices.filter((pitch) => pitch === answer || (hints === 0 && pitch === decoy)).map(spokenNameOf);
     say(offered.length > 1 ? spoken(S.oneOfTwo, { one: offered[0]!, other: offered[1]! }) : offered[0]!);
   });
   useEffect(() => {

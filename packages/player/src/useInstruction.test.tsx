@@ -48,6 +48,27 @@ it('asks the first question again when somebody goes back to a round', () => {
   expect(result.current.instruction).toBe(LEFT);
 });
 
+it('adds what only this round asks for when somebody has written one sentence for all of them', () => {
+  // At the third level some rounds want all lights off, and others all lights on.
+  const tasks = (change: Partial<Activity>, difficulty: Difficulty) => {
+    const { game, result } = open(change, difficulty);
+    return game.rounds().map((_, round) => {
+      act(() => game.goTo(round));
+      return result.current.task?.en ?? null;
+    });
+  };
+  const own = { instructions: { en: 'Good night, everybody!' } };
+  const added = tasks(own, 3);
+  expect(new Set(added)).toEqual(new Set(['Everybody is sleepy. Let’s turn off all the lights!', 'It’s party time! Let’s light up every window!']));
+  // Also when the sentence is only heard.
+  expect(tasks({ voice: { en: { path: 'files/voice.webm', mime: 'audio/webm' } as never } }, 3)).toEqual(added);
+  // At the first level every round wants the same, and the teacher has said that.
+  expect(new Set(tasks(own, 1))).toEqual(new Set([null]));
+  // Here the engine speaks for itself, also because the teacher wrote in another language.
+  expect(new Set(tasks({}, 3))).toEqual(new Set([null]));
+  expect(new Set(tasks({ instructions: { fr: 'Bonne nuit !' } }, 3))).toEqual(new Set([null]));
+});
+
 it('does not play the recorded voice of the instruction for a second question', () => {
   const voice = { path: 'files/voice.webm', mime: 'audio/webm' } as never;
   const { result } = open({ voice: { en: voice } });

@@ -49,7 +49,7 @@ round, saving. A stage renders one round and reports what happened.
 | `id`, `version`, `name`, `description` | Who it is. The name begins the title of a new game ("Counting: Fruit"), so children read it. The description is for teachers. | The name is fully vowelled in Arabic. See section 8 for versions. |
 | `schema` | A zod schema that completes and checks a configuration. | Every key has a default, so `schema.parse({})` works. Every number and list has a limit: files are imported from anywhere. |
 | `createConfig` | A playable configuration from chosen pictures and the preset of a template. | `startingConfig` from the kit merges the preset with the administrator's level settings. |
-| `instructions` | One spoken sentence for children, in three languages. | Arabic is fully vowelled and says what we do ("نَعُدُّ"), never what one boy has to do ("عُدَّ"). It may depend on the configuration, on the level when the task changes with it, and on the round when the rounds ask for different things: `instructions(config, difficulty, round)`. The friend says it again only when the words change. Without a round it says what fits all of them. |
+| `instructions` | One spoken sentence for children, in three languages. | Arabic is fully vowelled and says what we do ("نَعُدُّ"), never what one boy has to do ("عُدَّ"). It may depend on the configuration, on the level when the task changes with it, and on the round when the rounds ask for different things: `instructions(config, difficulty, round)`. The friend says it again only when the words change. Without a round it says what fits all of them. Where a teacher has written or recorded one sentence for the whole game, the friend says that first, and then the sentence of the round if it differs from the general one: otherwise nobody would know how many things to collect. |
 | `resourceIds` | Every resource the configuration mentions. | Forget one, and it is missing in saved activities, downloads and exports. |
 | `slots` | Where the teacher puts pictures in the studio. Empty for games that are not about pictures, such as a maze: `suggest` then has no ideas. | `get` and `set` return new objects. `set(config, ids, resource)` can look up what is known about a new picture, for example to put it into the right basket. When a setting decides whether pictures are used at all, `needs(config)` says how many are needed now, or `null` for none: teachers are then not asked for them, and the place stays hidden. |
 | `settings` | What teachers can change in the studio: a `toggle`, a `number`, a `choice`, several of them (`multi`), or `lines` of their own words. | `level: true` for settings that differ per difficulty. |
@@ -104,7 +104,6 @@ mounted afresh for every round, so its state simply starts with `useState`.
 | `reveal` | Show the solution and ignore input. The player goes on by itself. Its button "Go on" stands beside the companion, so the stage keeps all its room. |
 | `paused` | Ignore input: a menu is open, the solution is shown, or the round is over. |
 | `held` | A menu lies above the game: everything stands still and is silent, also a shown solution, and goes on afterwards. |
-| `ownWords` | A teacher has written or recorded what to do, the same for every round. Nobody has heard then what your sentence tells about this one, such as how many things to collect: the stage says it itself. |
 
 | `api` | Meaning |
 | --- | --- |
@@ -543,7 +542,10 @@ Give a worksheet its own `instruction`: on paper nobody drags or listens.
    take care of it when they get `env`.
 9. **Words** for people live in `defineStrings` with English, French and Arabic, vowelled
    where children read it. From `useLocale()`, numbers go through `n()`, and names that
-   stand one after the other through `listOf()`.
+   stand one after the other through `listOf()`. What is **said** is the phrase itself,
+   `spoken()` or `spokenCount()`, never `t()` or `tn()`: a child may read Arabic without
+   vowel marks, but a voice cannot. A lonely question mark is `UNKNOWN`, because the Arabic
+   one looks the other way.
 10. **Fits every screen** without scrolling, with the largest number of pieces that the
     settings allow.
 11. **Fits every scene.** Whoever makes an activity chooses where it takes place, and space

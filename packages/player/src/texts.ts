@@ -20,7 +20,7 @@ export const PRAISE = {
   played: Object.values(
     defineStrings('player.praise.played', {
       well: { en: 'Well played!', fr: 'Bien joué !', ar: 'لَعِبٌ رَائِع!' },
-      done: { en: 'You made it!', fr: 'Tu as réussi !', ar: 'نَجَحْنَا!' },
+      game: { en: 'What a game!', fr: 'Quelle belle partie !', ar: 'يَا لَهَا مِنْ لُعْبَةٍ جَمِيلَة!' },
       lovely: { en: 'Wonderful work!', fr: 'Quel beau travail !', ar: 'عَمَلٌ رَائِع!' },
       watching: { en: 'That was great to watch!', fr: 'C’était beau à voir !', ar: 'مَا أَجْمَلَ هٰذَا!' },
     }),
@@ -39,6 +39,10 @@ export const PRAISE = {
     }),
   ),
 };
+
+/** What is said at the end of a round. A game without a question can also have been lost, so its words fit every end. */
+export const praiseFor = (asks: boolean, hints: number, mistakes: number) =>
+  !asks ? PRAISE.played : hints > 0 ? PRAISE.withHelp : mistakes > 0 ? PRAISE.keptTrying : PRAISE.firstTry;
 
 export const TRY_AGAIN = Object.values(
   defineStrings('player.retry', {

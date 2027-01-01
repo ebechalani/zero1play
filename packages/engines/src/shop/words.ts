@@ -7,15 +7,15 @@ import { S, WORDS } from './strings.ts';
 export function useMoneyWords(money: Money) {
   const locale = useLocale();
   return useMemo(() => {
-    const { t, n, tn } = locale;
+    const { t, n, spoken, spokenCount } = locale;
     const { unit } = SYSTEMS[money];
     const say = (amount: number): string => {
       if (money === 'play') return n(amount);
-      if (money === 'lira') return tn(WORDS.lira, amount / unit);
+      if (money === 'lira') return spokenCount(WORDS.lira, amount / unit);
       const [units, cents] = [Math.floor(amount / unit), amount % unit];
-      const [large, small] = [tn(WORDS[money], units), tn(WORDS.cent, cents)];
+      const [large, small] = [spokenCount(WORDS[money], units), spokenCount(WORDS.cent, cents)];
       if (cents === 0) return large;
-      return units === 0 ? small : t(S.both, { units: large, cents: small });
+      return units === 0 ? small : spoken(S.both, { units: large, cents: small });
     };
     return {
       /** For the eye: 2,50 €. */

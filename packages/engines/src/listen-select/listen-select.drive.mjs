@@ -154,11 +154,18 @@ check('behind a menu the answer waits, and what the menu has cut off is said aga
   const id = await asked(table);
   await heard(table, 1);
   const pause = tool(table, 'Pause');
+  // The menu opens while the name of the answer is being said. The page does it itself: from here it can be too late.
+  await pause.evaluate((button) => {
+    const timer = setInterval(() => {
+      if (spoken.length < 2 || spoken.at(-1).isOver) return;
+      clearInterval(timer);
+      button.click();
+      document.body.dataset.held = 'yes';
+    }, 10);
+  });
   for (let i = 0; i < 3; i++) await tool(table, i < 2 ? 'Hint' : 'Show answer').click();
-  await until(table, 2, 'sayResource');
-  // The menu opens while the name of the answer is being said.
-  await pause.click();
-  equal('the toy', await table.page.locator('.ls-toy[data-heard]').count(), 0);
+  await table.page.waitForSelector('body[data-held]');
+  await table.page.waitForFunction(() => !document.querySelector('.ls-toy[data-heard]'));
   await table.page.waitForTimeout(1500);
   const before = (await lines(table, 'sayResource')).length;
   await pause.click();

@@ -26,7 +26,7 @@ import { isGameOver, type Game } from './session.ts';
 import { LevelButton, LevelDialog, type LevelChoices } from './Levels.tsx';
 import { PauseMenu } from './PauseMenu.tsx';
 import { createAlarm, sleepy } from './quiet.ts';
-import { K, PRAISE, TRY_AGAIN } from './texts.ts';
+import { K, praiseFor, TRY_AGAIN } from './texts.ts';
 import { TimeLeft } from './TimeLeft.tsx';
 import { useGaze } from './useGaze.ts';
 import { useInstruction } from './useInstruction.ts';
@@ -139,7 +139,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   const state = useStore(game);
   const { phase, roundIndex, run, hint, paused, roundSolved } = state;
   const scene = useMemo(() => sceneFor(activity, library, friend), [activity, library, friend]);
-  const { instruction, recording, words, ask } = useInstruction(activity, game);
+  const { instruction, recording, task, words, ask } = useInstruction(activity, game);
   const [companion] = useState(() => createCompanion({ audio, lang, spoken, urlOf: (file) => library.fileUrl(file) }));
   const { line, expression, talking } = useStore(companion);
   const { effects, layer } = useEffects(awake && !settings.reducedMotion, scene.colors);
@@ -162,14 +162,22 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   }, [companion]);
   /** A menu or another window came in the middle of the task. */
   const isCut = useRef(false);
-  const instruct = useCallback(() => {
+  /** Grows with every telling. An older one has nothing to add any more. */
+  const tellings = useRef(0);
+  const instruct = useCallback(async () => {
+    const mine = ++tellings.current;
     isCut.current = false;
+    await companion.tell({ text: instruction, recording, expression: 'explaining' });
+    if (task && mine === tellings.current && !companion.getState().line) await companion.tell({ text: task, expression: 'explaining' });
     // Nobody hears the end of it while the page is hidden.
-    void companion.tell({ text: instruction, recording, expression: 'explaining' }).then(() => void (isCut.current ||= document.hidden));
-  }, [companion, instruction, recording]);
+    if (mine === tellings.current) isCut.current ||= document.hidden;
+  }, [companion, instruction, recording, task]);
   useEffect(() => {
-    instruct();
-    return () => companion.quiet();
+    void instruct();
+    return () => {
+      tellings.current++;
+      companion.quiet();
+    };
   }, [instruct, companion, run]);
   useEffect(() => {
     if (!quiet) audio.music(scene.music);
@@ -185,10 +193,11 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   // And nobody talks but the menu. A task that was cut off is given again: whoever cannot read would never hear it.
   const isHeld = isAsked || paused;
   useEffect(() => {
-    if (!isHeld) return void (isCut.current && instruct());
+    // Whoever has solved the round meanwhile knows what to do.
+    if (!isHeld) return void (isCut.current && !game.getState().roundSolved && instruct());
     const { line, talking } = companion.getState();
     // A hidden page is silent already.
-    isCut.current ||= line === instruction && (talking || document.hidden);
+    isCut.current ||= line !== null && (line === instruction || line === task) && (talking || document.hidden);
     return companion.hold();
   }, [isHeld, companion]);
   useEffect(() => {
@@ -197,6 +206,8 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
       game.pause('hidden');
       if (hasBegun(game) && !isGameOver(game.getState())) latest.current.onProgress?.(game.snapshot());
     };
+    // Somebody may have locked the tablet while the game was still loading.
+    if (document.hidden) watch();
     document.addEventListener('visibilitychange', watch);
     return () => document.removeEventListener('visibilitychange', watch);
   }, [game]);
@@ -214,11 +225,10 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
     if (phase !== 'solved') return;
     let isOver = false;
     const { hint: hints, roundMistakes } = game.getState();
-    const usual = hints > 0 ? PRAISE.withHelp : roundMistakes > 0 ? PRAISE.keptTrying : game.asks ? PRAISE.firstTry : PRAISE.played;
     audio.sfx('round');
     effects.sparkle(root.current?.querySelector('.zp-stage') ?? null, 36);
     void companion
-      .tell({ text: choose(activity.feedback.correct, usual, roundIndex), expression: 'celebrating', holdMs: 1500 })
+      .tell({ text: choose(activity.feedback.correct, praiseFor(game.asks, hints, roundMistakes), roundIndex), expression: 'celebrating', holdMs: 1500 })
       .then(() => !isOver && setCelebrated(true));
     return () => {
       isOver = true;
@@ -408,7 +418,11 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
         muted={muted}
         onMuted={onMuted}
         onClose={() => setMenu(false)}
-        onLeave={unlessOver(() => onExit(willWait ? game.snapshot() : null))}
+        onLeave={unlessOver(() => {
+          // The game can still be seen for a moment, but it has nothing more to say.
+          isCut.current = false;
+          onExit(willWait ? game.snapshot() : null);
+        })}
         onRestart={() => {
           onProgress?.(null);
           game.restart();

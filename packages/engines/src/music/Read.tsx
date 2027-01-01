@@ -20,7 +20,7 @@ const shapeOf = (notes: number) => (42 + 24 * notes) / 100;
 
 export function Read({ round, roundIndex, env, api }: StageProps<MusicConfig, RoundOf<'read'>>) {
   const { t, n, listOf, spoken } = useLocale();
-  const { nameOf } = useNoteNames();
+  const { nameOf, spokenNameOf } = useNoteNames();
   const { say, silence } = useWords(api);
   const stage = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
@@ -93,7 +93,7 @@ export function Read({ round, roundIndex, env, api }: StageProps<MusicConfig, Ro
     if (isDone) return;
     setPlaying(false);
     setCalled(at);
-    say(nameOf(tune[at]!.pitch));
+    say(spokenNameOf(tune[at]!.pitch));
   });
   useEffect(() => {
     if (env.hint === 1) helpNow();

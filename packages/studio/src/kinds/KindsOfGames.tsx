@@ -32,9 +32,9 @@ export interface KindsOfGamesProps {
 const SHORT = 8;
 
 /** Everything somebody could type to find a kind of game, in all languages. */
-const wordsOf = ({ id, name, description, engineId }: Template) => {
+const wordsOf = ({ id, name, description, engineId, group }: Template) => {
   const names = [name, description, (ENGINE_NAMES as Partial<Record<string, Phrase>>)[engineId]];
-  return searchKey([...names.flatMap((text) => Object.values(text ?? {})), otherWords(engineId, id)].join(' '));
+  return searchKey([...names.flatMap((text) => Object.values(text ?? {})), otherWords(engineId, id, group)].join(' '));
 };
 
 /** There are more than a hundred kinds of games. So this shows a few of every group, one whole group, or what somebody searches for. */

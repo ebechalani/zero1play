@@ -56,12 +56,16 @@ const N = defineStrings('music-notes', {
 const LETTERS: Phrase[] = [N.c, N.d, N.e, N.f, N.g, N.a, N.b];
 const SUNG: Phrase[] = [N.do, N.re, N.mi, N.fa, N.sol, N.la, N.ti];
 
-/** `nameOf(60)` is "C", "do" or "دُو". `sungNameOf(60)` is "do" in every language. */
+/** `nameOf(60)` is "C", "do" or "دُو", and `spokenNameOf` the same for the voice. `sungNameOf(60)` is "do" in every language. */
 export function useNoteNames() {
-  const { t } = useLocale();
-  const nameOf = (pitch: number) => {
-    const note = t(LETTERS[letterOf(pitch)]);
-    return isBlack(pitch) ? t(N.sharp, { note }) : note;
+  const { t, spoken } = useLocale();
+  const name = (pitch: number, say: typeof t) => {
+    const note = say(LETTERS[letterOf(pitch)]);
+    return isBlack(pitch) ? say(N.sharp, { note }) : note;
   };
-  return { nameOf, sungNameOf: (pitch: number) => t(SUNG[letterOf(pitch)]) };
+  return {
+    nameOf: (pitch: number) => name(pitch, t),
+    spokenNameOf: (pitch: number) => name(pitch, spoken),
+    sungNameOf: (pitch: number) => t(SUNG[letterOf(pitch)]),
+  };
 }

@@ -55,4 +55,10 @@ describe('chooseCarryOn', () => {
     // Nothing of it is new any more.
     expect(chooseCarryOn({ ...facts, made: [made('own', false)], sessions })).toMatchObject({ why: 'game', what: { id: 'count' } });
   });
+
+  it('leads back to the classroom from every game that stands there, also from an old one that names another world', () => {
+    // It came in a file, and its maker had it in the world of numbers.
+    const sessions = [session('count', '2026-03-02T10:00:00Z')];
+    expect(chooseCarryOn({ ...facts, made: [made('count', false)], sessions })).toMatchObject({ why: 'game', what: { id: 'count' }, from: '/worlds/my-classroom' });
+  });
 });

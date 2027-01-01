@@ -1,4 +1,4 @@
-import { ActivityUnplayable, hasText, type Activity, type Difficulty, type Lang, type LocalizedText } from '@zero1/core';
+import { ActivityUnplayable, hasText, pickText, type Activity, type Difficulty, type Lang, type LocalizedText } from '@zero1/core';
 import { ENGINES } from '@zero1/engines/logic.ts';
 import { createGame, type Game, type GameOptions } from './session.ts';
 import { K } from './texts.ts';
@@ -23,4 +23,12 @@ export const hasOwnWords = ({ instructions, voice }: Activity, lang: Lang) => Bo
 export function instructionOf(activity: Activity, config: unknown, lang: Lang, difficulty: Difficulty, round?: unknown): LocalizedText {
   if (hasText(activity.instructions, lang)) return activity.instructions;
   return ENGINES[activity.engine.id as keyof typeof ENGINES].instructions(config, difficulty, round as never);
+}
+
+/** What only this round asks for, such as how many eggs. Whoever wrote or recorded one sentence for the whole game could not say it, so the friend adds it. */
+export function roundTask(activity: Activity, config: unknown, lang: Lang, difficulty: Difficulty, round: unknown): LocalizedText | null {
+  if (!hasOwnWords(activity, lang)) return null;
+  const engine = ENGINES[activity.engine.id as keyof typeof ENGINES];
+  const task = engine.instructions(config, difficulty, round as never);
+  return pickText(task, lang) === pickText(engine.instructions(config, difficulty), lang) ? null : task;
 }

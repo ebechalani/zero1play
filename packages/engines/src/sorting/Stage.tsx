@@ -195,13 +195,21 @@ function useRevealed(sorted: readonly string[], { baskets, pieces }: SortingRoun
   const rest = baskets.flatMap(({ id }) => pieces.filter((piece) => piece.basketId === id && !sorted.includes(piece.id)));
   const count = useShownSteps(rest.length, NEXT, env);
   const named = useRef('');
+  /** The names wait for one another: behind the words of the friend each new one would take the place of the one before. */
+  const names = useRef<Promise<unknown>>(Promise.resolve());
+  const isOn = useRef(false);
+  useEffect(() => {
+    isOn.current = true;
+    return () => void (isOn.current = false);
+  }, []);
   const tell = useEffectEvent(() => {
     api.sfx('drop');
     // A slow computer leaves out steps, so the first thing of a basket may never have been the last one.
     const { basketId } = rest[count - 1];
     if (named.current === basketId) return;
     named.current = basketId;
-    void sayName(api, baskets.find(({ id }) => id === basketId)!.label);
+    const { label } = baskets.find(({ id }) => id === basketId)!;
+    names.current = names.current.then(() => isOn.current && sayName(api, label));
   });
   useEffect(() => {
     if (count > 0) tell();

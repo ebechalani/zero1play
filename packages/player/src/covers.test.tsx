@@ -2,7 +2,7 @@
 // The covers of all games that Zero1 ships, drawn from the words and picture names of the real library.
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
-import { zCatalog, type Activity, type FileRef, type Resource } from '@zero1/core';
+import { zCatalog, type Activity, type FileRef, type Lang, type Resource } from '@zero1/core';
 import { CATALOG } from '@zero1/content/catalog/index.ts';
 import { starterItems } from '@zero1/content/seed.ts';
 import { LibraryProvider, Picture } from '@zero1/engine-sdk';
@@ -10,6 +10,7 @@ import { createDemoLibrary, demoFile } from '@zero1/engine-sdk/harness.ts';
 import { ENGINES } from '@zero1/engines/logic.ts';
 import { LocaleProvider } from '@zero1/i18n';
 import { ActivityCover } from './ActivityCover.tsx';
+import { PlayLanguage } from './play-language.ts';
 
 afterEach(cleanup);
 
@@ -141,4 +142,28 @@ it('shows in the round window of an island at least half of the pictures and num
   const things = new Map([...container.children].map((cover) => [cover.id, [...cover.querySelectorAll('.z1-cover-at, .z1-cover-drawing text')]]));
   expect([...things.values()].filter(({ length }) => length > 0).length).toBeGreaterThan(40);
   expect([...things].filter(([, all]) => all.filter(isSeen).length < all.length / 2).map(([id]) => id)).toEqual([]);
+});
+
+it('shows the letters of the language in which children play, not those of the page', () => {
+  const activity = activities.find(({ id }) => id === 'word-builder')!;
+  const textOf = (page: Lang, play: Lang | null, languages = activity.languages) => {
+    const { container, unmount } = render(
+      <LocaleProvider lang={page}>
+        <LibraryProvider library={library}>
+          <PlayLanguage value={play}>
+            <ActivityCover activity={{ ...activity, languages }} />
+          </PlayLanguage>
+        </LibraryProvider>
+      </LocaleProvider>,
+    );
+    const isArabic = /[\u0621-\u064A]/.test(container.textContent);
+    const { dir } = container.querySelector<HTMLElement>('.z1-cover-things')!;
+    unmount();
+    return [isArabic ? 'ar' : 'latin', dir];
+  };
+  expect(textOf('en', 'ar')).toEqual(['ar', 'rtl']);
+  expect(textOf('ar', 'fr')).toEqual(['latin', 'ltr']);
+  expect(textOf('ar', null)).toEqual(['ar', 'rtl']);
+  // This one is only there in French.
+  expect(textOf('ar', 'ar', ['fr'])).toEqual(['latin', 'ltr']);
 });

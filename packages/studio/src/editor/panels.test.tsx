@@ -44,6 +44,12 @@ describe('the settings of a game', () => {
     for (const name of ['How hard is it?', 'Children start with', 'Suit each child', 'Tries in each round', 'Hints']) expect.soft(settings).not.toContain(name);
     expect(canChooseLevel).toBe(false);
   });
+  it('promise no values where the levels are fixed, and no judgement where nothing can be wrong', () => {
+    const { settings, canChooseLevel } = choices('press-any-key');
+    expect(settings).toContain('Children start with');
+    for (const name of ['How hard is it?', 'Suit each child']) expect.soft(settings).not.toContain(name);
+    expect(canChooseLevel).toBe(true);
+  });
   it('are all there for a game with questions', () => {
     const { settings, canChooseLevel } = choices('rocket-sums');
     for (const name of ['How hard is it?', 'Children start with', 'Suit each child', 'Tries in each round', 'Hints']) expect.soft(settings).toContain(name);

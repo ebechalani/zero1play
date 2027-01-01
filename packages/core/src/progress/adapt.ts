@@ -14,6 +14,8 @@ export interface LevelInput {
   /** May contain plays of other children and activities; they are told apart here. */
   attempts: readonly Attempt[];
   profile: Pick<Profile, 'id' | 'level' | 'age'>;
+  /** Nothing can be right or wrong there, so nothing can be too easy. */
+  isFree?: boolean;
 }
 
 export function stepLevel(level: Difficulty, by: 1 | -1): Difficulty {
@@ -29,11 +31,16 @@ export function canChangeLevel(activity: Pick<Activity, 'adaptive'>, profile: Pi
  * The level for the next play. Moves one step at a time, and only when the last
  * plays agree with each other, so one lucky or unlucky play changes nothing.
  */
-export function chooseLevel({ activity, attempts, profile }: LevelInput): LevelChoice {
+export function chooseLevel({ activity, attempts, profile, isFree = false }: LevelInput): LevelChoice {
   if (profile.level !== 'auto') return { difficulty: profile.level, reason: 'grown-up' };
   if (!activity.adaptive) return { difficulty: activity.difficulty, reason: 'fixed' };
 
   const own = attempts.filter((play) => play.profileId === profile.id);
+  if (isFree) {
+    // Only the children themselves know how they like to paint or to write.
+    const last = inOrder(own.filter((play) => play.activityId === activity.id)).at(-1);
+    return last ? { difficulty: last.difficulty, reason: 'steady' } : { difficulty: activity.difficulty, reason: 'start' };
+  }
   const judged = judgePlays(inOrder(own.filter((play) => play.activityId === activity.id)));
   const latest = judged.at(-1);
   if (!latest) return { difficulty: startLevel(activity, profile, own), reason: 'start' };

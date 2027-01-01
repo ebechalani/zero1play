@@ -33,6 +33,13 @@ describe('chooseLevel', () => {
     expect(choose(after(great, great))).toEqual({ difficulty: 3, reason: 'too-easy' });
     expect(choose(after(great, okay))).toEqual({ difficulty: 2, reason: 'steady' });
   });
+  it('leaves the level alone where nothing can be right or wrong', () => {
+    const free = (...plays: Told[]) => chooseLevel({ activity: game, attempts: after(...plays), profile: profile(), isFree: true });
+    expect(free()).toEqual({ difficulty: 2, reason: 'start' });
+    expect(free(great, great, great)).toEqual({ difficulty: 2, reason: 'steady' });
+    // The child has chosen the large keys again.
+    expect(free(great, great, { level: 1 }, { level: 1 }, { level: 1 })).toEqual({ difficulty: 1, reason: 'steady' });
+  });
   it('goes down when the struggle repeats, also with a better play in between', () => {
     expect(choose(after(poor, poor))).toEqual({ difficulty: 1, reason: 'too-hard' });
     expect(choose(after(poor, okay, poor))).toEqual({ difficulty: 1, reason: 'too-hard' });

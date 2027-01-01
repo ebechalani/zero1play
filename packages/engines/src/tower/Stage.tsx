@@ -34,6 +34,8 @@ export function Stage({ round, roundIndex, env, api }: StageProps<TowerConfig, T
   const lastWords = (moves: number) => (moves <= best ? ([FEWEST, moves] as const) : ([RIDDLE, best] as const));
   const onSolved = (moves: number) => {
     setSolvedWith(moves);
+    // It stands, whatever a teacher allows: with how many moves is another question.
+    api.markSolved();
     // The rings sing for it themselves.
     api.attempt({ question: 'tower', correct: true, quiet: true });
     api.mascot('happy', 1300);

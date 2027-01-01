@@ -225,6 +225,20 @@ check('a finger that waits while the game writes takes the ball when that stands
   await completed(table);
 });
 
+check('a finger that waits where the dot comes makes it', `${GAME}Game&level=2&signs=i&speed=0.5`, async (table) => {
+  const { page } = table;
+  const help = () => page.locator('.z1-harness-top button').last().dispatchEvent('click');
+  const [, [dot]] = await strokesOf(table, { alphabet: 'small', sign: 'i' });
+  await help();
+  await page.waitForSelector('.tr-hand');
+  await help();
+  await page.waitForSelector('.tr-ball[data-busy]');
+  await page.mouse.move(dot.x, dot.y);
+  await page.mouse.down();
+  await completed(table);
+  equal('reports', await reports(table), [...right('stroke-1'), 'complete']);
+});
+
 /* ---------- From memory ---------- */
 
 check('a menu lifts the pen', `${GAME}Game&level=3&signs=s`, async (table) => {
@@ -267,6 +281,20 @@ check('after two tries in vain comes the groove', `${GAME}Game&level=3&signs=c`,
   await drawWithMouse(table, led);
   await completed(table);
   equal('the last report', (await reports(table)).at(-1), 'complete');
+});
+
+check('the Arabic zero is a dot, also in the words of the friend', `${GAME}Digits&level=3&signs=0&lang=ar&numerals=arabic`, async (table) => {
+  const { page } = table;
+  await page.locator('.tr-touch .tr-drawing').waitFor();
+  const { x, y, width, height } = await page.locator('.tr-touch .tr-drawing').boundingBox();
+  const ring = Array.from({ length: 25 }, (_, i) => ({ x: x + width / 2 + 60 * Math.cos(i / 4), y: y + height / 2 + 60 * Math.sin(i / 4) }));
+  const ready = page.locator('.tr-buttons button').nth(1);
+  for (let tries = 0; tries < 2; tries++) {
+    await drawWithMouse(table, ring);
+    await ready.click();
+  }
+  await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent.includes('لِنَرْسُمَ نُقْطَة')));
+  equal('words about arrows', (await said(table)).filter((line) => line.includes('الْأَسْهُم')), []);
 });
 
 check('keys write from memory', `${GAME}Game&level=3&signs=i`, async ({ page, ...table }) => {

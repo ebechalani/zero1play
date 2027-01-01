@@ -106,7 +106,7 @@ check('the hidden word: every right letter is a flower, every other one a cloud'
   truthy('a flower is open', (await page.locator('.le-flower[data-open]').count()) >= 1);
   for (const letter of new Set(word.slice(1))) if (letter !== word[0]) await page.keyboard.press(letter);
   const all = await endsOnce(table);
-  equal('questions', all.slice(0, 2).map((line) => line.replace(/ \(.*/, '')), ['attempt word: correct', 'attempt clouds: correct']);
+  equal('questions', all.slice(0, 3).map((line) => line.replace(/ \(.*/, '')), ['solved', 'attempt word: correct', 'attempt clouds: correct']);
 });
 
 check('the hidden word: seven clouds bring rain, and all flowers bloom', demo('Guess', '&level=3'), async (table) => {

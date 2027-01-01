@@ -23,10 +23,11 @@ const kindOf = (item: Findable) => ('engine' in item ? item.engine.id : 'scenes'
 const worldOf = (item: Findable) => ('worldId' in item ? item.worldId : null);
 
 /** "Battle of the pawns" is a game of chess, and its title does not say so. */
-function kindNames(item: Findable, { catalog }: Library): (LocalizedText | undefined)[] {
-  if (!('engine' in item)) return [];
+function kindOfGame(item: Findable, { catalog }: Library): { names: (LocalizedText | undefined)[]; more: string } {
+  if (!('engine' in item)) return { names: [], more: '' };
   const engines: Partial<Record<string, { name: LocalizedText }>> = ENGINES;
-  return [engines[item.engine.id]?.name, catalog.templates.find((template) => template.id === item.templateId)?.name];
+  const template = catalog.templates.find(({ id }) => id === item.templateId);
+  return { names: [engines[item.engine.id]?.name, template?.name], more: otherWords(item.engine.id, item.templateId, template?.group) };
 }
 
 /**
@@ -36,19 +37,22 @@ function kindNames(item: Findable, { catalog }: Library): (LocalizedText | undef
  */
 export function searchText(item: Findable, library: Library, pictures: string[]): string {
   const { worlds, skills } = library.catalog;
+  const kind = kindOfGame(item, library);
   const names = [
     item.title,
-    ...kindNames(item, library),
+    ...kind.names,
     worlds.find((world) => world.id === worldOf(item))?.name,
     ...('skills' in item ? item.skills : []).map((id) => skills.find((skill) => skill.id === id)?.name),
     ...pictures.map((id) => library.resource(id)?.name),
   ];
-  const more = 'engine' in item ? otherWords(item.engine.id, item.templateId) : '';
-  return searchKey([...names.flatMap((name) => Object.values(name ?? {})), more].join(' '));
+  return searchKey([...names.flatMap((name) => Object.values(name ?? {})), kind.more].join(' '));
 }
 
-/** Whether a text from `searchText` has this word. Who looks for "السودوكو" finds "سودوكو", too. */
-export const hasWord = (text: string, word: string): boolean => text.includes(word) || (word.startsWith('ال') && word.length > 4 && text.includes(word.slice(2)));
+/**
+ * Whether a text from `searchText` has this word. Who looks for "السودوكو" finds "سودوكو", too, but only where
+ * a word begins: "ألوان" has no article, and its rest is also the end of "حيوان".
+ */
+export const hasWord = (text: string, word: string): boolean => text.includes(word) || (word.startsWith('ال') && word.length > 4 && ` ${text}`.includes(` ${word.slice(2)}`));
 
 export function matches(item: Findable, text: string, filter: Filter): boolean {
   const { worldId, engineId, age } = filter;

@@ -45,8 +45,6 @@ export interface StageEnv {
   paused: boolean;
   /** A menu lies above the game. Everything stands still and is silent, also a shown solution, and goes on afterwards. */
   held: boolean;
-  /** A teacher has said in other words what to do, and the same for every round. Nobody has heard what the sentence of the engine tells about this one. */
-  ownWords: boolean;
 }
 
 export interface AttemptReport {

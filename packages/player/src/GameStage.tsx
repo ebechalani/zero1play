@@ -7,7 +7,6 @@ import { useLocale } from '@zero1/i18n';
 import { useStore } from 'zustand';
 import type { Companion } from './companion.ts';
 import type { Effects } from './effects/Effects.tsx';
-import { hasOwnWords } from './game.ts';
 import { sleepy } from './quiet.ts';
 import type { Game } from './session.ts';
 
@@ -75,7 +74,6 @@ export function GameStage({ game, activity, library, audio, companion, effects, 
       reveal: phase === 'answer',
       paused: paused || phase !== 'playing',
       held: paused,
-      ownWords: hasOwnWords(activity, lang),
     }),
     [lang, dir, numerals, theme, friend, scale, speed, reducedMotion, tapMode, showWords, hint, activity, game, library, phase, paused],
   );

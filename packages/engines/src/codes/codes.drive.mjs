@@ -324,28 +324,22 @@ check('roman: why a stone does not fit is also said', demo('LongNumbers', '&leve
   await isLogged(page, `say "${reason}"`);
 });
 
-check('morse: the same letter twice is sent twice', demo('LongWords', '&seed=1'), async (table) => {
+// The word of this round has a letter that comes twice in a row.
+check('morse: the same letter twice is sent twice', demo('LongWords', '&seed=1&round=1'), async (table) => {
   const { page } = table;
-  let word = [];
-  // One of the rounds asks for such a word, for example "moon".
-  const twice = () => word.findIndex((letter, i) => letter === word[i + 1]);
-  for (let round = 0; round < 6 && twice() < 0; round++) {
-    if (round > 0) await press(page, 'Next round');
-    await page.waitForTimeout(300);
-    word = await lettersAsked(page, 'morse');
-  }
-  truthy('no word has the same letter twice', twice() >= 0);
-  const notes = async () => (await table.log()).filter((line) => line.startsWith('note 76')).length;
-  for (const letter of word.slice(0, twice() + 1)) {
+  const word = await lettersAsked(page, 'morse');
+  const twin = word.findIndex((letter, i) => letter === word[i + 1]);
+  truthy('no letter comes twice in this word', twin >= 0);
+  /** So many beats were sent since the round began. */
+  const sent = (beats) => page.waitForFunction((beats) => [...document.querySelectorAll('.z1-harness-log li')].filter((line) => line.textContent.startsWith('note 76')).length === beats, beats);
+  let beats = 0;
+  for (const letter of word.slice(0, twin + 1)) {
+    // A tile is tapped when its letter was sent completely. So no beat is on its way any more, also on a slow computer.
+    beats += tableOf('morse', 'en').get(letter).length;
+    await sent(beats);
     await tileOf(page, letter).click();
-    await table.settled();
   }
-  const signal = tableOf('morse', 'en').get(word[twice() + 1]).length;
-  // What is still on its way belongs to the letter before.
-  await page.waitForFunction(() => !document.querySelector('.codes-signal [data-at]'));
-  const before = await notes();
-  await page.waitForTimeout(3000);
-  equal('beats of the second one', (await notes()) - before, signal);
+  await sent(beats + tableOf('morse', 'en').get(word[twin + 1]).length);
 });
 for (const [name, rest] of [['Game', '&level=3&round=1'], ['Morse', '&level=3&round=1'], ['Game', '&level=3']])
   check(`the table does not cover the solution: ${name}${rest}`, demo(name, rest), async ({ page }) => {

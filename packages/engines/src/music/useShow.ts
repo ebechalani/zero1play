@@ -4,8 +4,8 @@ import { ANSWER_TIME, type StageApi } from '@zero1/engine-sdk';
 /** Milliseconds that the first words of the friend may take before a solution, and the look around when it is over. */
 const WORDS = 2600;
 const LOOKING = 700;
-/** Nobody waits longer than this for a voice. */
-const PATIENCE = 5000;
+/** Nobody waits longer than this for a voice: for one sentence, and for several that follow each other. */
+const PATIENCE = { one: 5000, all: 10_000 };
 /** A shown solution is over before the player goes on, also a long one at half speed. */
 export const SOLUTION = ANSWER_TIME - WORDS - LOOKING;
 
@@ -42,12 +42,13 @@ export function useWords(api: Pick<StageApi, 'say'>) {
   const last = useRef<Promise<unknown>>(Promise.resolve());
   const say = useCallback((text: string) => void (last.current = api.say(text)), [api]);
   const silence = useCallback(async () => {
-    const patience = new Promise((go) => setTimeout(go, PATIENCE));
+    const after = (ms: number) => new Promise((go) => setTimeout(go, ms));
+    const end = after(PATIENCE.all);
     let words: Promise<unknown>;
     // Newer words, such as a hint, end the ones before. Then those have to be heard as well.
     do {
       words = last.current;
-      await Promise.race([words, patience]);
+      await Promise.race([words, after(PATIENCE.one), end]);
     } while (words !== last.current);
     await api.say('');
   }, [api]);

@@ -61,7 +61,7 @@ const PICTURES: Record<string, LocalizedText> = defineStrings('odd-one-out.reaso
   'taste:sour': { en: 'These all taste sour.', fr: 'Tout cela a un goût acide.', ar: 'كُلُّهَا طَعْمُهَا حَامِض.' },
   'taste:salty': { en: 'These all taste salty.', fr: 'Tout cela a un goût salé.', ar: 'كُلُّهَا طَعْمُهَا مَالِح.' },
   'travels:land': { en: 'These travel on land.', fr: 'Tout cela roule sur terre.', ar: 'كُلُّهَا تَسِيرُ عَلَى الْبَرّ.' },
-  'travels:water': { en: 'These travel on water.', fr: 'Tout cela avance sur l’eau.', ar: 'كُلُّهَا تَسِيرُ عَلَى الْمَاء.' },
+  'travels:water': { en: 'These travel in or on water.', fr: 'Tout cela avance sur l’eau ou sous l’eau.', ar: 'كُلُّهَا تَتَنَقَّلُ فِي الْمَاء.' },
   'travels:air': { en: 'These fly through the air.', fr: 'Tout cela vole dans les airs.', ar: 'كُلُّهَا تَطِيرُ فِي الْجَوّ.' },
   'travels:space': { en: 'These travel through space.', fr: 'Tout cela voyage dans l’espace.', ar: 'كُلُّهَا تُسَافِرُ فِي الْفَضَاء.' },
   'wheels:0': { en: 'These have no wheels.', fr: 'Rien de cela n’a de roues.', ar: 'كُلُّهَا بِلَا عَجَلَات.' },

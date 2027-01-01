@@ -116,6 +116,9 @@ export function useDuel({ play, dealt, match, child, opponent: [partner, setPart
     run,
   );
   const isChoice = isEnded && result === 'lost' && !isShared;
+  // There is nothing to help with any more. Whoever asks for it hears the question once more.
+  const askAgain = useEffectEvent(() => isChoice && !hasLeft && void api.say(endingText(spoken)));
+  useEffect(() => void (env.hint > 0 && askAgain()), [env.hint]);
   useEnding(isEnded && (!isChoice || hasLeft), hasLeft || heardRun === run, env, api);
 
   const restart = () => {

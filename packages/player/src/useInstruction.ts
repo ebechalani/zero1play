@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Activity, LocalizedText } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
 import { useStore } from 'zustand';
-import { instructionOf } from './game.ts';
+import { instructionOf, roundTask } from './game.ts';
 import type { Game } from './session.ts';
 
 /** Up to so many letters the instruction stands beside the button for listening. Longer ones need all the room around it. */
@@ -23,6 +23,11 @@ export function useInstruction(activity: Activity, game: Game) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- every new run has new rounds
     [activity, game, lang, difficulty, isOneForAll, run],
   );
+  const tasks = useMemo(
+    () => game.rounds().map((round) => roundTask(activity, game.config, lang, difficulty, round)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- every new run has new rounds
+    [activity, game, lang, difficulty, run],
+  );
   const wanted = instructions[Math.min(roundIndex, instructions.length - 1)];
   const said = useRef(wanted);
   // The same words again are nothing new to say.
@@ -40,10 +45,12 @@ export function useInstruction(activity: Activity, game: Game) {
   // A question that came up in this round takes the place of the instruction until the next one.
   const question = asked?.round === `${run}-${roundIndex}` ? asked.question : null;
   // The layout belongs to the game. It does not change with every remark of the friend.
-  const length = Math.max(...instructions.map((one) => t(one).replace(/\p{M}/gu, '').length));
+  const length = Math.max(...[...instructions, ...tasks].map((one) => t(one).replace(/\p{M}/gu, '').length));
   return {
     instruction: question ?? said.current,
     recording: question ? null : activity.voice[lang],
+    /** Comes after the instruction when somebody else has written it. */
+    task: question ? null : (tasks[roundIndex] ?? null),
     words: length > MANY_WORDS ? 'many' : length > FEW_WORDS ? 'some' : 'few',
     ask,
   } as const;
