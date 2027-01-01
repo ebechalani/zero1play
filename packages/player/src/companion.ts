@@ -35,6 +35,8 @@ export interface Companion extends StoreApi<CompanionState> {
   play(sound: FileRef): Promise<boolean>;
   /** How often the game itself has wanted to say or play something until now. */
   wishes(): number;
+  /** A menu opens, and now only the menu talks. Everybody else waits until the function that this returns is called. */
+  hold(): () => void;
   /** Stops talking and forgets the line, for example when a round ends early. */
   quiet(): void;
 }
@@ -59,6 +61,10 @@ export function createCompanion({ audio, lang, spoken, urlOf }: CompanionOptions
   let wish = 0;
   /** Is over when the companion has stopped talking. */
   let telling: Promise<unknown> | null = null;
+  /** Is over when the last menu has closed. */
+  let menu: Promise<void> | null = null;
+  let menus = 0;
+  let closeMenu = () => {};
   let feeling: ReturnType<typeof setTimeout> | undefined;
 
   const find = (file: FileRef | null | undefined) => (file ? urlOf(file).catch(() => null) : Promise.resolve(null));
@@ -67,7 +73,7 @@ export function createCompanion({ audio, lang, spoken, urlOf }: CompanionOptions
   async function inTurn<Heard>(file: FileRef | null | undefined, perform: (url: string | null) => Promise<Heard>, nothing: Heard): Promise<Heard> {
     const mine = ++wish;
     const url = await find(file);
-    while (telling) await telling;
+    while (menu || telling) await (menu ?? telling);
     return mine === wish ? perform(url) : nothing;
   }
 
@@ -81,6 +87,7 @@ export function createCompanion({ audio, lang, spoken, urlOf }: CompanionOptions
       const enoughTime = wait(holdMs ?? readingTime(words));
       const speak = async () => {
         const url = await find(recording);
+        while (menu) await menu;
         if (!isNewest()) return;
         store.setState({ talking: true });
         await audio.say(words, lang, { recording: url });
@@ -100,6 +107,17 @@ export function createCompanion({ audio, lang, spoken, urlOf }: CompanionOptions
     say: (text: string, recording?: FileRef | null) => inTurn<SpokenBy>(recording, (url) => audio.say(text, lang, { recording: url }), 'none'),
     play: (sound: FileRef) => inTurn(sound, async (url) => url !== null && audio.playUrl(url), false),
     wishes: () => wish,
+    hold() {
+      let isOpen = true;
+      if (menus++ === 0) menu = new Promise((resolve) => (closeMenu = resolve));
+      return () => {
+        if (!isOpen) return;
+        isOpen = false;
+        if (--menus > 0) return;
+        menu = null;
+        closeMenu();
+      };
+    },
     quiet() {
       newest++;
       wish++;

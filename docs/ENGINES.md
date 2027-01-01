@@ -55,7 +55,8 @@ round, saving. A stage renders one round and reports what happened.
 | `settings` | What teachers can change in the studio: a `toggle`, a `number`, a `choice`, several of them (`multi`), or `lines` of their own words. | `level: true` for settings that differ per difficulty. |
 | `validate` | What would make the game unplayable (`error`) or confusing (`warning`). | Say what to do about it: "Add 2 more pictures." |
 | `plan` | Builds the rounds. | See below. |
-| `help` | What the light bulb does. `answer`: two hints, and then the solution. `tips`: a good idea as often as somebody asks, and never a solution, for board games and games of skill. `none`: free play has no light bulb. | Without it: `answer`. Only then does a stage ever see `env.reveal`. |
+| `help` | What the light bulb does. `answer`: two hints, and then the solution. `tips`: a good idea as often as somebody asks, and never a solution, for board games and games of skill. `none`: free play has no light bulb. | Without it: `answer`. A game with `tips` sees `env.reveal` only when a teacher allows so many tries and no more: the round is over then, and the friend says "Never mind! On we go." |
+| `levelled` | False when another level changes nothing, as in free play: nobody is offered a level then, neither children nor teachers. | Without it, every level has to bring other rounds. A test looks at every game of the library. |
 | `printable` | False when the game makes no sense on paper, such as rolling a ball. | Without it, everything can be printed. A view whose engine always says no needs no `Worksheet`. |
 | `suggest` | Ideas for Zero1 Magic: which games can these pictures become, and which facts are missing for more? | Every idea must be playable as it is. |
 | `retheme` | Swaps pictures that are only decoration for those of a theme. | Leave it out when the pictures are what is being learned. |
@@ -616,7 +617,10 @@ ending, a window that turns, and the teacher's editor.
    engine: the registry (`logic.ts` and `views.ts` in `packages/engines/src`), its place in
    a lesson (`packages/core/src/magic/lesson.ts`), and its sign and picture on the cards
    (`packages/player/src/covers/<id>.tsx`, entered in `index.ts` beside it; `Scene` in
-   `parts.tsx` is a free drawing).
+   `parts.tsx` is a free drawing of 120 × 80). A card shows nearly all of a drawing, the round
+   window of an island only an upright oval in its middle, 60 wide and 72 high, with the play
+   button over its lower right. `Look` turns the window to what the game is about, and `At`
+   keeps a picture of the library in its place in every shape.
 4. Add at least one template, or nobody will find the game. The words that Zero1 Magic
    understands for a kind of game are in `packages/core/src/magic/vocabulary.ts`.
 5. Add at least one ready-made game for children in `packages/content/src/activities/games/<id>.ts`.

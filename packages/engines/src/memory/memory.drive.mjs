@@ -176,7 +176,7 @@ check('a lost picture shows its name', demo('Nothing'), async (table) => {
 
 check('hints narrow down, then show the pair', demo('Many', '&hint=1'), async (table) => {
   await start(table);
-  // "Look for the glow", says the friend, so something has to glow.
+  // "Look!", says the friend, so something has to glow.
   await until(table, () => document.querySelectorAll('.mem-card:not([data-quiet])').length === 4);
   equal('glowing cards', (await keysOf(table, '.mem-card[data-state="hint"]')).sort(), (await keysOf(table, '.mem-card:not([data-quiet])')).sort());
   await tool(table, 'Hint').click();

@@ -130,6 +130,40 @@ describe('companion', () => {
     expect(companion.getState().expression).toBe('idle');
   });
 
+  it('lets nobody talk while a menu is open, and then only whoever spoke up last', async () => {
+    const { companion, audio } = make();
+    void companion.tell({ text: HELLO });
+    await vi.advanceTimersByTimeAsync(0);
+    const first = companion.say('Where is the cow?');
+    // The menu cuts the companion off. The words that waited for that must not cut off the menu.
+    const close = companion.hold();
+    await vi.advanceTimersByTimeAsync(3000);
+    const second = companion.say('Where is the hen?');
+    const sound = companion.play(FILE);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(audio.say).toHaveBeenCalledTimes(1);
+    expect(audio.playUrl).not.toHaveBeenCalled();
+    close();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(await Promise.all([first, second, sound])).toEqual(['none', 'none', true]);
+    expect(audio.say).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a line of its own until the last of two menus is closed', async () => {
+    const { companion, audio } = make();
+    const [one, two] = [companion.hold(), companion.hold()];
+    void companion.tell({ text: HELLO });
+    one();
+    // Nobody can close a menu twice.
+    one();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(audio.say).not.toHaveBeenCalled();
+    two();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(audio.say).toHaveBeenCalledExactlyOnceWith('Find the pairs!', 'en', { recording: null });
+    expect(companion.getState()).toMatchObject({ line: HELLO, talking: true });
+  });
+
   it('stops at once when it has to be quiet', async () => {
     const { companion, audio } = make();
     void companion.tell({ text: HELLO });

@@ -10,9 +10,10 @@ const ATTEMPTS = [1, 2, 3, 5];
 
 /** How a game is played, whatever it is about. */
 export function RulesPanel() {
-  const { activity, change } = useEditor();
+  const { activity, engine, config, change } = useEditor();
   const { t, tn, n } = useLocale();
   const { rules } = activity;
+  const helps = engine.help?.(config) ?? 'answer';
   const set = (part: Partial<Rules>, kind?: string) => change((now) => ({ ...now, rules: { ...now.rules, ...part } }), kind);
   const number = (value: string) => (value === '' ? null : Number(value));
   const time = (seconds: number) => (seconds % 60 === 0 ? tn(MINUTES, seconds / 60) : tn(SECONDS, seconds));
@@ -26,13 +27,16 @@ export function RulesPanel() {
         onChange={(value) => set({ rounds: number(value) })}
         options={[{ value: '', label: t(S.roundsOfLevel) }, ...Array.from({ length: 20 }, (_, i) => ({ value: String(i + 1), label: n(i + 1) }))]}
       />
-      <SelectField
-        label={t(S.attempts)}
-        help={t(S.attemptsHelp)}
-        value={String(rules.attemptsPerRound ?? '')}
-        onChange={(value) => set({ attemptsPerRound: number(value) })}
-        options={[{ value: '', label: t(S.asManyAsNeeded) }, ...withCurrent(ATTEMPTS, rules.attemptsPerRound).map((value) => ({ value: String(value), label: n(value) }))]}
-      />
+      {/* In free play nothing is ever wrong, and there is no light bulb. */}
+      {helps !== 'none' && (
+        <SelectField
+          label={t(S.attempts)}
+          help={t(helps === 'answer' ? S.attemptsHelp : S.attemptsHelpPlay)}
+          value={String(rules.attemptsPerRound ?? '')}
+          onChange={(value) => set({ attemptsPerRound: number(value) })}
+          options={[{ value: '', label: t(S.asManyAsNeeded) }, ...withCurrent(ATTEMPTS, rules.attemptsPerRound).map((value) => ({ value: String(value), label: n(value) }))]}
+        />
+      )}
       <SelectField
         label={t(S.timeLimit)}
         help={t(S.timeHelp)}
@@ -40,7 +44,7 @@ export function RulesPanel() {
         onChange={(value) => set({ timeLimitSec: number(value) })}
         options={[{ value: '', label: t(S.noLimit) }, ...withCurrent(TIMES, rules.timeLimitSec).map((value) => ({ value: String(value), label: time(value) }))]}
       />
-      <Toggle row label={t(S.hintsOn)} help={t(S.hintsHelp)} checked={rules.hints} onChange={(hints) => set({ hints })} />
+      {helps !== 'none' && <Toggle row label={t(S.hintsOn)} help={t(S.hintsHelp)} checked={rules.hints} onChange={(hints) => set({ hints })} />}
       <Toggle row label={t(S.shuffle)} help={t(S.shuffleHelp)} checked={rules.shuffle} onChange={(shuffle) => set({ shuffle })} />
       <Toggle
         row

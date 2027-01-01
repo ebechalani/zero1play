@@ -173,6 +173,9 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
     game.pause('menu');
     return () => game.resume('menu');
   }, [isAsked, game]);
+  // And nobody talks but the menu.
+  const isHeld = isAsked || paused;
+  useEffect(() => (isHeld ? companion.hold() : undefined), [isHeld, companion]);
   useEffect(() => {
     const watch = () => {
       if (!document.hidden) return game.resume('hidden');
@@ -212,7 +215,8 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
 
   useEffect(() => {
     if (phase !== 'answer' || paused) return;
-    void companion.tell({ text: K.shown, expression: 'explaining' });
+    // A shot at the goal has no solution. Its round is over when a teacher allows only so many tries.
+    void companion.tell(game.asks ? { text: K.shown, expression: 'explaining' } : { text: K.goOn, expression: 'encouraging' });
     if (relaxed) return;
     const timer = setTimeout(() => game.next(), ANSWER_TIME);
     return () => clearTimeout(timer);
@@ -257,7 +261,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
     // A game that gives its tip in words must not wait until the friend has finished.
     setTimeout(() => {
       const { hint: hints, phase: now, roundIndex: round } = game.getState();
-      if (companion.wishes() === before && now === 'playing' && round === roundIndex && hints > 0) void companion.tell({ text: game.asks ? K.hint : K.tip, expression: 'hint', holdMs: 2600 });
+      if (companion.wishes() === before && now === 'playing' && round === roundIndex && hints > 0) void companion.tell({ text: K.hint, expression: 'hint', holdMs: 2600 });
     }, HINT_MS);
   };
 
@@ -356,11 +360,11 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
                     friend={scene.friendId}
                     onAsk={ask}
                     onKeep={keep}
-                    onAnswer={(outcome) => {
+                    onAnswer={(outcome, isQuiet) => {
                       onAnswer?.(outcome);
                       const { roundMistakes, mistakes } = game.getState();
                       // Not after every single mistake: a voice that comments on everything is discouraging.
-                      if (outcome === 'retry' && roundMistakes % 2 === 0) {
+                      if (outcome === 'retry' && !isQuiet && roundMistakes % 2 === 0) {
                         void companion.tell({ text: choose(activity.feedback.retry, TRY_AGAIN, mistakes >> 1), expression: 'encouraging' });
                       }
                     }}

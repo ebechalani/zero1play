@@ -10,6 +10,7 @@ import { RingProgress, RoundButton, SoundFeedbackProvider, SpeechBubble, ToyButt
 import { CharacterView } from '../library/CharacterView.tsx';
 import { LibraryProvider, useLibrary } from '../library/context.tsx';
 import { SceneBackdrop } from '../library/SceneBackdrop.tsx';
+import { holdClock } from '../shared/clock.ts';
 import { useReducedMotion } from '../shared/motion.ts';
 import { useStageSize } from '../shared/useStageSize.ts';
 import type { EngineView, StageApi, StageEnv } from '../types.ts';
@@ -141,6 +142,7 @@ function Game({ view, logic, config: raw, seed = Number(query.get('seed')) || 1,
   }, [solved]);
   const feeling = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(feeling.current), []);
+  useEffect(() => (bench.paused ? holdClock() : undefined), [bench.paused]);
   const isPlaying = !bench.paused && !solved && !reveal;
   /** Read by the api, which stays the same object for as long as the game runs. */
   const counts = useRef(isPlaying);
@@ -197,7 +199,10 @@ function Game({ view, logic, config: raw, seed = Number(query.get('seed')) || 1,
         if (sounds.length === 0) return false;
         return audio.playUrl(await library.fileUrl(sounds[0]), { interrupt: false });
       },
-      sfx: (name) => audio.sfx(name),
+      sfx(name) {
+        log(`sfx ${name}`);
+        audio.sfx(name);
+      },
       note(pitch, options) {
         log(`note ${pitch} ${options?.instrument ?? 'keys'}`);
         audio.note(pitch, options);
@@ -285,7 +290,8 @@ function Game({ view, logic, config: raw, seed = Number(query.get('seed')) || 1,
       {!query.has('bare') && (
         <footer className="z1-harness-bar" aria-label={t(H.controls)}>
           {helps !== 'none' && <Tool icon="hint" label={t(H.hint)} badge={hint} onPress={help} />}
-          {helps === 'answer' && <Tool icon="eye" label={t(H.reveal)} on={reveal} onPress={() => setReveal(!reveal)} />}
+          {/* Also where the light bulb shows no solution: a round ends like this when a teacher allows only so many tries. */}
+          {helps !== 'none' && <Tool icon="eye" label={t(H.reveal)} on={reveal} onPress={() => setReveal(!reveal)} />}
           <Tool icon="next" label={t(H.next)} onPress={() => goTo(index + 1)} />
           <Tool icon="restart" label={t(H.restart)} onPress={() => goTo(0)} />
           <i />

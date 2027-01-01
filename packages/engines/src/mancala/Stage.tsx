@@ -21,7 +21,7 @@ const climbing = (index: number) => 55 + STEPS[index % 5]! + 12 * Math.floor(ind
 
 export function Stage({ round, roundIndex, roundCount, env, api }: StageProps<MancalaConfig, MancalaRound>) {
   const { t, n, spoken } = useLocale();
-  const say = useNumberVoice(api);
+  const { say } = useNumberVoice(api, env.held);
   const { cols, chain, seeds, begins, aloud, numbers } = round;
   const game = useMemo<Game>(() => ({ cols, chain }), [cols, chain]);
   const rules = useMemo(() => seedRules(game), [game]);

@@ -432,7 +432,8 @@ export function createDragController(options: () => DragOptions) {
       window.addEventListener(type, (event) => event.pointerId === pointerId && react(event), { signal: done.signal });
     const track = (event: PointerEvent) => apply({ type: 'move', pointerId, at: { x: event.clientX, y: event.clientY } });
     const finish = (event: PointerEvent, action: DragAction) => {
-      if (state.finger?.moving) dragEnd = event.timeStamp;
+      // A menu can take the piece out of the hand while the finger still lies on it. Letting go is no wish then, either.
+      if (state.finger?.pointerId !== pointerId || state.finger.moving) dragEnd = event.timeStamp;
       done.abort();
       apply(action);
     };

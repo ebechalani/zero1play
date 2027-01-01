@@ -1,7 +1,7 @@
-import { use, useMemo, useRef, useState } from 'react';
+import { use, useEffect, useMemo, useRef, useState } from 'react';
 import { type Activity, type KeptPicture, type Library, type LocalizedText, type Resource, type Theme } from '@zero1/core';
 import type { AudioEngine } from '@zero1/audio';
-import type { EngineView, StageApi, StageEnv } from '@zero1/engine-sdk';
+import { holdClock, type EngineView, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { loadEngineView } from '@zero1/engines/views.ts';
 import { useLocale } from '@zero1/i18n';
 import { useStore } from 'zustand';
@@ -42,8 +42,8 @@ export interface GameStageProps {
   theme: Theme | null;
   /** The character who acts in the game while the companion talks. */
   friend: string;
-  /** Told about every answer that counted. */
-  onAnswer?(outcome: 'first-try' | 'correct' | 'retry'): void;
+  /** Told about every answer that counted. `isQuiet`: the game says itself how it went, so nobody else remarks on it. */
+  onAnswer?(outcome: 'first-try' | 'correct' | 'retry', isQuiet: boolean): void;
   /** The game has a second question in this round. */
   onAsk(question: LocalizedText): void;
   /** Told about everything the child has made. */
@@ -59,6 +59,8 @@ export function GameStage({ game, activity, library, audio, companion, effects, 
   const latest = useRef({ onAnswer, onAsk, onKeep });
   latest.current = { onAnswer, onAsk, onKeep };
   const { tapMode, reducedMotion, speed, showWords, scale = 1 } = settings;
+
+  useEffect(() => (paused ? holdClock() : undefined), [paused]);
 
   const env = useMemo<StageEnv>(
     () => ({
@@ -82,7 +84,7 @@ export function GameStage({ game, activity, library, audio, companion, effects, 
           audio.sfx(outcome === 'retry' ? 'retry' : 'correct');
           companion.react(outcome === 'retry' ? 'encouraging' : 'happy', 1300);
         }
-        latest.current.onAnswer?.(outcome);
+        latest.current.onAnswer?.(outcome, report.quiet === true);
       },
       markSolved: () => game.markSolved(),
       complete: () => game.complete(),

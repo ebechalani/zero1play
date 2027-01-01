@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ANSWER_TIME, showPace, useEnding, useShownSteps } from './ending.ts';
+import { holdClock } from './clock.ts';
+import { ANSWER_TIME, heard, showPace, useEnding, useShownSteps } from './ending.ts';
 
 afterEach(cleanup);
 
@@ -39,6 +40,48 @@ it('shows a solution at the wished pace while there is time', () => {
 
 it('shows a long solution quicker, so that its last step is seen too', () => {
   for (const steps of [1, 8, 10, 14, 25]) for (const wished of [420, 750, 1500]) expect(steps * showPace(steps, wished)).toBeLessThan(ANSWER_TIME - 1000);
+});
+
+describe('the last words of a round', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  const listen = (saying: unknown, speed = 1) => {
+    const over = vi.fn();
+    void heard(saying, speed).then(over);
+    return over;
+  };
+  const pass = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+
+  it('leave time to look, and nobody waits for ever for a voice', async () => {
+    const [short, lost] = [listen('said already'), listen(new Promise(() => {}))];
+    await pass(1299);
+    expect(short).not.toHaveBeenCalled();
+    await pass(1);
+    expect(short).toHaveBeenCalledTimes(1);
+    await pass(3699);
+    expect(lost).not.toHaveBeenCalled();
+    await pass(1);
+    expect(lost).toHaveBeenCalledTimes(1);
+  });
+
+  it('stand still while a menu is open, also when they begin behind it', async () => {
+    const before = listen('said already');
+    await pass(1000);
+    const [one, two] = [holdClock(), holdClock()];
+    const behind = listen('said already');
+    await pass(60_000);
+    one();
+    one();
+    await pass(60_000);
+    expect([before, behind].map((over) => over.mock.calls.length)).toEqual([0, 0]);
+    two();
+    await pass(299);
+    expect(before).not.toHaveBeenCalled();
+    await pass(1);
+    expect([before, behind].map((over) => over.mock.calls.length)).toEqual([1, 0]);
+    await pass(1000);
+    expect(behind).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('the steps of a shown solution', () => {

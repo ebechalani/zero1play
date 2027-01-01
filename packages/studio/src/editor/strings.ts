@@ -127,6 +127,7 @@ export const S = defineStrings('studio.editor', {
   attempts: { en: 'Tries in each round', fr: 'Essais par manche', ar: 'المحاولات في كل جولة' },
   asManyAsNeeded: { en: 'As many as needed', fr: 'Autant qu’il en faut', ar: 'بقدر الحاجة' },
   attemptsHelp: { en: 'After the last try the answer is shown kindly.', fr: 'Après le dernier essai, le jeu montre gentiment la réponse.', ar: 'بعد آخر محاولة تظهر الإجابة بلطف.' },
+  attemptsHelpPlay: { en: 'After the last try the next round begins.', fr: 'Après le dernier essai, la manche suivante commence.', ar: 'بعد آخر محاولة تبدأ الجولة التالية.' },
   hintsOn: { en: 'Hints', fr: 'Indices', ar: 'التلميحات' },
   hintsHelp: { en: 'Children can ask for help.', fr: 'Les enfants peuvent demander de l’aide.', ar: 'يستطيع الأطفال طلب المساعدة.' },
   shuffle: { en: 'Mix the order', fr: 'Mélanger l’ordre', ar: 'خلط الترتيب' },

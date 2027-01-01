@@ -53,6 +53,8 @@ export interface EngineLogic<Config = any, Round = any> {
   printable?(config: Config): boolean;
   /** What the light bulb does. Without it: `answer`. */
   help?(config: Config): Help;
+  /** Does another level change anything? Not in free play: a piano is always the same piano. Without it, it does. */
+  levelled?(config: Config): boolean;
   /** Upgrades a configuration saved by an older version of the engine. */
   migrate?(config: unknown, fromVersion: string): unknown;
 }

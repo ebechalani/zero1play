@@ -1,16 +1,15 @@
 // The end of a round: the last name is heard, there is time to look, and only then comes the praise.
 import { useEffect, useRef, useState } from 'react';
 import type { StageApi, StageEnv } from '../types.ts';
+import { pass } from './clock.ts';
 
 /** Milliseconds. So long everybody can look at what was done, and so long they wait for a voice at most. */
 const MOMENT = 1300;
 const PATIENCE = 5000;
 
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-
-/** Resolves when the voice has finished and there was time to look. A voice that never comes keeps nobody waiting. */
+/** Resolves when the voice has finished and there was time to look. A voice that never comes keeps nobody waiting. The time behind a menu does not count. */
 export async function heard(saying: unknown, speed: number): Promise<void> {
-  await Promise.race([Promise.all([saying, wait(MOMENT / speed)]), wait(PATIENCE)]);
+  await Promise.race([Promise.all([saying, pass(MOMENT / speed)]), pass(PATIENCE)]);
 }
 
 /**

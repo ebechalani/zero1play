@@ -133,7 +133,7 @@ async function run(browser, toCheck, isSecondTime = false) {
   try {
     await page.goto(`http://localhost:5199/?${query}`);
     // Pieces pop up when a round begins.
-    await page.waitForFunction(() => document.querySelector('#root > *') && document.getAnimations().every((a) => a.effect?.getTiming().iterations === Infinity || a.playState === 'finished'));
+    await page.waitForFunction(() => document.querySelector('#root > *') && document.getAnimations().every((a) => a.effect?.getTiming().iterations === Infinity || a.playState !== 'running'));
     await picturesReady(page);
     page.setDefaultTimeout(40_000);
     await play(tableOf(page, await context.newCDPSession(page)));

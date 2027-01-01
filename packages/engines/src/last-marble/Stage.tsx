@@ -19,7 +19,7 @@ const SHOWN = 3;
 
 export function Stage({ round, roundIndex, roundCount, env, api }: StageProps<LastMarbleConfig, LastMarbleRound>) {
   const { t, n, spoken } = useLocale();
-  const say = useNumberVoice(api);
+  const { say } = useNumberVoice(api, env.held);
   const { rows, most, last } = round;
   const rules = useMemo(() => marbleRules({ most, last }), [most, last]);
   const board = useMemo(() => layBoard(rows), [rows]);

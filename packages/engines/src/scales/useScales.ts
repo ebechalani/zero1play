@@ -33,7 +33,7 @@ export function useScales({ round, env, api, words, nameOf, dial }: ScalesOption
   const { t, listOf, spoken } = useLocale();
   const { mode, supply, both, hasSums, labels, unit, facts } = round;
   const { paused, reveal, speed, hint } = env;
-  const sayNumber = useNumberVoice(api);
+  const { say: sayNumber } = useNumberVoice(api, env.held);
 
   /** The ref is ahead of the screen, for fast fingers. */
   const [places, setPlaces] = useState<Places>(() => allHome(round));
