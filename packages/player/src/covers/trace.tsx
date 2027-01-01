@@ -1,5 +1,5 @@
 import { useLocale } from '@zero1/i18n';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 /** A sign that is half written: its strokes, and how much of them is painted, from 0 to 1. */
 interface Figure {
@@ -33,28 +33,30 @@ function Cover({ config }: CoverProps) {
   const { strokes, ball: [x, y], paint } = FIGURES[config.mode === 'letters' ? (lang === 'ar' ? 'arabic' : config.letterCase === 'capitals' ? 'capitals' : 'small') : isArabicDigit ? 'arabic-digits' : config.mode] ?? FIGURES.small;
   const [deep, base, light] = paint;
   return (
-    <Scene>
-      <defs>
-        <linearGradient id="cv-trace-back" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#CDE6FF" /><stop offset="1" stopColor="#D9CCFF" /></linearGradient>
-        <linearGradient id="cv-trace-sheet" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#FFFFFF" /><stop offset="1" stopColor="#F1EBFF" /></linearGradient>
-        <Gold />
-      </defs>
-      <path d="M0 0H120V80H0Z" fill="url(#cv-trace-back)" />
-      <rect x="13" y="6" width="94" height="72" rx="9" fill="#8D7CC4" />
-      <rect x="13" y="3" width="94" height="72" rx="9" fill="url(#cv-trace-sheet)" />
-      <g {...line}>
-        {strokes.map(([d]) => <path key={d} d={d} stroke={light} strokeWidth="14" />)}
-        {strokes.map(([d]) => <path key={d} d={d} stroke="#FFFFFF" strokeWidth="11.5" opacity=".72" transform="translate(.3 .5)" />)}
-        {strokes.filter(([, painted]) => painted > 0).map(([d, painted]) => (
-          <g key={d} strokeDasharray={`${painted} 2`}>
-            <path d={d} pathLength="1" stroke={deep} strokeWidth="12.5" />
-            <path d={d} pathLength="1" stroke={base} strokeWidth="10.6" transform="translate(-.4 -.7)" />
-            <path d={d} pathLength="1" stroke={light} strokeWidth="1.7" opacity=".9" transform="translate(-2.2 -3)" />
-          </g>
-        ))}
-      </g>
-      <Ball x={x} y={y} r={9.5} />
-    </Scene>
+    <Look width={config.mode === 'letters' && lang === 'ar' ? 92 : 64}>
+      <Scene>
+        <defs>
+          <linearGradient id="cv-trace-back" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1" gradientTransform="scale(120 80)"><stop stopColor="#CDE6FF" /><stop offset="1" stopColor="#D9CCFF" /></linearGradient>
+          <linearGradient id="cv-trace-sheet" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#FFFFFF" /><stop offset="1" stopColor="#F1EBFF" /></linearGradient>
+          <Gold />
+        </defs>
+        <path d="M-20-30H140V110H-20Z" fill="url(#cv-trace-back)" />
+        <rect x="13" y="6" width="94" height="72" rx="9" fill="#8D7CC4" />
+        <rect x="13" y="3" width="94" height="72" rx="9" fill="url(#cv-trace-sheet)" />
+        <g {...line}>
+          {strokes.map(([d]) => <path key={d} d={d} stroke={light} strokeWidth="14" />)}
+          {strokes.map(([d]) => <path key={d} d={d} stroke="#FFFFFF" strokeWidth="11.5" opacity=".72" transform="translate(.3 .5)" />)}
+          {strokes.filter(([, painted]) => painted > 0).map(([d, painted]) => (
+            <g key={d} strokeDasharray={`${painted} 2`}>
+              <path d={d} pathLength="1" stroke={deep} strokeWidth="12.5" />
+              <path d={d} pathLength="1" stroke={base} strokeWidth="10.6" transform="translate(-.4 -.7)" />
+              <path d={d} pathLength="1" stroke={light} strokeWidth="1.7" opacity=".9" transform="translate(-2.2 -3)" />
+            </g>
+          ))}
+        </g>
+        <Ball x={x} y={y} r={9.5} />
+      </Scene>
+    </Look>
   );
 }
 
@@ -80,32 +82,34 @@ function Way({ isFromRight }: { isFromRight: boolean }) {
   const road = isFromRight ? ROAD_FROM_RIGHT : ROAD;
   const x = (left: number) => (isFromRight ? 120 - left : left);
   return (
-    <Scene>
-      <defs>
-        <linearGradient id="cv-trace-meadow" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#D9F7BE" /><stop offset="1" stopColor="#8FD67C" /></linearGradient>
-        <Gold />
-      </defs>
-      <path d="M0 0H120V80H0Z" fill="url(#cv-trace-meadow)" />
-      <g {...line}>
-        <path d={road} stroke="#D9F7C0" strokeWidth="19" transform="translate(.5 1.2)" />
-        <path d={road} stroke="#D9AE6E" strokeWidth="16" />
-        <path d={road} stroke="#FFF3D6" strokeWidth="14" transform="translate(.3 .8)" />
-        <path d={road} stroke="#E9CC98" strokeWidth="1.4" strokeDasharray="4 5" />
-        <g strokeDasharray=".34 2">
-          <path d={road} pathLength="1" stroke="#F08C1A" strokeWidth="9.4" />
-          <path d={road} pathLength="1" stroke="#FBBF24" strokeWidth="8" transform="translate(-.3 -.5)" />
-          <path d={road} pathLength="1" stroke="#FFF0B8" strokeWidth="1.4" transform="translate(-1.6 -2.2)" />
+    <Look x={x(62)} width={102}>
+      <Scene>
+        <defs>
+          <linearGradient id="cv-trace-meadow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1" gradientTransform="scale(120 80)"><stop stopColor="#D9F7BE" /><stop offset="1" stopColor="#8FD67C" /></linearGradient>
+          <Gold />
+        </defs>
+        <path d="M-20-40H140V120H-20Z" fill="url(#cv-trace-meadow)" />
+        <g {...line}>
+          <path d={road} stroke="#D9F7C0" strokeWidth="19" transform="translate(.5 1.2)" />
+          <path d={road} stroke="#D9AE6E" strokeWidth="16" />
+          <path d={road} stroke="#FFF3D6" strokeWidth="14" transform="translate(.3 .8)" />
+          <path d={road} stroke="#E9CC98" strokeWidth="1.4" strokeDasharray="4 5" />
+          <g strokeDasharray=".34 2">
+            <path d={road} pathLength="1" stroke="#F08C1A" strokeWidth="9.4" />
+            <path d={road} pathLength="1" stroke="#FBBF24" strokeWidth="8" transform="translate(-.3 -.5)" />
+            <path d={road} pathLength="1" stroke="#FFF0B8" strokeWidth="1.4" transform="translate(-1.6 -2.2)" />
+          </g>
+          <path d={`M${x(100)} 30V42`} stroke="#3FA955" strokeWidth="3" />
+          <path transform={isFromRight ? 'translate(120 0) scale(-1 1)' : undefined} d="M32 72Q31 67 29 65M35 72V63M38 72Q39 67 42 66M76 24Q75 19 73 17M79 24V15M82 24Q83 19 86 18" stroke="#3FA955" strokeWidth="2.4" />
         </g>
-        <path d={`M${x(100)} 30V42`} stroke="#3FA955" strokeWidth="3" />
-        <path transform={isFromRight ? 'translate(120 0) scale(-1 1)' : undefined} d="M32 72Q31 67 29 65M35 72V63M38 72Q39 67 42 66M76 24Q75 19 73 17M79 24V15M82 24Q83 19 86 18" stroke="#3FA955" strokeWidth="2.4" />
-      </g>
-      <g transform={`translate(${x(100)} 24)`}>
-        <g fill="#C04F9A" transform="translate(0 1.3)">{[0, 60, 120, 180, 240, 300].map((turn) => <circle key={turn} cy="-7" r="5.4" transform={`rotate(${turn})`} />)}</g>
-        <g fill="#FF9AC4">{[0, 60, 120, 180, 240, 300].map((turn) => <circle key={turn} cy="-7" r="5.2" transform={`rotate(${turn})`} />)}</g>
-        <circle r="5.2" fill="url(#cv-trace-gold)" />
-      </g>
-      <Ball x={x(50)} y={22} r={10.5} />
-    </Scene>
+        <g transform={`translate(${x(100)} 24)`}>
+          <g fill="#C04F9A" transform="translate(0 1.3)">{[0, 60, 120, 180, 240, 300].map((turn) => <circle key={turn} cy="-7" r="5.4" transform={`rotate(${turn})`} />)}</g>
+          <g fill="#FF9AC4">{[0, 60, 120, 180, 240, 300].map((turn) => <circle key={turn} cy="-7" r="5.2" transform={`rotate(${turn})`} />)}</g>
+          <circle r="5.2" fill="url(#cv-trace-gold)" />
+        </g>
+        <Ball x={x(50)} y={22} r={10.5} />
+      </Scene>
+    </Look>
   );
 }
 

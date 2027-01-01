@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Scene, type EngineCover } from './parts.tsx';
+import { Look, Scene, type EngineCover } from './parts.tsx';
 
 /** Light, middle, dark side: one for each note, as on the keys and the bars of the game. */
 const PAINTS = [
@@ -128,15 +128,19 @@ const Drum = () => (
 );
 
 const DRAWINGS: Record<string, () => ReactNode> = { echo: Xylophone, free: Piano, names: Names, read: Read, rhythm: Drum };
+/** What the round window of an island shows of each. */
+const LOOKS: Record<string, { x?: number; y?: number; width: number }> = { echo: { y: 44, width: 80 }, free: { y: 42, width: 86 }, names: { x: 63, width: 84 }, read: { width: 90 }, rhythm: { width: 80 } };
 
 export const cover: EngineCover = {
   icon: 'music',
   Cover: ({ config }) => {
     const Drawing = DRAWINGS[config.mode] ?? Xylophone;
     return (
-      <Scene>
-        <Drawing />
-      </Scene>
+      <Look {...(LOOKS[config.mode] ?? LOOKS.echo)}>
+        <Scene>
+          <Drawing />
+        </Scene>
+      </Look>
     );
   },
 };

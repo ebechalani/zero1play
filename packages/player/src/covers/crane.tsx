@@ -1,21 +1,6 @@
-import type { CSSProperties, ReactNode } from 'react';
 import { Drawing } from '@zero1/art';
 import { CAB, CLIP, MAGNET } from '@zero1/engines/crane/drawings.ts';
-import { Scene, type EngineCover } from './parts.tsx';
-
-/** Something in the drawing of 120 x 80, around a middle. It keeps its place when the edges are cut off. */
-const At = ({ x, y, size, height = size, tilt = 0, children }: { x: number; y: number; size: number; height?: number; tilt?: number; children: ReactNode }) => {
-  const units = (value: number) => `${(value / 1.2).toFixed(2)}cqw`;
-  const style: CSSProperties = {
-    position: 'absolute',
-    left: `calc(50% + ${units(x - 60 - size / 2)})`,
-    top: `calc(50% + ${units(y - 40 - height / 2)})`,
-    width: units(size),
-    height: units(height),
-    transform: tilt ? `rotate(${tilt}deg)` : undefined,
-  };
-  return <span style={style}>{children}</span>;
-};
+import { At, Look, Scene, type EngineCover } from './parts.tsx';
 
 const HOLES = Array.from({ length: 13 }, (_, i) => i * 11 - 6);
 
@@ -23,7 +8,7 @@ const HOLES = Array.from({ length: 13 }, (_, i) => i * 11 - 6);
 export const cover: EngineCover = {
   icon: 'crane',
   Cover: ({ pictures, show }) => (
-    <>
+    <Look x={66} y={41} width={102}>
       <Scene>
         <defs>
           <linearGradient id="crane-cover-beam" x1="0" y1="0" x2="0" y2="1">
@@ -74,6 +59,6 @@ export const cover: EngineCover = {
       <At x={100.6} y={48.6} size={11.4} tilt={4}>
         {show(pictures[1])}
       </At>
-    </>
+    </Look>
   ),
 };

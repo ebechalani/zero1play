@@ -1,5 +1,5 @@
 import { Art, type Paint } from '@zero1/art';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 const GLASS: Paint[] = [
   { light: '#A9D3FF', base: '#3D8BF2', deep: '#1D4FC4', shade: '#173A93' },
@@ -43,10 +43,12 @@ const Face = () => (
 const Star = () => <path d="M33 33L36.3 40.2L44.2 41.2L38.4 46.6L39.9 54.4L33 50.5L26.1 54.4L27.6 46.6L21.8 41.2L29.7 40.2Z" fill="#fff" stroke="#DE8A0C" strokeWidth="1.2" strokeLinejoin="round" />;
 
 const Cover = ({ config: { mode, last } }: CoverProps) => (
-  <Scene>
-    <g dangerouslySetInnerHTML={{ __html: (mode === 'heaps' ? heaps : last === 'wins' ? wins : loses).inner() }} />
-    {mode !== 'heaps' && (last === 'wins' ? <Star /> : <Face />)}
-  </Scene>
+  <Look {...(mode === 'heaps' ? { x: 56, width: 80 } : { x: 44, y: 43, width: 70 })}>
+    <Scene>
+      <g dangerouslySetInnerHTML={{ __html: (mode === 'heaps' ? heaps : last === 'wins' ? wins : loses).inner() }} />
+      {mode !== 'heaps' && (last === 'wins' ? <Star /> : <Face />)}
+    </Scene>
+  </Look>
 );
 
 export const cover: EngineCover = { icon: 'last-marble', Cover };

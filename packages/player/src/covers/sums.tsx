@@ -1,5 +1,5 @@
 import { useLocale } from '@zero1/i18n';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 const Paints = () => (
   <defs>
@@ -140,10 +140,12 @@ const HatScene = () => (
 );
 
 const Cover = ({ config }: CoverProps) => (
-  <Scene>
-    <Paints />
-    {config.mode === 'ten' ? <TenScene /> : config.mode === 'hat' ? <HatScene /> : <RocketScene signs={config.signs ?? ['plus']} />}
-  </Scene>
+  <Look {...(config.mode === 'ten' ? { x: 61, width: 88 } : config.mode === 'hat' ? { width: 70 } : { width: 92 })}>
+    <Scene>
+      <Paints />
+      {config.mode === 'ten' ? <TenScene /> : config.mode === 'hat' ? <HatScene /> : <RocketScene signs={config.signs ?? ['plus']} />}
+    </Scene>
+  </Look>
 );
 
 export const cover: EngineCover = { icon: 'sums', Cover };

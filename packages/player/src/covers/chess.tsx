@@ -1,6 +1,6 @@
 import { Art } from '@zero1/art';
 import { PIECES, STAR } from '@zero1/engines/chess/drawings.ts';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 /** A corner of the board, so near that only a few squares are seen. `x` and `y` are its upper left corner. */
 function board(a: Art, x: number, y: number, size: number, cols: number, rows: number) {
@@ -18,13 +18,14 @@ const stand = (a: Art, svg: string, x: number, y: number, size: number, tilt = 0
 };
 
 const COVERS: Record<string, (a: Art) => void> = {
-  /** The knight on its way to the stars. */
+  /** The knight on its way to the stars: two squares ahead and one to the side. The rook waits for its turn. */
   meet(a) {
     board(a, 12, 8, 24, 4, 3);
     a.pill(12, 32, 24, 24, { light: '#FFF7C9', base: '#FFE07A', deep: '#FFD54A', shade: '#F08C1A' }, { r: 0.1, gloss: false, shade: 0 });
     for (const [x, y] of [[48, 44], [72, 44]]) a.ball(x!, y!, 3.4, 3.4, { light: '#FFFFFF', base: '#FFE58F', deep: '#F8B91F', shade: '#C9620F' }, { gloss: false });
-    a.raw(`<g transform="translate(77 1) scale(.27)">${STAR}</g>`);
-    a.raw(`<g transform="translate(86 52) scale(.2)">${STAR}</g>`);
+    a.raw(`<g transform="translate(58 7) scale(.26)">${STAR}</g>`);
+    a.raw(`<g transform="translate(61 55) scale(.22)">${STAR}</g>`);
+    stand(a, PIECES.R!, 97, 54, 32);
     stand(a, PIECES.N!, 32, 60, 46);
   },
   /** Nose to nose. */
@@ -62,10 +63,15 @@ function drawingOf(mode: string): string {
   return DRAWN.get(mode)!;
 }
 
+/** The horse with a star, and all four pawns. */
+const LOOKS: Record<string, { x: number; y: number; width: number }> = { meet: { x: 48, y: 38, width: 76 }, pawns: { x: 58, y: 40, width: 82 } };
+
 const Cover = ({ config }: CoverProps) => (
-  <Scene>
-    <g dangerouslySetInnerHTML={{ __html: drawingOf(String(config.mode)) }} />
-  </Scene>
+  <Look {...LOOKS[config.mode]}>
+    <Scene>
+      <g dangerouslySetInnerHTML={{ __html: drawingOf(String(config.mode)) }} />
+    </Scene>
+  </Look>
 );
 
 export const cover: EngineCover = { icon: 'chess', Cover };

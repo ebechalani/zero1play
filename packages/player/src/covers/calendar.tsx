@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useLocale } from '@zero1/i18n';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 const Paints = () => (
   <defs>
@@ -140,7 +140,7 @@ const DRAWINGS: Record<string, () => ReactNode> = { find: Find, count: Count, ye
 
 function Cover({ config }: CoverProps) {
   const Drawing = DRAWINGS[config.mode] ?? Find;
-  return <Scene><Paints /><Drawing /></Scene>;
+  return <Look width={Drawing === Count ? 92 : 74}><Scene><Paints /><Drawing /></Scene></Look>;
 }
 
 export const cover: EngineCover = { icon: 'calendar', Cover };

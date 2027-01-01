@@ -1,20 +1,7 @@
-import { useId, type CSSProperties, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Drawing } from '@zero1/art';
 import { COIN, CROSS, FOOT, PICTURES } from '@zero1/engines/treasure/drawings.ts';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
-
-/** Something in the drawing of 120 x 80, around a middle. It keeps its place when the edges are cut off. */
-const At = ({ x, y, size, children }: { x: number; y: number; size: number; children: ReactNode }) => {
-  const units = (value: number) => `${(value / 1.2).toFixed(2)}cqw`;
-  const style: CSSProperties = {
-    position: 'absolute',
-    left: `calc(50% + ${units(x - 60 - size / 2)})`,
-    top: `calc(50% + ${units(y - 40 - size / 2)})`,
-    width: units(size),
-    height: units(size),
-  };
-  return <span style={style}>{children}</span>;
-};
+import { At, Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 /** A six-sided stone around its middle, 20 wide. The thick line makes its corners round. */
 const HEX = 'M0 -9.2 8 -4.6V4.6L0 9.2-8 4.6V-4.6Z';
@@ -148,9 +135,16 @@ const Steps = ({ pictures, show }: CoverProps) => (
 
 const COVERS: Record<string, (props: CoverProps) => ReactNode> = { map: Chart, steps: Steps };
 
+/** What the round window of an island shows of each. */
+const LOOKS: Record<string, { x?: number; y?: number; width: number }> = { map: { x: 61, y: 39, width: 98 }, steps: { x: 61, y: 38, width: 96 } };
+
 function Cover(props: CoverProps) {
   const Picture = COVERS[props.config.mode] ?? Warm;
-  return <Picture {...props} />;
+  return (
+    <Look {...(LOOKS[props.config.mode] ?? { x: 67, y: 42, width: 78 })}>
+      <Picture {...props} />
+    </Look>
+  );
 }
 
 export const cover: EngineCover = { icon: 'treasure', Cover };

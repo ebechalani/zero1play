@@ -3,7 +3,7 @@ import { draw, Drawing } from '@zero1/art';
 import { CharacterView } from '@zero1/engine-sdk';
 import { BLANKET_ART, DOOR_FRAME, POINTING, SPARK, SPONGE, WIPING } from '@zero1/engines/pointer/drawings.ts';
 import { BALLS, MOUSE, PAD, PAW, TUBS } from '@zero1/engines/pointer/toys.ts';
-import { CORE_CHARACTER, type CoverProps, type EngineCover } from './parts.tsx';
+import { CORE_CHARACTER, Look, type CoverProps, type EngineCover } from './parts.tsx';
 
 const LENS = draw('cover-lens', (a) => {
   a.dot(108, 112, 88, 88, '#33407c', 0.25);
@@ -12,9 +12,10 @@ const LENS = draw('cover-lens', (a) => {
   a.ring(100, 100, 92, 92, 18, 'blue');
 }, 240, 240);
 
-/** Puts something on the cover: its left and upper edge, and its width, in hundredths of the width of the cover. */
+const units = (value: number) => `${(value * 1.2).toFixed(2)} * var(--unit)`;
+/** Puts something on a cover of 100 x 62.5: its left and upper edge, and its width, measured from the middle, so that it stays there in every box. */
 const At = ({ x, y, size, turn = 0, children }: { x: number; y: number; size: number; turn?: number; children: ReactNode }) => (
-  <span style={{ position: 'absolute', left: `${x}cqw`, top: `${y}cqw`, width: `${size}cqw`, transform: turn ? `rotate(${turn}deg)` : undefined }}>{children}</span>
+  <span style={{ position: 'absolute', left: `calc(50% + ${units(x - 50)})`, top: `calc(50% + ${units(y - 31.25)})`, width: `calc(${units(size)})`, transform: turn ? `rotate(${turn}deg)` : undefined }}>{children}</span>
 );
 /** A picture of the game. It fills a square. */
 const Pic = ({ children, ...place }: { x: number; y: number; size: number; turn?: number; children: ReactNode }) => (
@@ -114,9 +115,16 @@ function Hands() {
 
 const COVERS: Record<string, (props: CoverProps) => ReactNode> = { touch: Touch, sides: Buttons, zoom: Closer, 'both-hands': Hands };
 
+/** What the round window of an island shows of each. */
+const LOOKS = new Map<(props: CoverProps) => ReactNode, { x?: number; y?: number; width: number }>([[Touch, { x: 62, y: 47, width: 84 }], [Buttons, { y: 42, width: 114 }], [Closer, { x: 67, y: 46, width: 88 }], [Hands, { y: 44, width: 114 }], [Doors, { y: 45, width: 108 }], [Wipe, { y: 46, width: 84 }]]);
+
 function Cover(props: CoverProps) {
   const Mode = COVERS[props.config.mode] ?? (props.config.blanket === 'doors' ? Doors : Wipe);
-  return <Mode {...props} />;
+  return (
+    <Look {...LOOKS.get(Mode)}>
+      <Mode {...props} />
+    </Look>
+  );
 }
 
 export const cover: EngineCover = { icon: 'pointer', Cover };

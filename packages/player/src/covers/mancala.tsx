@@ -1,6 +1,6 @@
 import { Art, type Paint } from '@zero1/art';
 import { useLocale } from '@zero1/i18n';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 const WOOD: Paint = { light: '#E59A5B', base: '#C8733A', deep: '#A4522A', shade: '#6B2D14' };
 const HOLLOW: Paint = { light: '#4A1B0D', base: '#7A3517', deep: '#B4683A', shade: '#4A1B0D' };
@@ -73,21 +73,26 @@ ROW.forEach(([x, paint], i) => {
   bean(counted, x, 54, 15, paint, i * 40 - 20);
 });
 
+/** One pit with the hand above it, the first two numbers with their seeds, and only whole pits of the large board. */
+const LOOKS = new Map([[small, { x: 82, y: 38, width: 78 }], [counted, { x: 42, y: 40, width: 70 }], [great, { x: 60, y: 40, width: 70 }]]);
+
 function Cover({ config }: CoverProps) {
   const { n } = useLocale();
   const drawing = config.aloud ? counted : config.levels?.[1]?.cols === 6 ? great : small;
   return (
-    <Scene>
-      <g dangerouslySetInnerHTML={{ __html: drawing.inner() }} />
-      {drawing === counted &&
-        ROW.map(([x], i) => (
-          <g key={x} transform={`translate(${x} ${24 - i * 3})`}>
-            <circle cy="1.6" r="11.5" fill="#8E4A22" opacity=".45" />
-            <circle r="11.5" fill="#FFFFFF" />
-            <text y="5.6" textAnchor="middle" fontFamily="var(--font-display)" fontWeight="600" fontSize="16" fill="#1E2A5A">{n(i + 1)}</text>
-          </g>
-        ))}
-    </Scene>
+    <Look {...LOOKS.get(drawing)}>
+      <Scene>
+        <g dangerouslySetInnerHTML={{ __html: drawing.inner() }} />
+        {drawing === counted &&
+          ROW.map(([x], i) => (
+            <g key={x} transform={`translate(${x} ${24 - i * 3})`}>
+              <circle cy="1.6" r="11.5" fill="#8E4A22" opacity=".45" />
+              <circle r="11.5" fill="#FFFFFF" />
+              <text y="5.6" textAnchor="middle" fontFamily="var(--font-display)" fontWeight="600" fontSize="16" fill="#1E2A5A">{n(i + 1)}</text>
+            </g>
+          ))}
+      </Scene>
+    </Look>
   );
 }
 

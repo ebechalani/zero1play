@@ -1,5 +1,5 @@
 import { Art, ellipse, polygon, RAMPS, star, type Paint } from '@zero1/art';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 const CAT_EARS = [[-1, 1], [1, 1]] as const;
 
@@ -20,7 +20,7 @@ function balloon(a: Art, x: number, y: number, paint: Paint) {
 /** A house at night. `lit` names the bright windows, row by row. */
 function house(name: string, { cols, rows, lit, wall, roof, isParty }: { cols: number; rows: number; lit: readonly number[]; wall: Paint; roof: Paint; isParty?: boolean }): Art {
   const a = new Art(name, 120, 80);
-  a.raw(`<rect width="120" height="80" fill="${a.linear([[0, '#16205F'], [0.6, '#3B469F'], [1, '#7C70C4']])}"/>`);
+  a.raw(`<path d="M-10-20H130V1H-10Z" fill="#16205F"/><rect x="-10" width="140" height="80" fill="${a.linear([[0, '#16205F'], [0.6, '#3B469F'], [1, '#7C70C4']])}"/>`);
   a.dot(20, 92, 58, 26, '#2C8574').dot(104, 94, 52, 27, '#236F6D');
   a.raw(`<circle cx="18" cy="17" r="17" fill="${a.radial([[0.5, '#FFEEAA', 0.45], [1, '#FFEEAA', 0]])}"/>`);
   a.ball(18, 17, 9.4, 9.4, { light: '#FFFBE6', base: '#FFE79A', deep: '#F2BE55', shade: '#C9862F' }, { gloss: false });
@@ -60,9 +60,11 @@ const Cover = ({ config: { levels } }: CoverProps) => {
   const { goal, size } = levels?.[1] ?? {};
   const picture = goal === 'party' ? party : goal === 'both' ? both : size > 3 ? big : small;
   return (
-    <Scene>
-      <g dangerouslySetInnerHTML={{ __html: picture.inner() }} />
-    </Scene>
+    <Look y={42} width={80}>
+      <Scene>
+        <g dangerouslySetInnerHTML={{ __html: picture.inner() }} />
+      </Scene>
+    </Look>
   );
 };
 

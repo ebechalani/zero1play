@@ -1,14 +1,6 @@
-import type { CSSProperties, ReactNode } from 'react';
 import { CharacterView } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
-import { CORE_CHARACTER, Scene, type CoverProps, type EngineCover } from './parts.tsx';
-
-/** Something on the drawing of 120 x 80 that is no part of it. Its feet stand at a point, also when the edges are cut off. */
-const At = ({ x, y, width, height, children }: { x: number; y: number; width: number; height: number; children: ReactNode }) => {
-  const units = (value: number) => `${(value / 1.2).toFixed(2)}cqw`;
-  const style: CSSProperties = { position: 'absolute', left: `calc(50% + ${units(x - 60 - width / 2)})`, top: `calc(50% + ${units(y - 40 - height)})`, width: units(width), height: units(height) };
-  return <span style={style}>{children}</span>;
-};
+import { At, CORE_CHARACTER, Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 const Paints = () => (
   <defs>
@@ -126,7 +118,7 @@ const Shell = () => (
 /** Stones in the water, three jumps, and something nice at the end. */
 function PondScene({ pictures, show }: CoverProps) {
   const { n } = useLocale();
-  const stones = [[24, 57], [48, 61], [72, 57], [96, 61]];
+  const stones = [[29, 57], [50, 61], [71, 57], [92, 61]];
   return (
     <>
       <Scene>
@@ -134,36 +126,38 @@ function PondScene({ pictures, show }: CoverProps) {
         <path d="M4 53q4-3 8 0t8 0M98 52q4-3 8 0t8 0M36 74q4-3 8 0t8 0M78 75q4-3 8 0t8 0" fill="none" stroke="#FFF" strokeWidth="1.7" strokeLinecap="round" opacity=".7" />
         {stones.map(([x, y], i) => (
           <g key={x} transform={`translate(${x} ${y})`}>
-            <ellipse cy="4" rx="12.5" ry="7.6" fill="#FFF" opacity=".35" />
-            <ellipse cy="2.4" rx="11" ry="7" fill={i === 3 ? '#A92B55' : '#8E86C9'} />
-            <ellipse rx="11" ry="7" fill={`url(#nlc-${i === 3 ? 'coral' : 'stone'})`} />
+            <ellipse cy="4" rx="11.5" ry="7.6" fill="#FFF" opacity=".35" />
+            <ellipse cy="2.4" rx="10" ry="7" fill={i === 3 ? '#A92B55' : '#8E86C9'} />
+            <ellipse rx="10" ry="7" fill={`url(#nlc-${i === 3 ? 'coral' : 'stone'})`} />
             <Text x={0} y={4} size={9.5} fill={i === 3 ? '#FFF' : undefined}>{n(i + 2)}</Text>
           </g>
         ))}
-        {[24, 48, 72].map((x) => <path key={x} d={`M${x + 2} 46Q${x + 12} 24 ${x + 22} 46`} fill="none" stroke="#FFF" strokeWidth="3" strokeLinecap="round" />)}
-        {[24, 48].map((x, i) => (
-          <g key={x} transform={`translate(${x + 12} 27)`}>
+        {(['#5224B4', '#FFF'] as const).flatMap((color, i) => [29, 50, 71].map((x) => <path key={color + x} d={`M${x + 2} 46Q${x + 10.5} 24 ${x + 19} 46`} fill="none" stroke={color} strokeWidth={5 - i * 2.2} strokeLinecap="round" />))}
+        {[29, 50].map((x, i) => (
+          <g key={x} transform={`translate(${x + 10.5} 27)`}>
             <circle cy="1" r="6" fill="#5224B4" />
             <circle r="6" fill="url(#nlc-purple)" />
             <Text x={0} y={3.2} size={9} fill="#FFF">{n(i + 1)}</Text>
           </g>
         ))}
-        {!pictures[0] && <g transform="translate(96 47)"><Shell /></g>}
+        {!pictures[0] && <g transform="translate(92 47)"><Shell /></g>}
       </Scene>
-      {pictures[0] && <At x={96} y={59} width={23} height={23}>{show(pictures[0])}</At>}
-      <At x={24} y={59} width={25} height={31}><CharacterView id={CORE_CHARACTER} expression="happy" still /></At>
+      {pictures[0] && <At x={92} y={47.5} size={23}>{show(pictures[0])}</At>}
+      <At x={29} y={43.5} width={25} height={31}><CharacterView id={CORE_CHARACTER} expression="happy" still /></At>
     </>
   );
 }
 
 function Cover(props: CoverProps) {
   const { mode } = props.config;
-  if (mode === 'jump') return <><Scene><Paints /></Scene><PondScene {...props} /></>;
+  if (mode === 'jump') return <Look y={42} width={90}><Scene><Paints /></Scene><PondScene {...props} /></Look>;
   return (
-    <Scene>
-      <Paints />
-      {mode === 'read' ? <RulerScene /> : mode === 'place' ? <PlaceScene /> : <StreetScene />}
-    </Scene>
+    <Look {...(mode === 'read' ? { x: 64, width: 72 } : mode === 'place' ? { x: 58, y: 45, width: 96 } : { x: 45, y: 43, width: 70 })}>
+      <Scene>
+        <Paints />
+        {mode === 'read' ? <RulerScene /> : mode === 'place' ? <PlaceScene /> : <StreetScene />}
+      </Scene>
+    </Look>
   );
 }
 

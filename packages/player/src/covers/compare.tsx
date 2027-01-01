@@ -1,6 +1,5 @@
-import type { CSSProperties, ReactNode } from 'react';
 import { useLocale } from '@zero1/i18n';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { At, Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 const PAINTS = {
   white: ['#FFFFFF', '#FFFAF0', '#E9DDF8'],
@@ -66,13 +65,6 @@ const Ball = ({ x, y, r, paint }: { x: number; y: number; r: number; paint: Pain
     <ellipse cx={-r * 0.35} cy={-r * 0.48} rx={r * 0.26} ry={r * 0.14} transform={`rotate(-34 ${-r * 0.35} ${-r * 0.48})`} fill="#FFF" opacity=".85" />
   </g>
 );
-
-/** Something of the library on the drawing of 120 x 80, also when the edges are cut off. The point is its middle. */
-const At = ({ x, y, size, children }: { x: number; y: number; size: number; children: ReactNode }) => {
-  const units = (value: number) => `${(value / 1.2).toFixed(2)}cqw`;
-  const style: CSSProperties = { position: 'absolute', left: `calc(50% + ${units(x - 60 - size / 2)})`, top: `calc(50% + ${units(y - 40 - size / 2)})`, width: units(size), height: units(size) };
-  return <span style={style}>{children}</span>;
-};
 
 const FEW = [[30, 34], [30, 52]];
 const MANY = [[84, 27], [96, 27], [84, 41], [96, 41], [84, 55], [96, 55]];
@@ -140,9 +132,10 @@ function EvenScene({ pictures: [a], show }: CoverProps) {
   );
 }
 
+/** What is compared stands at both sides, so a round window looks from farther away. */
 const Cover = (props: CoverProps) => {
-  if (props.config.mode === 'sign') return <SignScene />;
-  return props.config.mode === 'even' ? <EvenScene {...props} /> : <MoreScene {...props} />;
+  const { mode } = props.config;
+  return <Look width={98}>{mode === 'sign' ? <SignScene /> : mode === 'even' ? <EvenScene {...props} /> : <MoreScene {...props} />}</Look>;
 };
 
 export const cover: EngineCover = { icon: 'compare', Cover };

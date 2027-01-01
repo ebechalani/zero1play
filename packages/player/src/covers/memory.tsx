@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Icon } from '@zero1/art';
 import { CharacterView } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
-import { CORE_CHARACTER, Scene, Tile, Words, type CoverProps, type EngineCover } from './parts.tsx';
+import { CORE_CHARACTER, Look, Scene, Tile, Words, type CoverProps, type EngineCover } from './parts.tsx';
 
 /** What stands on two cards that belong together, when they are not made of a picture. Large and without words. */
 const Sign = ({ children }: { children: ReactNode }) => (
@@ -101,7 +101,7 @@ function Cover(props: CoverProps) {
         {config.pairing === 'sounds' && <Loud />}
       </Tile>
       <Tile tilt={9}>{other}</Tile>
-      {config.against === 'friend' && <Sides />}
+      {config.against === 'friend' && <Look width={97}><Sides /></Look>}
       {/* The friend on the screen stands in front of the cards. */}
       {config.against === 'zero' && (
         <span style={{ position: 'absolute', zIndex: 1, bottom: '1cqw', left: '34cqw', width: '32cqw' }}>

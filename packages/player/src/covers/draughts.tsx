@@ -1,7 +1,7 @@
 import { Art, roundRect } from '@zero1/art';
 import { CROWNS, DISCS, TOWERS } from '@zero1/engines/draughts/drawings.ts';
 import type { Side } from '@zero1/engines/kit/match/rules.ts';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 /** A corner of the board, so near that only a few squares are seen. `x` and `y` are its upper left corner. */
 function board(a: Art, x: number, y: number, size: number, cols: number, rows: number) {
@@ -64,10 +64,18 @@ function drawingOf(kind: string): string {
   return DRAWN.get(kind)!;
 }
 
-const Cover = ({ config }: CoverProps) => (
-  <Scene>
-    <g dangerouslySetInnerHTML={{ __html: drawingOf(config.mode === 'puzzle' ? 'puzzle' : config.rules === 'flying' ? 'flying' : 'simple') }} />
-  </Scene>
-);
+/** The piece that hops with its first hops, and both kings. */
+const LOOKS = { simple: { x: 43, y: 45, width: 78 }, flying: { x: 62, y: 42, width: 84 }, puzzle: { x: 50, y: 42, width: 86 } };
+
+function Cover({ config }: CoverProps) {
+  const kind = config.mode === 'puzzle' ? 'puzzle' : config.rules === 'flying' ? 'flying' : 'simple';
+  return (
+    <Look {...LOOKS[kind]}>
+      <Scene>
+        <g dangerouslySetInnerHTML={{ __html: drawingOf(kind) }} />
+      </Scene>
+    </Look>
+  );
+}
 
 export const cover: EngineCover = { icon: 'draughts', Cover };

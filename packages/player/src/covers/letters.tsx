@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Scene, type EngineCover } from './parts.tsx';
+import { Look, Scene, type EngineCover } from './parts.tsx';
 
 /** Light, middle, dark side. */
 type Paint = readonly [light: string, base: string, deep: string];
@@ -137,15 +137,19 @@ const Build = () => (
 );
 
 const DRAWINGS: Record<string, () => ReactNode> = { missing: Missing, guess: Guess, 'in-word': InWord, build: Build };
+/** How much of them a round window shows. */
+const WIDTHS: Record<string, number> = { missing: 76, guess: 82, 'in-word': 76, build: 80 };
 
 export const cover: EngineCover = {
   icon: 'letters',
   Cover: ({ config }) => {
     const Drawing = DRAWINGS[config.mode] ?? Missing;
     return (
-      <Scene>
-        <Drawing />
-      </Scene>
+      <Look width={WIDTHS[config.mode]}>
+        <Scene>
+          <Drawing />
+        </Scene>
+      </Look>
     );
   },
 };

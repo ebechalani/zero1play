@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import type { RingShape } from '@zero1/engines/tower/layout.ts';
 import { arcOn, marksOf, openingOf, outlineOf, RING_TOYS } from '@zero1/engines/tower/shapes.ts';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 interface Lying {
   ring: number;
@@ -71,22 +71,22 @@ const mouth = (rings: readonly Lying[]) => {
 };
 
 function Same({ id }: { id: string }) {
-  const built = pile(30, [2, 5], [38], 11.5);
-  const model = pile(87, [2, 5, 0], [33], 10.2, 62);
+  const built = pile(33, [2, 5], [38], 11.5);
+  const model = pile(81, [2, 5, 0], [33], 10.2, 62);
   return (
     <>
-      <Plank id={id} x={6} width={48} />
+      <Plank id={id} x={11} width={44} />
       {built.map((one) => <Ring key={one.ring} id={id} {...one} />)}
-      <Stick id={id} x={30} from={mouth(built)} to={32} />
-      <Ring id={id} ring={0} x={37} y={18} shape={shapeOf(38, 11.5)} turn={-9} />
-      <ellipse cx="88" cy="71.5" rx="24.5" ry="6" fill="#26307A" opacity="0.2" />
-      <path d="M64 63.5V68A23 5.6 0 0 0 110 68V63.5Z" fill="#5E30C9" />
-      <ellipse cx="87" cy="63.5" rx="23" ry="5.6" fill="#A57BFA" />
-      <path d="M66 63V28C66 10 108 10 108 28V63Q87 70 66 63Z" fill="#fff" opacity="0.34" />
+      <Stick id={id} x={33} from={mouth(built)} to={32} />
+      <Ring id={id} ring={0} x={38} y={18} shape={shapeOf(38, 11.5)} turn={-9} />
+      <ellipse cx="82" cy="71.5" rx="24.5" ry="6" fill="#26307A" opacity="0.2" />
+      <path d="M58 63.5V68A23 5.6 0 0 0 104 68V63.5Z" fill="#5E30C9" />
+      <ellipse cx="81" cy="63.5" rx="23" ry="5.6" fill="#A57BFA" />
+      <path d="M60 63V28C60 10 102 10 102 28V63Q81 70 60 63Z" fill="#fff" opacity="0.34" />
       {model.map((one) => <Ring key={one.ring} id={id} {...one} />)}
-      <Stick id={id} x={87} from={mouth(model)} to={24} />
-      <path d="M66 63V28C66 10 108 10 108 28V63" fill="none" stroke="#fff" strokeWidth="1.4" />
-      <path d="M69.8 44V29C69.8 23 73 20 77 18.4" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+      <Stick id={id} x={81} from={mouth(model)} to={24} />
+      <path d="M60 63V28C60 10 102 10 102 28V63" fill="none" stroke="#fff" strokeWidth="1.4" />
+      <path d="M63.8 44V29C63.8 23 67 20 71 18.4" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
     </>
   );
 }
@@ -123,10 +123,14 @@ function Stacker({ id }: { id: string }) {
   );
 }
 
+/** Both towers, and the sticks between which the rings move. */
+const LOOKS = new Map([[Same, { x: 57, y: 44, width: 94 }], [Moving, { x: 55, y: 43, width: 94 }]]);
+
 function Cover({ config }: CoverProps) {
   const id = useId();
   const Drawing = config.mode === 'moving' ? Moving : config.levels?.[1]?.most > 3 ? Stacker : Same;
   return (
+    <Look {...LOOKS.get(Drawing)}>
     <Scene>
       <defs>
         <linearGradient id={`${id}shade`} x1="0" y1="0" x2="0.35" y2="1">
@@ -147,6 +151,7 @@ function Cover({ config }: CoverProps) {
       </defs>
       <Drawing id={id} />
     </Scene>
+    </Look>
   );
 }
 

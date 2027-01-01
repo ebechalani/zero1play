@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Scene, type EngineCover } from './parts.tsx';
+import { Look, Scene, type EngineCover } from './parts.tsx';
 
 /** Light, middle, dark side. */
 type Paint = readonly [light: string, base: string, deep: string];
@@ -136,15 +136,19 @@ const Write = () => (
 );
 
 const DRAWINGS: Record<string, () => ReactNode> = { free: Free, letters: Letters, words: Words, dice: Dice, write: Write };
+/** What the round window of an island shows of each. */
+const LOOKS: Record<string, { x?: number; y?: number; width: number }> = { free: { x: 61, width: 96 }, letters: { x: 61, width: 84 }, words: { x: 56, y: 42, width: 78 }, dice: { width: 90 }, write: { x: 62, width: 86 } };
 
 export const cover: EngineCover = {
   icon: 'typing',
   Cover: ({ config }) => {
     const Drawing = DRAWINGS[config.mode] ?? Letters;
     return (
-      <Scene>
-        <Drawing />
-      </Scene>
+      <Look {...(LOOKS[config.mode] ?? LOOKS.letters)}>
+        <Scene>
+          <Drawing />
+        </Scene>
+      </Look>
     );
   },
 };

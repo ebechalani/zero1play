@@ -1,8 +1,8 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Drawing } from '@zero1/art';
 import { CAN } from '@zero1/engines/number-hunt/drawings.ts';
 import { useLocale } from '@zero1/i18n';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { At, Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 type Part = number | string;
 
@@ -74,12 +74,10 @@ const RULES: Record<string, { rule: readonly Part[]; stones: readonly (readonly 
   primes: { rule: [], stones: [[7], [9], [11]] },
 };
 
-const CAN_PLACE: CSSProperties = { position: 'absolute', left: 'calc(50% + 19cqw)', top: 'calc(50% - 31cqw)', width: '29cqw' };
-
 function Cover({ config }: CoverProps) {
   const { rule, stones } = RULES[config.rule] ?? RULES.equal;
   return (
-    <>
+    <Look x={47} width={78}>
       <Scene>
         <defs>
           {(
@@ -111,8 +109,8 @@ function Cover({ config }: CoverProps) {
           <Flower paint={config.rule === 'not-equal' ? 'coral' : 'pink'}>{rule.length > 0 ? <g transform="translate(0 -.8)"><Written parts={rule} size={17} /></g> : <Face />}</Flower>
         </g>
       </Scene>
-      <span style={CAN_PLACE}><Drawing svg={CAN} style={{ width: '100%' }} /></span>
-    </>
+      <At x={100.2} y={18.7} width={34.8} height={31.8}><Drawing svg={CAN} /></At>
+    </Look>
   );
 }
 

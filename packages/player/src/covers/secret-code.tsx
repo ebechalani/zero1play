@@ -1,5 +1,5 @@
 import { Art, star, type Paint } from '@zero1/art';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 const GOLD: Paint = { light: '#FFF3B8', base: '#FFC93A', deep: '#E48E12', shade: '#A35A06' };
 const STEEL: Paint = { light: '#EEF3FF', base: '#B7C4E6', deep: '#8593C4', shade: '#56639A' };
@@ -65,9 +65,11 @@ balloon.pill(53.5, 55, 13, 8, 'wood', { r: 3, gloss: false });
 balloon.ball(96, 21, 10, 10, 'orange', { gloss: false }).line('M96 27V15.500M91 20L96 15L101 20', '#FFFFFF', 3);
 
 const Cover = ({ config: { mode, levels } }: CoverProps) => (
-  <Scene>
-    <g dangerouslySetInnerHTML={{ __html: (mode === 'number' ? balloon : levels?.[1]?.tells === 'count' ? clever : lock).inner() }} />
-  </Scene>
+  <Look x={62} width={84}>
+    <Scene>
+      <g dangerouslySetInnerHTML={{ __html: (mode === 'number' ? balloon : levels?.[1]?.tells === 'count' ? clever : lock).inner() }} />
+    </Scene>
+  </Look>
 );
 
 export const cover: EngineCover = { icon: 'secret-code', Cover };

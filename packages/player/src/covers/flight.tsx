@@ -1,5 +1,5 @@
 import { useLocale } from '@zero1/i18n';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 const LETTERS = { en: 'ABC', fr: 'ABC', ar: 'ابت' };
 
@@ -62,8 +62,8 @@ function Ground({ mode }: { mode: string }) {
   if (mode === 'letters') {
     return (
       <>
-        <path d="M0 68q5-2.4 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0V80H0Z" fill="#5cc4ee" />
-        <path d="M0 74q5-2.4 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0V80H0Z" fill="#2f9fdd" />
+        <path d="M0 68q5-2.4 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0V120H0Z" fill="#5cc4ee" />
+        <path d="M0 74q5-2.4 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0V120H0Z" fill="#2f9fdd" />
       </>
     );
   }
@@ -72,11 +72,11 @@ function Ground({ mode }: { mode: string }) {
       <>
         <path d="M-6 80 16 50c2-2.5 5-2.5 7 0l22 30ZM52 80l20-24c2-2 4-2 6 0l22 24Z" fill="#9a8bdc" />
         <path d="M10.5 57.5 16 50c2-2.5 5-2.5 7 0l5.5 7.5c-2.5.5-3.5-1-5.5-1-2.5 0-2.5 2.5-5 2.5s-3-2-7.5-1.5ZM67.5 61.5 72 56c2-2 4-2 6 0l4.5 5c-2.5.8-3.5-.5-5-.5-2 0-2.5 2-4.5 2s-3-1.5-5.5-1Z" fill="#fff" />
-        <path d="M0 74c20-6 40-5 62-1s40 1 58-2v9H0Z" fill="#5fa87e" />
+        <path d="M0 74c20-6 40-5 62-1s40 1 58-2V120H0Z" fill="#5fa87e" />
       </>
     );
   }
-  return <path d="M0 72c20-8 40-7 62-2s40 2 58-3v13H0Z" fill="#7fd08a" />;
+  return <path d="M0 72c20-8 40-7 62-2s40 2 58-3V120H0Z" fill="#7fd08a" />;
 }
 
 function Cover({ config }: CoverProps) {
@@ -84,24 +84,26 @@ function Cover({ config }: CoverProps) {
   const signs = config.mode === 'letters' ? [...LETTERS[lang]] : config.mode === 'steps' ? [5, 10, 15].map((step) => n(step * (config.table ? config.table / 5 : 1))) : [1, 2, 3].map(n);
   const flies = config.levels?.[2]?.craft === 'balloon' ? 'balloon' : 'plane';
   return (
-    <Scene>
-      <defs>
-        <linearGradient id="z1c-flight-sky" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#4fb2f7" /><stop offset="1" stopColor="#dff5ff" /></linearGradient>
-        <linearGradient id="z1c-flight-evening" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#6f8ff0" /><stop offset="0.45" stopColor="#c3a6f0" /><stop offset="1" stopColor="#ffc9a8" /></linearGradient>
-        <linearGradient id="z1c-flight-red" x1="0" y1="0" x2="0.3" y2="1"><stop stopColor="#ffb3a9" /><stop offset="0.45" stopColor="#ff6b6b" /><stop offset="1" stopColor="#d93d58" /></linearGradient>
-        <linearGradient id="z1c-flight-yellow" x1="0" y1="0" x2="0.3" y2="1"><stop stopColor="#ffe89d" /><stop offset="0.5" stopColor="#fbbf24" /><stop offset="1" stopColor="#ee8f1c" /></linearGradient>
-        <radialGradient id="z1c-flight-blue" cx="0.34" cy="0.3"><stop stopColor="#93b8ff" /><stop offset="0.6" stopColor="#2563eb" /><stop offset="1" stopColor="#1b46b8" /></radialGradient>
-      </defs>
-      <rect width="120" height="80" fill={`url(#z1c-flight-${config.mode === 'steps' ? 'evening' : 'sky'})`} />
-      <g fill="#fff" opacity="0.4">
-        <rect x="4" y="16" width="22" height="7" rx="3.5" /><circle cx="13" cy="16" r="5" /><circle cx="19" cy="17" r="3.5" />
-      </g>
-      <Ground mode={config.mode} />
-      <Cloud x={88} y={18} size={0.95} tint="#a5b5ee" sign={signs[0]} />
-      <Cloud x={101} y={41} size={0.8} tint="#f0a3c8" sign={signs[1]} />
-      <Cloud x={90} y={62} size={0.76} tint="#f0bd62" sign={signs[2]} />
-      {flies === 'balloon' ? <g transform="translate(-6 0)"><Balloon /></g> : <g transform="translate(-10 -6)"><Plane /></g>}
-    </Scene>
+    <Look x={66} width={86}>
+      <Scene>
+        <defs>
+          <linearGradient id="z1c-flight-sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="80"><stop stopColor="#4fb2f7" /><stop offset="1" stopColor="#dff5ff" /></linearGradient>
+          <linearGradient id="z1c-flight-evening" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="80"><stop stopColor="#6f8ff0" /><stop offset="0.45" stopColor="#c3a6f0" /><stop offset="1" stopColor="#ffc9a8" /></linearGradient>
+          <linearGradient id="z1c-flight-red" x1="0" y1="0" x2="0.3" y2="1"><stop stopColor="#ffb3a9" /><stop offset="0.45" stopColor="#ff6b6b" /><stop offset="1" stopColor="#d93d58" /></linearGradient>
+          <linearGradient id="z1c-flight-yellow" x1="0" y1="0" x2="0.3" y2="1"><stop stopColor="#ffe89d" /><stop offset="0.5" stopColor="#fbbf24" /><stop offset="1" stopColor="#ee8f1c" /></linearGradient>
+          <radialGradient id="z1c-flight-blue" cx="0.34" cy="0.3"><stop stopColor="#93b8ff" /><stop offset="0.6" stopColor="#2563eb" /><stop offset="1" stopColor="#1b46b8" /></radialGradient>
+        </defs>
+        <rect x="-20" y="-30" width="160" height="140" fill={`url(#z1c-flight-${config.mode === 'steps' ? 'evening' : 'sky'})`} />
+        <g fill="#fff" opacity="0.4">
+          <rect x="4" y="16" width="22" height="7" rx="3.5" /><circle cx="13" cy="16" r="5" /><circle cx="19" cy="17" r="3.5" />
+        </g>
+        <Ground mode={config.mode} />
+        <Cloud x={88} y={18} size={0.95} tint="#a5b5ee" sign={signs[0]} />
+        <Cloud x={101} y={41} size={0.8} tint="#f0a3c8" sign={signs[1]} />
+        <Cloud x={90} y={62} size={0.76} tint="#f0bd62" sign={signs[2]} />
+        {flies === 'balloon' ? <g transform="translate(-6 0)"><Balloon /></g> : <g transform="translate(-10 -6)"><Plane /></g>}
+      </Scene>
+    </Look>
   );
 }
 

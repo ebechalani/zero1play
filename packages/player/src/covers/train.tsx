@@ -4,13 +4,11 @@ import { CharacterView } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { Load } from '@zero1/engines/train/loads.ts';
 import { coveredWagon, loadOf, locomotive, openWagon, wheel } from '@zero1/engines/train/wagons.ts';
-import { CORE_CHARACTER, Scene, type EngineCover } from './parts.tsx';
+import { At, CORE_CHARACTER, Look, Scene, type EngineCover } from './parts.tsx';
 
-const units = (value: number) => `${(value / 1.2).toFixed(2)}cqw`;
-
-/** Something in the drawing of 120 x 80, by its upper left corner. It keeps its place when the edges are cut off. */
-const At = ({ x, y, width, height, tilt = 0, flip = false, children }: { x: number; y: number; width: number; height: number; tilt?: number; flip?: boolean; children: ReactNode }) => (
-  <span style={{ position: 'absolute', left: `calc(50% + ${units(x - 60)})`, top: `calc(50% + ${units(y - 40)})`, width: units(width), height: units(height), transform: `rotate(${tilt}deg) scaleX(${flip ? -1 : 1})` }}>{children}</span>
+/** A part of the train, by its upper left corner. */
+const Part = ({ x, y, width, height, tilt, children }: { x: number; y: number; width: number; height: number; tilt?: number; children: ReactNode }) => (
+  <At x={x + width / 2} y={y + height / 2} width={width} height={height} tilt={tilt}>{children}</At>
 );
 
 const WAGON = { width: 32, height: 29.9 };
@@ -30,7 +28,7 @@ export const cover: EngineCover = {
       { x: 83, y: 23, tilt: flip ? -9 : 9 },
     ];
     return (
-      <>
+      <Look x={place(44, 0)} y={43} width={82}>
         <Scene>
           <defs>
             <linearGradient id="train-cover-rail" x1="0" y1="0" x2="0" y2="1">
@@ -51,23 +49,23 @@ export const cover: EngineCover = {
             <rect x="44" y="57.4" width="6" height="2.4" rx="1.2" fill="#FBBF24" />
           </g>
         </Scene>
-        <At x={place(5, 41.6)} y={35} width={41.6} height={29.9} flip={flip}>
-          <Drawing svg={locomotive()} />
-        </At>
-        <At x={place(31.4, 11.5)} y={40.1} width={11.5} height={10.9}>
+        <Part x={place(5, 41.6)} y={35} width={41.6} height={29.9}>
+          <Drawing svg={locomotive()} style={flip ? { scale: '-1 1' } : undefined} />
+        </Part>
+        <Part x={place(31.4, 11.5)} y={40.1} width={11.5} height={10.9}>
           <span style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: '22%' }}>
             <span style={{ position: 'absolute', left: '-14%', top: '-58%', width: '128%' }}>
               <CharacterView id={CORE_CHARACTER} expression="happy" still />
             </span>
           </span>
-        </At>
+        </Part>
         {[12.9, 20.4, 36.4].map((x, i) => (
-          <At key={x} x={place(x - (i === 2 ? 4.2 : 3.2), i === 2 ? 8.4 : 6.4)} y={i === 2 ? 56.4 : 58.4} width={i === 2 ? 8.4 : 6.4} height={i === 2 ? 8.4 : 6.4}>
+          <Part key={x} x={place(x - (i === 2 ? 4.2 : 3.2), i === 2 ? 8.4 : 6.4)} y={i === 2 ? 56.4 : 58.4} width={i === 2 ? 8.4 : 6.4} height={i === 2 ? 8.4 : 6.4}>
             <Drawing svg={wheel()} />
-          </At>
+          </Part>
         ))}
         {wagons.map(({ x, y, tilt }, i) => (
-          <At key={x} x={place(x, WAGON.width)} y={y - 1} width={WAGON.width} height={WAGON.height} tilt={tilt}>
+          <Part key={x} x={place(x, WAGON.width)} y={y - 1} width={WAGON.width} height={WAGON.height} tilt={tilt}>
             <span style={{ position: 'absolute', inset: 0 }}>
               <Drawing svg={isLoaded ? openWagon(i) : isHard && i === 0 ? coveredWagon() : loadOf(LOADS[i])} />
             </span>
@@ -77,9 +75,9 @@ export const cover: EngineCover = {
                 <Drawing svg={wheel()} />
               </span>
             ))}
-          </At>
+          </Part>
         ))}
-      </>
+      </Look>
     );
   },
 };

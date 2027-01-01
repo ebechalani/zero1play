@@ -4,12 +4,13 @@ import { markArt } from '@zero1/engines/where/furniture.ts';
 import { handSvg } from '@zero1/engines/where/hands.ts';
 import type { WhereConfig } from '@zero1/engines/where/logic.ts';
 import type { MarkId } from '@zero1/engines/where/places.ts';
-import type { CoverProps, EngineCover } from './parts.tsx';
+import { Look, type CoverProps, type EngineCover } from './parts.tsx';
 
-/** A place on the cover, measured in shares of its width. */
-const at = (left: number, top: number, width: number, height = width): CSSProperties => ({
-  position: 'absolute', maxWidth: 'none', left: `${left}cqw`, top: `${top}cqw`, width: `${width}cqw`, height: `${height}cqw`,
-});
+/** A place on a cover of 100 x 62.5, measured from its middle, so that it stays there in every box. */
+const at = (left: number, top: number, width: number, height = width): CSSProperties => {
+  const units = (value: number) => `${(value * 1.2).toFixed(2)} * var(--unit)`;
+  return { position: 'absolute', maxWidth: 'none', left: `calc(50% + ${units(left - 50)})`, top: `calc(50% + ${units(top - 31.25)})`, width: `calc(${units(width)})`, height: `calc(${units(height)})` };
+};
 
 /** Something that one can hide in, with whoever hides between its back and its front. */
 function Hideout({ id, x, floor, scale, children }: { id: MarkId; x: number; floor: number; scale: number; children?: ReactNode }) {
@@ -28,8 +29,17 @@ const Guest = ({ left, top, size, children }: { left: number; top: number; size:
 /** Only in, on and under, also at the higher levels. */
 const isAboutEasyWords = ({ levels }: CoverProps['config']) => (levels as WhereConfig['levels'])[2].places.length <= 3;
 
+/** What the round window of an island shows of each. */
+const LOOKS: Record<string, { x?: number; y: number; width: number }> = { name: { x: 62, y: 42, width: 100 }, put: { x: 57, y: 42, width: 98 }, hands: { y: 42, width: 104 } };
+
+const Cover = (props: CoverProps) => (
+  <Look {...(LOOKS[props.config.mode] ?? LOOKS.name)}>
+    <Hiding {...props} />
+  </Look>
+);
+
 /** Both hands, or somebody who peeps out of a box while others are on and under a table. */
-function Cover({ config, pictures, show }: CoverProps) {
+function Hiding({ config, pictures, show }: CoverProps) {
   if (config.mode === 'hands') {
     return (
       <>

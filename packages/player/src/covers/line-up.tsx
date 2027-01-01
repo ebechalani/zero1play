@@ -1,5 +1,5 @@
 import { Art, type Paint } from '@zero1/art';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 const RING: Paint = { light: '#A6E9FF', base: '#1F9BF0', deep: '#1660CF', shade: '#1E2F86' };
 const BAR: Paint = { light: '#FFD98A', base: '#FF9A1F', deep: '#E8590C', shade: '#A43D12' };
@@ -43,9 +43,11 @@ piece(four, '1', 76, 11, 7);
 function Cover({ config }: CoverProps) {
   const drawing = config.mode === 'four' ? four : three;
   return (
-    <Scene>
-      <g dangerouslySetInnerHTML={{ __html: drawing.inner() }} />
-    </Scene>
+    <Look y={drawing === four ? 42 : 40} width={drawing === four ? 98 : 82}>
+      <Scene>
+        <g dangerouslySetInnerHTML={{ __html: drawing.inner() }} />
+      </Scene>
+    </Look>
   );
 }
 

@@ -1,5 +1,5 @@
 import { useLocale } from '@zero1/i18n';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 const Paints = () => (
   <defs>
@@ -171,11 +171,15 @@ function TenthsScene({ sign }: { sign: '+' | '−' | null }) {
   );
 }
 
+const LOOKS: Record<string, { x: number; width: number }> = { name: { x: 57, width: 94 }, same: { x: 60, width: 92 }, make: { x: 59, width: 86 } };
+
 const Cover = ({ config: { mode } }: CoverProps) => (
-  <Scene>
-    <Paints />
-    {mode === 'name' ? <NameScene /> : mode === 'same' ? <SameScene /> : mode === 'tenths' ? <TenthsScene sign={null} /> : String(mode).startsWith('tenths') ? <TenthsScene sign={mode === 'tenths-minus' ? '−' : '+'} /> : <MakeScene />}
-  </Scene>
+  <Look {...(LOOKS[mode] ?? { width: 86 })}>
+    <Scene>
+      <Paints />
+      {mode === 'name' ? <NameScene /> : mode === 'same' ? <SameScene /> : mode === 'tenths' ? <TenthsScene sign={null} /> : String(mode).startsWith('tenths') ? <TenthsScene sign={mode === 'tenths-minus' ? '−' : '+'} /> : <MakeScene />}
+    </Scene>
+  </Look>
 );
 
 export const cover: EngineCover = { icon: 'fractions', Cover };

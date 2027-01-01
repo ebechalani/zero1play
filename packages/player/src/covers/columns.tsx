@@ -1,5 +1,5 @@
 import { useLocale } from '@zero1/i18n';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 const SHOWN: Record<string, { sign: string; rows: [string, string]; carried: string; result: string }> = {
   plus: { sign: 'M-4 0H4M0-4V4', rows: ['37', ' 5'], carried: '1', result: '2' },
@@ -39,7 +39,7 @@ const Block = ({ x, y, paint, isRod }: { x: number; y: number; paint: string; is
   </g>
 );
 
-function Cover({ config }: CoverProps) {
+function Sheet({ config }: CoverProps) {
   const { n } = useLocale();
   const { sign, rows, carried, result } = SHOWN[config.mode] ?? SHOWN.plus;
   const digit = (value: string, x: number, y: number, fill: string, size = 17) =>
@@ -76,5 +76,7 @@ function Cover({ config }: CoverProps) {
     </Scene>
   );
 }
+
+const Cover = (props: CoverProps) => <Look x={56} width={78}><Sheet {...props} /></Look>;
 
 export const cover: EngineCover = { icon: 'columns', Cover };

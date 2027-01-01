@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useLocale } from '@zero1/i18n';
-import { Scene, type EngineCover } from './parts.tsx';
+import { Look, Scene, type EngineCover } from './parts.tsx';
 
 const INK = '#1E2A5A';
 /** The light comes from the upper left, so every body has a lighter half and a deeper edge below. */
@@ -99,22 +99,22 @@ function Caterpillar() {
 /** Words that click together. Lines stand for the writing of any language. */
 function Sentence() {
   const words = [
-    { x: 14, y: 26, width: 26, tilt: 0 },
-    { x: 41, y: 26, width: 34, tilt: 0 },
-    { x: 80, y: 30, width: 24, tilt: 12 },
+    { x: 14, y: 26, width: 26, tilt: 0, light: '#7DE8DA', base: '#14B8A6', deep: '#0E8F86' },
+    { x: 41, y: 26, width: 34, tilt: 0, light: '#CDB8FF', base: '#8B5CF6', deep: '#6938D9' },
+    { x: 80, y: 30, width: 24, tilt: 12, light: '#FFD0A1', base: '#FF9640', deep: '#E66A1F' },
   ];
   return (
     <>
       <Block x={7} y={14} width={106} height={36} round={6} light="#FFFFFF" base="#FFFCF5" deep="#F2C078" />
       <rect x="14" y="42" width="92" height="1.4" fill="#93B8FF" />
-      {words.map(({ x, y, width, tilt }) => (
+      {words.map(({ x, y, width, tilt, ...paint }) => (
         <g key={x} transform={`rotate(${tilt} ${x} ${y})`}>
-          <circle cx={x + width} cy={y + 7} r="3" fill="#93B8FF" />
-          <Block x={x} y={y} width={width} height={14} round={4} light="#FFFFFF" base="#E4EDFF" deep="#93B8FF" />
-          <rect x={x + 5} y={y + 5.4} width={width - 10} height="3.6" rx="1.8" fill={INK} />
+          <circle cx={x + width} cy={y + 7} r="3" fill={paint.deep} />
+          <Block x={x} y={y} width={width} height={14} round={4} {...paint} />
+          <rect x={x + 5} y={y + 5.4} width={width - 10} height="3.6" rx="1.8" fill="#FFFFFF" />
         </g>
       ))}
-      <circle cx="99.6" cy="42.6" r="1.8" fill="#FF6B6B" />
+      <circle cx="99.6" cy="42.6" r="1.8" fill="#FFFFFF" />
       {[24, 60, 88].map((x, i) => (
         <rect key={x} x={x - 12} y="59" width={[22, 26, 18][i]} height="10" rx="3.5" fill={INK} opacity="0.14" />
       ))}
@@ -193,10 +193,19 @@ const History = () => (
 );
 
 /** All of them go in the direction of reading. */
-function InOrder({ children }: { children: ReactNode }) {
-  const { dir } = useLocale();
-  return <g transform={dir === 'rtl' ? 'translate(120 0) scale(-1 1)' : undefined}>{children}</g>;
+function InOrder({ look: { x, ...look }, children }: { look: { x: number; y?: number; width: number }; children: ReactNode }) {
+  const isFromRight = useLocale().dir === 'rtl';
+  return (
+    <Look x={isFromRight ? 120 - x : x} {...look}>
+      <Scene>
+        <g transform={isFromRight ? 'translate(120 0) scale(-1 1)' : undefined}>{children}</g>
+      </Scene>
+    </Look>
+  );
 }
+
+/** What the round window of an island shows of each, where one reads from the left. */
+const LOOKS: Record<string, { x: number; y?: number; width: number }> = { numbers: { x: 50, y: 42, width: 92 }, letters: { x: 55, width: 100 }, sentence: { x: 60, width: 104 }, story: { x: 60, y: 39, width: 106 }, history: { x: 60, width: 104 } };
 
 const DRAWINGS: Record<string, () => ReactNode> = {
   numbers: Train,
@@ -211,11 +220,9 @@ export const cover: EngineCover = {
   Cover: ({ config: { mode } }) => {
     const Drawing = DRAWINGS[mode] ?? Train;
     return (
-      <Scene>
-        <InOrder>
-          <Drawing />
-        </InOrder>
-      </Scene>
+      <InOrder look={LOOKS[mode] ?? LOOKS.numbers}>
+        <Drawing />
+      </InOrder>
     );
   },
 };

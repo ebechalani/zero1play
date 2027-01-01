@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useLibrary } from '@zero1/engine-sdk';
 import { Guest } from '@zero1/engines/map/guests.tsx';
 import { Habitat } from '@zero1/engines/map/habitats.tsx';
 import { shapesOf } from '@zero1/engines/map/outline.ts';
@@ -6,7 +7,7 @@ import { COVERS as MAPS } from '@zero1/engines/map/outlines/covers.ts';
 import { paintOf } from '@zero1/engines/map/paints.ts';
 import { VinylLand } from '@zero1/engines/map/VinylLand.tsx';
 import { Wonder } from '@zero1/engines/map/wonders.tsx';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { At, Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 // The covers have small maps of their own. The real ones are only loaded by the game.
 const shapes = new Map<string, ReturnType<typeof shapesOf>>();
@@ -20,7 +21,7 @@ interface Spot {
   turn?: number;
 }
 /** A drawing of the game inside this drawing. */
-const At = ({ x, y, size, turn = 0, children }: Spot & { children: ReactNode }) => (
+const Inset = ({ x, y, size, turn = 0, children }: Spot & { children: ReactNode }) => (
   <g transform={`rotate(${turn} ${x} ${y})`}>
     <svg x={x - size / 2} y={y - size / 2} width={size} height={size} viewBox="0 0 100 100">
       {children}
@@ -31,13 +32,13 @@ const At = ({ x, y, size, turn = 0, children }: Spot & { children: ReactNode }) 
 const Sea = ({ deep = '#3E9FDC' }: { deep?: string }) => (
   <>
     <defs>
-      <radialGradient id="map-cover-sea" cx="0.25" cy="0.1" r="1.1">
+      <radialGradient id="map-cover-sea" gradientUnits="userSpaceOnUse" cx="30" cy="8" r="88" gradientTransform="matrix(1.5 0 0 1 -15 0)">
         <stop offset="0" stopColor="#BDEDFF" />
         <stop offset="0.5" stopColor="#74CBF5" />
         <stop offset="1" stopColor={deep} />
       </radialGradient>
     </defs>
-    <rect width="120" height="80" fill="url(#map-cover-sea)" />
+    <rect x="-20" y="-30" width="160" height="140" fill="url(#map-cover-sea)" />
     {[[10, 16], [48, 9], [104, 20], [14, 66], [108, 62], [66, 72]].map(([x, y]) => <path key={x} d={`M${x} ${y}q2-2 4 0t4 0`} fill="none" stroke="#FFF" strokeWidth="1" strokeLinecap="round" opacity=".7" />)}
   </>
 );
@@ -58,10 +59,10 @@ const Ground = ({ map, x, y, scale, full = [] }: { map: string; x: number; y: nu
 };
 /** Pieces have their own shape, so they are drawn into a square. */
 const Piece = ({ map, id, tint, ...spot }: Spot & { map: string; id: string; tint?: number }) => (
-  <At {...spot}>
+  <Inset {...spot}>
     <ellipse cx="54" cy="94" rx="34" ry="7" fill="#1E2A5A" opacity=".22" />
     <VinylLand land={outlineOf(map).land(id)} paint={paintOf(map, id, tint ?? outlineOf(map).land(id).tint)} />
-  </At>
+  </Inset>
 );
 
 const Continents = () => (
@@ -74,8 +75,8 @@ const Continents = () => (
   </Scene>
 );
 
-const Countries = ({ region }: { region: string }) =>
-  region === 'mediterranean' ? (
+const Countries = ({ config }: CoverProps) =>
+  config.region === 'mediterranean' ? (
     <Scene>
       <Sea />
       <Ground map="mediterranean" x={-24} y={-8} scale={0.336} full={['it', 'eg', 'lb']} />
@@ -94,29 +95,38 @@ const Countries = ({ region }: { region: string }) =>
     </Scene>
   );
 
-const Lebanon = () => (
-  <Scene>
-    <Sea />
-    <g transform="translate(60 40) scale(1.2) translate(-60 -40)">
-      <Ground map="lebanon" x={-3} y={-1} scale={0.234} full={['mount-lebanon', 'north', 'south', 'baalbek-hermel', 'beqaa', 'nabatieh', 'akkar', 'beirut']} />
-    </g>
-    <Piece map="lebanon" id="north" x={36} y={19} size={27} turn={-12} />
-    <Piece map="lebanon" id="mount-lebanon" x={30} y={49} size={36} turn={-7} />
-    <Piece map="lebanon" id="baalbek-hermel" x={91} y={27} size={42} turn={8} />
-    <Piece map="lebanon" id="beqaa" x={84} y={61} size={29} turn={6} />
-  </Scene>
-);
+/** The flag stands in the middle of the country, and the pieces wait around it. */
+const Lebanon = ({ show }: CoverProps) => {
+  const flag = useLibrary().resource('flag-lebanon');
+  return (
+    <>
+      <Scene>
+        <Sea />
+        <g transform="translate(60 40) scale(1.2) translate(-60 -40)">
+          <Ground map="lebanon" x={-3} y={-1} scale={0.234} full={['mount-lebanon', 'north', 'south', 'baalbek-hermel', 'beqaa', 'nabatieh', 'akkar', 'beirut']} />
+        </g>
+        <Piece map="lebanon" id="north" x={36} y={19} size={27} turn={-12} />
+        <Piece map="lebanon" id="mount-lebanon" x={30} y={49} size={36} turn={-7} />
+        <Piece map="lebanon" id="baalbek-hermel" x={91} y={27} size={42} turn={8} />
+        <Piece map="lebanon" id="beqaa" x={84} y={61} size={29} turn={6} />
+        {flag && <path d="M49 54V21" stroke="#8593C4" strokeWidth="2.6" strokeLinecap="round" />}
+        {flag && <circle cx="49" cy="19.5" r="2.6" fill="#FBBF24" />}
+      </Scene>
+      {flag && <At x={62.5} y={30.5} size={28}>{show(flag)}</At>}
+    </>
+  );
+};
 
 const Animals = () => (
   <Scene>
     <Sea />
     <Ground map="continents" x={-1} y={9} scale={0.244} />
-    <At x={29} y={33} size={39}><Habitat id="forest" /></At>
-    <At x={66} y={52} size={41}><Habitat id="jungle" /></At>
-    <At x={98} y={27} size={34}><Habitat id="arctic" /></At>
-    <At x={40} y={51} size={32}><Guest id="panda" /></At>
-    <At x={86} y={59} size={30}><Guest id="toucan" /></At>
-    <At x={105} y={42} size={26}><Guest id="polar-bear" /></At>
+    <Inset x={29} y={33} size={39}><Habitat id="forest" /></Inset>
+    <Inset x={66} y={52} size={41}><Habitat id="jungle" /></Inset>
+    <Inset x={98} y={27} size={34}><Habitat id="arctic" /></Inset>
+    <Inset x={40} y={51} size={32}><Guest id="panda" /></Inset>
+    <Inset x={86} y={59} size={30}><Guest id="toucan" /></Inset>
+    <Inset x={105} y={42} size={26}><Guest id="polar-bear" /></Inset>
   </Scene>
 );
 
@@ -132,17 +142,20 @@ const Buildings = () => (
       <g key={id}>
         <ellipse cx={spot.x} cy={spot.y + spot.size * 0.47 + 1.8} rx={spot.size * 0.5} ry={spot.size * 0.13} fill={edge} />
         <ellipse cx={spot.x} cy={spot.y + spot.size * 0.47} rx={spot.size * 0.5} ry={spot.size * 0.13} fill={colour} stroke="#FFF" strokeWidth=".8" />
-        <At {...spot}><Wonder id={id} /></At>
+        <Inset {...spot}><Wonder id={id} /></Inset>
       </g>
     ))}
   </Scene>
 );
 
-const COVERS: Record<string, (props: { region: string }) => ReactNode> = { countries: Countries, lebanon: Lebanon, animals: Animals, buildings: Buildings };
+const COVERS: Record<string, (props: CoverProps) => ReactNode> = { countries: Countries, lebanon: Lebanon, animals: Animals, buildings: Buildings };
+/** How much of them a round window shows. */
+const WIDTHS: Record<string, number> = { countries: 84, lebanon: 92, animals: 76, buildings: 80 };
 
-function Cover({ config }: CoverProps) {
-  const Picture = COVERS[config.topic] ?? Continents;
-  return <Picture region={config.region} />;
+function Cover(props: CoverProps) {
+  const { topic } = props.config;
+  const Picture = COVERS[topic] ?? Continents;
+  return <Look width={WIDTHS[topic] ?? 76}><Picture {...props} /></Look>;
 }
 
 export const cover: EngineCover = { icon: 'map', Cover };

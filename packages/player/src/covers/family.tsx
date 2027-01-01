@@ -1,8 +1,8 @@
 import { faceSvg, type Back, type Someone } from '@zero1/engines/family/faces.ts';
-import type { Look } from '@zero1/engines/family/looks.ts';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import type { Look as Appearance } from '@zero1/engines/family/looks.ts';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
-const someone = (sex: Someone['sex'], age: Someone['age'], style: Look['style'], more: Partial<Look>): Someone => ({ sex, age, look: { skin: 1, hair: 1, wear: 0, style, ...more } });
+const someone = (sex: Someone['sex'], age: Someone['age'], style: Appearance['style'], more: Partial<Appearance>): Someone => ({ sex, age, look: { skin: 1, hair: 1, wear: 0, style, ...more } });
 const MOTHER = someone('f', 'grown', 'waves', { hair: 2, wear: 1 });
 const FATHER = someone('m', 'grown', 'part', { skin: 2, hair: 0, wear: 0, beard: 'full' });
 const ME = someone('f', 'child', 'pigtails', { hair: 0, wear: 3 });
@@ -109,10 +109,12 @@ const Search = () => (
 );
 
 const Cover = ({ config: { mode, levels } }: CoverProps) => (
-  <Scene>
-    <Leaves />
-    {mode === 'find' ? <Search /> : levels?.[1]?.circle === 'near' ? <Small /> : <Big />}
-  </Scene>
+  <Look y={39} width={82}>
+    <Scene>
+      <Leaves />
+      {mode === 'find' ? <Search /> : levels?.[1]?.circle === 'near' ? <Small /> : <Big />}
+    </Scene>
+  </Look>
 );
 
 export const cover: EngineCover = { icon: 'family', Cover };

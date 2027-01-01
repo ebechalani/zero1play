@@ -1,4 +1,4 @@
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 /** Light from the upper left on every ball. */
 const Ball = ({ id, colors: [light, base, deep] }: { id: string; colors: [string, string, string] }) => (
@@ -21,7 +21,7 @@ const Paints = () => (
     <Ball id="snow" colors={['#FFFFFF', '#F1F5FF', '#BECBEE']} />
     <Ball id="moon" colors={['#F4F6FF', '#B9C3EA', '#7F8BC6']} />
     <Ball id="ink" colors={['#4B5EA8', '#26346F', '#141C44']} />
-    <linearGradient id="zp-pilot-space" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="zp-pilot-space" gradientUnits="userSpaceOnUse" x1="0" y1="-20" x2="0" y2="100">
       <stop offset="0" stopColor="#1A1F57" />
       <stop offset="1" stopColor="#4F49A4" />
     </linearGradient>
@@ -36,7 +36,7 @@ const Paints = () => (
 const STARS = [[8, 12], [22, 30], [36, 9], [52, 20], [70, 8], [96, 40], [110, 14], [14, 48], [104, 58], [44, 46], [84, 26], [62, 40]];
 const Space = () => (
   <>
-    <rect x="-40" y="-20" width="200" height="120" fill="url(#zp-pilot-space)" />
+    <rect x="-40" y="-40" width="200" height="160" fill="url(#zp-pilot-space)" />
     {STARS.map(([x, y], i) => (
       <circle key={i} cx={x} cy={y} r={0.5 + (i % 3) * 0.25} fill={i % 4 ? '#fff' : '#FFE08A'} opacity="0.85" />
     ))}
@@ -78,39 +78,41 @@ const Landing = () => (
 );
 
 const Planets = () => (
-  <Scene>
-    <Paints />
-    <Space />
-    <g fill="none" stroke="#E4EDFF" strokeWidth="1">
-      <circle cx="62" cy="54" r="21" opacity="0.65" />
-      <circle cx="62" cy="54" r="28" opacity="0.42" />
-      <circle cx="62" cy="54" r="35" opacity="0.24" />
-    </g>
-    <circle cx="62" cy="54" r="15" fill={fill('orange')} />
-    <g fill="none" strokeLinecap="round" opacity="0.75">
-      <path d="M49 49 Q62 53 75 49" stroke="#FFF1DC" strokeWidth="3" />
-      <path d="M50 60 Q62 64 74 60" stroke="#E66A1F" strokeWidth="2.4" />
-    </g>
-    <Shine x={55} y={45} rx={3.6} />
-    <path d="M34 26 Q58 8 88 22" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="0.1 5.4" />
-    <g transform="translate(25 32) rotate(-28) scale(1.75)">
-      <path d="M-6 -1.8 C-8.6 -2.4 -9.6 -0.8 -11 0 C-9.6 0.8 -8.6 2.4 -6 1.8 Z" fill={fill('orange')} />
-      <path d="M-5.4 -2 C-7.6 -5.4 -4.6 -5.6 -1.4 -3.6 Z M-5.4 2 C-7.6 5.4 -4.6 5.6 -1.4 3.6 Z" fill={fill('yellow')} />
-      <ellipse cx="1" rx="7.4" ry="4.4" fill={fill('coral')} />
-      <ellipse cx="3" cy="-0.4" rx="3.8" ry="3" fill="#fff" opacity="0.94" />
-      <ellipse cx="3.1" cy="-0.4" rx="3.1" ry="2.4" fill={fill('ink')} />
-      <Smile x={3.1} y={-0.7} size={0.4} />
-      <Shine x={-2} y={-2.6} rx={1.4} />
-    </g>
-    <g transform="translate(98 29)">
-      {[45, 135, 225, 315].map((turn) => (
-        <rect key={turn} x="13" y="-3.4" width="7.6" height="6.8" rx="1.8" fill={fill('blue')} transform={`rotate(${turn})`} />
-      ))}
-      <circle r="9" fill="#FFEFB8" />
-      <circle r="10.6" fill="none" stroke={fill('snow')} strokeWidth="4.6" />
-      <circle r="8.4" fill="none" stroke="#14B8A6" strokeWidth="1.2" />
-    </g>
-  </Scene>
+  <Look y={41} width={106}>
+    <Scene>
+      <Paints />
+      <Space />
+      <g fill="none" stroke="#E4EDFF" strokeWidth="1">
+        <circle cx="62" cy="54" r="21" opacity="0.65" />
+        <circle cx="62" cy="54" r="28" opacity="0.42" />
+        <circle cx="62" cy="54" r="35" opacity="0.24" />
+      </g>
+      <circle cx="62" cy="54" r="15" fill={fill('orange')} />
+      <g fill="none" strokeLinecap="round" opacity="0.75">
+        <path d="M49 49 Q62 53 75 49" stroke="#FFF1DC" strokeWidth="3" />
+        <path d="M50 60 Q62 64 74 60" stroke="#E66A1F" strokeWidth="2.4" />
+      </g>
+      <Shine x={55} y={45} rx={3.6} />
+      <path d="M34 26 Q58 8 88 22" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="0.1 5.4" />
+      <g transform="translate(25 32) rotate(-28) scale(1.75)">
+        <path d="M-6 -1.8 C-8.6 -2.4 -9.6 -0.8 -11 0 C-9.6 0.8 -8.6 2.4 -6 1.8 Z" fill={fill('orange')} />
+        <path d="M-5.4 -2 C-7.6 -5.4 -4.6 -5.6 -1.4 -3.6 Z M-5.4 2 C-7.6 5.4 -4.6 5.6 -1.4 3.6 Z" fill={fill('yellow')} />
+        <ellipse cx="1" rx="7.4" ry="4.4" fill={fill('coral')} />
+        <ellipse cx="3" cy="-0.4" rx="3.8" ry="3" fill="#fff" opacity="0.94" />
+        <ellipse cx="3.1" cy="-0.4" rx="3.1" ry="2.4" fill={fill('ink')} />
+        <Smile x={3.1} y={-0.7} size={0.4} />
+        <Shine x={-2} y={-2.6} rx={1.4} />
+      </g>
+      <g transform="translate(98 29)">
+        {[45, 135, 225, 315].map((turn) => (
+          <rect key={turn} x="13" y="-3.4" width="7.6" height="6.8" rx="1.8" fill={fill('blue')} transform={`rotate(${turn})`} />
+        ))}
+        <circle r="9" fill="#FFEFB8" />
+        <circle r="10.6" fill="none" stroke={fill('snow')} strokeWidth="4.6" />
+        <circle r="8.4" fill="none" stroke="#14B8A6" strokeWidth="1.2" />
+      </g>
+    </Scene>
+  </Look>
 );
 
 const Submarine = () => (
