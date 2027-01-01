@@ -259,8 +259,9 @@ game:
 - **Begin with a kind of game:** under **Choose a game to begin** you find every kind of game that Zero1
   Play knows, in groups such as **Numbers** or **Words and sounds**. Choose one, then its pictures, words or
   numbers.
-- **Use your own voice:** in the editor, open **Words** and press **Record** to speak the instruction. In a
-  story you can speak for Zero and One. All pictures come from the app: photos of your own cannot be added.
+- **Use your own voice:** in the editor, open **Words** and press **Record** to speak the instruction. What
+  changes in every round, such as how many eggs to collect, the friend adds. In a story you can speak for Zero
+  and One. All pictures come from the app: photos of your own cannot be added.
 - **Put a lesson together:** several games in a row, with notes for yourself. On the board nobody sees
   them until you open the list of the games and press **Show my notes**.
 - **Tell a story:** Zero and One lead the children from game to game.

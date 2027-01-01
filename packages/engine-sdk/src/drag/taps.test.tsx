@@ -89,6 +89,15 @@ it('counts a double tap once, and every tap where every tap does something', () 
   expect(taps).toBe(4);
 });
 
+it('counts the tap after one that came too early', () => {
+  const { rerender } = render(<Farm paused />);
+  tap();
+  expect(isInHand()).toBe(false);
+  rerender(<Farm />);
+  tap();
+  expect(isInHand()).toBe(true);
+});
+
 it.each([0, 200])('takes letting go for no wish when a menu has come and gone under the finger, which had moved by %i pixels', async (way) => {
   let taps = 0;
   const show = (paused: boolean) => <Farm paused={paused} onTap={() => (taps += 1)} />;

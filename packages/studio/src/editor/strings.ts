@@ -76,7 +76,11 @@ export const S = defineStrings('studio.editor', {
 
   // Words
   instruction: { en: 'What the child is asked to do', fr: 'Ce que l’on demande à l’enfant', ar: 'ما يُطلب من الطفل' },
-  instructionHelp: { en: 'Leave it empty to use the words of the game.', fr: 'Laissez vide pour garder la consigne du jeu.', ar: 'اترك الحقل فارغًا لاستخدام تعليمات اللعبة نفسها.' },
+  instructionHelp: {
+    en: 'Leave it empty to use the words of the game. What changes in every round, such as how many eggs, the companion adds to your words.',
+    fr: 'Laissez vide pour garder la consigne du jeu. Ce qui change à chaque manche, comme le nombre d’œufs, le compagnon l’ajoute à vos mots.',
+    ar: 'اترك الحقل فارغًا لاستخدام تعليمات اللعبة نفسها. أما ما يتغيّر في كل جولة، مثل عدد البيض، فيضيفه الرفيق إلى كلماتك.',
+  },
   voice: { en: 'Your voice', fr: 'Votre voix', ar: 'صوتك' },
   voiceText: { en: 'Children hear it in your voice.', fr: 'Les enfants entendront votre voix.', ar: 'يسمع الأطفال النص بصوتك.' },
   record: { en: 'Record', fr: 'Enregistrer la voix', ar: 'تسجيل' },
