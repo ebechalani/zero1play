@@ -4,7 +4,7 @@
 const STARTS = {
   children: {
     home: ['app.home', 'app.head', 'app.kids'],
-    worlds: ['app.worlds'],
+    worlds: ['app.worlds', 'app.playable'],
     playing: ['player', 'app.play', 'stage', 'rope', 'match', 'pads', 'ui.kids'],
     looks: ['app.players', 'app.avatar', 'avatar', 'companion'],
     room: ['app.room', 'app.reward', 'app.gift'],
