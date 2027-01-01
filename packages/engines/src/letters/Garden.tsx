@@ -24,7 +24,7 @@ const TUNE = [60, 64, 67, 72, 76, 79, 84, 88, 91, 96, 96, 96];
 /** A hidden word in a long trough. Every letter that is found lets its flower grow, every other one brings a small cloud. */
 export function Garden({ round, env, api }: StageProps<LettersConfig, GuessRound>) {
   const { t, n, lang, dir } = useLocale();
-  const letters = useMemo(() => lettersOf(round.word), [round.word]);
+  const letters = useMemo(() => lettersOf(t(round.word)), [round.word, t]);
   const resource = env.resource(round.resourceId);
   const [guesses, setGuesses] = useState<Guesses>(NOTHING);
   // Fast typing comes before the next picture on the screen.

@@ -80,7 +80,7 @@ function NameLine({ resource, lang }: { resource: Resource; lang: Lang }) {
     <li data-missing={!known || undefined}>
       <small>{nativeName}</small>
       <span lang={lang} dir={dir}>
-        {known ? resource.name[lang] : t(S.noName)}
+        {t(known ? resource.name[lang] : S.noName)}
       </span>
       {known && (url || canSpeak) && (
         <IconButton

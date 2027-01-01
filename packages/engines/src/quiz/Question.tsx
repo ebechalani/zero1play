@@ -31,7 +31,8 @@ export function QuestionStage({ config, round, env, api }: StageProps<QuizConfig
   const [glows, setGlows] = useState(false);
   // A voice for one language cannot read another one.
   const canRead = ask.lang === lang;
-  const digits = (text: string) => text.replace(/\d/g, (digit) => n(Number(digit)));
+  /** As it stands on the board: with the digits of this class, and without vowel marks for whoever wants none. */
+  const shown = (text: string) => t(text).replace(/\d/g, (digit) => n(Number(digit)));
 
   const reader = useReader({ parts: [ask.question, ...answers.map(({ text }) => text)], isAuto: config.aloud && canRead, isOpen, speed: env.speed, api });
   useEnding(isOver, isTold, env, api);
@@ -99,20 +100,21 @@ export function QuestionStage({ config, round, env, api }: StageProps<QuizConfig
   const picture = ask.picture ? env.resource(ask.picture) : undefined;
   const keys = useKeys();
   const { width, height } = useStageSize(keys.ref);
+  const question = shown(ask.question);
   const plan = useMemo(() => {
     if (width === 0) return null;
     return planQuestion({
-      width: width - 2 * EDGE, height: height - 2 * EDGE, question: ask.question, answers: answers.map(({ text }) => text),
+      width: width - 2 * EDGE, height: height - 2 * EDGE, question, answers: answers.map(({ text }) => t(text)),
       hasPicture: picture !== undefined, arePictures, line, scale: env.scale, measure,
     });
-  }, [width, height, ask.question, answers, picture, arePictures, line, env.scale, measure]);
+  }, [width, height, question, answers, t, picture, arePictures, line, env.scale, measure]);
   useEntrance(keys.ref, plan !== null, env);
   useFirstFocus(keys.ref, plan !== null);
   if (!plan) return <div className="quiz-stage" {...keys} />;
 
   const { board, font, card, answerFont } = plan;
   const fact = isOver ? ask.fact : undefined;
-  const says = digits(fact ?? ask.question);
+  const says = fact ? shown(fact) : question;
   const saysFont = fact ? fontFor([says], { ...textRoom(board, plan.picture) }, line, font, measure) : font;
   return (
     <div className="quiz-stage" {...keys} onKeyDown={walkWithArrows} style={{ '--z1-speed': env.speed } as CSSProperties}>
@@ -149,7 +151,7 @@ export function QuestionStage({ config, round, env, api }: StageProps<QuizConfig
                     <span>{(lang === 'ar' ? LETTERS.arabic : LETTERS.latin)[i]}</span>
                   </b>
                 )}
-                <span lang={ask.lang} dir="auto">{digits(answer.text)}</span>
+                <span lang={ask.lang} dir="auto">{shown(answer.text)}</span>
               </Tile>
             </span>
           ))}

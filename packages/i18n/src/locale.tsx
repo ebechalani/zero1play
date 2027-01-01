@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import { formatNumber, LANG_INFO, type Lang, type LocalizedText, type Numerals } from '@zero1/core';
-import { useCanDrawVowelMarks } from './marks.ts';
+import { formatNumber, LANG_INFO, withoutMarks, type Lang, type LocalizedText, type Numerals } from '@zero1/core';
+import { canDrawVowelMarks, useCanDrawVowelMarks } from './marks.ts';
 import { pluralForm, translate, type PluralPhrase, type Translatable } from './strings.ts';
 
 export interface Locale {
@@ -22,6 +22,12 @@ export interface Locale {
   listOf(things: readonly string[]): string;
 }
 
+/** An Arabic word on a page in another language. Whether this browser can place its marks is only asked when there is one. */
+function legible(text: string): string {
+  const bare = withoutMarks(text);
+  return bare === text || canDrawVowelMarks() ? text : bare;
+}
+
 function createLocale(lang: Lang, numerals: Numerals, tashkeel: boolean, overrides?: ReadonlyMap<string, LocalizedText>): Locale {
   const options = { lang, tashkeel, overrides };
   const aloud = { ...options, tashkeel: true };
@@ -35,7 +41,7 @@ function createLocale(lang: Lang, numerals: Numerals, tashkeel: boolean, overrid
     tashkeel,
     n,
     listOf: (things) => things.join(lang === 'ar' ? '، ' : ', '),
-    t: (text, values) => translate(text, options, values),
+    t: (text, values) => (lang === 'ar' ? translate(text, options, values) : legible(translate(text, options, values))),
     spoken: (text, values) => translate(text, aloud, values),
     tn: (phrase, count, values) => counted(phrase, count, options, values),
     spokenCount: (phrase, count, values) => counted(phrase, count, aloud, values),

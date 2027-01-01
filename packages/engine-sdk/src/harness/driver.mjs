@@ -10,7 +10,8 @@
 //   await runChecks();
 //
 // The workbench must be running. `node <file>` plays everything, `node <file> cow farm` only
-// the checks whose name contains these words.
+// the checks whose name contains these words. `E2E_BROWSER=webkit node <file>` plays in the
+// engine of Safari, where checks that move single fingers are left out.
 import { stripVTControlCharacters } from 'node:util';
 import { picturesReady, withBrowser, workbenchThere } from '../../../../tools/lib/browser.mjs';
 
@@ -27,7 +28,10 @@ export const check = (name, query, play, options = {}) => checks.push({ name, qu
 
 const middle = ({ x, y, width, height }) => ({ x: x + width / 2, y: y + height / 2 });
 
-function tableOf(page, session) {
+function tableOf(page) {
+  let chrome;
+  /** Single fingers, and the time at which something happened. Only Chrome takes such orders. */
+  const session = { send: async (...order) => (chrome ??= await page.context().newCDPSession(page)).send(...order) };
   const one = (selector) => page.locator(selector).first();
   const table = {
     page,
@@ -117,6 +121,8 @@ const essence = (text) =>
 
 /** A workbench that starts afresh in the middle of a check drops its files. That says nothing about the game. */
 const WAS_AWAY = /ERR_CONNECTION|ERR_EMPTY_RESPONSE|status of (404|504)|dynamically imported module/;
+const ONLY_IN_CHROME = /CDP session is only available/;
+let leftOut = 0;
 
 async function run(browser, toCheck, isSecondTime = false) {
   const { name, query, play, options } = toCheck;
@@ -136,8 +142,13 @@ async function run(browser, toCheck, isSecondTime = false) {
     await page.waitForFunction(() => document.querySelector('#root > *') && document.getAnimations().every((a) => a.effect?.getTiming().iterations === Infinity || a.playState !== 'running'));
     await picturesReady(page);
     page.setDefaultTimeout(40_000);
-    await play(tableOf(page, await context.newCDPSession(page)));
+    await play(tableOf(page));
   } catch (error) {
+    if (ONLY_IN_CHROME.test(error.message) && errors.length === 0) {
+      leftOut++;
+      console.log(`left out  ${name}: only Chrome moves single fingers`);
+      return true;
+    }
     // After the complaints of the page itself, which usually explain it.
     errors.push(error.message);
     const place = /\w[\w-]*\.drive\.mjs:\d+/.exec(error.stack ?? '');
@@ -171,6 +182,7 @@ export async function runChecks(words = process.argv.slice(2)) {
     };
     await Promise.all([worker(), worker(), worker()]);
   });
-  console.log(failed === 0 ? `${chosen.length} checks passed` : `${failed} of ${chosen.length} checks failed`);
+  const played = chosen.length - leftOut;
+  console.log(failed === 0 ? `${played} checks passed${leftOut ? `, ${leftOut} left out` : ''}` : `${failed} of ${played} checks failed`);
   process.exit(failed === 0 ? 0 : 1);
 }

@@ -90,7 +90,7 @@ export function Balloons({ round, env, api }: StageProps<LettersConfig, Balloons
         <>
           <div className="le-post" style={{ '--sign': `${plan.sign}px`, '--letters': Math.max(1, measure(sign)) } as CSSProperties}>
             <button type="button" className="le-sign" aria-label={t(S.lookFor, { letter: name })} lang={lang} data-script={scriptOf(lang)} {...press}>
-              <b>{sign}</b>
+              <b>{t(sign)}</b>
             </button>
             {right.length > 1 && (
               <span className="le-rings" role="img" aria-label={t(S.found, { done: n(found.length), count: n(right.length) })}>
@@ -128,7 +128,7 @@ interface PieceProps {
 function BalloonPiece({ balloon: { word, at }, index, state, letter, lang, resource, isLying, onPress }: PieceProps) {
   const { t, listOf } = useLocale();
   const press = usePress<HTMLButtonElement>((element) => state !== 'disabled' && onPress(element));
-  const parts = useMemo(() => partsOf(lettersOf(word), [], state === 'correct' ? at : []), [word, at, state]);
+  const parts = useMemo(() => partsOf(lettersOf(t(word)), [], state === 'correct' ? at : []), [word, at, state, t]);
   return (
     <button
       type="button" className="z1-paint le-balloon" data-paint={HUES[index % HUES.length]} data-state={state} data-lying={isLying || undefined}

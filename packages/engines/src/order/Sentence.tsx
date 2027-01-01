@@ -111,7 +111,7 @@ export function SentenceStage({ deal, env, api }: StageProps<OrderConfig, Senten
   const word = (index: number, isPlaced: boolean) => (
     <DragPiece id={cardId(index)} label={cards[index].spoken} disabled={isPlaced}>
       <span className="order-word" data-state={!isPlaced && glows && index === next ? 'hint' : marks.of(cardId(index))}>
-        <span>{cards[index].text}</span>
+        <span>{t(cards[index].text)}</span>
       </span>
     </DragPiece>
   );

@@ -25,9 +25,9 @@ export function Worksheet({ rounds, ...rest }: WorksheetProps<LettersConfig, Let
 
 /** A word with boxes to write into. `most` is the width it may take, in millimetres. */
 function PaperWord({ word, wells, most, faint = false }: { word: string; wells: readonly number[]; most: number; faint?: boolean }) {
-  const { lang, dir } = useLocale();
+  const { t, lang, dir } = useLocale();
   const { answers } = useWorksheet();
-  const letters = lettersOf(word);
+  const letters = lettersOf(t(word));
   const well = WELL[scriptOf(lang)] * 1.15;
   const ems = wells.length * well + (letters.length - wells.length) * 0.66;
   return (
@@ -141,13 +141,13 @@ function Balloons({ rounds, env }: Props<BalloonsRound>) {
         const size = Math.min(23, 132 / balloons.length - 2);
         return (
           <>
-            <span className="le-paper-sign" lang={lang}>{sign}</span>
+            <span className="le-paper-sign" lang={lang}>{t(sign)}</span>
             <span className="le-paper-balloons">
               {balloons.map(({ id, word, at }) => (
                 <span key={id} style={{ width: `${132 / balloons.length}mm` }}>
                   <PictureBox resource={env.resource(id)} size={size} />
                   <span className="le-paper-name" lang={lang} style={{ fontSize: `${Math.min(6.5, 132 / balloons.length / (word.replace(/\p{Mn}/gu, '').length * 0.62))}mm` }}>
-                    {partsOf(lettersOf(word), [], answers ? at : []).map((part) => part.kind === 'run' && <span key={part.from} className="le-run" data-marked={part.marked || undefined}>{part.text}</span>)}
+                    {partsOf(lettersOf(t(word)), [], answers ? at : []).map((part) => part.kind === 'run' && <span key={part.from} className="le-run" data-marked={part.marked || undefined}>{part.text}</span>)}
                   </span>
                   <TickCircle right={at.length > 0} />
                 </span>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { firstLetter, formatNumber, pickText, searchKey, stripTashkeel } from './lang.ts';
+import { firstLetter, formatNumber, pickText, searchKey, stripTashkeel, withoutMarks } from './lang.ts';
 
 describe('searchKey', () => {
   it.each([
@@ -31,6 +31,8 @@ describe('texts', () => {
 
   it('takes vowel marks away without touching the letters', () => {
     expect(stripTashkeel('قِطَّةٌ')).toBe('قطة');
+    // To compare words, the long line of a letter goes as well. Whoever reads still needs it.
+    expect([stripTashkeel('هَـ'), withoutMarks('هَـ')]).toEqual(['ه', 'هـ']);
   });
 
   it('writes numbers the way the class does', () => {

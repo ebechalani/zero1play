@@ -301,7 +301,7 @@ function Touched({ id }: { id: string | null }) {
       <span>
         <Picture resource={resource} still alt="" />
       </span>
-      <strong lang={hasText(resource.name, lang) ? lang : undefined}>{hasText(resource.name, lang) ? resource.name[lang] : t(resource.name)}</strong>
+      <strong lang={hasText(resource.name, lang) ? lang : undefined}>{t(hasText(resource.name, lang) ? resource.name[lang] : resource.name)}</strong>
       {hasText(resource.name, lang) && <IconButton icon="sound" size="sm" label={t(S.listen)} onClick={() => void audio.say(spoken({ [lang]: resource.name[lang] }), lang)} />}
       <IconButton icon={favorite ? 'heart' : 'heart-outline'} size="sm" className="lib-heart" pressed={favorite} label={t(S.aboutPicture)} onClick={() => void notes.toggleFavorite(resource.id).catch(() => {})} />
       <IconButton icon="info" size="sm" label={t(S.aboutPicture)} onClick={() => setOpen(true)} />

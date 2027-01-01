@@ -62,7 +62,7 @@ export function RowStage({ round, deal, env, api }: StageProps<OrderConfig, RowR
   const card = (index: number, isPlaced: boolean) => (
     <DragPiece id={cardId(index)} label={cards[index].spoken} disabled={isPlaced}>
       <Tile state={!isPlaced && row.glows(index) ? 'hint' : row.marks.of(cardId(index))} className="order-card">
-        <Face text={cards[index].text} dots={hasDots ? cards[index].value : 0} isWord={round.mode === 'words'} isTelling={env.hint > 0} />
+        <Face text={t(cards[index].text)} dots={hasDots ? cards[index].value : 0} isWord={round.mode === 'words'} isTelling={env.hint > 0} />
       </Tile>
     </DragPiece>
   );

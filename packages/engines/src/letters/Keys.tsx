@@ -23,7 +23,7 @@ export const fewKeys = (sign: string, lang: Lang) => [keyFor(sign, lang), ...ALP
 export function Keys({ round, env, api }: StageProps<LettersConfig, MissingRound>) {
   const { t, lang } = useLocale();
   const { gaps } = round;
-  const letters = useMemo(() => lettersOf(round.word), [round.word]);
+  const letters = useMemo(() => lettersOf(t(round.word)), [round.word, t]);
   const fill = useFill({ env, api, resourceId: round.resourceId, letters, gaps, isWord: false, slips: 1, isAnyOrder: true });
   const { filled, next, isPaused } = fill;
 

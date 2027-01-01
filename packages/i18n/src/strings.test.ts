@@ -16,6 +16,7 @@ describe('translate', () => {
   it('removes Arabic vowel marks only when asked', () => {
     expect(translate(S.hello, { lang: 'ar', tashkeel: true }, { name: 'مايا' })).toContain('مَرْحَبًا');
     expect(translate(S.hello, { lang: 'ar', tashkeel: false }, { name: 'مايا' })).toBe('مرحبا مايا');
+    expect(translate('Le chat : قِطَّة', { lang: 'fr', tashkeel: false })).toBe('Le chat\u00A0: قطة');
   });
   it('uses published overrides, and falls back to another language when one is missing', () => {
     const overrides = new Map([['test.hello', { en: 'Hi {name}' }]]);

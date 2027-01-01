@@ -37,6 +37,7 @@ function todoFor(rounds: readonly OrderRound[]) {
 }
 
 function Task({ round, dealt }: { round: OrderRound; dealt: Deal }) {
+  const { t } = useLocale();
   if (round.mode === 'story') return <PicturesToNumber round={round} dealt={dealt} />;
   const { cards, tray } = dealt;
   const isSentence = round.mode === 'sentence';
@@ -48,19 +49,19 @@ function Task({ round, dealt }: { round: OrderRound; dealt: Deal }) {
       <ul className="order-paper-cards">
         {tray.map((index) => (
           <li key={index} dir={round.mode === 'numbers' ? 'ltr' : undefined}>
-            {cards[index].text}
+            {t(cards[index].text)}
           </li>
         ))}
       </ul>
       {isSentence ? (
-        <WritingLine height={12}>{cards.map(({ text }) => text).join(' ')}</WritingLine>
+        <WritingLine height={12}>{t(cards.map(({ text }) => text).join(' '))}</WritingLine>
       ) : (
         <div className="order-paper-line">
           {round.mode === 'numbers' && <Way isBig={round.down} />}
           <ol className="order-paper-row" data-words={isWords || undefined}>
             {cards.map(({ id, text }, place) => (
               <li key={id} dir={round.mode === 'numbers' ? 'ltr' : undefined} data-long={text.length > 4 || undefined}>
-                {place < round.given ? <Given size={box}>{text}</Given> : <AnswerBox style={sized(box)}>{text}</AnswerBox>}
+                {place < round.given ? <Given size={box}>{t(text)}</Given> : <AnswerBox style={sized(box)}>{t(text)}</AnswerBox>}
               </li>
             ))}
           </ol>

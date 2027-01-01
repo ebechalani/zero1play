@@ -21,7 +21,7 @@ const placeId = (at: number) => `place-${at}`;
 export function Tiles({ round, env, api }: StageProps<LettersConfig, MissingRound | BuildRound>) {
   const { t, n, lang, dir } = useLocale();
   const isBuild = round.mode === 'build';
-  const letters = useMemo(() => lettersOf(round.word), [round.word]);
+  const letters = useMemo(() => lettersOf(t(round.word)), [round.word, t]);
   const gaps = useMemo(() => (round.mode === 'build' ? letters.map((_, i) => i) : round.gaps), [round, letters]);
   const tray = (round.mode === 'build' ? round.tray : round.choices) ?? [];
   const fill = useFill({ env, api, resourceId: round.resourceId, letters, gaps, isWord: isBuild, slips: isBuild ? 1 : 0, isAnyOrder: !isBuild });

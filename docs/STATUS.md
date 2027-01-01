@@ -71,7 +71,8 @@ a phone, in English, French and Arabic.
 - **A real Supabase project and web host.** Rules and publishing are tested with stand-ins.
   [DEPLOYMENT.md](DEPLOYMENT.md) describes the way.
 - **A real tablet, a real printer, the real Safari, a person with a screen reader.** The complete way
-  runs on GitHub in the browser engine of Safari and in Firefox.
+  runs on GitHub in the browser engine of Safari and in Firefox. A program compared every game, every screen of
+  the app and every page of the portal in the engine of Safari with Chrome, picture by picture.
 - **Listening to the new games.** A program compared the notes of the music games. No person has heard them, nor
   the sounds of the others.
 - **The installers on the devices of real people, and on macOS 14.** So far only the computers of GitHub

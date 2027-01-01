@@ -545,7 +545,10 @@ Give a worksheet its own `instruction`: on paper nobody drags or listens.
    stand one after the other through `listOf()`. What is **said** is the phrase itself,
    `spoken()` or `spokenCount()`, never `t()` or `tn()`: a child may read Arabic without
    vowel marks, but a voice cannot. A lonely question mark is `UNKNOWN`, because the Arabic
-   one looks the other way.
+   one looks the other way. Words of a round that children read, such as a name, a question or
+   the cards of a sentence, are shown with `t(text)`: it leaves the marks out where nobody wants
+   them, and where the browser puts them in the wrong places. `marks.test.tsx` opens every kind
+   of game and its worksheet to see to it.
 10. **Fits every screen** without scrolling, with the largest number of pieces that the
     settings allow.
 11. **Fits every scene.** Whoever makes an activity chooses where it takes place, and space
@@ -606,7 +609,8 @@ pieces, the table that every check receives also has `piece(id)`, `target(id)`,
 `mouse(from, to)`, `swipe(from, to)`, `tap(locator)`, `whereIs(id)` and `settled()`; see
 `packages/engine-sdk/src/demo/drive.mjs`. `sorting.drive.mjs` is a good example of a whole
 game: a mouse, a finger, taps, keys, a miss, hints, the answer, a pause in the middle of the
-ending, a window that turns, and the teacher's editor.
+ending, a window that turns, and the teacher's editor. With `E2E_BROWSER=webkit` in front, the
+checks play in the engine of Safari. Those that move single fingers are left out there.
 
 **On paper.** Print the worksheet once, with and without answers.
 

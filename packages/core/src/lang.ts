@@ -46,9 +46,14 @@ export function hasText(text: LocalizedText | null | undefined, lang: Lang): boo
 const TASHKEEL = /[\u064B-\u0652\u0670\u06D6-\u06ED]/g;
 const TATWEEL = /\u0640/g;
 
-/** Removes Arabic diacritics. Resource names are stored fully vowelled. */
+/** For whoever reads without vowel marks. The long line of "هـ" stays: without it, the letter looks like an Arabic five. */
+export function withoutMarks(text: string): string {
+  return text.replace(TASHKEEL, '');
+}
+
+/** The letters alone, to compare words. Resource names are stored fully vowelled. */
 export function stripTashkeel(text: string): string {
-  return text.replace(TASHKEEL, '').replace(TATWEEL, '');
+  return withoutMarks(text).replace(TATWEEL, '');
 }
 
 /**

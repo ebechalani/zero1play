@@ -1,10 +1,10 @@
 import type { CSSProperties } from 'react';
-import { draw, Drawing, Icon, type RampName } from '@zero1/art';
+import { draw, Drawing, Icon, stretched, type RampName } from '@zero1/art';
 import { useLocale } from '@zero1/i18n';
 import { cx } from '../lib/cx.ts';
 import { K } from '../strings.ts';
 
-const zero = (state: string, paint: RampName) => draw(`ui-zero-${state}`, (a) => a.ring(256, 256, 216, 252, 104, paint));
+const zero = (state: string, paint: RampName) => stretched(draw(`ui-zero-${state}`, (a) => a.ring(256, 256, 216, 252, 104, paint)));
 const ZEROS = { next: zero('next', 'metal'), now: zero('now', 'yellow'), done: zero('done', 'leaf') };
 
 export interface RingProgressProps {

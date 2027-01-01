@@ -22,6 +22,8 @@ const ASIDE = 3200;
 export function GrammarStage({ config, round, env, api }: StageProps<QuizConfig, GrammarRound>) {
   const { t, spoken, n, dir, lang } = useLocale();
   const words = useMemo(() => wordsOf(round), [round]);
+  /** What stands on the cards. */
+  const cards = useMemo(() => words.map(({ text, after }) => t(text + after)), [words, t]);
   const { ask } = round;
   const targets = useMemo(() => words.flatMap(({ kind }, i) => (kind === ask ? i : [])), [words, ask]);
   const texts = CLASS_WORDS[ask];
@@ -110,8 +112,8 @@ export function GrammarStage({ config, round, env, api }: StageProps<QuizConfig,
   const asks = t(question);
   const plan = useMemo(() => {
     if (width === 0) return null;
-    return planSentence({ width: width - 2 * EDGE, height: height - 2 * EDGE, sayings: [asks], words: words.map(({ text, after }) => text + after), line, scale: env.scale, measure });
-  }, [width, height, asks, words, line, env.scale, measure]);
+    return planSentence({ width: width - 2 * EDGE, height: height - 2 * EDGE, sayings: [asks], words: cards, line, scale: env.scale, measure });
+  }, [width, height, asks, cards, line, env.scale, measure]);
   useEntrance(keys.ref, plan !== null, env);
   useFirstFocus(keys.ref, plan !== null);
   if (!plan) return <div className="quiz-stage" {...keys} />;
@@ -156,7 +158,7 @@ export function GrammarStage({ config, round, env, api }: StageProps<QuizConfig,
                     style={{ fontSize: plan.wordFont }}
                     onPress={(tile) => touch(i, tile)}
                   >
-                    <span>{words[i].text + words[i].after}</span>
+                    <span>{cards[i]}</span>
                   </Tile>
                 </span>
               ))}

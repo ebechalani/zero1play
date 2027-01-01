@@ -1,5 +1,5 @@
 // Drawn with the kit: hands, and what lies over a picture.
-import { blob, draw, ellipse, RAMPS, roundRect, star, type Art, type Paint } from '@zero1/art';
+import { blob, draw, ellipse, RAMPS, roundRect, star, stretched, type Art, type Paint } from '@zero1/art';
 import type { Blanket } from './logic.ts';
 
 type Finger = [x: number, y: number, width: number, height: number, turn: number, gloss: boolean];
@@ -89,18 +89,18 @@ function foam(name: string, bubbles: [number, number, number][]) {
   }, 200, 200);
 }
 
-/** The wooden frame of a little door. Through the arch one sees what is behind. */
+/** The wooden frame of a little door. Through the arch one sees what is behind. All frames together are a wall without gaps. */
 const ARCH = 'M34 184V96C34 52 64 24 100 24S166 52 166 96V184Z';
-export const DOOR_FRAME = draw('ptr-frame', (a) => {
+export const DOOR_FRAME = stretched(draw('ptr-frame', (a) => {
   const wall = `${roundRect(0, 0, 200, 200, 4)}${ARCH}`;
   a.raw(`<path d="${wall}" fill-rule="evenodd" fill="${a.linear([[0, '#FFE9C2'], [1, '#F2C078']], 60)}"/>`);
   a.line('M34 184V96C34 52 64 24 100 24S166 52 166 96V184', RAMPS.wood.deep, 12);
   a.line('M31 180V95C31 50 62 21 98 21', RAMPS.wood.light, 4, 0.9);
   a.pill(20, 178, 160, 20, 'wood', { r: 9, gloss: false });
-}, 200, 200);
+}, 200, 200));
 
 function door(name: string, paint: Paint) {
-  return draw(name, (a) => {
+  return stretched(draw(name, (a) => {
     a.solid('M38 184V96C38 55 66 28 100 28S162 55 162 96V184Z', paint, { shade: 0.06 });
     const { deep, light } = RAMPS[paint as keyof typeof RAMPS];
     a.solid(ellipse(100, 82, 27, 27), { ...RAMPS.yellow, light: '#FFFFFF', base: '#FFF3C4' }, { shade: 0.1 });
@@ -109,7 +109,7 @@ function door(name: string, paint: Paint) {
     a.line('M58 124V168M86 128V168M114 128V168', deep, 5, 0.45);
     a.line('M61 124V168', light, 3, 0.5);
     a.ball(142, 138, 10, 10, 'yellow');
-  }, 200, 200);
+  }, 200, 200));
 }
 
 export const BLANKET_ART: Record<Blanket, string[]> = {
