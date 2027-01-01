@@ -14,6 +14,7 @@ const MANY_WORDS = 70;
 /**
  * What the friend asks for: `now` by itself, `whole` when somebody wants to hear it again. `instruction` stands in the
  * bubble, and `own` is what somebody has written or recorded for the whole game. And how much room the longest sentence takes.
+ * `now` is null while the words of the game are being changed in the editor: then the bubble shows `own`.
  */
 export function useInstruction(activity: Activity, game: Game) {
   const { lang, t } = useLocale();
@@ -47,17 +48,19 @@ export function useInstruction(activity: Activity, game: Game) {
     const whole = own && own !== line && !question ? [own, line] : [line];
     return { run, task, own, whole, now: isFirst ? whole : [line] };
   };
-  const [said, setSaid] = useState(() => tell(true));
+  const [said, setSaid] = useState<Omit<ReturnType<typeof tell>, 'now'> & { now: Line[] | null }>(() => tell(true));
   const isSameOwn = said.own?.recording === own?.recording && t(said.own?.text ?? {}) === t(own?.text ?? {});
-  // Somebody plays again, or is still writing in the editor.
-  if (said.run !== run || !isSameOwn) setSaid(tell(true));
+  // Somebody plays again.
+  if (said.run !== run) setSaid(tell(true));
+  // Somebody is writing in the editor. A voice that reads out half a sentence after every letter would only disturb.
+  else if (!isSameOwn) setSaid({ ...tell(true), now: null });
   // The same words again are nothing new to say.
   else if (t(said.task) !== t(task)) setSaid(tell(false));
   // The layout belongs to the game. It does not change with every remark of the friend, and not for words that nobody hears.
   const heard = own ? [own.text, ...tasks.filter((text) => !isUsual(text))] : tasks;
   const length = Math.max(...heard.map((text) => t(text).replace(/\p{M}/gu, '').length));
   return {
-    instruction: said.now.at(-1)!.text,
+    instruction: said.whole.at(-1)!.text,
     own: said.own?.text ?? null,
     now: said.now,
     whole: said.whole,

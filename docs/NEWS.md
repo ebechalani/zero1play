@@ -22,6 +22,7 @@ parents: what is possible now, and not how it was built. The newest version stan
   a chess game. In Arabic, games with letters show Arabic letters.
 - **A new picture, the submarine.** It dives in **Land, water or air?** and can be used in your own games.
 - **The start page says who made the app:** Eddy Bachaalany, for Zero1 Education.
+- **With the letters for dyslexia,** every name on the start page can be read whole, also on a phone.
 
 ## 0.7.0
 

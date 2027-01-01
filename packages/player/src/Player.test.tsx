@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { AudioProvider, type AudioEngine } from '@zero1/audio';
 import { CATALOG } from '@zero1/content';
 import { createActivity, type Library } from '@zero1/core';
@@ -13,8 +13,8 @@ import { Player } from './Player.tsx';
 let api: StageApi;
 /** What the game itself asks as soon as a round begins. */
 let question = '';
-/** How long the sentence of the teacher takes. */
-let taskMs = 3000;
+/** How long one of the sentences takes, if it is no short one. */
+const long = new Map<string, number>();
 const Stage = (props: { api: StageApi }) => {
   api = props.api;
   useEffect(() => {
@@ -26,7 +26,7 @@ vi.mock('@zero1/engines/views.ts', () => ({ loadEngineView: async () => ({ Stage
 
 beforeEach(() => {
   question = '';
-  taskMs = 3000;
+  long.clear();
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
 });
 afterEach(() => {
@@ -35,22 +35,29 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** Every other text takes three seconds. Another one cuts it off, as with a real voice. */
+/** A short text takes three seconds. Another one cuts it off, as with a real voice. */
 function voice() {
   const said: string[] = [];
   let stop = () => {};
+  let speaking = false;
   const say = (text: string) => {
     stop();
     said.push(text);
+    speaking = true;
     return new Promise<'device'>((resolve) => {
-      const timer = setTimeout(() => resolve('device'), text === TASK ? taskMs : 3000);
+      const end = () => {
+        speaking = false;
+        resolve('device');
+      };
+      const timer = setTimeout(end, long.get(text) ?? 3000);
       stop = () => {
         clearTimeout(timer);
-        resolve('device');
+        end();
+        stop = () => {};
       };
     });
   };
-  const audio = { say, stopVoice: () => stop(), sfx() {}, note() {}, music() {}, unlock() {} } as unknown as AudioEngine;
+  const audio = { say, stopVoice: () => stop(), sfx() {}, note() {}, music() {}, unlock() {}, get speaking() { return speaking; } } as unknown as AudioEngine;
   return { said, audio };
 }
 
@@ -76,18 +83,19 @@ async function open({ level = 1, isHidden = false, isPreview = false }: Options 
   const library = { catalog: CATALOG, resource: () => undefined, fileUrl: async () => '', subscribe: () => () => {}, revision: 0 } as unknown as Library;
   await act(() => engineView('lights').then(() => {}));
   const nothing = () => {};
-  const game = (
+  const game = (words: string) => (
     <StrictMode>
       <AudioProvider engine={audio}>
         <Player
-          activity={{ ...made, instructions: { en: TASK } }} library={library} lang="en" difficulty={level} companion="zero" seed={3}
+          activity={{ ...made, instructions: { en: words } }} library={library} lang="en" difficulty={level} companion="zero" seed={3}
           settings={{ tapMode: false, reducedMotion: true, speed: 1, showWords: true }}
           muted={false} onMuted={nothing} onFinish={nothing} onExit={onExit} levels={{ stars: {}, onChoose: nothing }} quiet={isPreview}
         />
       </AudioProvider>
     </StrictMode>
   );
-  const { unmount } = await act(async () => render(game));
+  const { unmount, rerender } = await act(async () => render(game(TASK)));
+  const write = (words: string) => act(async () => rerender(game(words)));
   await pass(100);
   said.length = 0;
   /** Another window lies above the app. The sound engine notices it first, and is silent from then on. */
@@ -96,7 +104,7 @@ async function open({ level = 1, isHidden = false, isPreview = false }: Options 
     if (!isSeen) await act(async () => audio.stopVoice());
     await act(async () => void document.dispatchEvent(new Event('visibilitychange')));
   };
-  return { said, unmount, look, onExit };
+  return { said, unmount, look, write, onExit };
 }
 
 it('gives the task again when a menu has cut it off, and only then', async () => {
@@ -162,8 +170,9 @@ it('adds what only this round asks for to the sentence of a teacher, and repeats
   expect(said).toEqual([TASK, expect.stringMatching(ROUND), MENU, TASK, expect.stringMatching(ROUND)]);
 });
 
+const words = () => document.querySelector('.zp-bubble')!.textContent;
+
 it('shows who writes it the sentence for the whole game, also where the first round asks for something else', async () => {
-  const words = () => document.querySelector('.zp-bubble')!.textContent;
   const { unmount } = await open({ level: 3, isPreview: true });
   expect(words()).toBe(TASK);
   unmount();
@@ -172,18 +181,58 @@ it('shows who writes it the sentence for the whole game, also where the first ro
   expect(words()).not.toBe(TASK);
 });
 
+it('shows every letter that a teacher goes on writing after the preview was played, and says it only when asked', async () => {
+  const { said, write } = await open({ level: 3, isPreview: true });
+  fireEvent.pointerDown(document.querySelector('.zp-bubble')!);
+  await press(/^Listen/);
+  await pass(1000);
+  expect(said).toEqual([TASK]);
+  for (const text of ['Good', 'Good n', 'Good night']) {
+    await write(text);
+    await pass(300);
+    expect(words()).toBe(text);
+  }
+  await pass(10_000);
+  expect(said).toEqual([TASK]);
+  await press(/^Listen/);
+  await pass(1000);
+  expect(said).toEqual([TASK, 'Good night']);
+});
+
+const OFFER = 'Shall I help? Tap the light bulb.';
+
 it('offers its help when somebody is stuck, and not in the middle of what a teacher has recorded', async () => {
-  const OFFER = 'Shall I help? Tap the light bulb.';
   const { said, unmount } = await open();
   await pass(30_000);
   expect(said).toEqual([OFFER]);
   unmount();
-  taskMs = 40_000;
+  long.set(TASK, 40_000);
   const { said: later } = await open();
   await pass(55_000);
   expect(later).toEqual([]);
   await pass(10_000);
   expect(later).toEqual([OFFER]);
+});
+
+it('offers its help also to whoever wants to hear the task again and again', async () => {
+  const { said } = await open();
+  let seconds = 0;
+  for (; !said.includes(OFFER) && seconds < 120; seconds += 4) {
+    await press(/^Listen/);
+    await pass(4000);
+  }
+  expect(seconds).toBeGreaterThan(60);
+  expect(seconds).toBeLessThan(76);
+});
+
+it('does not offer its help while the game reads out a long question', async () => {
+  question = 'What time is it? Six, seven, eight or nine?';
+  long.set(question, 40_000);
+  const { said } = await open();
+  await pass(60_000);
+  expect(said).toEqual([question]);
+  await pass(10_000);
+  expect(said).toEqual([question, OFFER]);
 });
 
 it('lets the question of the game wait until both sentences are over', async () => {

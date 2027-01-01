@@ -59,7 +59,7 @@ function told(change: Partial<Activity>, difficulty: Difficulty, templateId?: st
   let before: unknown;
   const lines = game.rounds().map((_, round) => {
     act(() => game.goTo(round));
-    const { now } = result.current;
+    const now = result.current.now!;
     const isNew = now !== before;
     before = now;
     return isNew ? now.map(({ text, recording }) => (recording ? '*' : text.en)) : [];
@@ -115,25 +115,30 @@ it('never says the usual sentence where a teacher has replaced it, also not when
   expect(mixed).toBeGreaterThan(2);
 });
 
-it('follows while a teacher is still writing, and tells nothing again when only something else changes', () => {
-  const { activity, result, rerender } = open({ instructions: { en: 'Good' } });
-  rerender({ ...activity, instructions: { en: SENTENCE } });
-  expect(result.current.instruction.en).toBe(SENTENCE);
+it('tells nothing again when only something else changes', () => {
+  const { activity, result, rerender } = open({ instructions: { en: SENTENCE } });
   const { now } = result.current;
-  rerender({ ...activity, title: { en: 'The night' }, instructions: { en: SENTENCE } });
+  rerender({ ...activity, title: { en: 'The night' } });
   expect(result.current.now).toBe(now);
-  rerender({ ...activity, instructions: {} });
-  expect(result.current.instruction.en).toBe(OFF);
 });
 
 it('shows what a teacher is writing in every round, also where the round asks for something else', () => {
   const { game, activity, result, rerender } = open({ instructions: { en: SENTENCE } }, 3);
-  act(() => game.goTo(game.rounds().findIndex((round) => ENGINES.lights.instructions(game.config, 3, round).en === ON)));
+  const goTo = (words: string) => act(() => game.goTo(game.rounds().findIndex((round) => ENGINES.lights.instructions(game.config, 3, round).en === words)));
+  goTo(ON);
   for (const words of ['Dear', 'Dear children']) {
     rerender({ ...activity, instructions: { en: words } });
     expect(result.current.own?.en).toBe(words);
-    expect(result.current.now.map(({ text }) => text.en)).toEqual([words, ON]);
+    // Nobody reads it out after every letter, but whoever wants to hear it hears everything.
+    expect(result.current.now).toBeNull();
+    expect(result.current.whole.map(({ text }) => text.en)).toEqual([words, ON]);
   }
+  // Whoever goes on playing hears again what is new.
+  goTo(OFF);
+  expect(result.current.now?.map(({ text }) => text.en)).toEqual([OFF]);
+  rerender({ ...activity, instructions: {} });
+  expect(result.current.own).toBeNull();
+  expect(result.current.instruction.en).toBe(OFF);
 });
 
 it('leaves room only for what can be heard', () => {
@@ -154,5 +159,5 @@ it('does not say the sentence for the whole game again after a second question',
   expect(result.current.now).toEqual([{ text: { en: SENTENCE }, recording: VOICE }]);
   // Whoever plays once more begins at the beginning.
   act(() => game.restart());
-  expect(result.current.now.map(({ text }) => text.en)).toEqual([SENTENCE]);
+  expect(result.current.now?.map(({ text }) => text.en)).toEqual([SENTENCE]);
 });

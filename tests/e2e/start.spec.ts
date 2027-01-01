@@ -4,18 +4,22 @@ import { goTo, newComputer } from './computers.ts';
 import { openInternet } from './internet.ts';
 import { begin, turnAllCards } from './people.ts';
 
-const WINDOWS = [
-  [1920, 1080], [1536, 730], [1366, 768], [1366, 640], [1280, 720], [1280, 600], [1280, 960], [1180, 820], [1024, 768], [1024, 640],
-  [820, 1180], [768, 1024], [412, 915], [360, 640], [844, 390],
+/** Computers and tablets. Here, the line with the names is seen all the time. */
+const LARGE = [[1920, 1080], [1366, 768], [1280, 960], [1180, 820], [1024, 768], [820, 1180]] as const;
+/** Low windows, narrow ones and phones. Here, it may go away as a whole while something else needs the place. */
+const SMALL = [
+  [1536, 730], [1366, 640], [1280, 720], [1280, 600], [1024, 640], [768, 1024],
+  [412, 915], [360, 640], [375, 553], [844, 390], [844, 340], [780, 310],
 ] as const;
 /** Letters in the usual size, and larger ones. */
 const LETTERS = [1, 1.15, 1.3, 1.5];
 
 /** Runs in the page. Says what lies on the line with the names, and on the logo above it. Larger letters may reach up to the logo. */
-function faultsOnTheName(letters: number): string[] {
+function faultsOnTheName({ letters, mustBeSeen }: { letters: number; mustBeSeen: boolean }): string[] {
   const logo = document.querySelector('.home-logo')!;
   const line = document.querySelector('.home-credit')!;
   const isSeen = (element: Element) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  if (letters === 1 && mustBeSeen && !(isSeen(logo) && isSeen(line))) return ['it is missing'];
   if (!isSeen(logo)) return [];
   const picture = logo.querySelector('img')!.getBoundingClientRect();
   // The corners of the picture are empty.
@@ -32,6 +36,30 @@ function faultsOnTheName(letters: number): string[] {
     const isNear = (part: DOMRect) => part.left < at.right - 4 && at.left + 4 < part.right && part.top < at.bottom - 4 && at.top + 4 < part.bottom;
     if (parts.some(isNear)) faults.push(`.${other.classList.value.replaceAll(' ', '.')}`);
   }
+  const texts = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+  while (isSeen(line) && texts.nextNode())
+    for (const { 0: word, index } of (texts.currentNode as Text).data.matchAll(/\S+/g)) {
+      const at = document.createRange();
+      at.setStart(texts.currentNode, index);
+      at.setEnd(texts.currentNode, index + word.length);
+      if (at.getClientRects().length > 1) faults.push(`a line break inside of ${word}`);
+    }
+  return faults;
+}
+
+/** Runs in the page. Says what a child sees but cannot touch. */
+function placesThatDoNotAnswer(letters: number): string[] {
+  const faults: string[] = [];
+  const nameOf = (element: Element) => element.textContent.trim();
+  for (const face of document.querySelectorAll('.home-faces > button')) {
+    const at = face.getBoundingClientRect();
+    if (at.left < 0 || at.right > innerWidth) faults.push(`${nameOf(face)} is not inside the window`);
+  }
+  if (letters > 1) return faults;
+  for (const place of document.querySelectorAll('.home-place')) {
+    const at = place.getBoundingClientRect();
+    if (!place.contains(document.elementFromPoint(at.x + at.width / 2, at.y + at.height / 2))) faults.push(`${nameOf(place)} does not answer`);
+  }
   return faults;
 }
 
@@ -47,18 +75,31 @@ async function leaveGame(page: Page, id: string) {
   await page.locator('.home-carry').waitFor();
 }
 
+/** The letters that a child can choose in the settings. Those for dyslexia are wider by half. */
+const setFont = (page: Page, font: 'dyslexic' | null) =>
+  page.evaluate(async (font) => {
+    document.documentElement.toggleAttribute('data-font', font !== null);
+    if (font) document.documentElement.dataset.font = font;
+    // Only what is drawn is loaded.
+    document.body.getBoundingClientRect();
+    await document.fonts.ready;
+  }, font);
+
 /** `before` happens again in every window, for the friends do not talk for long. */
 async function look(page: Page, what: string, before?: () => Promise<unknown>): Promise<string[]> {
   await page.locator('.home:not([data-waiting], [data-opening])').waitFor();
   const faults: string[] = [];
   for (const letters of LETTERS) {
     await page.evaluate((size) => void (document.documentElement.style.fontSize = `${size * 100}%`), letters);
-    for (const [width, height] of WINDOWS) {
+    for (const size of [...LARGE, ...SMALL]) {
+      const [width, height] = size;
       await page.setViewportSize({ width, height });
       await before?.();
       // The logo and the line come and go softly.
       await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {}))));
-      const found = await page.evaluate(faultsOnTheName, letters);
+      // A phone on its side in a browser is too low for the line, even when nobody talks.
+      const mustBeSeen = LARGE.some((large) => large === size) || (what === 'one child' && height > 320);
+      const found = [...(await page.evaluate(faultsOnTheName, { letters, mustBeSeen })), ...(await page.evaluate(placesThatDoNotAnswer, letters))];
       faults.push(...found.map((fault) => `${what}, ${width} x ${height}, letters ${letters}: ${fault}`));
     }
   }
@@ -80,7 +121,12 @@ for (const lang of ['en', 'fr', 'ar'] as const) {
       faults.push(...(await look(page, 'the companions')));
       await page.reload();
       await begin(page, lang);
+      // First, Zero says hello.
+      await expect(page.locator('.home-say[data-open]')).toHaveCount(0);
       faults.push(...(await look(page, 'one child')));
+      await setFont(page, 'dyslexic');
+      faults.push(...(await look(page, 'one child, letters for dyslexia')));
+      await setFont(page, null);
       // The friends say something different with every touch.
       faults.push(...(await look(page, 'One talks', () => page.locator('.home-one').dispatchEvent('click'))));
       await leaveGame(page, 'all-four-pairs');

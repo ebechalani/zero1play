@@ -162,13 +162,22 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   }, [companion]);
   /** A menu or another window came in the middle of the task. */
   const isCut = useRef(false);
+  const isRepeated = useRef(false);
   const instruct = async (lines: readonly Line[]) => {
     isCut.current = false;
     const isOver = await companion.tell(...lines);
     // Nobody hears the end of it while the page is hidden.
     if (isOver) isCut.current ||= document.hidden;
   };
-  const begin = useEffectEvent(() => void instruct(now));
+  const begin = useEffectEvent(() => {
+    isRepeated.current = false;
+    if (now) void instruct(now);
+  });
+  /** Somebody wants to hear the task once more. */
+  const repeat = () => {
+    isRepeated.current = true;
+    void instruct(whole);
+  };
   /** The friend is still saying what the task is. */
   const isTelling = useEffectEvent(() => {
     const { line } = companion.getState();
@@ -264,22 +273,22 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   useEffect(() => {
     if (!canHelp || paused || relaxed || quiet || hint > 0) return;
     let startedAt = performance.now();
+    let heardAt = 0;
     const look = () => {
       const now = performance.now();
-      // Whoever still listens is not stuck. A teacher can record a whole minute.
-      if (isTelling()) {
-        startedAt = now;
-        return void (timer = setTimeout(look, 1000));
-      }
-      const rest = Math.min(startedAt + BUSY_MS / settings.speed, Math.max(startedAt, touchedAt.current) + QUIET_MS / settings.speed) - now;
-      if (rest > 0) return void (timer = setTimeout(look, rest));
+      // Whoever still listens is not stuck: a teacher can record a whole minute, and a quiz reads out all its answers.
+      if (audio.speaking || isTelling()) heardAt = now;
+      // But whoever wants to hear the task again and again does need help.
+      if (isTelling() && !isRepeated.current) startedAt = now;
+      const rest = Math.min(startedAt + BUSY_MS / settings.speed, Math.max(startedAt, heardAt, touchedAt.current) + QUIET_MS / settings.speed) - now;
+      if (rest > 0) return void (timer = setTimeout(look, Math.min(rest, 1000)));
       setOffersHelp(true);
       void companion.tell({ text: K.needHelp, expression: 'hint' });
     };
     let timer: ReturnType<typeof setTimeout> | undefined;
     look();
     return () => clearTimeout(timer);
-  }, [canHelp, paused, relaxed, quiet, hint, roundIndex, run, state.questions, state.mistakes, companion, settings.speed]);
+  }, [canHelp, paused, relaxed, quiet, hint, roundIndex, run, state.questions, state.mistakes, audio, companion, settings.speed]);
   const help = () => {
     const before = companion.wishes();
     const got = game.help();
@@ -355,12 +364,12 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
           ) : (
             <>
               <aside className="zp-guide">
-                <SpeechBubble className="zp-bubble" tail={tall ? 'start' : 'bottom'} live wordy={words !== 'few'} speaking={talking} onListen={() => void instruct(whole)}>
+                <SpeechBubble className="zp-bubble" tail={tall ? 'start' : 'bottom'} live wordy={words !== 'few'} speaking={talking} onListen={repeat}>
                   {/* Who is writing the sentence in the editor wants to see it, until the preview is played. */}
-                  {t(line ?? (awake ? instruction : (own ?? instruction)))}
+                  {t(line ?? (awake && now ? instruction : (own ?? instruction)))}
                 </SpeechBubble>
                 {/* Touching the friend is what children try first. Everybody else has the button in the bubble. */}
-                <div className="zp-friend" onClick={() => void instruct(whole)}>
+                <div className="zp-friend" onClick={repeat}>
                   <CharacterView id={scene.characterId} expression={expression} talking={talking} look={look} />
                 </div>
                 {phase === 'answer' && !relaxed && (

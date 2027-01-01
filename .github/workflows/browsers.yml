@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         browser: [webkit, firefox]
-        tests: [workflow opening certificate portal, screens play.spec paper]
+        tests: [workflow opening certificate portal, screens play.spec paper start]
     runs-on: ${{ matrix.browser == 'webkit' && 'macos-latest' || 'ubuntu-latest' }}
     timeout-minutes: 40
     steps:

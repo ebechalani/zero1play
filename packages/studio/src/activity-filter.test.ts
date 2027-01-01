@@ -68,8 +68,17 @@ describe('searching for activities', () => {
     expect(shows('أَسْئِلَةٌ لِلْأَذْكِيَاء', 'الأذكياء')).toBe(true);
     expect(shows('حُرُوفٌ وَأَلْوَان', 'الألوان')).toBe(true);
     expect(shows('وَقْتٌ لِلَّعِب', 'اللعب')).toBe(true);
-    // But a word that only begins with such a letter is another one: a penguin is not on the way.
-    for (const [title, words] of [['بِطْرِيقٌ صَغِير', 'الطريق'], ['وَاحِدٌ لِكُلِّ وَاحِد', 'الأحد'], ['لِنَقْرَأْ مَعًا', 'النقر'], ['بَاذِنْجَانَة', 'الأذن']]) expect(shows(title, words), words).toBe(false);
+    for (const [title, words] of [['الْقِرَاءَةُ بِطَلَاقَة', 'الطلاقة'], ['الْحَلَقَاتُ لِتَكْرَارِ الْأَوَامِر', 'التكرار'], ['بِأَمَانٍ عَلَى الْإِنْتَرْنِت', 'الأمان']]) expect(shows(title, words), words).toBe(true);
+    // But many a short word only begins with such a letter.
+    for (const [title, words] of [['وَاحِدٌ لِكُلِّ وَاحِد', 'الأحد'], ['لِنَقْرَأْ مَعًا', 'النقر']]) expect(shows(title, words), words).toBe(false);
+  });
+  it('takes the name of a picture as it is: a penguin is not on the way, and a card has no energy', () => {
+    const names: Record<string, string> = { penguin: 'بِطْرِيق', card: 'بِطَاقَة', compass: 'بُوصَلَة', truck: 'شَاحِنَة' };
+    const album = { ...library, resource: (id: string) => ({ name: { en: id, ar: names[id] } }) } as unknown as Library;
+    const named = searchText(farm, album, Object.keys(names));
+    const shows = (words: string) => matches(farm, named, { ...NO_FILTER, words });
+    for (const words of ['البطريق', 'بطريق', 'البطاقة', 'البوصلة', 'الشاحنة']) expect(shows(words), words).toBe(true);
+    for (const words of ['الطريق', 'الطاقة', 'الوصلة']) expect(shows(words), words).toBe(false);
   });
   it('has other words only for kinds of games that exist', () => {
     const known = new Set<string>([...ENGINE_IDS, ...CATALOG.templates.map(({ id }) => id)]);
