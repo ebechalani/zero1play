@@ -294,6 +294,14 @@ html[data-motion='reduced'] .room-puffs { display: none; }
   .chest { grid-template-columns: 1fr auto; }
   .chest-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+/* The letters for dyslexia are wider. */
+@container me (56rem <= width < 76rem) and (height >= 480px) {
+  html[data-font='dyslexic']:not(:lang(ar)) .chest { grid-template-columns: 1fr auto; }
+  html[data-font='dyslexic']:not(:lang(ar)) .chest-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@container me (40rem <= width < 51rem) and (height >= 480px) {
+  html[data-font='dyslexic']:not(:lang(ar)) .chest-open { font-size: 1.25rem; }
+}
 @container me (width < 54rem) and (width < 1080px) {
   .drawer-head { grid-template-columns: auto minmax(0, 1fr) auto; }
   .drawer-kind { display: block; grid-area: 1 / 2; font-family: var(--font-display); font-size: 1.5rem; font-weight: var(--font-weight-semibold); text-align: center; }
@@ -322,8 +330,8 @@ html[data-motion='reduced'] .room-puffs { display: none; }
 }
 /* The wide letters of the reading font need the same as large ones. */
 @container me (width < 40rem) and (orientation: portrait) {
-  html[data-font='dyslexic'] .drawer-kind { grid-area: 2 / 1 / auto / -1; }
-  html[data-font='dyslexic'] .drawer .picture-tabs { grid-row: 3; }
+  html[data-font='dyslexic']:not(:lang(ar)) .drawer-kind { grid-area: 2 / 1 / auto / -1; }
+  html[data-font='dyslexic']:not(:lang(ar)) .drawer .picture-tabs { grid-row: 3; }
 }
 /* Large letters on a phone: the name of the open tab and what somebody asked about take lines of their own. */
 @container me (width < 22rem) {
@@ -392,7 +400,7 @@ html[data-motion='reduced'] .room-puffs { display: none; }
   .room-bubble-go .z1-toy-cap { padding-inline: 0.75em; }
   .room-bubble .z1-bubble-listen { grid-area: 2 / 3; }
   .z1-bubble-text:has(> .room-bubble-words:last-child) + .z1-bubble-listen { grid-row: 1; }
-  html[data-font='dyslexic'] .awaited ~ .room-bubble-go .z1-toy-content > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html[data-font='dyslexic']:not(:lang(ar)) .awaited ~ .room-bubble-go .z1-toy-content > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 /* With large letters, beside a present the button only shows its picture. */
 @container me (width < 22rem) or (height < 22rem) {

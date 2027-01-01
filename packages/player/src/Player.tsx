@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Suspense, useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import {
   hasText,
   withSnapshots,
@@ -37,6 +37,9 @@ import './player.css';
 /** Help is offered after this long without a touch. Whoever keeps trying is left alone for longer. */
 const QUIET_MS = 22_000;
 const BUSY_MS = 66_000;
+/** Then the offer comes as soon as nobody has said anything for so long. */
+const PAUSE_MS = 3000;
+const OFFER: Line = { text: K.needHelp, expression: 'hint' };
 /** So long a game has for giving a tip in its own words. After that the friend says the usual sentence. */
 const HINT_MS = 250;
 
@@ -136,6 +139,10 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
     alarm.wake();
     setAwake(true);
   };
+  /** Also wiping leaves away is doing something. Under a mouse that lies still, browsers tell of movements when a picture moves. */
+  const wipe = ({ pointerType, movementX, movementY }: PointerEvent) => {
+    if (pointerType !== 'mouse' || movementX !== 0 || movementY !== 0) touchedAt.current = performance.now();
+  };
   const state = useStore(game);
   const { phase, roundIndex, run, hint, paused, roundSolved } = state;
   const scene = useMemo(() => sceneFor(activity, library, friend), [activity, library, friend]);
@@ -162,21 +169,27 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   }, [companion]);
   /** A menu or another window came in the middle of the task. */
   const isCut = useRef(false);
+  /** Since when the child knows the whole task, and whether it has asked for it again. */
+  const knownAt = useRef<number | null>(null);
   const isRepeated = useRef(false);
+  /** Offers help in place of what the friend would say now. Null while it is too early for that. */
+  const offer = useRef<(() => void) | null>(null);
   const instruct = async (lines: readonly Line[]) => {
     isCut.current = false;
-    const isOver = await companion.tell(...lines);
+    if (!(await companion.tell(...lines))) return;
+    knownAt.current ??= performance.now();
     // Nobody hears the end of it while the page is hidden.
-    if (isOver) isCut.current ||= document.hidden;
+    isCut.current ||= document.hidden;
   };
   const begin = useEffectEvent(() => {
     isRepeated.current = false;
-    if (now) void instruct(now);
+    knownAt.current = null;
+    if (now.length > 0) void instruct(now);
   });
-  /** Somebody wants to hear the task once more. */
+  /** Somebody wants to hear the task once more. Whoever does that all the time needs something else as well. */
   const repeat = () => {
     isRepeated.current = true;
-    void instruct(whole);
+    void instruct(offer.current ? [...whole, OFFER] : whole);
   };
   /** The friend is still saying what the task is. */
   const isTelling = useEffectEvent(() => {
@@ -267,28 +280,45 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
     latest.current.onFinish(game.result());
   }, [phase, roundIndex, run]);
 
-  // Nobody has to be stuck: after a while without an answer, help is offered, once per round.
+  // Nobody has to be stuck: after a while without a right answer, help is offered, and then not again until there is one.
   const canHelp = game.helps !== 'none' && phase === 'playing' && !roundSolved;
   useEffect(() => setOffersHelp(false), [roundIndex, run, hint]);
   useEffect(() => {
     if (!canHelp || paused || relaxed || quiet || hint > 0) return;
     let startedAt = performance.now();
     let heardAt = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stop = () => {
+      clearTimeout(timer);
+      offer.current = null;
+    };
+    const offerNow = () => {
+      stop();
+      setOffersHelp(true);
+      void companion.tell(OFFER);
+    };
     const look = () => {
       const now = performance.now();
       // Whoever still listens is not stuck: a teacher can record a whole minute, and a quiz reads out all its answers.
       if (audio.speaking || isTelling()) heardAt = now;
-      // But whoever wants to hear the task again and again does need help.
+      // The time begins when the task is known. But whoever wants to hear it again and again does need help.
       if (isTelling() && !isRepeated.current) startedAt = now;
-      const rest = Math.min(startedAt + BUSY_MS / settings.speed, Math.max(startedAt, heardAt, touchedAt.current) + QUIET_MS / settings.speed) - now;
-      if (rest > 0) return void (timer = setTimeout(look, Math.min(rest, 1000)));
-      setOffersHelp(true);
-      void companion.tell({ text: K.needHelp, expression: 'hint' });
+      const from = Math.max(startedAt, knownAt.current ?? 0);
+      const lateAt = from + BUSY_MS / settings.speed;
+      const isLate = now >= lateAt;
+      // It came after the task, because somebody wanted to hear that once more.
+      if (isLate && companion.getState().line === OFFER.text) return stop();
+      // Nobody is cut off in the middle of a sentence. Until there is a pause, only the light bulb says it.
+      offer.current = isLate ? offerNow : null;
+      if (isLate) setOffersHelp(true);
+      const rest = (isLate ? heardAt + PAUSE_MS : Math.min(lateAt, Math.max(from, heardAt, touchedAt.current) + QUIET_MS / settings.speed)) - now;
+      if (rest <= 0) return offerNow();
+      timer = setTimeout(look, Math.min(rest, isLate ? 250 : 1000));
     };
-    let timer: ReturnType<typeof setTimeout> | undefined;
     look();
-    return () => clearTimeout(timer);
-  }, [canHelp, paused, relaxed, quiet, hint, roundIndex, run, state.questions, state.mistakes, audio, companion, settings.speed]);
+    return stop;
+    // A wrong answer is no reason to wait longer.
+  }, [canHelp, paused, relaxed, quiet, hint, roundIndex, run, state.roundRight, audio, companion, settings.speed]);
   const help = () => {
     const before = companion.wishes();
     const got = game.help();
@@ -366,10 +396,10 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
               <aside className="zp-guide">
                 <SpeechBubble className="zp-bubble" tail={tall ? 'start' : 'bottom'} live wordy={words !== 'few'} speaking={talking} onListen={repeat}>
                   {/* Who is writing the sentence in the editor wants to see it, until the preview is played. */}
-                  {t(line ?? (awake && now ? instruction : (own ?? instruction)))}
+                  {t(line ?? (awake && now.length > 0 ? instruction : (own ?? instruction)))}
                 </SpeechBubble>
                 {/* Touching the friend is what children try first. Everybody else has the button in the bubble. */}
-                <div className="zp-friend" onClick={repeat}>
+                <div className="zp-friend" onClick={() => (offer.current ?? repeat)()}>
                   <CharacterView id={scene.characterId} expression={expression} talking={talking} look={look} />
                 </div>
                 {phase === 'answer' && !relaxed && (
@@ -384,6 +414,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
                 onPointerDownCapture={() => setTouched(true)}
                 onClickCapture={() => setTouched(true)}
                 onKeyDownCapture={({ key }) => key !== 'Tab' && setTouched(true)}
+                onPointerMoveCapture={wipe}
               >
                 <Suspense fallback={<Spinner className="zp-wait" />}>
                   <GameStage
@@ -400,11 +431,12 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
                     onKeep={keep}
                     onAnswer={(outcome, isQuiet) => {
                       onAnswer?.(outcome);
-                      const { roundMistakes, mistakes } = game.getState();
+                      const { phase: now, roundMistakes, mistakes } = game.getState();
+                      // After the last try that a teacher allows, the solution is shown.
+                      if (outcome !== 'retry' || isQuiet || now !== 'playing') return;
+                      if (offer.current) return offer.current();
                       // Not after every single mistake: a voice that comments on everything is discouraging.
-                      if (outcome === 'retry' && !isQuiet && roundMistakes % 2 === 0) {
-                        void companion.tell({ text: choose(activity.feedback.retry, TRY_AGAIN, mistakes >> 1), expression: 'encouraging' });
-                      }
+                      if (roundMistakes % 2 === 0) void companion.tell({ text: choose(activity.feedback.retry, TRY_AGAIN, mistakes >> 1), expression: 'encouraging' });
                     }}
                   />
                 </Suspense>

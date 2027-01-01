@@ -3,13 +3,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import { BROWSER, goTo, newComputer } from './computers.ts';
 import { openInternet } from './internet.ts';
-import { begin, button, playMemory } from './people.ts';
+import { begin, button, playMemory, setFont } from './people.ts';
 
 const SCREENS = [
-  ['tablets', [1024, 768], [1180, 820], [1280, 960], [768, 1024], [600, 960]],
-  // The second one is what a browser leaves of the first.
-  ['computers', [1366, 768], [1366, 609], [1280, 720], [1920, 1080]],
-  ['phones', [390, 844], [360, 640], [320, 568], [844, 390], [932, 430], [667, 375], [568, 320]],
+  // Tablets.
+  [1024, 768], [1180, 820], [1280, 960], [768, 1024], [600, 960],
+  // Computers. The second one is what a browser leaves of the first.
+  [1366, 768], [1366, 609], [1280, 720], [1920, 1080],
+  // Phones.
+  [390, 844], [360, 640], [320, 568], [844, 390], [932, 430], [667, 375], [568, 320],
 ] as const;
 
 /** Runs in the page. Which of the words and buttons at the end somebody has to look for. */
@@ -55,11 +57,12 @@ function wordsOutsideTheBubble(): string[] {
   return faults;
 }
 
-/** Looks at the same thing on every screen, with usual and with large letters. Says where something is hidden. */
+/** Looks at the same thing on every screen, with usual and with large letters, and with those for dyslexia. Says where something is hidden. */
 async function lookEverywhere(page: Page, step: string, hiddenParts: () => string[]): Promise<string[]> {
   const faults: string[] = [];
-  for (const [, ...sizes] of SCREENS) {
-    for (const [width, height] of sizes) {
+  for (const font of ['dyslexic', null] as const) {
+    await setFont(page, font);
+    for (const [width, height] of SCREENS) {
       await page.setViewportSize({ width, height });
       for (const letters of [1, 1.5]) {
         await page.evaluate(async (scale) => {
@@ -67,7 +70,7 @@ async function lookEverywhere(page: Page, step: string, hiddenParts: () => strin
           await new Promise((ready) => requestAnimationFrame(() => requestAnimationFrame(ready)));
         }, letters);
         const hidden = await page.evaluate(hiddenParts);
-        if (hidden.length > 0) faults.push(`${step}, ${width}x${height}, letters ${letters}: ${hidden.join(', ')}`);
+        if (hidden.length > 0) faults.push(`${step}, ${width}x${height}, letters ${letters}${font ? ' for dyslexia' : ''}: ${hidden.join(', ')}`);
       }
     }
   }

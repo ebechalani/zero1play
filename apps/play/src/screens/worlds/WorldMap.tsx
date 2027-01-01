@@ -13,7 +13,7 @@ import { useMusic, useSpeak } from '../../app/sound.ts';
 import { CLASSROOM, useLibraryContent, useMade, useSuggestions, useWorlds, type Made, type WorldProgress } from '../../parts/activities.ts';
 import { CoverOf, wayTo } from '../../parts/Playable.tsx';
 import { usePlayer } from '../../parts/players.ts';
-import { PlayerBadge, ScreenHead } from '../../parts/ScreenHead.tsx';
+import { ScreenHead } from '../../parts/ScreenHead.tsx';
 import { K, NEW_GAMES } from './strings.ts';
 import './map.css';
 
@@ -102,12 +102,17 @@ export function Screen() {
           </div>
         </div>
       </div>
-      <ScreenHead home onBack={(origin) => void go(paths.home, { origin, direction: 'out' })} title={t(K.where)} className="map-head">
-        <PlayerBadge />
-      </ScreenHead>
-      <ToyButton icon="grid" color="white" className="map-all" onClick={(event) => void go(paths.browse, { origin: event })}>
-        {t(K.allGames)}
-      </ToyButton>
+      <ScreenHead
+        home
+        onBack={(origin) => void go(paths.home, { origin, direction: 'out' })}
+        beside={
+          <ToyButton icon="grid" color="white" className="map-all" onClick={(event) => void go(paths.browse, { origin: event })}>
+            {t(K.allGames)}
+          </ToyButton>
+        }
+        title={t(K.where)}
+        className="map-head"
+      />
     </main>
   );
 }

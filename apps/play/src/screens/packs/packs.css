@@ -17,15 +17,17 @@
   position: absolute;
   z-index: 0;
   inset-inline: calc(var(--gap) / -2);
-  bottom: 2.6rem;
+  bottom: calc(var(--facts, 3.5rem) - 0.9rem);
   height: 1.125rem;
   background: linear-gradient(to bottom, #f7cf92 0 35%, var(--color-wood) 35% 80%, var(--color-wood-deep) 80%);
   box-shadow: 0 0.75rem 1rem -0.5rem rgb(142 90 52 / 0.35);
 }
 .packs-shelf > li:first-child::after { border-start-start-radius: 0.6rem; border-end-start-radius: 0.6rem; }
 .packs-shelf > li:last-child::after { border-start-end-radius: 0.6rem; border-end-end-radius: 0.6rem; }
-.pack-facts { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.875rem; height: 3.5rem; margin: 0; padding-top: 1.4rem; overflow: hidden; color: var(--color-wood-shade); font-weight: 700; line-height: 1.6; }
+.pack-facts { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.875rem; height: var(--facts, 3.5rem); margin: 0; padding-top: 1.4rem; overflow: hidden; color: var(--color-wood-shade); font-weight: 700; line-height: 1.6; }
 .pack-facts { color: #6f431f; }
+/* The letters for dyslexia are wider: on a phone, the two facts stand below each other. */
+@container page (width < 26rem) { html[data-font='dyslexic']:not(:lang(ar)) .packs-shelf { --facts: 5.1rem; } }
 
 .pack-box {
   position: relative;
@@ -92,6 +94,7 @@
   text-wrap: balance;
 }
 .pack-name:lang(ar) { line-height: 1.45; }
+@container page (width < 26rem) { html[data-font='dyslexic']:not(:lang(ar)) .packs-shelf .pack-name { padding-inline: 0; font-size: 1.125rem; } }
 .pack-progress { width: 100%; }
 /* What can be downloaded is still wrapped. */
 .pack-box[data-state='new'] .pack-window, .pack-box[data-state='too-new'] .pack-window { background: radial-gradient(circle at 35% 25%, #fff, color-mix(in oklab, var(--pack) 22%, white) 80%); }

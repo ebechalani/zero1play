@@ -130,7 +130,7 @@ it('shows what a teacher is writing in every round, also where the round asks fo
     rerender({ ...activity, instructions: { en: words } });
     expect(result.current.own?.en).toBe(words);
     // Nobody reads it out after every letter, but whoever wants to hear it hears everything.
-    expect(result.current.now).toBeNull();
+    expect(result.current.now).toEqual([]);
     expect(result.current.whole.map(({ text }) => text.en)).toEqual([words, ON]);
   }
   // Whoever goes on playing hears again what is new.
@@ -139,6 +139,10 @@ it('shows what a teacher is writing in every round, also where the round asks fo
   rerender({ ...activity, instructions: {} });
   expect(result.current.own).toBeNull();
   expect(result.current.instruction.en).toBe(OFF);
+  // Who writes while the game asks its second question hears the new words as well.
+  act(() => result.current.ask(LEFT));
+  rerender({ ...activity, instructions: { en: 'Dear children' } });
+  expect(result.current.whole.map(({ text }) => text.en)).toEqual(['Dear children', LEFT.en]);
 });
 
 it('leaves room only for what can be heard', () => {

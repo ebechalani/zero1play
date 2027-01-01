@@ -70,6 +70,10 @@
 .lib-shelves[data-look='cards'] .lib-shelf-cover > svg { padding: 0.625rem; }
 .lib-shelves[data-look='cards'] .lib-shelf-name { flex: none; }
 .lib-shelves[data-look='cards'] small { display: none; }
+/* The letters for dyslexia are wider, and three of these words have no room beside each other. */
+html[data-font='dyslexic']:not(:lang(ar)) .lib-shelves[data-look='cards'] > ul:first-child { grid-template-columns: minmax(0, 1fr); }
+html[data-font='dyslexic']:not(:lang(ar)) .lib-shelves[data-look='cards'] > ul:first-child .lib-shelf { flex-direction: row; justify-content: flex-start; padding-block: 0.25rem; }
+html[data-font='dyslexic']:not(:lang(ar)) .lib-shelves[data-look='cards'] > ul:first-child .lib-shelf-cover { width: 2.5rem; height: 2.5rem; }
 
 /* ---------- One picture up close ---------- */
 

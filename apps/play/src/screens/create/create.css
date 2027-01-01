@@ -145,3 +145,7 @@
 @container page (width < 19rem) {
   .magic-sets ul { grid-template-columns: minmax(0, 1fr); }
 }
+/* The letters for dyslexia are wider. */
+@container page (width < 24rem) {
+  html[data-font='dyslexic']:not(:lang(ar)) .magic-sets ul { grid-template-columns: minmax(0, 1fr); }
+}

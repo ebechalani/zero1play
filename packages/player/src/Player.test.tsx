@@ -72,9 +72,11 @@ interface Options {
   isHidden?: boolean;
   /** The preview beside the editor, which nobody has touched yet. */
   isPreview?: boolean;
+  /** How many wrong answers a teacher allows in every round. */
+  tries?: number;
 }
 
-async function open({ level = 1, isHidden = false, isPreview = false }: Options = {}) {
+async function open({ level = 1, isHidden = false, isPreview = false, tries }: Options = {}) {
   const { said, audio } = voice();
   const onExit = vi.fn();
   if (isHidden) vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
@@ -87,7 +89,7 @@ async function open({ level = 1, isHidden = false, isPreview = false }: Options 
     <StrictMode>
       <AudioProvider engine={audio}>
         <Player
-          activity={{ ...made, instructions: { en: words } }} library={library} lang="en" difficulty={level} companion="zero" seed={3}
+          activity={{ ...made, instructions: { en: words }, rules: { ...made.rules, attemptsPerRound: tries ?? null } }} library={library} lang="en" difficulty={level} companion="zero" seed={3}
           settings={{ tapMode: false, reducedMotion: true, speed: 1, showWords: true }}
           muted={false} onMuted={nothing} onFinish={nothing} onExit={onExit} levels={{ stars: {}, onChoose: nothing }} quiet={isPreview}
         />
@@ -104,7 +106,7 @@ async function open({ level = 1, isHidden = false, isPreview = false }: Options 
     if (!isSeen) await act(async () => audio.stopVoice());
     await act(async () => void document.dispatchEvent(new Event('visibilitychange')));
   };
-  return { said, unmount, look, write, onExit };
+  return { said, audio, unmount, look, write, onExit };
 }
 
 it('gives the task again when a menu has cut it off, and only then', async () => {
@@ -199,6 +201,30 @@ it('shows every letter that a teacher goes on writing after the preview was play
   expect(said).toEqual([TASK, 'Good night']);
 });
 
+it('is silent as soon as a teacher changes what it is saying, and then shows the new words', async () => {
+  const { said, audio, write } = await open({ isPreview: true });
+  fireEvent.pointerDown(document.querySelector('.zp-bubble')!);
+  await write('Good');
+  for (const text of ['Good night', 'Sleep well']) {
+    await press(/^Listen/);
+    await pass(1000);
+    expect(audio.speaking).toBe(true);
+    await write(text);
+    expect(audio.speaking).toBe(false);
+    expect(words()).toBe(text);
+  }
+  await pass(10_000);
+  expect(said).toEqual(['Good', 'Good night']);
+});
+
+it('lets a teacher hear a recording to its end while writing', async () => {
+  const { audio, write } = await open({ isPreview: true });
+  void audio.say('What I have recorded', 'en');
+  await write('Good');
+  await write('Good night');
+  expect(audio.speaking).toBe(true);
+});
+
 const OFFER = 'Shall I help? Tap the light bulb.';
 
 it('offers its help when somebody is stuck, and not in the middle of what a teacher has recorded', async () => {
@@ -222,7 +248,111 @@ it('offers its help also to whoever wants to hear the task again and again', asy
     await pass(4000);
   }
   expect(seconds).toBeGreaterThan(60);
-  expect(seconds).toBeLessThan(76);
+  expect(seconds).toBeLessThan(80);
+});
+
+it('says the task when somebody wants to hear it, and helps whoever touches the friend after a long time', async () => {
+  const friend = () => act(async () => document.querySelector<HTMLElement>('.zp-friend')!.click());
+  const listening = async () => {
+    const all = await open();
+    // Somebody who hears about one thing after the other, without a pause.
+    for (let i = 0; i < 29; i++) {
+      long.set(`Thing ${i}`, 2400);
+      void all.audio.say(`Thing ${i}`, 'en');
+      await pass(2500);
+    }
+    expect(all.said).not.toContain(OFFER);
+    all.said.length = 0;
+    return all;
+  };
+  const first = await listening();
+  await press(/^Listen/);
+  await pass(3500);
+  expect(first.said).toEqual([TASK, OFFER]);
+  await pass(60_000);
+  await press(/^Listen/);
+  await pass(10_000);
+  expect(first.said).toEqual([TASK, OFFER, TASK]);
+  first.unmount();
+  const { said } = await listening();
+  await friend();
+  await pass(6000);
+  await friend();
+  await pass(10_000);
+  expect(said).toEqual([OFFER, TASK]);
+});
+
+it('lets everybody hear a long recording to its end, also who has touched the friend in the middle of it', async () => {
+  long.set(TASK, 60_000);
+  const { said } = await open();
+  for (const seconds of [5, 10]) {
+    await pass(seconds * 1000);
+    await press(/^Listen/);
+  }
+  await pass(75_000);
+  expect(said).toEqual([TASK, TASK]);
+  await pass(10_000);
+  expect(said).toEqual([TASK, TASK, OFFER]);
+});
+
+it('offers its help to whoever gives one wrong answer after the other, and not again after the next one', async () => {
+  for (const pause of [2000, 12_000]) {
+    const { said, unmount } = await open();
+    let seconds = 0;
+    const answer = async () => {
+      await act(async () => api.attempt({ question: 'one', correct: false }));
+      await pass(pause);
+      seconds += pause / 1000;
+    };
+    while (!said.includes(OFFER) && seconds < 150) await answer();
+    expect(seconds).toBeGreaterThan(60);
+    expect(seconds).toBeLessThan(85);
+    for (let i = 0; i < 20; i++) await answer();
+    expect(said.filter((words) => words === OFFER)).toHaveLength(1);
+    unmount();
+  }
+});
+
+it('says only what the solution is after the last try that a teacher allows', async () => {
+  const { said } = await open({ tries: 1 });
+  await act(async () => api.attempt({ question: 'one', correct: false }));
+  await pass(1000);
+  expect(said).toHaveLength(1);
+});
+
+it('leaves everybody alone who gives right answers', async () => {
+  const { said } = await open();
+  for (let i = 0; i < 12; i++) {
+    await act(async () => api.attempt({ question: `${i}`, correct: true }));
+    await pass(15_000);
+  }
+  expect(said).toEqual([]);
+});
+
+it('waits for the end of a sentence when somebody touches one thing after the other to hear about it', async () => {
+  const { said, audio } = await open();
+  for (let i = 0; i < 9; i++) {
+    fireEvent.pointerDown(document.querySelector('.zp-stage')!);
+    long.set(`Planet ${i}`, 7000);
+    void api.say(`Planet ${i}`);
+    await pass(8000);
+    if (said.includes(OFFER)) break;
+  }
+  expect(said).not.toContain(OFFER);
+  expect(audio.speaking).toBe(false);
+  await pass(3000);
+  expect(said.at(-1)).toBe(OFFER);
+});
+
+it('does not ask a hand that is wiping whether it needs help', async () => {
+  const { said } = await open();
+  for (let i = 0; i < 40; i++) {
+    fireEvent.pointerMove(document.querySelector('.zp-stage')!, { pointerType: 'touch' });
+    await pass(1000);
+  }
+  expect(said).toEqual([]);
+  await pass(25_000);
+  expect(said).toEqual([OFFER]);
 });
 
 it('does not offer its help while the game reads out a long question', async () => {

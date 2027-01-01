@@ -27,6 +27,16 @@ export async function begin(page: Page, lang: 'en' | 'fr' | 'ar') {
   await page.locator('.welcome-actions').waitFor({ state: 'detached' });
 }
 
+/** The letters that a child can choose in the settings. Those for dyslexia are wider by half. */
+export const setFont = (page: Page, font: 'dyslexic' | null) =>
+  page.evaluate(async (font) => {
+    document.documentElement.toggleAttribute('data-font', font !== null);
+    if (font) document.documentElement.dataset.font = font;
+    // Only what is drawn is loaded.
+    document.body.getBoundingClientRect();
+    await document.fonts.ready;
+  }, font);
+
 export interface NewGame {
   /** The name of the template on the Create page. */
   template: string;

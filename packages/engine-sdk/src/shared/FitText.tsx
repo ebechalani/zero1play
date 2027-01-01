@@ -2,8 +2,8 @@ import { useLayoutEffect, useRef, type ComponentProps } from 'react';
 import { cx } from '@zero1/ui';
 import './shared.css';
 
-/** Words never get smaller than this share of their normal size. */
-const SMALLEST = 0.4;
+/** Words never get smaller than this share of their normal size. The longest ones need it in the wide letters for dyslexia. */
+const SMALLEST = 0.3;
 
 /** Text that shrinks until it fits into its box, on two lines if that helps. The box gets its size from outside. */
 export function FitText({ children, className, ...rest }: ComponentProps<'span'>) {

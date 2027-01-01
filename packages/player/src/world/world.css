@@ -28,7 +28,7 @@ li[data-mastery] .world-sign { background: var(--color-purple); color: var(--col
 /* Where the stars will stand once the game is played. Large letters would hide a small window, so there the sign stays small. */
 .world-new { position: absolute; top: -0.625rem; left: 50%; font-size: clamp(18px, calc(var(--d) * 0.2), 1.125rem); translate: -50% 0; }
 /* Large letters stay a little smaller where the path has no room for them, so that two lines are enough. */
-.world-title { display: inline-block; max-width: 100%; margin-top: 0.25rem; padding: 0.0625rem 0.75rem; border-radius: 1rem; background: rgb(255 255 255 / 0.94); color: var(--color-ink); font-family: var(--font-display); font-size: min(1.125rem, max(18px, calc(var(--label) * 0.12))); font-weight: var(--font-weight-medium); line-height: 1.15; text-wrap: balance; }
+.world-title { display: inline-block; letter-spacing: var(--close-letters, normal); word-spacing: var(--close-words, normal); max-width: 100%; margin-top: 0.25rem; padding: 0.0625rem 0.75rem; border-radius: 1rem; background: rgb(255 255 255 / 0.94); color: var(--color-ink); font-family: var(--font-display); font-size: min(1.125rem, max(18px, calc(var(--label) * 0.12))); font-weight: var(--font-weight-medium); line-height: 1.15; text-wrap: balance; }
 
 /* As large as `freeSpots` reckons with, whatever the size of the letters. */
 .world-surprise { position: absolute; width: 72px; height: 72px; padding: 0; border: 0; background: none; transform: translate(-50%, -50%); touch-action: manipulation; }

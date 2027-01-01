@@ -36,6 +36,8 @@ export interface GameState {
   hint: number;
   /** Mistakes in this round. */
   roundMistakes: number;
+  /** Right answers in this round. */
+  roundRight: number;
   /** Everything in this round is right. Its last word may still have to be heard before the praise. */
   roundSolved: boolean;
   paused: boolean;
@@ -134,7 +136,7 @@ export function createGame(options: GameOptions): Game {
   let since: number | null = null;
 
   const fresh = (): Omit<GameState, 'run'> => ({
-    phase: 'playing', roundIndex: 0, roundCount: rounds.length, hint: 0, roundMistakes: 0, roundSolved: false, paused: pausedBy.size > 0,
+    phase: 'playing', roundIndex: 0, roundCount: rounds.length, hint: 0, roundMistakes: 0, roundRight: 0, roundSolved: false, paused: pausedBy.size > 0,
     shown: [], firstTry: 0, questions: 0, mistakes: 0, hints: 0, missed: [], timeUp: false,
   });
   // A saved position past the end cannot happen unless the content changed; then the last round is played again.
@@ -160,7 +162,7 @@ export function createGame(options: GameOptions): Game {
 
   const enter = (roundIndex: number) => {
     asked = new Set();
-    set({ phase: 'playing', roundIndex, hint: 0, roundMistakes: 0, roundSolved: false });
+    set({ phase: 'playing', roundIndex, hint: 0, roundMistakes: 0, roundRight: 0, roundSolved: false });
   };
   const finish = (timeUp = false) => {
     book();
@@ -183,7 +185,7 @@ export function createGame(options: GameOptions): Game {
       if (isFirst) next.questions = state.questions + 1;
       if (correct) {
         if (isFirst) next.firstTry = state.firstTry + 1;
-        set(next);
+        set({ ...next, roundRight: state.roundRight + 1 });
         return isFirst ? 'first-try' : 'correct';
       }
       if (isFirst && resourceId && !state.missed.includes(resourceId)) next.missed = [...state.missed, resourceId];

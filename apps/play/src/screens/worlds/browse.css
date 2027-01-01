@@ -81,6 +81,11 @@
   .browse-part-all { padding: 0.625rem; }
   .browse-part-all > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+/* The letters for dyslexia are wider. */
+@container parts (width < 26rem) {
+  html[data-font='dyslexic']:not(:lang(ar)) .browse-part-all { padding: 0.625rem; }
+  html[data-font='dyslexic']:not(:lang(ar)) .browse-part-all > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 /* One row of cards, as many as fit beside each other. Where that is only two, there are two rows. */
 @container parts (width < 111.875rem) { .browse-part li:nth-child(n + 8) { display: none; } }
 @container parts (width < 97.75rem) { .browse-part li:nth-child(n + 7) { display: none; } }

@@ -118,6 +118,12 @@ html[data-contrast='more'] :is(.z1-toy-cap, .z1-plate) {
 .z1-toy:lang(ar) {
   line-height: 1.5;
 }
+.z1-toy,
+.z1-plate,
+.z1-bubble {
+  letter-spacing: var(--close-letters, normal);
+  word-spacing: var(--close-words, normal);
+}
 .z1-toy[data-size='lg'] {
   --cap: 4.5rem;
   --lip: 0.625rem;
@@ -812,6 +818,21 @@ html[data-motion='reduced'] .z1-spark {
   }
   .z1-kid-close {
     inset-inline-end: -0.5rem;
+  }
+}
+/* On an upright phone, the letters for dyslexia grow only as far as a word has room. */
+@container page (width < 480px) {
+  html[data-font='dyslexic']:not(:lang(ar)) :is(.z1-plate[data-size='lg'], .z1-kid-title) {
+    font-size: min(1.375rem, 7vw);
+  }
+  html[data-font='dyslexic']:not(:lang(ar)) .z1-toy {
+    font-size: min(1.25rem, 7.5vw);
+  }
+  html[data-font='dyslexic']:not(:lang(ar)) .z1-toy[data-size='lg'] {
+    font-size: min(1.625rem, 7.5vw);
+  }
+  html[data-font='dyslexic']:not(:lang(ar)) .z1-toy[data-size='xl'] {
+    font-size: min(2.25rem, 7.5vw);
   }
 }
 /* A phone on its side: letters grow only as far as the buttons stay in sight, */

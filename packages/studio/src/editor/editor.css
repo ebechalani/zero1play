@@ -12,7 +12,7 @@
 
 /* ---------- The bar on top ---------- */
 
-.ed-bar { grid-area: bar; display: flex; align-items: center; gap: 0.5rem; min-width: 0; padding: max(0.625rem, env(safe-area-inset-top)) 1rem 0.625rem 0.75rem; }
+.ed-bar { grid-area: bar; display: flex; align-items: center; gap: 0.5rem; letter-spacing: var(--close-letters, normal); word-spacing: var(--close-words, normal); min-width: 0; padding: max(0.625rem, env(safe-area-inset-top)) 1rem 0.625rem 0.75rem; }
 [dir='rtl'] .ed-bar { padding-inline: 0.75rem 1rem; }
 .ed-title {
   flex: 0 1 24rem; min-width: 5rem; height: var(--control); padding: 0 0.75rem; border: 1.5px solid transparent; border-radius: var(--radius-field); background: none;
@@ -237,3 +237,8 @@
 .ed[data-room='narrow'] .ed-panels { border-radius: 1.5rem 1.5rem 0 0; }
 .ed[data-room='narrow'] .ed-panel { padding-inline: 1rem; }
 .ed[data-room='narrow'] .ed-slot { padding: 0; background: none; box-shadow: none; }
+/* The letters for dyslexia are wider: what stands in one row has room in two. */
+html[data-font='dyslexic']:not(:lang(ar)) :is(.ed-slot-head, .ed[data-room='narrow'] :is(.ed-preview-bar, .ed-panels [role='tablist'])) { flex-wrap: wrap; }
+html[data-font='dyslexic']:not(:lang(ar)) .ed[data-room='narrow'] .ed-panels .z1-tab { flex-basis: 30%; min-height: 2.5rem; padding-block: 0.25rem; }
+html[data-font='dyslexic']:not(:lang(ar)) .ed[data-room='narrow'] .ed-panels .z1-tab svg { display: none; }
+html[data-font='dyslexic']:not(:lang(ar)) .ed[data-room='narrow'] .ed-screen { height: clamp(10rem, 30dvh, 22rem); }

@@ -15,14 +15,16 @@ parents: what is possible now, and not how it was built. The newest version stan
 - **The search knows what a game is called:** "chess", "checkers", "maths" or "braille" finds every game of this
   kind, in English, French and Arabic. "My classroom" finds the games of your class.
 - **28 kinds of games have been played once more, one by one,** and more than 200 things in them are better. Hints are
-  spoken, and help with one thing at a time. A shown solution goes step by step, and a voice says what it is. The
-  last word is heard before the praise. In **Three in a row** and **Four in a row**, a beginner can win.
+  spoken, and help with one thing at a time. Whoever tries again and again is offered help, too. A shown solution
+  goes step by step, and a voice says what it is. The last word is heard before the praise. In **Three in a row**
+  and **Four in a row**, a beginner can win.
 - **It is quiet behind an open menu:** the friend waits with what they want to say until you come back.
 - **Clearer round pictures on the islands:** what a game is about now stands in the middle, such as the horse of
   a chess game. In Arabic, games with letters show Arabic letters.
 - **A new picture, the submarine.** It dives in **Land, water or air?** and can be used in your own games.
 - **The start page says who made the app:** Eddy Bachaalany, for Zero1 Education.
-- **With the letters for dyslexia,** every name on the start page can be read whole, also on a phone.
+- **With the letters for dyslexia,** every name on the start page, on the map and in the games can be read whole,
+  also on a phone.
 
 ## 0.7.0
 

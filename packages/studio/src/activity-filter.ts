@@ -30,8 +30,8 @@ function kindOfGame(item: Findable, { catalog }: Library): { names: (LocalizedTe
   return { names: [engines[item.engine.id]?.name, template?.name], more: otherWords(item.engine.id, item.templateId, template?.group) };
 }
 
-/** Stands before the names of the pictures, which are single words and no sentences. */
-const PICTURES = '\n';
+/** Stands before the name of every picture in every language. */
+const NAME = '\n';
 
 /**
  * Everything somebody could type to find an activity, a story or a lesson: its title, its kind, its
@@ -41,14 +41,14 @@ const PICTURES = '\n';
 export function searchText(item: Findable, library: Library, pictures: string[]): string {
   const { worlds, skills } = library.catalog;
   const kind = kindOfGame(item, library);
-  const words = (names: (LocalizedText | undefined)[]) => searchKey(names.flatMap((name) => Object.values(name ?? {})).join(' '));
+  const words = (names: (LocalizedText | undefined)[], before = ' ') => names.flatMap((name) => Object.values(name ?? {})).map((name) => before + searchKey(name));
   const sentences = words([
     item.title,
     ...kind.names,
     worlds.find((world) => world.id === worldOf(item))?.name,
     ...('skills' in item ? item.skills : []).map((id) => skills.find((skill) => skill.id === id)?.name),
   ]);
-  return [sentences, searchKey(kind.more), PICTURES, words(pictures.map((id) => library.resource(id)?.name))].join(' ');
+  return [...sentences, ` ${searchKey(kind.more)}`, ...words(pictures.map((id) => library.resource(id)?.name), NAME)].join('');
 }
 
 /** Arabic writes these small words, such as "and" and "with", together with the next one. */
@@ -62,12 +62,11 @@ export function hasWord(text: string, word: string): boolean {
   if (text.includes(word)) return true;
   if (!word.startsWith('ال') || word.length <= 4) return false;
   const bare = word.slice(2);
-  const begins = (part: string, form: string) => ` ${part}`.includes(` ${form}`);
+  const begins = (form: string, ...after: string[]) => after.some((sign) => ` ${text}`.includes(sign + form));
   // Nobody writes three lams: "for the playing" is "للعب".
-  if (begins(text, bare) || begins(text, (bare.startsWith('ل') ? 'ل' : 'لل') + bare)) return true;
-  // A picture has no "with" before its name: a penguin, "بطريق", is not "with a way". And many a short word only looks like that: "واحد" is not "and Sunday".
-  const [sentences] = text.split(PICTURES);
-  return bare.length > 3 && JOINED.some((letter) => begins(sentences, letter + bare));
+  if (begins(bare, ' ', NAME) || begins((bare.startsWith('ل') ? 'ل' : 'لل') + bare, ' ', NAME)) return true;
+  // The name of a picture never begins with "with": a penguin, "بطريق", is not "with a way". And many a short word only looks like that: "واحد" is not "and Sunday".
+  return bare.length > 3 && JOINED.some((letter) => begins(letter + bare, ' '));
 }
 
 export function matches(item: Findable, text: string, filter: Filter): boolean {

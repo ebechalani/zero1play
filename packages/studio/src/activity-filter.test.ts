@@ -80,6 +80,12 @@ describe('searching for activities', () => {
     for (const words of ['البطريق', 'بطريق', 'البطاقة', 'البوصلة', 'الشاحنة']) expect(shows(words), words).toBe(true);
     for (const words of ['الطريق', 'الطاقة', 'الوصلة']) expect(shows(words), words).toBe(false);
   });
+  it('finds the second thing of a picture with its article', () => {
+    for (const [name, words] of [['أَرْنَبٌ وَجَزَرَة', 'الجزرة'], ['حليب وبسكويت', 'البسكويت'], ['قطار وسيارة', 'السيارة'], ['علبة بألوان', 'الألوان'], ['أرنب وجزرة', 'الأرنب']]) {
+      const album = { ...library, resource: () => ({ name: { en: 'Two things', ar: name } }) } as unknown as Library;
+      expect(matches(farm, searchText(farm, album, ['two']), { ...NO_FILTER, words: words! }), words).toBe(true);
+    }
+  });
   it('has other words only for kinds of games that exist', () => {
     const known = new Set<string>([...ENGINE_IDS, ...CATALOG.templates.map(({ id }) => id)]);
     expect(KINDS_WITH_OTHER_WORDS.filter((id) => !known.has(id))).toEqual([]);

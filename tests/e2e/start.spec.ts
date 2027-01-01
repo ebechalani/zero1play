@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { goTo, newComputer } from './computers.ts';
 import { openInternet } from './internet.ts';
-import { begin, turnAllCards } from './people.ts';
+import { begin, setFont, turnAllCards } from './people.ts';
 
 /** Computers and tablets. Here, the line with the names is seen all the time. */
 const LARGE = [[1920, 1080], [1366, 768], [1280, 960], [1180, 820], [1024, 768], [820, 1180]] as const;
@@ -42,23 +42,40 @@ function faultsOnTheName({ letters, mustBeSeen }: { letters: number; mustBeSeen:
       const at = document.createRange();
       at.setStart(texts.currentNode, index);
       at.setEnd(texts.currentNode, index + word.length);
-      if (at.getClientRects().length > 1) faults.push(`a line break inside of ${word}`);
+      // Beside Arabic words Safari also names a place without any width.
+      const pieces = [...at.getClientRects()].filter(({ width }) => width > 0);
+      if (pieces.length > 1) faults.push(`a line break inside of ${word} at ${pieces.map(({ x, y }) => `${Math.round(x)}, ${Math.round(y)}`).join(' and ')}`);
     }
   return faults;
 }
 
-/** Runs in the page. Says what a child sees but cannot touch. */
-function placesThatDoNotAnswer(letters: number): string[] {
+/** Runs in the page. Says what a child cannot see whole, and what it sees but cannot touch. */
+function placesInTheWay(letters: number): string[] {
   const faults: string[] = [];
   const nameOf = (element: Element) => element.textContent.trim();
+  const question = document.querySelector('.home-say:has(.home-faces) .z1-bubble')?.getBoundingClientRect();
   for (const face of document.querySelectorAll('.home-faces > button')) {
     const at = face.getBoundingClientRect();
     if (at.left < 0 || at.right > innerWidth) faults.push(`${nameOf(face)} is not inside the window`);
   }
   if (letters > 1) return faults;
+  const buttons = document.querySelector('.home-settings')!.getBoundingClientRect();
+  if (question && question.top < buttons.bottom && question.left < buttons.right && buttons.left < question.right) faults.push('the question lies on the round buttons');
   for (const place of document.querySelectorAll('.home-place')) {
     const at = place.getBoundingClientRect();
     if (!place.contains(document.elementFromPoint(at.x + at.width / 2, at.y + at.height / 2))) faults.push(`${nameOf(place)} does not answer`);
+    // What is on top of every letter of its name?
+    const texts = document.createTreeWalker(place.querySelector('.home-sign')!, NodeFilter.SHOW_TEXT);
+    const hidden: string[] = [];
+    while (texts.nextNode())
+      for (const { 0: letter, index } of (texts.currentNode as Text).data.matchAll(/\S/gu)) {
+        const range = document.createRange();
+        range.setStart(texts.currentNode, index);
+        range.setEnd(texts.currentNode, index + letter.length);
+        const { x, y, width, height } = range.getBoundingClientRect();
+        if (width > 1 && !place.contains(document.elementFromPoint(x + width / 2, y + height / 2))) hidden.push(letter);
+      }
+    if (hidden.length > 0) faults.push(`${hidden.join('')} is hidden in ${nameOf(place)}`);
   }
   return faults;
 }
@@ -75,16 +92,6 @@ async function leaveGame(page: Page, id: string) {
   await page.locator('.home-carry').waitFor();
 }
 
-/** The letters that a child can choose in the settings. Those for dyslexia are wider by half. */
-const setFont = (page: Page, font: 'dyslexic' | null) =>
-  page.evaluate(async (font) => {
-    document.documentElement.toggleAttribute('data-font', font !== null);
-    if (font) document.documentElement.dataset.font = font;
-    // Only what is drawn is loaded.
-    document.body.getBoundingClientRect();
-    await document.fonts.ready;
-  }, font);
-
 /** `before` happens again in every window, for the friends do not talk for long. */
 async function look(page: Page, what: string, before?: () => Promise<unknown>): Promise<string[]> {
   await page.locator('.home:not([data-waiting], [data-opening])').waitFor();
@@ -97,9 +104,11 @@ async function look(page: Page, what: string, before?: () => Promise<unknown>): 
       await before?.();
       // The logo and the line come and go softly.
       await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {}))));
+      // With wide letters, the question for the child needs its place on a small tablet.
+      const isLarge = LARGE.some((large) => large === size) && !(what === 'several children, letters for dyslexia' && width === 1024);
       // A phone on its side in a browser is too low for the line, even when nobody talks.
-      const mustBeSeen = LARGE.some((large) => large === size) || (what === 'one child' && height > 320);
-      const found = [...(await page.evaluate(faultsOnTheName, { letters, mustBeSeen })), ...(await page.evaluate(placesThatDoNotAnswer, letters))];
+      const mustBeSeen = isLarge || (what === 'one child' && height > 320);
+      const found = [...(await page.evaluate(faultsOnTheName, { letters, mustBeSeen })), ...(await page.evaluate(placesInTheWay, letters))];
       faults.push(...found.map((fault) => `${what}, ${width} x ${height}, letters ${letters}: ${fault}`));
     }
   }
@@ -145,6 +154,8 @@ for (const lang of ['en', 'fr', 'ar'] as const) {
       await page.reload();
       await page.locator('.home-faces').waitFor();
       faults.push(...(await look(page, 'several children')));
+      await setFont(page, 'dyslexic');
+      faults.push(...(await look(page, 'several children, letters for dyslexia')));
       expect(faults).toEqual([]);
       expect(computer.errors).toEqual([]);
     } finally {
