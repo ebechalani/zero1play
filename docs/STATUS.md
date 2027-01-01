@@ -21,7 +21,7 @@ a phone, in English, French and Arabic.
 
 | Part | How it was checked |
 | --- | --- |
-| 198 kinds of games on three levels, made by 62 engines ([GAMES.md](GAMES.md)): 296 games on 12 islands, 5 in a story, and 74 more in 13 packs | Tests. A program plays the games of every engine with mouse, finger and keys. Seen, on every kind of screen and also with large letters. Nearly every new kind was played once more by a helper that had not built it, and repaired |
+| 198 kinds of games on three levels, made by 62 engines ([GAMES.md](GAMES.md)): 296 games on 12 islands, 5 in a story, and 74 more in 13 packs | Tests. A program plays the games of every engine with mouse, finger and keys. Seen, on every kind of screen and also with large letters. Every engine was played once more by a helper that had not built it, and repaired: about 450 repairs in all |
 | Home, map, worlds, "All the games" in rows by kind, with islands and packs, the games of the class on the first screen and on the map, the sign "New", the search, choosing the level | Tests, seen |
 | What the friend says in a game, the end with its presents, and the windows for children: words in the bubble and every button in sight on 16 screens, also with large letters. Fingers that swipe lead nowhere by accident | Test in a browser |
 | My World: room, own look, trophies, passport, album of paintings, progress report, certificates | Tests, seen, also as printed pages |
@@ -43,8 +43,10 @@ a phone, in English, French and Arabic.
 - With the browser slowed down five times, the list of all games needs about five seconds until
   every picture is there.
 - On a phone, some games have small things to touch: pictures with many dots, the two octaves of the
-  piano, the columns of Four in a row, the board of nine men's morris, large families in the family tree. They
-  are better on a tablet.
+  piano, the columns of Four in a row, the board of nine men's morris, the keys of an Arabic keyboard, large
+  families in the family tree. They are better on a tablet.
+- Somebody who goes back from version 0.7 to an older version can lose the pictures in the albums of the
+  children: the older app does not know them and clears them away.
 - Moving pictures by dragging works everywhere in the games. The small pictures in the editor can
   be dragged with a mouse only; with a finger, tap them instead.
 - In the portal, the library forgets the chosen order when the page is loaded again, and undoing in

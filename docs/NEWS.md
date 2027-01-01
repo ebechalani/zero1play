@@ -14,6 +14,12 @@ parents: what is possible now, and not how it was built. The newest version stan
   on each island.
 - **The search knows what a game is called:** "chess", "checkers", "puzzle" or "braille" finds every game of this
   kind, in English, French and Arabic.
+- **28 kinds of games have been played once more, one by one,** and more than 200 things in them are better. Hints are
+  spoken, and help with one thing at a time. A shown solution goes step by step, and a voice says what it is. The
+  last word is heard before the praise. In **Three in a row** and **Four in a row**, a beginner can win.
+- **It is quiet behind an open menu:** the friend waits with what they want to say until you come back.
+- **Clearer round pictures on the islands:** what a game is about now stands in the middle, such as the horse of
+  a chess game.
 
 ## 0.7.0
 

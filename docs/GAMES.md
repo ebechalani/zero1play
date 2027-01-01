@@ -88,7 +88,7 @@ common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 | **Match the words** | Children read the words and drag each picture to the right one. | `drag-drop` |
 | **Join pictures and words** | Children tie a rope from every picture to its word. | `match-words` |
 | **Guess the sound** | Children hear a sound, such as an animal or an engine, and find out where it comes from. | `listen-select` |
-| **Write the letters** | Small letters in English and French, and all 28 letters in Arabic, stroke by stroke and in the right direction. At level 3 children write from memory. | `trace` |
+| **Write the letters** | Small letters in English and French, and all 28 letters in Arabic, stroke by stroke and in the right direction. At level 3 they write on an empty sheet, with a small model beside it. | `trace` |
 | **Write the capital letters** | The 26 capital letters, for children who read English or French. They are easier to write than small letters. | `trace` |
 | **Dot to dot with letters** | Children join the letters in the order of the alphabet of their own language. | `dots` |
 | **Where is it?** | Something hides in, on, under or behind a piece of furniture, and children choose the words that say where it is. | `where` |
