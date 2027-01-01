@@ -7,7 +7,7 @@ import { LetterRow, Meaning, Panel, Purpose, Table, TableButton } from './Panel.
 import { wordAspect } from './ReadSigns.tsx';
 import { Cell, PLACES } from './signs.tsx';
 import { S } from './strings.ts';
-import { signOf } from './tables.ts';
+import { saidWord, signOf } from './tables.ts';
 import { useHintFor, useKeys, useSaidEnding, useSaidHint, useSaidTask, useSolution } from './useRound.ts';
 
 type Props = Omit<StageProps<CodesConfig>, 'round'> & { round: Extract<CodesRound, { kind: 'write' }> };
@@ -35,7 +35,7 @@ export function WriteBraille({ round: { word, model, pictureId }, roundIndex, en
 
   const { later } = useLater(env.held);
   const hint = useHintFor(at, env);
-  const say = () => (picture ? api.sayResource(picture) : api.say(isWord ? word : nameOfLetter(word, lang)));
+  const say = () => (picture ? api.sayResource(picture) : api.say(isWord ? saidWord(lang, word) : nameOfLetter(word, lang)));
   /** "L. Dots 1 2 3": the same numbers stand on the keys. */
   const explained = `${nameOfLetter(letter, lang)}. ${spoken(S.dots, { list: [...sign].join(' ') })}`;
   useSaidTask(say, env);

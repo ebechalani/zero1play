@@ -8,7 +8,7 @@ import { LetterRow, Meaning, Panel, Table, TableButton } from './Panel.tsx';
 import { wordAspect } from './ReadSigns.tsx';
 import { Beats } from './signs.tsx';
 import { S } from './strings.ts';
-import { signOf } from './tables.ts';
+import { saidWord, signOf } from './tables.ts';
 import { judge, learn, limitOf, NEW_HAND, type Beat, type Hand } from './timing.ts';
 import { useHintFor, useKeys, useSaidEnding, useSaidHint, useSaidTask, useSolution } from './useRound.ts';
 import { TONE } from './useSignal.ts';
@@ -43,7 +43,7 @@ export function WriteMorse({ round: { word, model, pictureId }, env, api }: Prop
 
   const { later } = useLater(env.held);
   const hint = useHintFor(at, env);
-  const say = () => (picture ? api.sayResource(picture) : api.say(isWord ? word : nameOfLetter(word, lang)));
+  const say = () => (picture ? api.sayResource(picture) : api.say(isWord ? saidWord(lang, word) : nameOfLetter(word, lang)));
   /** "S. short, short, short" */
   const explained = `${nameOfLetter(letter, lang)}. ${[...sign].map((beat) => spoken(beat === '-' ? S.long : S.short)).join(', ')}`;
   useSaidTask(say, env);

@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Suspense, useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   hasText,
   withSnapshots,
@@ -16,7 +16,7 @@ import { ANSWER_TIME, CharacterView, LibraryProvider, SceneBackdrop } from '@zer
 import { LocaleProvider, useLocale } from '@zero1/i18n';
 import { Plate, RingProgress, RoundButton, SpeechBubble, Spinner, ToyButton } from '@zero1/ui';
 import { useStore } from 'zustand';
-import { createCompanion } from './companion.ts';
+import { createCompanion, type Line } from './companion.ts';
 import { HostContext, KeptContext } from './Completion.tsx';
 import { EffectsContext, EffectsLayer, useEffects } from './effects/Effects.tsx';
 import { openGame } from './game.ts';
@@ -139,7 +139,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   const state = useStore(game);
   const { phase, roundIndex, run, hint, paused, roundSolved } = state;
   const scene = useMemo(() => sceneFor(activity, library, friend), [activity, library, friend]);
-  const { instruction, recording, task, words, ask } = useInstruction(activity, game);
+  const { instruction, now, whole, words, ask } = useInstruction(activity, game);
   const [companion] = useState(() => createCompanion({ audio, lang, spoken, urlOf: (file) => library.fileUrl(file) }));
   const { line, expression, talking } = useStore(companion);
   const { effects, layer } = useEffects(awake && !settings.reducedMotion, scene.colors);
@@ -162,23 +162,17 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   }, [companion]);
   /** A menu or another window came in the middle of the task. */
   const isCut = useRef(false);
-  /** Grows with every telling. An older one has nothing to add any more. */
-  const tellings = useRef(0);
-  const instruct = useCallback(async () => {
-    const mine = ++tellings.current;
+  const instruct = async (lines: readonly Line[]) => {
     isCut.current = false;
-    await companion.tell({ text: instruction, recording, expression: 'explaining' });
-    if (task && mine === tellings.current && !companion.getState().line) await companion.tell({ text: task, expression: 'explaining' });
+    const isOver = await companion.tell(...lines);
     // Nobody hears the end of it while the page is hidden.
-    if (mine === tellings.current) isCut.current ||= document.hidden;
-  }, [companion, instruction, recording, task]);
+    if (isOver) isCut.current ||= document.hidden;
+  };
+  const begin = useEffectEvent(() => void instruct(now));
   useEffect(() => {
-    void instruct();
-    return () => {
-      tellings.current++;
-      companion.quiet();
-    };
-  }, [instruct, companion, run]);
+    begin();
+    return () => companion.quiet();
+  }, [now, companion]);
   useEffect(() => {
     if (!quiet) audio.music(scene.music);
   }, [audio, scene.music, quiet]);
@@ -194,10 +188,10 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   const isHeld = isAsked || paused;
   useEffect(() => {
     // Whoever has solved the round meanwhile knows what to do.
-    if (!isHeld) return void (isCut.current && !game.getState().roundSolved && instruct());
+    if (!isHeld) return void (isCut.current && !game.getState().roundSolved && begin());
     const { line, talking } = companion.getState();
     // A hidden page is silent already.
-    isCut.current ||= line !== null && (line === instruction || line === task) && (talking || document.hidden);
+    isCut.current ||= line !== null && whole.some(({ text }) => t(text) === t(line)) && (talking || document.hidden);
     return companion.hold();
   }, [isHeld, companion]);
   useEffect(() => {
@@ -352,11 +346,11 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
           ) : (
             <>
               <aside className="zp-guide">
-                <SpeechBubble className="zp-bubble" tail={tall ? 'start' : 'bottom'} live wordy={words !== 'few'} speaking={talking} onListen={instruct}>
+                <SpeechBubble className="zp-bubble" tail={tall ? 'start' : 'bottom'} live wordy={words !== 'few'} speaking={talking} onListen={() => void instruct(whole)}>
                   {t(line ?? instruction)}
                 </SpeechBubble>
                 {/* Touching the friend is what children try first. Everybody else has the button in the bubble. */}
-                <div className="zp-friend" onClick={instruct}>
+                <div className="zp-friend" onClick={() => void instruct(whole)}>
                   <CharacterView id={scene.characterId} expression={expression} talking={talking} look={look} />
                 </div>
                 {phase === 'answer' && !relaxed && (

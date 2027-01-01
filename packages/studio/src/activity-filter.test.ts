@@ -64,6 +64,9 @@ describe('searching for activities', () => {
     expect(shows('لُعْبَةُ الْأَلْوَان', 'ألوان')).toBe(true);
     expect(shows('حَيَوَانَاتُ الْمَزْرَعَة', 'ألوان')).toBe(false);
     expect(shows('حَيَوَانَاتُ الْمَزْرَعَة', 'الحيوانات')).toBe(true);
+    // Arabic writes small words together with the next one, and leaves out a letter of the article.
+    expect(shows('أَسْئِلَةٌ لِلْأَذْكِيَاء', 'الأذكياء')).toBe(true);
+    expect(shows('حُرُوفٌ وَأَلْوَان', 'الألوان')).toBe(true);
   });
   it('has other words only for kinds of games that exist', () => {
     const known = new Set<string>([...ENGINE_IDS, ...CATALOG.templates.map(({ id }) => id)]);

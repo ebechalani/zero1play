@@ -54,14 +54,35 @@ it('ends a draw as a round that is solved, however few tries a teacher allows', 
   expect(hall.api.complete).toHaveBeenCalledTimes(1);
 });
 
-it('asks after a lost match whether to play again, and once more when somebody wants help', async () => {
+it('says the ending again when a menu has cut it off, and only then', async () => {
+  const hall = table({ cat: 0, dog: 0 });
+  const said = () => hall.api.say.mock.calls.length;
+  await vi.waitFor(async () => {
+    await hall.wait(250);
+    expect(said()).toBe(1);
+  });
+  hall.now({ paused: true, held: true });
+  await hall.wait(20_000);
+  expect(hall.api.complete).not.toHaveBeenCalled();
+  hall.now({});
+  expect(said()).toBe(2);
+  await hall.wait(8000);
+  expect(said()).toBe(2);
+  expect(hall.api.complete).toHaveBeenCalledTimes(1);
+});
+
+it('asks after a lost match whether to play again, and once more after a menu or when somebody wants help', async () => {
   const hall = table({ cat: 1, dog: 1 });
   await hall.wait(8000);
   expect(hall.duel().ending).toMatchObject({ result: 'lost', isChoice: true });
   expect(answers(hall)).toEqual([]);
   expect(hall.api.say).toHaveBeenCalledTimes(1);
+  hall.now({ paused: true, held: true });
+  hall.now({});
+  expect(hall.api.say).toHaveBeenCalledTimes(2);
   hall.now({ hint: 1 });
-  expect(hall.api.say.mock.calls).toEqual([hall.api.say.mock.calls[0], hall.api.say.mock.calls[0]]);
+  const [question] = hall.api.say.mock.calls;
+  expect(hall.api.say.mock.calls).toEqual([question, question, question]);
   hall.do(() => hall.duel().goOn());
   await hall.wait(10);
   expect(answers(hall)).toEqual(['played true', 'not-lost false', 'won false']);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRng, EMPTY_CATALOG, LANGS, zResource, type Difficulty, type Lang, type PlanContext } from '@zero1/core';
+import { createRng, EMPTY_CATALOG, LANGS, stripTashkeel, zResource, type Difficulty, type Lang, type PlanContext } from '@zero1/core';
 import { unvowelledWords } from '@zero1/i18n/vowels.ts';
 import { ordersIn } from '@zero1/i18n';
 import { codes, CODES_MODES, type CodesRound } from './logic.ts';
@@ -8,7 +8,7 @@ import { nameOfLetter } from './names.ts';
 import { fromRoman, LARGEST, partsOf, reasonAgainst, stonesUpTo, toRoman, worthOf } from './roman.ts';
 import { taskOf } from './rounds.ts';
 import { PAPER, S } from './strings.ts';
-import { lettersToLearn, signOf, tableOf, wordFor, WORDS } from './tables.ts';
+import { lettersToLearn, saidWord, signOf, tableOf, wordFor, WORDS } from './tables.ts';
 import { judge, learn, limitOf, NEW_HAND, type Hand } from './timing.ts';
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1);
@@ -52,7 +52,17 @@ describe('the tables', () => {
   });
   it('has a name for every Arabic letter, and only words that can be written', () => {
     for (const letter of alphabet.ar) expect(nameOfLetter(letter, 'ar').length).toBeGreaterThan(1);
-    for (const lang of LANGS) for (const code of ['braille', 'morse'] as const) for (const word of WORDS[lang]) expect(wordFor(code, lang, word), word).toBe(word);
+    for (const lang of LANGS) for (const code of ['braille', 'morse'] as const) for (const word of WORDS[lang]) expect(wordFor(code, lang, word), word).toBe(stripTashkeel(word));
+  });
+  it('says its Arabic words with their vowel marks, and writes them without', () => {
+    const written = plan({ mode: 'morse', levels: { 3: { words: true } } }, 3, 1, 'ar').flatMap((round) => ('word' in round ? [round.word] : []));
+    expect(written.length).toBeGreaterThan(3);
+    for (const word of written) {
+      expect(word).toBe(stripTashkeel(word));
+      expect(saidWord('ar', word)).toMatch(/[\u064B-\u0652]/);
+      expect(stripTashkeel(saidWord('ar', word))).toBe(word);
+    }
+    expect(saidWord('en', 'sun')).toBe('sun');
   });
   it('takes the vowel marks off a name, and refuses what is too long or has other letters', () => {
     expect(wordFor('braille', 'ar', 'قَمَر')).toBe('قمر');

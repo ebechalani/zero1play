@@ -76,7 +76,7 @@ function wordsFor(config: CodesConfig, code: Code, ctx: PlanContext): { word: st
     seen.add(word);
     return { word, pictureId: id };
   });
-  return named.length > 0 ? named : WORDS[ctx.lang].map((word) => ({ word }));
+  return named.length > 0 ? named : WORDS[ctx.lang].map((word) => ({ word: wordFor(code, ctx.lang, word)! }));
 }
 
 function wordRounds(config: CodesConfig, code: Code, ctx: PlanContext, count: number, reads: (i: number) => boolean): CodesRound[] {

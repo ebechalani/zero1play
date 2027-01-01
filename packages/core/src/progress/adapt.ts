@@ -13,7 +13,7 @@ export interface LevelInput {
   activity: Pick<Activity, 'id' | 'engine' | 'skills' | 'difficulty' | 'adaptive' | 'ageRange'>;
   /** May contain plays of other children and activities; they are told apart here. */
   attempts: readonly Attempt[];
-  profile: Pick<Profile, 'id' | 'level' | 'age'>;
+  profile: Pick<Profile, 'id' | 'level' | 'age' | 'freeLevels'>;
   /** Nothing can be right or wrong there, so nothing can be too easy. */
   isFree?: boolean;
 }
@@ -22,9 +22,9 @@ export function stepLevel(level: Difficulty, by: 1 | -1): Difficulty {
   return Math.min(3, Math.max(1, level + by)) as Difficulty;
 }
 
-/** May the app move this child up or down in this activity? */
-export function canChangeLevel(activity: Pick<Activity, 'adaptive'>, profile: Pick<Profile, 'level'>): boolean {
-  return activity.adaptive && profile.level === 'auto';
+/** May this child play at another level in this activity? In free play nothing adapts, so its switch means nothing. */
+export function canChangeLevel(activity: Pick<Activity, 'adaptive'>, profile: Pick<Profile, 'level'>, isFree = false): boolean {
+  return (activity.adaptive || isFree) && profile.level === 'auto';
 }
 
 /**
@@ -33,14 +33,15 @@ export function canChangeLevel(activity: Pick<Activity, 'adaptive'>, profile: Pi
  */
 export function chooseLevel({ activity, attempts, profile, isFree = false }: LevelInput): LevelChoice {
   if (profile.level !== 'auto') return { difficulty: profile.level, reason: 'grown-up' };
-  if (!activity.adaptive) return { difficulty: activity.difficulty, reason: 'fixed' };
 
   const own = attempts.filter((play) => play.profileId === profile.id);
   if (isFree) {
     // Only the children themselves know how they like to paint or to write.
-    const last = inOrder(own.filter((play) => play.activityId === activity.id)).at(-1);
-    return last ? { difficulty: last.difficulty, reason: 'steady' } : { difficulty: activity.difficulty, reason: 'start' };
+    const last = profile.freeLevels?.[activity.id] ?? inOrder(own.filter((play) => play.activityId === activity.id)).at(-1)?.difficulty;
+    return last ? { difficulty: last, reason: 'steady' } : { difficulty: activity.difficulty, reason: 'start' };
   }
+  if (!activity.adaptive) return { difficulty: activity.difficulty, reason: 'fixed' };
+
   const judged = judgePlays(inOrder(own.filter((play) => play.activityId === activity.id)));
   const latest = judged.at(-1);
   if (!latest) return { difficulty: startLevel(activity, profile, own), reason: 'start' };

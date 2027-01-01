@@ -60,9 +60,10 @@ function Run({ activity, back, onBack, next, onDone, player, level, onAgain }: R
   const lang = usePlayLang();
   const settings = usePlayerSettings();
   const [muted, setMuted] = useMuted();
-  const mayChange = canChangeLevel(activity, player);
+  const isFreePlay = isFree(activity, app.engines);
+  const mayChange = canChangeLevel(activity, player, isFreePlay);
   const mayChoose = mayChange && hasLevels(activity, app.engines);
-  const [difficulty] = useState(() => level ?? chooseLevel({ activity, attempts: app.progress.getState().attempts, profile: player, isFree: isFree(activity, app.engines) }).difficulty);
+  const [difficulty] = useState(() => level ?? chooseLevel({ activity, attempts: app.progress.getState().attempts, profile: player, isFree: isFreePlay }).difficulty);
   const [resume] = useState(() => {
     const begun = level === null ? app.progress.session(activity.id) : null;
     // A grown-up may have chosen another level since then, and that always wins.
@@ -138,6 +139,8 @@ function Run({ activity, back, onBack, next, onDone, player, level, onAgain }: R
               onChoose: (wanted) => {
                 // The game that was begun is not continued at another level.
                 app.progress.dropSession(activity.id).catch((error: unknown) => console.error('An old game could not be forgotten.', error));
+                // Free play has no end that would be kept, so the level is kept at once.
+                if (isFreePlay) app.profiles.update(player.id, ({ freeLevels }) => ({ freeLevels: { ...freeLevels, [activity.id]: wanted } })).catch((error: unknown) => console.error('The level could not be kept.', error));
                 onAgain(wanted);
               },
             }

@@ -110,12 +110,21 @@ export function useDuel({ play, dealt, match, child, opponent: [partner, setPart
       if (result === 'lost' && !isShared) losses.current++;
       else report();
       api.announce(endingText(t));
-      void heard(api.say(endingText(spoken)), env.speed).then(() => setHeardRun(run));
     },
     outcome !== null && shownRun !== run && !isStill ? LOOK / env.speed : null,
     run,
   );
   const isChoice = isEnded && result === 'lost' && !isShared;
+  /* A menu can cut the last word off. It is said again then, and a question is always asked again. */
+  const say = useEffectEvent(() => heard(api.say(endingText(spoken)), env.speed));
+  const isAsking = isChoice ? !hasLeft : isEnded && heardRun !== run;
+  const isTelling = isAsking && !env.held;
+  useEffect(() => {
+    if (!isTelling) return;
+    let isNewest = true;
+    void say().then(() => isNewest && setHeardRun(run));
+    return () => void (isNewest = false);
+  }, [isTelling, run]);
   // There is nothing to help with any more. Whoever asks for it hears the question once more.
   const askAgain = useEffectEvent(() => isChoice && !hasLeft && void api.say(endingText(spoken)));
   useEffect(() => void (env.hint > 0 && askAgain()), [env.hint]);

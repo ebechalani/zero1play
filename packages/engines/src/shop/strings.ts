@@ -67,7 +67,7 @@ export const WORDS = {
   /** Counts thousands. */
   lira: definePlural('shop.lira', {
     en: { other: '{count} thousand pounds' },
-    fr: { other: '{count} mille livres' },
+    fr: { one: 'mille livres', other: '{count} mille livres' },
     ar: { one: 'أَلْفُ لِيرَة', two: 'أَلْفَا لِيرَة', few: '{count} آلَافِ لِيرَة', many: '{count} أَلْفَ لِيرَة', other: '{count} أَلْفِ لِيرَة' },
   }),
 };

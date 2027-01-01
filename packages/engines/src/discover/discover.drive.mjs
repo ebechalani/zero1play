@@ -81,6 +81,8 @@ check('fingers turn the pages', demo('TwoLanguages', '&lang=ar'), async (table) 
   await page.waitForFunction(() => document.querySelectorAll('.di-prints [data-done]').length === 2);
   await table.swipe({ x: x + 90, y }, { x: x - 90, y });
   await page.waitForFunction(() => document.querySelector('.di-turn').getAttribute('aria-disabled') === 'true');
+  // A browser takes a tap right after a swipe for the end of the swipe. No hand is that fast.
+  await page.waitForTimeout(400);
   for (let i = 0; i < count; i++) await table.tap(page.locator('.di-go'));
   await once(table);
 }, FINGERS);

@@ -48,11 +48,15 @@ export function searchText(item: Findable, library: Library, pictures: string[])
   return searchKey([...names.flatMap((name) => Object.values(name ?? {})), kind.more].join(' '));
 }
 
+/** What Arabic writes at the beginning of a word, where the article was or would be: "للأذكياء", "وسودوكو". */
+const JOINED = ['', 'لل', 'و', 'ف', 'ب', 'ك', 'ل'];
+
 /**
  * Whether a text from `searchText` has this word. Who looks for "السودوكو" finds "سودوكو", too, but only where
  * a word begins: "ألوان" has no article, and its rest is also the end of "حيوان".
  */
-export const hasWord = (text: string, word: string): boolean => text.includes(word) || (word.startsWith('ال') && word.length > 4 && ` ${text}`.includes(` ${word.slice(2)}`));
+export const hasWord = (text: string, word: string): boolean =>
+  text.includes(word) || (word.startsWith('ال') && word.length > 4 && JOINED.some((letters) => ` ${text}`.includes(` ${letters}${word.slice(2)}`)));
 
 export function matches(item: Findable, text: string, filter: Filter): boolean {
   const { worldId, engineId, age } = filter;

@@ -11,7 +11,8 @@ export function useMoneyWords(money: Money) {
     const { unit } = SYSTEMS[money];
     const say = (amount: number): string => {
       if (money === 'play') return n(amount);
-      if (money === 'lira') return spokenCount(WORDS.lira, amount / unit);
+      // Nobody counts thousands on an empty tray.
+      if (money === 'lira') return amount === 0 ? n(0) : spokenCount(WORDS.lira, amount / unit);
       const [units, cents] = [Math.floor(amount / unit), amount % unit];
       const [large, small] = [spokenCount(WORDS[money], units), spokenCount(WORDS.cent, cents)];
       if (cents === 0) return large;

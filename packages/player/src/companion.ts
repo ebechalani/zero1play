@@ -19,11 +19,16 @@ export interface Line {
   recording?: FileRef | null;
   /** How long the line stays at least. By default, as long as it takes to read it. */
   holdMs?: number;
+  /** Asked when its turn comes after another line. Nobody has to hear what is done by then. */
+  isLate?(): boolean;
 }
 
 export interface Companion extends StoreApi<CompanionState> {
-  /** Says a line and resolves when it is over. A newer line takes the place of an older one. */
-  tell(line: Line): Promise<void>;
+  /**
+   * Says a line, or several one after the other, and resolves when they are over. Newer ones take their place,
+   * and then it resolves with false. The words of the game wait for the last of them.
+   */
+  tell(...lines: readonly Line[]): Promise<boolean>;
   /** Shows a feeling for a moment, without words. */
   react(expression: Expression, ms?: number): void;
   /**
@@ -78,26 +83,35 @@ export function createCompanion({ audio, lang, spoken, urlOf }: CompanionOptions
   }
 
   return Object.assign(store, {
-    async tell({ text, expression = 'explaining', recording, holdMs }: Line) {
+    async tell(...lines: readonly Line[]) {
       const mine = ++newest;
       const isNewest = () => mine === newest;
       clearTimeout(feeling);
-      const words = spoken(text);
-      store.setState({ line: text, expression, talking: false });
-      const enoughTime = wait(holdMs ?? readingTime(words));
+      let enoughTime: Promise<void> | undefined;
       const speak = async () => {
-        const url = await find(recording);
-        while (menu) await menu;
-        if (!isNewest()) return;
-        store.setState({ talking: true });
-        await audio.say(words, lang, { recording: url });
+        for (const { text, expression = 'explaining', recording, holdMs, isLate } of lines) {
+          if (enoughTime) await enoughTime;
+          if (!isNewest()) return;
+          if (enoughTime && isLate?.()) continue;
+          const words = spoken(text);
+          store.setState({ line: text, expression, talking: false });
+          enoughTime = wait(holdMs ?? readingTime(words));
+          const url = await find(recording);
+          while (menu) await menu;
+          if (!isNewest()) return;
+          store.setState({ talking: true });
+          await audio.say(words, lang, { recording: url });
+          if (!isNewest()) return;
+          store.setState({ talking: false });
+        }
       };
       await (telling = speak());
-      if (!isNewest()) return;
+      if (!isNewest()) return false;
       telling = null;
-      store.setState({ talking: false });
       await enoughTime;
-      if (isNewest()) store.setState(REST);
+      if (!isNewest()) return false;
+      store.setState(REST);
+      return true;
     },
     react(expression: Expression, ms = 1600) {
       clearTimeout(feeling);

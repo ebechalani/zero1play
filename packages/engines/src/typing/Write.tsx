@@ -28,7 +28,7 @@ function toolsIn({ width, height }: { width: number; height: number }) {
 
 /** A sheet of paper. A child writes what it likes, and nobody corrects it. */
 export function Write({ config, env, api }: StageProps<TypingConfig, WriteRound>) {
-  const { t, n, lang, dir } = useLocale();
+  const { t, n, lang, dir, spoken } = useLocale();
   const audio = useAudio();
   const [text, setText] = useState('');
   const [letterCase, setLetterCase] = useState<'lower' | 'upper'>('lower');
@@ -74,7 +74,7 @@ export function Write({ config, env, api }: StageProps<TypingConfig, WriteRound>
   // The page may hold the name of a child. Only a voice that lives in this device may read it.
   const reading = useRef<Promise<unknown>>(null);
   const read = () => {
-    const saying = audio.say(text, lang, { toStrangers: t(S.lovely) });
+    const saying = audio.say(text, lang, { toStrangers: spoken(S.lovely) });
     reading.current = saying;
     void saying.then(() => {
       if (reading.current === saying) reading.current = null;

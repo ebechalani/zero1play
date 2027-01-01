@@ -7,7 +7,7 @@ import { nameOfLetter, written } from './names.ts';
 import { LetterRow, Meaning, Panel, Purpose, Table, TableButton } from './Panel.tsx';
 import { Beats, Cell, Sign } from './signs.tsx';
 import { S } from './strings.ts';
-import { signOf } from './tables.ts';
+import { saidWord, signOf } from './tables.ts';
 import { useHintFor, useSaidEnding, useSolution } from './useRound.ts';
 import { useSignal } from './useSignal.ts';
 
@@ -34,7 +34,7 @@ export function ReadSigns({ round: { code, word, choices, signs, pictureId }, en
   const signal = useSignal(code === 'morse' ? sign : '', at, !isOver && !env.paused, env, api);
   const picture = pictureId ? env.resource(pictureId) : undefined;
 
-  const say = () => (picture ? api.sayResource(picture) : api.say(isWord ? word : nameOfLetter(word, lang)));
+  const say = () => (picture ? api.sayResource(picture) : api.say(isWord ? saidWord(lang, word) : nameOfLetter(word, lang)));
   useSaidEnding(isSolved, say, env, api);
   const steps = useSolution({ steps: isWord ? letters.length - at : 0, onStep: (step) => api.note(64 + 2 * step, { instrument: 'marimba' }), say, text: t(S.shown, { name: word }) }, env, api);
   const known = at + steps;

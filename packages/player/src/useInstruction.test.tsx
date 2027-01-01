@@ -21,7 +21,7 @@ function open(change: Partial<Activity> = {}, difficulty: Difficulty = 1) {
   const { game, issue } = openGame({ activity, library, lang: 'en', numerals: 'western', difficulty, seed: 3 });
   if (issue) throw new Error(issue.en);
   const inEnglish = ({ children }: { children: ReactNode }) => <LocaleProvider lang="en">{children}</LocaleProvider>;
-  return { game: game!, ...renderHook(() => useInstruction(activity, game!), { wrapper: inEnglish }) };
+  return { game: game!, activity, ...renderHook((now: Activity) => useInstruction(now, game!), { wrapper: inEnglish, initialProps: activity }) };
 }
 
 it('keeps a second question in the bubble until the round is over', () => {
@@ -48,31 +48,70 @@ it('asks the first question again when somebody goes back to a round', () => {
   expect(result.current.instruction).toBe(LEFT);
 });
 
-it('adds what only this round asks for when somebody has written one sentence for all of them', () => {
+const SENTENCE = 'Good night, everybody!';
+const OFF = 'Everybody is sleepy. Let’s turn off all the lights!';
+const ON = 'It’s party time! Let’s light up every window!';
+const VOICE = { path: 'files/voice.webm', mime: 'audio/webm' } as never;
+
+/** What the friend says in every round by itself. A star stands for the recorded voice. */
+function told(change: Partial<Activity>, difficulty: Difficulty) {
+  const { game, result } = open(change, difficulty);
+  let before: unknown;
+  const lines = game.rounds().map((_, round) => {
+    act(() => game.goTo(round));
+    const { now } = result.current;
+    const isNew = now !== before;
+    before = now;
+    return isNew ? now.map(({ text, recording }) => (recording ? '*' : text.en)) : [];
+  });
+  return { lines, result };
+}
+
+it('says what somebody has written for the whole game once, and then only what changes', () => {
   // At the third level some rounds want all lights off, and others all lights on.
-  const tasks = (change: Partial<Activity>, difficulty: Difficulty) => {
-    const { game, result } = open(change, difficulty);
-    return game.rounds().map((_, round) => {
-      act(() => game.goTo(round));
-      return result.current.task?.en ?? null;
-    });
-  };
-  const own = { instructions: { en: 'Good night, everybody!' } };
-  const added = tasks(own, 3);
-  expect(new Set(added)).toEqual(new Set(['Everybody is sleepy. Let’s turn off all the lights!', 'It’s party time! Let’s light up every window!']));
-  // Also when the sentence is only heard.
-  expect(tasks({ voice: { en: { path: 'files/voice.webm', mime: 'audio/webm' } as never } }, 3)).toEqual(added);
+  const { lines } = told({}, 3);
+  expect(new Set(lines.flat())).toEqual(new Set([OFF, ON]));
+  // Every change is said, also the way back.
+  expect(lines.filter((line) => line.length > 0).length).toBeGreaterThan(2);
+  const own = told({ instructions: { en: SENTENCE } }, 3).lines;
+  expect(own[0][0]).toBe(SENTENCE);
+  // The sentence may say already what the first round wants. From then on nothing is missing.
+  expect(own.slice(1)).toEqual(lines.slice(1));
+  expect(told({ voice: { en: VOICE } }, 3).lines.slice(1)).toEqual(lines.slice(1));
   // At the first level every round wants the same, and the teacher has said that.
-  expect(new Set(tasks(own, 1))).toEqual(new Set([null]));
-  // Here the engine speaks for itself, also because the teacher wrote in another language.
-  expect(new Set(tasks({}, 3))).toEqual(new Set([null]));
-  expect(new Set(tasks({ instructions: { fr: 'Bonne nuit !' } }, 3))).toEqual(new Set([null]));
+  expect(told({ instructions: { en: SENTENCE } }, 1).lines.flat()).toEqual([SENTENCE]);
+  expect(told({ voice: { en: VOICE } }, 1).lines.flat()).toEqual(['*']);
+  // Here the engine speaks for itself, because the teacher wrote in another language.
+  expect(told({ instructions: { fr: 'Bonne nuit !' } }, 3).lines).toEqual(lines);
 });
 
-it('does not play the recorded voice of the instruction for a second question', () => {
-  const voice = { path: 'files/voice.webm', mime: 'audio/webm' } as never;
-  const { result } = open({ voice: { en: voice } });
-  expect(result.current.recording).toBe(voice);
+it('repeats both sentences for whoever wants to hear the task again, and shows what this round asks for', () => {
+  const { lines, result } = told({ instructions: { en: SENTENCE } }, 3);
+  const last = lines.flat().at(-1);
+  expect(result.current.whole.map(({ text }) => text.en)).toEqual([SENTENCE, last]);
+  expect(result.current.instruction.en).toBe(last);
+});
+
+it('follows while a teacher is still writing, and tells nothing again when only something else changes', () => {
+  const { activity, result, rerender } = open({ instructions: { en: 'Good' } });
+  rerender({ ...activity, instructions: { en: SENTENCE } });
+  expect(result.current.instruction.en).toBe(SENTENCE);
+  const { now } = result.current;
+  rerender({ ...activity, title: { en: 'The night' }, instructions: { en: SENTENCE } });
+  expect(result.current.now).toBe(now);
+  rerender({ ...activity, instructions: {} });
+  expect(result.current.instruction.en).toBe(OFF);
+});
+
+it('does not say the sentence for the whole game again after a second question', () => {
+  const { game, result } = open({ instructions: { en: SENTENCE }, voice: { en: VOICE } });
+  expect(result.current.now).toEqual([{ text: { en: SENTENCE }, recording: VOICE }]);
   act(() => result.current.ask(LEFT));
-  expect(result.current.recording).toBeNull();
+  expect(result.current.now).toEqual([expect.objectContaining({ text: LEFT })]);
+  expect(result.current.whole).toBe(result.current.now);
+  act(() => game.goTo(1));
+  expect(result.current.now.map(({ text, recording }) => [text.en, recording])).toEqual([[OFF, undefined]]);
+  // Whoever plays once more begins at the beginning.
+  act(() => game.restart());
+  expect(result.current.now.map(({ text }) => text.en)).toEqual([SENTENCE]);
 });

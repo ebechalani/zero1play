@@ -5,19 +5,27 @@ import { CATALOG } from '@zero1/content';
 import { createActivity, type Library } from '@zero1/core';
 import type { StageApi } from '@zero1/engine-sdk';
 import { ENGINES } from '@zero1/engines/logic.ts';
-import { StrictMode } from 'react';
+import { StrictMode, useEffect } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { engineView } from './GameStage.tsx';
 import { Player } from './Player.tsx';
 
 let api: StageApi;
+/** What the game itself asks as soon as a round begins. */
+let question = '';
 const Stage = (props: { api: StageApi }) => {
   api = props.api;
+  useEffect(() => {
+    if (question) void api.say(question);
+  }, []);
   return null;
 };
 vi.mock('@zero1/engines/views.ts', () => ({ loadEngineView: async () => ({ Stage }) }));
 
-beforeEach(() => void vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] }));
+beforeEach(() => {
+  question = '';
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+});
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
@@ -147,6 +155,44 @@ it('adds what only this round asks for to the sentence of a teacher, and repeats
   await press(/^Hard/);
   await pass(7000);
   expect(said).toEqual([TASK, expect.stringMatching(ROUND), MENU, TASK, expect.stringMatching(ROUND)]);
+});
+
+it('lets the question of the game wait until both sentences are over', async () => {
+  question = 'Where is the moon?';
+  const { said } = await open({ level: 3 });
+  await pass(12_000);
+  expect(said).toEqual([expect.stringMatching(/^(Everybody|It’s party time)/), question]);
+});
+
+it('does not ask for what was done while the teacher was still talking', async () => {
+  const { said } = await open({ level: 3 });
+  await pass(1000);
+  act(() => api.markSolved());
+  void api.say('Two');
+  await pass(8000);
+  expect(said).toEqual(['Two']);
+});
+
+it('says in the later rounds only what is new there', async () => {
+  const { said } = await open({ level: 3 });
+  await pass(7000);
+  const asks = [said.at(-1)!];
+  for (let round = 1; round < 6; round++) {
+    said.length = 0;
+    await act(async () => {
+      api.markSolved();
+      api.complete();
+    });
+    await pass(3500);
+    // The praise, and then the task if it is another one.
+    const [, ...rest] = said;
+    expect(rest.length).toBeLessThan(2);
+    expect(rest).not.toContain(asks.at(-1));
+    asks.push(rest[0] ?? asks.at(-1)!);
+    await pass(5000);
+  }
+  expect(asks).not.toContain(TASK);
+  expect(new Set(asks).size).toBe(2);
 });
 
 it('does not give the task again to whoever stops playing', async () => {

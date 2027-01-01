@@ -237,6 +237,10 @@
 .home-logo img { width: 100%; }
 /* Like the name on the cover of a book. It hangs below the logo and goes wherever the logo goes. */
 .home-credit { position: absolute; inset-block-start: 100%; inset-inline-start: 50%; width: max-content; margin: 0.15em 0 0; translate: calc(-50% * var(--dir)); font-size: max(1rem, calc(var(--u) * 16)); font-weight: 600; line-height: 1.25; text-align: center; text-wrap: balance; pointer-events: none; }
+/* Two questions reach up to the logo. The first is asked only once. For the other one, which is asked every day, the logo makes room. */
+.home-scene:has(.welcome-companion) .home-credit { display: none; }
+.home-scene:has(.home-faces) .home-logo { --x: 67; }
+.home-scene:has(.home-faces) .home-credit { max-width: 15em; }
 .home-play { --x: 50; --y: 89; --w: 290; }
 .home-all { --x: 50; --y: 99; }
 .home-zero { --x: 31.6; --y: 91; --w: 296; }
@@ -258,6 +262,7 @@
   .home-sign { --sign: 23; }
   .home-play .home-sign { --sign: 42; }
   .home-logo { --y: 23.5; --w: 264; }
+  .home-scene:has(.home-faces) .home-logo { --x: 70; --y: 21.5; }
   .home-play { --y: 86; --w: 240; }
   .home-all { --y: 95.5; }
   .home-zero { --x: 32.4; --y: 87.5; --w: 230; }
@@ -351,7 +356,7 @@
   .home-say:has(.home-faces) .home-bubble { margin: 0; padding: 0.5rem 0.5rem 0.4rem; }
   .home-faces { display: flex; gap: 0; margin-block-start: 0.25rem; }
   .home-scene:has(.home-faces) .home-logo { --x: 19; --y: 8.8; --w: 124; }
-  .home-scene:has(.welcome-languages, .welcome-companion) .home-credit { display: none; }
+  .home-scene:has(.welcome-languages) .home-credit { display: none; }
   .home-scene:has(.home-faces) .home-play { --y: 50.4; }
   .home-scene:has(.home-faces) .home-friend { --y: 50; }
   /* They hang below the word of the big button, so more lines never cover it. */
@@ -401,8 +406,17 @@
   .welcome-actions .z1-toy { --cap: 3rem; font-size: 1.125rem; }
 }
 
-/* With large letters a phone has no room for it. The page about the app says it as well. */
-@container home (width < 21rem) or (height < 21rem) {
+/* With large letters there is not always room for it, and nobody wants half a sentence. The page about the app says it as well. */
+@container home (width < 21rem) or (height < 21rem) or ((aspect-ratio >= 1) and (height >= 480px) and ((height < 30rem) or ((width < 50rem) and (height < 36rem)))) {
+  .home-credit { display: none; }
+}
+@container home (width < 67rem) {
+  .home-scene:has(.home-faces) .home-credit { display: none; }
+}
+@container home (aspect-ratio < 1) and (width >= 600px) and (width < 34rem) {
+  .home-scene:has(.welcome-languages) .home-credit { display: none; }
+}
+@container home (aspect-ratio < 1) and (width >= 600px) and (width < 30rem) {
   .home-credit { display: none; }
 }
 
