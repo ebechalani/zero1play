@@ -36,11 +36,11 @@ export function useGo() {
   );
 }
 
-/** Back to where `?from=` says, otherwise to `fallback`. Always inside the app. */
-export function useGoBack(fallback: string) {
+/** Back to where `?from=` says, otherwise to `fallback`. Always inside the app. A screen that keeps its place itself gives its own `from`. */
+export function useGoBack(fallback: string, own?: string) {
   const go = useGo();
   const [params] = useSearchParams();
-  const from = params.get('from');
+  const from = own ?? params.get('from');
   const target = from?.startsWith('/') && !from.startsWith('//') ? from : fallback;
   return useCallback((origin?: Origin) => go(target, { origin, direction: 'out', replace: true }), [go, target]);
 }

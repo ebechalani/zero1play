@@ -198,7 +198,8 @@ What the children find:
 | **Stars** | One to three at the end of each game. They open presents: badges, and things for the child's own room in **My world**. |
 | **Album** | A finished painting is kept. It hangs in the album in **My world**, where the child can look at it, save it as a picture, print it, hang it up in the room, or throw it away. The newest 60 pictures of each child stay. |
 | **Going on later** | A game that was left waits where it was. |
-| **All the games** | The button with four small squares: on the map it shows every game, on an island all the games of this island. The magnifier finds games by title, by kind (chess, puzzle, memory) and by picture. |
+| **All the games** | The button with four small squares, on the start page and on the map (on a phone only on the map). The games stand in rows: first those of your class, then the new ones, then one row for each kind, such as numbers, words or board games. Tap the name of a row to see all of it. On an island the same button shows the games of this island. The magnifier finds games by title, by kind (chess, puzzle, memory) and by picture. |
+| **The games of your class** | What a teacher or a parent has made is easy to see. The newest game waits on the start page, beside One. Three of them float on the map around the island **My Classroom**, and one tap starts them. They wear the sign **New** for four weeks, or until the child has played them. |
 | **New games** | They wear a pink sign, **New**, until the child has played them to the end. A pink number on the map says how many wait on an island. In **All the games**, the pink button shows them all at once. |
 | **Playing against somebody** | On the island **Game Garden**, children play board games against Zero or One, or against a friend who sits beside them. The small switch beside the board, with the two pictures, changes between the two. |
 | **Zero1 Packs** | More games in sets, such as kindergarten, the Arabic alphabet, French words and Lebanon. The button is on the start page. |
@@ -268,7 +269,7 @@ board and the worksheet are in this menu too, and also:
 | | |
 | --- | --- |
 | **Save as a file** | A `.zero1` file for a colleague or another computer. There, **Open a file** in My activities brings it in. |
-| **Hide from children** | A finished game stands on the island **My Classroom** at once. This takes it away from there, and **Show to children** brings it back. |
+| **Hide from children** | A finished game is there for the children at once: on the start page, on the map, on the island **My Classroom** and in the first row of **All the games**. This takes it away, and **Show to children** brings it back. |
 | **Earlier versions** | The last twenty versions of the game, if a change was a mistake. |
 
 ## 10. New versions

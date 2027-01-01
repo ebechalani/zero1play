@@ -59,6 +59,13 @@ export const STORY_PLACES: readonly Box[] = [
   [1130, 860, 160],
 ];
 
+/** Where the newest games of the classroom wait, around its island. */
+export const CLASS_PLACES: readonly Box[] = [
+  [1832, 938, 150],
+  [2244, 944, 140],
+  [1838, 1168, 124],
+];
+
 export type Movement = 'float' | 'bob' | 'glide' | 'drift' | 'none';
 export interface Sight {
   name: MapPropName;

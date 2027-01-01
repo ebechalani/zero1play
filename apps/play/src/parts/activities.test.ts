@@ -1,8 +1,8 @@
 // How children move through worlds, lessons and packs.
 import { describe, expect, it } from 'vitest';
 import { activity, lesson } from '@zero1/core/content/test-kit.ts';
-import type { Activity, Attempt, Library } from '@zero1/core';
-import { activityAfter, CLASSROOM, lessonActivities, packActivities, pathOf, worldActivities } from './activities.ts';
+import type { Activity, Attempt, Library, Mission, Sequence } from '@zero1/core';
+import { activityAfter, CLASSROOM, lessonActivities, madeHere, packActivities, pathOf, worldActivities } from './activities.ts';
 
 const inFarm = (id: string, order: number, changes: Partial<Activity> = {}) =>
   activity(id, [], { worldId: 'farm', order, languages: ['en', 'fr', 'ar'], status: 'published', ...changes });
@@ -82,6 +82,43 @@ describe('what comes after a game', () => {
     const everything = ['a', 'b', 'english', 'final'].map((id) => played(id, 2));
     expect(after('final', '/worlds/farm', everything)).toBeUndefined();
     expect(after('b', '/worlds/farm', everything)).toBe('english');
+  });
+});
+
+describe('what somebody has made here', () => {
+  const NOON = Date.parse('2026-06-30T12:00:00Z');
+  const day = (ago: number) => new Date(NOON - ago * 86_400_000).toISOString();
+  const own = (id: string, ago: number, changes: Partial<Activity> = {}) => inFarm(id, 0, { worldId: null, origin: 'teacher', updatedAt: day(ago), ...changes });
+  const plan = (id: string, ago: number, games: string[]): Sequence => ({ ...lesson(id, games), updatedAt: day(ago) });
+  const shelves = {
+    activities: [own('unfinished', 0, { status: 'draft' }), own('fresh', 1), own('last-month', 40)],
+    lessons: [plan('monday', 2, ['fresh', 'last-month']), plan('nothing-left', 0, ['deleted'])],
+    stories: [{ id: 'rocket', title: {}, status: 'published', updatedAt: day(3) } as Mission],
+  };
+  const classroom = {
+    library: app.library,
+    workshop: {
+      getState: () => shelves,
+      activity: (id: string) => shelves.activities.find((one) => one.id === id),
+      lesson: (id: string) => shelves.lessons.find((one) => one.id === id),
+    },
+  } as unknown as Parameters<typeof madeHere>[0];
+  const made = (attempts: Attempt[] = [], stories: string[] = []) => madeHere(classroom, attempts, stories, NOON).map(({ kind, id, isNew }) => `${kind} ${id}${isNew ? ' new' : ''}`);
+
+  it('has the newest first, and is new for four weeks', () => {
+    expect(made()).toEqual(['game fresh new', 'lesson monday new', 'story rocket new', 'game last-month']);
+  });
+
+  it('is not new any more for a child who has come to its end', () => {
+    expect(made([played('fresh', 0, false)])[0]).toBe('game fresh new');
+    expect(made([played('fresh', 1)], ['rocket'])).toEqual(['game fresh', 'lesson monday new', 'story rocket', 'game last-month']);
+    expect(made([played('fresh', 1), played('last-month', 3)])).toContain('lesson monday');
+  });
+
+  it('goes on with the next one, from the map and from the list of all games', () => {
+    const next = (id: string, from: string) => activityAfter(classroom, classroom.workshop.activity(id)!, from, 'en', [played(id, 3)])?.id;
+    for (const from of ['/worlds', '/worlds/my-classroom', '/browse?world=my-classroom&at=fresh', '/browse?part=my-classroom&at=fresh']) expect(next('fresh', from), from).toBe('last-month');
+    expect(next('last-month', '/worlds')).toBe('fresh');
   });
 });
 

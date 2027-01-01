@@ -30,6 +30,7 @@ const SCREENS: readonly (readonly [name: string, path: string | ((own: Own) => s
   ['a world full of new games', '/worlds/game-garden'],
   ['a game', '/play/count-the-fruit'],
   ['all games', '/browse'],
+  ['the board games', '/browse?group=strategy'],
   ['the newest games', '/browse?new=1'],
   ['my classroom', '/worlds/my-classroom'],
   ['the games of a world', '/browse?world=letter-forest'],

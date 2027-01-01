@@ -2,8 +2,12 @@ import { useEffect } from 'react';
 import { Avatar, HomePlace, HOUSE_WINDOW, Icon } from '@zero1/art';
 import { useLocale } from '@zero1/i18n';
 import { useActiveProfile, useApp, useContent, useSettings } from '@zero1/runtime';
+import { ToyButton } from '@zero1/ui';
 import { useGo } from '../../app/navigation.ts';
+import { paths } from '../../app/paths.ts';
 import { useSpeak } from '../../app/sound.ts';
+import { placeOf } from '../worlds/place.ts';
+import { K as WORLDS } from '../worlds/strings.ts';
 import { useNear, type Spot } from './guide.ts';
 import { PLACE_IDS, PLACES, type PlaceId } from './places.ts';
 import { K } from './strings.ts';
@@ -57,6 +61,30 @@ export function Place({ id, lit, quiet, onNear, onLeave }: SpotProps & { id: Pla
         {t(name)}
       </span>
     </button>
+  );
+}
+
+/** Below the big button: every game on one list. On phones the map leads there, which needs its room here. */
+export function AllGames({ quiet, onLeave }: Pick<SpotProps, 'quiet' | 'onLeave'>) {
+  const { t } = useLocale();
+  const go = useGo();
+  const speak = useSpeak();
+  const { leave, handlers } = useNear(WORLDS.allGames, quiet);
+  return (
+    <ToyButton
+      icon="grid"
+      color="white"
+      className="home-at home-all"
+      onClick={(event) => {
+        leave();
+        onLeave();
+        void speak(WORLDS.allGames);
+        void go(placeOf({ from: paths.home }), { origin: event });
+      }}
+      {...handlers}
+    >
+      {t(WORLDS.allGames)}
+    </ToyButton>
   );
 }
 

@@ -5,8 +5,13 @@ parents: what is possible now, and not how it was built. The newest version stan
 
 ## 0.7.1
 
-- **New games are easy to find.** They wear a pink sign, **New**, until a child has played them. Pink numbers on
-  the map say how many wait on each island, and **All the games** has a button that shows all of them together.
+- **The games that you make are easy to find.** The newest one waits for the children on the start page. Others
+  float on the map beside the island **My Classroom**, and one tap starts them. On that island, and in the first
+  row of **All the games**, they stand together, the newest first.
+- **All the games in rows:** first those of your class, then the new ones, then one row for each kind, such as
+  numbers, words and sounds, or board games. The button for it is on the start page and on the map.
+- **New games wear a pink sign, New,** until a child has played them. Pink numbers on the map say how many wait
+  on each island.
 - **The search knows what a game is called:** "chess", "checkers", "puzzle" or "braille" finds every game of this
   kind, in English, French and Arabic.
 

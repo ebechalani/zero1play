@@ -11,11 +11,11 @@ import { playersOf, usePlayer } from '../../parts/players.ts';
 import { K as PLAYERS } from '../players/strings.ts';
 import { useCarryOn } from './carry-on.ts';
 import { GrownUps, Player, Settings } from './Corners.tsx';
-import { CarryOnCard, Friends, Greeting } from './Friends.tsx';
+import { CarryOnCard, Friends, Greeting, INVITATIONS } from './Friends.tsx';
 import { tour, useGaze, useLife, useTalk, type Line, type Spot } from './guide.ts';
 import { Foreground, Land, useDepth } from './Land.tsx';
 import { Ring, useIsStart, useOpening } from './Opening.tsx';
-import { ComingPlaces, Place } from './Place.tsx';
+import { AllGames, ComingPlaces, Place } from './Place.tsx';
 import { PLACE_IDS, type PlaceId } from './places.ts';
 import { K } from './strings.ts';
 import { Welcome } from './Welcome.tsx';
@@ -100,7 +100,7 @@ function Inside({ player, root, isStart, isStill }: InsideProps) {
   };
   const listen = () => {
     const lines = faces ? [greeting] : tour(greeting);
-    if (offer && !faces) lines.push({ who: 'one', text: offer.kind === 'game' ? K.keepPlaying : K.nextGame, about: 'carry' });
+    if (offer && !faces) lines.push({ who: 'one', text: INVITATIONS[offer.why], about: 'carry' });
     void say(lines);
   };
 
@@ -111,6 +111,7 @@ function Inside({ player, root, isStart, isStill }: InsideProps) {
     <>
       <nav aria-label={t(K.places)}>
         {place(play)}
+        <AllGames quiet={line !== null} onLeave={hush} />
         {line?.who === 'one' && !line.about ? (
           <SpeechBubble tail="bottom" live className="home-at home-one-says">
             {t(line.text)}

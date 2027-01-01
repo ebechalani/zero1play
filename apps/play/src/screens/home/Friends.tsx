@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Avatar, Icon, Mascot } from '@zero1/art';
 import type { Expression, Profile } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
-import { ActivityCover } from '@zero1/player';
 import { useApp } from '@zero1/runtime';
 import { RoundButton, SpeechBubble } from '@zero1/ui';
 import { useGo } from '../../app/navigation.ts';
 import { paths } from '../../app/paths.ts';
 import { COMPANIONS } from '../../parts/CompanionPicker.tsx';
+import { CoverOf, wayTo } from '../../parts/Playable.tsx';
 import { K as PLAYERS } from '../players/strings.ts';
 import type { CarryOn } from './carry-on.ts';
 import { useNear, type Friend, type Line, type Mood } from './guide.ts';
@@ -108,20 +108,23 @@ function Faces({ faces, onChoose }: { faces: Profile[]; onChoose(profile: Profil
   );
 }
 
+/** What One says about the card. */
+export const INVITATIONS = { game: K.keepPlaying, made: K.newInClass, path: K.nextGame };
+
 /** One offers to go on where the child stopped. */
 export function CarryOnCard({ offer, lit, quiet, onNear, onLeave }: SpotProps & { offer: CarryOn }) {
-  const { activity, kind, from } = offer;
+  const { what, why, from } = offer;
   const { t } = useLocale();
   const { audio } = useApp();
   const go = useGo();
-  const { isNear, leave, handlers } = useNear(activity.title, quiet);
+  const { isNear, leave, handlers } = useNear(what.title, quiet);
   useEffect(() => {
     if (!isNear) return;
     onNear('carry');
     return () => onNear(null);
   }, [isNear, onNear]);
-  const title = t(activity.title);
-  const invitation = t(kind === 'game' ? K.keepPlaying : K.nextGame);
+  const title = t(what.title);
+  const invitation = t(INVITATIONS[why]);
   return (
     <button
       type="button"
@@ -132,12 +135,12 @@ export function CarryOnCard({ offer, lit, quiet, onNear, onLeave }: SpotProps & 
         leave();
         onLeave();
         audio.sfx('open');
-        void go(paths.play(activity.id, from), { origin: event });
+        void go(wayTo(what, from), { origin: event });
       }}
       {...handlers}
     >
       <span className="home-carry-picture">
-        <ActivityCover activity={activity} plain className="home-carry-cover" />
+        <CoverOf what={what} plain className="home-carry-cover" />
         <span className="home-carry-play">
           <Icon name="play" />
         </span>

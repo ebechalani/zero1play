@@ -112,6 +112,9 @@
 .home-play:is(:hover, :focus-visible, :active, [data-lit]) > .z1-home { animation: none; }
 @keyframes home-invite { 0%, 62%, 100% { transform: none; } 74% { transform: scale(1.045, 0.97); } 86% { transform: translateY(-3%) scale(0.985, 1.03); } }
 
+.home-all.z1-toy { --cap: max(2.75rem, calc(var(--u) * 46)); --lip: 0.3125rem; z-index: 3; width: max-content; font-size: max(1.125rem, calc(var(--u) * 22)); }
+.home-all .z1-toy-cap { padding-block: 0; }
+
 /* ---------- Zero and One ---------- */
 
 .home-friend { z-index: 2; padding: 0; border: 0; background: none; touch-action: manipulation; }
@@ -231,7 +234,8 @@
 
 .home-logo { --x: 50; --y: 21.5; --w: 290; margin: 0; transition: opacity 240ms; }
 .home-logo > img { width: 100%; }
-.home-play { --x: 50; --y: 91.5; --w: 300; }
+.home-play { --x: 50; --y: 89; --w: 290; }
+.home-all { --x: 50; --y: 99; }
 .home-zero { --x: 31.6; --y: 91; --w: 296; }
 .home-one { --x: 69.2; --y: 91; --w: 296; }
 .home-create { --x: 12.6; --y: 52.6; --w: 298; }
@@ -251,7 +255,8 @@
   .home-sign { --sign: 23; }
   .home-play .home-sign { --sign: 42; }
   .home-logo { --y: 23.5; --w: 264; }
-  .home-play { --y: 88; --w: 248; }
+  .home-play { --y: 86; --w: 240; }
+  .home-all { --y: 95.5; }
   .home-zero { --x: 32.4; --y: 87.5; --w: 230; }
   .home-one { --x: 69.6; --y: 87.5; --w: 230; }
   .home-create { --x: 13.6; --y: 49; --w: 240; }
@@ -276,6 +281,7 @@
   .home-scene { --bw: 768; --bh: 1024; --hz: 35; --md: 42; --l: calc(var(--u) * 0.84); --top: min(var(--edge), max(16px, calc(var(--u) * 17))); }
   .home-logo { --y: 21.5; --w: 280; }
   .home-play { --y: 79.5; --w: 290; }
+  .home-all { --y: 88; }
   .home-zero { --x: 18.6; --y: 76.4; --w: 262; }
   .home-one { --x: 82; --y: 76.4; --w: 262; }
   .home-create { --x: 19; --y: 37.6; --w: 246; }
@@ -321,6 +327,7 @@
   .home-play .home-sign { --sign: 32; font-size: min(max(1.75rem, calc(var(--u) * var(--sign))), max(28px, 9.6cqw)); }
   .home-logo { --y: 18.4; --w: 172; }
   .home-play { --y: 47.2; --w: 178; }
+  .home-all { display: none; }
   .home-zero { --x: 17.6; --y: 46.8; --w: 152; }
   .home-one { --x: 84; --y: 46.8; --w: 152; }
   /* His hair blows to the left in every language. */
@@ -401,6 +408,7 @@
   .home-play .home-sign { --sign: 32; font-size: min(max(1.75rem, calc(var(--u) * var(--sign))), max(28px, calc(var(--u) * 38))); }
   .home-logo { --x: 46; --y: 18; --w: 122; }
   .home-play { --y: 97; --w: 186; }
+  .home-all { display: none; }
   .home-zero { --x: 32; --y: 96.5; --w: 172; }
   .home-one { --x: 68.8; --y: 96.5; --w: 172; }
   .home-create { --x: 10.6; --y: 51; --w: 132; }
@@ -460,7 +468,7 @@
 .home[data-opening] .home-play { animation-delay: calc(var(--t) * 1340ms); }
 /* Early fingers end the opening. So every button grows around its own middle and is still under the finger afterwards, what
    lies behind several buttons only fades in, and nothing can be touched before it is seen. */
-.home[data-opening] :is(.welcome-language, .home-listen, .home-carry, .home-player, .home-puff, .home-tag) { animation: home-pop calc(var(--t) * 460ms) var(--ease-toy) calc(var(--t) * 1440ms) backwards; }
+.home[data-opening] :is(.welcome-language, .home-listen, .home-carry, .home-all, .home-player, .home-puff, .home-tag) { animation: home-pop calc(var(--t) * 460ms) var(--ease-toy) calc(var(--t) * 1440ms) backwards; }
 .home[data-opening] .home-bubble, .home[data-opening] .home-settings::before { animation: home-fade calc(var(--t) * 300ms) ease-out calc(var(--t) * 1440ms) backwards; }
 @keyframes home-clear { from { opacity: 1; } }
 @keyframes home-fade { from { opacity: 0; pointer-events: none; } }

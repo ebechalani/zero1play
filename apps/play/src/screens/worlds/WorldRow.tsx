@@ -9,9 +9,9 @@ import { PackCover } from '../packs/PackBox.tsx';
 import type { Place } from './place.ts';
 import { K, S } from './strings.ts';
 
-/** A world, a pack, what is new, or nothing of that for all the games. */
-type Where = Pick<Place, 'worldId' | 'packId' | 'isNew'>;
-const ANYWHERE: Where = { worldId: '', packId: '', isNew: false };
+/** A world, a pack, what is new, a group, or nothing of that for all the games. */
+type Where = Pick<Place, 'worldId' | 'packId' | 'isNew' | 'group'>;
+const ANYWHERE: Where = { worldId: '', packId: '', isNew: false, group: '' };
 
 interface WorldRowProps {
   worlds: World[];
@@ -35,12 +35,12 @@ export function WorldRow({ worlds, packs, hasNew, value, onChange }: WorldRowPro
     const isCalm = isFirst.current || document.documentElement.dataset.motion === 'reduced';
     row.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: isCalm ? 'instant' : 'smooth' });
     isFirst.current = false;
-  }, [value.worldId, value.packId, value.isNew]);
+  }, [value.worldId, value.packId, value.isNew, value.group]);
   const button = (name: Translatable, place: Partial<Where>) => {
     const where = { ...ANYWHERE, ...place };
     return {
       type: 'button' as const,
-      'aria-pressed': where.worldId === value.worldId && where.packId === value.packId && where.isNew === value.isNew,
+      'aria-pressed': where.worldId === value.worldId && where.packId === value.packId && where.isNew === value.isNew && where.group === value.group,
       onClick: () => {
         audio.sfx('tap');
         void speak(name);

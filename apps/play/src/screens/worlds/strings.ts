@@ -3,7 +3,10 @@ import { definePlural, defineStrings } from '@zero1/i18n';
 export const K = defineStrings('app.worlds', {
   where: { en: 'Where shall we go?', fr: 'Où allons-nous ?', ar: 'إِلَى أَيْنَ نَذْهَب؟' },
   allGames: { en: 'All the games', fr: 'Tous les jeux', ar: 'كُلُّ الْأَلْعَاب' },
+  newInClass: { en: 'New in your class: {title}', fr: 'Nouveau dans ta classe : {title}', ar: 'جَدِيدٌ فِي صَفِّنَا: {title}' },
   newGames: { en: 'New games', fr: 'Nouveaux jeux', ar: 'أَلْعَابٌ جَدِيدَة' },
+  storiesAndLessons: { en: 'Stories and lessons', fr: 'Histoires et leçons', ar: 'قِصَصٌ وَدُرُوس' },
+  showAll: { en: 'Show all {count}', fr: 'Voir les {count}', ar: 'لِنَرَ الْكُلّ ({count})' },
   allHere: { en: 'All the games of this island', fr: 'Tous les jeux de cette île', ar: 'كُلُّ أَلْعَابِ هٰذِهِ الْجَزِيرَة' },
   asleep: { en: 'This island is still asleep. Come back soon!', fr: 'Cette île dort encore. Reviens bientôt !', ar: 'هٰذِهِ الْجَزِيرَةُ مَا زَالَتْ نَائِمَة. نَلْتَقِي قَرِيبًا!' },
   helpWanted: { en: 'A story: {title}', fr: 'Une histoire : {title}', ar: 'قِصَّة: {title}' },
@@ -53,6 +56,7 @@ export const S = defineStrings('app.browse', {
   present: { en: 'Present on the board', fr: 'Présenter au tableau', ar: 'عرض على اللوح' },
   print: { en: 'Print a worksheet', fr: 'Imprimer une fiche', ar: 'طباعة ورقة عمل' },
   ownVersion: { en: 'Make my own version', fr: 'Créer ma propre version', ar: 'إنشاء نسخة خاصة بي' },
+  change: { en: 'Change it', fr: 'Modifier', ar: 'تعديل' },
   notCopied: { en: 'The copy could not be saved', fr: 'La copie n’a pas pu être enregistrée', ar: 'تعذّر حفظ النسخة' },
 });
 

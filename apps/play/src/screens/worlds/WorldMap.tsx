@@ -4,13 +4,14 @@ import type { Mission } from '@zero1/core';
 import { CharacterView, useFileUrl } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { NewBall, WorldPicture } from '@zero1/player';
-import { BRIDGES, MAP_HEIGHT, mapWidth, MAP_WIDTH, ISLANDS, placeOf, ROUTES, SIGHTS, STORY_PLACES, type Box, type Sight } from '@zero1/player/world/map.ts';
+import { BRIDGES, CLASS_PLACES, MAP_HEIGHT, mapWidth, MAP_WIDTH, ISLANDS, placeOf, ROUTES, SIGHTS, STORY_PLACES, type Box, type Sight } from '@zero1/player/world/map.ts';
 import { useApp, useProgress } from '@zero1/runtime';
-import { RoundButton } from '@zero1/ui';
+import { ToyButton } from '@zero1/ui';
 import { useGo } from '../../app/navigation.ts';
 import { paths } from '../../app/paths.ts';
 import { useMusic, useSpeak } from '../../app/sound.ts';
-import { CLASSROOM, useLibraryContent, useSuggestions, useWorlds, type WorldProgress } from '../../parts/activities.ts';
+import { CLASSROOM, useLibraryContent, useMade, useSuggestions, useWorlds, type Made, type WorldProgress } from '../../parts/activities.ts';
+import { CoverOf, wayTo } from '../../parts/Playable.tsx';
 import { usePlayer } from '../../parts/players.ts';
 import { PlayerBadge, ScreenHead } from '../../parts/ScreenHead.tsx';
 import { K, NEW_GAMES } from './strings.ts';
@@ -34,8 +35,9 @@ export function Screen() {
 
   const missions = library.missions().filter((mission) => mission.status === 'published').slice(0, STORY_PLACES.length);
   const extras = worlds.filter(({ world }) => !ISLANDS[world.id]).map(({ world }) => world.id);
-  // The companion waits where it goes on.
-  const invited = suggestion?.activity.worldId ?? lastWorld ?? worlds[0]?.world.id;
+  const news = useMade().filter(({ isNew }) => isNew);
+  // The companion waits where somebody has made something new, otherwise where it goes on.
+  const invited = news.length > 0 ? CLASSROOM : (suggestion?.activity.worldId ?? lastWorld ?? worlds[0]?.world.id);
 
   const view = useRef<HTMLDivElement>(null);
   const isReady = player !== null;
@@ -86,13 +88,26 @@ export function Screen() {
                 }}
               />
             ))}
+            {news.slice(0, CLASS_PLACES.length).map((made, index) => (
+              <NewInClass
+                key={made.id}
+                made={made}
+                box={CLASS_PLACES[index]}
+                onOpen={(origin) => {
+                  app.audio.sfx('open');
+                  void go(wayTo(made, paths.worlds), { origin });
+                }}
+              />
+            ))}
           </div>
         </div>
       </div>
       <ScreenHead home onBack={(origin) => void go(paths.home, { origin, direction: 'out' })} title={t(K.where)} className="map-head">
-        <RoundButton icon="grid" color="white" label={t(K.allGames)} onClick={(event) => void go(paths.browse, { origin: event })} />
         <PlayerBadge />
       </ScreenHead>
+      <ToyButton icon="grid" color="white" className="map-all" onClick={(event) => void go(paths.browse, { origin: event })}>
+        {t(K.allGames)}
+      </ToyButton>
     </main>
   );
 }
@@ -183,6 +198,16 @@ function ZeroRing({ share }: { share: number }) {
       <ellipse cx="14" cy="16" rx="10" ry="12" pathLength="100" />
       {share > 0 && <ellipse cx="14" cy="16" rx="10" ry="12" pathLength="100" strokeDasharray={`${share * 100} 100`} />}
     </svg>
+  );
+}
+
+/** Somebody has made this for the class. One tap begins it. */
+function NewInClass({ made, box, onOpen }: { made: Made; box: Box; onOpen(origin: Element): void }) {
+  const { t } = useLocale();
+  return (
+    <button type="button" className="map-made" style={at(box)} aria-label={t(K.newInClass, { title: t(made.title) })} onClick={(event) => onOpen(event.currentTarget)}>
+      <CoverOf what={made} plain />
+    </button>
   );
 }
 
