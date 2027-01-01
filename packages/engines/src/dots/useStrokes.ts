@@ -1,5 +1,5 @@
 // Fingers on the board: a tap, or one long line through many dots. Every finger is followed by itself.
-import { useRef, type MouseEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
 
 export interface Spot {
   x: number;
@@ -25,6 +25,10 @@ interface Strokes {
 
 export function useStrokes({ isActive, find, onTouch, onDraw, onEnd }: Strokes) {
   const strokes = useRef(new Map<number, Stroke>());
+  // A menu takes the line out of the hand. Afterwards it begins with a new touch.
+  useEffect(() => {
+    if (!isActive) strokes.current.clear();
+  }, [isActive]);
   const spotOf = ({ currentTarget, clientX, clientY }: PointerEvent): Spot => {
     const { left, top, width } = currentTarget.getBoundingClientRect();
     // A board that is still growing into its place is smaller on the screen than it will be.

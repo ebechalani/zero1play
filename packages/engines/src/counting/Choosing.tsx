@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
-import { FitText, isKeyClick, Picture, PieceGrid, Tile, useChoices, useStageSize, type Paint, type StageProps } from '@zero1/engine-sdk';
+import { FitText, heard, isKeyClick, Picture, PieceGrid, Tile, useChoices, useEnding, useStageSize, type Paint, type StageProps } from '@zero1/engine-sdk';
 import { walkWithArrows } from '@zero1/engine-sdk/layout/arrows.ts';
 import { useLocale } from '@zero1/i18n';
 import { RoundButton } from '@zero1/ui';
@@ -20,7 +20,7 @@ const SAME_TOUCH = 700;
 
 /** How many things are there? For counting, adding and taking away. */
 export function Choosing({ round, env, api }: Pick<StageProps<CountingConfig, CountingRound>, 'round' | 'env' | 'api'>) {
-  const { t, n } = useLocale();
+  const { t, n, spoken } = useLocale();
   const { mode, parts, answer, choices } = round;
   const { speed, reducedMotion: isCalm, reveal, dir } = env;
   const resource = env.resource(round.resourceId);
@@ -57,11 +57,14 @@ export function Choosing({ round, env, api }: Pick<StageProps<CountingConfig, Co
   const [showing, setShowing] = useState(0);
   const [seat, setSeat] = useState(0);
   const pressedAt = useRef(-Infinity);
-  const say = useNumberVoice(api);
+  const { say, sayLast } = useNumberVoice(api, env.held);
 
+  const inWords = () => (mode === 'count' ? String(answer) : spoken(mode === 'add' ? S.added : S.taken, { a: parts[0], b: parts[1], n: answer }));
   // The first hint helps to count, so nothing may point at the answer yet.
   // The picture is not reported: whoever miscounts apples does not have to revise apples.
-  const choice = useChoices({ env: { ...env, hint: env.hint > 1 ? 2 : 0 }, api, ids: choices.map(String), answerId: String(answer), question: 'number' });
+  const choice = useChoices({ env: { ...env, hint: env.hint > 1 ? 2 : 0 }, api, ids: choices.map(String), answerId: String(answer), question: 'number', onRight: () => void heard(sayLast(inWords()), speed).then(() => setTold(true)) });
+  const [isTold, setTold] = useState(false);
+  useEnding(choice.isSolved, isTold, env, api);
   const isOver = choice.isSolved || reveal;
   const isActive = !env.paused && !isOver;
 
@@ -100,6 +103,7 @@ export function Choosing({ round, env, api }: Pick<StageProps<CountingConfig, Co
     of: choice.isSolved,
     count: choice.isSolved ? answer : 0,
     every: isCalm ? 0 : clamp(900 / Math.max(1, answer), 35, 110) / speed,
+    isWaiting: env.held,
     onStep: (step) => jump(order[step - 1]),
   });
   const told = useSteps({
@@ -107,6 +111,7 @@ export function Choosing({ round, env, api }: Pick<StageProps<CountingConfig, Co
     // Nothing is a number as well, and it is said once.
     count: reveal ? Math.max(1, answer) : 0,
     ...tellingPace(answer, speed),
+    isWaiting: env.held,
     onStep: (step) => {
       if (answer > 0) api.sfx('count');
       say(Math.min(step, answer));
@@ -126,6 +131,16 @@ export function Choosing({ round, env, api }: Pick<StageProps<CountingConfig, Co
   useEffect(() => {
     if (leaving > 0 && hasSettled) tellGone();
   }, [leaving, hasSettled, showing]);
+
+  const help = useEffectEvent(() => {
+    if (isOver) return;
+    const isCounted = answer > 0 && counted.length === answer;
+    void api.say(spoken(isCounted ? S.last : answer === 0 && hasSettled ? S.nothing : S.countAll));
+  });
+  useEffect(() => {
+    // With the second one the answer glows, and the companion has words for that.
+    if (env.hint === 1) help();
+  }, [env.hint]);
 
   const tellAnswer = useEffectEvent(() => api.announce(t(S.shown, { n: n(answer) })));
   useEffect(() => {
@@ -170,6 +185,8 @@ export function Choosing({ round, env, api }: Pick<StageProps<CountingConfig, Co
       (waiting.length > 0 ? waiting : counted.slice(-1)).forEach((index) => nod(thingNow(index), speed));
     }
     choice.choose(String(value), tile);
+    // Not everybody can read the numbers on the tiles yet.
+    if (isActive && value !== answer) say(value);
   };
   const watchAgain = () => {
     if (!isActive) return;
@@ -250,7 +267,7 @@ export function Choosing({ round, env, api }: Pick<StageProps<CountingConfig, Co
       >
         {mode !== 'count' && (
           <span className="count-line" style={{ gap: shelf.tiles.gap }}>
-            <Sum sign={mode === 'add' ? '+' : '−'} parts={[parts[0], parts[1]]} answer={isOver ? answer : null} em={shelf.em} />
+            <Sum sign={mode === 'add' ? '+' : '−'} parts={[parts[0], parts[1]]} answer={isOver ? answer : null} em={shelf.em} onPress={() => isActive && void api.say(spoken(mode === 'add' ? S.plus : S.minus, { a: parts[0], b: parts[1] }))} />
             {leaving > 0 && <RoundButton icon="repeat" label={t(S.again)} color="white" className="count-again" style={{ '--cap': `${shelf.again}px` } as CSSProperties} disabled={!isActive || !hasSettled} onClick={watchAgain} />}
           </span>
         )}

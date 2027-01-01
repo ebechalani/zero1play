@@ -97,7 +97,7 @@ export function Table({ env, tray, trayKind, trayLabel, tools, toolsLabel, comma
           {plan.tools && <Things shelf={plan.tools} things={tools} label={toolsLabel} kind="tools" isOff={isFramed} />}
           <div className="pt-buttons" role="group" aria-label={t(S.buttons)} data-column={plan.buttons.isColumn || undefined} style={shelfStyle(plan.buttons)}>
             {commands.map((command) => (
-              <CommandButton key={command.id} {...command} />
+              <CommandButton key={command.id} {...command} isOff={command.isOff || isFramed} />
             ))}
             <CommandButton id="done" label={t(S.done)} look="check" color={isMade ? 'leaf' : 'white'} glows={isMade && !isFramed} onPress={() => finish.finish(sheet.current)} />
           </div>

@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { heard, PictureTile, RopeBoard, useEnding, type PieceState, type StageProps } from '@zero1/engine-sdk';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { heard, PictureTile, RopeBoard, useEnding, useLater, useShownSteps, type PieceState, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { WordsConfig, WordsRound } from './logic.ts';
 import { shapeBesidePictures, useRoom } from './room.ts';
@@ -12,6 +12,17 @@ type ConnectingProps = Pick<StageProps<WordsConfig, WordsRound>, 'env' | 'api'> 
 const wordOf = (id: string) => `word ${id}`;
 const linkOf = (id: string) => ({ from: id, to: wordOf(id) });
 
+/** Milliseconds. The friend speaks first when somebody asks for help, and every pair of the solution has its time. */
+const AFTER_FRIEND = 800;
+const PAIR = 1300;
+
+/** A hint is about one pair. When that is tied, everybody thinks again. */
+function useHint(hint: number, tied: number): number {
+  const [asked, setAsked] = useState({ hint, tied });
+  if (asked.hint !== hint) setAsked({ hint, tied });
+  return asked.tied === tied ? asked.hint : 0;
+}
+
 /** Pictures and words in two columns, to be tied together with ropes. */
 export function Connecting({ round: { pictureIds, wordIds }, env, api }: ConnectingProps) {
   const { t } = useLocale();
@@ -23,9 +34,10 @@ export function Connecting({ round: { pictureIds, wordIds }, env, api }: Connect
   /** The picture that somebody looked for last without finding its word. */
   const [missed, setMissed] = useState<string | null>(null);
   const inHand = useRef('');
-  const newest = useRef<string | null>(null);
 
-  const done = env.reveal ? pictureIds : tied;
+  const rest = pictureIds.filter((id) => !tied.includes(id));
+  const shown = useShownSteps(rest.length, PAIR, env);
+  const done = [...tied, ...rest.slice(0, shown)];
   const nameOf = (id: string) => t(env.resource(id)?.name);
   const say = (id: string) => {
     const resource = env.resource(id);
@@ -48,21 +60,47 @@ export function Connecting({ round: { pictureIds, wordIds }, env, api }: Connect
     api.sparkle(target);
     setTied((before) => [...before, id]);
     setReading(id);
-    newest.current = id;
-    const word = env.resource(id);
-    void heard(word && api.sayResource(word), env.speed).then(() => {
-      if (newest.current === id) setReading(null);
-    });
   };
+  const read = useEffectEvent((id: string) => {
+    const word = env.resource(id);
+    return heard(word && api.sayResource(word), env.speed);
+  });
+  // A menu has a voice of its own. What it has cut off is read once more afterwards.
+  useEffect(() => {
+    if (reading === null || env.held) return;
+    let isGone = false;
+    void read(reading).then(() => !isGone && setReading(null));
+    return () => {
+      isGone = true;
+    };
+  }, [reading, env.held]);
+
+  /** The pair of the solution that came last. */
+  const shownLast = env.reveal && shown > 0 ? rest[shown - 1] : null;
+  const show = useEffectEvent((id: string) => {
+    say(id);
+    api.announce(t(S.together, { name: nameOf(id) }));
+  });
+  useEffect(() => {
+    if (shownLast !== null) show(shownLast);
+  }, [shownLast]);
 
   const open = pictureIds.filter((id) => !done.includes(id));
   const waiting = missed !== null && open.includes(missed) ? missed : open[0];
+  const hint = useHint(env.reveal ? 0 : env.hint, tied.length);
+  const { later } = useLater(env.held);
+  const sayWaiting = useEffectEvent(() => {
+    if (hint > 0 && waiting) say(waiting);
+  });
+  useEffect(() => {
+    if (env.hint > 0) return later(sayWaiting, AFTER_FRIEND);
+  }, [env.hint, later]);
   /** With the first hint a second word glows, so there is still something to think about. */
   const decoy = open.length > 2 ? wordIds.find((id) => id !== waiting && open.includes(id)) : undefined;
   const stateOf = (id: string, isWord: boolean): PieceState => {
     if (done.includes(id)) return 'correct';
-    const glows = id === waiting || (isWord && env.hint === 1 && id === decoy);
-    return env.hint > 0 && glows ? 'hint' : 'idle';
+    const glows = id === waiting || (isWord && hint === 1 && id === decoy);
+    return hint > 0 && glows ? 'hint' : 'idle';
   };
 
   return (
@@ -75,7 +113,7 @@ export function Connecting({ round: { pictureIds, wordIds }, env, api }: Connect
             inHand.current = id;
             // A picture says what it is. A word that should be read stays silent, except for a hint.
             const wordId = wordIds.find((each) => wordOf(each) === id);
-            if (wordId === undefined || env.hint > 0) say(wordId ?? id);
+            if (wordId === undefined || hint > 0) say(wordId ?? id);
           }}
           start={{
             ends: pictureIds.map((id) => ({
@@ -93,12 +131,12 @@ export function Connecting({ round: { pictureIds, wordIds }, env, api }: Connect
               done: done.includes(id),
               children: (
                 <Word text={nameOf(id)} state={stateOf(id, true)}>
-                  {reading === id && <ReadingLine speed={env.speed} />}
+                  {((reading === id && !env.held) || shownLast === id) && <ReadingLine speed={env.speed} />}
                 </Word>
               ),
             })),
           }}
-          links={[...done.map(linkOf), ...(env.hint > 1 && waiting ? [{ ...linkOf(waiting), hint: true }] : [])]}
+          links={[...done.map(linkOf), ...(hint > 1 && waiting ? [{ ...linkOf(waiting), hint: true }] : [])]}
           onConnect={connect}
         />
       )}

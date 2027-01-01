@@ -304,6 +304,11 @@
     opacity: 0;
     inset-inline-start: 17%;
   }
+  /* Behind a menu everything stands still. */
+  .order-table[data-held] *,
+  .order-table[data-held] *::after {
+    animation-play-state: paused;
+  }
   .order-train[data-whole]:not([data-calm]) .order-smoke {
     animation: order-smoke calc(1.3s / var(--z1-speed, 1)) ease-out 2;
   }
@@ -914,6 +919,17 @@
   :is(.order-paper-pictures, .order-paper-card) img {
     width: 100%;
     border-radius: 2mm;
+  }
+  .order-paper-years {
+    display: flex;
+    justify-content: space-evenly;
+    margin: 0 0 2mm;
+    padding: 1.5mm 2mm;
+    border-bottom: 0.6mm solid var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 4.6mm;
+    font-weight: var(--font-weight-semibold);
+    list-style: none;
   }
   .order-paper-card {
     display: grid;

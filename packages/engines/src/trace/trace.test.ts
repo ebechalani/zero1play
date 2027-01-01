@@ -1,6 +1,7 @@
 // The strokes of all signs, and how a finger is judged that follows them or writes them freely.
 import { createRng } from '@zero1/core';
 import { describe, expect, it } from 'vitest';
+import { solutionOf } from './solution.ts';
 import { canGrab, follow, grab, hasArrived, hasLost } from './follow.ts';
 import { isWritten, type Ink } from './judge.ts';
 import { lineOf, rivalsOf, signOf, type Sign, type SignName } from './sign.ts';
@@ -177,5 +178,21 @@ describe('writing freely', () => {
       }
     }
     expect(mixed).toEqual([]);
+  });
+});
+
+describe('the shown solution', () => {
+  const star = signOf({ alphabet: 'shapes', sign: 'house' }).tracks;
+  it('is over before the player goes on, also when everything is slow', () => {
+    for (const isCalm of [false, true]) expect(solutionOf(star, 0, 0, 10, isCalm)(6000)).toEqual({ stroke: star.length, at: 0 });
+  });
+  it('goes on from where the child is, and never back', () => {
+    for (const isCalm of [false, true]) {
+      const show = solutionOf(star, 1, 7, 120, isCalm);
+      expect(show(0)).toEqual({ stroke: 1, at: 7 });
+      const seen = Array.from({ length: 70 }, (_, i) => show(i * 100)).map(({ stroke, at }) => stroke * 1000 + at);
+      expect(seen).toEqual(seen.toSorted((a, b) => a - b));
+      expect(new Set(seen).size).toBeGreaterThan(4);
+    }
   });
 });

@@ -1,14 +1,14 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import { useEnding, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { heard, useEnding, useLater, useShownSteps, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale, type Phrase } from '@zero1/i18n';
 import { Bench, labelOf, type ShelfItem } from './Bench.tsx';
-import { advise, put, turn } from './bench.ts';
+import { advise, put, turn, wayTo } from './bench.ts';
 import { GoalCard, thingsOf } from './GoalCard.tsx';
 import { planBench } from './layout.ts';
 import type { CircuitConfig, LightRound } from './logic.ts';
 import { at, isConsumer, isInsulator, isSwitch, type Cell, type Kind, type Placed } from './parts.ts';
 import { simulate } from './solver.ts';
-import { GOALS, S } from './strings.ts';
+import { GOALS, PARTS, S } from './strings.ts';
 import { buildTask, holds, isSolved } from './tasks.ts';
 import { Tools } from './Tools.tsx';
 import { useCurrent, useSwitches } from './useCurrent.ts';
@@ -16,6 +16,8 @@ import { useCurrent, useSwitches } from './useCurrent.ts';
 /** Milliseconds: a wrong thing lies in the gap, and one picture of the goal is shown. */
 const LOOK = 1500;
 const SHOW = 1300;
+/** Of the shown solution: one part is laid, or half a picture of the goal is looked at. */
+const STEP = 700;
 /** Where everything can be built in many ways, so many full boards may miss the goal before one counts as a mistake. */
 const TRIES = { few: 1, many: 3 } as const;
 
@@ -40,13 +42,22 @@ export function Light({ round, env, api }: StageProps<CircuitConfig, LightRound>
   const [showing, setShowing] = useState(0);
   const misses = useRef(new Set<string>());
 
+  const { later } = useLater(env.held);
+  /** What is said about the right thing was heard. */
+  const [isSaid, setSaid] = useState(round.task !== 'thing');
+
   const isRight = useMemo(() => isSolved(parts, cases), [parts, cases]);
   const isShowing = isRight || env.reveal;
-  const now = isShowing ? (cases[showing % (cases.length + 1)] ?? cases[0]) : null;
-  const board = env.reveal ? solution : parts;
-  const result = useCurrent(board, now ?? { closed }, api);
-  useEnding(isRight, showing >= cases.length, env, api);
-  const isActive = !env.paused && !env.reveal && !isRight && trying === null;
+  /** The shown solution goes on from what the child has built: part by part, then the pictures of the goal, and the first one again. */
+  const way = useMemo(() => (env.reveal ? wayTo(task, parts.filter(({ id }) => id !== trying), loose) : []), [env.reveal, task, parts, trying, loose]);
+  const step = useShownSteps(way.length + 2 * cases.length, STEP, env);
+  const picture = env.reveal ? Math.floor((step - way.length) / 2) : showing;
+  const now = isShowing && picture >= 0 ? (cases[picture] ?? cases[0]) : null;
+  const board = !env.reveal || step === 0 || way.length === 0 ? parts : way[Math.min(step, way.length) - 1];
+  const on = now?.closed ?? (env.reveal ? [] : closed);
+  const result = useCurrent(board, now ?? { closed: on }, env, api, isRight && showing === 0);
+  useEnding(isRight, showing >= cases.length && isSaid, env, api);
+  const isActive = !env.paused && !env.reveal && !isRight;
 
   /* ---------- What there is to do ---------- */
 
@@ -63,6 +74,14 @@ export function Light({ round, env, api }: StageProps<CircuitConfig, LightRound>
     void api.say(spoken(goal));
   });
   useEffect(() => begin(), []);
+  /** Whoever only sees the solution hears it, too. */
+  const explain = useEffectEvent(() => {
+    const missing = solution.find((part) => loose.some(({ id }) => id === part.id))!;
+    void api.say(isSimple ? spoken(S.missing, { part: spoken(PARTS[missing.kind]) }) : spoken(goal));
+  });
+  useEffect(() => {
+    if (env.reveal) explain();
+  }, [env.reveal]);
 
   const element = (id: string) => stage.current!.querySelector(`[data-id="${id}"]`);
 
@@ -72,7 +91,7 @@ export function Light({ round, env, api }: StageProps<CircuitConfig, LightRound>
     setParts(next);
     if (isSolved(next, cases)) {
       api.attempt({ question: 'circuit', correct: true });
-      if (round.task === 'thing') void api.say(spoken(S.metal));
+      if (round.task === 'thing') void heard(api.say(spoken(S.metal)), env.speed).then(() => setSaid(true));
       return setChosen(null);
     }
     const { shorted } = simulate(next, { closed });
@@ -98,17 +117,17 @@ export function Light({ round, env, api }: StageProps<CircuitConfig, LightRound>
     if (count > known && (known === 0 || isMistake)) tell(S.notYet);
     else queueMicrotask(() => api.announce(t(S.notYet)));
   };
-  const takeBack = useEffectEvent(() => {
+  const takeBack = () => {
     setParts(parts.filter(({ id }) => id !== trying));
     setTrying(null);
-  });
-  useEffect(() => {
-    if (trying === null) return;
-    const timer = setTimeout(takeBack, LOOK / env.speed);
-    return () => clearTimeout(timer);
-  }, [trying, env.speed]);
+  };
+  const giveUp = useEffectEvent(takeBack);
+  useEffect(() => (trying === null ? undefined : later(() => giveUp(), LOOK / env.speed)), [trying, env.speed, later]);
 
   const move = (pieceId: string, cell: Cell | null) => {
+    if (pieceId === trying) return takeBack();
+    // Whoever has the next idea already does not wait until the last one has gone home.
+    setTrying(null);
     if (!cell) {
       setChosen(null);
       return change(parts.filter(({ id }) => id !== pieceId));
@@ -118,6 +137,7 @@ export function Light({ round, env, api }: StageProps<CircuitConfig, LightRound>
   };
   const rotate = (part: Placed) => {
     if (!isActive) return;
+    if (part.id === trying) return takeBack();
     // A battery between two cables is only interesting the other way round.
     const next = turn(parts, part.id, turnable.includes(part.id) ? 2 : 1);
     api.sfx('turn');
@@ -133,12 +153,11 @@ export function Light({ round, env, api }: StageProps<CircuitConfig, LightRound>
     queueMicrotask(() => api.announce(labelOf(part, result, isOn ? [part.id] : [], { t, n })));
   };
 
-  /** The show goes on, one picture after the other. While the game is paused it waits. */
+  /** When everything is right, the board shows one picture of the goal after the other. */
   useEffect(() => {
-    if (!isShowing || (!env.reveal && (env.paused || showing >= cases.length))) return;
-    const timer = setTimeout(() => setShowing(showing + 1), SHOW / env.speed);
-    return () => clearTimeout(timer);
-  }, [isShowing, showing, cases.length, env.paused, env.reveal, env.speed]);
+    if (!isRight || showing >= cases.length) return;
+    return later(() => setShowing(showing + 1), SHOW / env.speed);
+  }, [isRight, showing, cases.length, env.speed, later]);
   const cheer = useEffectEvent(() => {
     for (const { id, kind } of solution) if (isConsumer(kind)) api.sparkle(element(id));
   });
@@ -149,12 +168,26 @@ export function Light({ round, env, api }: StageProps<CircuitConfig, LightRound>
   /* ---------- Help ---------- */
 
   const advice = useMemo(() => (env.hint > 0 && !isShowing ? advise(task, parts, loose) : null), [env.hint, isShowing, task, parts, loose]);
-  const isShown = env.hint > 1;
+  /** The second hint helps with one stud. For the others the child has the first one again. */
+  const spot = advice && advice.kind !== 'none' ? `${advice.cell.x} ${advice.cell.y}` : null;
+  const [helped, setHelped] = useState<{ hint: number; spot: string | null }>({ hint: 0, spot: null });
+  if (env.hint !== helped.hint) setHelped({ hint: env.hint, spot });
+  const isShown = env.hint > 1 && spot === helped.spot;
   const wanted = advice?.kind === 'turn' || (advice?.kind === 'put' && isShown) ? advice.piece : null;
   const free = places?.filter((cell) => !at(parts, cell)) ?? [];
   /** Of many gaps the first hint shows one. Of the last one everybody knows, so something that does not help is put aside. */
   const aside = places && free.length < 2 && env.hint > 0 && !isShowing ? loose.find(({ id }) => ![...solution, ...parts].some((part) => part.id === id))?.id : undefined;
   const glowing = isShowing ? [] : advice?.kind === 'put' ? [advice.cell] : advice?.kind === 'turn' ? [advice.cell] : free;
+
+  /** What a hint shows is also said. */
+  const guide = useEffectEvent(() => {
+    const name = (id: string) => ({ part: spoken(PARTS[loose.find((part) => part.id === id)!.kind]) });
+    if (advice?.kind === 'turn') void api.say(spoken(S.turnThis));
+    else if (advice?.kind === 'put') void api.say(isShown ? spoken(S.belongs, name(advice.piece)) : aside ? spoken(S.useless, name(aside)) : spoken(S.here));
+  });
+  useEffect(() => {
+    if (env.hint > 0) guide();
+  }, [env.hint]);
 
   /** A dark lamp alone is no success yet: ticks begin with the first picture that is true and has something working. */
   const isBegun = cases.some((each) => Object.values(each.wants).some((want) => want !== 'off') && holds(board, each));
@@ -170,7 +203,7 @@ export function Light({ round, env, api }: StageProps<CircuitConfig, LightRound>
       {plan && (
         <Bench
           env={env} api={api} plan={plan} cols={task.cols} rows={task.rows}
-          parts={board} result={result} closed={now?.closed ?? closed} out={now?.out}
+          parts={board} result={result} closed={on} out={now?.out}
           isActive={isActive}
           isLoose={({ id }) => loose.some((part) => part.id === id)}
           isTurnable={({ id }) => turnable.includes(id)}

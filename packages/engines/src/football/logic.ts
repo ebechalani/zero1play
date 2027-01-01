@@ -55,9 +55,10 @@ export const football: EngineLogic<FootballConfig, FootballRound> = {
   schema: zFootballConfig,
 
   createConfig: ({ catalog, preset }) => zFootballConfig.parse(startingConfig('football', catalog, preset)),
-  instructions: ({ keeper, levels }, difficulty) => {
+  instructions: ({ keeper, levels }, difficulty, round) => {
     if (keeper === 'child') return text('One shoots, one guards the goal!', 'L’un tire, l’autre garde le but !', 'وَاحِدٌ يُسَدِّدُ وَوَاحِدٌ يَحْرُسُ الْمَرْمَى!');
-    if (forLevel(levels, difficulty).boards) return text('Is the way blocked? Bounce the ball off the side!', 'Le chemin est bloqué ? Fais rebondir le ballon sur le bord !', 'هَلِ الطَّرِيقُ مَسْدُود؟ لِنَجْعَلِ الْكُرَةَ تَرْتَدُّ عَنِ الْحَافَّة!');
+    // Only some rounds have a wall of players.
+    if (round ? round.board : forLevel(levels, difficulty).boards) return text('Is the way blocked? Bounce the ball off the side!', 'Le chemin est bloqué ? Fais rebondir le ballon sur le bord !', 'هَلِ الطَّرِيقُ مَسْدُود؟ لِنَجْعَلِ الْكُرَةَ تَرْتَدُّ عَنِ الْحَافَّة!');
     return text('Pull the ball back and let go!', 'Tire le ballon en arrière et lâche-le !', 'نَسْحَبُ الْكُرَةَ إِلَى الْخَلْفِ ثُمَّ نَتْرُكُهَا!');
   },
   resourceIds: () => [],
@@ -132,7 +133,8 @@ export const football: EngineLogic<FootballConfig, FootballRound> = {
         seed: rng.int(1, 1e9), hard, goal,
         keeper: config.keeper === 'child' ? 'child' : way,
         toys: Math.min(toys, Math.round(1 + hard * (toys - 1))),
-        board: boards && i % 2 === 1,
+        // Every other round. A single shot has to be one, or the setting would do nothing.
+        board: boards && (count === 1 || i % 2 === 1),
       };
     });
   },

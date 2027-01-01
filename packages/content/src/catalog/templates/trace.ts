@@ -15,9 +15,9 @@ const templates: TemplateDraft[] = [
     id: 'trace-letters', engineId: 'trace', group: 'language', preset: { mode: 'letters', letterCase: 'small' },
     name: text('Write the letters', 'Écris les lettres', 'لِنَكْتُبِ الْحُرُوف'),
     description: text(
-      'Small letters in English and French, and all 28 letters in Arabic, stroke by stroke and in the right direction. At level 3 children write from memory.',
-      'Les minuscules en français et en anglais, les 28 lettres en arabe, trait par trait et dans le bon sens. Au niveau 3, les enfants écrivent de mémoire.',
-      'الحروف العربية الثمانية والعشرون، والحروف الصغيرة في الإنكليزية والفرنسية، خطًا بعد خط وفي الاتجاه الصحيح. في المستوى الثالث يكتب الأطفال من الذاكرة.',
+      'Small letters in English and French, and all 28 letters in Arabic, stroke by stroke and in the right direction. At level 3 they write on an empty sheet, with a small model beside it.',
+      'Les minuscules en français et en anglais, les 28 lettres en arabe, trait par trait et dans le bon sens. Au niveau 3, ils écrivent sur une feuille vide, à côté d’un petit modèle.',
+      'الحروف العربية الثمانية والعشرون، والحروف الصغيرة في الإنكليزية والفرنسية، خطًا بعد خط وفي الاتجاه الصحيح. في المستوى الثالث يكتب الأطفال على صفحة فارغة وبجانبها نموذج صغير.',
     ),
   },
   {

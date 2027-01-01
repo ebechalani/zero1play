@@ -14,8 +14,9 @@ export const S = defineStrings('balance', {
   hidden: { en: 'still hidden', fr: 'encore caché', ar: 'لَمْ يَظْهَرْ بَعْد' },
 
   fell: { en: 'Whoops! The ball is back.', fr: 'Oups ! La bille est de retour.', ar: 'أُوه! عَادَتِ الْكُرَة.' },
-  flag: { en: 'From now on the ball starts at this flag.', fr: 'Maintenant, la bille repart de ce drapeau.', ar: 'اَلْآنَ تَنْطَلِقُ الْكُرَةُ مِنْ هَذَا الْعَلَم.' },
+  flag: { en: 'From now on the ball starts at this flag.', fr: 'Maintenant, la bille repart de ce drapeau.', ar: 'اَلْآنَ تَنْطَلِقُ الْكُرَةُ مِنْ هٰذَا الْعَلَم.' },
   shut: { en: 'The gate is still closed.', fr: 'La barrière est encore fermée.', ar: 'اَلْبَوَّابَةُ مَا زَالَتْ مُغْلَقَة.' },
+  missing: { en: 'The gate opens when all the numbers are found.', fr: 'La barrière s’ouvre quand tous les nombres sont trouvés.', ar: 'تَنْفَتِحُ الْبَوَّابَةُ حِينَ نَجِدُ كُلَّ الْأَعْدَاد.' },
   open: { en: 'The gate is open.', fr: 'La barrière est ouverte.', ar: 'اِنْفَتَحَتِ الْبَوَّابَة.' },
   found: { en: '{n}. Yes!', fr: '{n}. Oui !', ar: '{n}. نَعَمْ!' },
   wrong: { en: '{n} comes later.', fr: 'Le {n} vient plus tard.', ar: '{n} يَأْتِي لَاحِقًا.' },

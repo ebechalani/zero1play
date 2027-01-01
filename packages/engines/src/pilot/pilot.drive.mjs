@@ -109,6 +109,31 @@ check('land: a pause stops everything and lets go of the buttons', at('Game'), a
   equal('the ship', await place(), before);
 });
 
+check('land: a menu stops everything that moves, and the sentence at the end is heard to its end afterwards', at('Game', '&speed=0.6'), async (table) => {
+  const { page } = table;
+  const menu = () => page.getByRole('button', { name: 'Pause', exact: true }).click();
+  const moving = () => page.evaluate(() => document.querySelector('.pi-stage').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length);
+  await page.waitForFunction(() => document.querySelector('.pi-stage').getAnimations({ subtree: true }).some((a) => a.playState === 'running'));
+  await menu();
+  await page.waitForSelector('.pi-stage[data-still]');
+  equal('moving behind the menu', await moving(), 0);
+  await menu();
+  await follow(page);
+  await page.waitForSelector('.pi-fact');
+  await menu();
+  const told = (await table.log()).length;
+  await page.waitForTimeout(6000);
+  equal('said behind the menu', (await table.log()).slice(told), []);
+  await menu();
+  await won(page);
+  const fact = await page.evaluate(() => [...document.querySelectorAll('.z1-harness-log li')].map((line) => line.textContent).slice(-3));
+  truthy(`the sentence was not said again: ${fact}`, fact.some((line) => line.startsWith('say "')));
+});
+check('land: whoever only bumps gets the help without asking', at('Game'), async ({ page }) => {
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => document.querySelector('.pi-stage').dataset.advice !== undefined, null, { timeout: 90_000 });
+});
+
 check('planets: the arrows lead past three planets', at('Planets', '&level=3'), async ({ page }) => {
   await follow(page, { startWith: 'up' });
   await won(page);
@@ -148,7 +173,8 @@ check('submarine: Space turns the rudder, the arrows the propeller', at('Submari
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Space');
   await page.waitForFunction(() => document.querySelector('.pi-stage').dataset.speed === '2');
-  equal('rudder', await mark(page, 'rudder'), '-1');
+  // The key for it comes after the two for the propeller, so it may need one more picture.
+  await page.waitForFunction(() => document.querySelector('.pi-stage').dataset.rudder === '-1');
   for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
   await page.waitForFunction(() => document.querySelector('.pi-stage').dataset.speed === '-1');
 });

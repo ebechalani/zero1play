@@ -178,6 +178,101 @@ check('a hint shows one good step, and the next hints every step', `${GAME}Slide
   equal('moves that are left', search((await read(page)).board, cols, 400_000).length, before - 1);
 });
 
+/** The bar below the game: opens and closes the menu, or shows the solution. */
+const press = (page, name) => page.evaluate((name) => [...document.querySelectorAll('.z1-harness-tool')].find(({ title }) => title.toLowerCase().includes(name)).click(), name);
+
+check('the solution of the pieces can be followed, and waits behind a menu', `${GAME}Game&level=3&reveal=1&paused=1`, async ({ page }) => {
+  await page.locator('.jig-home canvas').first().waitFor();
+  const lying = () => page.locator('.jig-place [data-piece]').count();
+  await page.waitForTimeout(1500);
+  equal('nothing comes behind the menu', await lying(), 0);
+  await page.evaluate(() => {
+    globalThis.seen = new Set();
+    new MutationObserver(() => seen.add(document.querySelectorAll('.jig-place [data-piece]').length)).observe(document.querySelector('.jig-table'), { subtree: true, childList: true });
+  });
+  await press(page, 'pause');
+  await page.waitForSelector('.jig-frame[data-whole]');
+  truthy('everything came at once', (await page.evaluate(() => seen.size)) > 3);
+});
+
+check('a hint is heard and helps with one piece only', `${GAME}Game&level=2`, async (table) => {
+  const { page } = table;
+  await page.locator('.jig-home canvas').first().waitFor();
+  const help = () => page.locator('.z1-harness-top button').last().dispatchEvent('click');
+  await help();
+  await page.waitForSelector('.jig-piece[data-hint]');
+  const id = await page.evaluate(() => document.querySelector('.jig-piece[data-hint]').closest('[data-piece]').dataset.piece);
+  equal('its place is still a secret', await page.locator('.jig-here').count(), 0);
+  await help();
+  await page.waitForSelector('.jig-here');
+  equal('both hints were heard', (await table.log()).filter((line) => line.startsWith('say "')).length, 2);
+  await table.mouse(await table.at(table.piece(id)), await table.at(table.target(home(id))));
+  await table.settled();
+  equal('it lies there', await table.whereIs(id), home(id));
+  equal('the next piece is for the child alone', await page.locator('.jig-here, .jig-piece[data-hint]').count(), 0);
+});
+
+check('a piece that was put back leaves the picture alive', `${GAME}Game&level=1`, async (table) => {
+  const { page } = table;
+  await page.locator('.jig-home canvas').first().waitFor();
+  const [first, second] = await loose(page);
+  await table.mouse(await table.at(table.piece(first)), await table.at(table.target(home(first))));
+  await table.settled();
+  await table.piece(second).focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  const { x, y } = await table.at(table.target(home(first)));
+  await page.mouse.click(x, y);
+  truthy('the piece in the picture is silent', (await table.log()).some((line) => line.startsWith('note')));
+});
+
+check('the picture is named when its last piece lies still', `${GAME}Things&level=1`, async (table) => {
+  await table.page.evaluate(() => {
+    globalThis.times = [];
+    const list = document.querySelector('.z1-harness-log ol');
+    new MutationObserver((changes) => changes.forEach(({ addedNodes }) => addedNodes.forEach((node) => times.push([node.textContent, performance.now()])))).observe(list, { childList: true });
+  });
+  await putTogether(table, async (id) => table.mouse(await table.at(table.piece(id)), await table.at(table.target(home(id)))));
+  await endedOnce(table);
+  const times = await table.page.evaluate(() => globalThis.times);
+  const at = (start) => times.findLast(([line]) => line.startsWith(start))[1];
+  truthy('it was named too early', at('sayResource') - at('attempt') > 400);
+});
+
+check('a menu takes the tile out of the hand', `${GAME}Slide&level=1&reduced=1`, async (table) => {
+  const { page } = table;
+  await page.waitForFunction(() => document.querySelector('.jig-tile canvas'));
+  const { board, cols } = await read(page);
+  const free = board.find((n) => n > 0 && pushed(board, cols, n).length === 1);
+  const [place, hole] = [board.indexOf(free), board.indexOf(0)];
+  const from = await table.at(tile(page, free));
+  const to = { x: from.x + 90 * ((hole % cols) - (place % cols)), y: from.y + 90 * (Math.floor(hole / cols) - Math.floor(place / cols)) };
+  await table.mouse(from, to, { release: false });
+  equal('it follows', await page.locator('.jig-tile[data-held]').count(), 1);
+  await press(page, 'pause');
+  await page.waitForFunction(() => !document.querySelector('.jig-tile[data-held]'));
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.move(to.x, to.y);
+  equal('the finger has lost it', await page.locator('.jig-tile[data-held]').count(), 0);
+  await page.mouse.up();
+  equal('the board', (await read(page)).board, board);
+});
+
+check('the longest solution is over in time, also slowly and without motion', `${GAME}Slide&level=3&speed=0.5&reduced=1`, async ({ page }) => {
+  await page.waitForFunction(() => document.querySelector('.jig-tile canvas'));
+  const needed = await page.evaluate(async () => {
+    globalThis.boards = new Set();
+    const look = () => boards.add([...document.querySelectorAll('.jig-tile')].map(({ style }) => style.cssText).join());
+    new MutationObserver(look).observe(document.querySelector('.jig-plate'), { subtree: true, attributes: true, attributeFilter: ['style'] });
+    const since = performance.now();
+    [...document.querySelectorAll('.z1-harness-tool')].find(({ title }) => title === 'Show answer').click();
+    while (!document.querySelector('.jig-frame[data-whole]') && performance.now() - since < 20_000) await new Promise((done) => setTimeout(done, 30));
+    return performance.now() - since;
+  });
+  truthy(`${Math.round(needed)} ms`, needed < 7000);
+  truthy('nobody could follow it', (await page.evaluate(() => boards.size)) > 3);
+});
+
 check('a pause holds everything', `${GAME}Slide&level=1&reduced=1&paused=1`, async (table) => {
   const { page } = table;
   await page.waitForFunction(() => document.querySelector('.jig-tile canvas'));

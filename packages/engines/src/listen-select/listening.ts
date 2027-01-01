@@ -1,9 +1,9 @@
 // Who is heard when. The word comes by itself, again after a miss or a hint, and whenever the toy
 // is touched. There is one voice at a time: the friend beside the stage always finishes first.
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Resource } from '@zero1/core';
 import { useAudio, useCanSpeak } from '@zero1/audio';
-import { heard, type StageApi, type StageEnv } from '@zero1/engine-sdk';
+import { heard, useLater, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 
 /** Milliseconds until the word comes: when a round begins, and after a picture shook its head. */
 const BEGINNING = 500;
@@ -13,12 +13,10 @@ const SIGN = 900;
 /** This device can speak, and still nothing was heard: maybe it is the preview of the studio, which is silent until somebody touches it. */
 const DOUBT = 2500;
 
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-
 interface ListeningOptions {
   target: Resource | undefined;
   prompt: 'name' | 'sound';
-  env: Pick<StageEnv, 'lang' | 'speed'>;
+  env: Pick<StageEnv, 'lang' | 'speed' | 'held'>;
   api: Pick<StageApi, 'say' | 'sayResource' | 'playSound'>;
   /** The question is still open, and nobody pressed pause. */
   isAsking: boolean;
@@ -35,16 +33,23 @@ export interface Listening {
   askAgain(): void;
   /** Says the name of the answer. Resolves when it was heard and there was time to look. */
   tell(): Promise<void>;
+  /** Whatever was about to be heard is given up, for example because a menu talks now. */
+  hush(): void;
 }
 
-export function useListening({ target, prompt, env: { lang, speed }, api, isAsking }: ListeningOptions): Listening {
+export function useListening({ target, prompt, env: { lang, speed, held }, api, isAsking }: ListeningOptions): Listening {
   const audio = useAudio();
+  const { wait } = useLater(held);
   const [isHeard, setHeard] = useState(false);
   /** Something should have been heard, and was not. */
   const [isLost, setLost] = useState(false);
   const [wish, setWish] = useState({ in: BEGINNING, doubt: DOUBT });
   const newest = useRef(0);
-  useEffect(() => () => void newest.current++, []);
+  const hush = useCallback(() => {
+    newest.current++;
+    setHeard(false);
+  }, []);
+  useEffect(() => hush, [hush]);
   // Voices may arrive late. Then everything here is looked at once more.
   useCanSpeak(lang);
 
@@ -98,8 +103,12 @@ export function useListening({ target, prompt, env: { lang, speed }, api, isAski
   useEffect(() => {
     if (!isAsking) return;
     const timer = setTimeout(begin, wish.in / speed);
-    return () => clearTimeout(timer);
-  }, [isAsking, wish, speed]);
+    return () => {
+      clearTimeout(timer);
+      // The word may still wait for the end of the friend's sentence.
+      hush();
+    };
+  }, [isAsking, wish, speed, hush]);
 
   return {
     isHeard,
@@ -107,5 +116,6 @@ export function useListening({ target, prompt, env: { lang, speed }, api, isAski
     ask: () => setWish({ in: 0, doubt: 0 }),
     askAgain: () => setWish({ in: AFTER_MISS, doubt: DOUBT }),
     tell: () => heard(target && make([sayName, sayName], 0), speed),
+    hush,
   };
 }

@@ -7,7 +7,7 @@ const games: ActivitySeed[] = [
     title: text('Two farms', 'Deux fermes', 'مَزْرَعَتَان'),
     resources: [
       'cow', 'horse', 'sheep', 'hen', 'chick', 'duck', 'goat', 'rabbit', 'donkey', 'dog', 'cat', 'tractor', 'tree', 'house', 'flower', 'mushroom',
-      'butterfly', 'bee', 'cloud', 'kite', 'balloon', 'airplane', 'bg-farm', 'bg-valley',
+      'butterfly', 'bee', 'cloud', 'kite', 'balloon', 'airplane', 'bg-farm',
     ],
   },
   {

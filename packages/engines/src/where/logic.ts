@@ -95,11 +95,14 @@ export const where: EngineLogic<WhereConfig, WhereRound> = {
 
   createConfig: ({ resources, catalog, preset }) =>
     zWhereConfig.parse({ ...startingConfig('where', catalog, preset), items: resources.filter(canHide).map(({ id }) => id) }),
-  instructions: ({ mode }) =>
+  instructions: ({ mode }, _difficulty, round) =>
     ({
       name: text('Look closely. Where is it?', 'Regarde bien. C’est où ?', 'لِنَنْظُرْ جَيِّدًا. أَيْنَ الْمَكَان؟'),
       put: text('Put everything in its place.', 'Mets chaque chose à sa place.', 'نَضَعُ كُلَّ شَيْءٍ فِي مَكَانِه.'),
-      hands: text('Is it a left hand or a right hand?', 'C’est une main gauche ou une main droite ?', 'هَلْ هٰذِهِ يَدٌ يُسْرَى أَمْ يَدٌ يُمْنَى؟'),
+      hands:
+        round?.mode === 'hands' && round.who !== 'hand'
+          ? text('Which hand is up: left or right?', 'Quelle main est levée : la gauche ou la droite ?', 'أَيُّ يَدٍ مَرْفُوعَة: الْيُسْرَى أَمِ الْيُمْنَى؟')
+          : text('Is it a left hand or a right hand?', 'C’est une main gauche ou une main droite ?', 'هَلْ هٰذِهِ يَدٌ يُسْرَى أَمْ يَدٌ يُمْنَى؟'),
     })[mode],
   resourceIds: (config) => (config.mode === 'hands' ? [] : config.items),
 

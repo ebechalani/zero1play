@@ -344,6 +344,11 @@
   }
 
   /* What repeats by itself would stop in the middle of a movement. */
+  /* Behind a menu everything stands still. */
+  .tr-stage[data-held] *,
+  .tr-stage[data-held] *::before {
+    animation-play-state: paused !important;
+  }
   .tr-stage[data-calm] :is(.tr-ring, .tr-halo, .tr-ball-body, .tr-picture),
   .tr-stage[data-calm] .tr-ready::before {
     animation: none;

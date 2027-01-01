@@ -210,3 +210,10 @@ describe('a new activity', () => {
     expect(differences.createConfig({ resources: pictures, catalog: EMPTY_CATALOG }).places).toEqual([]);
   });
 });
+
+it('the friend says that the small piece is turned, and only then', () => {
+  const settings = config(FARM, ['bg-farm'], { mode: 'detail', levels: { 3: { marks: 'all', rounds: 8 } } });
+  const rounds = differences.plan(settings, context(3, 1)) as DetailRound[];
+  expect(rounds.some(({ turns }) => turns > 0)).toBe(true);
+  for (const round of rounds) expect(differences.instructions!(settings, 3, round).en).toBe(round.turns > 0 ? 'This piece is turned. Where is it in the picture?' : 'Where is this in the picture?');
+});

@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { Resource } from '@zero1/core';
-import { Picture, useStageSize, type StageApi, type StageEnv } from '@zero1/engine-sdk';
+import { Picture, useLater, useStageSize, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { usePen } from './letters.ts';
 import type { Listening } from './listening.ts';
@@ -17,9 +17,9 @@ interface AnswerProps {
   /** Where the toy and the picture come from. */
   toy: RefObject<HTMLElement | null>;
   picture(): Element | null | undefined;
-  env: Pick<StageEnv, 'speed' | 'reducedMotion' | 'scale' | 'reveal'>;
+  env: Pick<StageEnv, 'speed' | 'reducedMotion' | 'scale' | 'held'>;
   api: Pick<StageApi, 'sfx'>;
-  listening: Pick<Listening, 'isHeard' | 'tell'>;
+  listening: Pick<Listening, 'isHeard' | 'tell' | 'hush'>;
   /** The name was said. */
   onTold(): void;
 }
@@ -41,7 +41,8 @@ export function Answer({ resource, toy, picture, env, api, listening, onTold }: 
     () => (width > 0 ? planAnswer({ width, height, scale: env.scale }, (letters) => [capsuleFor([name], letters, 1), capsuleFor([name], letters, 2)]) : null),
     [width, height, env.scale, name, capsuleFor],
   );
-  const { speed, reducedMotion } = env;
+  const { speed, reducedMotion, held } = env;
+  const { later } = useLater(held);
 
   const isThere = plan !== null;
   const takeOff = useEffectEvent(() => {
@@ -52,20 +53,31 @@ export function Answer({ resource, toy, picture, env, api, listening, onTold }: 
     if (isThere && !reducedMotion) takeOff();
   }, [isThere, reducedMotion]);
 
-  const land = useEffectEvent(async (isGone: () => boolean) => {
+  const land = useEffectEvent(() => {
     setLanded(true);
     api.sfx('drop');
+  });
+  useEffect(() => later(land, reducedMotion ? 0 : FLIGHT / speed), [later, reducedMotion, speed]);
+
+  // A menu has a voice of its own. Whoever opens it in the middle of the name hears the name once more afterwards.
+  const [isTold, setTold] = useState(false);
+  const tell = useEffectEvent(async (isGone: () => boolean) => {
     await listening.tell();
-    if (!isGone()) onTold();
+    if (isGone()) return;
+    setTold(true);
+    onTold();
   });
   useEffect(() => {
+    if (!hasLanded || isTold || held) return;
     let isGone = false;
-    const timer = setTimeout(() => void land(() => isGone), reducedMotion ? 0 : FLIGHT / speed);
+    void tell(() => isGone);
     return () => {
       isGone = true;
-      clearTimeout(timer);
     };
-  }, [reducedMotion, speed]);
+  }, [hasLanded, isTold, held]);
+  useEffect(() => {
+    if (held) listening.hush();
+  }, [held, listening.hush]);
 
   return (
     <div ref={room} className="ls-answer" data-landed={hasLanded || undefined} aria-hidden>

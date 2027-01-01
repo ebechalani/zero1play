@@ -126,7 +126,10 @@ check('sides: both buttons of a real mouse, and no menu opens', demo('Sides'), a
   const { x, y } = await boxOf(table, '.ptr-thing');
   const first = await sideOf(table);
   await page.mouse.click(x, y, { button: first === 'left' ? 'right' : 'left' });
-  await page.waitForTimeout(700);
+  // It shakes its head first, and hears nothing meanwhile.
+  await reported(table, 'attempt thing-0: retry');
+  await page.waitForFunction(() => document.querySelector('.ptr-thing').getAnimations().every(({ playState }) => playState === 'finished'));
+  await page.waitForTimeout(150);
   equal('the thing after the wrong button', await sideOf(table), first);
   await all(table, (side) => page.mouse.click(x, y, { button: side }));
   await complete(table);
@@ -262,6 +265,123 @@ check('hands: one press after the other is enough with two-tap mode', demo('Hand
   await page.waitForTimeout(1200);
   await page.locator('[data-pad="right"]').click();
   await reported(table, 'attempt throw-0: correct');
+});
+
+/* ---------- A menu, a hint and a quick hand, in odd moments ---------- */
+
+const menu = ({ page }) => page.evaluate(() => document.querySelector('.z1-harness-bar [aria-label="Pause"]').click());
+/** Opens the menu now, and looks whether anything goes on behind it: a report, a word, a note, a place on the stage. */
+const standsStill = async (table, selector) => {
+  const see = async () => JSON.stringify([await table.log(), await boxOf(table, selector), await table.page.locator('.ptr-shelf button, .ptr-tub-things > *, .ptr-count [data-on]').count()]);
+  await menu(table);
+  await table.page.waitForTimeout(150);
+  const before = await see();
+  await table.page.waitForTimeout(2600);
+  equal('behind the menu', await see(), before);
+  await menu(table);
+};
+check('menu: a friend who was touched waits with its way home', demo('Touch'), async (table) => {
+  const { x, y } = await boxOf(table, FRIEND);
+  await table.page.mouse.click(x, y);
+  await table.page.waitForSelector('.ptr-friend[data-caught]');
+  await standsStill(table, '.ptr-friend[data-caught]');
+  await table.page.waitForSelector('.ptr-shelf button');
+});
+check('menu: a thing stops on its slide, and arrives later', demo('Sides', '&speed=0.5'), async (table) => {
+  await table.page.evaluate(() => document.querySelector(`[data-half="${document.querySelector('.ptr-thing').dataset.side}"]`).click());
+  await table.page.waitForTimeout(200);
+  await standsStill(table, '.ptr-thing');
+  await next(table, 0);
+});
+check('menu: the ball stops in the air, and comes back later', demo('Hands', '&speed=0.5'), async (table) => {
+  await together(table, ['ShiftLeft', 'ShiftRight']);
+  await table.page.waitForTimeout(300);
+  await standsStill(table, '.ptr-ball > span');
+  await resting(table, 1);
+});
+check('menu: what was found stops on its way to the glass', demo('Zoom', '&speed=0.5'), async (table) => {
+  const { page } = table;
+  for (let i = 0; i < 8 && (await count(table, /^attempt/)) === 0; i++) {
+    const { x, y } = await boxOf(table, TINY);
+    await page.mouse.click(x, y);
+    await page.waitForFunction(() => !document.querySelector('.ptr-land[data-moving]') || document.querySelector('.ptr-fetched'));
+  }
+  await page.waitForSelector('.ptr-fetched');
+  await standsStill(table, '.ptr-fetched');
+  await page.waitForSelector('.ptr-fetched', { state: 'detached' });
+});
+check('end: the round is praised when the last friend is home, not while it flies', demo('Touch'), async (table) => {
+  const { page } = table;
+  await page.evaluate(() => new MutationObserver(() => {
+    if (document.body.dataset.flying === undefined && document.querySelector('.z1-harness-log ol').textContent.includes('complete'))
+      document.body.dataset.flying = [...document.querySelectorAll('.ptr-shelf button')].filter((one) => one.getAnimations().some((a) => a.playState === 'running')).length;
+  }).observe(document.querySelector('.z1-harness-log'), { childList: true, subtree: true }));
+  for (let i = 0; i < 3; i++) {
+    await page.waitForSelector(FRIEND);
+    const { x, y } = await boxOf(table, FRIEND);
+    await page.mouse.click(x, y);
+    await page.waitForFunction((n) => document.querySelectorAll('.ptr-shelf button, .ptr-friend[data-caught]').length >= n, i + 1);
+  }
+  await complete(table);
+  equal('friends in the air', await page.evaluate(() => document.body.dataset.flying), '0');
+});
+check('end: a hand that wipes the rest in one go opens the picture once', demo('Wipe'), async (table) => {
+  await table.page.evaluate(() => {
+    const board = document.querySelector('.ptr-board');
+    const { x, y, width, height } = board.getBoundingClientRect();
+    // All of it between two pictures of the screen.
+    for (let row = 0; row < 14; row++) board.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, pointerType: 'mouse', clientX: x + width * (row % 2 ? 0.99 : 0.01), clientY: y + (height * (row + 0.5)) / 14 }));
+  });
+  await complete(table);
+  equal('reports', await reports(table), ['attempt picture: correct (parrot)', 'complete']);
+});
+check('quick: whoever greets two friends hears the name of the second one only', demo('Touch', '&seed=2'), async (table) => {
+  await table.page.evaluate(() => [...document.querySelectorAll('.ptr-friend')].slice(0, 2).forEach((friend) => friend.click()));
+  await table.page.waitForFunction(() => document.querySelectorAll('.ptr-shelf button').length === 2);
+  equal('names', (await table.log()).filter((line) => line.startsWith('sayResource')).length, 1);
+});
+check('quick: both hands that come while the ball flies back throw it again', demo('Hands', '&speed=0.5'), async (table) => {
+  await together(table, ['ShiftLeft', 'ShiftRight']);
+  await table.page.waitForFunction(() => document.querySelectorAll('.ptr-count [data-on]').length === 1);
+  await together(table, ['ShiftLeft', 'ShiftRight']);
+  await reported(table, 'attempt throw-1: correct');
+});
+check('quick: the other button right after the wrong one counts at once', demo('Sides', '&speed=0.5'), async (table) => {
+  await table.page.evaluate(() => {
+    const { side } = document.querySelector('.ptr-thing').dataset;
+    const press = (half) => document.querySelector(`[data-half="${half}"]`).click();
+    press(side === 'left' ? 'right' : 'left');
+    press(side);
+  });
+  await next(table, 0);
+});
+check('hint: sides says where the thing goes', demo('Sides'), async (table) => {
+  const side = await sideOf(table);
+  await table.page.locator('.z1-harness-top button').click();
+  await table.page.waitForFunction((side) => [...document.querySelectorAll('.z1-harness-log li')].some((line) => new RegExp(`^say .*${side}`).test(line.textContent)), side);
+});
+check('hint: looking closer names the thing, and shows the way in when it is in sight', demo('Zoom', '&round=1'), async (table) => {
+  const { page } = table;
+  for (let i = 0; i < 9 && (await count(table, /^attempt/)) === 0; i++) {
+    const { x, y } = await boxOf(table, TINY);
+    await page.mouse.click(x, y);
+    await page.waitForFunction(() => !document.querySelector('.ptr-land[data-moving]') || document.querySelector('.ptr-fetched'));
+  }
+  const glows = () => page.evaluate(() => [...document.querySelectorAll('.ptr-knob')].map((knob) => knob.hasAttribute('data-glow')));
+  // Far from the next thing the way goes out.
+  await page.waitForFunction(() => document.querySelector('.ptr-knob:last-child[data-glow]'));
+  const pane = await boxOf(table, '.ptr-pane');
+  await page.mouse.move(pane.x, pane.y);
+  for (let step = 0; step < 20; step++) await page.mouse.wheel(0, 200);
+  await page.waitForFunction(() => !document.querySelector('.ptr-land[data-moving]'));
+  // Half the way in, exactly above the next thing.
+  const { x, y } = await boxOf(table, TINY);
+  await page.mouse.move(x, y);
+  for (let step = 0; step < 2; step++) await page.mouse.wheel(0, -100);
+  await page.waitForFunction(() => !document.querySelector('.ptr-land[data-moving]'));
+  await page.locator('.z1-harness-top button').click();
+  await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => /^say ".*Find this/.test(line.textContent)));
+  equal('the glow on closer and on further away', await glows(), [true, false]);
 });
 
 await runChecks();

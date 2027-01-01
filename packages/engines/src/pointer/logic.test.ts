@@ -45,6 +45,12 @@ describe('left and right', () => {
           for (const side of ['left', 'right']) expect(things.filter((thing) => thing.side === side).length).toBeGreaterThan(1);
         }
   });
+  it('sends also a single thing to either side', () => {
+    const levels = { ...pointer.schema.parse({}).levels };
+    levels[1] = { ...levels[1], count: 1 };
+    const sides = SEEDS.flatMap((seed) => plan<SidesRound>({ mode: 'sides', levels }, 1, seed).map(({ things }) => things[0].side));
+    expect(new Set(sides).size).toBe(2);
+  });
   it('fits its toys into every stage, and the slides end in the baskets', () => {
     for (const [width, height] of [[340, 380], [560, 250], [360, 480], [900, 700], [1500, 900]]) {
       const { thing, plate, tubs, mouse, slides } = planSlides(width, height);
@@ -148,6 +154,14 @@ describe('looking closer', () => {
           expect(new Set([...ids, ...others]).size).toBe(ids.length + others.length);
           expect(others).toHaveLength([0, 1, 3][difficulty - 1]);
         }
+  });
+  it('tells teachers when there are fewer pictures than things to look for', () => {
+    const config = pointer.schema.parse({ mode: 'zoom', items: FRUITS });
+    const check = (count: number | null) => pointer.validate!({ ...config, levels: { ...config.levels, 3: { ...config.levels[3], count } } }, {
+      lang: 'en', numerals: 'western', difficulty: 1, rng: createRng(1), catalog: EMPTY_CATALOG, resource: (id) => LIBRARY.get(id),
+      rules: { rounds: null, timeLimitSec: null, attemptsPerRound: null, hints: true, shuffle: true, scoring: 'stars', passAccuracy: 0.6 },
+    }).map(({ level }) => level);
+    expect([check(null), check(4), check(5)]).toEqual([[], [], ['warning']]);
   });
   it('keeps the point below the finger, and never looks past the edge', () => {
     for (const view of windows) {

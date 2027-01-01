@@ -26,7 +26,8 @@ const games: ActivitySeed[] = [
     id: 'pixel-pictures', world: 'logic-lab', template: 'copy-the-pattern', level: 2, ages: [6, 11], skills: ['observation', 'spatial'],
     title: text('Pictures made of squares', 'Des images en petits carrés', 'صُوَرٌ مِنْ مُرَبَّعَات'),
     resources: [],
-    preset: { motifs: 'pictures' },
+    // Larger than in "Paint the same" from the first level on.
+    preset: { motifs: 'pictures', levels: { 1: { size: 'medium', colours: 3 }, 2: { size: 'large', colours: 3 }, 3: { size: 'large', colours: 4 } } },
   },
 ];
 

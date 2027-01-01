@@ -1,6 +1,6 @@
 // What every flight has in common: its clock, its bumps, its help, and how it ends.
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { heard, useEnding, useGameLoop, type StageApi, type StageEnv } from '@zero1/engine-sdk';
+import { useEnding, useGameLoop, useLater, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale, type Phrase } from '@zero1/i18n';
 import { DT, type Control, type Flight } from './flight.ts';
 import type { PilotRound } from './logic.ts';
@@ -13,8 +13,14 @@ const LOOK = 0.25;
 /** So many seconds somebody may be stuck before the help comes by itself, and then it rests for a while. */
 const PATIENCE = 4;
 const REST = 15;
-/** Seconds between the three good sounds of a landing. */
-const CHIME = 0.45;
+/** Somebody who bumps this often, and again after every three more, does not know what to do. The help comes when everybody has laughed. */
+const needsHelp = (bumps: number) => bumps % 3 === 2;
+const AFTER_BUMP = 1.5;
+/** Milliseconds between the sound of the landing and the true sentence. */
+const LANDED = 700;
+/** So long somebody needs to read the sentence, also when no voice is heard, and so long they wait for a voice at most. */
+const readingTime = (sentence: string) => 1000 + 45 * sentence.replace(/\p{M}/gu, '').length;
+const PATIENT = 14_000;
 
 export interface Advice {
   /** The button that glows. Null: let go. */
@@ -51,8 +57,8 @@ export function useFlight<F extends Flight>({ env, api, round, root, start, step
   flight.current ??= start();
   const [isThere, setThere] = useState(false);
   const [isHeard, setHeard] = useState(false);
-  /** Seconds that are left of the help, until the next look, of being stuck, and since the arrival. */
-  const clock = useRef({ tip: 0, look: 0, stuck: 0, there: 0, chimes: 0 });
+  /** Seconds that are left of the help, until the next look, of being stuck, and until the help that comes after a bump. */
+  const clock = useRef({ tip: 0, look: 0, stuck: 0, soon: 0 });
   /** The questions that were not right the first time. */
   const missed = useRef(new Set<string>());
   const fact = factOf(round);
@@ -66,25 +72,35 @@ export function useFlight<F extends Flight>({ env, api, round, root, start, step
   const miss = (question: string) => {
     if (missed.current.has(question)) return;
     missed.current.add(question);
-    api.attempt({ question, correct: false });
+    // The bump was heard. A second sound would only make it worse.
+    api.attempt({ question, correct: false, quiet: true });
   };
 
-  /** The questions that were right the first time, one good sound after the other. */
-  const chime = () => {
-    const question = ['arrive', 'soft', 'no-bump'].filter((id) => !missed.current.has(id))[clock.current.chimes++];
-    if (question) api.attempt({ question, correct: true });
-    return question !== undefined;
-  };
-
-  const arrive = async (now: F) => {
+  const arrive = (now: F) => {
     setThere(true);
     if (isGentle && !isGentle(now)) miss('soft');
+    // One good sound, however much was right the first time.
+    ['arrive', 'soft', 'no-bump'].filter((id) => !missed.current.has(id)).forEach((question, i) => api.attempt({ question, correct: true, quiet: i > 0 }));
     api.mascot('celebrating', 2600);
     api.announce(t(S.arrived));
-    await heard(api.say(fact), env.speed);
-    while (chime());
-    setHeard(true);
   };
+
+  /** The sound of the landing, then the sentence to its end. Whoever opens the menu in the middle of it hears it once more. */
+  const { later } = useLater(env.held);
+  const tellFact = useEffectEvent((onHeard: () => void) => {
+    const reading = new Promise<void>((done) => later(done, readingTime(t(fact)) / env.speed));
+    later(onHeard, PATIENT);
+    void Promise.all([api.say(fact), reading]).then(onHeard);
+  });
+  useEffect(() => {
+    if (!isThere || isHeard || env.held) return;
+    let isGone = false;
+    const forget = later(() => tellFact(() => !isGone && setHeard(true)), LANDED / env.speed);
+    return () => {
+      isGone = true;
+      forget();
+    };
+  }, [isThere, isHeard, env.held, env.speed, later]);
 
   const help = () => {
     clock.current.tip = TIP;
@@ -110,18 +126,20 @@ export function useFlight<F extends Flight>({ env, api, round, root, start, step
         api.announce(t(now.laugh > 0 ? S.bump : S.missed));
         // The first one costs one of three questions and the next one a second. Arriving always counts.
         miss(now.bumps === 1 ? 'no-bump' : 'soft');
+        if (needsHelp(now.bumps)) time.soon = AFTER_BUMP;
       }
       onStep?.(before, now);
-      if (now.phase === 'arrived') {
-        if (before.phase !== 'arrived') void arrive(now);
-        time.there += DT;
-        if (time.there > time.chimes * CHIME) chime();
-      }
+      if (now.phase === 'arrived' && before.phase !== 'arrived') arrive(now);
       if (now.phase !== 'waiting') time.tip = Math.max(0, time.tip - DT);
       if (now.phase === 'flying') time.stuck = isStuck?.(now) ? time.stuck + DT : Math.min(0, time.stuck + DT);
       if (time.stuck > PATIENCE) {
         time.stuck = -REST;
         help();
+      }
+      if (time.soon > 0 && now.phase === 'flying') {
+        time.soon -= DT;
+        // Whoever has the arrows already needs no second voice.
+        if (time.soon <= 0 && time.tip === 0) help();
       }
       time.look -= DT;
       if (time.look <= 0) {

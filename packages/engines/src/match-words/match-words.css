@@ -148,6 +148,10 @@
     --lip: calc(var(--cap) * 0.12);
     font-size: calc(var(--cap) * 0.4);
   }
+  .mw-speaker[data-lit] > .z1-toy {
+    outline: 0.3125rem solid var(--color-yellow);
+    outline-offset: 0.125rem;
+  }
   .mw-speaker[data-speaking]::before,
   .mw-speaker[data-speaking]::after {
     content: '';

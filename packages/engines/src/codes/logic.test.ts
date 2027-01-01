@@ -188,6 +188,25 @@ describe('rounds', () => {
   });
 });
 
+describe('what a teacher is told', () => {
+  const issues = (config: Record<string, unknown>, lang: Lang = 'en') =>
+    codes.validate(codes.schema.parse(config), { lang, numerals: 'western', difficulty: 3, rng: createRng(1), catalog: EMPTY_CATALOG, resource: (id) => things.get(id), rules: { rounds: null, timeLimitSec: null, attemptsPerRound: null, hints: true, shuffle: true, scoring: 'stars', passAccuracy: 0.6 } });
+  it('nothing while every picture can appear', () => {
+    expect(issues({ mode: 'braille' })).toEqual([]);
+    expect(issues({ mode: 'morse', items: ['moon', 'soap'] })).toEqual([]);
+    expect(issues({ mode: 'roman', items: ['fire-truck'] })).toEqual([]);
+  });
+  it('that the game uses its own words when no name can be written', () => {
+    expect(issues({ mode: 'braille', items: ['moon', 'fire-truck'] })).toEqual([]);
+    expect(issues({ mode: 'braille', items: ['fire-truck', 'ox'] })).toMatchObject([{ level: 'warning' }]);
+    // The name of an ox is long enough in Arabic.
+    expect(issues({ mode: 'braille', items: ['ox'] }, 'ar')).toEqual([]);
+  });
+  it('that single letters need no pictures', () => {
+    expect(issues({ mode: 'morse', items: ['moon'], levels: { 3: { words: false } } })).toHaveLength(1);
+  });
+});
+
 it('speaks to every child in Arabic, with all vowel marks', () => {
   const sentences = Object.values(SENTENCES).flatMap((each) => Object.values(each));
   const words = [...Object.values(S), ...Object.values(PAPER), ...sentences].map(({ ar }) => ar!);

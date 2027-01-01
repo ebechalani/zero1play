@@ -24,6 +24,18 @@ const every = function* (mode: Mode, more: object = {}): Generator<{ round: Grid
   for (const level of LEVELS) for (const seed of SEEDS) for (const round of plan({ mode, ...more }, level, seed)) yield { round, design: designOf(round), level };
 };
 
+it('warns a teacher whose pictures turn into patterns in a lying mirror, and only then', () => {
+  const warned = (levels: object, motifs = 'pictures', mode = 'mirror') => gridPaint.validate!(gridPaint.schema.parse({ mode, motifs, levels }), context(1, 1)).length > 0;
+  for (const size of ['small', 'medium', 'large']) {
+    for (const colours of [2, 3, 4]) {
+      const levels = { 2: { size, colours, lying: true, rounds: 6 } };
+      const isPattern = SEEDS.some((seed) => plan({ mode: 'mirror', motifs: 'pictures', levels }, 2, seed).some(({ motif }) => motif === null));
+      expect(warned(levels), `${size}, ${colours} colours`).toBe(isPattern);
+    }
+  }
+  expect([warned({}), warned({ 1: { lying: true } }, 'mixed'), warned({ 1: { lying: true } }, 'pictures', 'copy')]).toEqual([false, false, false]);
+});
+
 describe('pictures', () => {
   const drawn = Object.entries({ ...PICTURES, ...LEFT_HALVES, ...UPPER_HALVES });
   it('are at least thirty, and every row of one is equally long', () => {

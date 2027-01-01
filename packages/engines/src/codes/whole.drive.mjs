@@ -19,7 +19,10 @@ function findNext({ braille, morse, romans }) {
   const digits = (text) => Number([...text].map((digit) => ('٠١٢٣٤٥٦٧٨٩'.includes(digit) ? '٠١٢٣٤٥٦٧٨٩'.indexOf(digit) : digit)).join(''));
   const lit = (lamp) => (lamp.querySelector('.codes-bulb[data-on]') ? digits(lamp.querySelector('.codes-stand').textContent) : 0);
   const romanAsked = () => digits(all('.codes-panel .sr-only')[0].textContent.match(/[IVXLCDM]+$/)[0].replace(/.+/, (text) => romans.indexOf(text)));
+  // Whoever still taps after the right answer may hit a tile of the next round.
+  const isDone = () => one('.z1-tile[data-state="correct"]') !== null && !one('.codes-letters') || (one('.codes-letters') !== null && !one(now));
   const next = () => {
+    if (isDone()) return null;
     if (one('.codes-pad')) return all('.codes-dot-key').find((key) => braille[asked()]?.includes(key.dataset.key) && !key.hasAttribute('data-raised'));
     if (one('.codes-desk')) {
       const beat = morse[asked()]?.[all('.codes-tape > .codes-beats > i:not([data-ghost])').length];

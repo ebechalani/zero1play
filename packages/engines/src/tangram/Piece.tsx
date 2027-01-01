@@ -1,4 +1,4 @@
-import { useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import type { StageEnv } from '@zero1/engine-sdk';
 import { cx } from '@zero1/ui';
 import { formOf, type Colour } from './forms.ts';
@@ -32,6 +32,8 @@ export interface PieceProps {
   /** It has found its own place for good. */
   isLocked: boolean;
   isActive: boolean;
+  /** Goes up when a tap or a key has sent it to a place where it does not fit. */
+  refusals: number;
   /** The picture is finished without it. */
   isLeftOver: boolean;
   /** Its number, so that a finished picture changes its colours piece by piece. */
@@ -59,7 +61,7 @@ interface Hold {
 
 const shift = ({ x, y }: Point) => `translate(${x}px, ${y}px)`;
 
-export function Piece({ part, label, pose, paint, plan, at, scale, layer, flat, floats, mark, isLocked, isActive, isLeftOver, order, reach, env, ...tell }: PieceProps) {
+export function Piece({ part, label, pose, paint, plan, at, scale, layer, flat, floats, mark, isLocked, isActive, refusals, isLeftOver, order, reach, env, ...tell }: PieceProps) {
   const { id, piece } = part;
   const form = formOf(piece, pose);
   const { unit } = plan;
@@ -106,6 +108,13 @@ export function Piece({ part, label, pose, paint, plan, at, scale, layer, flat, 
     if (!env.reducedMotion) spinner.current!.animate([{ transform: 'none' }, { transform: 'scale(1.1)', offset: 0.35 }, { transform: 'none' }], { duration: 240 / env.speed, easing: 'ease-out' });
   };
 
+  const shakeHead = useEffectEvent(() => {
+    if (!env.reducedMotion) spinner.current!.animate([0, 9, -9, 7, -5, 0].map((by) => ({ transform: `translateX(${by}px)` })), { duration: 400 / env.speed });
+  });
+  useEffect(() => {
+    if (refusals > 0) shakeHead();
+  }, [refusals]);
+
   /* ---------- Fingers and the mouse ---------- */
 
   const down = (event: PointerEvent<HTMLButtonElement>) => {
@@ -148,6 +157,20 @@ export function Piece({ part, label, pose, paint, plan, at, scale, layer, flat, 
     button.current!.style.transform = shift(at);
     setLanding(({ count }) => ({ count: count + 1, refused: !fits }));
   };
+
+  // A menu opens, or the solution is shown: nothing stays at the finger.
+  const letGo = useEffectEvent(() => {
+    const held = hold.current;
+    hold.current = null;
+    if (!held?.moving) return;
+    setHeld(false);
+    tell.onDrop(id, null);
+    button.current!.style.transform = shift(at);
+    setLanding(({ count }) => ({ count: count + 1, refused: false }));
+  });
+  useLayoutEffect(() => {
+    if (!isActive) letGo();
+  }, [isActive]);
 
   const { left, top, width, height } = form.box;
   return (

@@ -230,4 +230,41 @@ check('the answer walks to the goal', `${GAME}Night&level=3&round=1&reveal=1`, a
   equal('no answers of its own', (await table.log()).filter((line) => /^(attempt|complete)/.test(line)), []);
 });
 
+/** Where the friend is right now. */
+const place = ({ page }) => page.evaluate(() => document.querySelector('.mz-friend').style.transform);
+
+check('the answer stands still behind the menu, and is over in time', `${GAME}Garden&level=3&round=3&speed=0.5`, async (table) => {
+  const { page } = table;
+  const from = await place(table);
+  await press(page, 'Show answer');
+  await page.waitForFunction((from) => document.querySelector('.mz-friend').style.transform !== from, from);
+  await press(page, 'Pause');
+  const at = await place(table);
+  await page.waitForTimeout(1500);
+  equal('behind the menu', await place(table), at);
+  // Counted in the page from the moment when the friend may walk again. Two long breaks of a busy computer are forgiven.
+  const took = await page.evaluate(() => new Promise((done) => {
+    [...document.querySelectorAll('.z1-harness-bar button')].find((button) => button.getAttribute('aria-label') === 'Pause').click();
+    const times = [performance.now()];
+    const look = () => {
+      times.push(performance.now());
+      if (!document.querySelector('.mz-board[data-won]')) return requestAnimationFrame(look);
+      const breaks = times.slice(1).map((time, i) => time - times[i]).sort((a, b) => b - a);
+      done(times.at(-1) - times[0] - breaks[0] - (breaks[1] ?? 0));
+    };
+    look();
+  }));
+  truthy(`it took ${Math.round(took)} ms`, took < 6300);
+});
+
+check('a hint says what to do', `${GAME}Garden&level=2&hint=1`, async (table) => {
+  await table.page.waitForFunction(() => document.querySelector('.z1-harness-log').textContent.includes('say "Follow the dots!"'));
+});
+check('a hint for the driver says the order that helps', `${GAME}Turns&level=2&hint=1`, async (table) => {
+  const { maze } = await mazeOf(table);
+  const name = { forward: 'Forward', left: 'Turn left', right: 'Turn right' }[ordersTo(maze, { place: maze.start })[0]];
+  await table.page.waitForFunction((name) => document.querySelector('.z1-harness-log').textContent.includes(`say "${name}"`), name);
+  equal('it glows', await table.page.locator('[data-order][data-glow]').count(), 1);
+});
+
 await runChecks();

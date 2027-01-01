@@ -70,11 +70,12 @@ for (const [thing, demo] of [['word', WORD], ['picture', PICTURE]]) {
     await choice(page, third).click();
     await tool(page, 'Pause').click();
     await choice(page, third).click();
-    // In the middle of the ending, which has to wait.
+    // In the middle of the ending, which has to wait: the two are still on their way to each other.
+    await tool(page, 'Pause').click();
+    await page.waitForTimeout(1500);
+    equal('words read behind the menu', await page.locator('.mw-line').count(), 0);
     await tool(page, 'Pause').click();
     await reading(page);
-    await page.waitForFunction(() => document.getAnimations().every((a) => !a.effect.target.closest('.mw-line')));
-    await tool(page, 'Pause').click();
     await finish(table, 3);
     equal('reports', await reports(table), ['attempt star: retry (star)', right('Star'), 'complete', right(second), 'complete', right(third), 'complete']);
   });
@@ -105,6 +106,19 @@ for (const [thing, demo] of [['word', WORD], ['picture', PICTURE]]) {
     equal('reports', await reports(table), []);
   });
 }
+
+for (const [thing, demo] of [['word', WORD], ['picture', PICTURE]])
+  check(`two to choose from: the first help with the ${thing} is to listen, and not the answer`, demo, async ({ page, log }) => {
+    const glowing = () => page.locator('.mw-asking [data-state="hint"]').count();
+    await tool(page, 'Hint').click();
+    await page.waitForSelector('.mw-speaker[data-lit]');
+    equal('the first hint', await glowing(), 0);
+    await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent === 'sayResource star'));
+    await tool(page, 'Hint').click();
+    await page.waitForSelector('.mw-asking [data-state="hint"]');
+    equal('the second hint', await glowing(), 1);
+    equal('reports', (await log()).filter((line) => line.startsWith('attempt')), []);
+  });
 
 /* ---------- Ropes ---------- */
 
@@ -154,10 +168,31 @@ check('help with ropes', CONNECT, async (table) => {
   equal('dots', await page.locator('[data-hint]').count(), 0);
   await tool(page, 'Hint').click();
   equal('dots', await page.locator('[data-hint]').count(), 1);
+  // One pair after the other, and every word is read.
+  const names = async () => (await table.log()).filter((line) => line.startsWith('announce'));
   await tool(page, 'Hint').click();
-  equal('ropes', (await table.ropes()).length, 3);
+  await page.waitForFunction(() => document.querySelectorAll('[data-from][data-shown]').length > 0);
+  await tool(page, 'Pause').click();
+  const { length } = await table.ropes();
+  truthy('the whole solution is there at once', length < 3);
+  await page.waitForTimeout(2500);
+  equal('ropes that came behind the menu', (await table.ropes()).length - length, 0);
+  await tool(page, 'Pause').click();
+  await page.waitForFunction(() => document.querySelectorAll('[data-from][data-shown]').length === 3);
+  equal('pairs that were named', (await names()).length, 3);
   await pull(table, 'star', 'word star');
   equal('reports', await reports(table), []);
+});
+
+check('a hint with ropes is over when its pair is tied', CONNECT, async (table) => {
+  const { page } = table;
+  await tool(page, 'Hint').click();
+  await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent.startsWith('sayResource')));
+  await tool(page, 'Hint').click();
+  const picture = await page.locator('[data-piece]:not([data-piece^="word"]):has([data-state="hint"])').getAttribute('data-piece');
+  await pull(table, picture, `word ${picture}`);
+  await page.waitForFunction(() => document.querySelectorAll('[data-from][data-shown]').length === 1);
+  equal('given away for the next pair', [await page.locator('[data-state="hint"]').count(), await page.locator('[data-hint]').count()], [0, 0]);
 });
 
 /* ---------- The longest names on a small phone, without motion ---------- */

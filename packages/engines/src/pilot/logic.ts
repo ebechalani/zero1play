@@ -108,12 +108,16 @@ export const pilot: EngineLogic<PilotConfig, PilotRound> = {
   schema: zPilotConfig,
 
   createConfig: ({ catalog, preset }) => zPilotConfig.parse(startingConfig('pilot', catalog, preset)),
-  instructions: ({ mode }) =>
-    ({
+  instructions: ({ mode, levels }, difficulty, round) => {
+    const { sideways } = forLevel(levels, difficulty);
+    if (round?.mode === 'submarine' && round.quest === 'whale') return text('Free the whale from the seaweed and dive to the round gate!', 'Libère la baleine des algues et plonge jusqu’à la porte ronde !', 'لِنُحَرِّرِ الْحُوتَ مِنَ الْأَعْشَابِ، ثُمَّ إِلَى الْبَوَّابَةِ!');
+    if (mode === 'land' && sideways) return text('Fly to the landing place and brake with the flame!', 'Vole jusqu’à la piste et freine avec la flamme !', 'لِنَطِرْ إِلَى مَكَانِ الْهُبُوطِ وَنُبْطِئْ بِاللَّهَبِ!');
+    return {
       land: text('Brake with the flame and land softly!', 'Freine avec la flamme et pose-toi en douceur !', 'نُبْطِئُ بِاللَّهَبِ وَنَهْبِطُ بِلُطْفٍ!'),
       planets: text('Fly past the planets to the station!', 'Vole entre les planètes jusqu’à la station !', 'لِنَطِرْ بَيْنَ الْكَوَاكِبِ إِلَى الْمَحَطَّةِ!'),
       submarine: text('Collect everything and dive to the round gate!', 'Ramasse tout et plonge jusqu’à la porte ronde !', 'لِنَجْمَعْ كُلَّ شَيْءٍ وَنَغُصْ إِلَى الْبَوَّابَةِ الْمُسْتَدِيرَةِ!'),
-    })[mode],
+    }[mode];
+  },
   resourceIds: () => [],
 
   slots: [],

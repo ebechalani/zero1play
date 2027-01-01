@@ -140,7 +140,8 @@ check('map in Arabic is not mirrored', demo('Map', '&level=2&lang=ar'), async (t
   truthy('the first column is on the left', first.x < last.x);
   equal('the first letter', (await table.page.locator('.trs-edge[data-below] .trs-sign').first().textContent()).charAt(0), 'أ');
 });
-check('map answers a wrong square kindly', demo('Map', '&level=2'), async (table) => {
+// At half speed, so that also a busy computer sees the words before they go away.
+check('map answers a wrong square kindly', demo('Map', '&level=2&speed=0.5').replace('&speed=3', ''), async (table) => {
   const goal = await goalOf(table);
   const other = { x: goal.x === 0 ? 1 : 0, y: goal.y };
   await square(table, other).click();
@@ -167,5 +168,93 @@ check('steps can be walked card by card', demo('Steps', '&level=2&round=3'), asy
   await square(table, to).click();
   await logged(table, 'attempt treasure-0: correct');
 });
+
+/** Writes down every number of things that could be seen, in the page itself, so that a busy computer misses nothing. It begins with the solution behind a menu and takes that away. */
+async function countsOf(page, selector, total) {
+  await page.evaluate((selector) => {
+    const counts = (globalThis.counts = [document.querySelectorAll(selector).length]);
+    globalThis.began = performance.now();
+    new MutationObserver(() => {
+      const now = document.querySelectorAll(selector).length;
+      if (now === counts.at(-1)) return;
+      counts.push(now);
+      globalThis.ended = performance.now();
+    }).observe(document.body, { subtree: true, childList: true, attributes: true });
+  }, selector);
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.waitForFunction((total) => globalThis.counts.at(-1) === total, total);
+  return page.evaluate(() => ({ counts: globalThis.counts, took: globalThis.ended - globalThis.began }));
+}
+const said = async (table) => (await table.log()).filter((line) => line.startsWith('say'));
+const pause = ({ page }) => page.getByRole('button', { name: 'Pause' }).click();
+
+check('menu: nobody walks or digs behind it, and afterwards the way goes on', demo('Steps', '&level=3&round=3&speed=0.3').replace('&speed=3', ''), async (table) => {
+  const { page } = table;
+  const friend = () => page.locator('.trs-friend').evaluate(({ style }) => `${style.getPropertyValue('--x')} ${style.getPropertyValue('--y')}`);
+  const goal = await goalOf(table);
+  await square(table, goal).click();
+  await pause(table);
+  const at = await friend();
+  const [before, found] = [await said(table), await foundCount(table)];
+  await page.waitForTimeout(3000);
+  equal('where the friend stands', await friend(), at);
+  equal('what was said', await said(table), before);
+  equal('found', await foundCount(table), found);
+  await pause(table);
+  await page.waitForFunction(() => document.querySelectorAll('.trs-chest [data-found]').length === 1);
+});
+check('paper: the longest French ways stay beside their own map', demo('Biggest', '&level=2&lang=fr&page=answers'), async ({ page }) => {
+  await page.locator('.trs-exercise').first().waitFor();
+  const over = await page.locator('.trs-exercise').evaluateAll((all) => all.map((one, i) => {
+    const [box, tasks, next] = [one.getBoundingClientRect(), one.querySelector('.trs-tasks').getBoundingClientRect(), all[i + 1]?.getBoundingClientRect()];
+    return Math.round(Math.max(box.top - tasks.top, tasks.bottom - box.bottom, next && next.top > box.top ? tasks.bottom - next.top : -1));
+  }));
+  truthy(`text stands over by ${over} pixels`, over.length > 0 && over.every((more) => more <= 1));
+});
+check('menu: after the other treasure the last words wait', demo('Game', '&level=3&round=1&speed=1').replace('&speed=3', ''), async (table) => {
+  const { page } = table;
+  // Every stone, until the first treasure lies there.
+  for (let stone = 0; (await page.locator('[data-steps="0"]').count()) === 0; stone++) await hit(table, stone).click();
+  await pause(table);
+  const before = (await said(table)).filter((line) => line.includes('Now the stones')).length;
+  await page.waitForTimeout(1500);
+  equal('said behind the menu', (await said(table)).filter((line) => line.includes('Now the stones')).length, before);
+});
+check('map solution: one treasure after the other, and heard', demo('Map', '&level=2&round=1&reveal=1&paused=1&speed=0.5').replace('&speed=3', ''), async (table) => {
+  const { page } = table;
+  const { counts, took } = await countsOf(page, '.trs-chest [data-found]', 3);
+  equal('treasures, one after the other', counts, [0, 1, 2, 3]);
+  truthy(`it is over before the player goes on, after ${Math.round(took)} ms`, took < 6900);
+  truthy('the first place is said', (await said(table)).some((line) => line.startsWith('say "Go to ')));
+});
+check('beach solution: the treasure is named', demo('Game', '&level=2&reveal=1'), (table) => logged(table, 'say "Here it was: '));
+check('map hint: asked for while a treasure is dug out, it helps with the next one', demo('Map', '&level=2&round=1&speed=0.4').replace('&speed=3', ''), async (table) => {
+  const { page } = table;
+  await square(table, await goalOf(table)).click();
+  await page.waitForFunction(() => document.querySelectorAll('.trs-chest [data-found]').length === 1);
+  await page.getByRole('button', { name: 'Hint' }).first().click();
+  await page.waitForFunction(() => document.querySelectorAll('.trs-chest > span')[1].hasAttribute('data-now'));
+  await page.waitForSelector('.trs-edge[data-below][data-lit]');
+});
+check('beach hint: another stone makes the glow go away', demo('Game', '&level=2'), async (table) => {
+  const { page } = table;
+  await page.getByRole('button', { name: 'Hint' }).first().click();
+  const best = Number(await page.locator('[data-call="best"]').getAttribute('data-stone'));
+  // Two stones away from the best one it cannot be right any more in most cases, and nobody knows in the others.
+  await hit(table, best === 20 ? 21 : 20).click();
+  await page.waitForFunction(() => document.querySelector('[data-steps]') && !document.querySelector('[data-call="best"]'));
+});
+check('map: a wrong square is not only written', demo('Map', '&level=2'), async (table) => {
+  const goal = await goalOf(table);
+  await square(table, { x: goal.x === 0 ? 1 : 0, y: goal.y }).click();
+  await logged(table, 'say "This is ');
+});
+check('words on the cards can be read on a phone', demo('Map', '&level=3&round=3&lang=fr'), async ({ page }) => {
+  await page.evaluate(() => document.fonts.ready);
+  const sizes = await page.locator('.trs-card .z1-fit-text > *').evaluateAll((all) => all.map((one) => parseFloat(getComputedStyle(one).fontSize)));
+  truthy(`the smallest word has ${Math.min(...sizes)} pixels`, sizes.length > 0 && Math.min(...sizes) >= 14);
+  const rows = new Set(await page.locator('.trs-card').evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().top))));
+  truthy(`the cards lie in ${rows.size} rows`, rows.size <= 2);
+}, PHONE);
 
 await runChecks();

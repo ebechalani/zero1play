@@ -1,10 +1,10 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { heard, useEnding, type StageApi, type StageEnv } from '@zero1/engine-sdk';
+import { heard, useEnding, useLater, useShownSteps, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale, type Phrase } from '@zero1/i18n';
-import type { Point, Pose } from './geometry.ts';
+import { looksSame, type Point, type Pose } from './geometry.ts';
 import { covers, type Puzzle } from './puzzle.ts';
 import { S } from './strings.ts';
-import { advise, deal, flipped, follow, isFull, isPossible, layDown, meantPlace, partOf, put, settle, snap, turned, type Advice, type Table } from './table.ts';
+import { advise, deal, flipped, follow, isFull, isPossible, layDown, meantPlace, partOf, put, settle, snap, turned, wayToEnd, type Advice, type Table } from './table.ts';
 
 /** How near a piece has to be, in sides of the small square: dropped by hand, sent there by a tap or by keys, and after a turn. */
 const REACH = { drop: 0.55, send: 0.85, turn: 0.35 } as const;
@@ -12,6 +12,12 @@ const REACH = { drop: 0.55, send: 0.85, turn: 0.35 } as const;
 const MELODY = [60, 62, 64, 67, 69, 72, 76, 79];
 /** Milliseconds between two looks at where a dragged piece would go, so slow computers can keep up. */
 const LOOK = 40;
+/** Milliseconds until the last piece has landed, until the finished picture has come to life, and until a piece was judged. */
+const [LANDED, ALIVE, JUDGED] = [550, 500, 400];
+/** Milliseconds between two pieces of the shown solution. */
+const SHOWN = 900;
+/** Small hands often tap twice. So soon after the first tap the second one is no other wish. */
+const TWICE = 300;
 
 const isSameSpot = (one: Pose, other: Pose) => Math.hypot(one.x - other.x, one.y - other.y) < 0.001 && one.turn === other.turn && one.flip === other.flip;
 
@@ -38,9 +44,14 @@ export function useTangram({ puzzle, env, api }: Options) {
   const [help, setHelp] = useState<Advice | null>(null);
   const [isTouched, setTouched] = useState(false);
   const [hasTurned, setTurned] = useState(false);
+  /** Somebody has taken a piece along, and not only turned it. */
+  const [hasMoved, setMoved] = useState(false);
   const [isDone, setDone] = useState(false);
   const [isHeard, setHeard] = useState(false);
   useEnding(isDone, isHeard, env, api);
+  const { later } = useLater(env.held);
+  /** The last piece that did not fit where a tap or a key had sent it, so that it shakes its head. */
+  const [refused, setRefused] = useState({ id: '', count: 0 });
   const isActive = !isDone && !env.paused && !env.reveal;
 
   /* ---------- What counts ---------- */
@@ -49,7 +60,8 @@ export function useTangram({ puzzle, env, api }: Options) {
   const tell = (question: string, correct: boolean) => {
     if (told.current.has(question)) return;
     told.current.add(question);
-    api.attempt({ question, correct });
+    // A right piece has its note already. The sound of the player on top of it would be one too many.
+    api.attempt({ question, correct, quiet: correct });
   };
   const say = (phrase: Phrase, id: string) => api.announce(t(phrase, { piece: t(partOf(puzzle, id).name) }));
 
@@ -59,9 +71,12 @@ export function useTangram({ puzzle, env, api }: Options) {
     setCarried(null);
     setHere(null);
     setHelp(null);
-    if (!env.reveal) api.sfx('win');
     api.announce(t(puzzle.name));
-    void heard(api.say(puzzle.name), env.speed).then(() => setHeard(true));
+    // One after the other: the piece lands, the picture opens its eyes, and then it is named.
+    later(() => {
+      if (!env.reveal) api.sfx('star');
+      later(() => void heard(api.say(puzzle.name), env.speed).then(() => setHeard(true)), ALIVE / env.speed);
+    }, LANDED / env.speed);
   };
   const change = (next: Table) => {
     if (isDone) return;
@@ -70,25 +85,20 @@ export function useTangram({ puzzle, env, api }: Options) {
     live.current = full ? settle(puzzle, next) : next;
     setTable(live.current);
     const inside = puzzle.parts.filter(({ id }) => live.current[id].on === 'figure').map(({ id }) => id);
-    if (inside.length > puzzle.parts.filter(({ id }) => before[id].on === 'figure').length) api.note(MELODY[Math.min(inside.length, MELODY.length) - 1], { instrument: 'marimba' });
+    if (inside.length > puzzle.parts.filter(({ id }) => before[id].on === 'figure').length) {
+      api.note(MELODY[Math.min(inside.length, MELODY.length) - 1], { instrument: 'marimba' });
+      if (!env.reveal) api.mascot('happy', 1300);
+    }
     if (!full) return;
     if (!env.reveal) for (const id of isFree ? [...inside, 'figure'] : inside) tell(id, true);
     finish();
   };
 
   /** A piece lies well when the others still have room. This is found out after it has landed, because it can take a moment. */
-  const timers = useRef(new Set<number>());
-  useEffect(() => {
-    const all = timers.current;
-    return () => all.forEach(clearTimeout);
-  }, []);
-  const judge = (id: string) => {
-    const timer = window.setTimeout(() => {
-      timers.current.delete(timer);
+  const judge = (id: string) =>
+    later(() => {
       if (live.current[id].on === 'figure' && isPossible(puzzle, live.current)) tell(id, true);
-    }, 400);
-    timers.current.add(timer);
-  };
+    }, JUDGED);
 
   /* ---------- Laying ---------- */
 
@@ -102,9 +112,10 @@ export function useTangram({ puzzle, env, api }: Options) {
   /** Lays a piece at a point. Returns false when it has to shake its head. */
   const lay = (id: string, point: Point, reach: number): boolean => {
     if (!isFree) {
-      setChosen(null);
       const meant = meantPlace(puzzle, live.current, id, point);
+      // A tap beside all places: the piece still waits for a better one.
       if (!meant) return true;
+      setChosen(null);
       if (meant.isRight) {
         api.sfx('drop');
         tell(id, true);
@@ -115,9 +126,11 @@ export function useTangram({ puzzle, env, api }: Options) {
       }
       tell(id, false);
       api.sfx('retry');
+      setRefused(({ count }) => ({ id, count: count + 1 }));
       api.announce(t(S.notHere));
       return false;
     }
+    setMoved(true);
     api.sfx('drop');
     const next = layDown(puzzle, live.current, id, { ...live.current[id], ...point }, reach);
     const fits = next[id].on === 'figure';
@@ -174,38 +187,73 @@ export function useTangram({ puzzle, env, api }: Options) {
   const onHint = useEffectEvent(() => {
     if (!isActive) return;
     setTouched(true);
-    // The first hint shows a piece and its place, the second one lays it there.
-    if (help) {
+    const inHand = dragged ?? carried?.id ?? null;
+    // The first hint shows a piece and its place, the second one lays it there, unless the child is just doing that.
+    if (help && help.id !== inHand) {
       setHelp(null);
       setChosen(null);
       api.sfx('whoosh');
       say(S.fits, help.id);
+      void api.say(t(S.fits, { piece: t(partOf(puzzle, help.id).name) }));
       return change(follow(live.current, help));
     }
-    const advice = advise(puzzle, live.current, chosen);
+    const advice = advise(puzzle, live.current, inHand ?? chosen);
     setHelp(advice);
     if (!advice) return;
-    if (advice.away.length > 0) say(S.hintAway, advice.away[0]);
-    else say(S.hintPiece, advice.id);
+    const { id, spot, away } = advice;
+    // With its ring a piece shows that it can be turned, and the slanted one has its button.
+    if (isFree && !inHand) setChosen(id);
+    const words = away.length > 0 ? S.hintAway : isFree ? howToTurn(id, spot) : S.hintPiece;
+    const piece = t(partOf(puzzle, away[0] ?? id).name);
+    void api.say(t(words, { piece }));
+    api.announce(t(words, { piece }));
   });
+  const howToTurn = (id: string, spot: Pose) => {
+    const { piece } = partOf(puzzle, id);
+    const { turn, flip } = live.current[id];
+    if (piece.kind === 'slant' && flip !== spot.flip) return S.hintFlip;
+    return looksSame(piece.kind!, { turn, flip }, spot) ? S.hintPiece : S.hintTurn;
+  };
   useEffect(() => {
     if (env.hint > 0) onHint();
   }, [env.hint]);
+
+  /** The shown solution goes on from what the child has laid, one piece after the other. */
+  const [answer, setAnswer] = useState<Table[]>([]);
+  const shown = useShownSteps(answer.length, SHOWN, env);
   const onReveal = useEffectEvent(() => {
-    if (!isDone) change(settle(puzzle, live.current));
+    setHelp(null);
+    setChosen(null);
+    setAnswer(wayToEnd(puzzle, live.current));
   });
   useEffect(() => {
     if (env.reveal) onReveal();
   }, [env.reveal]);
+  const onShown = useEffectEvent(() => change(answer[shown - 1]));
+  useEffect(() => {
+    if (shown > 0) onShown();
+  }, [shown]);
+
+  /** Nothing stays in the hand behind a menu. */
+  useEffect(() => {
+    if (!env.paused) return;
+    setCarried(null);
+    setHere(null);
+  }, [env.paused]);
+
+  const lastTap = useRef({ id: '', at: -Infinity });
 
   return {
-    table, chosen, dragged, carried, here, help, isActive, isDone, isTouched, hasTurned,
+    table, chosen, dragged, carried, here, help, refused, isActive, isDone, isTouched, hasTurned, hasMoved,
     /** A finger or the mouse. */
     tap(id: string) {
       setTouched(true);
       const { on } = live.current[id];
       if (!isFree && on === 'figure') return api.note(MELODY[puzzle.parts.findIndex((part) => part.id === id) % MELODY.length], { instrument: 'marimba' });
       const isNew = chosen !== id;
+      const isTwice = lastTap.current.id === id && performance.now() - lastTap.current.at < TWICE;
+      lastTap.current = { id, at: performance.now() };
+      if (!isFree && isTwice) return;
       if (isFree && !(isNew && (env.tapMode || on === 'figure'))) return turn(id);
       api.sfx('pick');
       setChosen(isNew ? id : null);
@@ -221,6 +269,7 @@ export function useTangram({ puzzle, env, api }: Options) {
       setChosen(isFree ? id : null);
       setCarried(null);
       setDragged(id);
+      setMoved(true);
       api.sfx('pick');
     },
     drag(id: string, point: Point) {

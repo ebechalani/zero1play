@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
-import { StageLayout, usePress, type StageProps } from '@zero1/engine-sdk';
+import { StageLayout, useLater, usePress, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { CodesConfig, CodesRound } from './logic.ts';
 import { TelegraphKey } from './machines.tsx';
@@ -10,7 +10,7 @@ import { Beats } from './signs.tsx';
 import { S } from './strings.ts';
 import { signOf } from './tables.ts';
 import { judge, learn, limitOf, NEW_HAND, type Beat, type Hand } from './timing.ts';
-import { useKeys, useSaidEnding, useToldSolution } from './useRound.ts';
+import { useHintFor, useKeys, useSaidEnding, useSaidHint, useSaidTask, useSolution } from './useRound.ts';
 import { TONE } from './useSignal.ts';
 
 type Props = Omit<StageProps<CodesConfig>, 'round'> & { round: Extract<CodesRound, { kind: 'write' }> };
@@ -36,37 +36,59 @@ export function WriteMorse({ round: { word, model, pictureId }, env, api }: Prop
   const letter = letters[Math.min(at, letters.length - 1)];
   const sign = signOf('morse', lang, letter);
   const isComplete = sent === sign.length;
-  const canSend = !isOver && !env.paused && !isComplete;
+  const isLast = at >= letters.length - 1;
+  const canSend = !isOver && !env.paused && !(isComplete && isLast);
   const picture = pictureId ? env.resource(pictureId) : undefined;
   const wordsFor = (beats: string) => listOf([...beats].map((beat) => t(beat === '-' ? S.long : S.short)));
 
-  useSaidEnding(isSolved, () => (picture ? api.sayResource(picture) : api.say(isWord ? word : nameOfLetter(word, lang))), env, api);
-  useToldSolution(env.reveal, `${t(S.shown, { name: nameOfLetter(letter, lang) })} ${wordsFor(sign)}`, api);
+  const { later } = useLater(env.held);
+  const hint = useHintFor(at, env);
+  const say = () => (picture ? api.sayResource(picture) : api.say(isWord ? word : nameOfLetter(word, lang)));
+  /** "S. short, short, short" */
+  const explained = `${nameOfLetter(letter, lang)}. ${[...sign].map((beat) => t(beat === '-' ? S.long : S.short)).join(', ')}`;
+  useSaidTask(say, env);
+  useSaidHint(explained, env, api);
+  useSaidEnding(isSolved, say, env, api);
+  // A letter is sent beat by beat, a word letter by letter.
+  const steps = useSolution(
+    {
+      steps: isWord ? letters.length - at : sign.length - sent,
+      onStep: (step) => api.note(TONE, { instrument: 'flute', seconds: !isWord && sign[sent + step] === '-' ? 0.5 : 0.18, volume: 0.8 }),
+      say: isWord ? say : () => api.say(explained),
+      text: `${t(S.shown, { name: word })} ${isWord ? '' : explained}`,
+    },
+    env,
+    api,
+  );
 
   const goOn = useEffectEvent(() => {
     setAt(at + 1);
     if (at + 1 < letters.length) setSent(0);
   });
   useEffect(() => {
-    if (!isComplete || isSolved) return;
-    const timer = setTimeout(goOn, at === letters.length - 1 ? 0 : MOMENT / env.speed);
-    return () => clearTimeout(timer);
-  }, [isComplete, isSolved, at, letters.length, env.speed]);
+    if (!isComplete || isOver) return;
+    return later(goOn, isLast ? 0 : MOMENT / env.speed);
+  }, [isComplete, isOver, isLast, at, env.speed, later]);
   useEffect(() => {
     if (!miss) return;
-    const timer = setTimeout(() => setMiss(null), 900 / env.speed);
-    return () => clearTimeout(timer);
-  }, [miss, env.speed]);
+    return later(() => setMiss(null), 900 / env.speed);
+  }, [miss, env.speed, later]);
 
   const panel = useRef<HTMLDivElement>(null);
+  /** What the next beat belongs to. Quick children begin a letter before the last one has left the strip. */
+  const now = isComplete && !isLast ? { at: at + 1, sent: 0, sign: signOf('morse', lang, letters[at + 1]) } : { at, sent, sign };
   const send = (beat: Beat) => {
     if (!canSend) return;
+    const { at, sent, sign } = now;
+    // One beat too many was meant for the letter that is ready.
+    if (isComplete && sign[0] !== beat) return;
     api.announce(wordsFor(beat));
     if (sign[sent] !== beat) {
       api.attempt({ question: String(at), correct: false, resourceId: pictureId });
       return setMiss({ beat, key: (miss?.key ?? 0) + 1 });
     }
     setMiss(null);
+    setAt(at);
     setSent(sent + 1);
     if (sent + 1 < sign.length) return;
     api.attempt({ question: String(at), correct: true, resourceId: pictureId });
@@ -80,12 +102,14 @@ export function WriteMorse({ round: { word, model, pictureId }, env, api }: Prop
     return key === '.' || key === '-';
   });
 
-  const done = isOver ? sign.length : sent;
-  const isTold = model || env.hint > 0 || isOver;
-  const next = !isOver && !isComplete && env.hint > 1 ? sign[sent] : undefined;
+  const done = isSolved || (isWord && env.reveal) ? sign.length : sent + steps;
+  const isTold = model || hint > 0 || isOver;
+  const onTape = isWord && env.reveal ? (steps > 0 ? signOf('morse', lang, letters[at + steps - 1]) : sign.slice(0, sent)) : isTold ? sign : sign.slice(0, sent);
+  /** Where the signs can be seen anyway, the first hint shows the button. */
+  const next = !isOver && !isComplete && (hint > 1 || (hint > 0 && model)) ? sign[sent] : undefined;
   const tape = (
     <span className="codes-tape" data-wide>
-      <Beats sign={isTold ? sign : sign.slice(0, sent)} done={done} at={isTold && !isOver ? sent : undefined} />
+      <Beats sign={onTape} done={done} at={isTold && !isOver ? sent : undefined} />
       {miss && (
         <span key={miss.key} className="codes-miss">
           <Beats sign={miss.beat} />
@@ -114,7 +138,7 @@ export function WriteMorse({ round: { word, model, pictureId }, env, api }: Prop
                   !model && <TableButton code="morse" isCalling={sent === 0 && !isTold} onPress={() => setTableOpen(true)} />
                 )}
               </div>
-              {isWord ? <LetterRow code="morse" word={word} at={at} given="letters" env={env} /> : tape}
+              {isWord ? <LetterRow code="morse" word={word} at={at + (isWord ? steps : 0)} given="letters" isShown={env.reveal} /> : tape}
             </Panel>
           ),
         }}
@@ -124,14 +148,14 @@ export function WriteMorse({ round: { word, model, pictureId }, env, api }: Prop
           max: 620,
           children: (
             <div className="codes-desk" dir="ltr">
-              <Telegraph canPress={canSend} meant={(sign[sent] ?? '.') as Beat} isCalling={sent === 0 && at === 0 && canSend} isMissed={miss !== null} api={api} label={t(S.key)} onBeat={send} />
+              <Telegraph canPress={canSend} meant={(now.sign[now.sent] ?? '.') as Beat} isCalling={sent === 0 && at === 0 && canSend} isMissed={miss !== null} api={api} label={t(S.key)} onBeat={send} />
               <BeatButton beat="." label={t(S.short)} isHinted={next === '.'} isOff={!canSend} api={api} onPress={send} />
               <BeatButton beat="-" label={t(S.long)} isHinted={next === '-'} isOff={!canSend} api={api} onPress={send} />
             </div>
           ),
         }}
       />
-      {isTableOpen && <Table code="morse" at={env.hint > 0 ? letter : undefined} onClose={() => setTableOpen(false)} />}
+      {isTableOpen && <Table code="morse" at={hint > 0 ? letter : undefined} onClose={() => setTableOpen(false)} />}
     </>
   );
 }
@@ -165,6 +189,8 @@ interface TelegraphProps {
 function Telegraph({ canPress, meant, isCalling, isMissed, api, label, onBeat }: TelegraphProps) {
   const [isDown, setDown] = useState(false);
   const since = useRef(0);
+  /** The finger that holds the key. Another one beside it changes nothing. */
+  const finger = useRef<number | null>(null);
   const tone = useRef<ReturnType<typeof setInterval>>(undefined);
   const sound = () => api.note(TONE, { instrument: 'flute', seconds: BREATH / 1000, volume: 0.8 });
   useEffect(() => () => clearInterval(tone.current), []);
@@ -204,10 +230,12 @@ function Telegraph({ canPress, meant, isCalling, isMissed, api, label, onBeat }:
       data-missed={isMissed || undefined}
       style={{ '--limit': `${limitOf(hand)}ms` } as CSSProperties}
       onPointerDown={(event: PointerEvent<HTMLButtonElement>) => {
+        if (isDown) return;
         event.currentTarget.setPointerCapture(event.pointerId);
+        finger.current = event.pointerId;
         press(event.timeStamp);
       }}
-      onPointerUp={(event) => release(event.timeStamp)}
+      onPointerUp={(event) => event.pointerId === finger.current && release(event.timeStamp)}
       onPointerCancel={() => release(0, false)}
       onKeyDown={(event) => {
         if (!isKey(event)) return;

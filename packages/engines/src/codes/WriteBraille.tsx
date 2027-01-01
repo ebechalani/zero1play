@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react';
-import { StageLayout, useMarks, usePress, type PieceState, type StageProps } from '@zero1/engine-sdk';
+import { StageLayout, useLater, useMarks, usePress, type PieceState, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { CodesConfig, CodesRound } from './logic.ts';
 import { nameOfLetter, written } from './names.ts';
@@ -8,7 +8,7 @@ import { wordAspect } from './ReadSigns.tsx';
 import { Cell, PLACES } from './signs.tsx';
 import { S } from './strings.ts';
 import { signOf } from './tables.ts';
-import { useKeys, useSaidEnding, useToldSolution } from './useRound.ts';
+import { useHintFor, useKeys, useSaidEnding, useSaidHint, useSaidTask, useSolution } from './useRound.ts';
 
 type Props = Omit<StageProps<CodesConfig>, 'round'> & { round: Extract<CodesRound, { kind: 'write' }> };
 
@@ -33,29 +33,53 @@ export function WriteBraille({ round: { word, model, pictureId }, roundIndex, en
   const isComplete = raised.length === sign.length;
   const picture = pictureId ? env.resource(pictureId) : undefined;
 
-  useSaidEnding(isSolved, () => (picture ? api.sayResource(picture) : api.say(isWord ? word : nameOfLetter(word, lang))), env, api);
-  useToldSolution(env.reveal, `${t(S.shown, { name: nameOfLetter(letter, lang) })} ${t(S.dots, { list: [...sign].map((dot) => n(Number(dot))).join(' ') })}`, api);
+  const { later } = useLater(env.held);
+  const hint = useHintFor(at, env);
+  const say = () => (picture ? api.sayResource(picture) : api.say(isWord ? word : nameOfLetter(word, lang)));
+  /** "L. Dots 1 2 3": the same numbers stand on the keys. */
+  const explained = `${nameOfLetter(letter, lang)}. ${t(S.dots, { list: [...sign].join(' ') })}`;
+  useSaidTask(say, env);
+  useSaidHint(explained, env, api);
+  useSaidEnding(isSolved, say, env, api);
+  // A letter appears dot by dot, a word letter by letter.
+  const missing = [...sign].filter((dot) => !raised.includes(dot));
+  const steps = useSolution(
+    { steps: isWord ? letters.length - at : missing.length, onStep: (step) => tone(isWord ? step : raised.length + step), say: isWord ? say : () => api.say(explained), text: `${t(S.shown, { name: word })} ${isWord ? '' : explained}` },
+    env,
+    api,
+  );
 
   const goOn = useEffectEvent(() => {
     setAt(at + 1);
     if (at + 1 < letters.length) setRaised('');
   });
   useEffect(() => {
-    if (!isComplete || isSolved) return;
+    if (!isComplete || isOver) return;
     // The last one is ready at once, so that nobody loses it who leaves now.
-    const timer = setTimeout(goOn, at === letters.length - 1 ? 0 : MOMENT / env.speed);
-    return () => clearTimeout(timer);
-  }, [isComplete, isSolved, at, letters.length, env.speed]);
+    return later(goOn, at === letters.length - 1 ? 0 : MOMENT / env.speed);
+  }, [isComplete, isOver, at, letters.length, env.speed, later]);
 
+  const tone = (at: number) => api.note([60, 64, 67, 72, 76, 79][at % 6], { instrument: 'marimba' });
   const press = (dot: string, button?: Element | null) => {
-    if (isOver || env.paused || isComplete || raised.includes(dot)) return;
+    if (isOver || env.paused) return;
+    if (isComplete) {
+      // Quick children begin the next letter before this one has left. A dot that is tapped twice is not meant for it.
+      const next = signOf('braille', lang, letters[at + 1] ?? letter);
+      if (at + 1 === letters.length || raised.endsWith(dot) || !next.includes(dot)) return;
+      setAt(at + 1);
+      return raise(dot, '', next, at + 1, button);
+    }
+    if (raised.includes(dot)) return;
     if (!sign.includes(dot)) {
       api.attempt({ question: String(at), correct: false, resourceId: pictureId });
       marks.flash(dot, 'retry');
       return api.announce(t(S.notThis, { name: t(S.dot, { n: n(Number(dot)) }) }));
     }
-    const next = raised + dot;
-    api.note([60, 64, 67, 72, 76, 79][next.length - 1], { instrument: 'marimba' });
+    raise(dot, raised, sign, at, button);
+  };
+  const raise = (dot: string, before: string, sign: string, at: number, button?: Element | null) => {
+    const next = before + dot;
+    tone(next.length - 1);
     api.announce(t(S.raised, { name: t(S.dot, { n: n(Number(dot)) }) }));
     setRaised(next);
     if (next.length < sign.length) return;
@@ -68,8 +92,14 @@ export function WriteBraille({ round: { word, model, pictureId }, roundIndex, en
     return dot !== undefined;
   });
 
-  const shown = env.reveal || isSolved ? sign : raised;
-  const stateOf = (dot: string): PieceState => (!isOver && env.hint > 1 && sign.includes(dot) && !raised.includes(dot) ? 'hint' : marks.of(dot));
+  const shown =
+    isSolved ? sign
+    : !env.reveal ? raised
+    : isWord ? (steps > 0 ? signOf('braille', lang, letters[at + steps - 1]) : raised)
+    : raised + missing.slice(0, steps).join('');
+  /** Where the dots can be seen anyway, the first hint shows where to begin. */
+  const hinted = hint > 1 ? missing : hint > 0 && model ? missing.slice(0, 1) : [];
+  const stateOf = (dot: string): PieceState => (!isOver && hinted.includes(dot) ? 'hint' : marks.of(dot));
 
   return (
     <>
@@ -89,7 +119,7 @@ export function WriteBraille({ round: { word, model, pictureId }, roundIndex, en
                     <Purpose />
                     <Meaning word={word} pictureId={pictureId} isKnown env={env} />
                   </div>
-                  <LetterRow code="braille" word={word} at={at} given="letters" partly={<Cell dots={env.hint > 0 ? sign : raised} />} env={env} />
+                  <LetterRow code="braille" word={word} at={at + (isWord ? steps : 0)} given="letters" partly={!env.reveal && <Cell dots={hint > 0 ? sign : raised} />} isShown={env.reveal} />
                 </>
               ) : (
                 <>
@@ -115,7 +145,7 @@ export function WriteBraille({ round: { word, model, pictureId }, roundIndex, en
           ),
         }}
       />
-      {isTableOpen && <Table code="braille" at={env.hint > 0 ? letter : undefined} onClose={() => setTableOpen(false)} />}
+      {isTableOpen && <Table code="braille" at={hint > 0 ? letter : undefined} onClose={() => setTableOpen(false)} />}
     </>
   );
 }

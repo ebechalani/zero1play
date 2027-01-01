@@ -42,8 +42,14 @@ export const S = defineStrings('circuit', {
   missingFan: { en: 'The fan stands still. What is missing?', fr: 'L’hélice ne tourne pas. Que manque-t-il ?', ar: 'اَلْمِرْوَحَةُ لَا تَدُورُ. مَاذَا يَنْقُص؟' },
   missingBuzzer: { en: 'The buzzer is asleep. What is missing?', fr: 'Le buzzer dort. Que manque-t-il ?', ar: 'اَلطَّنَّانُ نَائِمٌ. مَاذَا يَنْقُص؟' },
 
-  switches: { en: 'Find every way to light the lamp.', fr: 'Trouve toutes les façons d’allumer la lampe.', ar: 'لِنَبْحَثْ عَنْ كُلِّ الطُّرُقِ لِإِضَاءَةِ الْمِصْبَاح.' },
-  door: { en: 'Which door fits the table?', fr: 'Quelle porte va avec le tableau ?', ar: 'أَيُّ بَابٍ يُنَاسِبُ الْجَدْوَل؟' },
+  missing: { en: 'The missing part: {part}.', fr: 'La pièce qui manquait : {part}.', ar: 'الْقِطْعَةُ النَّاقِصَة: {part}.' },
+  here: { en: 'Something is missing here.', fr: 'Ici, il manque quelque chose.', ar: 'هُنَا يَنْقُصُ شَيْء.' },
+  belongs: { en: 'This belongs here: {part}.', fr: 'Ici, il faut : {part}.', ar: 'هُنَا نَضَعُ: {part}.' },
+  useless: { en: 'This does not help here: {part}.', fr: 'Ici, ceci n’aide pas : {part}.', ar: 'هٰذَا لَا يُفِيدُ هُنَا: {part}.' },
+  turnThis: { en: 'Turn this one around.', fr: 'Tourne cette pièce.', ar: 'لِنُدِرْ هٰذِهِ الْقِطْعَة.' },
+  clue: { en: 'Look at this row of the table.', fr: 'Regarde cette ligne du tableau.', ar: 'لِنَنْظُرْ إِلَى هٰذَا الصَّفِّ فِي الْجَدْوَل.' },
+  odd: { en: 'In this row the lamp does something else.', fr: 'Sur cette ligne, la lampe fait autre chose.', ar: 'فِي هٰذَا الصَّفِّ يَفْعَلُ الْمِصْبَاحُ شَيْئًا آخَر.' },
+
   gate: { en: 'Door {name}', fr: 'Porte {name}', ar: 'بَابُ {name}' },
   gap: { en: 'Here a door is missing', fr: 'Ici, il manque une porte', ar: 'هُنَا يَنْقُصُ بَاب' },
   row: { en: 'Switches {switches}: lamp {lamp}', fr: 'Interrupteurs {switches} : lampe {lamp}', ar: 'الْمَفَاتِيحُ {switches}: الْمِصْبَاحُ {lamp}' },
@@ -89,6 +95,15 @@ export const PARTS: Record<Kind, Phrase> = defineStrings('circuit.part', {
   feather: { en: 'Feather', fr: 'Plume', ar: 'رِيشَة' },
   straw: { en: 'Paper straw', fr: 'Paille en papier', ar: 'مَصَّاصَةٌ وَرَقِيَّة' },
   eraser: { en: 'Eraser', fr: 'Gomme', ar: 'مِمْحَاة' },
+});
+
+/** What a door does, in one sentence. The voice says it when the door has found its place, and with the shown solution. */
+export const RULES: Record<Gate, Phrase> = defineStrings('circuit.rule', {
+  and: { en: 'The AND door opens when both signals come.', fr: 'La porte ET s’ouvre quand les deux signaux arrivent.', ar: 'بَابُ «وَ» يَنْفَتِحُ حِينَ تَصِلُ الْإِشَارَتَانِ مَعًا.' },
+  or: { en: 'The OR door opens for one signal or for both.', fr: 'La porte OU s’ouvre dès qu’un signal arrive.', ar: 'بَابُ «أَوْ» تَكْفِيهِ إِشَارَةٌ وَاحِدَة.' },
+  not: { en: 'The NOT door opens when no signal comes.', fr: 'La porte NON s’ouvre quand aucun signal n’arrive.', ar: 'بَابُ «نَفْي» يَنْفَتِحُ حِينَ لَا تَصِلُ أَيُّ إِشَارَة.' },
+  xor: { en: 'The XOR door opens for one signal, but not for two.', fr: 'La porte OU EXCLUSIF s’ouvre pour un seul signal, pas pour deux.', ar: 'بَابُ «أَوْ حَصْرِيَّة» يَنْفَتِحُ لِإِشَارَةٍ وَاحِدَةٍ فَقَط.' },
+  nand: { en: 'The NAND door only closes when both signals come.', fr: 'La porte NON-ET ne se ferme que si les deux signaux arrivent.', ar: 'بَابُ «نَفْيُ وَ» لَا يَنْغَلِقُ إِلَّا حِينَ تَصِلُ الْإِشَارَتَانِ مَعًا.' },
 });
 
 /** Short enough for the sign on a door. */

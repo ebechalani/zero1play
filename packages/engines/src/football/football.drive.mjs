@@ -124,17 +124,62 @@ check('stands still while the game is paused', `${GAME}Game&level=1&speed=0.5`, 
   await until(table, 'complete');
 });
 
+check('whoever takes hold while the ball still rolls gets it when it lies still', `${GAME}Game&level=2`, async (table) => {
+  const { pitch, good, ball, pullFor } = await sceneOf(table, { level: 2 });
+  await table.mouse(ball, pullFor(wide(pitch)));
+  await table.page.mouse.move(ball.x, ball.y);
+  await table.page.mouse.down();
+  equal('reports while it rolls', await reports(table), []);
+  await until(table, 'attempt goal: retry');
+  const to = pullFor(good);
+  await table.page.mouse.move(to.x, to.y, { steps: 6 });
+  await table.page.mouse.up();
+  await until(table, 'complete');
+  equal('reports', await reports(table), ['attempt goal: retry', 'attempt goal: correct', 'complete']);
+});
+
+check('calls a goal before the praise, and says what the dots are for', `${GAME}Game&level=1`, async (table) => {
+  const { good, ball, pullFor } = await sceneOf(table);
+  await hint(table);
+  await until(table, 'say "Follow the yellow dots!"');
+  await table.mouse(ball, pullFor(good));
+  await until(table, 'complete');
+  const log = await table.log();
+  const [goal, cry, end] = ['attempt goal: correct', 'say "Goal!"', 'complete'].map((line) => log.indexOf(line));
+  truthy(`goal, cry and praise came as ${goal}, ${cry}, ${end}`, goal >= 0 && goal < cry && cry < end);
+});
+
+check('the menu opens right after a goal: nobody calls, and the praise waits', `${GAME}Game&level=1`, async (table) => {
+  const { good, ball, pullFor } = await sceneOf(table);
+  await table.page.evaluate(() => new MutationObserver((_, watch) => {
+    if (!document.querySelector('.z1-harness-log ol').textContent.includes('goal: correct')) return;
+    watch.disconnect();
+    document.querySelector('.z1-harness-bar [aria-label="Pause"]').click();
+  }).observe(document.querySelector('.z1-harness-log'), { childList: true, subtree: true }));
+  await table.mouse(ball, pullFor(good));
+  await until(table, 'attempt goal: correct');
+  await table.page.waitForTimeout(2500);
+  truthy('something went on behind the menu', !(await table.log()).some((line) => /^(say|complete|ignored)/.test(line)));
+  await table.page.evaluate(() => document.querySelector('.z1-harness-bar [aria-label="Pause"]').click());
+  await until(table, 'complete');
+});
+
 check('for two: one finger shoots while another one moves the keeper', `${GAME}ForTwo&level=1`, async (table) => {
   const { pitch, ball, at } = await sceneOf(table, { keeper: 'child' });
   const [left, right] = [-1.2, 1.2].map((x) => at({ x: pitch.goal.x + x, y: 0.6 }));
   const one = { x: 0, y: 0, id: 1 };
-  const x = () => table.page.locator('.fb-keeper').evaluate((keeper) => Number(/-?[\d.]+/.exec(keeper.style.transform)[0]));
+  /** He stands there, and has stopped. */
+  const goes = (side) =>
+    table.page.waitForFunction((side) => {
+      const x = Number(/-?[\d.]+/.exec(document.querySelector('.fb-keeper').style.transform)[0]);
+      const before = window.keeperWas;
+      window.keeperWas = x;
+      return x * side > 10 && x === before;
+    }, side, { polling: 250 });
   await table.touch('touchStart', { ...left, id: 0 });
-  await table.page.waitForTimeout(700);
-  truthy('the keeper did not go to the left', (await x()) < -10);
+  await goes(-1);
   await table.touch('touchMove', { ...right, id: 0 });
-  await table.page.waitForTimeout(900);
-  truthy('the keeper did not go to the right', (await x()) > 10);
+  await goes(1);
   // The other child shoots straight at him.
   await table.touch('touchStart', { ...right, id: 0 }, { ...one, ...ball });
   const from = at({ x: pitch.ball.x, y: pitch.ball.y });

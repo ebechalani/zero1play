@@ -81,7 +81,13 @@ export const flight: EngineLogic<FlightConfig, FlightRound> = {
   schema: zFlightConfig,
 
   createConfig: ({ catalog, preset }) => zFlightConfig.parse(startingConfig('flight', catalog, preset)),
-  instructions: ({ mode, levels }, difficulty) => {
+  instructions: ({ mode, levels }, difficulty, round) => {
+    // Every alphabet here stands in the order of its signs, so this also tells for letters.
+    if (round && round.signs[0] > round.signs[1]) {
+      return mode === 'letters'
+        ? text('Now backwards! Which letter comes next?', 'Maintenant à l’envers ! Quelle lettre vient après ?', 'الْآنَ بِالْعَكْس! أَيُّ حَرْفٍ يَأْتِي بَعْدَ ذٰلِك؟')
+        : text('Now backwards! Which number comes next?', 'Maintenant à rebours ! Quel nombre vient après ?', 'الْآنَ بِالْعَكْس! أَيُّ عَدَدٍ يَأْتِي بَعْدَ ذٰلِك؟');
+    }
     // Some rounds go backwards there, so nobody speaks of the usual order.
     const isRiddle = mode === 'steps' || forLevel(levels, difficulty).backwards;
     if (mode === 'letters') {

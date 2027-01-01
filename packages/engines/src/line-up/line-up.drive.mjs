@@ -30,7 +30,11 @@ check('two children play with the mouse, and the round is complete', demo('Game'
 
 check('fingers let pieces fall, and a full column shakes its head', demo('Four', '&lang=ar'), async (table) => {
   await beside(table);
-  for (const column of [1, 1, 1, 1, 1]) await table.tap(place(table, column));
+  for (const column of [1, 1, 1, 1, 1]) {
+    await table.tap(place(table, column));
+    // A second tap on the same column counts when the first piece lies still.
+    await table.page.waitForFunction(() => [...document.querySelectorAll('.lu-fall')].every((piece) => piece.getAnimations().every(({ playState }) => playState === 'finished')));
+  }
   equal('pieces', await pieces(table), 5);
   await table.tap(place(table, 1));
   equal('pieces after a tap on a full column', await pieces(table), 5);
@@ -93,6 +97,40 @@ check('nobody moves while the game is paused', demo('Game', '&paused=1'), async 
   await place(table, 4).click();
   await table.page.waitForTimeout(1200);
   equal('pieces', await pieces(table), 0);
+});
+
+/** Two taps within a blink. They say themselves when they happened, because a busy computer gets around to the second one much later. */
+const tapTwice = (column) => column.evaluate((column) => {
+  const now = performance.now();
+  const tap = (timeStamp) => column.dispatchEvent(Object.defineProperty(new MouseEvent('click', { bubbles: true }), 'timeStamp', { value: timeStamp }));
+  tap(now);
+  return new Promise((done) => setTimeout(() => done(tap(now + 120)), 60));
+});
+
+check('a double tap does not play the piece of the other child', demo('Four'), async (table) => {
+  await beside(table);
+  await tapTwice(place(table, 2));
+  equal('pieces', await pieces(table), 1);
+  // Later the same column is as good as any other.
+  await table.page.waitForTimeout(400);
+  await place(table, 2).click();
+  equal('pieces', await pieces(table), 2);
+});
+
+check('a falling piece waits behind a menu', demo('Four'), async (table) => {
+  const { page } = table;
+  const isLanded = () => page.evaluate(() => !document.querySelector('.lu-fall').getAnimations().some(({ playState }) => playState !== 'finished'));
+  await beside(table);
+  // The page opens the menu itself, because a message to a busy browser may come when the piece has landed.
+  await page.evaluate(async () => {
+    document.querySelector('.lu-column').click();
+    await new Promise((done) => setTimeout(done, 30));
+    [...document.querySelectorAll('button')].find((button) => button.textContent.trim() === 'Pause' || button.getAttribute('aria-label') === 'Pause').click();
+  });
+  await page.waitForTimeout(1500);
+  equal('it has landed behind the menu', await isLanded(), false);
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.waitForFunction(() => !document.querySelector('.lu-fall').getAnimations().some(({ playState }) => playState !== 'finished'));
 });
 
 check('after a lost match there is another one, and then the way on', demo('Four', '&level=3'), async (table) => {

@@ -57,7 +57,7 @@ export function Things({ board, view, row, spots, found, flag, isOpen, bridges, 
   );
 }
 
-/** Small shoes on the next part of the way, and a glow where they lead: the friend says "Look for the glow!". */
+/** Small shoes on the next part of the way, and a glow where they lead: the friend says "Look!". */
 function Footprints({ way, view }: { way: readonly Point[]; view: View }) {
   if (way.length === 0) return null;
   const end = way.at(-1)!;

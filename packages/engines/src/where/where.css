@@ -220,6 +220,15 @@
     line-height: 1.12;
     text-align: center;
   }
+  /* This one is being read out. */
+  .wh-answer-heard {
+    outline: 0.3125rem solid var(--color-yellow);
+    outline-offset: 0.125rem;
+  }
+  .wh-answer-heard .wh-answer-words {
+    animation: wh-pulse calc(var(--time) * 0.7) ease-in-out infinite;
+    --pulse: 1.05;
+  }
   .wh-answer-words:lang(ar) {
     padding-bottom: 0.2em;
     line-height: 1.45;
@@ -585,7 +594,7 @@
   20%, 70% { opacity: 0.55; }
 }
 @keyframes wh-pulse {
-  50% { transform: scale(1.12); }
+  50% { transform: scale(var(--pulse, 1.12)); }
 }
 @keyframes wh-pad {
   50% { transform: scale(0.86); }

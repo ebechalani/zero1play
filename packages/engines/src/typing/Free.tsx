@@ -7,6 +7,7 @@ import type { FreeRound, TypingConfig } from './logic.ts';
 import { nameOfSign } from './names.ts';
 import { S } from './strings.ts';
 import { paintOf } from './toys.tsx';
+import { alphabetOf, fewKeys } from './words.ts';
 
 interface Shown {
   /** Counts up, so that the same key twice is something new. */
@@ -31,6 +32,13 @@ export function Free({ config, round, env, api }: StageProps<TypingConfig, FreeR
   const { width, height } = useStageSize(game);
   const pictures = useMemo(() => round.itemIds.map((id) => env.resource(id)).filter((item) => item !== undefined), [round, env]);
   const last = signs.at(-1);
+  // The keys get more with the level: a few large ones, all letters, and the digits as well. A real keyboard always has all of them.
+  const shown = useMemo(() => {
+    if (env.difficulty > 1) return undefined;
+    const alphabet = alphabetOf(lang);
+    const first = pictures.map(({ name }) => alphabet.find((letter) => matches(firstLetter(name[lang] ?? '', lang), letter, { loose: true }))).filter((letter) => letter !== undefined);
+    return fewKeys([...new Set([FIRST[lang], ...first])].slice(0, 10), lang);
+  }, [pictures, lang, env.difficulty]);
 
   /** The next picture for this sign, so that pressing a key again brings another one. */
   const pictureFor = (sign: string): Resource | undefined => {
@@ -56,7 +64,8 @@ export function Free({ config, round, env, api }: StageProps<TypingConfig, FreeR
   const finish = () => {
     if (env.paused || isFinished.current) return;
     isFinished.current = true;
-    api.attempt({ question: 'made', correct: true });
+    // The sound of the finished round follows at once. One is enough.
+    api.attempt({ question: 'made', correct: true, quiet: true });
     api.sparkle(game.current?.querySelector('.ty-huge') ?? null);
     api.complete();
   };
@@ -65,7 +74,7 @@ export function Free({ config, round, env, api }: StageProps<TypingConfig, FreeR
   return (
     <PadStage
       kind="keyboard"
-      pad={<Keyboard layout={config.layout} digits accents={false} letterCase="upper" paused={env.paused} silent glow={last ? undefined : FIRST[lang]} onKey={press} />}
+      pad={<Keyboard layout={config.layout} digits={env.difficulty > 2} shown={shown} accents={false} letterCase="upper" paused={env.paused} silent glow={last ? undefined : FIRST[lang]} onKey={press} />}
     >
       <div ref={game} className="ty-free" style={{ '--room': `${room}px` } as CSSProperties}>
         <div className="ty-show">

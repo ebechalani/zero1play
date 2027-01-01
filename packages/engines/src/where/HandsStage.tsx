@@ -1,8 +1,9 @@
-import { useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Drawing } from '@zero1/art';
 import { FitText, heard, Tile, useChoices, useEnding, usePress, useStageSize, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { walkWithArrows } from '@zero1/engine-sdk/layout/arrows.ts';
 import { useLocale } from '@zero1/i18n';
+import { useSaidAnswer } from './answers.ts';
 import { handSvg, SIDE_PAINT } from './hands.ts';
 import type { HandsRound } from './logic.ts';
 import { PERSON_BOX, personSvg } from './people.ts';
@@ -28,9 +29,15 @@ export function HandsStage({ round: { who, side, seen, turn, skin, pictures }, e
     onRight: () => void heard(api.say(spoken(words)), env.speed).then(() => setTold(true)),
   });
   useEnding(choices.isSolved, isTold, env, api);
+  useSaidAnswer(spoken(S.shown, { text: spoken(words) }), env, api);
+  // Nothing glows after the first hint, so the friend says what has changed, and what helps.
+  const giveTip = useEffectEvent(() => void api.say(spoken(who === 'hand' ? S.tipHand : S.tipPerson)));
+  useEffect(() => {
+    if (env.hint === 1) giveTip();
+  }, [env.hint]);
   const isOver = choices.isSolved || env.reveal;
 
-  /** Upright, and seen as we see ourselves: from behind. */
+  /** Upright, and people from behind, as we see ourselves. The hands on the answers then show the same side as the hand in question. */
   const isHelped = env.hint > 0 || isOver;
   const facing = isHelped && who !== 'hand' ? 'back' : seen;
   const cuff = isOver ? SIDE_PAINT[side] : 'purple';
@@ -60,7 +67,7 @@ export function HandsStage({ round: { who, side, seen, turn, skin, pictures }, e
       }}
     >
       <span className="wh-half-parts">
-        {(pictures || isHelped) && <Drawing svg={handSvg({ side: one, seen: 'back', skin })} className="wh-half-hand" />}
+        {(pictures || isHelped) && <Drawing svg={handSvg({ side: one, seen: isHelped && who === 'hand' ? seen : 'back', skin })} className="wh-half-hand" />}
         <FitText className="wh-half-word" data-big={!(pictures || isHelped) || undefined}>{t(one === 'left' ? S.left : S.right)}</FitText>
       </span>
     </Tile>

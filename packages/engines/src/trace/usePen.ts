@@ -1,6 +1,6 @@
 // Writing with a finger, a mouse, or by holding a key, which writes as the model does. The line under
 // the finger is drawn without rendering: one path that grows.
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { STEP, useGameLoop } from '@zero1/engine-sdk';
 import { distance, drawn, isDot, pointAt, softened, type Point, type Track } from './track.ts';
 
@@ -20,9 +20,11 @@ interface PenOptions {
   /** Down on the paper, and up again. */
   onDown(): void;
   onLine(ink: Point[][]): void;
+  /** The paper is full. */
+  onFull(): void;
 }
 
-export function usePen({ tracks, isActive, speed, toUnits, onDown, onLine }: PenOptions) {
+export function usePen({ tracks, isActive, speed, toUnits, onDown, onLine, onFull }: PenOptions) {
   const [ink, setInk] = useState<Point[][]>([]);
   const wet = useRef<SVGGElement>(null);
   const pen = useRef({ pointer: null as number | null, line: [] as Point[], key: { stroke: 0, at: 0, rest: 0 }, hasKey: false });
@@ -41,9 +43,24 @@ export function usePen({ tracks, isActive, speed, toUnits, onDown, onLine }: Pen
     setInk([]);
   };
 
+  // A menu opens while somebody writes: the line stays as it is, and the pen is up.
+  const lift = useEffectEvent(() => {
+    const p = pen.current;
+    p.hasKey = false;
+    if (p.pointer === null) return;
+    p.pointer = null;
+    if (p.line.length > 0) setInk([...ink, p.line]);
+    p.line = [];
+    show([]);
+  });
+  useEffect(() => {
+    if (!isActive) lift();
+  }, [isActive]);
+
   const press = (event: PointerEvent<HTMLElement>) => {
     const p = pen.current;
-    if (!isActive || p.pointer !== null || event.button > 0 || ink.length >= MOST_LINES) return;
+    if (!isActive || p.pointer !== null || event.button > 0) return;
+    if (ink.length >= MOST_LINES) return onFull();
     event.currentTarget.setPointerCapture(event.pointerId);
     p.pointer = event.pointerId;
     p.line = [toUnits(event)];

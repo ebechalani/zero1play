@@ -3,11 +3,12 @@ import { FitPieces, NumberPad, NumberTile, PadStage, StageLayout, useKeys, useMa
 import { useLocale } from '@zero1/i18n';
 import type { CodesConfig, CodesRound } from './logic.ts';
 import { ExplainedNumeral, RomanClock } from './numerals.tsx';
-import { LampRow, litLamps } from './Lamps.tsx';
+import { LampRow } from './Lamps.tsx';
 import { Panel } from './Panel.tsx';
 import { toRoman } from './roman.ts';
 import { S } from './strings.ts';
-import { useSaidEnding, useToldSolution } from './useRound.ts';
+import { litLamps, useSums } from './sums.ts';
+import { useHintFor, useSaidEnding, useSaidHint, useSolution } from './useRound.ts';
 
 type Round = Extract<CodesRound, { kind: 'read-number' }>;
 interface Props {
@@ -27,7 +28,7 @@ function ChooseNumber({ round, env, api }: Props) {
   const [tried, setTried] = useState<readonly number[]>([]);
   const marks = useMarks(env.speed);
   const isOver = isSolved || env.reveal;
-  useNumberEnding(value, isSolved, env, api);
+  useNumberEnding(round, isSolved, env, api);
 
   const choose = (choice: number, tile: HTMLElement) => {
     if (isOver || env.paused) return;
@@ -77,7 +78,7 @@ function TypeNumber({ round, env, api }: Props) {
   const isOver = isSolved || env.reveal;
   const paused = isOver || env.paused;
   const isWrong = typed.length === answer.length && !isSolved;
-  useNumberEnding(value, isSolved, env, api);
+  useNumberEnding(round, isSolved, env, api);
 
   const write = (sign: string) => {
     // A number that was not right stays for a moment and leaves with the next digit.
@@ -92,8 +93,8 @@ function TypeNumber({ round, env, api }: Props) {
   const erase = () => setTyped(isWrong ? '' : typed.slice(0, -1));
   useKeys({ lang, paused, signs: 'digits', onSign: write, onDelete: erase });
 
-  /** The key that comes next, once two hints were asked for. */
-  const glow = env.hint > 1 && !isOver ? answer[answer.startsWith(typed) ? typed.length : 0] : undefined;
+  /** The second hint shows the next key, and only that one. */
+  const glow = useHintFor(typed, env) > 1 && !isOver ? answer[answer.startsWith(typed) ? typed.length : 0] : undefined;
   return (
     <PadStage kind="numbers" pad={<NumberPad glow={glow} paused={paused} onKey={write} onDelete={erase} />}>
       <FitPieces count={1} aspect={1.7} max={660}>
@@ -109,10 +110,12 @@ function TypeNumber({ round, env, api }: Props) {
   );
 }
 
-function useNumberEnding(value: number, isSolved: boolean, env: StageEnv, api: StageApi) {
+function useNumberEnding({ system, value }: Round, isSolved: boolean, env: StageEnv, api: StageApi) {
   const { n, t } = useLocale();
-  useSaidEnding(isSolved, () => api.say(n(value)), env, api);
-  useToldSolution(env.reveal, t(S.shown, { name: n(value) }), api);
+  const sums = useSums();
+  useSaidHint(sums.ask(system, value), env, api);
+  useSaidEnding(isSolved, () => api.say(String(value)), env, api);
+  useSolution({ steps: 0, say: () => api.say(sums.tell(system, value)), text: t(S.shown, { name: n(value) }) }, env, api);
 }
 
 /** What is to be read. Explained, it shows what its parts are worth. */

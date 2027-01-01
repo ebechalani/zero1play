@@ -3,7 +3,7 @@ import { CORE_RESOURCES } from '@zero1/content/resources/index.ts';
 import type { Locale } from '@zero1/i18n';
 import { describe, expect, it } from 'vitest';
 import { MARK_IDS, PAIRS, PEOPLE, placesOf, type World } from './places.ts';
-import { kindOf, objectArabic, questionFor, theArabic, wishFor, wordsFor } from './words.ts';
+import { definiteArabic, definiteObject, kindOf, objectArabic, questionFor, theArabic, wishFor, wordsFor } from './words.ts';
 
 const sayIn = (lang: Lang): Locale['t'] => ((text: Parameters<Locale['t']>[0], values?: Record<string, string | number>) => fillText(typeof text === 'string' ? text : pickText(text as never, lang), values ?? {})) as Locale['t'];
 const seed = (id: string) => CORE_RESOURCES.find((one) => one.id === id) as unknown as Resource;
@@ -48,6 +48,14 @@ describe('where: the words', () => {
     const world: World = { marks: ['table'], person: null, flip: false, tint: 0 };
     expect(wishFor(seed('ball'), world, '0:under', 'fr', sayIn('fr'))).toBe('Mets notre balle sous la table.');
     expect(wishFor(seed('ball'), world, '0:under', 'ar', sayIn('ar'))).toBe('نَضَعُ الْكُرَةَ تَحْتَ الطَّاوِلَة.');
+  });
+  it('puts the article on the second of two Arabic words that belong together', () => {
+    expect(questionFor(seed('pencil'), 'ar', sayIn('ar'))).toBe('أَيْنَ قَلَمُ الرَّصَاص؟');
+    const world: World = { marks: ['bed'], person: null, flip: false, tint: 0 };
+    expect(wishFor(seed('backpack'), world, '0:under', 'ar', sayIn('ar'))).toBe('نَضَعُ حَقِيبَةَ الظَّهْرِ تَحْتَ السَّرِير.');
+    expect(definiteObject('مِصْبَاحُ طَاوِلَة')).toBe('مِصْبَاحَ الطَّاوِلَةِ');
+    // Names, sentences, and words with a quality stay as they are.
+    for (const name of ['قَوْسُ قُزَح', 'بُرْجُ إِيفِل', 'إِشَارَةُ قِفْ', 'حِمَارٌ وَحْشِيّ', 'كَوْكَبُ الْأَرْض', 'مُجَسَّمُ الْكُرَةِ الْأَرْضِيَّة']) expect(definiteArabic(name)).toBeNull();
   });
   it('falls back to a form that fits every name', () => {
     const own = { kind: 'object', name: { en: 'Grandma’s hat', fr: 'le chapeau de mamie', ar: 'قُبَّعَةُ جَدَّتِي' } } as Resource;

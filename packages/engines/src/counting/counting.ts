@@ -19,15 +19,23 @@ interface StepsOptions {
 /** Goes from 0 to `count`, one step after the other. */
 export function useSteps({ of, count, every, delay = every, isWaiting = false, onStep }: StepsOptions): number {
   const [seen, setSeen] = useState({ of, step: 0 });
+  /** How long it has been going on, without the breaks. */
+  const spent = useRef({ of, ms: 0 });
   const step = every === 0 ? count : Math.min(count, seen.of === of ? seen.step : 0);
   const take = useEffectEvent(() => {
     setSeen({ of, step: step + 1 });
     onStep?.(step + 1);
   });
   useEffect(() => {
+    if (spent.current.of !== of) spent.current = { of, ms: 0 };
     if (isWaiting || step >= count) return;
-    const timer = setTimeout(take, step === 0 ? delay : every);
-    return () => clearTimeout(timer);
+    const since = performance.now();
+    // Every step has its time from the beginning on. A slow computer catches up, instead of being later with every step.
+    const timer = setTimeout(take, Math.max(0, delay + step * every - spent.current.ms));
+    return () => {
+      clearTimeout(timer);
+      spent.current.ms += performance.now() - since;
+    };
   }, [of, step, count, every, delay, isWaiting]);
   return step;
 }
@@ -40,15 +48,16 @@ const IN_LINE = 2;
 
 /**
  * Says numbers as fast as a child counts: a new one cuts off the one before. Only the companion
- * is never cut off. While it talks, the newest number waits, and all the others are forgotten.
+ * is never cut off. While it talks, the newest number waits, and all the others are forgotten,
+ * also the newest one when a menu opens (`isHeld`) or the round is over.
  */
-export function useNumberVoice(api: Pick<StageApi, 'say'>): (value: number) => void {
+export function useNumberVoice(api: Pick<StageApi, 'say'>, isHeld: boolean) {
   const line = useRef({ length: 0, newest: null as number | null });
   useEffect(() => {
     const { current } = line;
     return () => void (current.newest = null);
-  }, []);
-  return function say(value) {
+  }, [isHeld]);
+  function say(value: number) {
     const { current } = line;
     if (current.length >= IN_LINE) return void (current.newest = value);
     current.length++;
@@ -58,6 +67,14 @@ export function useNumberVoice(api: Pick<StageApi, 'say'>): (value: number) => v
       current.newest = null;
       if (next !== null) say(next);
     });
+  }
+  return {
+    say,
+    /** The last words of a round. No number cuts them off. */
+    sayLast(words: string) {
+      line.current = { length: IN_LINE, newest: null };
+      return api.say(words);
+    },
   };
 }
 

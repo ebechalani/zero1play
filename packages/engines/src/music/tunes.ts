@@ -59,7 +59,9 @@ export function songsFor(songs: readonly Song[], level: Difficulty, most: number
   if (fitting.length > 0) return fitting;
   if (short.length > 0) return short;
   const single = all.flat().filter(({ notes }) => notes.length <= most);
-  return single.length > 0 ? single.map((line) => [line]) : all;
+  // Nothing is as short as the teacher wishes. Then the shortest lines come nearest to it.
+  const least = Math.min(...all.flat().map(({ notes }) => notes.length));
+  return (single.length > 0 ? single : all.flat().filter(({ notes }) => notes.length === least)).map((line) => [line]);
 }
 
 /** The beginning of a song, and always its last line, so that it ends where it should. */

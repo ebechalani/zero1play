@@ -119,7 +119,7 @@ export class Sheet {
     const [before, ctx] = newCanvas(width, height);
     ctx.drawImage(this.saved, x, y, width, height, 0, 0, width, height);
     this.patches.push({ box, before, wasBlank: this.isBlank, bytes: width * height * 4 });
-    this.isBlank &&= !adds;
+    this.isBlank = adds ? false : this.isBlank || !this.hasPaint();
     this.trim();
     copy(canvas, this.savedCtx, box);
     return true;
@@ -144,6 +144,12 @@ export class Sheet {
     this.ctx.clearRect(0, 0, width, height);
     this.commit();
     this.isBlank = true;
+  }
+
+  /** Is there anything left after the eraser? */
+  private hasPaint(): boolean {
+    const { width, height } = this.canvas;
+    return new Uint32Array(this.ctx.getImageData(0, 0, width, height).data.buffer).some((pixel) => pixel !== 0);
   }
 
   private trim(): void {

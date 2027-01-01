@@ -128,6 +128,12 @@ describe('where: left and right hands', () => {
     expect(inPicture('left', 'front')).toBe('right');
     expect(inPicture('right', 'front')).toBe('left');
   });
+  it('asks about a hand, or about the hand that somebody holds up', () => {
+    const config = zWhereConfig.parse({ mode: 'hands' });
+    const asked = (round: HandsRound) => where.instructions!(config, 3, round).en;
+    const rounds = (play('hands', 3) as HandsRound[][]).flat();
+    for (const round of rounds) expect(asked(round)).toBe(round.who === 'hand' ? 'Is it a left hand or a right hand?' : 'Which hand is up: left or right?');
+  });
   it('needs no pictures at all', () => {
     const config = zWhereConfig.parse({ mode: 'hands' });
     expect(where.resourceIds(config)).toEqual([]);

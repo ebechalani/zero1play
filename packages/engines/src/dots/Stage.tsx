@@ -1,7 +1,8 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { Drawing, draw } from '@zero1/art';
-import { Caption, heard, useEnding, useMarks, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { Caption, heard, useEnding, useLater, useMarks, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
+import { Area } from './Area.tsx';
 import { Bead } from './Bead.tsx';
 import { Cord } from './Cord.tsx';
 import './dots.css';
@@ -13,16 +14,18 @@ import { PICTURES } from './pictures/index.ts';
 import { drawScene } from './scenes.ts';
 import { letterName, S } from './strings.ts';
 import { useTyping } from './useKeys.ts';
+import { useSolution } from './useSolution.ts';
 import { useStrokes, type Spot } from './useStrokes.ts';
+import { useVoice } from './useVoice.ts';
 
 /** Milliseconds: the line closes, and then the lights go on. */
 const CLOSING = 520;
 /** Whoever joined so many dots wants to look at the picture. */
 const LOOKING = 2600;
-/** The solution joins its dots in this time. */
-const SHOWING = 2400;
-/** A number that is still being said may keep the next one waiting, but not for long. */
-const PATIENCE = 2500;
+/** After the chord of the picture comes its name. */
+const CHORD = 450;
+/** The second hint leads over so many dots. Then the child goes on alone. */
+const LED = 3;
 /** After so many wrong dots, the area of the right one lights up. */
 const MANY = 3;
 const ARROWS: Record<string, readonly [number, number]> = { ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowDown: [0, 1], ArrowLeft: [-1, 0] };
@@ -54,13 +57,15 @@ export function Stage({ round, env, api }: StageProps<DotsConfig, DotsRound>) {
   const [isHeard, setHeard] = useState(false);
   const [focused, setFocused] = useState<number | null>(null);
   const marks = useMarks(env.speed);
+  const { later, wait } = useLater(env.held);
+  const { tell, hush } = useVoice(api, env);
   const isClosed = joined === count;
   const isActive = !env.paused && !env.reveal && !isClosed;
 
-  /** The first hint is for the dot whose turn it was. The second one leads through the rest of the picture. */
+  /** The first hint is for the dot whose turn it was. The second one leads on for a few dots. */
   const [asked, setAsked] = useState({ hint: env.hint, at: 0 });
   if (asked.hint !== env.hint) setAsked({ hint: env.hint, at: joined });
-  const isLed = !env.reveal && !isClosed && env.hint >= (mode === 'next' ? 1 : 2);
+  const isLed = !env.reveal && !isClosed && env.hint >= (mode === 'next' ? 1 : 2) && joined < asked.at + LED;
   /** Whoever asks before the first dot, which glows anyway, means the second one as well. */
   const isAsked = asked.hint === 1 && (asked.at === joined || (asked.at === 0 && joined === 1));
   /** The same light comes by itself after a few wrong dots, so that nobody is stuck. */
@@ -72,19 +77,25 @@ export function Stage({ round, env, api }: StageProps<DotsConfig, DotsRound>) {
 
   const written = labels.map((label) => (typeof label === 'number' ? n(label) : label));
   const nameOf = (dot: number) => written[dot] ?? t(S.dot);
-  const voice = useRef<{ isBusy: boolean; next: string | null }>({ isBusy: false, next: null });
-  /** Says where the line has arrived. Whoever draws quickly hears only some of the dots, but whole words. */
-  const tell = async (words: string) => {
-    if (voice.current.isBusy) {
-      voice.current.next = words;
-      return;
-    }
-    voice.current = { isBusy: true, next: null };
-    await Promise.race([api.say(words), new Promise((done) => setTimeout(done, PATIENCE))]);
-    const { next } = voice.current;
-    voice.current = { isBusy: false, next: null };
-    if (next !== null) void tell(next);
+  /** What a voice calls a dot. */
+  const calledOf = (dot: number) => {
+    const label = labels[dot]!;
+    return typeof label === 'number' ? n(label) : letterName(label, ALPHABETS[env.lang], env.lang);
   };
+  /** What a child may ask itself before the next dot. */
+  const ask = () => {
+    if (mode === 'next' || at.current === 0) return tell(spoken(S.glow));
+    const values = { dot: calledOf(at.current - 1), step: n(Math.abs(step ?? 1)) };
+    tell(spoken(mode === 'letters' ? S.nextLetter : step === null ? S.nextNumber : step < 0 ? S.oneLess : S.more, values));
+  };
+  const help = useEffectEvent(() => {
+    if (!isActive) return;
+    if (env.hint >= 2 && mode !== 'next') tell(spoken(S.here, { dot: calledOf(at.current) }));
+    else ask();
+  });
+  useEffect(() => {
+    if (env.hint > 0) help();
+  }, [env.hint]);
 
   /* ---------- Joining ---------- */
 
@@ -95,16 +106,18 @@ export function Stage({ round, env, api }: StageProps<DotsConfig, DotsRound>) {
     setMissed(0);
     api.note(noteOf(dot, count), { instrument: 'harp', seconds: 0.5 });
     if (env.reveal) return;
-    const label = labels[dot];
-    if (label !== undefined && at.current < count) void tell(typeof label === 'number' ? n(label) : letterName(label, ALPHABETS[env.lang], env.lang));
+    if (mode !== 'next' && at.current < count) tell(calledOf(dot));
     api.announce(t(S.joined, { dot: nameOf(dot) }));
-    if (at.current === count || questionOf(at.current, count) !== questionOf(dot, count)) api.attempt({ question: `part-${questionOf(dot, count) + 1}`, correct: true });
+    const isLast = at.current === count;
+    // The last dot has the chord of the picture. Another sound would lie on top of it.
+    if (isLast) api.mascot('happy', 1300);
+    if (isLast || questionOf(at.current, count) !== questionOf(dot, count)) api.attempt({ question: `part-${questionOf(dot, count) + 1}`, correct: true, quiet: isLast });
   };
   const bounce = (element: HTMLElement | null, high: number) => {
     if (!env.reducedMotion) element?.animate([{ transform: 'none' }, { transform: `scale(${high})` }, { transform: 'none' }], { duration: 380 / env.speed, easing: 'ease-in-out' });
   };
   const refuse = (dot: number) => {
-    api.announce(t(S.later, { dot: nameOf(dot) }));
+    api.announce(mode === 'next' ? t(S.glow) : t(S.later, { dot: nameOf(dot) }));
     // Where nothing has to be known, a touch beside the light is only curiosity.
     if (mode === 'next') {
       api.note(noteOf(dot, count), { instrument: 'marimba', seconds: 0.2, volume: 0.5 });
@@ -113,7 +126,9 @@ export function Stage({ round, env, api }: StageProps<DotsConfig, DotsRound>) {
       return;
     }
     marks.flash(`${dot}`, 'retry');
-    setMissed((times) => times + 1);
+    setMissed(missed + 1);
+    if (missed + 1 === MANY) ask();
+    else tell(spoken(S.later, { dot: calledOf(dot) }));
     api.attempt({ question: `part-${questionOf(at.current, count) + 1}`, correct: false });
   };
   const choose = (dot: number) => {
@@ -135,7 +150,7 @@ export function Stage({ round, env, api }: StageProps<DotsConfig, DotsRound>) {
   };
   const strokes = useStrokes({
     isActive: isActive && plan !== null,
-    find: ({ x, y }) => dotAt(plan!.dots, plan!.reach, x, y),
+    find: ({ x, y }) => dotAt(plan!, { x, y }, at.current),
     onTouch: (dot, { x, y }) => {
       if (dot !== null) return choose(dot);
       api.sfx('tap');
@@ -151,6 +166,12 @@ export function Stage({ round, env, api }: StageProps<DotsConfig, DotsRound>) {
       if (dot !== null && dot > at.current) refuse(dot);
     },
   });
+
+  // Neither a menu nor the end leaves a line hanging where the finger was.
+  const letGo = useEffectEvent(() => pull(null));
+  useEffect(() => {
+    if (!isActive) letGo();
+  }, [isActive]);
 
   /* ---------- Keys ---------- */
 
@@ -171,14 +192,6 @@ export function Stage({ round, env, api }: StageProps<DotsConfig, DotsRound>) {
 
   /* ---------- The end ---------- */
 
-  // Whoever leaves in the middle of a number does not hear the next one somewhere else.
-  useEffect(() => {
-    voice.current = { isBusy: false, next: null };
-    return () => {
-      voice.current = { isBusy: true, next: null };
-    };
-  }, []);
-
   /** The finished picture likes to be touched. */
   const greet = () => {
     if (!isShown || env.paused) return;
@@ -187,33 +200,31 @@ export function Stage({ round, env, api }: StageProps<DotsConfig, DotsRound>) {
     hopping.current?.animate([{ transform: 'none' }, { transform: 'scale(1.05, 0.94)' }, { transform: 'translateY(-5%) scale(0.98, 1.03)' }, { transform: 'scale(1.02, 0.98)' }, { transform: 'none' }], { duration: 560 / env.speed, easing: 'ease-in-out' });
   };
 
+  const close = useEffectEvent(() => void later(() => setShown(true), CLOSING / env.speed));
   useEffect(() => {
-    if (!isClosed) return;
-    const timer = setTimeout(() => setShown(true), CLOSING / env.speed);
-    return () => clearTimeout(timer);
-  }, [isClosed, env.speed]);
+    if (isClosed) close();
+  }, [isClosed]);
 
-  const appear = useEffectEvent(() => {
-    const chord = [60, 64, 67, 72].map((pitch, i) => setTimeout(() => api.note(pitch, { instrument: 'harp', seconds: 0.9, volume: 0.8 }), (i * 80) / env.speed));
-    voice.current = { isBusy: true, next: null };
+  const appear = useEffectEvent(async () => {
+    [60, 64, 67, 72].forEach((pitch, i) => later(() => api.note(pitch, { instrument: 'harp', seconds: 0.9, volume: 0.8 }), (i * 80) / env.speed));
+    hush();
     api.announce(t(S.appeared, { name: t(name) }));
-    if (env.reveal) return () => chord.forEach(clearTimeout);
-    api.sparkle(figure.current);
-    const looking = new Promise((done) => setTimeout(done, LOOKING / env.speed));
-    void heard(Promise.all([api.say(spoken(name)), looking]), env.speed).then(() => setHeard(true));
-    return () => chord.forEach(clearTimeout);
+    if (!env.reveal) api.sparkle(figure.current);
+    const looking = wait(LOOKING / env.speed);
+    await wait(CHORD / env.speed);
+    await heard(Promise.all([api.say(spoken(name)), looking]), env.speed);
+    setHeard(true);
   });
-  useEffect(() => (isShown ? appear() : undefined), [isShown]);
+  useEffect(() => {
+    if (isShown) void appear();
+  }, [isShown]);
   useEnding(isClosed, isHeard, env, api);
 
-  const solve = useEffectEvent(() => {
-    pull(null);
-    const left = count - at.current;
-    const pace = Math.min(240 / env.speed, SHOWING / left);
-    const timers = Array.from({ length: left }, (_, i) => setTimeout(join, 300 + i * pace));
-    return () => timers.forEach(clearTimeout);
+  /* ---------- The solution goes on from the last dot of the child ---------- */
+
+  useSolution(count, joined, env, (dots) => {
+    while (at.current < dots) join();
   });
-  useEffect(() => (env.reveal ? solve() : undefined), [env.reveal]);
 
   /* ---------- What is seen ---------- */
 
@@ -295,10 +306,4 @@ export function Stage({ round, env, api }: StageProps<DotsConfig, DotsRound>) {
       </div>
     </div>
   );
-}
-
-/** Somewhere in this light lies the right dot, but never in its middle. */
-function Area({ dot, turn, size }: { dot: Spot; turn: number; size: number }) {
-  const [x, y] = [dot.x + Math.cos(turn * 2.4) * size * 0.2, dot.y + Math.sin(turn * 2.4) * size * 0.2];
-  return <i className="dt-area" style={{ left: x, top: y, width: size, height: size }} />;
 }

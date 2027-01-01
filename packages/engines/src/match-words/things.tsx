@@ -40,12 +40,14 @@ interface ListenProps {
   api: Pick<StageApi, 'sayResource'>;
   /** The loudspeaker is there. Without it only the thing is. */
   on: boolean;
+  /** A hint: listening helps. */
+  isLit?: boolean;
   /** The thing itself. Whoever taps it means the loudspeaker as well. */
   children: ReactNode;
 }
 
 /** A thing with a loudspeaker at its corner that says its name. */
-export function Listen({ resource, env, api, on, children }: ListenProps) {
+export function Listen({ resource, env, api, on, isLit = false, children }: ListenProps) {
   const { t } = useLocale();
   const [speaking, setSpeaking] = useState(false);
   const newest = useRef(0);
@@ -61,7 +63,7 @@ export function Listen({ resource, env, api, on, children }: ListenProps) {
     <div className="mw-listen" data-on={on || undefined} onClick={speak}>
       {children}
       {on && (
-        <span className="mw-speaker" data-speaking={speaking || undefined}>
+        <span className="mw-speaker" data-speaking={speaking || undefined} data-lit={isLit || undefined}>
           <RoundButton icon="sound" label={t(S.listen, { name: t(resource?.name) })} color="turquoise" sound={null} />
         </span>
       )}

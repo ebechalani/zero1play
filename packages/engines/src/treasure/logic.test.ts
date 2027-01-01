@@ -247,3 +247,19 @@ describe('room on small screens', () => {
     }
   });
 });
+
+describe('what teachers and children are told', () => {
+  it('says how many treasures lie under the stones of this round', () => {
+    const config = treasure.schema.parse({});
+    const asked = (round?: TreasureRound) => treasure.instructions!(config, 3, round).en ?? '';
+    for (const seed of SEEDS) for (const round of plan<BeachRound>({}, 3, seed)) expect(asked(round).startsWith(round.treasures.length === 2 ? 'Two treasures lie' : 'A treasure lies')).toBe(true);
+    expect(asked()).toMatch(/^A treasure lies/);
+  });
+  it('warns when a map with two symbols cannot be as big as it was set', () => {
+    const issues = (levels: object) => treasure.validate!(treasure.schema.parse({ mode: 'map', levels }), context(1, 1));
+    expect(issues({})).toEqual([]);
+    expect(issues({ 1: { mapCols: 8 } })).toMatchObject([{ level: 'warning' }]);
+    expect(issues({ 1: { mapRows: 6 } })).toMatchObject([{ level: 'warning' }]);
+    expect(issues({ 1: { mapCols: 8, signs: 'letters' } })).toEqual([]);
+  });
+});

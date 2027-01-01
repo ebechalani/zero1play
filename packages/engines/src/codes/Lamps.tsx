@@ -5,14 +5,13 @@ import type { CodesConfig, CodesRound } from './logic.ts';
 import { Bulb } from './machines.tsx';
 import { Panel } from './Panel.tsx';
 import { S } from './strings.ts';
-import { useKeys, useSaidEnding, useToldSolution } from './useRound.ts';
+import { litLamps, useSums } from './sums.ts';
+import { useHintFor, useKeys, useSaidEnding, useSaidHint, useSaidTask, useSolution } from './useRound.ts';
 
 type Props = Omit<StageProps<CodesConfig>, 'round'> & { round: Extract<CodesRound, { kind: 'light' }> };
 
 /** What the lamps are worth, the biggest one first. */
 const worthsOf = (lamps: number) => Array.from({ length: lamps }, (_, i) => 2 ** (lamps - 1 - i));
-/** The lamps that shine for a number. */
-export const litLamps = (value: number) => worthsOf(8).filter((worth) => value & worth);
 
 /** Switches lamps on until all of them together are the number. */
 export function LightLamps({ round: { value, lamps, beads, dots, counts }, roundIndex, env, api }: Props) {
@@ -22,17 +21,27 @@ export function LightLamps({ round: { value, lamps, beads, dots, counts }, round
   const [lit, setLit] = useState(0);
   const isSolved = lit === value;
   const isOver = isSolved || env.reveal;
-  const shown = env.reveal ? value : lit;
+  const sums = useSums();
+  /** The sound of so much light: the more, the higher. */
+  const ring = (light: number) => api.note(55 + Math.round((light / (2 ** lamps - 1)) * 24), { instrument: 'kalimba' });
+  const wrong = worthsOf(lamps).filter((worth) => (value ^ lit) & worth);
+  const lightAfter = (steps: number) => wrong.slice(0, steps).reduce((light, worth) => light ^ worth, lit);
+  const steps = useSolution(
+    { steps: wrong.length, onStep: (step) => ring(lightAfter(step + 1)), say: () => api.say(sums.tell('binary', value)), text: t(S.shown, { name: litLamps(value).map(n).join(' + ') }) },
+    env,
+    api,
+  );
+  const shown = lightAfter(steps);
 
-  useSaidEnding(isSolved, () => api.say(n(value)), env, api);
-  useToldSolution(env.reveal, t(S.shown, { name: litLamps(value).map(n).join(' + ') }), api);
+  useSaidTask(() => api.say(t(S.goal, { n: value })), env);
+  useSaidEnding(isSolved, () => api.say(sums.tell('binary', value)), env, api);
 
   const turn = (worth: number, lamp: Element | null) => {
     if (isOver || env.paused) return;
     const next = lit ^ worth;
     setLit(next);
-    // The more light, the higher the tone.
-    api.note(55 + Math.round((next / (2 ** lamps - 1)) * 24), { instrument: 'kalimba' });
+    // The last lamp has the sound for everything that is right.
+    if (next !== value) ring(next);
     if (counts || next === value) api.announce(t(S.soFar, { n: n(next) }));
     // Trying is free. Only more light than wanted is a sign to think again.
     if (next > value && next > lit) api.attempt({ question: 'light', correct: false });
@@ -48,11 +57,15 @@ export function LightLamps({ round: { value, lamps, beads, dots, counts }, round
     return true;
   });
 
-  const wants = (worth: number) => !isOver && ((env.hint > 1 && (value & worth) !== (lit & worth)) || (env.hint === 1 && worth === litLamps(value)[0] && !(lit & worth)));
+  const isTooMuch = shown > value;
+  /** The first hint shows one lamp: one to put out when there is too much light, otherwise the biggest that is missing. The second shows them all, until the next touch. */
+  const hint = useHintFor(lit, env);
+  const first = lit > value ? wrong.find((worth) => lit & worth) : wrong.find((worth) => value & worth);
+  const wants = (worth: number) => !isOver && (hint > 1 ? wrong.includes(worth) : hint === 1 && worth === first);
+  useSaidHint(lit > value ? t(S.tooBright) : null, env, api);
   // Two rows when one would be too narrow for a finger.
   const cols = lamps > 4 && width < Math.min(height * 1.2, 96 * lamps) ? Math.ceil(lamps / 2) : lamps;
   const parts = litLamps(shown).map(n);
-  const isTooMuch = shown > value;
   /** The sum with gaps, once somebody asked for a hint. Too much light is more important. */
   const isRiddle = env.hint > 0 && !isOver && !isTooMuch;
   return (

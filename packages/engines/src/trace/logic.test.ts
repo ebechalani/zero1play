@@ -82,3 +82,21 @@ describe('pictures', () => {
     expect(pairs).toEqual(new Set(['bee flower', 'boat lighthouse']));
   });
 });
+
+describe('words', () => {
+  it('fit what lies there: a groove, or an empty sheet with a model beside it', () => {
+    const say = (mode: string, difficulty: Difficulty) => trace.instructions(trace.schema.parse({ mode }) as TraceConfig, difficulty).en ?? '';
+    for (const mode of ['shapes', 'letters', 'digits']) expect([1, 2, 3].map((level) => say(mode, level as Difficulty).includes('yourself'))).toEqual([false, false, true]);
+    expect(say('lines', 3)).toBe(say('lines', 1));
+  });
+  it('tell a teacher when a picture cannot appear', () => {
+    const warnings = (config: Record<string, unknown>, lang: Lang = 'en') => {
+      const ctx = { lang, difficulty: 1, numerals: 'western', rng: createRng(1), rules: RULES, resource: (id: string) => LIBRARY.get(id) } as unknown as PlanContext;
+      return trace.validate(trace.schema.parse(config) as TraceConfig, ctx).length;
+    };
+    expect(warnings({ items: ['sun'], latin: ['b'] })).toBe(1);
+    expect(warnings({ items: ['sun', 'bee'], latin: ['b'] })).toBe(0);
+    expect(warnings({ latin: ['b'] })).toBe(0);
+    expect(warnings({ mode: 'lines', items: ['bee', 'flower', 'snail'] })).toBe(1);
+  });
+});

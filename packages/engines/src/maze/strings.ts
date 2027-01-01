@@ -15,6 +15,9 @@ export const S = defineStrings('maze', {
   gateShut: { en: 'First let’s collect everything!', fr: 'Ramassons d’abord tout !', ar: 'لِنَجْمَعْ كُلَّ شَيْءٍ أَوَّلًا!' },
   gateOpen: { en: 'The gate is open!', fr: 'La barrière est ouverte !', ar: 'اِنْفَتَحَتِ الْبَوَّابَة!' },
 
+  /** Said with a hint. */
+  follow: { en: 'Follow the dots!', fr: 'Suis les points !', ar: 'لِنَتْبَعِ النِّقَاط!' },
+
   /* For screen readers. */
   maze: { en: 'Maze, {cols} places across and {rows} down', fr: 'Labyrinthe, {cols} cases en largeur et {rows} en hauteur', ar: 'مَتَاهَةٌ، عَرْضُهَا {cols} وَطُولُهَا {rows}' },
   keys: { en: 'Walk with the arrow keys', fr: 'Déplace-toi avec les flèches', ar: 'نَمْشِي بِمَفَاتِيحِ الْأَسْهُم' },

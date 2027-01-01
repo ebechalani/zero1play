@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useAudio } from '@zero1/audio';
 import { Keyboard, PadStage, useKeys, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
@@ -72,11 +72,25 @@ export function Write({ config, env, api }: StageProps<TypingConfig, WriteRound>
   useKeys({ lang, paused: env.paused, onSign: add, onDelete: erase, onEnter: newLine });
 
   // The page may hold the name of a child. Only a voice that lives in this device may read it.
-  const read = () => void audio.say(text, lang, { toStrangers: t(S.lovely) });
+  const reading = useRef<Promise<unknown>>(null);
+  const read = () => {
+    const saying = audio.say(text, lang, { toStrangers: t(S.lovely) });
+    reading.current = saying;
+    void saying.then(() => {
+      if (reading.current === saying) reading.current = null;
+    });
+  };
+  // A full page takes a minute. Nobody wants to hear it behind a menu.
+  useEffect(() => {
+    if (!env.held || !reading.current) return;
+    reading.current = null;
+    audio.stopVoice();
+  }, [env.held, audio]);
   const finish = () => {
     if (!canWrite || isFinished.current) return;
     isFinished.current = true;
-    api.attempt({ question: 'made', correct: true });
+    // The sound of the finished round follows at once. One is enough.
+    api.attempt({ question: 'made', correct: true, quiet: true });
     api.sparkle(paper.current);
     api.complete();
   };

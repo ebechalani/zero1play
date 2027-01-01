@@ -4,6 +4,8 @@ export const S = defineStrings('jigsaw', {
   piece: { en: 'Piece {n}', fr: 'Pièce {n}', ar: 'اَلْقِطْعَةُ {n}' },
   place: { en: 'Place {n}', fr: 'Place {n}', ar: 'اَلْمَكَانُ {n}' },
   look: { en: 'Look at the picture', fr: 'Regarder l’image', ar: 'نَنْظُرُ إِلَى الصُّورَة' },
+  hintPiece: { en: 'Take the piece that glows.', fr: 'Prends la pièce qui brille.', ar: 'لِنَأْخُذِ الْقِطْعَةَ الْمُضِيئَة.' },
+  hintPlace: { en: 'This piece belongs where the frame glows.', fr: 'Cette pièce va là où le cadre brille.', ar: 'مَكَانُ هٰذِهِ الْقِطْعَةِ يُضِيءُ فِي الْإِطَار.' },
   waiting: { en: '{n} more pieces are waiting', fr: 'Encore {n} pièces à venir', ar: 'قِطَعٌ أُخْرَى تَنْتَظِر: {n}' },
   tile: { en: 'Tile {n}', fr: 'Carreau {n}', ar: 'اَلْمُرَبَّعُ {n}' },
   stuck: { en: 'Tile {n}, cannot move now', fr: 'Carreau {n}, bloqué pour l’instant', ar: 'اَلْمُرَبَّعُ {n}، لَا يَتَحَرَّكُ الْآن' },

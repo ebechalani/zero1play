@@ -103,8 +103,9 @@ function plan(config: OrderConfig, ctx: PlanContext): OrderRound[] {
       return rounds(targetsFor(rng, ours, total, rules.shuffle), (index) => ({ mode: 'sentence' as const, level: difficulty, index })).map((round) => ({ ...round, given: 0 }));
     }
     case 'story': {
-      // A long story needs one that has enough to tell.
-      const long = config.stories.filter((id) => picturesOf(id, level.count).length >= Math.min(level.count, 5));
+      // A long story needs one that has enough to tell. But a story that a teacher has chosen is always told.
+      const isChoice = config.stories.length < STORIES.length;
+      const long = config.stories.filter((id) => isChoice || picturesOf(id, level.count).length >= Math.min(level.count, 5));
       return rounds(inOrderOf(STORY_IDS, targetsFor(rng, long.length > 0 ? long : config.stories, total, rules.shuffle), rules.shuffle), (id) => ({ mode: 'story' as const, id, count: level.count }));
     }
     case 'history':
@@ -115,13 +116,26 @@ function plan(config: OrderConfig, ctx: PlanContext): OrderRound[] {
 /** The easier stories come first, unless a teacher wants to keep an order. */
 const inOrderOf = <T>(order: readonly T[], drawn: T[], sorts: boolean) => (sorts && new Set(drawn).size === drawn.length ? drawn.sort((a, b) => order.indexOf(a) - order.indexOf(b)) : drawn);
 
-const INSTRUCTIONS: Record<OrderConfig['mode'], LocalizedText> = {
-  numbers: text('Put the numbers on the train, one after the other.', 'Mets les nombres sur le train, dans l’ordre.', 'نَضَعُ الْأَعْدَادَ عَلَى الْقِطَارِ بِالتَّرْتِيب.'),
-  letters: text('Line them up as in the alphabet: A,\u00a0B,\u00a0C!', 'Range-les comme dans l’alphabet : A,\u00a0B,\u00a0C !', 'نُرَتِّبُ بِحَسَبِ حُرُوفِ الْهِجَاءِ: أَلِف، بَاء، تَاء!'),
+const TRAIN = {
+  up: text('Put the numbers on the train, from small to large.', 'Mets les nombres sur le train, du plus petit au plus grand.', 'نَضَعُ الْأَعْدَادَ عَلَى الْقِطَارِ مِنَ الْأَصْغَرِ إِلَى الْأَكْبَر.'),
+  down: text('Put the numbers on the train, from large to small.', 'Mets les nombres sur le train, du plus grand au plus petit.', 'نَضَعُ الْأَعْدَادَ عَلَى الْقِطَارِ مِنَ الْأَكْبَرِ إِلَى الْأَصْغَر.'),
+  both: text('Put the numbers on the train, one after the other.', 'Mets les nombres sur le train, dans l’ordre.', 'نَضَعُ الْأَعْدَادَ عَلَى الْقِطَارِ بِالتَّرْتِيب.'),
+};
+const ALPHABET = {
+  letters: text('Line up the letters as in the alphabet: A,\u00a0B,\u00a0C!', 'Range les lettres comme dans l’alphabet : A,\u00a0B,\u00a0C !', 'نُرَتِّبُ حُرُوفَ الْهِجَاءِ: أَلِف، بَاء، تَاء!'),
+  words: text('Line up the words by their first letters: A,\u00a0B,\u00a0C!', 'Range les mots d’après leur première lettre : A,\u00a0B,\u00a0C !', 'نُرَتِّبُ الْكَلِمَاتِ بِحَسَبِ الْحَرْفِ الْأَوَّلِ: أَلِف، بَاء، تَاء!'),
+};
+const INSTRUCTIONS: Record<Exclude<OrderConfig['mode'], 'numbers' | 'letters'>, LocalizedText> = {
   sentence: text('Make a sentence with the words.', 'Fais une phrase avec les mots.', 'نُكَوِّنُ جُمْلَةً مِنَ الْكَلِمَات.'),
   story: text('What comes first? Put the pictures in order.', 'Qu’est-ce qui vient d’abord ? Mets les images dans l’ordre.', 'مَاذَا يَأْتِي أَوَّلًا؟ نُرَتِّبُ الصُّوَر.'),
   history: text('What happened first, and what came later?', 'Qu’est-ce qui s’est passé d’abord, et ensuite ?', 'مَاذَا حَدَثَ أَوَّلًا، وَمَاذَا حَدَثَ بَعْدَ ذٰلِك؟'),
 };
+function instructions({ mode, levels }: OrderConfig, difficulty: Difficulty, round?: OrderRound): LocalizedText {
+  const level = forLevel(levels, difficulty);
+  if (mode === 'numbers') return TRAIN[round?.mode === 'numbers' ? (round.down ? 'down' : 'up') : level.down];
+  if (mode === 'letters') return ALPHABET[level.letters === 'words' ? 'words' : 'letters'];
+  return INSTRUCTIONS[mode];
+}
 
 const UNPLAYABLE = text(
   `Every sentence needs ${OWN.from} to ${OWN.to} words. The others are left out.`,
@@ -146,7 +160,7 @@ export const order: EngineLogic<OrderConfig, OrderRound> = {
   schema: zOrderConfig,
 
   createConfig: ({ catalog, preset }) => zOrderConfig.parse(startingConfig('order', catalog, preset)),
-  instructions: ({ mode }) => INSTRUCTIONS[mode],
+  instructions,
   resourceIds: () => [],
   slots: [],
   settings,

@@ -1,7 +1,7 @@
 // What lies on the table: things, trays, dots and sums.
 import { useEffectEvent, useLayoutEffect, type CSSProperties, type FocusEventHandler, type MouseEventHandler, type ReactNode, type RefObject } from 'react';
 import type { Resource } from '@zero1/core';
-import { Caption, FitText, Picture, type Paint, type StageEnv } from '@zero1/engine-sdk';
+import { Caption, FitText, Picture, usePress, type Paint, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale, useT } from '@zero1/i18n';
 import { FIVE, type Box, type Spot } from './arrange.ts';
 import { NAME, type TrayRoom } from './room.ts';
@@ -212,15 +212,17 @@ interface SumProps {
   /** Fills the empty place. */
   answer: number | null;
   em: number;
+  onPress(): void;
 }
 
-/** "3 + 2 = ?" In every language it is read from left to right. */
-export function Sum({ sign, parts, answer, em }: SumProps) {
+/** "3 + 2 = ?" In every language it is read from left to right. A touch reads it out. */
+export function Sum({ sign, parts, answer, em, onPress }: SumProps) {
   const { n } = useLocale();
+  const press = usePress(onPress);
   const t = useT();
   const [a, b] = parts.map((part) => n(part));
   return (
-    <span className="count-sum" dir="ltr" role="img" aria-label={t(sign === '+' ? S.plus : S.minus, { a, b })} style={{ fontSize: em }}>
+    <button type="button" className="count-sum" dir="ltr" aria-label={t(sign === '+' ? S.plus : S.minus, { a, b })} style={{ fontSize: em }} {...press}>
       <b data-part="0">{a}</b>
       <i>{sign}</i>
       <b data-part="1">{b}</b>
@@ -228,6 +230,6 @@ export function Sum({ sign, parts, answer, em }: SumProps) {
       <span className="count-slot" data-filled={answer !== null || undefined}>
         <FitText key={String(answer)}>{answer === null ? t(S.unknown) : n(answer)}</FitText>
       </span>
-    </span>
+    </button>
   );
 }

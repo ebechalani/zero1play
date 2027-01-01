@@ -180,12 +180,14 @@ function finish(puzzle: Puzzle, table: Table, staying: ReturnType<typeof lying>)
 /** The figure can still be finished with what lies in it. */
 export const isPossible = (puzzle: Puzzle, table: Table) => finish(puzzle, table, lying(puzzle, table, 'figure')) !== null;
 
-/** Everything in its place. What is right already stays. */
-export function settle(puzzle: Puzzle, table: Table): Table {
-  let after = table;
-  for (let next = advise(puzzle, after); next; next = advise(puzzle, after)) after = follow(after, next);
-  return after;
+/** How the table looks after each step until everything is in its place. What is right already stays. */
+export function wayToEnd(puzzle: Puzzle, table: Table): Table[] {
+  const steps: Table[] = [];
+  for (let next = advise(puzzle, table); next; next = advise(puzzle, steps.at(-1)!)) steps.push(follow(steps.at(-1) ?? table, next));
+  return steps;
 }
+export const settle = (puzzle: Puzzle, table: Table): Table => wayToEnd(puzzle, table).at(-1) ?? table;
+
 /** Does what a hint says. */
 export function follow(table: Table, { id, spot: { x, y, turn, flip }, away }: Advice): Table {
   const cleared = away.reduce((before, piece) => put(before, piece, { on: 'tray' }), table);

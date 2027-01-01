@@ -2,7 +2,7 @@
 //   node packages/engines/src/crane/crane.drive.mjs          everything
 //   node packages/engines/src/crane/crane.drive.mjs keys     only the checks with this word
 import { check, equal, runChecks, truthy } from '@zero1/engine-sdk/harness/driver.mjs';
-import { nextTo, solve, spotOf, waysFrom } from './world.ts';
+import { hasMadeWay, nextTo, solve, spotOf, waysFrom } from './world.ts';
 
 const demo = (more = '') => `demo=engines/crane/crane&name=Game${more}`;
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
@@ -108,13 +108,17 @@ check('a finger drags a thing home on a phone', demo('&level=1'), async (table) 
 
 /* ---------- Single things ---------- */
 
-check('an arrow is never deaf: it hurries the crane, and moves no thing by surprise', demo('&level=2&speed=0.1'), async (table) => {
+check('an arrow is never deaf: it hurries the crane, and moves no thing by surprise', demo('&level=2&speed=0.1&paused=1'), async (table) => {
   await table.page.locator('.cr-thing').first().waitFor();
   const before = await yardOf(table);
-  truthy('the crane was quicker than this check', before.held < 0);
+  truthy('the crane does not wait behind the menu', before.held < 0);
   const travels = await table.page.evaluate(async () => {
+    const drawn = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    // The crane only begins to wait when the menu closes, so a slow computer is not too late.
+    document.querySelector('.z1-harness-bar [aria-label="Pause"]').click();
+    await drawn();
     for (let i = 0; i < 4; i++) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    await drawn();
     return document.querySelector('.cr-yard').style.getPropertyValue('--ms');
   });
   truthy('the crane does not start', travels !== '0ms');
@@ -185,11 +189,11 @@ check('a thing that is left in a wrong place counts once, and nothing moves onto
   const open = Object.keys(KEYS).find((direction) => !blocked.includes(direction) && nextTo(start, start.places[start.held], direction) !== start.goals[start.held]);
   truthy('there is a free direction', open);
   await table.page.keyboard.press(KEYS[open]);
-  const other = start.held === 0 ? 1 : 0;
+  const { places } = await yardOf(table);
+  // It only counts when the thing could have gone home, and has not made way for the next one: otherwise it has stepped aside.
+  const other = places.findIndex((_, i) => i !== start.held && !hasMadeWay(start, places, start.goals, start.held, start.places[start.held], i));
   await table.page.locator(`.cr-thing[data-thing="${other}"]`).press('Enter');
   await holds(table, other);
-  // It only counts when the thing could have gone home: otherwise it has stepped aside.
-  const { places } = await yardOf(table);
   const canGoHome = waysFrom(start, places.toSpliced(start.held, 1), places[start.held]).has(start.goals[start.held]);
   truthy('this round does not show what is to be shown', canGoHome);
   await reported(table, `attempt thing-${start.held}: retry`);
@@ -201,6 +205,63 @@ check('hints show which thing, then where it belongs', demo('&level=2&hint=2'), 
   const { held, goals, cols } = await yardOf(table);
   equal('the marked place', await table.page.locator('.cr-place').evaluate((mark) => [Number(mark.style.getPropertyValue('--x')), Number(mark.style.getPropertyValue('--y'))]), Object.values(spotOf({ cols }, goals[held])));
   equal('marked on the plan', await table.page.locator('.cr-drawn[data-twin]').count(), 1);
+});
+
+check('whoever lets another thing pass has made no mistake', demo('&level=3&round=1'), async (table) => {
+  await holdsAny(table);
+  const start = await yardOf(table);
+  const open = Object.keys(KEYS).find((direction) => {
+    const next = nextTo(start, start.places[start.held], direction);
+    return next !== null && ![...start.posts, ...start.places, start.goals[start.held]].includes(next);
+  });
+  await table.page.keyboard.press(KEYS[open]);
+  const { places } = await yardOf(table);
+  const next = places.findIndex((_, i) => i !== start.held && hasMadeWay(start, places, start.goals, start.held, start.places[start.held], i));
+  truthy('this round does not show what is to be shown', next >= 0);
+  await table.page.locator(`.cr-thing[data-thing="${next}"]`).press('Enter');
+  await holds(table, next);
+  equal('the reports', await reports(table), []);
+});
+
+const pause = ({ page }) => page.evaluate(() => document.querySelector('.z1-harness-bar [aria-label="Pause"]').click());
+const hint = ({ page }) => page.evaluate(() => document.querySelector('.z1-harness-top button').click());
+
+check('help is heard, and it is for one thing only', demo('&level=2'), async (table) => {
+  await holdsAny(table);
+  const { held, places, goals, ...yard } = await yardOf(table);
+  await hint(table);
+  await until(table, 'the friend says what is missing', () => document.querySelector('.z1-harness-log').textContent.includes('say "Not in its place yet'));
+  equal('places that are shown after the first hint', await table.page.locator('.cr-place').count(), 0);
+  await hint(table);
+  await until(table, 'the friend says where it belongs', () => document.querySelector('.z1-harness-log').textContent.includes('say "Here is the right place'));
+  await table.page.locator('.cr-place').waitFor();
+  const way = waysFrom(yard, places.toSpliced(held, 1), places[held]).get(goals[held]);
+  for (const direction of way) await table.page.keyboard.press(KEYS[direction]);
+  await reported(table, `attempt thing-${held}: correct`);
+  await until(table, 'the crane holds the next thing', (before) => (document.querySelector('.cr-thing[data-held]')?.dataset.thing ?? before) !== before, String(held));
+  equal('places that are shown for the next thing', await table.page.locator('.cr-place, .cr-drawn[data-twin]').count(), 0);
+});
+
+check('the first hint on the first level says more than the plan shows already', demo('&level=1'), async (table) => {
+  await holdsAny(table);
+  await table.page.locator('.cr-drawn[data-twin]').waitFor();
+  await hint(table);
+  await table.page.locator('.cr-place').waitFor();
+});
+
+check('the last word is heard before the praise', demo('&level=1'), async (table) => {
+  await solveRound(table, async () => {}, (direction) => table.page.keyboard.press(KEYS[direction]));
+  const log = await table.log();
+  const [last, word, end] = ['attempt thing-0: correct', 'say "Everything looks like the plan."', 'complete'].map((line) => log.indexOf(line));
+  truthy(`the last thing, the word and the praise came as ${last}, ${word}, ${end}`, last >= 0 && last < word && word < end);
+});
+
+check('behind the menu the solution waits too', demo('&level=3&round=3&reveal=1&paused=1'), async (table) => {
+  await table.page.waitForTimeout(3000);
+  const { places, goals } = await yardOf(table);
+  truthy('things have moved behind the menu', places.every((place, i) => place !== goals[i]));
+  await pause(table);
+  await until(table, 'the solution is over', () => document.querySelector('.cr-stage[data-done]'));
 });
 
 check('the solution is played in time, and is no answer', demo('&level=3&round=3&reveal=1'), async (table) => {

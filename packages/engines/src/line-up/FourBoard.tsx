@@ -1,11 +1,11 @@
-import { useId, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useId, useRef, useState, type CSSProperties, type PointerEvent, type SyntheticEvent } from 'react';
 import { usePress } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { Piece } from '../kit/match/Piece.tsx';
 import { gridPlaces, usePlaces } from '../kit/match/places.ts';
 import type { Side } from '../kit/match/rules.ts';
 import { EMPTY, type Shape } from './board.ts';
-import { fallTime, refuse, type BoardProps } from './boards.ts';
+import { ECHO, fallTime, refuse, type BoardProps } from './boards.ts';
 import { S } from './strings.ts';
 
 /** In columns: the posts at the sides, the room above in which the next piece hangs, the frame, and the foot. */
@@ -20,16 +20,24 @@ const heightOf = (rows: number) => SKY + RIM + rows + RIM + FOOT;
 export const fourAspect = ({ cols, rows }: Shape) => (cols + 2 * POST) / heightOf(rows);
 
 /** A stand with holes. A piece hangs above it and falls down behind the front. */
-export function FourBoard({ match, rules, shape: { cols, rows }, size, placeName, api }: BoardProps) {
+export function FourBoard({ match, rules, shape: { cols, rows }, size, isHeld, placeName, api }: BoardProps) {
   const { t, listOf } = useLocale();
   const { state, names, moves, tip, last, turn, count } = match;
   const places = usePlaces(gridPlaces(cols, 1), Math.floor(cols / 2));
   const [aim, setAim] = useState(places.at);
   const winning = match.outcome !== null ? rules.winning(state) : [];
   const stand = useRef<HTMLDivElement>(null);
+  const lastDrop = useRef({ column: -1, at: -Infinity });
+  /** When the board was touched. The event knows it better than the clock, because a slow computer gets around to it later. */
+  const touchedAt = useRef(0);
+  const remember = ({ timeStamp }: SyntheticEvent) => void (touchedAt.current = timeStamp);
   const drop = (column: number) => {
+    const { column: before, at: then } = lastDrop.current;
+    const at = touchedAt.current;
+    if (column === before && at - then < ECHO) return;
     setAim(column);
-    if (!match.play(column) && !moves.includes(column) && moves.length > 0) refuse(stand.current!, api);
+    if (match.play(column)) lastDrop.current = { column, at };
+    else if (!moves.includes(column) && moves.length > 0) refuse(stand.current!, api);
   };
   const press = usePress<HTMLButtonElement>((button) => drop(Number(button.dataset.place)));
 
@@ -41,6 +49,8 @@ export function FourBoard({ match, rules, shape: { cols, rows }, size, placeName
   };
   const isOn = (column: number) => column >= 0 && column < cols;
   const pull = {
+    onPointerUpCapture: remember,
+    onClickCapture: remember,
     onPointerDown: (event: PointerEvent) => void (held.current = { id: event.pointerId, from: columnAt(event) }),
     onPointerMove(event: PointerEvent) {
       if (held.current?.id !== event.pointerId) return;
@@ -63,7 +73,7 @@ export function FourBoard({ match, rules, shape: { cols, rows }, size, placeName
   const canPlay = moves.length > 0 && turn !== null;
   const over = tip ?? aim;
   return (
-    <div ref={stand} className="lu-stand" {...pull} role="group" aria-label={t(S.board)} style={{ '--c': `${size.width / (cols + 2 * POST)}px`, '--post': POST, '--sky': SKY, '--rim': RIM, '--rows': rows, '--cols': cols } as CSSProperties}>
+    <div ref={stand} className="lu-stand" data-held={isHeld || undefined} {...pull} role="group" aria-label={t(S.board)} style={{ '--c': `${size.width / (cols + 2 * POST)}px`, '--post': POST, '--sky': SKY, '--rim': RIM, '--rows': rows, '--cols': cols } as CSSProperties}>
       <div className="lu-back" />
       {tip !== null && <div className="lu-beam" style={{ '--x': tip } as CSSProperties} />}
       <div className="lu-pieces">

@@ -24,8 +24,8 @@ const games: ActivitySeed[] = [
   },
   {
     id: 'the-boy-who-read-with-his-fingers', world: 'discovery-world', template: 'long-ago', ages: [8, 12], skills: ['history'],
-    title: text('The boy who read with his fingers', 'Le garçon qui lisait avec ses doigts', 'الْوَلَدُ الَّذِي قَرَأَ بِأَصَابِعِه'),
-    // The boy of the title comes first.
+    title: text('True stories from long ago', 'Histoires vraies d’autrefois', 'قِصَصٌ حَقِيقِيَّةٌ مِنَ الْمَاضِي'),
+    // The boy who read with his fingers comes first: Louis Braille.
     preset: { histories: ['braille', 'messages', 'travel', 'space'] }, rules: { rounds: 4, shuffle: false },
     resources: [],
   },

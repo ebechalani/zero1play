@@ -1,8 +1,9 @@
 import { createRng, EMPTY_CATALOG, type Difficulty, type Rules as ActivityRules } from '@zero1/core';
 import { describe, expect, it } from 'vitest';
 import { lineRules, linesOf, startOf, type LineState, type Shape } from './board.ts';
-import { shapeOf } from './friends.ts';
-import { lineUp } from './logic.ts';
+import { bestMove, kinder } from '../kit/match/search.ts';
+import { shapeOf, strengthOf } from './friends.ts';
+import { lineUp, type LineUpRound } from './logic.ts';
 
 const SHAPES: Shape[] = [
   { cols: 3, rows: 3, need: 3, falls: false },
@@ -73,4 +74,41 @@ describe('the rounds', () => {
     expect(plan({ mode: 'three' }, 3).map(({ friend, begins }) => `${friend} ${begins}`)).toEqual(['strong child', 'strong friend', 'strong child']);
     expect(new Set(plan({}, 2).map(({ seed }) => seed)).size).toBe(3);
   });
+});
+
+describe('a child against the friend', () => {
+  /** Sees its own win and a threat as often as said, and otherwise plays anywhere. Returns the part of the matches it wins, without the draws. */
+  function wins(round: Pick<LineUpRound, 'mode' | 'cols' | 'rows' | 'friend'>, [sees, blocks]: readonly [number, number], losses: number, matches: number) {
+    const shape = shapeOf(round as LineUpRound);
+    const rules = lineRules(shape);
+    let [won, lost] = [0, 0];
+    for (let match = 0; match < matches; match++) {
+      const [child, friend] = [createRng(match * 7 + 2), createRng(match * 7 + 1)];
+      const winning = (state: LineState) => rules.moves(state).find((move) => rules.outcome(rules.play(state, move)) === state.turn);
+      const choose = (state: LineState) => {
+        const mine = child.next() < sees ? winning(state) : undefined;
+        const theirs = child.next() < blocks ? winning({ ...state, turn: 1 }) : undefined;
+        return mine ?? theirs ?? child.pick(rules.moves(state));
+      };
+      let state = startOf(shape, (match % 2) as 0 | 1);
+      while (rules.outcome(state) === null) state = rules.play(state, state.turn === 0 ? choose(state) : bestMove(rules, state, kinder(strengthOf(round as LineUpRound, match % 3, 3), losses), friend).move);
+      if (rules.outcome(state) === 0) won++;
+      else if (rules.outcome(state) === 1) lost++;
+    }
+    return won / (won + lost);
+  }
+  const CARELESS = [0.6, 0.3] as const;
+  const CAREFUL = [0.95, 0.85] as const;
+  it('wins about half of the matches at level 1, also when it is careless', () => {
+    for (const [round, matches] of [[{ mode: 'three', cols: 3, rows: 3, friend: 'careless' }, 300], [{ mode: 'four', cols: 6, rows: 5, friend: 'careless' }, 80]] as const) {
+      expect(wins(round, CARELESS, 0, matches)).toBeGreaterThan(0.45);
+      expect(wins(round, CARELESS, 0, matches)).toBeLessThan(0.7);
+    }
+  }, 60_000);
+  it('can win four in a row at level 2 when it is careful, and more easily after a lost match', () => {
+    const round = { mode: 'four', cols: 7, rows: 6, friend: 'attentive' } as const;
+    const first = wins(round, CAREFUL, 0, 40);
+    expect(first).toBeGreaterThan(0.2);
+    expect(wins(round, CAREFUL, 1, 40)).toBeGreaterThan(first);
+  }, 60_000);
 });

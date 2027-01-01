@@ -7,7 +7,6 @@ export const S = defineStrings('treasure', {
   warmer: { en: 'Warmer!', fr: 'Tu chauffes !', ar: 'اِقْتَرَبْنَا!' },
   colder: { en: 'Colder!', fr: 'Tu refroidis !', ar: 'اِبْتَعَدْنَا!' },
   asWarm: { en: 'Just as warm.', fr: 'Aussi chaud.', ar: 'مِثْلُ الْمَرَّةِ السَّابِقَة.' },
-  both: { en: 'Two treasures are hidden here!', fr: 'Deux trésors sont cachés ici !', ar: 'هُنَا كَنْزَانِ مُخَبَّآن!' },
   second: { en: 'Now the stones lead to the other treasure.', fr: 'Maintenant, les pierres mènent à l’autre trésor.', ar: 'الْآنَ تَقُودُنَا الْحِجَارَةُ إِلَى الْكَنْزِ الْآخَر.' },
   stone: { en: 'Stone {n} in row {row}', fr: 'Pierre {n}, rangée {row}', ar: 'الْحَجَرُ {n} فِي الصَّفِّ {row}' },
   thermometer: { en: 'Thermometer', fr: 'Thermomètre', ar: 'مِيزَانُ الْحَرَارَة' },
@@ -15,6 +14,8 @@ export const S = defineStrings('treasure', {
   coin: { en: 'A golden coin', fr: 'Une pièce d’or', ar: 'قِطْعَةٌ ذَهَبِيَّة' },
   found: { en: 'Found: {name}', fr: 'Trouvé : {name}', ar: 'وَجَدْنَا: {name}' },
   lookHere: { en: 'Look here: {name}', fr: 'Regarde ici : {name}', ar: 'لِنَنْظُرْ هُنَا: {name}' },
+  /** Said with the solution. */
+  hereIs: { en: 'Here it was: {name}', fr: 'C’était ici : {name}', ar: 'كَانَ هُنَا: {name}' },
   /* The map. */
   meet: { en: 'Where {a} and {b} meet.', fr: 'Là où {a} et {b} se croisent.', ar: 'مَكَانُ لِقَاءِ {a} وَ{b}.' },
   goTo: { en: 'Go to {place}.', fr: 'Va en {place}.', ar: 'نَذْهَبُ إِلَى {place}.' },

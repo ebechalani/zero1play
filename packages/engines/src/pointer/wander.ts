@@ -36,7 +36,7 @@ const apart = (a: { x: number; y: number }, b: { x: number; y: number }, room: R
   Math.hypot((a.x - b.x) * free(room.width, room.size), (a.y - b.y) * free(room.height, room.size));
 
 /** The highest and the lowest place. On an upright phone the meadow is higher than wide, and everybody needs some room. */
-const heightsOf = (gait: Gait, room: Room): [number, number] => [HEIGHTS[gait][0] * (room.height > room.width ? 0.5 : 1), HEIGHTS[gait][1]];
+const heightsOf = (gait: Gait, room: Room): [number, number] => [HEIGHTS[gait][0] * (room.height > room.width ? 0.75 : 1), HEIGHTS[gait][1]];
 
 /** A place that is far from the others: the best of a few. */
 export function placeFor(gait: Gait, others: readonly { x: number; y: number }[], room: Room, rng: Rng): { x: number; y: number } {

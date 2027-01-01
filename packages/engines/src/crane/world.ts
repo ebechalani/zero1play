@@ -166,6 +166,12 @@ export function advise(yard: Yard, places: readonly number[], goals: readonly nu
   return solve(yard, places, goals)?.[0] ?? null;
 }
 
+/** The next thing could not go home before, and can do it now, because this one has left its old place. */
+export function hasMadeWay(yard: Yard, places: readonly number[], goals: readonly number[], thing: number, from: number, next: number): boolean {
+  const canGo = (now: readonly number[]) => waysFrom(yard, now.filter((_, i) => i !== next), now[next]).has(goals[next]);
+  return places[next] !== goals[next] && canGo(places) && !canGo(places.with(thing, from));
+}
+
 /* ---------- New yards ---------- */
 
 export interface Wish {
@@ -205,13 +211,20 @@ function inventPosts(rng: Rng, cols: number, rows: number, count: number): numbe
   return [];
 }
 
+/** More posts than that would leave no room to drive, and more things could not pass each other. */
+export function roomFor(cols: number, rows: number, wishedPosts: number): { posts: number; things: number } {
+  const count = cols * rows;
+  const posts = Math.min(wishedPosts, Math.floor(count / 4));
+  return { posts, things: Math.max(1, Math.floor((count - posts) / 2) - Number(count > 8)) };
+}
+
 /** Invents a start and a plan that clearly differ and need a sensible number of moves. There is always a solution. */
 export function inventPuzzle(rng: Rng, wish: Wish): Puzzle {
   const { cols, rows } = wish;
   const count = cols * rows;
-  const posts = Math.min(wish.posts, Math.floor(count / 4));
-  // Room for the things, for their goals, and to pass each other.
-  const things = Math.max(1, Math.min(wish.things, Math.floor((count - posts) / 2) - Number(count > 8)));
+  const room = roomFor(cols, rows, wish.posts);
+  const { posts } = room;
+  const things = Math.max(1, Math.min(wish.things, room.things));
   const farthest = Math.min(cols + rows - 2, 5) + 2;
   let yard: Yard = { cols, rows, posts: [] };
   let best: { puzzle: Puzzle; faults: number } | null = null;

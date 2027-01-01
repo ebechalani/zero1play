@@ -156,6 +156,54 @@ check('a mistake is only named when somebody compares, and hints show where', `$
   equal('the square', (await read(page, 'sheet'))[wrong], '');
 });
 
+const hintButton = (page) => page.locator('.z1-harness-bar [title="Hint"], .z1-harness-top .z1-toy').last();
+const press = (page, name) => page.locator('.z1-harness-bar').getByRole('button', { name, exact: true }).dispatchEvent('click');
+
+check('a hint before the first touch shows where to begin, and is heard', `${GAME}Game&level=1&round=1`, async (table) => {
+  const { page } = table;
+  equal('nobody calls in the second round', await page.locator('[data-state="calling"]').count(), 0);
+  await hintButton(page).click();
+  truthy('no square calls', (await page.locator('[data-look="sheet"] > [data-state="calling"]').count()) > 0);
+  truthy('nothing is said', (await table.log()).some((line) => /^say ".*different"$/.test(line)));
+});
+
+check('the second hint helps with some squares, and the rest stays a game', `${GAME}Game&level=3`, async (table) => {
+  const { page } = table;
+  await hintButton(page).click();
+  await hintButton(page).click();
+  const glowing = () => page.locator('[data-look="sheet"] > [data-state="hint"]').evaluateAll((all) => all.map((one) => Number(one.dataset.square)));
+  const before = await glowing();
+  equal('glowing', before.length, 6);
+  const goal = await read(page, 'model');
+  const { pot: n } = (await plan(page)).find(({ squares }) => squares.includes(before[0]));
+  await pot(page, n).click();
+  await square(page, before[0]).click();
+  equal('the sheet', (await read(page, 'sheet'))[before[0]], goal[before[0]]);
+  equal('glowing afterwards', await glowing(), before.slice(1));
+});
+
+check('two quick taps of a small child paint a square, a later one takes the colour away', `${GAME}Game&level=1`, async (table) => {
+  const { page } = table;
+  // In the page itself, because a busy computer would be slower than any child.
+  const tap = (times) => page.evaluate((times) => {
+    const one = document.querySelector('[data-look="sheet"] > [data-square="0"]');
+    const { x, y, width, height } = one.getBoundingClientRect();
+    const send = (type) => one.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0, buttons: 1, clientX: x + width / 2, clientY: y + height / 2 }));
+    const original = Element.prototype.setPointerCapture;
+    Element.prototype.setPointerCapture = () => {};
+    for (let i = 0; i < times; i++) {
+      send('pointerdown');
+      send('pointerup');
+    }
+    Element.prototype.setPointerCapture = original;
+  }, times);
+  await tap(2);
+  truthy('the second tap took the colour away', (await read(page, 'sheet'))[0] !== '');
+  await page.waitForTimeout(500);
+  await tap(1);
+  equal('a tap later', (await read(page, 'sheet'))[0], '');
+});
+
 check('a stroke that begins on a finished square paints on', `${GAME}Game&level=2`, async (table) => {
   const { page } = table;
   await square(page, 0).click();
@@ -186,6 +234,21 @@ check('the solution paints itself', `${GAME}Mirror&level=3&reveal=1&speed=3`, as
   const sheet = await read(page, 'sheet');
   const cols = await columnsOf(page, 'sheet');
   sheet.forEach((paint, i) => equal(`square ${i}`, paint, sheet[i - (i % cols) + cols - 1 - (i % cols)]));
+});
+
+check('the solution stands still behind a menu, and ends with the name of the picture', `${GAME}Game&level=3`, async (table) => {
+  const { page } = table;
+  const painted = async () => (await read(page, 'sheet')).filter(Boolean).length;
+  await press(page, 'Show answer');
+  await page.waitForFunction(() => document.querySelectorAll('[data-look="sheet"] > [data-filled]').length > 3);
+  await press(page, 'Pause');
+  await page.waitForTimeout(200);
+  const before = await painted();
+  await page.waitForTimeout(1500);
+  equal('painted behind the menu', await painted(), before);
+  await press(page, 'Pause');
+  await page.waitForFunction(() => document.querySelector('.gp-done'));
+  await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent.startsWith('say ')));
 });
 
 check('free painting: the mouse needs no button, a tap changes the colour, the big button ends it', `${GAME}Free&level=1`, async (table) => {

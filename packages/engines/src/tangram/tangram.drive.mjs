@@ -233,11 +233,93 @@ check('tangram: the button to flip lies on no other piece', `${DEMO}&name=Game&l
   }
 });
 
-check('nothing moves during a pause', `${DEMO}&name=First&paused=1`, async ({ page, log, mouse }) => {
+/** The bar below the game: opens and closes the menu, or shows the solution. */
+const press = (page, name) => page.evaluate((name) => [...document.querySelectorAll('.z1-harness-tool')].find(({ title }) => title.toLowerCase().includes(name)).click(), name);
+/** Remembers when each sound began. */
+const listen = (page) =>
+  page.evaluate(() => {
+    globalThis.sounds = [];
+    const { start } = AudioBufferSourceNode.prototype;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      globalThis.sounds.push(performance.now());
+      return start.apply(this, args);
+    };
+  });
+const inFigure = async (page) => (await pieces(page)).filter(({ on }) => on === 'figure').length;
+
+check('a menu takes the piece out of the hand', `${DEMO}&name=First`, async ({ page, mouse }) => {
+  const [{ piece, place }] = await pairs(page);
+  await mouse(piece, { x: place.x, y: place.y - 60 }, { release: false });
+  await page.waitForSelector(`[data-piece="${piece.id}"][data-held]`);
+  await press(page, 'pause');
+  await page.waitForSelector(`[data-piece="${piece.id}"]:not([data-held])`);
+  await page.mouse.move(place.x, place.y);
+  equal('it waits at home', await formOf(page, piece.id), piece);
+  await press(page, 'pause');
+  await page.mouse.move(place.x + 3, place.y);
+  equal('the finger has lost it', await formOf(page, piece.id), piece);
+});
+
+check('the solution comes piece by piece, and waits behind a menu', `${DEMO}&name=First&level=3`, async ({ page }) => {
+  await page.evaluate(() => {
+    globalThis.seen = new Set();
+    new MutationObserver(() => seen.add(document.querySelectorAll('.tg-piece[data-on="figure"]').length)).observe(document.querySelector('.tg-layer'), { subtree: true, attributes: true });
+  });
+  await press(page, 'answer');
+  await page.waitForSelector('.tg-piece[data-on="figure"]');
+  await press(page, 'pause');
+  const now = await inFigure(page);
+  await page.waitForTimeout(2500);
+  equal('nothing came meanwhile', await inFigure(page), now);
+  await press(page, 'pause');
+  await page.waitForSelector('.tg-face');
+  truthy('everything came at once', (await page.evaluate(() => seen.size)) > 2);
+});
+
+check('the last piece lands before the picture is praised', `${DEMO}&name=First`, async ({ page, log, mouse, settled }) => {
+  await listen(page);
+  for (const { piece, place } of await pairs(page)) {
+    await mouse(piece, place);
+    await settled();
+  }
+  await says(page, 'complete');
+  const sounds = await page.evaluate(() => globalThis.sounds);
+  truthy('nothing was heard', sounds.length > 0);
+  // A piece touches the table and plays its note. Anything more in the same moment is noise.
+  const most = Math.max(...sounds.map((at) => sounds.filter((other) => other >= at && other < at + 80).length));
+  truthy(`${most} sounds at once`, most <= 2);
+  const lines = await log();
+  truthy('named before it landed', lines.findIndex((line) => line.startsWith('say "A ')) > lines.findLastIndex((line) => line.startsWith('note')));
+});
+
+check('first: a tap beside everything and a double tap keep the piece', `${DEMO}&name=First&tap=1`, async ({ page }) => {
+  const [{ piece }] = await pairs(page);
+  await page.mouse.dblclick(piece.x, piece.y);
+  await page.waitForSelector(`[data-piece="${piece.id}"][data-mark="chosen"]`);
+  const field = await page.locator('.tg-field').first().boundingBox();
+  await page.mouse.click(field.x + 6, field.y + 6);
+  equal('it still waits for a place', (await formOf(page, piece.id)).mark, 'chosen');
+});
+
+check('tangram: a hint is heard, also with the piece in the hand', `${DEMO}&name=Game&level=3`, async ({ page, log, mouse }) => {
+  const [first] = await pieces(page);
+  await mouse(first, { x: first.x - 300, y: first.y }, { release: false });
+  for (const count of [1, 2]) {
+    await askForHelp(page);
+    await page.waitForFunction((count) => [...document.querySelectorAll('.z1-harness-log li')].filter((line) => /^say "(Turn|This|Flip)/.test(line.textContent)).length === count, count);
+  }
+  equal('about the piece in the hand', (await page.locator('.tg-piece[data-mark="hint"]').getAttribute('data-piece')), first.id);
+  equal('and nobody takes it away', await inFigure(page), 0);
+  await page.mouse.up();
+  truthy('it can be let go', (await log()).length > 0);
+});
+
+check('nothing moves during a pause', `${DEMO}&name=First&paused=1`, async ({ page, mouse }) => {
+  await listen(page);
   const [{ piece, place }] = await pairs(page);
   await mouse(piece, place);
   equal('it did not move', await formOf(page, piece.id), piece);
-  equal('silence', (await log()).filter((line) => line.startsWith('sfx')).length, 0);
+  equal('silence', await page.evaluate(() => globalThis.sounds.length), 0);
 });
 
 await runChecks();

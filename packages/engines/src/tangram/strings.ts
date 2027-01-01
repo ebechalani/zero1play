@@ -24,13 +24,19 @@ export const S = defineStrings('tangram', {
   isLying: { en: '{piece} lies on the board', fr: 'Pièce posée sur le plateau : {piece}', ar: 'عَلَى اللَّوْحَة: {piece}' },
   isBack: { en: '{piece} is back', fr: 'Pièce rangée : {piece}', ar: 'عَادَتْ إِلَى مَكَانِهَا: {piece}' },
   turned: { en: '{piece}, turned by {degrees} degrees', fr: '{piece}, tournée de {degrees} degrés', ar: '{piece}، دَرَجَةُ الدَّوَرَان: {degrees}' },
-  hintPiece: { en: 'Look: {piece}', fr: 'Regarde : {piece}', ar: 'لِنَنْظُرْ إِلَى هٰذِهِ الْقِطْعَة: {piece}' },
+  hintPiece: { en: 'This piece goes here: {piece}', fr: 'Cette pièce va là : {piece}', ar: 'هُنَا مَكَانُ هٰذِهِ الْقِطْعَة: {piece}' },
+  hintTurn: {
+    en: 'Turn this piece until it looks like the glowing shape: {piece}',
+    fr: 'Tourne cette pièce pour qu’elle ressemble à la forme qui brille : {piece}',
+    ar: 'نُدِيرُ هٰذِهِ الْقِطْعَةَ حَتَّى تُشْبِهَ الشَّكْلَ الْمُضِيء: {piece}',
+  },
+  hintFlip: { en: 'Flip this piece with the round button: {piece}', fr: 'Retourne cette pièce avec le bouton rond : {piece}', ar: 'نَقْلِبُ هٰذِهِ الْقِطْعَةَ بِالزِّرِّ الْمُسْتَدِير: {piece}' },
   hintAway: { en: 'This piece is in the way: {piece}', fr: 'Cette pièce gêne : {piece}', ar: 'هٰذِهِ الْقِطْعَةُ تَسُدُّ الطَّرِيق: {piece}' },
 });
 
 export const KIND_NAMES: Record<Kind, Phrase> = defineStrings('tangram.kinds', {
   big: { en: 'Big triangle', fr: 'Grand triangle', ar: 'مُثَلَّثٌ كَبِير' },
-  medium: { en: 'Middle triangle', fr: 'Triangle moyen', ar: 'مُثَلَّثٌ مُتَوَسِّط' },
+  medium: { en: 'Medium triangle', fr: 'Triangle moyen', ar: 'مُثَلَّثٌ مُتَوَسِّط' },
   small: { en: 'Small triangle', fr: 'Petit triangle', ar: 'مُثَلَّثٌ صَغِير' },
   square: { en: 'Square', fr: 'Carré', ar: 'مُرَبَّع' },
   slant: { en: 'Slanted piece', fr: 'Pièce penchée', ar: 'قِطْعَةٌ مَائِلَة' },
@@ -101,9 +107,9 @@ export const NAMES: Record<FigureId | PictureId, Phrase> = defineStrings('tangra
 /** What there is to do on paper. */
 export const PAPER = defineStrings('tangram.paper', {
   lay: {
-    en: 'Cut out the seven pieces on the last page and fill the figures with them.',
-    fr: 'Découpe les sept pièces de la dernière page et remplis les figures avec elles.',
-    ar: 'نَقُصُّ الْقِطَعَ السَّبْعَ مِنَ الصَّفْحَةِ الْأَخِيرَةِ وَنَمْلَأُ بِهَا الْأَشْكَال.',
+    en: 'Cut out the seven pieces on the last page and fill the big shapes with them.',
+    fr: 'Découpe les sept pièces de la dernière page et remplis les grandes formes avec elles.',
+    ar: 'نَقُصُّ الْقِطَعَ السَّبْعَ مِنَ الصَّفْحَةِ الْأَخِيرَةِ وَنَمْلَأُ بِهَا الْأَشْكَالَ الْكَبِيرَة.',
   },
   cut: { en: 'Cut out the seven pieces. One set is for a friend.', fr: 'Découpe les sept pièces. Un des deux jeux est pour un ami.', ar: 'نَقُصُّ الْقِطَعَ السَّبْع. إِحْدَى الْمَجْمُوعَتَيْنِ لِصَدِيق.' },
   glue: { en: 'Cut out the pieces and glue them in their places.', fr: 'Découpe les pièces et colle-les à leur place.', ar: 'نَقُصُّ الْقِطَعَ وَنُلْصِقُهَا فِي أَمَاكِنِهَا.' },

@@ -648,7 +648,7 @@
     grid-auto-flow: row;
   }
   .trs-map-panel[data-guide='compass'] {
-    grid-template: 'rose order' 'rose chest' / auto minmax(0, auto);
+    grid-template: 'rose order' 'chest order' / auto minmax(0, auto);
   }
   .trs-map-panel[data-guide='compass'][data-upright] {
     grid-template: 'rose chest' 'order order' / auto auto;
@@ -764,6 +764,16 @@
     line-height: 1;
     transition: opacity calc(var(--time) * 0.2);
   }
+  /* The longest ways by the compass, above the map on a phone. */
+  .trs-map-panel[data-two-rows] .trs-legs {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: calc(var(--per-row) * (var(--card) + var(--s) * 0.05));
+  }
+  .trs-map-panel[data-two-rows] .trs-card {
+    height: calc(var(--s) * 0.39);
+    font-size: calc(var(--s) * 0.19);
+  }
   .trs-map-panel[data-upright] .trs-card {
     flex-direction: row;
     gap: 0.35em;
@@ -786,13 +796,17 @@
     font-weight: var(--font-weight-semibold);
   }
   .trs-card > .z1-fit-text {
+    flex: 1 1 0;
     width: 100%;
-    height: 1.4em;
-    font-size: clamp(1.125rem, calc(var(--s) * 0.15), 1.625rem);
+    min-height: 0;
+    font-size: clamp(1.125rem, calc(var(--s) * 0.19), 2.125rem);
     line-height: 1.05;
   }
+  /* The vowel marks need their room. */
+  .trs-card > .z1-fit-text:lang(ar) {
+    line-height: 1.5;
+  }
   .trs-map-panel[data-upright] .trs-card > .z1-fit-text {
-    flex: 1;
     width: auto;
     min-width: 0;
     height: 100%;
@@ -837,7 +851,7 @@
     font-weight: var(--font-weight-semibold);
   }
   .trs-map-panel:not([data-upright]) > .trs-rose {
-    --rose: calc(var(--s) * 0.8);
+    --rose: calc(var(--s) * 0.6);
   }
   .trs-rose > svg {
     width: 100%;
@@ -905,6 +919,11 @@
     height: calc(var(--s) * 0.24);
     padding: 0.125rem;
     border-width: 0.125rem;
+  }
+  /* Not wider than the compass above it. */
+  .trs-map-panel[data-guide='compass']:not([data-upright]) .trs-chest > span {
+    width: calc(var(--s) * 0.19);
+    height: calc(var(--s) * 0.19);
   }
   .trs-map-panel[data-guide='compass'][data-upright] .trs-chest > span {
     width: calc(var(--s) * 0.26);

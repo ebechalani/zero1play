@@ -1,7 +1,8 @@
-import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Icon } from '@zero1/art';
-import { DragArea, DragPiece, DropTarget, heard, Picture, useEnding, useIsAsking, useStageSize, useTargetView, type Drop, type StageApi, type StageEnv } from '@zero1/engine-sdk';
+import { DragArea, DragPiece, DropTarget, heard, Picture, useEnding, useIsAsking, useShownSteps, useStageSize, useTargetView, type Drop, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
+import { useToldSteps } from './answers.ts';
 import { Ask, useQuestion } from './Ask.tsx';
 import { layoutOf, type Spot } from './layout.ts';
 import type { PutRound } from './logic.ts';
@@ -12,6 +13,9 @@ import { boxStyle, frameOf, SceneView } from './SceneView.tsx';
 import { S } from './strings.ts';
 import { useTouched } from './useTouched.ts';
 import { wishFor, wordsFor } from './words.ts';
+
+/** Milliseconds for each thing in the solution: long enough to hear where it goes. */
+const SHOW = 2800;
 
 const pieceId = (index: number) => `thing-${index}`;
 
@@ -27,7 +31,12 @@ export function PutStage({ round: { world, errands, pictures }, env, api }: { ro
   const count = placed.length;
   const isDone = count === errands.length;
   const current = env.reveal ? undefined : errands[count];
-  const thing = current && env.resource(current.thingId);
+  // The solution goes on where the child has stopped, one thing after the other.
+  const shown = useShownSteps(errands.length - count, SHOW, env);
+  const shownCount = count + shown;
+  /** What the line above the room is about. */
+  const errand = env.reveal ? errands[Math.max(count, shownCount - 1)] : current;
+  const thing = errand && env.resource(errand.thingId);
 
   // Every thing starts with its own hints.
   const [helped, setHelped] = useState(0);
@@ -65,16 +74,10 @@ export function PutStage({ round: { world, errands, pictures }, env, api }: { ro
     return () => clearTimeout(timer);
   }, [count]);
 
-  const tellAnswer = useEffectEvent(() => {
-    const next = errands[count];
-    if (next) api.announce(t(S.shown, { text: wordsFor(world, next.place, t) }));
-  });
-  useEffect(() => {
-    if (env.reveal) tellAnswer();
-  }, [env.reveal]);
+  useToldSteps({ shown, textOf: (step) => wordsFor(world, errands[count + step].place, spoken), env, api });
 
-  /** What lies on a spot: things that were put there, and in the solution all the others as well. */
-  const thingsOn = (place: PlaceId) => errands.flatMap((errand, i) => ((placed[i] ?? (env.reveal ? errand.place : null)) === place ? [i] : []));
+  /** What lies on a spot: things that were put there, and those that the solution has shown by now. */
+  const thingsOn = (place: PlaceId) => errands.flatMap((errand, i) => ((placed[i] ?? (i < shownCount ? errand.place : null)) === place ? [i] : []));
   /** The first hint leaves two places, the second one only the right one. */
   const glows = useMemo(() => {
     if (hint < 1 || !current) return [];
@@ -90,14 +93,14 @@ export function PutStage({ round: { world, errands, pictures }, env, api }: { ro
       {size.width > 0 && (
         <DragArea env={env} api={api} onDrop={put} className="wh-put">
           <div className="wh-put-parts" style={{ gap: plan.gap }}>
-            <Ask text={thing && current ? wishFor(thing, world, current.place, lang, t) : t(S.done)} isHeard={question.isHeard} style={{ height: plan.ask }} onPress={question.ask}>
-              {!current && (
+            <Ask text={thing && errand ? wishFor(thing, world, errand.place, lang, t) : t(S.done)} isHeard={question.isHeard} style={{ height: plan.ask }} onPress={question.ask}>
+              {!errand && (
                 <span className="wh-ask-done">
                   <Icon name="check" />
                 </span>
               )}
-              {current && (pictures || hint > 0) && <Mini world={world} place={current.place} width={Math.round(plan.ask * 1.35)} height={Math.round(plan.ask * 0.84)} />}
-              {current && !pictures && hint === 0 && <Picture resource={thing} still alt="" className="wh-ask-thing" />}
+              {errand && (pictures || hint > 0 || env.reveal) && <Mini world={world} place={errand.place} width={Math.round(plan.ask * 1.35)} height={Math.round(plan.ask * 0.84)} />}
+              {errand && !pictures && hint === 0 && !env.reveal && <Picture resource={thing} still alt="" className="wh-ask-thing" />}
             </Ask>
             <div className="wh-put-table" data-wide={plan.isWide || undefined} style={{ gap: plan.gap }}>
               <div className="wh-frame" style={{ width: plan.scene.width + 2 * plan.frame, height: plan.scene.height + 2 * plan.frame, padding: plan.frame }}>
@@ -138,8 +141,8 @@ export function PutStage({ round: { world, errands, pictures }, env, api }: { ro
                 {errands.length > 1 && (
                   <span className="wh-waiting">
                     {errands.map(({ thingId }, i) => (
-                      <span key={i} data-done={i < count || env.reveal || undefined} data-now={(i === count && !env.reveal) || undefined}>
-                        {i < count || env.reveal ? <Icon name="check" /> : <Picture resource={env.resource(thingId)} still alt="" />}
+                      <span key={i} data-done={i < shownCount || undefined} data-now={(i === count && !env.reveal) || undefined}>
+                        {i < shownCount ? <Icon name="check" /> : <Picture resource={env.resource(thingId)} still alt="" />}
                       </span>
                     ))}
                   </span>

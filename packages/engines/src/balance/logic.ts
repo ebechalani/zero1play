@@ -37,6 +37,9 @@ export const BOARDS_OF_A_KIND = 8;
 /** How many numbers every board has room for, four boards for every level. */
 export const ROOM = [4, 4, 4, 5, 10, 10, 10, 10, 8, 9, 10, 10];
 const NUMBER_BOARDS_PER_LEVEL = 4;
+/** Boards where the ball has to open a gate first, and those where it has to wait for a bridge. */
+export const WITH_GATE = [16, 19, 22, 23];
+export const WITH_BRIDGE = [18, 21];
 
 /** Plain data only. */
 export interface BalanceRound {
@@ -82,9 +85,11 @@ export const balance: EngineLogic<BalanceConfig, BalanceRound> = {
   schema: zBalanceConfig,
 
   createConfig: ({ catalog, preset }) => zBalanceConfig.parse(startingConfig('balance', catalog, preset)),
-  instructions: ({ mode, levels }, difficulty) => {
+  instructions: ({ mode, levels }, difficulty, round) => {
     const { boards, counting } = forLevel(levels, difficulty);
     if (mode === 'roll') {
+      if (round && WITH_GATE.includes(round.board)) return text('Roll over the button to open the gate, then to the flag!', 'Roule sur le bouton pour ouvrir la barrière, puis va au drapeau !', 'لِنُدَحْرِجِ الْكُرَةَ فَوْقَ الزِّرِّ لِنَفْتَحَ الْبَوَّابَة، ثُمَّ إِلَى الْعَلَم!');
+      if (round && WITH_BRIDGE.includes(round.board)) return text('Wait for the bridge, then roll the ball to the flag!', 'Attends le pont, puis fais rouler la bille jusqu’au drapeau !', 'نَنْتَظِرُ الْجِسْر، ثُمَّ نُدَحْرِجُ الْكُرَةَ إِلَى الْعَلَم!');
       return boards === 'wide'
         ? text('Tilt the board and roll the ball to the flag!', 'Penche le plateau et fais rouler la bille jusqu’au drapeau !', 'لِنُمِلِ اللَّوْحَ وَنُدَحْرِجِ الْكُرَةَ إِلَى الْعَلَم!')
         : text('Roll the ball past the holes to the flag!', 'Évite les trous et fais rouler la bille jusqu’au drapeau !', 'لِنُدَحْرِجِ الْكُرَةَ إِلَى الْعَلَمِ وَنَبْتَعِدْ عَنِ الْحُفَر!');

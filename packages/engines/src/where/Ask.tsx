@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Icon } from '@zero1/art';
 import { FitText, usePress, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useT } from '@zero1/i18n';
@@ -10,27 +10,48 @@ const BEGINNING = 500;
 interface VoiceOptions {
   /** With all vowel marks. */
   spoken: string;
+  /** Answers that are only written. They are read out after the question, for everybody who cannot read yet. */
+  answers?: readonly string[];
   /** The question is still open. */
   isOpen: boolean;
   env: Pick<StageEnv, 'paused' | 'speed'>;
   api: Pick<StageApi, 'say'>;
 }
-/** Asks when a question begins, and again after a pause. Returns what asks once more, and whether it is being asked right now. */
-export function useQuestion({ spoken, isOpen, env: { paused, speed }, api }: VoiceOptions) {
-  const [isHeard, setHeard] = useState(false);
+/**
+ * Asks when a question begins, and again after a pause. `ask` asks once more, and `stop` is for whoever says
+ * something else: the rest is not read any more. `isHeard` belongs to the question, `answer` is the number of the
+ * answer that is being read.
+ */
+export function useQuestion({ spoken, answers = [], isOpen, env: { paused, speed }, api }: VoiceOptions) {
+  /** The line that is heard now: first the question, then the answers. */
+  const [line, setLine] = useState<number | null>(null);
+  const reading = useRef(0);
+  const stop = useCallback(() => {
+    reading.current++;
+    setLine(null);
+  }, []);
   const ask = async () => {
-    setHeard(true);
-    await api.say(spoken);
-    setHeard(false);
+    const mine = ++reading.current;
+    for (const [i, text] of [spoken, ...answers].entries()) {
+      setLine(i);
+      const by = await api.say(text);
+      if (mine !== reading.current) return;
+      // Without a voice nobody has to watch the lines light up.
+      if (by === 'none') break;
+    }
+    setLine(null);
   };
   const begin = useEffectEvent(() => void ask());
   const isAsking = isOpen && !paused;
   useEffect(() => {
     if (!isAsking) return;
     const timer = setTimeout(begin, BEGINNING / speed);
-    return () => clearTimeout(timer);
-  }, [isAsking, spoken, speed]);
-  return { ask: () => isAsking && void ask(), isHeard: isHeard && isAsking };
+    return () => {
+      clearTimeout(timer);
+      stop();
+    };
+  }, [isAsking, spoken, speed, stop]);
+  return { ask: () => isAsking && void ask(), stop, isHeard: line === 0, answer: line === null ? -1 : line - 1 };
 }
 
 export interface AskProps {

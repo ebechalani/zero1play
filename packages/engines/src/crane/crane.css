@@ -571,7 +571,13 @@
     animation: cr-cheer calc(620ms / var(--z1-speed, 1)) ease-in-out calc(var(--i) * 90ms / var(--z1-speed, 1)) 2;
   }
 
-  /* ---------- Calm ---------- */
+  /* ---------- Calm, and behind an open menu ---------- */
+
+  /* Only what never ends by itself. */
+  .cr-stage[data-still] :is(.cr-hang, .z1-picture),
+  .cr-stage[data-still] :is(.cr-place, .cr-dot, .cr-drawn, .cr-pad-base)::before {
+    animation-play-state: paused !important;
+  }
 
   .cr-stage[data-calm] :is(.cr-thing, .cr-carriage, .cr-hoist, .cr-hang, .cr-eye) {
     transition: none;

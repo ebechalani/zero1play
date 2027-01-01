@@ -133,7 +133,82 @@ check('turning the tablet loses nothing', `${GAME}Game&level=1&signs=l`, async (
   equal('reports', await reports(table), [...right('stroke-0'), 'complete']);
 });
 
+/** The bar below the game: opens and closes the menu. */
+const menu = ({ page }) => page.evaluate(() => [...document.querySelectorAll('.z1-harness-tool')].find(({ title }) => title.toLowerCase().includes('pause')).click());
+const left = ({ page }) => page.evaluate(() => document.querySelector('.tr-touch .tr-drawing').style.getPropertyValue('--left-0'));
+const said = async (table) => (await table.log()).filter((line) => line.startsWith('say "'));
+
+check('a menu takes the ball out of the hand', `${GAME}Lines&level=1&signs=straight`, async (table) => {
+  const { page } = table;
+  const way = await toScreen(table, await wayOf(table));
+  await page.mouse.move(way[0].x, way[0].y);
+  await page.mouse.down();
+  for (const { x, y } of way.slice(0, 14)) await page.mouse.move(x, y);
+  await menu(table);
+  await page.waitForSelector('.tr-stage[data-held]');
+  const before = await left(table);
+  truthy('it has moved', before);
+  await page.mouse.move(way[18].x, way[18].y);
+  await menu(table);
+  await page.waitForSelector('.tr-stage:not([data-held])');
+  for (const { x, y } of way.slice(18, 26)) await page.mouse.move(x, y);
+  await page.waitForTimeout(100);
+  equal('the finger has to take it again', await left(table), before);
+  await page.mouse.up();
+  await drawWithMouse(table, way.slice(12));
+  await completed(table);
+});
+
+check('the solution waits behind a menu, and is over in time', `${GAME}Lines&level=3&signs=loops&speed=0.5&reveal=1`, async (table) => {
+  const { page } = table;
+  await menu(table);
+  await page.waitForSelector('.tr-stage[data-held]');
+  await page.waitForTimeout(100);
+  const before = await left(table);
+  await page.waitForTimeout(1200);
+  equal('it stands still', await left(table), before);
+  await menu(table);
+  const needed = await page.evaluate(async () => {
+    const since = performance.now();
+    while (!document.querySelector('.tr-sign[data-done]') && performance.now() - since < 20_000) await new Promise(requestAnimationFrame);
+    return performance.now() - since;
+  });
+  truthy(`${Math.round(needed)} ms`, needed < 7000);
+});
+
+check('the second hint leaves the end to the child, and both are heard', `${GAME}Game&level=2&signs=l`, async (table) => {
+  const { page } = table;
+  const help = () => page.locator('.z1-harness-top button').last().dispatchEvent('click');
+  const greeted = (await said(table)).length;
+  await help();
+  await page.waitForSelector('.tr-hand');
+  await help();
+  await page.waitForFunction(() => document.querySelector('.tr-ball:not([data-busy])') && document.querySelector('.tr-touch .tr-drawing').style.getPropertyValue('--left-0') !== '');
+  await page.waitForTimeout(600);
+  equal('nothing is finished yet', await reports(table), []);
+  truthy('a hint was silent', (await said(table)).filter((line) => /ball|goes/.test(line)).length === 2 && greeted < 3);
+  const [stroke] = await strokesOf(table, { alphabet: 'small', sign: 'l' });
+  await drawWithMouse(table, stroke.slice(10));
+  await completed(table);
+});
+
 /* ---------- From memory ---------- */
+
+check('a menu lifts the pen', `${GAME}Game&level=3&signs=s`, async (table) => {
+  const { page } = table;
+  const [stroke] = await strokesOf(table, { alphabet: 'small', sign: 's' });
+  const wet = () => page.evaluate(() => [...document.querySelectorAll('.tr-touch .tr-drawing > g')].at(-1).querySelector('path').getAttribute('d'));
+  await page.mouse.move(stroke[0].x, stroke[0].y);
+  await page.mouse.down();
+  for (const { x, y } of stroke.slice(0, 8)) await page.mouse.move(x, y);
+  truthy('the line is wet', await wet());
+  await menu(table);
+  await page.waitForSelector('.tr-stage[data-held]');
+  for (const { x, y } of stroke.slice(8)) await page.mouse.move(x, y);
+  equal('nothing is written behind the menu', await wet(), '');
+  await page.mouse.up();
+  equal('nothing was judged', await reports(table), []);
+});
 
 check('a sign from memory', `${GAME}Digits&level=3&signs=4`, async (table) => {
   for (const stroke of await strokesOf(table, { alphabet: 'digits', sign: '4' })) await drawWithMouse(table, stroke);

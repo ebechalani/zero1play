@@ -1,6 +1,6 @@
 // One shot, from the first touch until the ball lies in the net.
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { useEnding, useGameLoop, CharacterView, STEP, type StageProps } from '@zero1/engine-sdk';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { heard, useEnding, useGameLoop, useLater, CharacterView, STEP, type StageProps } from '@zero1/engine-sdk';
 import { Img, svgUrl } from '@zero1/art';
 import type { Expression } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
@@ -26,6 +26,8 @@ import { useAiming, type Aiming } from './useAiming.ts';
 
 /** After so many tries the dotted line comes by itself. */
 const PATIENCE = 3;
+/** Milliseconds from the sound of success to the cry of the friend. */
+const CRY = 450;
 const KEEPER_BOX = { width: 1.52, height: 1.9 };
 type Mood = 'waiting' | 'watching' | 'goal' | 'caught' | 'missed';
 const FACES: Record<Mood, Expression> = { waiting: 'idle', watching: 'surprised', goal: 'celebrating', caught: 'happy', missed: 'encouraging' };
@@ -42,11 +44,19 @@ export function Match({ config, round, roundIndex, env, api, place, pitch, good,
   const [isTouched, setTouched] = useState(false);
   const [before] = useState(() => shotsBefore(config, roundIndex));
   const [isOver, setOver] = useState(false);
+  const [isSaid, setSaid] = useState(false);
+  const { later } = useLater(env.held);
   const isSolved = mood === 'goal' || (forTwo && mood === 'caught');
-  useEnding(isSolved, isOver, env, api);
+  useEnding(isSolved, isOver && isSaid, env, api);
 
   const isOn = !env.paused && !env.reveal && !isSolved;
   const helps = env.hint + (misses >= PATIENCE ? misses - PATIENCE + 1 : 0);
+  const point = useEffectEvent(() => void api.say(S.follow));
+  const pointed = useRef(helps);
+  useEffect(() => {
+    if (helps > pointed.current) point();
+    pointed.current = helps;
+  }, [helps]);
   const [tip] = useState(() => ({ aim: good, way: wayOf(withoutLuck(pitch), good, Infinity, 0.45) }));
 
   /* ---------- The world, and what the screen shows of it ---------- */
@@ -108,6 +118,7 @@ export function Match({ config, round, roundIndex, env, api, place, pitch, good,
     api.attempt({ question: 'goal', correct: true });
     api.announce(t(words));
     api.sparkle(target);
+    later(() => void heard(api.say(words), env.speed).then(() => later(() => setSaid(true), 0)), CRY / env.speed);
     setMood(next);
     onSolved();
   };
@@ -122,12 +133,12 @@ export function Match({ config, round, roundIndex, env, api, place, pitch, good,
         api.note(pitch.things[event.index].kind === 'cone' ? 67 : 60, { instrument: pitch.things[event.index].kind === 'cone' ? 'tok' : 'marimba', volume: loud });
         return wobble(event.index, event.force);
       case 'net':
+        // Without a sound of its own: the goal is being cheered already.
         pull.current = { x: world.current.x - pitch.goal.x + pitch.goal.width / 2, far: pull.current.far, speed: env.reducedMotion ? 0 : Math.min(16, 3 + event.force * 1.1) };
-        return api.sfx('whoosh');
+        return;
       case 'goal':
         return well(S.goal, 'goal', net.current);
       case 'caught':
-        api.note(55, { instrument: 'handdrum' });
         return forTwo ? well(S.caught, 'caught', keeper.current) : again(S.caught, 'caught');
       case 'out':
         // A ball that was only sent for a walk is no missed shot.

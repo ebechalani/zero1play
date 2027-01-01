@@ -105,6 +105,14 @@ function Cards({ round, env, page, pages }: { round: Extract<PictureRound, { mod
   const { cards, tray } = deal(round, env.lang, env.numerals);
   return (
     <WorksheetPage instruction={t(PAPER.history)} page={page} pages={pages}>
+      {/* Where the stage shows the years at the places, the paper shows them above the cards. */}
+      {round.years === 'places' && !answers && (
+        <ol className="order-paper-years">
+          {cards.map(({ value }) => (
+            <li key={value}>{years[value]}</li>
+          ))}
+        </ol>
+      )}
       <CutCards cols={2} aspect={1.02} max={76}>
         {tray.map((index) => {
           const { value } = cards[index];

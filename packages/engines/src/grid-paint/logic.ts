@@ -147,7 +147,19 @@ export const gridPaint: EngineLogic<GridPaintConfig, GridPaintRound> = {
       set: (config, lying, level) => setLevel(config, level, { lying }),
     },
   ],
-  validate: () => [],
+  validate: ({ mode, motifs, levels }) => {
+    const misses = ({ size, colours, lying }: GridPaintConfig['levels'][1]) => lying && (size !== 'large' || !TO_REFLECT.slice(0, colours).some((ids) => ids.length > 0));
+    return mode === 'mirror' && motifs === 'pictures' && Object.values(levels).some(misses)
+      ? [{
+          level: 'warning',
+          message: text(
+            'For a lying mirror there are pictures only at the large size and with at least 3 colours. Otherwise patterns appear there.',
+            'Pour un miroir couché, il n’y a des images qu’en grande taille et avec au moins 3 couleurs. Sinon, ce sont des motifs géométriques qui apparaissent.',
+            'للمرآة الأفقية صور في الحجم الكبير فقط ومع 3 ألوان على الأقل. وإلا ظهرت زخارف بدلًا منها.',
+          ),
+        }]
+      : [];
+  },
 
   plan: (config, { difficulty, rules, rng }) => {
     const { size, colours, lying, rounds } = forLevel(config.levels, difficulty);

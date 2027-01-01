@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { usePress } from '@zero1/engine-sdk';
 import type { Room } from './layout.ts';
 import type { Kind } from './paints.ts';
@@ -69,6 +69,12 @@ export function Pots({ room, label, kinds, signs, chosen, nameOf, onChoose, onDr
   const hold = useRef<{ id: number; x: number; y: number; isLifted: boolean } | null>(null);
   const [carried, setCarried] = useState<number | null>(null);
   const isMosaic = kinds.some(({ shape }) => shape !== 'square');
+  // A menu opens while something is in the hand: it is put back.
+  useEffect(() => {
+    if (!locked) return;
+    hold.current = null;
+    setCarried(null);
+  }, [locked]);
 
   const follow = ({ clientX, clientY }: PointerEvent) => {
     const { left, top } = box.current!.getBoundingClientRect();

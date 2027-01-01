@@ -11,7 +11,7 @@ import { frameOf, wayRoom } from './room.ts';
 import { lineOf, signOf, type SignName } from './sign.ts';
 import type { Line } from './signs.ts';
 import { toleranceOf, widthOf } from './size.ts';
-import { S } from './strings.ts';
+import { HINTS, S } from './strings.ts';
 import { useBall } from './useBall.ts';
 import { Beside, Figure, matFor, Middle } from './Way.tsx';
 
@@ -51,6 +51,7 @@ export function Guided({ name, level, stage, env, api, traveller, goal, lookLeft
 
   const { stroke, isDone, drawing, ball, hand, on } = useBall({
     tracks, tolerance, env, api,
+    onHint: (isDot) => void api.say(t(env.hint > 1 && !isDot ? HINTS.watch : isDot ? HINTS.dot : isWay ? HINTS.way : HINTS.ball)),
     reach: Math.max(GRIP / unit, isWay ? TALL[level] * 0.7 : 0),
     isShown: isEasy || env.hint > 0,
     patience: isEasy ? 2 : 1,

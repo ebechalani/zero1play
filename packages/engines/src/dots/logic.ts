@@ -1,4 +1,4 @@
-import { forLevel, stripTashkeel, type EngineLogic, type Lang, type LocalizedText, type PlanContext, type Rng } from '@zero1/core';
+import { forLevel, stripTashkeel, type ConfigIssue, type EngineLogic, type Lang, type LocalizedText, type PlanContext, type Rng } from '@zero1/core';
 import { z } from 'zod';
 import { setLevel, startingConfig, zLevels } from '../kit/config.ts';
 import { targetsFor, text } from '../kit/pictures.ts';
@@ -23,7 +23,7 @@ const zDotsConfig = z
     mode: z.enum(DOTS_MODES).default('numbers'),
     /** Only these pictures. An empty list means all of them. */
     pictures: zPictures,
-    /** The game begins with this picture on every level that has it. */
+    /** The game begins with this picture on every level, however few dots it has: first a small one, then those of the level. */
     first: z.enum(PICTURE_IDS).nullable().default(null),
     levels: zLevels(
       {
@@ -86,14 +86,18 @@ function choose(config: DotsConfig, level: Level, rounds: number, { rng, rules, 
   // The game gets a little longer with every picture.
   chosen.sort((a, b) => LIST[a].dots - LIST[b].dots);
   const { first } = config;
-  if (!first || away(first) > 0 || !pool.includes(first)) return chosen;
+  if (!first || !pool.includes(first)) return chosen;
   return [first, ...(chosen.includes(first) ? chosen.toSpliced(chosen.indexOf(first), 1) : chosen.slice(1))];
 }
 
 function lettersFor(rng: Rng, dots: number, lang: Lang, letters: Case, later: boolean): string[] {
   const alphabet = [...ALPHABETS[lang]];
   const from = later ? rng.int(0, alphabet.length - dots) : 0;
-  return alphabet.slice(from, from + dots).map((letter) => (letters === 'small' || (letters === 'mixed' && rng.next() < 0.5) ? letter.toLowerCase() : letter));
+  return alphabet.slice(from, from + dots).map((letter) => {
+    // Side by side, a capital I and a small L are the same stroke.
+    const isSmall = letters === 'small' || (letters === 'mixed' && rng.next() < 0.5 && letter !== 'L') || (letters === 'mixed' && letter === 'I');
+    return isSmall ? letter.toLowerCase() : letter;
+  });
 }
 
 /** Up to 99, as long as there are not too many dots for that. */
@@ -132,6 +136,35 @@ const CASE_NAMES: Record<Case, LocalizedText> = {
   mixed: text('Both', 'Les deux', 'النوعان معًا'),
 };
 
+/** A child has to hear in which steps it counts: the sign on the board is only for those who can read it. */
+const COUNT_BY: Record<Step, LocalizedText> = {
+  2: text('Count in twos and join the dots!', 'Compte de deux en deux et relie les points !', 'نَعُدُّ اثْنَيْنِ اثْنَيْنِ وَنَصِلُ النِّقَاط!'),
+  3: text('Count in threes and join the dots!', 'Compte de trois en trois et relie les points !', 'نَعُدُّ ثَلَاثَةً ثَلَاثَةً وَنَصِلُ النِّقَاط!'),
+  4: text('Count in fours and join the dots!', 'Compte de quatre en quatre et relie les points !', 'نَعُدُّ أَرْبَعَةً أَرْبَعَةً وَنَصِلُ النِّقَاط!'),
+  5: text('Count in fives and join the dots!', 'Compte de cinq en cinq et relie les points !', 'نَعُدُّ خَمْسَةً خَمْسَةً وَنَصِلُ النِّقَاط!'),
+  6: text('Count in sixes and join the dots!', 'Compte de six en six et relie les points !', 'نَعُدُّ سِتَّةً سِتَّةً وَنَصِلُ النِّقَاط!'),
+  7: text('Count in sevens and join the dots!', 'Compte de sept en sept et relie les points !', 'نَعُدُّ سَبْعَةً سَبْعَةً وَنَصِلُ النِّقَاط!'),
+  8: text('Count in eights and join the dots!', 'Compte de huit en huit et relie les points !', 'نَعُدُّ ثَمَانِيَةً ثَمَانِيَةً وَنَصِلُ النِّقَاط!'),
+  9: text('Count in nines and join the dots!', 'Compte de neuf en neuf et relie les points !', 'نَعُدُّ تِسْعَةً تِسْعَةً وَنَصِلُ النِّقَاط!'),
+  10: text('Count in tens and join the dots!', 'Compte de dix en dix et relie les points !', 'نَعُدُّ عَشَرَةً عَشَرَةً وَنَصِلُ النِّقَاط!'),
+  back: text('Count backwards and join the dots!', 'Compte à rebours et relie les points !', 'نَعُدُّ إِلَى الْوَرَاءِ وَنَصِلُ النِّقَاط!'),
+};
+
+/** Where the game does something else than what was chosen, because what was chosen makes no game. */
+function problems({ mode, levels, pictures }: DotsConfig): ConfigIssue[] {
+  const warn = (en: string, fr: string, ar: string): ConfigIssue => ({ level: 'warning', message: text(en, fr, ar) });
+  const asked = pictures.length > 0 ? pictures : PICTURE_IDS;
+  return ([1, 2, 3] as const).flatMap((level) => {
+    const { min, max, rounds, steps } = levels[level];
+    const found = asked.filter((id) => LIST[id].dots >= min && LIST[id].dots <= max).length;
+    const issues: ConfigIssue[] = [];
+    if (mode === 'steps' && steps.length === 0) issues.push(warn(`Level ${level}: no way of counting is chosen, so the game counts by 2.`, `Niveau ${level} : aucune façon de compter n’est choisie, le jeu compte donc de 2 en 2.`, `المستوى ${level}: لم يتم اختيار طريقة للعدّ، لذلك تعدّ اللعبة اثنين اثنين.`));
+    if (found === 0) issues.push(warn(`Level ${level}: no picture has ${min} to ${max} dots, so the game takes the ones that come closest.`, `Niveau ${level} : aucune image n’a de ${min} à ${max} points, le jeu prend donc les plus proches.`, `المستوى ${level}: لا توجد صورة عدد نقاطها بين ${min} و${max}، لذلك تستخدم اللعبة الأقرب إلى ذلك.`));
+    else if (found < rounds) issues.push(warn(`Level ${level}: fewer pictures have ${min} to ${max} dots than the game has rounds. The others have more or fewer dots, or come twice.`, `Niveau ${level} : il y a moins d’images de ${min} à ${max} points que d’images par partie. Les autres ont plus ou moins de points, ou reviennent.`, `المستوى ${level}: الصور التي عدد نقاطها بين ${min} و${max} أقل من عدد صور اللعبة. لذلك تختلف نقاط الصور الأخرى أو تتكرر الصور.`));
+    return issues;
+  });
+}
+
 export const dots: EngineLogic<DotsConfig, DotsRound> = {
   id: 'dots',
   version: '1.0.0',
@@ -144,8 +177,8 @@ export const dots: EngineLogic<DotsConfig, DotsRound> = {
   schema: zDotsConfig,
 
   createConfig: ({ catalog, preset }) => zDotsConfig.parse(startingConfig('dots', catalog, preset)),
-  instructions: ({ mode }) =>
-    ({
+  instructions: ({ mode }, _difficulty, round) =>
+    round?.step ? COUNT_BY[round.step < 0 ? 'back' : (`${round.step}` as Step)] : ({
       next: text('Touch the glowing dots!', 'Touche les points qui brillent !', 'نَلْمِسُ النِّقَاطَ الْمُضِيئَة!'),
       numbers: text('Join the numbers in order!', 'Relie les nombres dans l’ordre !', 'نَصِلُ الْأَعْدَادَ بِالتَّرْتِيب!'),
       letters: text('Join the letters in order!', 'Relie les lettres dans l’ordre !', 'نَصِلُ الْحُرُوفَ بِالتَّرْتِيب!'),
@@ -218,7 +251,7 @@ export const dots: EngineLogic<DotsConfig, DotsRound> = {
     },
   ],
 
-  validate: () => [],
+  validate: problems,
   plan: (config, ctx) => {
     const { rng, rules, difficulty, lang } = ctx;
     const { mode } = config;

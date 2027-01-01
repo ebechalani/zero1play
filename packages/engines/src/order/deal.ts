@@ -104,3 +104,10 @@ export function mayFollow({ cards, orders }: Deal, row: readonly number[], next:
 
 /** A card that is right after those in the row. */
 export const nextOf = (deal: Deal, row: readonly number[]): number => deal.cards.findIndex((_, index) => !row.includes(index) && mayFollow(deal, row, index));
+
+/** The cards that are still missing, in an order that is right after those in the row. */
+export function restOf(deal: Deal, row: readonly number[]): number[] {
+  const all = [...row];
+  while (all.length < deal.cards.length) all.push(nextOf(deal, all));
+  return all.slice(row.length);
+}

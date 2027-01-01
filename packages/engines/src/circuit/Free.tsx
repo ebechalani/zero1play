@@ -33,7 +33,7 @@ export function Free({ round, env, api }: StageProps<CircuitConfig, FreeRound>) 
   const [chosen, setChosen] = useState<string | null>(null);
   const [isDone, setDone] = useState(false);
   const { closed, press } = useSwitches(env);
-  const result = useCurrent(parts, { closed }, api);
+  const result = useCurrent(parts, { closed }, env, api);
   const ids = useRef(0);
   const isActive = !env.paused && !isDone;
 
@@ -74,7 +74,8 @@ export function Free({ round, env, api }: StageProps<CircuitConfig, FreeRound>) 
   const finish = () => {
     if (!isActive) return;
     setDone(true);
-    api.attempt({ question: 'made', correct: true });
+    // The end of the game has a sound of its own.
+    api.attempt({ question: 'made', correct: true, quiet: true });
     api.complete();
   };
 
@@ -84,6 +85,9 @@ export function Free({ round, env, api }: StageProps<CircuitConfig, FreeRound>) 
   );
   /** The one stud where something is missing, as an invitation. */
   const gap = board && round.start === 1 && past.length === 0 ? starterGap(parts) : null;
+  /** Until something was built one thing on the shelf invites: a wire to go on with, or the battery of an empty board. */
+  const wished = round.start === 3 ? 'battery' : 'wire';
+  const inviting = past.length > 0 || !isActive ? null : round.parts.includes(wished) ? wished : round.parts[0];
   return (
     <div ref={stage} className="ci-stage" data-calm={env.reducedMotion || undefined}>
       {plan && board && (
@@ -91,7 +95,7 @@ export function Free({ round, env, api }: StageProps<CircuitConfig, FreeRound>) 
           env={env} api={api} plan={plan} {...board}
           parts={parts} result={result} closed={closed}
           isActive={isActive} isLoose={() => true} isTurnable={() => false}
-          places={null} shelf={round.parts.map((kind) => ({ id: `${NEW}${kind}`, part: { kind, rot: 0 as const }, isCopy: true, look: gap && kind === 'wire' ? ('hint' as const) : undefined }))}
+          places={null} shelf={round.parts.map((kind) => ({ id: `${NEW}${kind}`, part: { kind, rot: 0 as const }, isCopy: true, look: kind === inviting ? ('hint' as const) : undefined }))}
           chosen={chosen} glowing={gap ? [gap] : []}
           onTap={tap} onTurn={rotate} onMove={move}
           tools={

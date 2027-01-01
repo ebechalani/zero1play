@@ -1,4 +1,4 @@
-import { forLevel, type Difficulty, type EngineLogic, type PlanContext } from '@zero1/core';
+import { formatNumber, forLevel, type Difficulty, type EngineLogic, type PlanContext } from '@zero1/core';
 import { z } from 'zod';
 import { setLevel, startingConfig, zIds, zLevels } from '../kit/config.ts';
 import { available, targetsFor, text, tooFew } from '../kit/pictures.ts';
@@ -39,6 +39,8 @@ export interface CountingRound {
   parts: number[];
   /** Numbers to choose from. Empty when collecting. */
   choices: number[];
+  /** The number to collect, in the digits of the child. */
+  goal: string;
   /** How many objects lie ready when collecting. */
   supply: number;
   /** Places scattered objects the same way every time. */
@@ -94,10 +96,12 @@ export const counting: EngineLogic<CountingConfig, CountingRound> = {
       ...startingConfig('counting', catalog, preset),
       objects: resources.filter((resource) => ['object', 'animal', 'shape', 'symbol', 'character'].includes(resource.kind)).map((resource) => resource.id),
     }),
-  instructions: ({ mode }) =>
+  instructions: ({ mode }, _difficulty, round) =>
     ({
       count: text('How many are there? Count them.', 'Combien y en a-t-il ? Compte-les.', 'نَعُدُّهَا: كَمْ عَدَدُهَا؟'),
-      collect: text('Collect the right number.', 'Ramasse le bon nombre d’objets.', 'نَضَعُ الْعَدَدَ الْمَطْلُوبَ فِي السَّلَّة.'),
+      collect: round
+        ? text(`Put ${round.goal} into the basket.`, `Mets-en ${round.goal} dans le panier.`, `نَضَعُ ${round.goal} فِي السَّلَّة.`)
+        : text('Collect the right number.', 'Ramasse le bon nombre d’objets.', 'نَضَعُ الْعَدَدَ الْمَطْلُوبَ فِي السَّلَّة.'),
       add: text('How many are there altogether?', 'Combien y en a-t-il en tout ?', 'كَمْ عَدَدُهَا جَمِيعًا؟'),
       subtract: text('Some go away. How many are left?', 'Il y en a qui s’en vont. Combien en reste-t-il ?', 'بَعْضُهَا يَذْهَب. كَمْ يَبْقَى؟'),
     })[mode],
@@ -208,6 +212,7 @@ export const counting: EngineLogic<CountingConfig, CountingRound> = {
       seed: rng.int(1, 2 ** 31 - 1),
       answer,
       parts,
+      goal: mode === 'collect' ? formatNumber(answer, ctx.lang, ctx.numerals) : '',
       choices: mode === 'collect' ? [] : numberChoices(rng, answer, level.choices, max),
       supply: mode === 'collect' ? answer + rng.int(2, 4) : mode === 'subtract' ? parts[0] : answer,
     }));

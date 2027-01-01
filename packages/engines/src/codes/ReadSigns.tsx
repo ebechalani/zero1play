@@ -8,7 +8,7 @@ import { LetterRow, Meaning, Panel, Purpose, Table, TableButton } from './Panel.
 import { Beats, Cell, Sign } from './signs.tsx';
 import { S } from './strings.ts';
 import { signOf } from './tables.ts';
-import { useSaidEnding, useToldSolution } from './useRound.ts';
+import { useHintFor, useSaidEnding, useSolution } from './useRound.ts';
 import { useSignal } from './useSignal.ts';
 
 type Props = Omit<StageProps<CodesConfig>, 'round'> & { round: Extract<CodesRound, { kind: 'read' }> };
@@ -34,8 +34,10 @@ export function ReadSigns({ round: { code, word, choices, signs, pictureId }, en
   const signal = useSignal(code === 'morse' ? sign : '', !isOver && !env.paused, env, api);
   const picture = pictureId ? env.resource(pictureId) : undefined;
 
-  useSaidEnding(isSolved, () => (picture ? api.sayResource(picture) : api.say(isWord ? word : nameOfLetter(word, lang))), env, api);
-  useToldSolution(env.reveal, t(S.shown, { name: word }), api);
+  const say = () => (picture ? api.sayResource(picture) : api.say(isWord ? word : nameOfLetter(word, lang)));
+  useSaidEnding(isSolved, say, env, api);
+  const steps = useSolution({ steps: isWord ? letters.length - at : 0, onStep: (step) => api.note(64 + 2 * step, { instrument: 'marimba' }), say, text: t(S.shown, { name: word }) }, env, api);
+  const known = at + steps;
 
   const choose = (letter: string, tile: HTMLElement) => {
     if (isOver || env.paused) return;
@@ -56,12 +58,13 @@ export function ReadSigns({ round: { code, word, choices, signs, pictureId }, en
   };
 
   // The first hint leaves two letters, the second only the right one.
+  const hint = useHintFor(at, env);
   const decoy = choices.find((letter) => letter !== answer && !tried.includes(letter));
   const stateOf = (letter: string): PieceState => {
     if (isOver) return !isWord && letter === word ? 'correct' : isWord && !env.reveal ? 'idle' : 'disabled';
     const mark = marks.of(letter);
-    if (mark !== 'idle' || env.hint === 0) return mark;
-    return letter === answer || (env.hint === 1 && letter === decoy) ? 'hint' : 'idle';
+    if (mark !== 'idle' || hint === 0) return mark;
+    return letter === answer || (hint === 1 && letter === decoy) ? 'hint' : 'idle';
   };
   const described = code === 'braille' ? t(S.dots, { list: [...sign].map((dot) => n(Number(dot))).join(' ') }) : [...sign].map((beat) => t(beat === '-' ? S.long : S.short)).join(' ');
 
@@ -82,12 +85,12 @@ export function ReadSigns({ round: { code, word, choices, signs, pictureId }, en
               {isWord ? (
                 <>
                   <div className="codes-word-top">
-                    <TableButton code={code} isCalling={env.hint > 0 && !isOver} onPress={() => setTableOpen(true)} />
+                    <TableButton code={code} isCalling={hint > 0 && !isOver} onPress={() => setTableOpen(true)} />
                     {code === 'morse' && <SignalButton signal={signal} label={t(S.replay)} sign={sign} />}
                     {code === 'braille' && <Purpose />}
-                    <Meaning word={word} pictureId={pictureId} isKnown={isOver} env={env} />
+                    <Meaning word={word} pictureId={pictureId} isKnown={known === letters.length} env={env} />
                   </div>
-                  <LetterRow code={code} word={word} at={at} given="signs" env={env} />
+                  <LetterRow code={code} word={word} at={known} given="signs" isShown={env.reveal} />
                 </>
               ) : code === 'braille' ? (
                 <>
@@ -113,7 +116,7 @@ export function ReadSigns({ round: { code, word, choices, signs, pictureId }, en
           )),
         }}
       />
-      {isTableOpen && <Table code={code} at={env.hint > 1 ? answer : undefined} onClose={() => setTableOpen(false)} />}
+      {isTableOpen && <Table code={code} at={hint > 1 ? answer : undefined} onClose={() => setTableOpen(false)} />}
     </div>
   );
 }

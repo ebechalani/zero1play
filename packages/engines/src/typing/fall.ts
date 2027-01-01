@@ -19,11 +19,13 @@ export interface World {
   fallers: Faller[];
   /** The next thing that comes. */
   next: number;
+  /** Those that had to leave because the sky became narrower. They come again before all others. */
+  back: number[];
   /** Seconds until it may come. */
   pause: number;
 }
 
-export const newWorld = (): World => ({ fallers: [], next: 0, pause: 0 });
+export const newWorld = (): World => ({ fallers: [], next: 0, back: [], pause: 0 });
 
 /** Those that wait on the grass do not hold up the others, but the meadow never gets crowded. */
 const WAITING = 2;
@@ -51,23 +53,23 @@ export function step(world: World, sky: Sky, dt: number): number[] {
 
 /** Lets the next one come when there is room for it. In calm mode all places fill at once. */
 export function arrive(world: World, sky: Sky): void {
-  while (world.next < sky.spots.length && world.fallers.length < placesFor(sky)) {
+  while ((world.back.length > 0 || world.next < sky.spots.length) && world.fallers.length < placesFor(sky)) {
     const inAir = world.fallers.filter(({ y }) => y < 1).length;
     if (!sky.calm && world.fallers.length > 0 && (inAir >= sky.together || world.pause > 0)) return;
-    const lane = laneFor(world, sky, world.next);
-    world.fallers.push({ index: world.next++, lane, y: sky.calm ? 1 : 0 });
+    const index = world.back.shift() ?? world.next++;
+    const lane = laneFor(world, sky, index);
+    world.fallers.push({ index, lane, y: sky.calm ? 1 : 0 });
     // Never two at the same height.
     world.pause = sky.seconds / (sky.together + 1);
   }
 }
 
-/** The window became narrower: whoever stood outside of it moves to a free place. */
+/** The sky became narrower: whoever stood outside of it moves to a free place. Those without one come again later: nobody may cover somebody else. */
 export function resettle(world: World, sky: Sky): void {
-  for (const faller of world.fallers) {
-    if (faller.lane < sky.lanes) continue;
-    if (world.fallers.length <= sky.lanes) faller.lane = laneFor(world, sky, faller.index);
-    else faller.lane %= sky.lanes;
-  }
+  const fromLow = [...world.fallers].sort((a, b) => b.y - a.y || a.index - b.index);
+  world.fallers = fromLow.slice(0, sky.lanes);
+  world.back = [...world.back, ...fromLow.slice(sky.lanes).map(({ index }) => index)].sort((a, b) => a - b);
+  for (const faller of world.fallers) if (faller.lane >= sky.lanes) faller.lane = laneFor(world, sky, faller.index);
 }
 
 /** The one that has been there for the longest time: it is the lowest, or stood on the grass first. */

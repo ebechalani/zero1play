@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { heard, useEnding, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { heard, useEnding, useLater, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { Guided } from './Guided.tsx';
 import type { TraceConfig, TraceRound } from './logic.ts';
@@ -10,6 +10,8 @@ import './trace.css';
 
 /** Milliseconds until the name of the sign is said, when a round begins. */
 const HELLO = 450;
+/** Until the last stroke was seen and its sound was heard. Only then somebody speaks. */
+const LANDED = 550;
 
 export function Stage({ config, round, env, api }: StageProps<TraceConfig, TraceRound>) {
   const { spoken } = useLocale();
@@ -32,13 +34,19 @@ export function Stage({ config, round, env, api }: StageProps<TraceConfig, Trace
     return () => clearTimeout(timer);
   }, [env.paused, env.reveal, isWay]);
 
+  // Behind a menu nobody speaks, so the next word waits until it is closed.
+  const { wait } = useLater(env.held);
   const finish = async () => {
     setDone(true);
-    if (env.reveal) return;
-    api.sparkle(ref.current?.querySelector('.tr-sign') ?? null);
-    api.mascot('happy', 1800);
+    if (!env.reveal) {
+      api.sparkle(ref.current?.querySelector('.tr-sign') ?? null);
+      api.mascot('happy', 1800);
+    }
+    await wait(LANDED / env.speed);
+    if (env.reveal) return void say();
     const tell = async () => {
       await say();
+      await wait(0);
       if (first && !isWay) await api.sayResource(first);
       // Whoever has arrived says so: the bee hums. Others hear where they are.
       if (isWay && first && !(await api.playSound(first)) && second) await api.sayResource(second);
@@ -53,7 +61,7 @@ export function Stage({ config, round, env, api }: StageProps<TraceConfig, Trace
   const isFree = env.difficulty === 3 && !isWay && !isLed && !env.reveal;
   const shared = { name, stage: size, env, api, reward, onDone: finish };
   return (
-    <div className="tr-stage" dir="ltr" data-calm={env.reducedMotion || undefined}>
+    <div className="tr-stage" dir="ltr" data-calm={env.reducedMotion || undefined} data-held={env.held || undefined}>
       <div ref={ref} className="tr-room">
         {size.width > 0 && (isFree
           ? <Paper {...shared} onGiveUp={() => setLed(true)} />

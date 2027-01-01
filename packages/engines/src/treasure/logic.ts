@@ -2,7 +2,7 @@ import { forLevel, type Difficulty, type EngineLogic, type LocalizedText, type S
 import { z } from 'zod';
 import { setLevel, startingConfig, zIds, zLevels } from '../kit/config.ts';
 import { available, isPicture, targetsFor, text } from '../kit/pictures.ts';
-import { CARDS, planBeach, planMap, SIGNS, TELLS, type TreasureRound } from './plan.ts';
+import { CARDS, MOST_SYMBOLS, planBeach, planMap, SIGNS, TELLS, type TreasureRound } from './plan.ts';
 
 export type { BeachRound, MapRound, TreasureRound } from './plan.ts';
 
@@ -42,6 +42,7 @@ const INSTRUCTIONS: Record<Mode, LocalizedText> = {
   map: text('Read the map and find the treasures.', 'Lis la carte et trouve les trésors.', 'نَقْرَأُ الْخَرِيطَةَ وَنَجِدُ الْكُنُوز.'),
   steps: text('Follow the cards to the treasure.', 'Suis les cartes jusqu’au trésor.', 'نَتْبَعُ الْبِطَاقَاتِ إِلَى الْكَنْز.'),
 };
+const TWO_TREASURES = text('Two treasures lie under the stones. Let’s find them!', 'Deux trésors se cachent sous les pierres. Trouve-les !', 'تَحْتَ الْحِجَارَةِ كَنْزَانِ. لِنَبْحَثْ عَنْهُمَا!');
 const TITLES: Record<Mode, LocalizedText> = {
   warm: text('Warm or cold?', 'Tu chauffes ou tu refroidis ?', 'سَاخِنٌ أَمْ بَارِد؟'),
   map: text('Read the map', 'Lis la carte', 'لِنَقْرَأِ الْخَرِيطَة'),
@@ -77,7 +78,7 @@ export const treasure: EngineLogic<TreasureConfig, TreasureRound> = {
 
   createConfig: ({ resources, catalog, preset }) =>
     zTreasureConfig.parse({ ...startingConfig('treasure', catalog, preset), items: resources.filter(isPicture).map(({ id }) => id) }),
-  instructions: ({ mode }) => INSTRUCTIONS[mode],
+  instructions: ({ mode }, _difficulty, round) => (round?.kind === 'beach' && round.treasures.length > 1 ? TWO_TREASURES : INSTRUCTIONS[mode]),
   resourceIds: (config) => config.items,
 
   slots: [
@@ -129,7 +130,17 @@ export const treasure: EngineLogic<TreasureConfig, TreasureRound> = {
     number('rounds', text('Rounds', 'Manches', 'عدد الجولات'), 1, 12, ['warm', 'map', 'steps'], true),
   ],
 
-  validate: () => [],
+  validate: ({ mode, levels }, { difficulty }) => {
+    const { signs, mapCols, mapRows } = forLevel(levels, difficulty);
+    const isCut = mode === 'map' && signs === 'symbols' && (mapCols > MOST_SYMBOLS.cols || mapRows > MOST_SYMBOLS.rows);
+    return isCut
+      ? [{ level: 'warning', message: text(
+          'A map with two symbols has 5 columns and 4 rows at most. For a bigger map, choose letters and numbers or the compass.',
+          'Une carte avec deux symboles a au plus 5 colonnes et 4 lignes. Pour une carte plus grande, choisissez les lettres et les nombres ou la boussole.',
+          'الخريطة ذات الرمزين لها 5 أعمدة و4 صفوف على الأكثر. لخريطة أكبر اختر الحروف والأعداد أو البوصلة.',
+        ) }]
+      : [];
+  },
   plan: (config, { rng, rules, difficulty, resource }) => {
     const level = forLevel(config.levels, difficulty);
     const rounds = rules.rounds ?? level.rounds;

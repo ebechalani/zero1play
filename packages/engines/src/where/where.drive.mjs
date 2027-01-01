@@ -88,6 +88,64 @@ check('name: every size shows everything', demo('Game', '&level=2&round=4&lang=f
   }
 });
 
+const said = async (table) => (await linesOf(table, 'say "')).map((line) => line.slice(5, -1));
+
+/** Begins again on a device whose voice needs `ms` for every sentence. */
+async function withVoice({ page }, ms) {
+  await page.addInitScript((ms) => {
+    globalThis.SpeechSynthesisUtterance = class {
+      constructor(text) {
+        this.text = text;
+      }
+    };
+    let timers = [];
+    Object.assign(SpeechSynthesis.prototype, {
+      getVoices: () => ['en-GB', 'fr-FR', 'ar-SA'].map((lang) => ({ name: lang, lang, voiceURI: lang, localService: true, default: true })),
+      speak: (words) => (timers = [setTimeout(() => words.onstart(), 5), setTimeout(() => words.onend(), ms)]),
+      cancel: () => timers.forEach(clearTimeout),
+      resume() {},
+    });
+  }, ms);
+  await page.reload();
+  await page.locator('.wh-ask').waitFor();
+}
+
+check('name: answers without pictures are read out, one after the other, until somebody touches something', demo('Game', '&level=3&round=5&speed=0.05'), async (table) => {
+  const { page } = table;
+  await withVoice(table, 800);
+  const flat = (text) => text.replace(/\s+/g, ' ').trim();
+  const words = (await page.locator('.wh-answer-words').allInnerTexts()).map(flat);
+  // Browsers allow sound after the first touch. This one asks, earlier than the game would.
+  // The page itself writes down which one lights up, so that a busy computer misses none.
+  await page.evaluate(() => {
+    const lit = (globalThis.lit = []);
+    new MutationObserver(() => {
+      const now = [...document.querySelectorAll('.wh-answer')].findIndex((answer) => answer.matches('.wh-answer-heard'));
+      if (now >= 0 && now !== lit.at(-1)) lit.push(now);
+    }).observe(document.body, { subtree: true, attributes: true });
+  });
+  await page.locator('.wh-ask').click();
+  await page.waitForFunction((last) => globalThis.lit.at(-1) === last && !document.querySelector('.wh-answer-heard'), words.length - 1);
+  equal('what lights up', await page.evaluate(() => globalThis.lit), [...words.keys()]);
+  equal('what is heard after the question', (await said(table)).slice(1, 1 + words.length).map(flat), words);
+  await page.locator('.wh-ask').click();
+  await page.locator('.wh-answer-heard').waitFor();
+  await page.locator('.wh-thing').click();
+  await page.waitForFunction(() => !document.querySelector('.wh-answer-heard'));
+  // The thing itself may say its name.
+  const read = async () => (await said(table)).filter((line) => words.includes(flat(line))).length;
+  const before = await read();
+  await page.waitForTimeout(1800);
+  equal('the rest is not read', await read(), before);
+});
+check('name: the shown answer is heard', demo('Game', '&level=3&round=5&reveal=1'), async (table) => until(table.page, 1, 'say "The answer: '));
+check('menu: no question is asked behind it', demo('Game', '&level=1&paused=1&speed=3'), async (table) => {
+  await table.page.waitForTimeout(1500);
+  equal('what was said', await said(table), []);
+  await table.page.getByRole('button', { name: 'Pause' }).click();
+  await until(table.page, 1, 'say "Where');
+});
+
 /* ---------- Put it there ---------- */
 
 check('put: a mouse tries every place', demo('Put', '&level=2&round=1&speed=3'), async (table) => {
@@ -122,6 +180,33 @@ check('put: keys only', demo('Put', '&level=2&round=1&speed=3'), async (table) =
   });
 });
 
+/** Writes down every number of things that could be seen, in the page itself, so that a busy computer misses nothing. It begins with the solution behind a menu and takes that away. */
+async function countsOf(page, selector, total) {
+  await page.evaluate((selector) => {
+    const counts = (globalThis.counts = [document.querySelectorAll(selector).length]);
+    globalThis.began = performance.now();
+    new MutationObserver(() => {
+      const now = document.querySelectorAll(selector).length;
+      if (now === counts.at(-1)) return;
+      counts.push(now);
+      globalThis.ended = performance.now();
+    }).observe(document.body, { subtree: true, childList: true, attributes: true });
+  }, selector);
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.waitForFunction((total) => globalThis.counts.at(-1) === total, total);
+  return page.evaluate(() => ({ counts: globalThis.counts, took: globalThis.ended - globalThis.began }));
+}
+check('put: the solution shows one thing after the other, names it, and never says that the child did it', demo('Put', '&level=2&round=1&reveal=1&paused=1&speed=0.5'), async (table) => {
+  const { page } = table;
+  const total = await page.locator('.wh-waiting > span').count();
+  equal('things', total, 3);
+  const { counts, took } = await countsOf(page, '.wh-placed', total);
+  equal('things, one after the other', counts, [0, 1, 2, 3]);
+  truthy('the line above still tells where things go', !/Everything/.test(await wish(table)));
+  truthy(`it is over before the player goes on, after ${Math.round(took)} ms`, took < 6900);
+  truthy('a place is heard', (await said(table)).length > 0);
+});
+
 /* ---------- Left or right? ---------- */
 
 check('hands: one mistake, a hint that turns the hand, and the answer', demo('Hands', '&level=3&round=4&hint=1&speed=3'), async (table) => {
@@ -133,6 +218,15 @@ check('hands: one mistake, a hint that turns the hand, and the answer', demo('Ha
   if (/retry/.test((await linesOf(table, 'attempt'))[0])) await right.click();
   await until(page, 1, 'complete');
 });
+check('hands: the first hint says what helps, in every kind of round', demo('Hands', '&level=2&round=1'), async (table) => {
+  const { page } = table;
+  for (const words of ['We are standing behind', 'Hold up your own hand']) {
+    await page.getByRole('button', { name: 'Hint' }).first().click();
+    await until(page, 1, `say "${words}`);
+    await page.getByRole('button', { name: 'Next' }).first().click();
+  }
+});
+check('hands: the shown answer is heard', demo('Hands', '&level=3&round=4&reveal=1'), async (table) => until(table.page, 1, 'say "The answer: the '));
 check('hands: left stays at the left in Arabic', demo('Hands', '&level=1&lang=ar'), async (table) => {
   const [left, right] = [table.page.locator('.wh-half').first(), table.page.locator('.wh-half').last()];
   truthy('left is at the left', (await table.at(left)).x < (await table.at(right)).x);

@@ -34,7 +34,7 @@ const games: ActivitySeed[] = [
   },
   {
     id: 'rolling-dice', world: 'number-kingdom', template: 'count-the-dice', ages: [4, 8], skills: ['count-to-5', 'count-to-10', 'number-recognition'],
-    title: text('Rolling dice', 'Les dés volants', 'أَحْجَارُ النَّرْدِ الطَّائِرَة'),
+    title: text('Flying dice', 'Les dés volants', 'أَحْجَارُ النَّرْدِ الطَّائِرَة'),
     resources: [],
   },
 ];

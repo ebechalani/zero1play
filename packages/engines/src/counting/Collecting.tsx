@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { DragArea, DragPiece, DropTarget, Picture, usePress, useStageSize, type Drop, type StageProps } from '@zero1/engine-sdk';
+import { DragArea, DragPiece, DropTarget, heard, Picture, useEnding, usePress, useStageSize, type Drop, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { cx, RoundButton } from '@zero1/ui';
 import { clamp } from '../kit/pictures.ts';
@@ -49,7 +49,9 @@ export function Collecting({ round, env, api }: Pick<StageProps<CountingConfig, 
   const [isSolved, setSolved] = useState(false);
   /** Grows with every number that was not the right one. */
   const [misses, setMisses] = useState(0);
-  const say = useNumberVoice(api);
+  const { say, sayLast } = useNumberVoice(api, env.held);
+  const [isTold, setTold] = useState(false);
+  useEnding(isSolved, isTold, env, api);
   const isActive = !env.paused && !reveal && !isSolved;
   useFirstFocus(stage, table !== null, `[data-target="${TABLE}"] [data-piece]`);
 
@@ -57,12 +59,6 @@ export function Collecting({ round, env, api }: Pick<StageProps<CountingConfig, 
   const inside = reveal ? [...collected, ...ids.filter((id) => !collected.includes(id))].slice(0, answer) : collected;
 
   const sayGoal = () => void api.say(spoken(S.goal, { n: answer }));
-  const begin = useEffectEvent(sayGoal);
-  useEffect(() => {
-    // The number is part of the task, but not of the instruction, which is the same in every round.
-    const timer = setTimeout(begin);
-    return () => clearTimeout(timer);
-  }, []);
   const sign = usePress(() => isActive && sayGoal());
 
   const tellAnswer = useEffectEvent(() => api.announce(t(S.shown, { n: n(answer) })));
@@ -108,8 +104,18 @@ export function Collecting({ round, env, api }: Pick<StageProps<CountingConfig, 
     }
     setSolved(true);
     api.sparkle(stage.current!.querySelector('.count-basket'));
-    api.complete();
+    void heard(sayLast(String(answer)), speed).then(() => setTold(true));
   };
+
+  const help = useEffectEvent(() => {
+    if (!isActive) return;
+    const { length } = latest.current;
+    void api.say(spoken(length === 0 ? S.goal : length === answer ? S.enough : S.different, { n: length || answer, goal: answer }));
+  });
+  useEffect(() => {
+    // With the second one things glow, and the companion has words for that.
+    if (env.hint === 1) help();
+  }, [env.hint]);
 
   /* ---------- Numbers on the things in the basket ---------- */
 
@@ -118,6 +124,7 @@ export function Collecting({ round, env, api }: Pick<StageProps<CountingConfig, 
     of: reveal,
     count: reveal || isSolved ? answer : 0,
     ...(reveal ? tellingPace(answer, speed) : { delay: 0, every: isCalm ? 0 : clamp(800 / answer, 40, 130) / speed }),
+    isWaiting: env.held,
     onStep: (step) => {
       if (!isCalm) hop(thingNow(inside[step - 1]), speed);
       if (!reveal) return;
@@ -158,8 +165,8 @@ export function Collecting({ round, env, api }: Pick<StageProps<CountingConfig, 
         // It tells what is in the basket now, which says more than "placed".
         api={{ sfx: api.sfx, announce: () => {} }}
         onDrop={drop}
-        // Whoever pulls a thing out of the basket does not want it there.
-        onMiss={(pieceId) => latest.current.includes(pieceId) && drop({ pieceId, targetId: TABLE })}
+        // Whoever pulls a thing out of the basket does not want it there. When a menu opens, it only falls back.
+        onMiss={(pieceId) => isActive && latest.current.includes(pieceId) && drop({ pieceId, targetId: TABLE })}
         // Every thing has only one other place, so a tap or a key is enough.
         placeFor={(pieceId) => (latest.current.includes(pieceId) ? TABLE : BASKET)}
         help={t(S.howTo)}

@@ -26,6 +26,7 @@ export function useWords({ guide, rows, signs, landmarks }: Pick<MapRound, 'guid
     place: (square: Square) => placeIn(t, square),
     /** What a wrong square answers. Null where its name would say nothing new. */
     answerOf: (square: Square) => (guide === 'letters' ? t(S.here, { place: placeIn(t, square) }) : null),
+    spokenAnswerOf: (square: Square) => (guide === 'letters' ? spoken(S.here, { place: placeIn(spoken, square) }) : null),
     order: (find: Find) => orderIn(t, find),
     spokenOrder: (find: Find) => orderIn(spoken, find),
     columnSign: (x: number) => t(LETTERS[x]),

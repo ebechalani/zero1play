@@ -1,9 +1,10 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import type { StageProps } from '@zero1/engine-sdk';
+import { useLater, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { CraneConfig, CraneRound } from './logic.ts';
 import { S } from './strings.ts';
-import { advise, distance, nextTo, solve, spotOf, towards, waysFrom, type Direction } from './world.ts';
+import { useAdvice } from './useAdvice.ts';
+import { advise, distance, hasMadeWay, nextTo, solve, spotOf, towards, waysFrom, type Direction } from './world.ts';
 
 /** Milliseconds at normal speed: one press of an arrow, and one place of a longer way. */
 const STEP = 230;
@@ -13,7 +14,7 @@ const BREATH = { first: 650, next: 700 } as const;
 /** So long the crane waits with a thing that stands right and is not moved. Somebody has only tapped it. */
 const PATIENCE = 6000;
 /** All moves of the solution together. The player goes on a little later. */
-const SHOW = 5400;
+const SHOW = 5000;
 /** Whoever needs that many times the least number of moves, and a few more, is looking for the way. */
 const LOST = { times: 3, more: 4 } as const;
 
@@ -30,7 +31,8 @@ export interface Motion {
 /** Everything the crane does, and what it tells the player. The stage only draws it. */
 export function useCrane({ round, env, api }: Pick<StageProps<CraneConfig, CraneRound>, 'round' | 'env' | 'api'>) {
   const { things } = round;
-  const { t, n } = useLocale();
+  const { t, n, spoken } = useLocale();
+  const { later } = useLater(env.held);
   const goals = useMemo(() => things.map(({ goal }) => goal), [things]);
   const [places, setPlaces] = useState(() => things.map(({ start }) => start));
   /** The thing on the magnet, and the one to which the crane is on its way. */
@@ -44,10 +46,10 @@ export function useCrane({ round, env, api }: Pick<StageProps<CraneConfig, Crane
   /** Somebody has steered. Until then the joystick invites. */
   const [hasSteered, setSteered] = useState(false);
   const movedAt = useRef(-Infinity);
-  const giggles = useRef<ReturnType<typeof setTimeout>[]>([]);
-  useEffect(() => () => giggles.current.forEach(clearTimeout), []);
-  /** What was told about each thing, and how often it was moved: altogether, and since it was picked up. */
-  const told = useRef(things.map(() => ({ right: false, wrong: false, moves: 0, now: 0 })));
+  /** Each of them calls a sound off. */
+  const giggles = useRef<(() => void)[]>([]);
+  /** What was told about each thing, how often it was moved (altogether, and since it was picked up), and where it was picked up. */
+  const told = useRef(things.map(({ start }) => ({ right: false, wrong: false, moves: 0, now: 0, from: start })));
 
   const isHome = (thing: number) => places[thing] === goals[thing];
   const isDone = held === null && target === null && places.every((place, i) => place === goals[i]);
@@ -62,26 +64,26 @@ export function useCrane({ round, env, api }: Pick<StageProps<CraneConfig, Crane
 
   /* ---------- What the player hears ---------- */
 
-  const report = (thing: number, correct: boolean) => {
+  /** True when the player has answered with a sound. Then no other one is needed. */
+  const report = (thing: number, correct: boolean): boolean => {
     const known = told.current[thing];
-    if (known.right || (!correct && known.wrong)) return;
+    if (known.right || (!correct && known.wrong)) return false;
     known[correct ? 'right' : 'wrong'] = true;
     api.attempt({ question: `thing-${thing}`, correct });
+    return true;
   };
-  /** Whoever turns to another thing says: this one stands right. If its place is closed, it only stepped aside. */
-  const leave = (thing: number) => {
-    if (told.current[thing].now === 0 || isHome(thing)) return;
-    if (waysFrom(round, others(thing), places[thing]).has(goals[thing])) report(thing, false);
+  /** Whoever turns to another thing says: this one stands right. If its place is closed, or if it has let the next one pass, it only stepped aside. */
+  const leave = (thing: number, next: number): boolean => {
+    const { now, from } = told.current[thing];
+    if (now === 0 || isHome(thing) || hasMadeWay(round, places, goals, thing, from, next)) return false;
+    return waysFrom(round, others(thing), places[thing]).has(goals[thing]) && report(thing, false);
   };
 
   /* ---------- Moves ---------- */
 
   const send = (thing: number, isHurried = false) => {
     if (!isActive || thing === held || thing === target?.thing) return;
-    if (held !== null) {
-      leave(held);
-      api.sfx('drop');
-    }
+    if (held !== null && !leave(held, thing)) api.sfx('drop');
     const far = at === null ? 3 : distance(round, at, places[thing]);
     const ms = (isHurried ? 140 + far * 35 : 300 + far * 75) / env.speed;
     setHeld(null);
@@ -91,7 +93,7 @@ export function useCrane({ round, env, api }: Pick<StageProps<CraneConfig, Crane
     show({ kind: 'travel', ms });
   };
   const pickUp = useEffectEvent((thing: number) => {
-    told.current[thing].now = 0;
+    Object.assign(told.current[thing], { now: 0, from: places[thing] });
     setTarget(null);
     setHeld(thing);
     api.sfx('pick');
@@ -107,8 +109,7 @@ export function useCrane({ round, env, api }: Pick<StageProps<CraneConfig, Crane
   const land = (thing: number) => {
     setHeld(null);
     setAim(null);
-    api.sfx('drop');
-    report(thing, true);
+    if (!report(thing, true)) api.sfx('drop');
     api.announce(t(S.home, { name: nameOf(thing) }));
     show({ kind: 'land', ms: 220 / env.speed });
   };
@@ -116,8 +117,8 @@ export function useCrane({ round, env, api }: Pick<StageProps<CraneConfig, Crane
     const thing = place === null ? -1 : places.indexOf(place);
     api.sfx('bump');
     // Two who bump into each other giggle, and a post sounds like wood.
-    giggles.current.forEach(clearTimeout);
-    if (thing >= 0) giggles.current = [79, 83, 79, 86].map((pitch, i) => setTimeout(() => api.note(pitch, { instrument: 'xylophone', seconds: 0.12, volume: 0.45 }), 70 + i * 75));
+    giggles.current.forEach((forget) => forget());
+    if (thing >= 0) giggles.current = [79, 83, 79, 86].map((pitch, i) => later(() => api.note(pitch, { instrument: 'xylophone', seconds: 0.12, volume: 0.45 }), 70 + i * 75));
     else if (place !== null) api.note(55, { instrument: 'marimba', seconds: 0.3, volume: 0.6 });
     api.announce(place === null ? t(S.edge) : t(S.blocked, { name: thing >= 0 ? nameOf(thing) : t(S.post) }));
     show({ kind: 'bump', direction, ms: 320 / env.speed, against: thing >= 0 ? { thing } : place === null ? null : { post: place } });
@@ -143,13 +144,14 @@ export function useCrane({ round, env, api }: Pick<StageProps<CraneConfig, Crane
     }
     setPlaces(places.with(held, next));
     setAt(next);
-    api.sfx('step');
+    // A finger may lead a thing across its place to somewhere else.
+    const isArriving = next === goals[held] && (aim === null || aim === next);
+    if (!isArriving) api.sfx('step');
     show({ kind: 'step', direction, ms: pace / env.speed });
     const known = told.current[held];
     known.moves += 1;
     known.now += 1;
-    // A finger may lead a thing across its place to somewhere else.
-    if (next === goals[held] && (aim === null || aim === next)) {
+    if (isArriving) {
       land(held);
       return false;
     }
@@ -249,24 +251,23 @@ export function useCrane({ round, env, api }: Pick<StageProps<CraneConfig, Crane
     const unit = Math.min((RUN * 1.5) / env.speed, SHOW / Math.max(1, units));
     setAim(null);
     setTarget(null);
-    const timers = deeds.map((deed, i) => setTimeout(deed, 250 + i * unit));
-    return () => timers.forEach(clearTimeout);
+    const plans = deeds.map((deed, i) => later(deed, 250 + i * unit));
+    return () => plans.forEach((forget) => forget());
   });
   useEffect(() => (env.reveal ? showAnswer() : undefined), [env.reveal]);
 
   /* ---------- Help ---------- */
 
-  const advice = useMemo(() => (env.hint > 0 && !env.reveal && !isDone ? advise(round, places, goals, held ?? target?.thing ?? null) : null), [env.hint, env.reveal, isDone, round, places, goals, held, target]);
-  const tellHint = useEffectEvent(() => {
-    if (!advice) return;
-    const name = nameOf(advice.thing);
-    api.announce(env.hint > 1 ? t(S.belongs, { name, ...cellOf(advice.to) }) : t(S.notHome, { name }));
-    // The crane shows which one it is.
-    send(advice.thing);
+  const advice = useAdvice({
+    round, env, places, goals, current: held ?? target?.thing ?? null,
+    onHelp({ thing, to, showsPlace }) {
+      const name = spoken(env.resource(things[thing].id)?.name);
+      void api.say(spoken(showsPlace ? S.here : S.notHome, { name }));
+      if (showsPlace) api.announce(t(S.cell, cellOf(to)));
+      // The crane shows which one it is.
+      send(thing);
+    },
   });
-  useEffect(() => {
-    if (env.hint > 0) tellHint();
-  }, [env.hint]);
 
   return {
     places, held, at, aim, motion, isDone, isActive, hasSteered, advice, isHome,

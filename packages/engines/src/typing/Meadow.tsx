@@ -87,10 +87,10 @@ export function Meadow({ ref, round, env, api, aspect = 1, marked, onShown, onTo
     runs: isReady && !env.paused && !env.reducedMotion,
     speed: env.speed,
     step() {
-      const { next } = world.current!;
+      const before = world.current!.fallers.length;
       const landed = step(world.current!, sky, STEP);
       if (landed.length > 0) api.sfx('drop');
-      if (landed.length > 0 || world.current!.next !== next) news.current = true;
+      if (landed.length > 0 || world.current!.fallers.length !== before) news.current = true;
     },
     draw() {
       if (news.current) sync();

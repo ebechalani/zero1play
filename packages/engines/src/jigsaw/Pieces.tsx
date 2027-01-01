@@ -1,8 +1,8 @@
 // The jigsaw: a frame in the middle of the table, and pieces around it.
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { DragArea, DragPiece, DropTarget, useStageSize, type Drop, type StageProps } from '@zero1/engine-sdk';
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { DragArea, DragPiece, DropTarget, useShownSteps, useStageSize, type Drop, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
-import { nextPiece } from './advise.ts';
+import { nextPiece, wayToEnd } from './advise.ts';
 import { cellAspect, chooseGrid, clamp, countOf, scatter, serve, setTable, type Choice, type Room, type Spot } from './layout.ts';
 import { Lid } from './Lid.tsx';
 import type { JigsawConfig, PiecesRound } from './logic.ts';
@@ -14,6 +14,8 @@ import { useFinale } from './useFinale.ts';
 
 /** Milliseconds for which the frame shows the picture after a touch on the lid. */
 const LOOK = 2600;
+/** Between two pieces of the shown solution. */
+const SHOWN = 700;
 /** A piece belongs to its own place when it is let go this close to it, in shares of a piece. */
 const REACH = 0.62;
 
@@ -23,6 +25,9 @@ const numberIn = (id: string) => Number(id.split('-')[1]);
 
 /** Five notes that sound well together in any order: the picture is a small instrument. */
 const TUNE = [0, 2, 4, 7, 9];
+
+/** A piece that was taken with a tap can be put back without a word to the game, so the table itself is asked. */
+const isHandEmpty = (table: HTMLElement | null) => !table?.querySelector('[data-piece]:is([data-view="held"], [data-view="carried"])');
 
 /** The room on the table. Its edge is part of the stage. */
 const inside = ({ width, height }: Room): Room => ({ width: width - 12, height: height - 12 });
@@ -44,6 +49,8 @@ export function Pieces({ config, round, isFirst, env, api }: PiecesProps) {
   /** In the order in which they found their places. */
   const [placed, setPlaced] = useState<number[]>([]);
   const [inHand, setInHand] = useState<number | null>(null);
+  /** The piece that the last hint was about. First it glows itself, then its place does as well. */
+  const [aid, setAid] = useState<{ piece: number; withPlace: boolean } | null>(null);
   const [isLooking, setLooking] = useState(false);
   /** Decided with the first touch: a phone that is turned later must not cut the picture again. */
   const [choice, setChoice] = useState<(Choice & { size: Room }) | null>(null);
@@ -52,10 +59,10 @@ export function Pieces({ config, round, isFirst, env, api }: PiecesProps) {
   const { isWhole, finish } = useFinale(resource, env, api);
 
   useEffect(() => {
-    if (!isLooking) return;
+    if (!isLooking || env.held) return;
     const timer = setTimeout(() => setLooking(false), LOOK / env.speed);
     return () => clearTimeout(timer);
-  }, [isLooking, env.speed]);
+  }, [isLooking, env.speed, env.held]);
 
   const { hint, reveal } = env;
   const game = useMemo(() => {
@@ -74,17 +81,46 @@ export function Pieces({ config, round, isFirst, env, api }: PiecesProps) {
   const paths = useMemo(() => game && table && game.order.toSorted((a, b) => a - b).map((piece) => outline(game.cut, piece, table.cell.width, table.cell.height)), [game, table]);
   const lie = useMemo(() => (choice && table ? scatter(round.seed, choice.served, Math.min(table.cell.width, table.cell.height)) : []), [choice, table, round.seed]);
 
+  // The solution goes on from what the child has done, piece by piece.
+  const rest = useMemo(() => (game && reveal ? wayToEnd(game.order, game.served, placed, game.grid) : []), [game, reveal, placed]);
+  const shown = useShownSteps(rest.length, SHOWN, env);
+  const onShown = useEffectEvent(() => {
+    api.sfx('drop');
+    if (shown === rest.length) finish();
+  });
+  useEffect(() => {
+    if (shown > 0) onShown();
+  }, [shown]);
+
+  const onHint = useEffectEvent(() => {
+    if (!game || reveal || isWhole) return;
+    const free = serve(game.order, game.served, placed).table.filter((piece): piece is number => piece !== null);
+    // Whoever holds a piece already wants to know where it goes.
+    const held = isHandEmpty(box.current) ? null : inHand;
+    const before = aid && free.includes(aid.piece) ? aid.piece : null;
+    const piece = held ?? before ?? nextPiece(free, placed, game.grid);
+    if (piece === null) return;
+    const withPlace = piece === held || piece === before;
+    setAid({ piece, withPlace });
+    void api.say(t(withPlace ? S.hintPlace : S.hintPiece));
+  });
+  const isReady = game !== null;
+  useEffect(() => {
+    if (hint > 0 && isReady) onHint();
+  }, [hint, isReady]);
+
   if (!game || !table || !paths) return <div ref={box} className="jig-stage" />;
 
   const { grid, count, order } = game;
   const { cell, picture, rim, spots } = table;
   const { cols, rows } = grid;
   const aspect = (cell.width * cols) / (cell.height * rows);
-  const done = new Set(reveal ? order : placed);
-  const { table: onTable, waiting } = serve(order, game.served, placed);
+  const lying = [...placed, ...rest.slice(0, shown)];
+  const done = new Set(lying);
+  const { table: onTable, waiting } = serve(order, game.served, lying);
   const free = onTable.filter((piece): piece is number => piece !== null && !done.has(piece));
   const next = nextPiece(free, placed, grid);
-  const helped = inHand !== null && free.includes(inHand) ? inHand : next;
+  const helped = aid && free.includes(aid.piece) ? aid : null;
   const isInviting = isFirst && isUntouched && hint === 0 && !reveal && !env.paused;
 
   const at = (piece: number): Spot => ({ x: (piece % cols) * cell.width, y: Math.floor(piece / cols) * cell.height });
@@ -102,7 +138,6 @@ export function Pieces({ config, round, isFirst, env, api }: PiecesProps) {
   const click = (piece: number, frame: Element) => {
     const beside = neighbours(piece, grid).filter((other) => done.has(other));
     if (beside.length === 0) return;
-    api.note(79 + beside.length * 2, { instrument: 'woodblock', volume: 0.6 });
     if (env.reducedMotion) return;
     for (const other of beside) {
       const [from, to] = [at(piece), at(other)];
@@ -114,7 +149,7 @@ export function Pieces({ config, round, isFirst, env, api }: PiecesProps) {
   /** A piece that lies in its place answers a touch, too. */
   const play = (touched: Element) => {
     const [place, body] = [touched.closest<HTMLElement>('[data-target]'), touched.closest('[data-target]')?.querySelector('.jig-piece')];
-    if (!place || !body || inHand !== null || env.paused || reveal) return;
+    if (!place || !body || !isHandEmpty(box.current) || env.paused || reveal) return;
     const piece = numberIn(place.dataset.target!);
     api.note(60 + TUNE[piece % cols % TUNE.length] + 12 * ((rows - 1 - Math.floor(piece / cols)) % 2), { instrument: 'marimba' });
     if (!env.reducedMotion) body.animate([{ transform: 'none' }, { transform: 'scale(1.08)' }, { transform: 'none' }], { duration: 260 / env.speed, easing: 'ease-out' });
@@ -143,14 +178,16 @@ export function Pieces({ config, round, isFirst, env, api }: PiecesProps) {
     '--show-y': `${Math.round(room.height / 2 - picture.y + rim - frame.height / 2)}px`,
     '--show-size': clamp(Math.min(room.width / frame.width, room.height / frame.height) * 0.97, 1, 1.7),
   };
-  const showsPicture = guide === 'picture' || hint > 0;
+  const showsPicture = guide === 'picture' || helped !== null;
+  const glowing = helped?.withPlace ? helped.piece : isInviting && showsPicture ? next : null;
 
   return (
     <div ref={box} className="jig-stage">
       <DragArea env={env} api={api} className="jig-table" dir="ltr" style={vars} onDrop={drop} onPick={(id) => setInHand(numberIn(id))} onMiss={() => setInHand(null)}>
         <div
           className="jig-frame"
-          data-whole={isWhole || reveal || undefined}
+          data-whole={isWhole || undefined}
+          data-held={env.held || undefined}
           data-look={isLooking || undefined}
           data-guide={showsPicture ? 'picture' : guide}
           onPointerDown={({ target }) => play(target as Element)}
@@ -160,7 +197,7 @@ export function Pieces({ config, round, isFirst, env, api }: PiecesProps) {
           <PuzzlePicture resource={resource} seed={round.seed} aspect={aspect} className="jig-ghost" onPainter={(next) => setPainter(() => next)} />
           <svg className="jig-lines" viewBox={`0 0 ${cell.width * cols} ${cell.height * rows}`} aria-hidden>
             {guide !== 'none' && paths.map((path, piece) => <path key={piece} d={path} transform={`translate(${at(piece).x} ${at(piece).y})`} />)}
-            {!done.has(helped ?? -1) && helped !== null && (hint > 1 || (isInviting && showsPicture)) && <path className="jig-here" d={paths[helped]} transform={`translate(${at(helped).x} ${at(helped).y})`} />}
+            {glowing !== null && <path className="jig-here" d={paths[glowing]} transform={`translate(${at(glowing).x} ${at(glowing).y})`} />}
           </svg>
           {paths.map((_, piece) => (
             <DropTarget
@@ -203,7 +240,7 @@ export function Pieces({ config, round, isFirst, env, api }: PiecesProps) {
           const spot = spots[i + Number(hasLid)];
           return (
             <DragPiece key={piece} id={idOf(piece)} label={t(S.piece, { n: n(piece + 1) })} className="jig-home" style={{ position: 'absolute', left: spot.x + lie[i].x, top: spot.y + lie[i].y }}>
-              <span className="jig-piece" data-loose data-hint={(piece === helped && hint > 0) || undefined} data-invite={(isInviting && piece === next) || undefined}>
+              <span className="jig-piece" data-loose data-hint={piece === helped?.piece || undefined} data-invite={(isInviting && piece === next) || undefined}>
                 {draw(piece, true)}
               </span>
             </DragPiece>

@@ -27,6 +27,11 @@ export const S = defineStrings('codes', {
   howToStones: { en: 'Press Enter to put this stone at the end of the row.', fr: 'Appuie sur Entrée pour poser cette pierre au bout de la rangée.', ar: 'نَضْغَطُ مِفْتَاحَ الْإِدْخَالِ لِنَضَعَ الْحَجَرَ فِي آخِرِ الصَّفّ.' },
   before: { en: '{small} before {big}: that makes {n}.', fr: '{small} devant {big} : ça fait {n}.', ar: '{small} قَبْلَ {big}: هٰذَا يُسَاوِي {n}.' },
   bigFirst: { en: 'The big stones come first.', fr: 'Les grandes pierres d’abord.', ar: 'الْأَحْجَارُ الْكَبِيرَةُ أَوَّلًا.' },
+  /* A sum in words, for help and for the shown solution. */
+  plus: { en: 'plus', fr: 'plus', ar: 'زَائِد' },
+  makes: { en: '{sum} makes {n}.', fr: '{sum} égale {n}.', ar: '{sum} يُسَاوِي {n}.' },
+  whatMakes: { en: 'What does {sum} make?', fr: 'Combien font {sum} ?', ar: 'كَمْ يُسَاوِي {sum}؟' },
+  tooBright: { en: 'That is too much light. Which lamp can go out?', fr: 'Il y a trop de lumière. Quelle lampe peut s’éteindre ?', ar: 'الضَّوْءُ أَكْثَرُ مِمَّا نُرِيدُ. أَيُّ مِصْبَاحٍ نُطْفِئُ؟' },
   tooMuch: { en: '{n} is too much here.', fr: '{n}, c’est trop ici.', ar: '{n} أَكْثَرُ مِمَّا نَحْتَاجُ هُنَا.' },
 
   /* Only heard, by children who use a screen reader. */

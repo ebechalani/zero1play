@@ -343,6 +343,11 @@
     transition: none;
   }
 
+  /* Behind a menu everything stands still. */
+  .tg-stage[data-held] * {
+    animation-play-state: paused !important;
+  }
+
   /* ---------- Paper ---------- */
 
   .tg-paper {

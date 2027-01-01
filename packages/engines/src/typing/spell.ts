@@ -17,6 +17,13 @@ const skip = (word: readonly string[], at: number) => {
 export const startOf = (word: readonly string[]): Progress => ({ at: skip(word, 0) });
 export const isWritten = (word: readonly string[], { at }: Progress) => at >= word.length;
 
+/** The place after so many more letters: the solution writes them one by one. */
+export function placeAfter(word: readonly string[], at: number, letters: number): number {
+  let place = at;
+  for (let i = 0; i < letters; i++) place = skip(word, place + 1);
+  return Math.min(place, word.length);
+}
+
 /** What the word looks like after this key, or null when it does not fit. لا is one key and two letters. */
 export function type(word: readonly string[], progress: Progress, key: string, options: { loose: boolean }): Progress | null {
   // The space between two words may be typed as well.

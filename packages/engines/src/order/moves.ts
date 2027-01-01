@@ -1,5 +1,8 @@
-// How cards move. All of it is over soon, and nothing here moves for those who asked for calm.
+// What cards are called on the table, and how they move. All of it is over soon, and nothing here moves for those who asked for calm.
 import type { StageEnv } from '@zero1/engine-sdk';
+
+export const cardId = (index: number) => `card-${index}`;
+export const placeId = (index: number) => `place-${index}`;
 
 type Pace = Pick<StageEnv, 'reducedMotion' | 'speed'>;
 
@@ -29,6 +32,9 @@ export function hop(element: Element | null | undefined, { reducedMotion, speed 
   if (!reducedMotion) element?.animate(HOP, { duration: 380 / speed, easing: 'ease-out' });
 }
 
+/** Milliseconds. Also in a slow game the last card of a solution lands before the player goes on. */
+const FLIGHT = { usual: 560, longest: 750 };
+
 /** A card flies in a bow from where it was to where it already lies. `from` is measured before it moves. */
 export function fly(from: DOMRect | undefined, card: Element | null, { reducedMotion, speed }: Pace) {
   if (reducedMotion || !from || !card) return;
@@ -38,5 +44,5 @@ export function fly(from: DOMRect | undefined, card: Element | null, { reducedMo
   const [x, y] = [(from.x + from.width / 2 - to.x - to.width / 2) / zoom, (from.y + from.height / 2 - to.y - to.height / 2) / zoom];
   const bow = `translate(${x * 0.45}px, ${y * 0.4 - to.height * 0.25}px) scale(1.08)`;
   card.setAttribute('data-flying', '');
-  card.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: bow, offset: 0.55 }, { transform: 'none' }], { duration: 560 / speed, easing: 'ease-in-out' }).onfinish = () => card.removeAttribute('data-flying');
+  card.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: bow, offset: 0.55 }, { transform: 'none' }], { duration: Math.min(FLIGHT.longest, FLIGHT.usual / speed), easing: 'ease-in-out' }).onfinish = () => card.removeAttribute('data-flying');
 }

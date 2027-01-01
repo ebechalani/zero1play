@@ -125,6 +125,53 @@ check('an empty sheet does not get a frame', `${GAME}Game&level=1`, async (table
   await done(table);
 });
 
+check('a sheet that was rubbed clean is empty again', `${GAME}Game&level=1`, async (table) => {
+  await line(table, [[0.5, 0.5]]);
+  await take(table, 'eraser');
+  await line(table, [[0.3, 0.5], [0.7, 0.5], [0.3, 0.46], [0.7, 0.54], [0.3, 0.54]]);
+  equal('rubbed out', await isPainted(table, [[0.5, 0.5]]), [false]);
+  await take(table, 'done');
+  await table.page.waitForSelector('.pt-sheet[data-nudge]');
+  const log = await table.log();
+  equal('no answer', log.filter((entry) => /^(attempt|complete|keep)/.test(entry)), []);
+  truthy('nobody says why', log.includes('say "The sheet is still empty."'));
+  await take(table, 'undo');
+  equal('it was not meant', await isPainted(table, [[0.5, 0.5]]), [true]);
+  await done(table);
+});
+
+check('the picture waits in its frame while a menu is open', `${GAME}Game&level=1`, async (table) => {
+  const { page } = table;
+  await line(table, [[0.2, 0.5], [0.8, 0.5]]);
+  // The page itself opens the menu with the frame and takes the time. From here both would be too late on a slow computer.
+  await page.evaluate(() => {
+    const pause = () => [...document.querySelectorAll('.z1-harness-bar button')].find((button) => [button.ariaLabel, button.title, button.textContent].includes('Pause')).click();
+    const isOver = () => [...document.querySelectorAll('.z1-harness-log li')].some((entry) => entry.textContent.startsWith('complete'));
+    let since = null;
+    const look = new MutationObserver(() => {
+      if (since === null && document.querySelector('.pt-stage[data-framed]')) {
+        since = Infinity;
+        pause();
+        setTimeout(() => {
+          document.body.dataset.behind = String(isOver());
+          pause();
+          since = performance.now();
+        }, 3500);
+      }
+      if (since === null || !isOver()) return;
+      look.disconnect();
+      document.body.dataset.waited = String(Math.round(performance.now() - since));
+    });
+    look.observe(document.body, { childList: true, subtree: true, attributes: true });
+  });
+  await take(table, 'done');
+  await ended(table);
+  await page.locator('body[data-waited]').waitFor({ state: 'attached' });
+  const { behind, waited } = await page.evaluate(() => ({ ...document.body.dataset }));
+  equal('it was over behind the menu', behind, 'false');
+  truthy(`it was gone ${waited} ms after the menu was closed`, Number(waited) > 800);
+});
+
 check('a painting stays when the tablet is turned', `${GAME}Game&level=1`, async (table) => {
   const places = [[0.25, 0.25], [0.5, 0.4], [0.9, 0.9]];
   await line(table, [[0.1, 0.17], [0.7, 0.51]]);
@@ -296,6 +343,54 @@ check('a wheel draws its flower by itself', `${GAME}Wheels&level=1&speed=2`, asy
   await take(table, 'play');
   await done(table);
 });
+
+check('a flower that is still growing is a picture, too', `${GAME}Wheels&level=1`, async (table) => {
+  const { page } = table;
+  await take(table, 'play');
+  await page.waitForFunction(() => !document.querySelector('[data-id="undo"]').disabled);
+  equal('the wheel turns', await page.locator('[data-id="play"]').getAttribute('aria-label'), 'Stop the wheel');
+  await done(table);
+});
+
+check('a tap lets the wheel roll a little, and a new sheet of the wheels can be taken back', `${GAME}Wheels&level=1`, async (table) => {
+  const { page } = table;
+  const { x, y } = await spot(table, 0.5, 0.2, '.pt-turn');
+  await page.touchscreen.tap(x, y);
+  await page.waitForFunction(() => document.querySelector('[data-id="done"]').hasAttribute('data-glow'));
+  // It has come to rest when two pictures are the same.
+  let before = 0;
+  for (let now = await drawn(table); now !== before; now = await drawn(table)) {
+    before = now;
+    await page.waitForTimeout(400);
+  }
+  truthy('no line', before > 0.001);
+  await take(table, 'fresh');
+  equal('a new sheet', await drawn(table), 0);
+  await take(table, 'undo');
+  // Drawn anew in one piece, its edges are a hair smoother. On a slow computer it may have grown a little since it was measured.
+  truthy('it was not meant', (await drawn(table)) > before * 0.8);
+  await take(table, 'undo');
+  equal('nothing left', await drawn(table), 0);
+  truthy('there is nothing left to undo', await page.locator('[data-id="undo"]').isDisabled());
+}, PHONE);
+
+check('a menu opens while a finger holds the wheel: nothing jumps afterwards', `${GAME}Wheels&level=1`, async (table) => {
+  const { page } = table;
+  const around = (angle) => spot(table, 0.5 + 0.35 * Math.cos(angle), 0.5 + 0.35 * Math.sin(angle), '.pt-turn');
+  const gear = () => page.evaluate(() => document.querySelector('.pt-gear').style.transform);
+  await table.touch('touchStart', await around(-1.5));
+  for (let angle = -1.4; angle < -0.5; angle += 0.1) await table.touch('touchMove', await around(angle));
+  await page.waitForTimeout(600);
+  await press(page, 'Pause');
+  await page.waitForFunction(() => document.querySelector('.pt-turn').tabIndex === -1);
+  const before = await gear();
+  for (let angle = -0.5; angle < 1.5; angle += 0.1) await table.touch('touchMove', await around(angle));
+  await press(page, 'Pause');
+  await page.waitForFunction(() => document.querySelector('.pt-turn').tabIndex === 0);
+  await page.waitForTimeout(500);
+  equal('the wheel', await gear(), before);
+  await table.touch('touchEnd');
+}, PHONE);
 
 check('a finger turns the wheel', `${GAME}Wheels&level=2`, async (table) => {
   const around = (angle) => spot(table, 0.5 + 0.35 * Math.cos(angle), 0.5 + 0.35 * Math.sin(angle), '.pt-turn');

@@ -16,7 +16,7 @@ const row = ({ page }) =>
   page.evaluate(() => [...document.querySelectorAll('[data-bead]')].map((bead) => (bead.querySelector('.pattern-gap-button') ? null : bead.querySelector('[aria-label]').getAttribute('aria-label').replace(/^\S+ ?: /, ''))));
 const ringNow = ({ page }) => page.evaluate(() => document.querySelector('[aria-current]')?.closest('[data-target]').dataset.target ?? null);
 const isFull = (page, id) => page.waitForFunction((id) => document.querySelector(`[data-target="${id}"] [data-piece]`), id);
-/** Soon after the last bead the next round comes, with empty rings again. But what was reported stays. */
+/** After the last bead the string sings, and then the next round comes, with empty rings again. But what was reported stays. */
 const isSolved = (page) => page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent === 'complete'));
 const isNextRound = (page) => page.waitForFunction(() => document.querySelectorAll('.pattern-gap:not([data-full])').length === 2);
 
@@ -65,6 +65,8 @@ check('one tap for every ring', TWO_RINGS, async (table) => {
   await table.settled();
   // The first of these ends the round. Whoever goes on tapping changes nothing any more.
   await tapQuickly(table, [second.bead, first.bead]);
+  equal('complete before the string has sung', await count(table, 'complete'), 0);
+  await isSolved(table.page);
   equal('reports', await attempts(table), [`attempt ${first.ring}: retry (${first.bead})`, ...[first, second].map(({ ring, bead }) => `attempt ${ring}: correct (${bead})`)]);
   equal('complete', await count(table, 'complete'), 1);
   await isNextRound(table.page);
@@ -96,6 +98,7 @@ check('a quick hand fills all rings, from any of them on', FOUR_RINGS, async (ta
   equal('the ring that waits', await ringNow(table), rings[2].ring);
   const inTurn = [...rings.slice(2), ...rings.slice(0, 2)];
   await tapQuickly(table, inTurn.map(({ bead }) => bead));
+  await isSolved(table.page);
   equal('reports', await attempts(table), inTurn.map(({ ring, bead }) => `attempt ${ring}: correct (${bead})`));
   equal('complete', await count(table, 'complete'), 1);
 });
@@ -218,9 +221,12 @@ check('help leads to the answer', TWO_RINGS, async (table) => {
   const [name, ...rest] = (await glowing.getAttribute('aria-label')).split(', ');
   equal('what a reader hears', rest, ['look here']);
   await says(table, `Place ${Number(first.ring.slice(4)) + 1} is waiting for this bead: ${name}.`);
+  // It is said as well, for everybody.
+  await says(table, 'sayResource');
   await glowing.click();
   await isFull(table.page, first.ring);
   await table.settled();
+  equal('beads that glow for the next ring', await glowing.count(), 0);
   // Now the last ring fills itself, and that does not count.
   await ask();
   await isFull(table.page, last.ring);
@@ -232,6 +238,42 @@ check('the answer says what repeats, also when nobody has asked for a hint', `${
   await table.page.waitForFunction(() => !document.querySelector('.pattern-gap:not([data-full])'));
   await showsWhatRepeats(table);
   equal('reports', (await table.log()).filter((line) => /attempt|complete/.test(line)), []);
+});
+
+check('behind a menu neither the answer nor the song goes on', `${FOUR_RINGS}`, async (table) => {
+  const pause = table.page.getByRole('button', { name: 'Pause' });
+  const empty = () => table.page.locator('.pattern-gap:not([data-full])').count();
+  const rings = await solution(table);
+  for (let i = 0; i < 3; i++) await table.page.locator('.z1-harness-top button').click();
+  await isFull(table.page, rings[0].ring);
+  await pause.click();
+  const before = await empty();
+  truthy('all beads came at once', before > 0);
+  await table.page.waitForTimeout(2500);
+  equal('empty rings', await empty(), before);
+  await pause.click();
+  await table.page.waitForFunction(() => !document.querySelector('.pattern-gap:not([data-full])'));
+  await table.page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].filter((line) => line.textContent.startsWith('sayResource')).length >= 4);
+});
+
+check('the song of a whole row waits behind a menu', TWO_RINGS, async (table) => {
+  const pause = table.page.getByRole('button', { name: 'Pause' });
+  await tapQuickly(table, (await solution(table)).map(({ bead }) => bead));
+  await pause.click();
+  await table.page.evaluate(() => {
+    window.lights = 0;
+    const look = () => {
+      window.lights += document.getAnimations().filter(({ effect, playState }) => effect.target.matches('[data-light]') && playState === 'running').length;
+      requestAnimationFrame(look);
+    };
+    setTimeout(look, 500);
+  });
+  await table.page.waitForTimeout(3000);
+  equal('beads that sing behind the menu', await table.page.evaluate(() => window.lights), 0);
+  equal('complete', await count(table, 'complete'), 0);
+  await pause.click();
+  await isSolved(table.page);
+  truthy('nobody sang', (await table.page.evaluate(() => window.lights)) > 0);
 });
 
 check('nothing moves for those who asked for calm', `${TWO_RINGS}&reduced=1`, async (table) => {

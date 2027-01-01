@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Drawing } from '@zero1/art';
-import { Caption, heard, Picture, useEnding, usePress, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { Caption, heard, Picture, useEnding, useLater, usePress, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { distanceTo, layBlanket, mayStay, type Blanket as Cover, type Patch, type Point } from './blanket.ts';
 import './cover.css';
@@ -13,6 +13,8 @@ import { S } from './strings.ts';
 
 /** Milliseconds between the two clicks of a double click. There is more time where everything is slower. */
 const TWICE = 600;
+/** Milliseconds until the last patches have blown away. Then the picture is named. */
+const BLOWN = 500;
 /** The tune that uncovers a picture climbs from low to high. */
 const SCALE = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84];
 const VOICES = { leaves: 'kalimba', snow: 'celesta', bubbles: 'glock', doors: 'marimba' } as const;
@@ -40,6 +42,9 @@ export function Covered({ config, round, roundIndex, env, api }: Omit<StageProps
   const taken = useRef(new Map<number, number>());
   const [flown, setFlown] = useState<Record<number, { count: number; dx: number; dy: number; late?: number }>>({});
   const [isOpen, setIsOpen] = useState(false);
+  /** The same, but known at once: a quick hand wipes many patches between two pictures of the screen. */
+  const isOver = useRef(false);
+  const { later } = useLater(env.held);
   const [isHeard, setIsHeard] = useState(false);
   const [deeds, setDeeds] = useState(0);
   const isInviting = useInvite(env, roundIndex === 0, deeds) && !isOpen;
@@ -49,15 +54,16 @@ export function Covered({ config, round, roundIndex, env, api }: Omit<StageProps
   const cell = { width: wide / (cover?.cols ?? 1), height: high / (cover?.rows ?? 1) };
   const lastNote = useRef(0);
   const take = (index: number, dx = 0, dy = -1) => {
-    if (env.paused || isOpen || (taken.current.get(index) ?? 0) >= patches[index].layers) return false;
+    if (env.paused || isOver.current || (taken.current.get(index) ?? 0) >= patches[index].layers) return false;
     taken.current.set(index, (taken.current.get(index) ?? 0) + 1);
     const left = patches.filter((patch, i) => (taken.current.get(i) ?? 0) < patch.layers).length;
+    const isDone = left <= (mode === 'wipe' ? mayStay(patches.length, env.difficulty) : 0);
     const now = performance.now();
-    if (now - lastNote.current > 55) {
+    // The last one is heard as praise.
+    if (!isDone && now - lastNote.current > 55) {
       lastNote.current = now;
       api.note(SCALE[Math.round((1 - left / patches.length) * (SCALE.length - 1))], { instrument: VOICES[blanket], volume: 0.55 });
     }
-    const isDone = left <= (mode === 'wipe' ? mayStay(patches.length, env.difficulty) : 0);
     setFlown((before) => {
       const next = { ...before, [index]: { count: taken.current.get(index)!, dx, dy } };
       if (isDone) patches.forEach(({ layers, x, y }, i) => (next[i]?.count ?? 0) < layers && (next[i] = { count: layers, dx: x - 0.5, dy: y - 0.6, late: ((i * 7) % 9) * 40 }));
@@ -68,10 +74,12 @@ export function Covered({ config, round, roundIndex, env, api }: Omit<StageProps
   };
 
   const open = () => {
+    isOver.current = true;
     setIsOpen(true);
     api.attempt({ question: 'picture', correct: true, resourceId: round.id });
     api.sparkle(face.current);
-    void heard(resource && api.sayResource(resource), env.speed).then(() => setIsHeard(true));
+    const name = () => void heard(resource && api.sayResource(resource), env.speed).then(() => later(() => setIsHeard(true), 0));
+    later(name, BLOWN / env.speed);
   };
   useEnding(isOpen, isHeard, env, api);
 
@@ -80,7 +88,9 @@ export function Covered({ config, round, roundIndex, env, api }: Omit<StageProps
   /** Every hand that wipes: where it was, and the patches below it. One that lies double has to be left and wiped again. */
   const hands = useRef(new Map<number, { last: Point; under: Set<number> }>());
   const wipe = (event: PointerEvent<HTMLElement>) => {
-    if (mode !== 'wipe' || env.paused || isOpen) return;
+    if (mode !== 'wipe' || isOpen) return;
+    // Whoever comes back from a menu wipes from there on, and not all the way from where they were before.
+    if (env.paused) return hands.current.clear();
     const box = board.current!.getBoundingClientRect();
     const here = { x: event.clientX - box.x, y: event.clientY - box.y };
     // There is one glove, and it stays with the first hand.
@@ -113,12 +123,11 @@ export function Covered({ config, round, roundIndex, env, api }: Omit<StageProps
   const [slow, setSlow] = useState(0);
   useEffect(() => {
     if (!lifted) return;
-    const timer = setTimeout(() => {
+    return later(() => {
       setLifted(null);
       setSlow((before) => before + 1);
     }, TWICE / Math.min(1, env.speed));
-    return () => clearTimeout(timer);
-  }, [lifted, env.speed]);
+  }, [lifted, env.speed, later]);
 
   const lost = useRef<Point | null>(null);
   const press = (index: number, button: HTMLElement) => {

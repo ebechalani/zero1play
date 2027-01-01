@@ -1,10 +1,11 @@
-import { forLevel, type Difficulty, type EngineLogic, type Rng } from '@zero1/core';
+import { forLevel, type ConfigIssue, type Difficulty, type EngineLogic, type Rng } from '@zero1/core';
 import { z } from 'zod';
 import { setLevel, startingConfig, zLevels } from '../kit/config.ts';
 import { text } from '../kit/pictures.ts';
 import { GATES, inputs, settings, shines, ways, type Gate, type Node } from './gates.ts';
 import { GATE_NAMES, PART_NAMES, TASK_NAMES } from './labels.ts';
 import { FREE_KINDS, TASK_IDS, TASKS, type FreeKind, type TaskId } from './names.ts';
+import { isConsumer } from './parts.ts';
 
 const MODES = ['light', 'gates', 'free'] as const;
 const ASKS = ['switches', 'doors', 'rows'] as const;
@@ -130,6 +131,21 @@ function gatesRounds(ask: (typeof ASKS)[number], doors: readonly Gate[], count: 
 const optionsOf = <T extends string>(ids: readonly T[], names: Record<T, ReturnType<typeof text>>) => ids.map((value) => ({ value, label: names[value] }));
 const patch = (config: CircuitConfig, level: Difficulty, values: Partial<CircuitConfig['levels'][Difficulty]>) => setLevel(config, level, values);
 
+/** Where the game does something else than what was chosen, because what was chosen makes no game. */
+function problems({ mode, levels }: CircuitConfig): ConfigIssue[] {
+  const warn = (en: string, fr: string, ar: string): ConfigIssue => ({ level: 'warning', message: text(en, fr, ar) });
+  return ([1, 2, 3] as const).flatMap((level) => {
+    const { tasks, ask, doors, parts } = levels[level];
+    const chosen: readonly string[] = mode === 'light' ? tasks : mode === 'gates' ? doors : parts;
+    if (chosen.length === 0) return warn(`Level ${level}: nothing is chosen, so the game takes what this level usually has.`, `Niveau ${level} : rien n’est choisi, le jeu prend donc le contenu habituel de ce niveau.`, `المستوى ${level}: لم يتم اختيار شيء، لذلك تستخدم اللعبة المحتوى المعتاد لهذا المستوى.`);
+    if (mode === 'gates' && ask !== 'switches' && !doors.some((gate) => inputs(gate) === 2)) return warn(`Level ${level}: this task needs a gate for two signals. NOT alone is not enough, so the game takes AND and OR.`, `Niveau ${level} : cette tâche demande une porte à deux signaux. NON ne suffit pas, le jeu prend donc ET et OU.`, `المستوى ${level}: تحتاج هذه المهمة إلى بوابة لإشارتين. بوابة النفي وحدها لا تكفي، لذلك تستخدم اللعبة «و» و«أو».`);
+    // On the other levels a battery and a lamp lie on the board already.
+    const works = parts.includes('battery') && parts.some((kind) => isConsumer(kind));
+    if (mode === 'free' && level === 3 && !works) return warn('Level 3 begins with an empty board: without a battery and something that works with it, such as a lamp, nothing happens.', 'Le niveau 3 commence avec un plateau vide : sans pile et sans élément à alimenter, comme une lampe, il ne se passe rien.', 'يبدأ المستوى 3 بلوحة فارغة: من دون بطارية وشيء يعمل بها، مثل المصباح، لا يحدث شيء.');
+    return [];
+  });
+}
+
 export const circuit: EngineLogic<CircuitConfig, CircuitRound> = {
   id: 'circuit',
   version: '1.0.0',
@@ -142,8 +158,12 @@ export const circuit: EngineLogic<CircuitConfig, CircuitRound> = {
   schema: zCircuitConfig,
 
   createConfig: ({ catalog, preset }) => zCircuitConfig.parse(startingConfig('circuit', catalog, preset)),
-  instructions: ({ mode }) =>
-    mode === 'light'
+  instructions: ({ mode }, _difficulty, round) =>
+    round?.mode === 'gates'
+      ? round.ask === 'door'
+        ? text('Which door fits the table?', 'Quelle porte va avec le tableau ?', 'أَيُّ بَابٍ يُنَاسِبُ الْجَدْوَل؟')
+        : text('Find every way to light the lamp!', 'Trouve toutes les façons d’allumer la lampe !', 'لِنَبْحَثْ عَنْ كُلِّ الطُّرُقِ لِإِضَاءَةِ الْمِصْبَاح!')
+      : mode === 'light'
       ? text('Let the current flow!', 'Fais passer le courant !', 'لِنَجْعَلِ التَّيَّارَ يَسْرِي!')
       : mode === 'gates'
         ? text('Open the doors and light the lamp!', 'Ouvre les portes et allume la lampe !', 'لِنَفْتَحِ الْأَبْوَابَ وَنُضِئِ الْمِصْبَاح!')
@@ -207,7 +227,7 @@ export const circuit: EngineLogic<CircuitConfig, CircuitRound> = {
     },
   ],
 
-  validate: () => [],
+  validate: problems,
   plan: (config, { difficulty, rules, rng }) => {
     const level = forLevel(config.levels, difficulty);
     const usual = zCircuitConfig.parse({}).levels[difficulty];

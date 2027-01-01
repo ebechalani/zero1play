@@ -1,6 +1,6 @@
 // The sliding puzzle: a tile beside the empty place is pushed, pulled or tapped, and moves into it.
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
-import { useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { useShownSteps, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { cellAspect, slideRoom } from './layout.ts';
 import { Lid } from './Lid.tsx';
@@ -15,8 +15,11 @@ import { useFinale } from './useFinale.ts';
 /** Milliseconds. The picture is whole for a moment, and then everybody sees how it is mixed. */
 const BEFORE_MIXING = 650;
 const MIXING = 1500;
-/** The answer slides home within this time, before the player goes on. */
-const SOLVING = 4200;
+/** Nobody can follow sixty moves in a few seconds. So a long way begins with one leap, and the last moves can be seen one by one. */
+const FOLLOWED = 12;
+const SHOWN = 420;
+/** The second hint shows so many steps, one after the other. */
+const LEAD = 6;
 /** So far a finger has to pull a tile, in shares of a tile. Less than `TREMBLE` pixels is a tap. */
 const FAR_ENOUGH = 0.28;
 const TREMBLE = 7;
@@ -27,6 +30,13 @@ const budgetFor = (shortest: number) => shortest * 3 + 10;
 const ARROWS: Record<string, [col: number, row: number]> = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
 
 const follow = (board: Board, cols: number, way: readonly number[]) => way.reduce<Board>((now, tile) => move(now, cols, tile), board);
+
+/** A tile that no finger holds any more. */
+function release(element: HTMLElement | null | undefined) {
+  element?.removeAttribute('data-held');
+  element?.style.removeProperty('--pull-x');
+  element?.style.removeProperty('--pull-y');
+}
 
 interface Position {
   board: Board;
@@ -56,11 +66,10 @@ export function Slide({ config, round, env, api }: Omit<StageProps<JigsawConfig,
   const [painter, setPainter] = useState<Painter | null>(null);
   const [position, setPosition] = useState<Position>({ board: round.board, way: round.solution });
   const [moves, setMoves] = useState(0);
-  /** Moves made since the last hint: the first hint shows one step only. */
-  const [helpedAt, setHelpedAt] = useState(-1);
+  /** Help goes on until so many moves were made. */
+  const [helpedTo, setHelpedTo] = useState(0);
   /** How much of the mixing has been shown. */
   const [mixed, setMixed] = useState(env.reducedMotion || env.hint > 0 || env.reveal ? round.solution.length : 0);
-  const [solving, setSolving] = useState(0);
   const pull = useRef<Pull | null>(null);
   const { isWhole, finish } = useFinale(resource, env, api);
 
@@ -72,21 +81,32 @@ export function Slide({ config, round, env, api }: Omit<StageProps<JigsawConfig,
     return () => clearTimeout(timer);
   }, [isMixing, mixed, painter, round, speed, env.paused]);
 
-  // One more hint shows one more step.
   const [seenHint, setSeenHint] = useState(0);
   if (hint !== seenHint) {
     setSeenHint(hint);
-    setHelpedAt(moves);
+    setHelpedTo(moves + (hint > 1 ? LEAD : 1));
   }
-  const isHelping = !isWhole && !reveal && !isMixing && (hint > 1 || (hint === 1 && helpedAt === moves));
+  const isHelping = !isWhole && !reveal && !isMixing && moves < helpedTo;
   const best = useMemo(() => (!isHelping && !reveal ? null : position.isBest ? position.way : wayHome(position.board, cols, position.way)), [isHelping, reveal, position, cols]);
 
   const steps = reveal && best ? best.length : 0;
+  const followed = Math.min(steps, FOLLOWED);
+  const shown = useShownSteps(followed, SHOWN, env);
+  const onShown = useEffectEvent(() => {
+    api.sfx('step');
+    if (shown === followed) finish();
+  });
   useEffect(() => {
-    if (!reveal || solving >= steps) return;
-    const timer = setTimeout(() => setSolving(reducedMotion ? steps : solving + 1), Math.min(380, SOLVING / steps) / speed);
-    return () => clearTimeout(timer);
-  }, [reveal, solving, steps, reducedMotion, speed]);
+    if (shown > 0) onShown();
+  }, [shown]);
+
+  const canPlay = !env.paused && !reveal && !isWhole;
+  // A menu opens while a tile follows a finger: it goes back, and the finger has lost it.
+  useLayoutEffect(() => {
+    if (canPlay || !pull.current) return;
+    for (const tile of pull.current.tiles) release(plate.current?.querySelector<HTMLElement>(`[data-tile="${tile}"]`));
+    pull.current = null;
+  }, [canPlay]);
 
   const isScene = resource?.kind === 'background';
   // On an upright screen a square part of the landscape gives larger tiles.
@@ -98,9 +118,8 @@ export function Slide({ config, round, env, api }: Omit<StageProps<JigsawConfig,
   const board = isMixing
     ? follow(solvedBoard(cols, rows), cols, round.solution.toReversed().slice(0, mixed))
     : reveal && best
-      ? follow(position.board, cols, best.slice(0, solving))
+      ? follow(position.board, cols, best.slice(0, shown && steps - followed + shown))
       : position.board;
-  const canPlay = !env.paused && !reveal && !isWhole;
   const free = new Set(movable(board, cols));
   const [helped] = isHelping && best ? best : [];
 
@@ -201,7 +220,8 @@ export function Slide({ config, round, env, api }: Omit<StageProps<JigsawConfig,
         className="jig-frame jig-plate"
         role="group"
         aria-label={t(S.board)}
-        data-whole={isWhole || (reveal && solving >= steps) || undefined}
+        data-whole={isWhole || undefined}
+        data-held={env.held || undefined}
         style={{ left: room.picture.x, top: room.picture.y, width: cell.width * cols, height: cell.height * rows }}
         onKeyDown={key}
         onPointerMove={drag}

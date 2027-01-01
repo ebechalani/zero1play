@@ -83,6 +83,20 @@ describe('the string of flags', () => {
     }
   });
 
+  it('says so when a round goes backwards, in every alphabet', () => {
+    for (const preset of PRESETS) {
+      const config = flight.createConfig({ resources: [], catalog: EMPTY_CATALOG, preset });
+      for (const lang of LANGUAGES) {
+        for (const round of plan(preset, 3, 2, lang)) {
+          const line = alphabetOf(lang, true).join('');
+          const [one, two] = round.signs;
+          const isBack = typeof one === 'number' ? one > Number(two) : line.indexOf(one.toLowerCase()) > line.indexOf(String(two).toLowerCase());
+          expect(flight.instructions(config, 3, round).en?.includes('backwards'), `${one} ${two}`).toBe(isBack);
+        }
+      }
+    }
+  });
+
   it('flies over every land in every level, and begins somewhere else each time', () => {
     for (const level of LEVELS) expect(new Set(LANDS.map((_, round) => landOf(round, level))).size).toBe(LANDS.length);
     expect(new Set(LEVELS.map((level) => landOf(0, level))).size).toBe(LEVELS.length);

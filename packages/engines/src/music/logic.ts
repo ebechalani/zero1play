@@ -127,8 +127,10 @@ function planRead(config: MusicConfig, { rng, rules, difficulty }: PlanContext, 
 }
 
 function planRhythm({ rng, rules, difficulty }: PlanContext, count: number, { notes }: LevelConfig): RoundOf<'rhythm'>[] {
-  const short = RHYTHMS[difficulty].filter((pattern) => countBeats(pattern) <= notes);
-  const chosen = targetsFor(rng, short.length > 0 ? short : ['LL'], count, rules.shuffle);
+  // When a teacher allows only a few beats, the rhythms of an easier level are short enough.
+  const levels = ([3, 2, 1] as const).filter((level) => level <= difficulty);
+  const short = levels.map((level) => RHYTHMS[level].filter((pattern) => countBeats(pattern) <= notes)).find(({ length }) => length > 0);
+  const chosen = targetsFor(rng, short ?? ['LL'], count, rules.shuffle);
   if (rules.shuffle) chosen.sort((a, b) => countBeats(a) - countBeats(b) || a.length - b.length);
   return chosen.map((pattern) => ({ mode: 'rhythm', pattern }));
 }
@@ -235,4 +237,5 @@ export const music: EngineLogic<MusicConfig, MusicRound> = {
   suggest: () => ({ ideas: [], missing: [] }),
   printable: ({ mode }) => mode === 'names' || mode === 'read',
   help: ({ mode }) => (mode === 'free' ? 'none' : 'answer'),
+  levelled: ({ mode }) => mode !== 'free',
 };

@@ -4,6 +4,8 @@ import type { StageApi, StageEnv } from '@zero1/engine-sdk';
 
 /** Milliseconds of a short signal. A long one takes three times as long, and there is one short pause between two. */
 const SHORT = [260, 220, 200] as const;
+/** Milliseconds before a new signal. */
+const BEFORE = 500;
 /** The tone of the telegraph. */
 export const TONE = 76;
 
@@ -26,11 +28,11 @@ export function useSignal(sign: string, isListening: boolean, env: StageEnv, api
     setAt(-1);
     setLit(false);
   };
-  const play = (delay = 0) => {
+  const play = () => {
     stop();
     const unit = SHORT[env.difficulty - 1] / env.speed;
     const later = (ms: number, act: () => void) => void timers.current.push(setTimeout(act, ms));
-    let time = delay;
+    let time = 0;
     [...sign].forEach((beat, i) => {
       const length = beat === '-' ? 3 * unit : unit;
       later(time, () => {
@@ -44,10 +46,23 @@ export function useSignal(sign: string, isListening: boolean, env: StageEnv, api
     later(time, () => setAt(-1));
   };
 
-  const start = useEffectEvent(() => play(500 / env.speed));
+  /** Who listens is a child who cannot read: first the friend asks, then the signal comes. Saying nothing means waiting for the end of whatever is being said. */
+  const start = useEffectEvent((isGone: () => boolean) => {
+    const begin = async () => {
+      await api.say('');
+      if (!isGone()) play();
+    };
+    timers.current.push(setTimeout(() => void begin(), BEFORE / env.speed));
+  });
   useEffect(() => {
-    if (sign && isListening) start();
-    return () => timers.current.forEach(clearTimeout);
+    if (!sign || !isListening) return;
+    let isGone = false;
+    start(() => isGone);
+    return () => {
+      isGone = true;
+      stop();
+    };
   }, [sign, isListening]);
-  return { isLit, at, play: () => play() };
+  /** A touch plays it again, as long as there is something to find out. */
+  return { isLit, at, play: () => isListening && play() };
 }

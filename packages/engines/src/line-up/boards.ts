@@ -7,6 +7,8 @@ export interface BoardProps {
   rules: LineRules;
   shape: Shape;
   size: Size;
+  /** A menu lies above the game: a falling piece stays where it is, and nothing makes a sound. */
+  isHeld: boolean;
   /** A place or a column in words. */
   placeName(move: number): string;
   api: StageApi;
@@ -16,6 +18,9 @@ export interface BoardProps {
 export const fallTime = (row: number) => Math.round(230 + 190 * Math.sqrt(row + 1));
 /** The part of it after which the piece has landed for the first time, as in `lu-fall`. */
 export const LANDED = 0.62;
+
+/** Milliseconds. A second tap on the same column that comes this soon is an accident: with two children it would play the piece of the other one. */
+export const ECHO = 300;
 
 /** What does not fit shakes its head. */
 export function refuse(element: Element, api: StageApi) {

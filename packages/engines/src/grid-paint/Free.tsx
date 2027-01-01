@@ -15,6 +15,7 @@ import { PaintBox } from './Piece.tsx';
 import { Pots, ToolButton } from './Pots.tsx';
 import { COLOUR_NAMES, S } from './strings.ts';
 import { useDigits } from './useDigits.ts';
+import { useJustPainted } from './useJustPainted.ts';
 
 /** The longer side first. */
 const BOARDS: Record<Size, [number, number]> = { small: [4, 3], medium: [6, 4], large: [8, 6] };
@@ -44,6 +45,7 @@ export function Free({ round: { size, seed, mirrors }, roundIndex, env, api }: S
   const [chosen, setChosen] = useState(1 + (seed % POTS.length));
   const [cells, setCells] = useState(() => Array.from({ length: long * short }, () => 0));
   const now = useRef(cells);
+  const justPainted = useJustPainted();
   /** The next colour of the rainbow. */
   const next = useRef(seed % kinds.length);
   /** The column that is played now. Null until the picture is finished. */
@@ -68,11 +70,12 @@ export function Free({ round: { size, seed, mirrors }, roundIndex, env, api }: S
     const places = imagesOf(index, cols, rows, mirrors);
     now.current = now.current.map((before, i) => (places.includes(i) ? dabOf : before));
     setCells(now.current);
+    justPainted.remember(index);
     if (begunTall === null) setBegunTall(isTall);
     if (dabOf === 0) return api.sfx('tap');
     ring(index);
   };
-  const again = (index: number) => (chosen === 0 ? hop(sheet.current?.square(index), env) : paint(index, 0));
+  const again = (index: number) => (chosen === 0 || justPainted.is(index) ? hop(sheet.current?.square(index), env) : paint(index, 0));
   const press = (index: number) => {
     if (locked) return;
     if (!isRainbow && now.current[index] === chosen) again(index);

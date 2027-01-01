@@ -1,5 +1,5 @@
 // Numbers on a train, and letters or words on a caterpillar.
-import { useEffect, useEffectEvent, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useRef, type CSSProperties, type ReactNode } from 'react';
 import { Drawing } from '@zero1/art';
 import { cx } from '@zero1/ui';
 import { DragArea, DragPiece, DropTarget, Tile, useEnding, useStageSize, type StageProps } from '@zero1/engine-sdk';
@@ -8,10 +8,10 @@ import type { Deal } from './deal.ts';
 import type { OrderConfig, OrderRound } from './logic.ts';
 import { useLetters, widthInLetters } from './measure.ts';
 import { intoRows, planRow } from './plan.ts';
-import { hop } from './moves.ts';
+import { cardId, hop, placeId } from './moves.ts';
 import { feet, head, locomotive, wheel } from './scenes/rides.ts';
 import { S } from './strings.ts';
-import { cardId, placeId, useRow } from './useRow.ts';
+import { useRow } from './useRow.ts';
 
 type RowRound = Extract<OrderRound, { mode: 'numbers' | 'letters' | 'words' }>;
 
@@ -22,7 +22,7 @@ const CATERPILLAR = { gap: 0.2, extra: 0.62, head: 1.35 };
 const LETTERS = 0.4;
 const AROUND = 0.62;
 
-export function RowStage({ round, deal, roundIndex, env, api }: StageProps<OrderConfig, RowRound> & { deal: Deal }) {
+export function RowStage({ round, deal, env, api }: StageProps<OrderConfig, RowRound> & { deal: Deal }) {
   const { t } = useLocale();
   const { cards, tray } = deal;
   const table = useRef<HTMLDivElement>(null);
@@ -37,15 +37,20 @@ export function RowStage({ round, deal, roundIndex, env, api }: StageProps<Order
   const width = round.mode === 'words' ? Math.min(2.6, longest * LETTERS + AROUND) : Math.max(1, Math.min(1.45, longest * LETTERS + 0.3));
   const plan = size.width > 0 ? planRow({ width: size.width - 24, height: size.height - 28 }, { count: cards.length, width, ...(isTrain ? TRAIN : CATERPILLAR), max: 136 * env.scale, between: 12 }) : null;
 
-  const row = useRow({ table, count: cards.length, given: round.given, nameOf: (index) => cards[index].spoken, down: isDown, sings: true, isReady: plan !== null, env, api });
+  const nameOf = (index: number) => cards[index].spoken;
+  const ask = (before: number | undefined) => {
+    if (before !== undefined) return t(isTrain ? S.larger : S.after, { name: nameOf(before) });
+    return isTrain ? (isDown ? S.largest : S.smallest) : S.alphabet;
+  };
+  const names = cards.map(({ spoken }) => spoken).join(', ');
+  const saying = useRef<Promise<unknown>>(null);
+  const row = useRow({
+    table, count: cards.length, given: round.given, nameOf, tellOf: nameOf, ask, saying, down: isDown, sings: true, isReady: plan !== null, env, api,
+    // Seven numbers with three digits would take longer than the solution stays.
+    aloud: names.replace(/\D/g, '').length <= 12 ? names : undefined,
+  });
   const { filled, next, isWhole } = row;
   useEnding(isWhole, row.isSung, env, api);
-
-  // The direction is new, and nobody asks for it but the train.
-  const tellDirection = useEffectEvent(() => {
-    if (roundIndex > 0 && isDown) void api.say(t(S.down));
-  });
-  useEffect(() => tellDirection(), []);
 
   /** Whoever leads the row likes to be touched, too. */
   const greet = (leader: Element) => {
@@ -56,7 +61,7 @@ export function RowStage({ round, deal, roundIndex, env, api }: StageProps<Order
 
   const card = (index: number, isPlaced: boolean) => (
     <DragPiece id={cardId(index)} label={cards[index].spoken} disabled={isPlaced}>
-      <Tile state={!isPlaced && env.hint > 1 && index === next ? 'hint' : row.marks.of(cardId(index))} className="order-card">
+      <Tile state={!isPlaced && row.glows(index) ? 'hint' : row.marks.of(cardId(index))} className="order-card">
         <Face text={cards[index].text} dots={hasDots ? cards[index].value : 0} isWord={round.mode === 'words'} isTelling={env.hint > 0} />
       </Tile>
     </DragPiece>
@@ -67,13 +72,15 @@ export function RowStage({ round, deal, roundIndex, env, api }: StageProps<Order
     <DragArea
       env={env}
       api={{ sfx: api.sfx, announce: () => {} }}
-      onPick={(id) => void api.say(cards[Number(id.split('-')[1])].spoken)}
+      onPick={(id) => {
+        saying.current = api.say(nameOf(Number(id.split('-')[1])));
+      }}
       onDrop={row.drop}
       placeFor={row.placeFor}
       help={t(S.howTo)}
       className="order-stage"
     >
-      <div ref={table} className={cx('order-table', isTrain ? 'order-train' : 'order-caterpillar')} data-whole={isWhole || undefined} data-calm={env.reducedMotion || undefined}>
+      <div ref={table} className={cx('order-table', isTrain ? 'order-train' : 'order-caterpillar')} data-whole={filled.length === cards.length || undefined} data-held={env.held || undefined} data-calm={env.reducedMotion || undefined}>
         {plan && style && (
           <>
             <ol role="list" aria-label={t(S.row)} className="order-rows" style={style}>

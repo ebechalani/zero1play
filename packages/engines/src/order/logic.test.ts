@@ -1,7 +1,7 @@
 import { createRng, LANGS, stripTashkeel, type Difficulty, type Lang, type Rules } from '@zero1/core';
 import { ordersIn, unvowelledWords } from '@zero1/i18n';
 import { describe, expect, it } from 'vitest';
-import { deal, mayFollow, nextOf, writeNumber } from './deal.ts';
+import { deal, mayFollow, nextOf, restOf, writeNumber } from './deal.ts';
 import { HISTORY_LINES } from './history.ts';
 import { STORY_LINES } from './lines.ts';
 import { ALPHABETS, order, wordsOf, type OrderRound } from './logic.ts';
@@ -10,6 +10,7 @@ import { sceneOf } from './scenes/index.ts';
 import { SENTENCES } from './sentences.ts';
 import { HISTORIES, picturesOf, SENTENCES_PER_LEVEL, STORIES } from './tales.ts';
 import { lineOf } from './tell.ts';
+import { brightOf } from './useHint.ts';
 import { WORDS } from './words.ts';
 
 const LEVELS = [1, 2, 3] as const;
@@ -186,10 +187,45 @@ describe('stories', () => {
       for (const round of rounds) expect(deal(round, 'en', 'western').cards.length).toBeGreaterThanOrEqual(5);
     }
   });
+  it('are all told when a teacher has chosen them, short ones too', () => {
+    const levels = { 3: { count: 6, rounds: 2 } };
+    const rounds = game({ mode: 'story', stories: ['apple', 'cake'], levels }, { seed: 2, difficulty: 3 });
+    expect(rounds.map((round) => round.mode === 'story' && round.id)).toEqual(['apple', 'cake']);
+  });
   it('keep the order of a teacher', () => {
     const histories = ['space', 'braille'];
     const rounds = game({ mode: 'history', histories }, { seed: 4, rules: { shuffle: false, rounds: 3 } });
     expect(rounds.map((round) => round.mode === 'history' && round.id)).toEqual(['space', 'braille', 'space']);
+  });
+});
+
+describe('the friend', () => {
+  const said = (config: object, difficulty: Difficulty, round?: OrderRound) => order.instructions(order.schema.parse(config), difficulty, round).en ?? '';
+  it('says in every round in which direction the train goes', () => {
+    const down = { mode: 'numbers', levels: { 1: { down: 'down' } } };
+    expect(said(down, 1, game(down, { seed: 1 })[0])).toContain('from large to small');
+    for (const difficulty of LEVELS)
+      for (const round of game({}, { seed: 3, difficulty })) expect(said({}, difficulty, round)).toContain(round.mode === 'numbers' && round.down ? 'from large to small' : 'from small to large');
+  });
+  it('speaks of letters, and then of words', () => {
+    expect(LEVELS.map((level) => /letters as|words by/.exec(said({ mode: 'letters' }, level))?.[0])).toEqual(['letters as', 'letters as', 'words by']);
+  });
+});
+
+describe('help', () => {
+  it('leaves fewer bright cards than there are, as long as there is a choice', () => {
+    for (const left of [3, 4, 5, 8]) expect(brightOf(left)).toBeLessThan(left);
+    expect([1, 2].map(brightOf)).toEqual([2, 2]);
+  });
+  it('knows how every sentence ends, wherever a child began', () => {
+    for (const lang of LANGS)
+      for (const level of LEVELS)
+        SENTENCES[lang][level].forEach((orders, index) => {
+          const dealt = deal({ mode: 'sentence', level, index, seed: 5, given: 0 }, lang, 'western');
+          const right = new Set(orders);
+          for (const order of dealt.orders)
+            for (let done = 0; done < order.length; done++) expect(right).toContain([...order.slice(0, done), ...restOf(dealt, order.slice(0, done))].map((card) => dealt.cards[card].text).join(' '));
+        });
   });
 });
 

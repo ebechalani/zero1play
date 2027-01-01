@@ -273,6 +273,72 @@ check('Collect: fingers, tap mode, and one too many', game('Collect', '&level=2&
   await reported(table, ['attempt number: retry', ...SOLVED]);
 }, TOUCH);
 
+check('Collect: a menu opens while a thing of the basket is in the hand, and it falls back', game('Collect', '&level=1&round=2'), async (table) => {
+  const { page } = table;
+  await table.piece(0).click();
+  await hasInBasket(table, 1);
+  await table.settled();
+  await table.mouse(await table.at(table.piece(0)), { x: 40, y: 200 }, { release: false });
+  await page.waitForSelector('[data-lifted]');
+  // Another finger, or somebody leaves the app for a moment.
+  const pause = () => tool(table, 'Pause').evaluate((button) => button.click());
+  await pause();
+  await table.settled();
+  equal('in the basket', await table.whereIs('0'), 'basket');
+  equal('what was said', await said(table), ['1']);
+  await page.mouse.move(60, 220);
+  await page.mouse.up();
+  await pause();
+  equal('afterwards', [await table.whereIs('0'), await page.locator('[data-lifted]').count()], ['basket', 0]);
+});
+
+/* ---------- What is heard ---------- */
+
+/** The newest lines of the log, once one of them is this one. */
+const heardAfter = async (table, line, from = 0) => {
+  await table.page.waitForFunction(([line, from]) => [...document.querySelectorAll('.z1-harness-log li')].slice(from).some((each) => each.textContent === line), [line, from]);
+  return (await table.log()).slice(from);
+};
+
+check('the first hint says what to do, in every state', game('Count', '&level=1&round=1'), async (table) => {
+  const hint = table.page.locator('.z1-harness-top button');
+  await hint.click();
+  await heardAfter(table, 'say "Touch every picture and count."');
+  await tool(table, 'Start again').click();
+  await table.page.waitForFunction(() => !document.querySelector('[data-thing][data-lit]') && document.querySelector('.z1-harness-top button:enabled'));
+  for (let i = (await things(table).count()) - 1; i >= 0; i--) await things(table).nth(i).click();
+  await hint.click();
+  await heardAfter(table, 'say "The last number tells how many there are."');
+});
+
+check('Collect: the friend asks for the number, and the first hint says what is missing', game('Collect', '&level=1&round=2'), async (table) => {
+  const goal = await goalOf(table);
+  equal('the bubble', (await table.page.locator('.z1-harness-guide').textContent()).includes(`Put ${goal} into the basket.`), true);
+  await onTable(table).first().click();
+  await table.page.locator('.z1-harness-top button').click();
+  await heardAfter(table, `say "That makes 1. We need ${goal}."`);
+});
+
+check('the end of a round: first the sum is heard, then the round is over', game('Add', '&level=2'), async (table) => {
+  const [a, b] = (await table.page.locator('.count-sum > b').allTextContents()).map(Number);
+  await table.page.locator('.count-sum').click();
+  await heardAfter(table, `say "${a} plus ${b}"`);
+  const before = (await table.log()).length;
+  await tile(table, a + b).click();
+  equal('the end', (await heardAfter(table, 'complete', before)).filter((line) => line !== 'solved'), ['attempt number: correct', `say "${a} plus ${b} makes ${a + b}."`, 'complete']);
+});
+
+check('the numbers of the answer wait while a menu is open', game('Many', '&reveal=1'), async (table) => {
+  const isSaid = (n) => heardAfter(table, `say "${n}"`);
+  await isSaid(3);
+  await tool(table, 'Pause').click();
+  const before = (await said(table)).length;
+  await table.page.waitForTimeout(1500);
+  equal('behind the menu', (await said(table)).slice(before), []);
+  await tool(table, 'Pause').click();
+  await isSaid(29);
+});
+
 /* ---------- The answer ---------- */
 
 for (const name of ['Subtract', 'Collect']) {

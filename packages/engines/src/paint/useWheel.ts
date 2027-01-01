@@ -1,17 +1,25 @@
 // The wheel in its ring: turned by a finger, by keys or by itself.
-import { useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 import { STEP, useGameLoop } from '@zero1/engine-sdk';
 import { drawAll, roll, type Paper } from './flowers.ts';
 import type { ColorId } from './palette.ts';
-import { petalsOf, secondsFor, penAt, shiftFor, wheelAt, wholeWay, type Curve } from './wheels.ts';
+import { petalsOf, secondsFor, penAt, shiftFor, wheelAt, wholeWay, type Curve, type Stroke } from './wheels.ts';
 
 const TURN = 2 * Math.PI;
 /** Radians in a second: a finger pulls a wheel this fast at most, and keys turn it. */
 const FASTEST = 9;
 const KEY_PACE = 1.7;
+/** A tap without a turn: so far the wheel rolls by itself, and it is seen what it does. */
+const TAP_ROLL = 0.9;
+/** A line shorter than this is only a dot. */
+const SOMETHING = 0.2;
+const lengthOf = (stroke?: Stroke) => (stroke ? stroke.to - stroke.from : 0);
+/** Is there more than dots? */
+export const isPicture = (curves: readonly Curve[]) => curves.some(({ strokes }) => strokes.some((stroke) => lengthOf(stroke) > SOMETHING));
 const WAYS: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 /** Nobody draws more curves than this on one sheet. */
 const MOST = 80;
+const MOST_SHEETS = 5;
 
 export interface WheelOptions {
   canvas: RefObject<HTMLCanvasElement | null>;
@@ -36,8 +44,13 @@ export function useWheel({ canvas, gear, pen, ring, wheel, hole, color, isOff, s
   const [isHeld, setHeld] = useState(false);
   const [isTurning, setTurning] = useState(false);
   const [drawn, setDrawn] = useState(0);
-  const hand = useRef<{ last: number; pull: number } | null>(null);
+  const hand = useRef<{ last: number; pull: number; way: number } | null>(null);
   const keys = useRef(new Set<string>());
+  /** What is left of the way after a tap. */
+  const coast = useRef(0);
+  const [isCoasting, setCoasting] = useState(false);
+  /** The sheets before this one, so that a new sheet can be taken back. */
+  const sheets = useRef<{ curves: Curve[]; angle: number }[]>([]);
   /** The flower is closed. The wheel waits until somebody turns it once more. */
   const rests = useRef(false);
 
@@ -62,6 +75,10 @@ export function useWheel({ canvas, gear, pen, ring, wheel, hole, color, isOff, s
     if (pen.current) pen.current.style.transform = `translate(${(0.5 + tip.x * ring) * 100}%, ${(0.5 + tip.y * ring) * 100}%)`;
   };
 
+  const stopCoasting = () => {
+    coast.current = 0;
+    setCoasting(false);
+  };
   const moveBy = (step: number) => {
     if (rests.current) return;
     const curve = current();
@@ -69,8 +86,11 @@ export function useWheel({ canvas, gear, pen, ring, wheel, hole, color, isOff, s
     const before = angle.current;
     const next = Math.min(whole, Math.max(0, before + step));
     if (next === before) return;
+    const was = lengthOf(curve.strokes.at(-1));
     roll(paper(), curve, color, before, next);
     angle.current = next;
+    // From here on there is a picture, also while the wheel is still turning.
+    if (was <= SOMETHING && lengthOf(curve.strokes.at(-1)) > SOMETHING) setDrawn((count) => count + 1);
     const petal = whole / petalsOf(wheel);
     if (Math.floor(next / petal) !== Math.floor(before / petal)) onPetal(Math.max(1, Math.round(next / petal)));
     if (next === whole) {
@@ -80,13 +100,14 @@ export function useWheel({ canvas, gear, pen, ring, wheel, hole, color, isOff, s
       setPlaying(false);
       hand.current = null;
       setHeld(false);
+      stopCoasting();
       setDrawn((count) => count + 1);
       onClosed();
     }
   };
 
   useGameLoop({
-    runs: !isOff && (isPlaying || isHeld || isTurning),
+    runs: !isOff && (isPlaying || isHeld || isTurning || isCoasting),
     // Only what moves by itself is slower in a calm game. A finger is followed at once.
     speed: isHeld ? 1 : speed,
     step() {
@@ -96,6 +117,11 @@ export function useWheel({ canvas, gear, pen, ring, wheel, hole, color, isOff, s
         if (pull !== 0) moveBy(pull);
       } else if (keys.current.size > 0) {
         moveBy([...keys.current].reduce((sum, key) => sum + WAYS[key], 0) * KEY_PACE * STEP);
+      } else if (coast.current > 0) {
+        const step = Math.min(coast.current, KEY_PACE * STEP);
+        coast.current -= step;
+        moveBy(step);
+        if (coast.current <= 0) letGo();
       } else if (isPlaying) {
         moveBy((wholeWay(wheel) / secondsFor(wheel)) * STEP);
       }
@@ -110,7 +136,15 @@ export function useWheel({ canvas, gear, pen, ring, wheel, hole, color, isOff, s
   const letGo = () => {
     hand.current = null;
     setHeld(false);
+    stopCoasting();
     setDrawn((count) => count + 1);
+  };
+  const liftFinger = () => {
+    const isTap = hand.current !== null && hand.current.way < 0.05;
+    letGo();
+    if (!isTap) return;
+    coast.current = TAP_ROLL;
+    setCoasting(true);
   };
   const letKeysGo = () => {
     keys.current.clear();
@@ -118,11 +152,22 @@ export function useWheel({ canvas, gear, pen, ring, wheel, hole, color, isOff, s
     setDrawn((count) => count + 1);
   };
 
+  // A menu opens while a finger holds the wheel: it lets go, and nothing jumps when the menu closes.
+  useEffect(() => {
+    if (!isOff) return;
+    hand.current = null;
+    setHeld(false);
+    keys.current.clear();
+    setTurning(false);
+  }, [isOff]);
+
   return {
     isPlaying,
     /** Changes when the curves have changed. */
     drawn,
     curves,
+    /** There is a line, or a sheet before this one. */
+    canUndo: curves.current.some(({ strokes }) => strokes.length > 0) || sheets.current.length > 0,
     show,
     /** The canvas has another size, or something was taken away. */
     redraw() {
@@ -131,18 +176,27 @@ export function useWheel({ canvas, gear, pen, ring, wheel, hole, color, isOff, s
     },
     play(on: boolean) {
       rests.current = false;
+      stopCoasting();
       setPlaying(on);
       setDrawn(drawn + 1);
     },
     undo() {
-      const curve = curves.current.at(-1);
-      const stroke = curve?.strokes.pop();
-      if (!curve || !stroke) return;
-      angle.current = curve.strokes.at(-1)?.to ?? 0;
-      if (curve.strokes.length === 0) curves.current.pop();
+      const lines = curves.current.filter(({ strokes }) => strokes.length > 0);
+      const curve = lines.at(-1);
+      if (curve) {
+        curve.strokes.pop();
+        angle.current = curve.strokes.at(-1)?.to ?? 0;
+        curves.current = curve.strokes.length > 0 ? lines : lines.slice(0, -1);
+      } else {
+        const before = sheets.current.pop();
+        if (!before) return;
+        ({ curves: curves.current, angle: angle.current } = before);
+      }
       setDrawn(drawn + 1);
     },
+    /** A new sheet. It can be taken back as well: small fingers touch the wrong button. */
     clear() {
+      sheets.current = [...sheets.current, { curves: curves.current, angle: angle.current }].slice(-MOST_SHEETS);
       curves.current = [];
       angle.current = 0;
       setDrawn(drawn + 1);
@@ -153,7 +207,8 @@ export function useWheel({ canvas, gear, pen, ring, wheel, hole, color, isOff, s
         event.currentTarget.setPointerCapture(event.pointerId);
         setPlaying(false);
         rests.current = false;
-        hand.current = { last: angleOf(event), pull: 0 };
+        stopCoasting();
+        hand.current = { last: angleOf(event), pull: 0, way: 0 };
         setHeld(true);
       },
       onPointerMove(event: PointerEvent<HTMLElement>) {
@@ -161,9 +216,9 @@ export function useWheel({ canvas, gear, pen, ring, wheel, hole, color, isOff, s
         const now = angleOf(event);
         // The short way around, also from the end of the circle to its beginning.
         const by = ((now - hand.current.last + 3 * Math.PI) % TURN) - Math.PI;
-        hand.current = { last: now, pull: hand.current.pull + by };
+        hand.current = { last: now, pull: hand.current.pull + by, way: hand.current.way + Math.abs(by) };
       },
-      onPointerUp: letGo,
+      onPointerUp: liftFinger,
       onPointerCancel: letGo,
       onBlur: letKeysGo,
       onKeyDown(event: KeyboardEvent<HTMLElement>) {

@@ -10,7 +10,7 @@ import './music.css';
 
 export function Stage({ round, ...rest }: StageProps<MusicConfig, MusicRound>) {
   return (
-    <div className="mu-room" style={{ '--z1-speed': rest.env.speed } as CSSProperties}>
+    <div className="mu-room" data-held={rest.env.held || undefined} style={{ '--z1-speed': rest.env.speed } as CSSProperties}>
       {stageOf({ round, ...rest })}
     </div>
   );

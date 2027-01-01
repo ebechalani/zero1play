@@ -3,7 +3,7 @@ import { useLocale } from '@zero1/i18n';
 import { Staff, useNoteNames, type Clef } from '../kit/music/index.ts';
 import { NOTE_ROOM, placeX, staffBox } from '../kit/music/staff.ts';
 import type { MusicConfig, MusicRound } from './logic.ts';
-import { S, SONG_TITLES } from './strings.ts';
+import { S, shortName, SONG_TITLES } from './strings.ts';
 import { tuneOf } from './tunes.ts';
 import './music.css';
 
@@ -70,7 +70,7 @@ function PaperStaff({ clef, pitches, beats, given, places, isDrawing }: Row & { 
       <div className="mu-print-names">
         {pitches.map((pitch, index) => (
           <span key={index} style={{ left: `${placeX(index) * unit}mm`, width: `${NOTE_ROOM * unit}mm`, marginLeft: `${(-NOTE_ROOM / 2) * unit}mm` }}>
-            {isDrawing ? <b>{nameOf(pitch)}</b> : <AnswerBox size={BOX}>{nameOf(pitch)}</AnswerBox>}
+            {isDrawing ? <b>{shortName(pitch, nameOf)}</b> : <AnswerBox size={BOX}>{nameOf(pitch)}</AnswerBox>}
           </span>
         ))}
       </div>

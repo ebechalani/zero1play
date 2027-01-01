@@ -142,13 +142,14 @@ export const paint: EngineLogic<PaintConfig, PaintRound> = {
       id: 'stamps',
       label: text('Stamps', 'Tampons', 'أختام'),
       help: text(
-        'Children can stamp these pictures onto their painting. Without any, there are stars, hearts and flowers.',
-        'Les enfants peuvent tamponner ces images sur leur peinture. Sans image, il y a des étoiles, des cœurs et des fleurs.',
-        'يستطيع الأطفال أن يختموا بهذه الصور على لوحتهم. وإن لم توجد صور، تظهر نجوم وقلوب وزهور.',
+        'Children can stamp these pictures onto their painting: at most as many at a time as there are colours. Without any, there are stars, hearts and flowers.',
+        'Les enfants peuvent tamponner ces images sur leur peinture : au plus autant à la fois que de couleurs. Sans image, il y a des étoiles, des cœurs et des fleurs.',
+        'يستطيع الأطفال أن يختموا بهذه الصور على لوحتهم، ولا يزيد عددها في كل مرة على عدد الألوان. وإن لم توجد صور، تظهر نجوم وقلوب وزهور.',
       ),
       kinds: PICTURE_KINDS,
       min: 0,
       max: 40,
+      needs: (config) => (isCanvas(config) ? 0 : null),
       get: (config) => config.stampIds,
       set: (config, stampIds) => ({ ...config, stampIds }),
     },
@@ -163,6 +164,7 @@ export const paint: EngineLogic<PaintConfig, PaintRound> = {
       kinds: ['background'],
       min: 0,
       max: 8,
+      needs: ({ mode }) => (mode === 'free' ? 0 : null),
       get: (config) => config.sceneIds,
       set: (config, sceneIds) => ({ ...config, sceneIds }),
     },
@@ -251,8 +253,19 @@ export const paint: EngineLogic<PaintConfig, PaintRound> = {
     },
   ],
 
-  validate: ({ mode, paper, sceneIds }) =>
-    mode === 'free' && paper === 'scene' && sceneIds.length === 0
+  validate: ({ mode, paper, sceneIds }) => {
+    if (paper !== 'scene' || mode === 'color-in') return [];
+    if (mode !== 'free') {
+      return [{
+        level: 'warning',
+        message: text(
+          'Scenes lie under the sheet only in free painting. Here children work on white paper.',
+          'Les décors n’apparaissent qu’en peinture libre. Ici, les enfants travaillent sur du papier blanc.',
+          'لا تظهر المشاهد تحت الورقة إلا في الرسم الحر. هنا يعمل الأطفال على ورقة بيضاء.',
+        ),
+      }];
+    }
+    return sceneIds.length === 0
       ? [{
           level: 'warning', slotId: 'scenes',
           message: text(
@@ -261,7 +274,8 @@ export const paint: EngineLogic<PaintConfig, PaintRound> = {
             'اختر مشهدًا، وإلا بدأ الرسم على ورقة بيضاء.',
           ),
         }]
-      : [],
+      : [];
+  },
   plan: (config, ctx) => {
     const level = forLevel(config.levels, ctx.difficulty);
     const rounds = clamp(ctx.rules.rounds ?? level.rounds, 1, 50);

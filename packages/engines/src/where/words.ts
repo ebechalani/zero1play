@@ -41,14 +41,32 @@ export function theArabic(name: string): string | null {
 export function objectArabic(name: string): string | null {
   const word = theArabic(name);
   if (!word) return null;
-  const isLong = /[اىوي]$/.test(word) && !/\u0652[وي]$/.test(word);
-  return isLong || /[\u064E-\u0650\u0652]$/.test(word) ? word : `${word}\u064E`;
+  return isVoweled(word) ? word : `${word}\u064E`;
 }
+const isVoweled = (word: string) => (/[اىوي]$/.test(word) && !/\u0652[وي]$/.test(word)) || /[\u064E-\u0650\u0652]$/.test(word);
+
+/**
+ * Two words that belong together, such as "قَلَمُ رَصَاص": the second one takes the article, and the first one has the
+ * ending of its place in the sentence. Names stay as they are. Null for everything else.
+ */
+function pairArabic(name: string, isObject: boolean): string | null {
+  const [, first, second] = /^(\S+)\u064F (\S+)$/.exec(name.trim()) ?? [];
+  const owner = second && !NAMES.includes(second) ? theArabic(second) : null;
+  if (!owner) return null;
+  return isObject ? `${first}\u064E ${isVoweled(owner) ? owner : `${owner}\u0650`}` : `${first}\u064F ${owner}`;
+}
+/** The rainbow of Quzah, the tower of Eiffel, and the sign "stop!". */
+const NAMES = ['قُزَح', 'إِيفِل', 'قِفْ'];
+
+/** "الْقِطَّة" or "قَلَمُ الرَّصَاص": what is asked for. Null when nobody can be sure. */
+export const definiteArabic = (name: string) => theArabic(name) ?? pairArabic(name, false);
+/** "الْقِطَّةَ" or "قَلَمَ الرَّصَاصِ": what is put somewhere. */
+export const definiteObject = (name: string) => objectArabic(name) ?? pairArabic(name, true);
 
 /** How a name fits into a sentence. Only things that are counted have a plural in the library. */
 export function kindOf({ kind, name, plural }: Pick<Resource, 'kind' | 'name' | 'plural'>, lang: Lang): NameKind {
   if (!plural?.[lang]) return kind === 'character' ? 'called' : 'plain';
-  if (lang === 'ar') return theArabic(name.ar ?? '') ? 'the' : 'plain';
+  if (lang === 'ar') return definiteArabic(name.ar ?? '') ? 'the' : 'plain';
   // "Sheep" are also called "sheep", and "ours" in French "ours". Only what never changes in both languages is always plural.
   const isSame = (one: 'en' | 'fr') => name[one] === plural[one];
   return isSame('en') && isSame('fr') ? 'many' : 'the';
@@ -63,11 +81,11 @@ const nameIn = (resource: Resource, kind: NameKind, lang: Lang, change: (name: s
 /** "Where is the cat?" */
 export function questionFor(resource: Resource, lang: Lang, say: Say): string {
   const kind = kindOf(resource, lang);
-  return say(QUESTIONS[kind], { name: say(nameIn(resource, kind, lang, theArabic)) });
+  return say(QUESTIONS[kind], { name: say(nameIn(resource, kind, lang, definiteArabic)) });
 }
 
 /** "Put the cat under the table." */
 export function wishFor(resource: Resource, world: World, place: PlaceId, lang: Lang, say: Say): string {
   const kind = kindOf(resource, lang);
-  return say(WISHES[kind], { name: say(nameIn(resource, kind, lang, objectArabic)), place: wordsFor(world, place, say) });
+  return say(WISHES[kind], { name: say(nameIn(resource, kind, lang, definiteObject)), place: wordsFor(world, place, say) });
 }

@@ -98,6 +98,62 @@ check('the solution fills the row by itself', demo('Sentence', '&level=2&reveal=
   equal('reports', await attempts(table), []);
 });
 
+check('a second hint shows one card, and the next one has to be found again', demo('Numbers'), async (table) => {
+  const hint = table.page.locator('.z1-harness-bar button').first();
+  const bright = () => table.page.locator('[data-card]:not([data-dim]) [data-piece]').count();
+  await hint.click();
+  equal('cards that stay bright out of three', await bright(), 2);
+  await isLogged(table, 'say "Which number comes next, after 1?"');
+  await hint.click();
+  equal('the card that glows', await table.page.locator('[data-state="hint"]').count(), 1);
+  await isLogged(table, 'say "2"');
+  await table.piece(card(1)).click();
+  await isIn(table, 1);
+  await table.settled();
+  equal('cards that glow after it', await table.page.locator('[data-state="hint"]').count(), 0);
+});
+
+for (const [name, more] of [['Longest', ''], ['Sentence', '&level=3'], ['Own', '']])
+  check(`the longest solution is over before the player goes on, also at half speed: ${name}`, demo(name, `${more}&speed=0.5`), async (table) => {
+    const took = await table.page.evaluate(async () => {
+      document.querySelector('.z1-harness-bar [aria-label="Show answer"]').click();
+      const since = performance.now();
+      while (document.querySelector('[data-card] [data-piece], [data-flying]') && performance.now() - since < 15000) await new Promise(requestAnimationFrame);
+      return performance.now() - since;
+    });
+    truthy(`it took ${Math.round(took)} ms`, took < 6900);
+    truthy('nobody reads it out', name === 'Longest' || (await table.log()).some((line) => line.startsWith('say "') && line.endsWith('."')));
+  });
+
+/* ---------- The menu ---------- */
+
+/** Puts all cards down, and opens the menu in the same moment. */
+const finishBehindMenu = async (table, last) => {
+  await tapQuickly(table, Array.from({ length: last }, (_, i) => i + 1));
+  await isIn(table, last);
+  await table.page.evaluate(() => document.querySelector('.z1-harness-bar [aria-label="Pause"]').click());
+  await table.page.waitForTimeout(300);
+};
+
+check('the song of the train waits behind a menu', demo('Numbers'), async (table) => {
+  await finishBehindMenu(table, 3);
+  const before = await table.log();
+  await table.page.waitForTimeout(5500);
+  equal('what happened behind the menu', (await table.log()).slice(before.length), []);
+  await table.page.getByRole('button', { name: 'Pause' }).click();
+  await isLogged(table, 'complete');
+  const notes = (await table.log()).slice(before.length).filter((line) => line.endsWith('marimba'));
+  equal('the song is whole', notes.length, 4);
+});
+
+check('the film waits behind a menu', demo('Story'), async (table) => {
+  await finishBehindMenu(table, 3);
+  await table.page.waitForTimeout(5500);
+  equal('the film', await table.page.locator('.order-film').count(), 0);
+  await table.page.getByRole('button', { name: 'Pause' }).click();
+  await table.page.locator('.order-film').waitFor();
+});
+
 /* ---------- Words ---------- */
 
 check('keys alone make a sentence, and the focus is never lost', demo('Sentence'), async (table) => {

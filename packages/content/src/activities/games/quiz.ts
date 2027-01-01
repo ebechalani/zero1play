@@ -10,10 +10,10 @@ const QUESTIONS = {
     'Two of us want the same ball. What is a good idea? = We take turns. / We hide the ball. / We eat the ball.',
     'Where do we put paper that nobody needs any more? = into the paper bin / under the teacher’s chair / into the fish tank',
     'What do we do when we want to say something in class? = We raise a hand. / We climb onto the table. / We ring a cow bell.',
-    'What belongs in a school bag? = books and pencils / a sleeping cat / three buckets of sand',
+    'What belongs in a school bag? = books and pencils / a sleeping cat / three buckets of sand / a pot of soup / a bicycle / a snowman',
     'A new child comes into our class. What do we say? = Welcome, come and play! / This is our chair! / Nothing at all',
     'What do we do when we have made a mistake? = We try again. / We never write again. / We blame the pencil.',
-    'How many days of the week are there? = 7 / 5 / 10 / 12',
+    'How many days of the week are there? = 7 / 5 / 10 / 12 / 6 / 8',
   ],
   fr: [
     'Que dit-on quand quelqu’un nous aide ? = Merci ! / Bonne nuit ! / Attention à l’éléphant !',
@@ -22,10 +22,10 @@ const QUESTIONS = {
     'Deux enfants veulent le même ballon. Quelle est la bonne idée ? = Jouer chacun son tour. / Cacher le ballon. / Manger le ballon.',
     'Où met-on le papier dont on n’a plus besoin ? = dans la corbeille à papier / sous la chaise de la maîtresse / dans l’aquarium',
     'Que fait-on pour prendre la parole en classe ? = On lève la main. / On grimpe sur la table. / On sonne une cloche de vache.',
-    'Que met-on dans son cartable ? = des livres et des crayons / un chat qui dort / trois seaux de sable',
+    'Que met-on dans son cartable ? = des livres et des crayons / un chat qui dort / trois seaux de sable / une marmite de soupe / un vélo / un bonhomme de neige',
     'Une nouvelle élève arrive dans la classe. Que lui dit-on ? = Bienvenue, viens jouer ! / C’est notre chaise ! / Rien du tout',
     'Que fait-on quand on s’est trompé ? = On essaie encore. / On n’écrit plus jamais. / On gronde le crayon.',
-    'Combien de jours y a-t-il dans une semaine ? = 7 / 5 / 10 / 12',
+    'Combien de jours y a-t-il dans une semaine ? = 7 / 5 / 10 / 12 / 6 / 8',
   ],
   ar: [
     'مَاذَا نَقُولُ لِمَنْ يُسَاعِدُنَا؟ = شُكْرًا! / تُصْبِحُونَ عَلَى خَيْر! / اِنْتَبِهُوا إِلَى الْفِيل!',
@@ -34,10 +34,10 @@ const QUESTIONS = {
     'طِفْلَانِ يُرِيدَانِ الْكُرَةَ نَفْسَهَا. مَا الْفِكْرَةُ الْجَيِّدَة؟ = نَلْعَبُ بِالتَّنَاوُب / نُخَبِّئُ الْكُرَة / نَأْكُلُ الْكُرَة',
     'أَيْنَ نَضَعُ الْوَرَقَ الَّذِي لَا نَحْتَاجُ إِلَيْه؟ = فِي سَلَّةِ الْوَرَق / تَحْتَ كُرْسِيِّ الْمُعَلِّمَة / فِي حَوْضِ السَّمَك',
     'مَاذَا نَفْعَلُ لِنَتَكَلَّمَ فِي الصَّفّ؟ = نَرْفَعُ يَدَنَا / نَصْعَدُ عَلَى الطَّاوِلَة / نَقْرَعُ جَرَسَ بَقَرَة',
-    'مَاذَا نَضَعُ فِي الْحَقِيبَةِ الْمَدْرَسِيَّة؟ = كُتُبًا وَأَقْلَامًا / قِطَّةً نَائِمَة / ثَلَاثَةَ دِلَاءٍ مِنَ الرَّمْل',
+    'مَاذَا نَضَعُ فِي الْحَقِيبَةِ الْمَدْرَسِيَّة؟ = كُتُبًا وَأَقْلَامًا / قِطَّةً نَائِمَة / ثَلَاثَةَ دِلَاءٍ مِنَ الرَّمْل / قِدْرَ حَسَاء / دَرَّاجَة / رَجُلَ ثَلْج',
     'وَصَلَتْ تِلْمِيذَةٌ جَدِيدَةٌ إِلَى صَفِّنَا. مَاذَا نَقُولُ لَهَا؟ = أَهْلًا بِكِ، لِنَلْعَبْ مَعًا! / هٰذَا كُرْسِيُّنَا! / لَا نَقُولُ شَيْئًا',
     'مَاذَا نَفْعَلُ عِنْدَمَا نُخْطِئ؟ = نُحَاوِلُ مِنْ جَدِيد / لَا نَكْتُبُ أَبَدًا / نَلُومُ الْقَلَم',
-    'كَمْ يَوْمًا فِي الْأُسْبُوع؟ = 7 / 5 / 10 / 12',
+    'كَمْ يَوْمًا فِي الْأُسْبُوع؟ = 7 / 5 / 10 / 12 / 6 / 8',
   ],
 };
 

@@ -306,6 +306,13 @@
     animation: jig-shine calc(1100ms / var(--z1-speed, 1)) ease-in-out calc(760ms / var(--z1-speed, 1)) both;
   }
 
+  /* Behind a menu everything stands still. */
+  .jig-frame[data-held],
+  .jig-frame[data-held] *,
+  .jig-frame[data-held] ~ * * {
+    animation-play-state: paused !important;
+  }
+
   /* ---------- Paper ---------- */
 
   .jig-sheet {

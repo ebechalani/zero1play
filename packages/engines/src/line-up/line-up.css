@@ -182,6 +182,11 @@
     }
   }
 
+  /* Behind a menu everything stands still. The sound of a piece belongs to the end of its fall, so it waits too. */
+  :is(.lu-tray, .lu-stand)[data-held] :is(.lu-drop, .lu-ghost, .lu-fall, .lu-hang, .lu-beam) {
+    animation-play-state: paused;
+  }
+
   /* ---------- Motion ---------- */
 
   @keyframes lu-put {

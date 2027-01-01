@@ -51,8 +51,9 @@ const LENGTHS: Record<Steering, number> = { tanks: 150, propeller: 205, rudder: 
 export function seaScene(round: DiveRound): SeaScene {
   const rng = createRng(round.seed);
   const between = (min: number, max: number) => min + rng.next() * (max - min);
-  const length = LENGTHS[round.steering] + (round.cave ? 60 : 0);
   const isCalm = round.steering === 'tanks';
+  // After the cave there has to be room to rise or to sink to the gate.
+  const length = LENGTHS[round.steering] + (round.cave ? (isCalm ? 90 : 60) : 0);
   const gate = { x: length - 14, y: between(26, 56) };
   const start = { x: 16, y: between(24, 36) };
   const caveAt = round.cave ? length * between(0.42, 0.5) : null;

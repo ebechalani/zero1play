@@ -70,6 +70,12 @@ describe('tunes to read', () => {
   it('keeps to the number of notes that a teacher allows, if there is anything so short', () => {
     for (const level of LEVELS) expect(songsFor([], level, 5).flat().every(({ notes }) => notes.length <= 5)).toBe(true);
   });
+  it('plays the shortest lines when nothing is as short as the teacher wishes', () => {
+    for (const song of SONGS) {
+      const least = Math.min(...TUNES.filter((tune) => tune.song === song).map(({ notes }) => notes.length));
+      for (const level of LEVELS) expect(songsFor([song], level, 2).flat().every(({ notes }) => notes.length === least)).toBe(true);
+    }
+  });
   it('ends a song with its last line, also when there is no time for all of it', () => {
     const lines = TUNES.filter(({ song, level }) => song === 'twinkle' && level === 3);
     expect(linesFor(lines, 4).map(({ id }) => id)).toEqual(['twinkle-3-1', 'twinkle-3-2', 'twinkle-3-3', 'twinkle-3-6']);
@@ -100,6 +106,12 @@ describe('a rhythm', () => {
   });
   it('lets the ball land on every beat and in every pause', () => {
     expect(landingsOf('Ls-L')).toEqual([{ at: 0, middle: 1, sign: 'L' }, { at: 2, middle: 2.5, sign: 's' }, { at: 3, middle: 4, sign: '-' }, { at: 5, middle: 6, sign: 'L' }]);
+  });
+  it('takes rhythms of an easier level when a teacher allows only a few beats', () => {
+    const patterns = plan('rhythm', 3, 1, { levels: { 3: { notes: 4, rounds: 6 } } }).map(({ pattern }) => pattern);
+    expect(patterns.every((pattern) => RHYTHMS[2].includes(pattern) && countBeats(pattern) <= 4)).toBe(true);
+    expect(new Set(patterns).size).toBeGreaterThanOrEqual(3);
+    expect(plan('rhythm', 2, 1, { levels: { 2: { notes: 3, rounds: 1 } } })[0]!.pattern).toBe('ssL');
   });
   it('has the promised number of beats', () => {
     expect(RHYTHMS[1].every((pattern) => countBeats(pattern) >= 3 && countBeats(pattern) <= 4)).toBe(true);

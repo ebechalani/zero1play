@@ -10,6 +10,8 @@ const games: ActivitySeed[] = [
   {
     id: 'the-crane-driver', world: 'robotics-factory', template: 'build-like-the-plan', ages: [6, 11], level: 2, skills: ['machines', 'plan-a-path', 'spatial'],
     title: text('At the controls', 'Aux commandes', 'فِي مَقْعَدِ الْقِيَادَة'),
+    // Larger yards than the little crane has, and posts from the beginning.
+    preset: { levels: { 1: { cols: 4, rows: 3, things: 3, posts: 2 }, 2: { cols: 5, rows: 4, things: 5, posts: 3 }, 3: { cols: 6, rows: 4, things: 7, posts: 5, rounds: 3 } } },
     resources: ['truck', 'motor', 'tractor', 'robot-arm', 'helicopter', 'magnet', 'train', 'antenna', 'fire-truck', 'screwdriver'],
   },
   {
