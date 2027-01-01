@@ -107,6 +107,16 @@ describe('the portal', () => {
     await screen.findByText('No themes yet');
   }, 60_000);
 
+  it('says who made Zero1 Play, before and after signing in', async () => {
+    const CREDIT = 'Created by Eddy Bachaalany for Zero1 Education';
+    await openPortal('/collections', NOTHING);
+    await screen.findByText(CREDIT);
+    cleanup();
+    render(<App backend={{ ...createMemoryBackend(), currentUser: async () => null }} />);
+    await screen.findByText(CREDIT);
+    await screen.findByLabelText('Password');
+  });
+
   it('opens content that an older version of the portal has saved', async () => {
     const backend = createMemoryBackend();
     // Collections did not always have a colour or a season.

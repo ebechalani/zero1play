@@ -2,6 +2,8 @@
 
 *Little minds. Big discoveries.*
 
+Created by Eddy Bachaalany for Zero1 Education.
+
 An educational universe for children aged 3 to 12, in English, French and Arabic. It runs in
 a browser or as an installed app, needs no account, and works without the internet. Teachers
 make their own activities without writing code. The owners of Zero1 Education publish new

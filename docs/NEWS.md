@@ -21,6 +21,7 @@ parents: what is possible now, and not how it was built. The newest version stan
 - **Clearer round pictures on the islands:** what a game is about now stands in the middle, such as the horse of
   a chess game. In Arabic, games with letters show Arabic letters.
 - **A new picture, the submarine.** It dives in **Land, water or air?** and can be used in your own games.
+- **The start page says who made the app:** Eddy Bachaalany, for Zero1 Education.
 
 ## 0.7.0
 

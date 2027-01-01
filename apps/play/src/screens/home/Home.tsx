@@ -24,6 +24,7 @@ import './home.css';
 /** The first thing anybody sees: the world of Zero and One, and five ways into it. */
 export function Screen() {
   const app = useApp();
+  const { t } = useLocale();
   const player = usePlayer();
   const welcomed = useSettings((settings) => settings.welcomed);
   const isCalm = useSettings(prefersReducedMotion);
@@ -42,9 +43,12 @@ export function Screen() {
     <main ref={root} className="home" data-waiting={isWaiting || undefined} data-opening={(!isWaiting && opening) || undefined} data-resting={isResting || undefined}>
       <div className="home-scene" inert={isWaiting}>
         <Land onDrawn={onDrawn} />
-        <h1 ref={logo} className="home-at home-logo">
-          <Logo sticker />
-        </h1>
+        <div className="home-at home-logo">
+          <h1 ref={logo}>
+            <Logo sticker />
+          </h1>
+          <p className="home-credit">{t(K.createdBy)}</p>
+        </div>
         {!welcomed ? (
           <>
             <ComingPlaces />

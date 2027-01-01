@@ -10,6 +10,7 @@ body { overflow: hidden; background: var(--color-paper); }
 .portal-brand .portal-logo { width: 8.5rem; height: auto; }
 .portal-side nav { display: grid; align-content: start; gap: 1.125rem; padding: 0.25rem 0.875rem 1.5rem; overflow: auto; }
 .portal-side nav > div { display: grid; gap: 0.125rem; }
+.portal-credit { margin: 0 0.875rem; color: var(--color-ink-3); font-size: 0.875rem; text-wrap: balance; }
 .portal-side h2 { margin: 0 0 0.25rem 0.875rem; color: var(--color-ink-3); font-family: var(--font-body); font-size: 0.875rem; font-weight: 700; }
 [dir='rtl'] .portal-side h2 { margin: 0 0.875rem 0.25rem 0; }
 .portal-link { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; padding: 0.25rem 0.375rem; border-radius: 1.5rem; color: var(--color-ink); font-weight: 700; line-height: 1.2; text-decoration: none; }
@@ -93,6 +94,7 @@ body { overflow: hidden; background: var(--color-paper); }
 .sign-in h1 + p { margin-top: -0.75rem; }
 .sign-in .sign-in-problem { padding: 0.75rem 1rem; border-radius: 0.875rem; background: var(--color-coral-soft); color: var(--color-coral-shade); font-weight: 700; }
 .sign-in .sign-in-demo { padding: 0.75rem 1rem; border-radius: 0.875rem; background: var(--color-yellow-soft); color: var(--color-ink); font-size: 0.9375rem; text-align: start; overflow-wrap: anywhere; }
+.sign-in .sign-in-credit { color: var(--color-ink-3); font-size: 0.875rem; text-align: center; text-wrap: balance; }
 .sign-in-zero { justify-self: end; width: min(15rem, 100%); height: auto; }
 .sign-in-one { justify-self: start; width: min(15rem, 100%); height: auto; }
 @media (width < 56rem) { .sign-in { grid-template-columns: minmax(0, 26rem); justify-content: center; } .sign-in > svg { display: none; } }

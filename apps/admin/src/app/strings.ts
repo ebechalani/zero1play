@@ -12,6 +12,12 @@ export const S = defineStrings('admin.app', {
 
   // Sign in
   signIn: { en: 'Sign in', fr: 'Se connecter', ar: 'تسجيل الدخول' },
+  /** Names are not cut in two at the end of a line. */
+  createdBy: {
+    en: 'Created by Eddy Bachaalany for Zero1 Education',
+    fr: 'Créé par Eddy Bachaalany pour Zero1 Education',
+    ar: 'من ابتكار Eddy Bachaalany لمؤسسة Zero1 Education',
+  },
   signInText: { en: 'For the owners of Zero1 Education.', fr: 'Réservé aux propriétaires de Zero1 Education.', ar: 'لأصحاب Zero1 Education.' },
   email: { en: 'Email', fr: 'E-mail', ar: 'البريد الإلكتروني' },
   password: { en: 'Password', fr: 'Mot de passe', ar: 'كلمة المرور' },

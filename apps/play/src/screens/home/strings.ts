@@ -2,6 +2,12 @@ import { defineStrings } from '@zero1/i18n';
 
 /** Seen and heard by children. Arabic is fully vowelled. */
 export const K = defineStrings('app.home', {
+  /** Under the name of the app. Nobody is cut in two at the end of a line. */
+  createdBy: {
+    en: 'Created by Eddy Bachaalany for Zero1 Education',
+    fr: 'Créé par Eddy Bachaalany pour Zero1 Education',
+    ar: 'مِنِ ابْتِكَارِ Eddy Bachaalany لِمُؤَسَّسَةِ Zero1 Education',
+  },
   places: { en: 'Where to go', fr: 'Où aller', ar: 'إِلَى أَيْنَ نَذْهَب؟' },
   create: { en: 'Create', fr: 'Créer', ar: 'إِنْشَاء' },
   activities: { en: 'My activities', fr: 'Mes activités', ar: 'أَنْشِطَتِي' },

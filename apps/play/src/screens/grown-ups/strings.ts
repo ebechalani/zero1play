@@ -242,7 +242,11 @@ export const S = defineStrings('app.settings', {
 
   // About
   appVersion: { en: 'Version {version}', fr: 'Version {version}', ar: 'الإصدار {version}' },
-  madeBy: { en: 'Made by Zero1 Education', fr: 'Créé par Zero1 Education', ar: 'من إنتاج Zero1 Education' },
+  madeBy: {
+    en: 'Created by Eddy Bachaalany for Zero1 Education',
+    fr: 'Créé par Eddy Bachaalany pour Zero1 Education',
+    ar: 'من ابتكار Eddy Bachaalany لمؤسسة Zero1 Education',
+  },
   offlineYes: { en: 'Works without the internet', fr: 'Fonctionne sans internet', ar: 'يعمل من دون إنترنت' },
   offlineYesText: { en: 'This device can start Zero1 Play without a connection.', fr: 'Cet appareil peut démarrer Zero1 Play sans connexion.', ar: 'يمكن لهذا الجهاز تشغيل زيرو ون بلاي من دون اتصال.' },
   offlineNo: { en: 'Needs the internet to start', fr: 'A besoin d’internet pour démarrer', ar: 'يحتاج إلى الإنترنت عند التشغيل' },

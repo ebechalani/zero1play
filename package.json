@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Zero1 Play: a standalone, offline-first educational universe for children aged 3 to 12.",
+  "author": "Eddy Bachaalany for Zero1 Education",
   "type": "module",
   "engines": {
     "node": ">=24"

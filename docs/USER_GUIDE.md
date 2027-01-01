@@ -4,6 +4,8 @@ Zero1 Play is a collection of small learning games for children aged 3 to 12, in
 and Arabic. It has no advertisements and asks for no account. Once it is installed, it works
 without the internet, and everything a child does stays on the device.
 
+Created by Eddy Bachaalany for Zero1 Education.
+
 | I want to… | Go to |
 | --- | --- |
 | get the app onto a computer or a tablet | [1. Choose your file](#1-choose-your-file), then the chapter for your device: [Windows](#2-windows), [Mac](#3-mac), [Android](#4-android-tablet), [Linux](#5-linux), [iPad or browser](#6-ipad-chromebook-or-nothing-to-install) |

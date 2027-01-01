@@ -232,8 +232,11 @@
 
 /* ---------- where everything stands ---------- */
 
-.home-logo { --x: 50; --y: 21.5; --w: 290; margin: 0; transition: opacity 240ms; }
-.home-logo > img { width: 100%; }
+.home-logo { --x: 50; --y: 21.5; --w: 290; transition: opacity 240ms; }
+.home-logo > h1 { margin: 0; }
+.home-logo img { width: 100%; }
+/* Like the name on the cover of a book. It hangs below the logo and goes wherever the logo goes. */
+.home-credit { position: absolute; inset-block-start: 100%; inset-inline-start: 50%; width: max-content; margin: 0.15em 0 0; translate: calc(-50% * var(--dir)); font-size: max(1rem, calc(var(--u) * 16)); font-weight: 600; line-height: 1.25; text-align: center; text-wrap: balance; pointer-events: none; }
 .home-play { --x: 50; --y: 89; --w: 290; }
 .home-all { --x: 50; --y: 99; }
 .home-zero { --x: 31.6; --y: 91; --w: 296; }
@@ -293,6 +296,8 @@
   .home-say:has(.home-faces) { --y: 50.4; justify-content: space-between; width: calc(var(--u) * 474); }
   .home-say:has(.home-faces) .home-bubble { margin-block-end: calc(var(--u) * 66); --tail: 1.25rem; }
   .home-scene:has(.home-faces) .home-logo { --x: 46; --y: 17; }
+  .home-credit { max-width: 15em; }
+  .home-scene:has(.home-faces) .home-credit { display: none; }
   .home-faces { display: grid; grid-template-columns: 1fr 1fr; }
   .home-carry, .home-one-says { --x: 82; --y: 49; --card: 262; }
   .home-carry { --most: max(18px, calc(var(--u) * 20)); }
@@ -326,6 +331,7 @@
   .home-sign { --sign: 18; font-size: min(max(1.125rem, calc(var(--u) * var(--sign))), max(18px, 4.9cqw)); }
   .home-play .home-sign { --sign: 32; font-size: min(max(1.75rem, calc(var(--u) * var(--sign))), max(28px, 9.6cqw)); }
   .home-logo { --y: 18.4; --w: 172; }
+  .home-credit { margin: 0; font-size: 0.875rem; line-height: 1.15; }
   .home-play { --y: 47.2; --w: 178; }
   .home-all { display: none; }
   .home-zero { --x: 17.6; --y: 46.8; --w: 152; }
@@ -345,6 +351,7 @@
   .home-say:has(.home-faces) .home-bubble { margin: 0; padding: 0.5rem 0.5rem 0.4rem; }
   .home-faces { display: flex; gap: 0; margin-block-start: 0.25rem; }
   .home-scene:has(.home-faces) .home-logo { --x: 19; --y: 8.8; --w: 124; }
+  .home-scene:has(.welcome-languages, .welcome-companion) .home-credit { display: none; }
   .home-scene:has(.home-faces) .home-play { --y: 50.4; }
   .home-scene:has(.home-faces) .home-friend { --y: 50; }
   /* They hang below the word of the big button, so more lines never cover it. */
@@ -394,6 +401,11 @@
   .welcome-actions .z1-toy { --cap: 3rem; font-size: 1.125rem; }
 }
 
+/* With large letters a phone has no room for it. The page about the app says it as well. */
+@container home (width < 21rem) or (height < 21rem) {
+  .home-credit { display: none; }
+}
+
 /* Upright, there is seldom room for the words of both tags. The pictures say how the device is doing, and a touch tells more. */
 @container home (aspect-ratio < 1) and ((width < 600px) or (width < 36rem)) {
   .home-status { justify-content: center; min-width: 44px; padding: 0 10px; font-size: 0; }
@@ -407,6 +419,7 @@
   .home-sign { --sign: 18; font-size: min(max(1.125rem, calc(var(--u) * var(--sign))), max(18px, calc(var(--u) * 21))); }
   .home-play .home-sign { --sign: 32; font-size: min(max(1.75rem, calc(var(--u) * var(--sign))), max(28px, calc(var(--u) * 38))); }
   .home-logo { --x: 46; --y: 18; --w: 122; }
+  .home-credit { max-width: 15em; margin: 0; font-size: 0.875rem; line-height: 1.15; }
   .home-play { --y: 97; --w: 186; }
   .home-all { display: none; }
   .home-zero { --x: 32; --y: 96.5; --w: 172; }
@@ -427,6 +440,7 @@
   .home-faces :is(img, svg) { width: 2.75rem; }
   .home-faces svg { padding: 0.625rem; }
   .home-scene:has(.home-faces) .home-logo { --x: 9.4; --y: 17.4; --w: 116; }
+  .home-scene:has(.home-faces) .home-credit { display: none; }
   [dir='rtl'] :is(.home-sun, .home-sunlight) { left: 42%; }
   .home-carry, .home-one-says { --x: 69; --y: 43; }
   .home-carry { --most: max(18px, calc(var(--u) * 20)); max-width: max(206px, calc(var(--u) * 246)); }
