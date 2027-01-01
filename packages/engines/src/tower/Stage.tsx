@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Caption, heard, useEnding, usePress, useStageSize, type StageProps } from '@zero1/engine-sdk';
-import { pluralForm, useLocale } from '@zero1/i18n';
+import { useLocale } from '@zero1/i18n';
 import { RoundButton } from '@zero1/ui';
 import { planTable, shareOf } from './layout.ts';
 import type { TowerConfig, TowerRound } from './logic.ts';
@@ -14,7 +14,7 @@ import { useHand } from './useHand.ts';
 import { useTower } from './useTower.ts';
 
 export function Stage({ round, roundIndex, env, api }: StageProps<TowerConfig, TowerRound>) {
-  const { t, tn, n, listOf, lang, spoken } = useLocale();
+  const { t, tn, n, listOf, lang, spokenCount } = useLocale();
   const { goal, home, best } = round;
   const isMoving = home !== null;
   const stage = useRef<HTMLDivElement>(null);
@@ -42,7 +42,7 @@ export function Stage({ round, roundIndex, env, api }: StageProps<TowerConfig, T
   const onCheered = (moves: number) => {
     if (!hasNumbers) return setHeard(true);
     const [phrase, count] = lastWords(moves);
-    void heard(api.say(spoken(pluralForm(phrase, count, lang), { count: n(count) })), env.speed).then(() => setHeard(true));
+    void heard(api.say(spokenCount(phrase, count)), env.speed).then(() => setHeard(true));
   };
   useEnding(solvedWith !== null, isHeard, env, api);
 

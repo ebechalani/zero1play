@@ -51,6 +51,8 @@ export function Words({ config, round, env, api }: StageProps<TypingConfig, Word
     const { at } = progress;
     setHelped({ at, hasKey: env.hint > 1 });
     await speak();
+    // A menu in between may have cut the word off. The letter is what helps, so it waits until the menu is closed.
+    await wait(0);
     if (now.current.at === at && !wasPaused.current) void api.say(nameOfSign(signs[at], lang));
   });
   const wasPaused = useRef(env.paused);
@@ -65,11 +67,16 @@ export function Words({ config, round, env, api }: StageProps<TypingConfig, Word
   const shownAt = env.reveal ? placeAfter(signs, progress.at, Math.min(shownSteps, missing)) : progress.at;
   const onShown = useEffectEvent((steps: number) => {
     if (steps <= missing) api.sfx('pick');
-    if (steps === missing + 1) void speak();
   });
   useEffect(() => {
     if (shownSteps > 0) onShown(shownSteps);
   }, [shownSteps]);
+  // A slow computer leaves out steps, so it must not depend on a certain one.
+  const isAllShown = env.reveal && shownSteps > missing;
+  const sayShown = useEffectEvent(() => void speak());
+  useEffect(() => {
+    if (isAllShown) sayShown();
+  }, [isAllShown]);
 
   /* The word shows itself for a moment, and again with every hint. */
   const [hiddenAt, setHiddenAt] = useState(-1);
@@ -79,7 +86,7 @@ export function Words({ config, round, env, api }: StageProps<TypingConfig, Word
     const timer = setTimeout(() => setHiddenAt(env.hint), lookTime(lettersIn(word)) / env.speed);
     return () => clearTimeout(timer);
   }, [sight, isHiding, env.paused, env.hint, env.speed, word]);
-  const isWordShown = (env.reveal && shownSteps > missing) || isDone || sight === 'word' || !isHiding;
+  const isWordShown = isAllShown || isDone || sight === 'word' || !isHiding;
 
   const press = (key: string): void | false => {
     if (isPaused) return;

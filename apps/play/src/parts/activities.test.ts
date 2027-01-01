@@ -120,6 +120,14 @@ describe('what somebody has made here', () => {
     for (const from of ['/worlds', '/worlds/my-classroom', '/browse?world=my-classroom&at=fresh', '/browse?part=my-classroom&at=fresh']) expect(next('fresh', from), from).toBe('last-month');
     expect(next('last-month', '/worlds')).toBe('fresh');
   });
+
+  it('goes on in the classroom after a game from a file, which still names the island it once stood on', () => {
+    const before = shelves.activities;
+    shelves.activities = before.map((one) => (one.id === 'fresh' ? { ...one, worldId: 'farm' } : one));
+    const next = (from: string) => activityAfter(classroom, classroom.workshop.activity('fresh')!, from, 'en', [played('fresh', 3)])?.id;
+    for (const from of ['/worlds', '/worlds/my-classroom', '/browse?world=my-classroom&at=fresh', '/browse?part=my-classroom&at=fresh']) expect(next(from), from).toBe('last-month');
+    shelves.activities = before;
+  });
 });
 
 describe('lists', () => {

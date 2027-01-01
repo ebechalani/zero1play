@@ -31,7 +31,7 @@ export function ReadSigns({ round: { code, word, choices, signs, pictureId }, en
   const isOver = isSolved || env.reveal;
   const answer = letters[Math.min(at, letters.length - 1)];
   const sign = signOf(code, lang, answer);
-  const signal = useSignal(code === 'morse' ? sign : '', !isOver && !env.paused, env, api);
+  const signal = useSignal(code === 'morse' ? sign : '', at, !isOver && !env.paused, env, api);
   const picture = pictureId ? env.resource(pictureId) : undefined;
 
   const say = () => (picture ? api.sayResource(picture) : api.say(isWord ? word : nameOfLetter(word, lang)));
@@ -116,7 +116,7 @@ export function ReadSigns({ round: { code, word, choices, signs, pictureId }, en
           )),
         }}
       />
-      {isTableOpen && <Table code={code} at={hint > 1 ? answer : undefined} onClose={() => setTableOpen(false)} />}
+      {isTableOpen && !env.reveal && <Table code={code} at={hint > 1 ? answer : undefined} onClose={() => setTableOpen(false)} />}
     </div>
   );
 }

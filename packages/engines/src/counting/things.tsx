@@ -1,7 +1,7 @@
 // What lies on the table: things, trays, dots and sums.
 import { useEffectEvent, useLayoutEffect, type CSSProperties, type FocusEventHandler, type MouseEventHandler, type ReactNode, type RefObject } from 'react';
 import type { Resource } from '@zero1/core';
-import { Caption, FitText, Picture, usePress, type Paint, type StageEnv } from '@zero1/engine-sdk';
+import { Caption, FitText, Picture, UNKNOWN, usePress, type Paint, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale, useT } from '@zero1/i18n';
 import { FIVE, type Box, type Spot } from './arrange.ts';
 import { NAME, type TrayRoom } from './room.ts';
@@ -228,7 +228,7 @@ export function Sum({ sign, parts, answer, em, onPress }: SumProps) {
       <b data-part="1">{b}</b>
       <i>=</i>
       <span className="count-slot" data-filled={answer !== null || undefined}>
-        <FitText key={String(answer)}>{answer === null ? t(S.unknown) : n(answer)}</FitText>
+        <FitText key={String(answer)}>{answer === null ? t(UNKNOWN) : n(answer)}</FitText>
       </span>
     </button>
   );

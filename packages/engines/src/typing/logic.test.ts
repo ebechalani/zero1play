@@ -3,7 +3,7 @@ import { ACCENTS, ALPHABET } from '@zero1/engine-sdk/pads/layouts.ts';
 import { plainSign } from '@zero1/engine-sdk/pads/match.ts';
 import { describe, expect, it } from 'vitest';
 import { arrive, current, lowest, newWorld, readNumber, resettle, step, takeAway, type Sky } from './fall.ts';
-import { typing, type DiceRound, type LettersRound, type TypingRound, type WordRound } from './logic.ts';
+import { typing, type DiceRound, type FreeRound, type LettersRound, type TypingRound, type WordRound } from './logic.ts';
 import { nameOfSign } from './names.ts';
 import { meadowPlan, wordPlan } from './room.ts';
 import { formsOf, isWritten, placeAfter, startOf, type } from './spell.ts';
@@ -90,6 +90,12 @@ describe('dice', () => {
     for (let i = 2; i <= 12; i++) for (let j = 2; j <= 12; j++) if (i !== j) expect(String(j).startsWith(String(i))).toBe(false);
     expect([readNumber('1', [3, 12]), readNumber('12', [3, 12]), readNumber('1', [3, 4]), readNumber('3', [3, 12]), readNumber('13', [12])]).toEqual(['more', 'right', 'wrong', 'right', 'wrong']);
   });
+});
+
+it('free play has other keys at every level, so a child can choose the level and go back to the large keys', () => {
+  expect(LEVELS.map((level) => rounds<FreeRound>({ mode: 'free' }, level, 1)[0].keys)).toEqual(['few', 'letters', 'all']);
+  expect(typing.levelled?.(typing.createConfig({ resources: THINGS, catalog: EMPTY_CATALOG, preset: { mode: 'free' } }))).toBe(true);
+  expect(typing.levelled?.(typing.createConfig({ resources: THINGS, catalog: EMPTY_CATALOG, preset: { mode: 'write' } }))).toBe(false);
 });
 
 describe('words', () => {

@@ -1,6 +1,6 @@
 // Looking for games: words, filters, order, and what needs somebody's attention.
 import { pickText, searchKey, stripTashkeel, usedResourceIds, type AdminItem, type EngineRegistry, type Lang, type Library, type Status } from '@zero1/core';
-import { searchText } from '@zero1/studio/activity-filter.ts';
+import { hasWord, searchText } from '@zero1/studio/activity-filter.ts';
 import type { Game } from '../worlds/games.ts';
 import { isFine, type Check } from './inspector/index.ts';
 import { alongPath } from './path.ts';
@@ -79,7 +79,7 @@ export function createFinder() {
         (search.need !== 'problems' || (check !== undefined && !isFine(check))) &&
         (search.need !== 'home' || hasNoHome(game, brought)) &&
         (search.need !== 'new' || data.isNew) &&
-        words.every((word) => wordsOf(game).includes(word))
+        words.every((word) => hasWord(wordsOf(game), word))
       );
     };
     const collator = new Intl.Collator(lang);

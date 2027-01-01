@@ -25,7 +25,7 @@ const CHEER = 700;
 const OPPOSITE: Record<Side, Side> = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' };
 
 export function Rebuild({ round, roundIndex, env, api }: StageProps<GridPaintConfig, GridPaintRound>) {
-  const { t, n, tn, listOf } = useLocale();
+  const { t, n, spokenCount, listOf } = useLocale();
   const [design] = useState(() => designOf(round));
   const { cols, rows, kinds, target, given, axis } = design;
   const isMirror = axis !== null;
@@ -120,7 +120,7 @@ export function Rebuild({ round, roundIndex, env, api }: StageProps<GridPaintCon
     const different = differences(design, now.current).length;
     setCount(different);
     setScan((before) => before + 1);
-    void api.say(tn(DIFFERENT, different));
+    void api.say(spokenCount(DIFFERENT, different));
     if (!isAsked) return;
     // One report is enough: comparing is a good idea, whatever it finds.
     const mistaken = questionsOf(design).find((row) => !rightRows.current.has(row) && isRowMistaken(design, now.current, row));
@@ -140,13 +140,17 @@ export function Rebuild({ round, roundIndex, env, api }: StageProps<GridPaintCon
   const toShow = missing.current ?? 0;
   // The last quarter of the time belongs to the finished picture and its name.
   const shownSteps = useShownSteps(toShow + Math.ceil(toShow / 3), SHOW, env);
+  const isNamed = useRef(false);
   const showUpTo = useEffectEvent((steps: number) => {
     const open = differences(design, now.current);
     const next = open.slice(0, Math.max(0, open.length - toShow + steps));
     for (const index of next) fill(index, target[index]!);
     const last = target[next.at(-1) ?? -1];
     if (last) api.note(noteOf(kinds[last - 1]!.paint), { instrument: 'marimba', seconds: 0.35, volume: 0.35 });
-    if (steps === toShow + 1 && design.name) void api.say(NAMES[design.name]);
+    // A slow computer leaves out steps, so this is not always exactly the one after the last square.
+    if (steps <= toShow || isNamed.current || !design.name) return;
+    isNamed.current = true;
+    void api.say(NAMES[design.name]);
   });
   useEffect(() => {
     if (shownSteps > 0) showUpTo(shownSteps);

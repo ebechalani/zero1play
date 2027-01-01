@@ -163,6 +163,8 @@ it('offers the same match again when the friend has won, and only the last one c
   hall.do(() => hall.match().goOn());
   hall.do(() => hall.match().goOn());
   expect(answers(hall)).toEqual(['played true', 'not-lost false', 'won false']);
+  // With a single try the answer would be shown after "won false", if the round was not solved already.
+  expect(hall.api.markSolved.mock.invocationCallOrder[0]).toBeLessThan(hall.api.attempt.mock.invocationCallOrder[0]!);
   await hall.wait(10);
   expect(hall.api.complete).toHaveBeenCalledTimes(1);
 });

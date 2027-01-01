@@ -47,6 +47,9 @@ export function searchText(item: Findable, library: Library, pictures: string[])
   return searchKey([...names.flatMap((name) => Object.values(name ?? {})), more].join(' '));
 }
 
+/** Whether a text from `searchText` has this word. Who looks for "السودوكو" finds "سودوكو", too. */
+export const hasWord = (text: string, word: string): boolean => text.includes(word) || (word.startsWith('ال') && word.length > 4 && text.includes(word.slice(2)));
+
 export function matches(item: Findable, text: string, filter: Filter): boolean {
   const { worldId, engineId, age } = filter;
   if (worldId && worldOf(item) !== worldId) return false;
@@ -54,7 +57,7 @@ export function matches(item: Findable, text: string, filter: Filter): boolean {
   if (age !== null && (age < item.ageRange[0] || age > item.ageRange[1])) return false;
   return searchKey(filter.words)
     .split(/\s+/)
-    .every((word) => text.includes(word));
+    .every((word) => hasWord(text, word));
 }
 
 /** The chosen language first, then world by world along their paths. */

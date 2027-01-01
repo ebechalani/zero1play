@@ -177,7 +177,11 @@ export function useMatch<State, Move>(options: MatchOptions<State, Move>): Match
     return say(words?.[kind] ?? ENDING[kind], { name: say(nameOf(outcome === 0 || outcome === 1 ? outcome : other(child))) });
   };
   // The ending says how it went. One sound is enough for the three questions, and none after a lost match.
-  const report = () => reportsOf(result!, partner, isDrawBest).forEach((question, i) => api.attempt({ ...question, quiet: i > 0 || result === 'lost' }));
+  const report = () => {
+    // The match is played. However few tries a teacher allows, nobody has to be shown an answer after a draw.
+    api.markSolved();
+    reportsOf(result!, partner, isDrawBest).forEach((question, i) => api.attempt({ ...question, quiet: i > 0 || result === 'lost' }));
+  };
   const finish = useEffectEvent(() => {
     setShownRun(track.run);
     if (result === 'lost' && !isShared) losses.current++;

@@ -1,6 +1,6 @@
 import { CharacterView } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
-import { At, CORE_CHARACTER, Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { At, CORE_CHARACTER, Look, Scene, useQuestionMark, type CoverProps, type EngineCover } from './parts.tsx';
 
 const Paints = () => (
   <defs>
@@ -29,29 +29,30 @@ const Text = ({ x, y, size, fill = '#1E2A5A', children }: { x: number; y: number
 );
 
 /** Its number is on a large sign. The house in the middle has lost it. */
-const House = ({ x, paint, deep, wall, number }: { x: number; paint: string; deep: string; wall: string; number: string | null }) => (
+const House = ({ x, paint, deep, wall, number, isLost = false }: { x: number; paint: string; deep: string; wall: string; number: string; isLost?: boolean }) => (
   <g transform={`translate(${x} 0)`}>
     <rect x="-13" y="36" width="26" height="33" rx="5" fill={wall} />
     <path d="M6 36h7v28a5 5 0 0 1-5 5H4C8 60 8 48 6 36Z" fill={deep} opacity=".18" />
     <path d="M0 18 14 34H-14Z" fill={deep} stroke={deep} strokeWidth="6" strokeLinejoin="round" transform="translate(0 1.6)" />
     <path d="M0 18 14 34H-14Z" fill={`url(#nlc-${paint})`} stroke={`url(#nlc-${paint})`} strokeWidth="6" strokeLinejoin="round" />
     <circle cy="28.5" r="5" fill="#FFF" />
-    <circle cy="28.5" r="3.6" fill={number ? '#FFE27A' : '#27327C'} />
+    <circle cy="28.5" r="3.6" fill={isLost ? '#27327C' : '#FFE27A'} />
     <path d="M-4 69v-6a4 4 0 0 1 8 0v6Z" fill={deep} />
     <rect x="-14.5" y="42" width="29" height="15.5" rx="5.5" fill={deep} opacity=".45" />
-    <rect x="-14.5" y="40.5" width="29" height="15.5" rx="5.5" fill={number ? '#FFF' : '#FFE37A'} />
-    <Text x={0} y={53} size={13.5}>{number ?? '?'}</Text>
+    <rect x="-14.5" y="40.5" width="29" height="15.5" rx="5.5" fill={isLost ? '#FFE37A' : '#FFF'} />
+    <Text x={0} y={53} size={13.5}>{number}</Text>
   </g>
 );
 
 function StreetScene() {
   const { n } = useLocale();
+  const question = useQuestionMark();
   return (
     <>
       <rect x="6" y="66" width="108" height="9" rx="4.5" fill="#8F7BD0" />
       <rect x="6" y="65" width="108" height="8" rx="4" fill="#EAE2FF" />
       <House x={27} paint="coral" deep="#B52A55" wall="#FFE4BD" number={n(4)} />
-      <House x={60} paint="leaf" deep="#0B6470" wall="#D4F5EE" number={null} />
+      <House x={60} paint="leaf" deep="#0B6470" wall="#D4F5EE" number={question} isLost />
       <House x={93} paint="purple" deep="#5224B4" wall="#FFDCEA" number={n(6)} />
     </>
   );
@@ -81,7 +82,7 @@ function RulerScene() {
         <path key={x} d={`M${x} 46.500v${i % 2 === 0 ? 8 : 4.5}`} stroke={i === 5 ? '#D6304F' : '#8A4712'} strokeWidth={i === 5 ? 2.6 : 1.7} strokeLinecap="round" />
       ))}
       {[[18, 5], [39, 6], [60, 7], [81, 8], [102, 9]].map(([x, value]) => <Text key={x} x={x} y={66} size={10} fill="#4A2306">{n(value)}</Text>)}
-      <Flag x={49.5} y={46} size={0.92} text="?" />
+      <Flag x={49.5} y={46} size={0.92} text={useQuestionMark()} />
     </g>
   );
 }

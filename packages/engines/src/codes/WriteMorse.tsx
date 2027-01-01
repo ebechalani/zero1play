@@ -23,7 +23,7 @@ const MOMENT = 800;
 
 /** Sends a letter or a word with the telegraph, or with two buttons. */
 export function WriteMorse({ round: { word, model, pictureId }, env, api }: Props) {
-  const { t, listOf, lang } = useLocale();
+  const { t, listOf, lang, spoken } = useLocale();
   const letters = [...word];
   const isWord = letters.length > 1;
   const [at, setAt] = useState(0);
@@ -45,7 +45,7 @@ export function WriteMorse({ round: { word, model, pictureId }, env, api }: Prop
   const hint = useHintFor(at, env);
   const say = () => (picture ? api.sayResource(picture) : api.say(isWord ? word : nameOfLetter(word, lang)));
   /** "S. short, short, short" */
-  const explained = `${nameOfLetter(letter, lang)}. ${[...sign].map((beat) => t(beat === '-' ? S.long : S.short)).join(', ')}`;
+  const explained = `${nameOfLetter(letter, lang)}. ${[...sign].map((beat) => spoken(beat === '-' ? S.long : S.short)).join(', ')}`;
   useSaidTask(say, env);
   useSaidHint(explained, env, api);
   useSaidEnding(isSolved, say, env, api);
@@ -155,7 +155,7 @@ export function WriteMorse({ round: { word, model, pictureId }, env, api }: Prop
           ),
         }}
       />
-      {isTableOpen && <Table code="morse" at={hint > 0 ? letter : undefined} onClose={() => setTableOpen(false)} />}
+      {isTableOpen && !env.reveal && <Table code="morse" at={hint > 0 ? letter : undefined} onClose={() => setTableOpen(false)} />}
     </>
   );
 }

@@ -251,6 +251,19 @@ check('the solution stands still behind a menu, and ends with the name of the pi
   await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent.startsWith('say ')));
 });
 
+check('the picture is named also when a slow computer leaves out some steps of the solution', `${GAME}Game&level=3`, async (table) => {
+  const { page } = table;
+  await press(page, 'Show answer');
+  // From before the last square until after it the page has something else to do, a long moment each time.
+  await page.evaluate(async () => {
+    for (const end = performance.now() + 7500; performance.now() < end; ) {
+      for (const until = performance.now() + 330; performance.now() < until; );
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+  });
+  await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent.startsWith('say "')), undefined, { timeout: 5000 });
+});
+
 check('free painting: the mouse needs no button, a tap changes the colour, the big button ends it', `${GAME}Free&level=1`, async (table) => {
   const { page } = table;
   equal('the big button', await page.locator('[data-look="finish"]').isDisabled(), true);
@@ -284,4 +297,28 @@ check('free painting: two mirrors paint along, with fingers', `${GAME}Free&level
   await table.tap(square(page, 0));
   equal('painted squares', (await read(page, 'sheet')).filter(Boolean).length, 4);
 }, PHONE);
+/** Begins again in a browser that cannot put the vowel marks of Arabic where they belong, so that the page leaves them out. */
+async function withoutMarks(page) {
+  await page.addInitScript(() => {
+    const draw = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text, x, y) {
+      draw.call(this, text, x, text === 'لِ' ? y - 12 : y);
+    };
+  });
+  await page.reload();
+}
+/** The first words of the game, as the voice gets them. */
+async function firstWords(page) {
+  const line = await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].find((line) => line.textContent.startsWith('say "'))?.textContent);
+  return line.jsonValue();
+}
+check('the voice gets the vowel marks of Arabic also where the page leaves them out', `${GAME}Game&level=1&lang=ar`, async ({ page }) => {
+  await withoutMarks(page);
+  await page.locator('[data-look="sheet"]').first().waitFor();
+  await page.locator('.z1-harness-top button').last().dispatchEvent('click');
+  const words = await firstWords(page);
+  truthy(`without marks: ${words}`, /\p{M}/u.test(words));
+  truthy('the page has no marks', !/\p{M}/u.test(await page.locator('.z1-harness-guide').innerText()));
+});
+
 await runChecks();

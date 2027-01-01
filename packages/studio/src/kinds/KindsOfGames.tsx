@@ -5,6 +5,7 @@ import { useLibrary } from '@zero1/engine-sdk';
 import { useLocale, type Phrase } from '@zero1/i18n';
 import { ActivityCover, ENGINE_NAMES, engineIcon } from '@zero1/player';
 import { Button, Chip, EmptyState, SearchField } from '@zero1/ui';
+import { hasWord } from '../activity-filter.ts';
 import { sampleOf } from '../editor/samples.ts';
 import { useStudio } from '../host.tsx';
 import { otherWords } from './other-words.ts';
@@ -45,7 +46,7 @@ export function KindsOfGames({ templates, look, onLook, linkTo, onChoose }: Kind
   const words = searchKey(look.words).split(/\s+/).filter(Boolean);
   const isShort = !chosen && words.length === 0;
   const shown = (chosen ? [chosen] : groups)
-    .map((group) => ({ ...group, found: group.all.filter(({ text }) => words.every((word) => text.includes(word))).map(({ template }) => template) }))
+    .map((group) => ({ ...group, found: group.all.filter(({ text }) => words.every((word) => hasWord(text, word))).map(({ template }) => template) }))
     .filter(({ found }) => found.length > 0);
   // One or the other: words look into all groups.
   const inGroup = (group: string) => onLook({ words: '', group });

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { CharacterView, heard, Picture, useEnding, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { CharacterView, heard, Picture, UNKNOWN, useEnding, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { AnswerStage } from './AnswerStage.tsx';
 import type { NumberLineConfig } from './logic.ts';
@@ -70,7 +70,7 @@ export function Jump({ round: { first, last, legs, way, answer: kind, goalId }, 
     if (isWaiting && stones[value - first].text) void api.say(String(value));
   };
 
-  const bubble = isShown ? null : hops.phase === 'jumps' ? n(hops.done) : answering.typed ? n(Number(answering.typed)) : hops.phase === 'looks' ? n(hops.done) : t(S.unknown);
+  const bubble = isShown ? null : hops.phase === 'jumps' ? n(hops.done) : answering.typed ? n(Number(answering.typed)) : hops.phase === 'looks' ? n(hops.done) : t(UNKNOWN);
   const goalAt = shape && stoneAt(shape, goal - first);
   const goalSize = shape ? Math.max(shape.stone * 0.86, 46) : 0;
   const isRunning = hops.phase !== 'waits';
@@ -91,7 +91,7 @@ export function Jump({ round: { first, last, legs, way, answer: kind, goalId }, 
             </div>
             <Jumper ref={friend} shape={shape} index={at - first} isCalm={env.reducedMotion || env.reveal} pace={hops.phase === 'jumps' ? Math.max(170, 400 - now.jumps * 20) / env.speed : 420 / env.speed}>
               <CharacterView id={env.friend} expression={isShown ? 'celebrating' : hops.phase === 'looks' ? 'surprised' : hops.phase === 'jumps' ? 'happy' : 'idle'} look={[dir * 0.9, 0.3]} still={env.reducedMotion} />
-              {bubble !== null && <b className="nl-bubble" data-look={hops.phase === 'looks' ? 'refused' : bubble === t(S.unknown) ? 'asked' : 'count'} style={{ fontSize: Math.max(22, Math.min(shape.friend * 0.26, 44)) }}>{bubble}</b>}
+              {bubble !== null && <b className="nl-bubble" data-look={hops.phase === 'looks' ? 'refused' : bubble === t(UNKNOWN) ? 'asked' : 'count'} style={{ fontSize: Math.max(22, Math.min(shape.friend * 0.26, 44)) }}>{bubble}</b>}
             </Jumper>
           </>
         )}

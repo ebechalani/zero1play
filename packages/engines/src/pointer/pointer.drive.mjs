@@ -360,6 +360,33 @@ check('hint: sides says where the thing goes', demo('Sides'), async (table) => {
   await table.page.locator('.z1-harness-top button').click();
   await table.page.waitForFunction((side) => [...document.querySelectorAll('.z1-harness-log li')].some((line) => new RegExp(`^say .*${side}`).test(line.textContent)), side);
 });
+check('quick: whoever finds the last thing right after the one before hears its name to the end', demo('Zoom', '&speed=0.4&reduced=1'), async (table) => {
+  const { page } = table;
+  // Inside the page, because a busy computer would be too slow between the last two things.
+  const time = await page.evaluate(async (count) => {
+    // A finger that only this page knows cannot be held by the browser.
+    Element.prototype.setPointerCapture = () => {};
+    const wait = (time) => new Promise((resolve) => setTimeout(resolve, time));
+    const has = (line) => [...document.querySelectorAll('.z1-harness-log li')].some(({ textContent }) => textContent === line);
+    const pane = document.querySelector('.ptr-pane');
+    for (let i = 0; i < count; i++) {
+      for (let tries = 0; tries < 300 && !has(`attempt thing-${i}: correct`); tries++) {
+        const [window, thing] = [pane, document.querySelector('.ptr-tiny[data-target]')].map((element) => element?.getBoundingClientRect());
+        if (!thing) break;
+        const at = { bubbles: true, pointerId: 7, clientX: thing.x + thing.width / 2, clientY: thing.y + thing.height / 2 };
+        if (at.clientX > window.x && at.clientX < window.right && at.clientY > window.y && at.clientY < window.bottom) for (const type of ['pointerdown', 'pointerup']) pane.dispatchEvent(new PointerEvent(type, at));
+        else pane.dispatchEvent(new KeyboardEvent('keydown', { key: '-', bubbles: true }));
+        await wait(20);
+      }
+      // The name of this thing takes more than three seconds at this speed, and the last one is found before it is over.
+      if (i < count - 1) await wait(i === count - 2 ? 0 : 4000);
+    }
+    const found = performance.now();
+    while (!has('complete') && performance.now() - found < 20000) await wait(20);
+    return performance.now() - found;
+  }, await things(table));
+  truthy(`the round was over ${Math.round(time)} ms after the last thing was found`, time > 2800);
+}, { reducedMotion: 'reduce' });
 check('hint: looking closer names the thing, and shows the way in when it is in sight', demo('Zoom', '&round=1'), async (table) => {
   const { page } = table;
   for (let i = 0; i < 9 && (await count(table, /^attempt/)) === 0; i++) {

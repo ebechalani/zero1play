@@ -3,7 +3,7 @@ import type { Activity, Attempt, SavedSession } from '@zero1/core';
 import { asGame, type Made } from '../../parts/activities.ts';
 import { chooseCarryOn } from './carry-on.ts';
 
-const activity = (id: string, worldId: string | null = null) => ({ id, worldId }) as Activity;
+const activity = (id: string, worldId: string | null = null) => ({ id, worldId, status: 'published' }) as Activity;
 const session = (activityId: string, updatedAt: string) => ({ activityId, updatedAt }) as SavedSession;
 const played = (...worldIds: (string | null)[]) => worldIds.map((worldId) => ({ worldId }) as Attempt);
 const made = (id: string, isNew = true): Made => ({ ...asGame(activity(id)), isNew });
@@ -25,6 +25,14 @@ describe('chooseCarryOn', () => {
   it('skips a game that is no longer there, and leads home from one without a world', () => {
     const sessions = [session('deleted', '2026-03-03T10:00:00Z'), session('own', '2026-03-02T10:00:00Z')];
     expect(chooseCarryOn({ ...facts, sessions })).toEqual({ why: 'game', what: asGame(library.get('own')!), from: undefined });
+  });
+
+  it('skips a game that its teacher does not show to children any more', () => {
+    const sessions = [session('own', '2026-03-03T10:00:00Z'), session('count', '2026-03-02T10:00:00Z')];
+    for (const status of ['hidden', 'draft'] as const) {
+      const find = (id: string) => (id === 'own' ? { ...activity('own'), status } : library.get(id));
+      expect(chooseCarryOn({ ...facts, sessions, activity: find })).toMatchObject({ why: 'game', what: { id: 'count' } });
+    }
   });
 
   it('goes on in the world where the child played last', () => {

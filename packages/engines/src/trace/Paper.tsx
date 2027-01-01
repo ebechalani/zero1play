@@ -90,7 +90,7 @@ export function Paper({ name, stage, env, api, reward, onDone, onGiveUp }: Paper
     if (hint === 0 || isDone || paused) return;
     // When the model shines through already, the next help is the groove. It says itself what to do.
     if (hint > 1 || misses > 0) return onGiveUp();
-    void api.say(t(HINTS.model));
+    void api.say(HINTS.model);
   });
   useEffect(help, [hint]);
 

@@ -2,7 +2,7 @@
 // All the games in rows, one for each kind: what a child sees first, and the way into a row and back.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { zCatalog, type Activity } from '@zero1/core';
+import { zCatalog, zMission, type Activity } from '@zero1/core';
 import { ANIMALS, AVATAR, button, createWorld, farm, game, giveRoom, heading, openApp, PATIENT, result } from '../../test-kit.tsx';
 
 beforeEach(() => {
@@ -106,6 +106,40 @@ it('has the games of the class first, with their sign, for the child and for the
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Change it' }, PATIENT));
   await waitFor(() => expect(location.hash).toContain('/snow'), PATIENT);
   expect(app.workshop.getState().activities).toHaveLength(2);
+}, 90_000);
+
+it('shows a game of the class and the same game of a pack that came later, each once', async () => {
+  // A file had brought the game, and then its pack arrived.
+  await open('/browse', [ours('duel-1', 'Duel from a file')]);
+  fireEvent.click(await button('Search for a game or a picture'));
+  const type = async (value: string) => fireEvent.change(await screen.findByRole('searchbox', {}, PATIENT), { target: { value } });
+  const cards = () => screen.queryAllByRole('listitem').map((card) => card.querySelector('.browse-title')!.textContent);
+  for (let i = 0; i < 2; i++) {
+    await type('duel');
+    await waitFor(() => expect(cards()).toEqual(['Duel from a file', 'duel-1', 'duel-2']), PATIENT);
+    await type('pair-7');
+    await waitFor(() => expect(cards()).toEqual(['pair-7']), PATIENT);
+  }
+  expect(vi.mocked(console.error).mock.calls.flat().filter((one) => String(one).includes('same key'))).toEqual([]);
+}, 90_000);
+
+it('finds the games of the class also by the name of their island', async () => {
+  await open('/browse', [ours('zoo', 'Our zoo')]);
+  fireEvent.click(await button('Search for a game or a picture'));
+  fireEvent.change(await screen.findByRole('searchbox', {}, PATIENT), { target: { value: 'my classroom' } });
+  await screen.findByText('1 game', {}, PATIENT);
+  expect(screen.getAllByRole('listitem').map((card) => card.querySelector('.browse-title')!.textContent)).toEqual(['Our zoo']);
+}, 90_000);
+
+it('names a story without a title, for whoever listens to the screen', async () => {
+  const scenes = [{ id: 'end', type: 'ending' as const, text: { en: 'The end' } }];
+  const { app, go } = await open('/worlds', []);
+  await app.workshop.saveStory(zMission.parse({ schema: 1, id: 'tale', version: 1, title: {}, startId: 'end', scenes, origin: 'teacher', createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' }));
+  await button('New in your class: A story');
+  go('/worlds/my-classroom');
+  await button('A story New');
+  go('/browse');
+  await button('A story New');
 }, 90_000);
 
 it('leads to what is new in the class from the first screen and from the map, until it was played', async () => {

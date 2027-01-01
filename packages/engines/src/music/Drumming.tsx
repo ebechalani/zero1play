@@ -31,7 +31,7 @@ function patienceFor(beats: readonly Beat[], taps: readonly number[], pace: numb
 }
 
 export function Drumming({ round: { pattern }, env, api }: StageProps<MusicConfig, RoundOf<'rhythm'>>) {
-  const { t, tn, listOf } = useLocale();
+  const { t, tn, listOf, spoken } = useLocale();
   const { say, silence } = useWords(api);
   const rhythm = useMemo(() => readRhythm(pattern), [pattern]);
   const { beats, units } = rhythm;
@@ -103,9 +103,9 @@ export function Drumming({ round: { pattern }, env, api }: StageProps<MusicConfi
     api.attempt({ question: 'rhythm', correct: result.isRight, quiet: true });
     api.mascot(result.isRight ? 'happy' : 'encouraging', 1300);
     if (result.isRight) return api.sparkle(drum.current);
-    const words = t(played.length < beats.length ? S.tooFew : S.almost);
-    api.announce(words);
-    say(words);
+    const words = played.length < beats.length ? S.tooFew : S.almost;
+    api.announce(t(words));
+    say(spoken(words));
   };
   useLater((phase === 'look' || phase === 'done') && !env.paused, CHIME / env.speed, () => api.sfx(phase === 'done' ? 'correct' : 'retry'));
   const beat = (time: number) => {

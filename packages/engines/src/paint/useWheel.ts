@@ -185,8 +185,9 @@ export function useWheel({ canvas, gear, pen, ring, wheel, hole, color, isOff, s
       const curve = lines.at(-1);
       if (curve) {
         curve.strokes.pop();
-        angle.current = curve.strokes.at(-1)?.to ?? 0;
         curves.current = curve.strokes.length > 0 ? lines : lines.slice(0, -1);
+        // Where the line before this one ends. At its beginning the wheel would roll along that line once more, and nobody would see anything.
+        angle.current = curves.current.at(-1)?.strokes.at(-1)?.to ?? 0;
       } else {
         const before = sheets.current.pop();
         if (!before) return;

@@ -374,6 +374,23 @@ check('a tap lets the wheel roll a little, and a new sheet of the wheels can be 
   truthy('there is nothing left to undo', await page.locator('[data-id="undo"]').isDisabled());
 }, PHONE);
 
+check('the second flower is taken back, and the next one can be seen again', `${GAME}Wheels&level=1&speed=4`, async (table) => {
+  const { page } = table;
+  await take(table, 'play');
+  await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent === 'sfx collect'));
+  const roll = async () => {
+    await take(table, 'play');
+    await page.waitForTimeout(700);
+    await take(table, 'play');
+  };
+  await roll();
+  await take(table, 'undo');
+  const one = await drawn(table);
+  truthy('the first flower', one > 0.01);
+  await roll();
+  truthy('the wheel turned and nothing was drawn', (await drawn(table)) > one * 1.05);
+});
+
 check('a menu opens while a finger holds the wheel: nothing jumps afterwards', `${GAME}Wheels&level=1`, async (table) => {
   const { page } = table;
   const around = (angle) => spot(table, 0.5 + 0.35 * Math.cos(angle), 0.5 + 0.35 * Math.sin(angle), '.pt-turn');

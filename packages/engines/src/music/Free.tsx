@@ -39,11 +39,12 @@ export function Free(props: FreeProps) {
   const button = <RoundButton icon="check" color="leaf" size="lg" label={t(S.done)} sound={null} onClick={finish} disabled={!hasPlayed} className="mu-finish" />;
   // The first touch should sound at once, so the notes are prepared.
   useEffect(() => api.note(MIDDLE_C, { seconds: SECONDS, volume: 0 }), [api]);
-  return env.difficulty === 3 ? <Studio {...props} button={button} onPlayed={() => setPlayed(true)} /> : <SingingPiano {...props} button={button} onPlayed={() => setPlayed(true)} />;
+  return props.round.piano === 'studio' ? <Studio {...props} button={button} onPlayed={() => setPlayed(true)} /> : <SingingPiano {...props} button={button} onPlayed={() => setPlayed(true)} />;
 }
 
 /** Eight keys, and a singer for each. */
-function SingingPiano({ env, api, button, onPlayed }: PartProps) {
+function SingingPiano({ round, env, api, button, onPlayed }: PartProps) {
+  const isNamed = round.piano === 'named';
   const t = useT();
   const stage = useRef<HTMLDivElement>(null);
   const { width, height } = useStageSize(stage);
@@ -61,7 +62,7 @@ function SingingPiano({ env, api, button, onPlayed }: PartProps) {
       <Choir pitches={whiteKeys(MIDDLE_C, TOP)} inTwoRows={above >= width * STEPS + BUTTON} singing={singing} onPlay={(pitch) => env.paused || play(pitch)} />
       {button}
       <div className="mu-instrument">
-        <Piano from={MIDDLE_C} to={TOP} colors black={env.difficulty > 1} names={env.difficulty > 1} onPlay={play} disabled={env.paused} label={t(S.piano)} />
+        <Piano from={MIDDLE_C} to={TOP} colors black={isNamed} names={isNamed} onPlay={play} disabled={env.paused} label={t(S.piano)} />
       </div>
     </div>
   );

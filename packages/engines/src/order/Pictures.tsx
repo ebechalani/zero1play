@@ -22,7 +22,7 @@ const STRIP = { width: 1.3, gap: 0.1, extra: 0.3, head: 0 };
 const TIME = { width: 1.3, gap: 0.16, extra: 0.4, head: 0 };
 
 export function PictureStage({ round, deal, env, api }: StageProps<OrderConfig, PictureRound> & { deal: Deal }) {
-  const { t, n } = useLocale();
+  const { t, n, spoken } = useLocale();
   const { cards, tray } = deal;
   const isHistory = round.mode === 'history';
   const years = useYears(round.id);
@@ -40,7 +40,7 @@ export function PictureStage({ round, deal, env, api }: StageProps<OrderConfig, 
   };
   const ask = (before: number | undefined) => {
     if (isHistory) return before === undefined ? S.earliest : S.later;
-    return before === undefined ? S.begins : t(S.goesOn, { name: nameOf(before) });
+    return before === undefined ? S.begins : spoken(S.goesOn, { name: spoken(lines[before]) });
   };
 
   // Sentences about real life want to be read, so they get room of their own.

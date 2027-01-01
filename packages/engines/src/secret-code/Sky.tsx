@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { draw, Drawing, Icon } from '@zero1/art';
-import { Caption, CharacterView, type StageEnv } from '@zero1/engine-sdk';
+import { Caption, CharacterView, UNKNOWN, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { Answer } from './halves.ts';
 import { liftFor, type SkyRoom } from './skyRoom.ts';
@@ -63,7 +63,7 @@ export function Sky({ game, room, spot, typed, isStones, env }: SkyProps) {
   const half = balloon * 0.52;
   const x = Math.min(sky.width - half, Math.max(half, spot));
   const isWaiting = phase === 'choose' && !answer && (isStones || typed === '');
-  const text = typed ? n(Number(typed)) : at === null || isWaiting ? '?' : n(at);
+  const text = typed ? n(Number(typed)) : at === null || isWaiting ? t(UNKNOWN) : n(at);
   const shown = tries.slice(-Math.max(3, Math.floor((sky.width - 16) / (84 * room.zoom))));
   return (
     <div className="sg-sky" style={{ height: sky.height, '--w': `${balloon}px` } as CSSProperties}>

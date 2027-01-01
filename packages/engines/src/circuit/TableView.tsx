@@ -1,6 +1,7 @@
 // The table of a gate as pictures: what the switches are, and whether the lamp shines.
 import type { CSSProperties } from 'react';
 import { Icon } from '@zero1/art';
+import { UNKNOWN } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { Token } from './DoorDrawing.tsx';
 import { Body } from './Drawings.tsx';
@@ -21,7 +22,7 @@ export interface TableRow {
 export function TableView({ rows, count, box, label }: { rows: readonly TableRow[]; count: number; box: GatesPlan['table']; label: string }) {
   const { t, n, listOf } = useLocale();
   const columns = `repeat(${count}, ${TABLE.token}fr) ${TABLE.arrow}fr ${TABLE.lamp}fr`;
-  const say = (isOn: boolean | null) => (isOn === null ? '?' : t(isOn ? S.on : S.off));
+  const say = (isOn: boolean | null) => t(isOn === null ? UNKNOWN : isOn ? S.on : S.off);
   return (
     <div className="ci-chart" role="list" aria-label={label} style={{ left: box.x, top: box.y, width: box.width, height: box.height, '--row': `${box.row}px`, '--pad': `${box.row * TABLE.pad}px` } as CSSProperties}>
       <div className="ci-chart-head" style={{ gridTemplateColumns: columns }} aria-hidden="true">

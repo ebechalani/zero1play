@@ -14,6 +14,8 @@ export interface Locale {
   spoken(text: Translatable, values?: Record<string, string | number>): string;
   /** Text that depends on a number: `tn(P.stars, 3)`. */
   tn(phrase: PluralPhrase, count: number, values?: Record<string, string | number>): string;
+  /** The same for reading aloud. */
+  spokenCount(phrase: PluralPhrase, count: number, values?: Record<string, string | number>): string;
   /** A whole number in the chosen digits. */
   n(value: number): string;
   /** Several things one after the other, with the comma of the language. */
@@ -22,7 +24,10 @@ export interface Locale {
 
 function createLocale(lang: Lang, numerals: Numerals, tashkeel: boolean, overrides?: ReadonlyMap<string, LocalizedText>): Locale {
   const options = { lang, tashkeel, overrides };
+  const aloud = { ...options, tashkeel: true };
   const n = (value: number) => formatNumber(value, lang, numerals);
+  const counted = (phrase: PluralPhrase, count: number, how: typeof options, values?: Record<string, string | number>) =>
+    translate(pluralForm(phrase, count, lang, overrides), how, { count: n(count), ...values });
   return {
     lang,
     dir: LANG_INFO[lang].dir,
@@ -31,8 +36,9 @@ function createLocale(lang: Lang, numerals: Numerals, tashkeel: boolean, overrid
     n,
     listOf: (things) => things.join(lang === 'ar' ? '، ' : ', '),
     t: (text, values) => translate(text, options, values),
-    spoken: (text, values) => translate(text, { ...options, tashkeel: true }, values),
-    tn: (phrase, count, values) => translate(pluralForm(phrase, count, lang, options.overrides), options, { count: n(count), ...values }),
+    spoken: (text, values) => translate(text, aloud, values),
+    tn: (phrase, count, values) => counted(phrase, count, options, values),
+    spokenCount: (phrase, count, values) => counted(phrase, count, aloud, values),
   };
 }
 

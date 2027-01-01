@@ -33,6 +33,7 @@ export { ConnectorLayer, type ConnectorLayerProps, type RopeLink } from './conne
 export { RopeBoard, type RopeBoardProps, type RopeEnd, type RopeSide } from './connect/RopeBoard.tsx';
 
 /* Small things that every game needs. */
+export { UNKNOWN } from './strings.ts';
 export { useReducedMotion } from './shared/motion.ts';
 export { FitText } from './shared/FitText.tsx';
 export { ANSWER_TIME, heard, showPace, useEnding, useShownSteps } from './shared/ending.ts';

@@ -154,10 +154,19 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   const latest = useRef({ onProgress, onPlayed, onFinish });
   latest.current = { onProgress, onPlayed, onFinish };
 
-  const instruct = useCallback(
-    () => void companion.tell({ text: instruction, recording, expression: 'explaining' }),
-    [companion, instruction, recording],
-  );
+  // Whoever has left the game hears nothing more of it, whatever it was still about to say.
+  const comeBack = useRef<() => void>(undefined);
+  useEffect(() => {
+    comeBack.current?.();
+    return () => void (comeBack.current = companion.hold());
+  }, [companion]);
+  /** A menu or another window came in the middle of the task. */
+  const isCut = useRef(false);
+  const instruct = useCallback(() => {
+    isCut.current = false;
+    // Nobody hears the end of it while the page is hidden.
+    void companion.tell({ text: instruction, recording, expression: 'explaining' }).then(() => void (isCut.current ||= document.hidden));
+  }, [companion, instruction, recording]);
   useEffect(() => {
     instruct();
     return () => companion.quiet();
@@ -173,9 +182,15 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
     game.pause('menu');
     return () => game.resume('menu');
   }, [isAsked, game]);
-  // And nobody talks but the menu.
+  // And nobody talks but the menu. A task that was cut off is given again: whoever cannot read would never hear it.
   const isHeld = isAsked || paused;
-  useEffect(() => (isHeld ? companion.hold() : undefined), [isHeld, companion]);
+  useEffect(() => {
+    if (!isHeld) return void (isCut.current && instruct());
+    const { line, talking } = companion.getState();
+    // A hidden page is silent already.
+    isCut.current ||= line === instruction && (talking || document.hidden);
+    return companion.hold();
+  }, [isHeld, companion]);
   useEffect(() => {
     const watch = () => {
       if (!document.hidden) return game.resume('hidden');

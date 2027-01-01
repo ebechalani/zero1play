@@ -18,6 +18,7 @@
   font-weight: var(--font-weight-medium);
   line-height: 1.2;
   text-align: center;
+  overflow-wrap: anywhere;
   touch-action: manipulation;
   transition: transform 220ms var(--ease-toy);
 }

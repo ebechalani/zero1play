@@ -19,7 +19,7 @@ const HALVES = ['beginning', 'ending'] as const;
 const shapeOf = (notes: number) => (42 + 24 * notes) / 100;
 
 export function Read({ round, roundIndex, env, api }: StageProps<MusicConfig, RoundOf<'read'>>) {
-  const { t, n, listOf } = useLocale();
+  const { t, n, listOf, spoken } = useLocale();
   const { nameOf } = useNoteNames();
   const { say, silence } = useWords(api);
   const stage = useRef<HTMLDivElement>(null);
@@ -49,7 +49,7 @@ export function Read({ round, roundIndex, env, api }: StageProps<MusicConfig, Ro
 
   /* ---------- The whole tune, or the whole song ---------- */
 
-  const announce = useEffectEvent(() => say(t(SONG_TITLES[song])));
+  const announce = useEffectEvent(() => say(spoken(SONG_TITLES[song])));
   useEffect(() => {
     if (!isConcert) return;
     announce();

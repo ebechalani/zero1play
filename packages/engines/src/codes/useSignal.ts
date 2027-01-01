@@ -16,8 +16,8 @@ export interface Signal {
   play(): void;
 }
 
-/** `sign` is played by itself whenever it is a new one and somebody can listen. */
-export function useSignal(sign: string, isListening: boolean, env: StageEnv, api: StageApi): Signal {
+/** `sign` is played by itself whenever it is a new one and somebody can listen. `turn` tells two equal signs in a row from each other. */
+export function useSignal(sign: string, turn: number, isListening: boolean, env: StageEnv, api: StageApi): Signal {
   const [at, setAt] = useState(-1);
   const [isLit, setLit] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -62,7 +62,7 @@ export function useSignal(sign: string, isListening: boolean, env: StageEnv, api
       isGone = true;
       stop();
     };
-  }, [sign, isListening]);
+  }, [sign, turn, isListening]);
   /** A touch plays it again, as long as there is something to find out. */
   return { isLit, at, play: () => isListening && play() };
 }

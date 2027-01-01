@@ -276,3 +276,15 @@ describe('the room', () => {
     expect(small.letters).toBeGreaterThan(20);
   });
 });
+
+it('takes what we do before "we" in every Arabic sentence', () => {
+  for (const level of [1, 2, 3] as const)
+    SENTENCES.ar[level].forEach((orders, index) => {
+      const we = orders.find((order) => order.startsWith('نَحْنُ '));
+      if (!we) return;
+      const [who, does, ...rest] = wordsOf(we);
+      const cards = deal({ mode: 'sentence', level, index, seed: 1, given: 0 }, 'ar', 'western');
+      const row = [does, who, ...rest].map((word) => cards.cards.findIndex(({ text }) => text === word));
+      row.forEach((card, at) => expect(mayFollow(cards, row.slice(0, at), card), `${does} ${who}: word ${at + 1}`).toBe(true));
+    });
+});

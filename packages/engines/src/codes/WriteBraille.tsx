@@ -19,7 +19,7 @@ const MOMENT = 700;
 
 /** Raises the dots of a letter, one letter after the other. */
 export function WriteBraille({ round: { word, model, pictureId }, roundIndex, env, api }: Props) {
-  const { t, lang, n } = useLocale();
+  const { t, lang, n, spoken } = useLocale();
   const letters = [...word];
   const isWord = letters.length > 1;
   const [at, setAt] = useState(0);
@@ -37,7 +37,7 @@ export function WriteBraille({ round: { word, model, pictureId }, roundIndex, en
   const hint = useHintFor(at, env);
   const say = () => (picture ? api.sayResource(picture) : api.say(isWord ? word : nameOfLetter(word, lang)));
   /** "L. Dots 1 2 3": the same numbers stand on the keys. */
-  const explained = `${nameOfLetter(letter, lang)}. ${t(S.dots, { list: [...sign].join(' ') })}`;
+  const explained = `${nameOfLetter(letter, lang)}. ${spoken(S.dots, { list: [...sign].join(' ') })}`;
   useSaidTask(say, env);
   useSaidHint(explained, env, api);
   useSaidEnding(isSolved, say, env, api);
@@ -145,7 +145,7 @@ export function WriteBraille({ round: { word, model, pictureId }, roundIndex, en
           ),
         }}
       />
-      {isTableOpen && <Table code="braille" at={hint > 0 ? letter : undefined} onClose={() => setTableOpen(false)} />}
+      {isTableOpen && !env.reveal && <Table code="braille" at={hint > 0 ? letter : undefined} onClose={() => setTableOpen(false)} />}
     </>
   );
 }

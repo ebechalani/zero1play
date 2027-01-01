@@ -2,7 +2,8 @@
 import { useMemo, type CSSProperties } from 'react';
 import { stripTashkeel } from '@zero1/core';
 import { Icon, type IconName } from '@zero1/art';
-import { FitText, usePress } from '@zero1/engine-sdk';
+import { FitText, UNKNOWN, usePress } from '@zero1/engine-sdk';
+import { useLocale } from '@zero1/i18n';
 import { cx } from '@zero1/ui';
 import { Crown } from './Crown.tsx';
 import { Face } from './Face.tsx';
@@ -125,6 +126,7 @@ interface SeatProps {
 }
 
 function Seat({ person, look, mood, caption, isWord, about, room, reach, isFresh, isParty, style, onPress }: SeatProps) {
+  const { t } = useLocale();
   const isMe = person.id === ME;
   const sign = SIGNS[look];
   const letters = stripTashkeel(caption).length;
@@ -137,7 +139,7 @@ function Seat({ person, look, mood, caption, isWord, about, room, reach, isFresh
         <span className="fam-halo" />
         <span className="fam-frame"><Face someone={person} mood={mood} back={person.side} /></span>
         {isMe && <span className="fam-sign fam-star"><Icon name="star" /></span>}
-        {look === 'asked' && <span className="fam-sign fam-what">?</span>}
+        {look === 'asked' && <span className="fam-sign fam-what">{t(UNKNOWN)}</span>}
         {sign && <span key={sign} className="fam-sign" data-sign={sign}><Icon name={sign} /></span>}
       </span>
       <span className={cx('fam-name', isWord && 'fam-word')} style={{ '--wide': wide, '--shift': `${shiftFor(isWord ? Math.min(widest, letters * 10) : 0, reach).toFixed(0)}px` } as CSSProperties}>

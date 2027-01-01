@@ -42,7 +42,13 @@ export function useWords(api: Pick<StageApi, 'say'>) {
   const last = useRef<Promise<unknown>>(Promise.resolve());
   const say = useCallback((text: string) => void (last.current = api.say(text)), [api]);
   const silence = useCallback(async () => {
-    await Promise.race([last.current, new Promise((go) => setTimeout(go, PATIENCE))]);
+    const patience = new Promise((go) => setTimeout(go, PATIENCE));
+    let words: Promise<unknown>;
+    // Newer words, such as a hint, end the ones before. Then those have to be heard as well.
+    do {
+      words = last.current;
+      await Promise.race([words, patience]);
+    } while (words !== last.current);
     await api.say('');
   }, [api]);
   return { say, silence };

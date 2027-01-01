@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { newRewards, rewardProgress, type Reward } from '@zero1/core';
-import { pluralForm, useLocale, type Locale } from '@zero1/i18n';
+import { useLocale } from '@zero1/i18n';
 import { useActiveProfile, usePlayLang, useProgress } from '@zero1/runtime';
 import { useLibraryContent } from '../../../parts/activities.ts';
 import { howToEarn, isPossible, type HowToEarn } from './how-to-earn.ts';
@@ -54,14 +54,13 @@ function useRewardFacts() {
 /** Says what to do for a present, and where: to read, and with all vowel marks for the voice. `from` is the screen a story comes back to. */
 export function useHowToEarn(from: string): (state: RewardState) => HowToEarn & { spoken: string } {
   const library = useLibraryContent();
-  const { t, tn, n, lang, spoken } = useLocale();
+  const { t, tn, spoken, spokenCount } = useLocale();
   return useCallback(
     ({ reward, have, need }) => {
       const places = { worlds: library.catalog.worlds, missions: library.missions() };
       const missing = Math.max(1, need - have);
-      const aloud: Locale['tn'] = (phrase, count, values) => spoken(pluralForm(phrase, count, lang), { count: n(count), ...values });
-      return { ...howToEarn(reward, missing, { t, tn }, places, from), spoken: howToEarn(reward, missing, { t: spoken, tn: aloud }, places, from).text };
+      return { ...howToEarn(reward, missing, { t, tn }, places, from), spoken: howToEarn(reward, missing, { t: spoken, tn: spokenCount }, places, from).text };
     },
-    [library, t, tn, n, lang, spoken, from],
+    [library, t, tn, spoken, spokenCount, from],
   );
 }

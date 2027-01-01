@@ -30,7 +30,7 @@ interface Hold {
 
 export function Detail({ round, env, api }: StageProps<DifferencesConfig, DetailRound>) {
   const { placeId, marks, target, radius, points, isTricky, turns } = round;
-  const { t, n } = useLocale();
+  const { t, n, spoken } = useLocale();
   const stage = useRef<HTMLDivElement>(null);
   const size = useStageSize(stage);
   const { picture, rim, porthole, question, album, lens, home: rest } = planBench(size);
@@ -56,7 +56,7 @@ export function Detail({ round, env, api }: StageProps<DifferencesConfig, Detail
   const name = t(wantedResource?.name);
   useJoy(isFound, async () => wantedResource && (await api.sayResource(wantedResource)), stage, things, env, api);
   useStill(stage, env.held);
-  const tell = useEffectEvent(() => void api.say(t(S.here, { name })));
+  const tell = useEffectEvent(() => void api.say(spoken(S.here, { name: spoken(wantedResource?.name) })));
   useEffect(() => {
     if (isShown && env.reveal && !env.held) tell();
   }, [isShown, env.reveal, env.held]);

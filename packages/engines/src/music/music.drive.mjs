@@ -309,6 +309,22 @@ check('hints for a name are spoken, and are for one note only', demo('Names'), a
   equal('help for the next note', await calling.count(), 0);
 });
 
+check('a hint that is asked for while the last name is still spoken is heard to its end', demo('Names'), async (table) => {
+  const { page } = table;
+  await withVoice(page);
+  await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent.startsWith('note')));
+  const right = ['C', null, 'D', null, 'E', 'F', null, 'G'][(await notes(table))[0] % 12];
+  // The name takes 1500 milliseconds, and after 650 the next note begins to wait for it.
+  await page.evaluate(async (right) => {
+    [...document.querySelectorAll('.mu-names-tray button')].find((tile) => (tile.ariaLabel ?? tile.textContent).trim() === right).click();
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    document.querySelector('.z1-harness-top button').click();
+  }, right);
+  await page.waitForTimeout(2600);
+  const { cut, said } = await page.evaluate(() => ({ cut: window.cut, said: window.said }));
+  truthy(`cut off: ${JSON.stringify(cut)}, heard: ${JSON.stringify(said)}`, said.some((words) => / or /.test(words)));
+  equal('the note that comes after it', (await notes(table)).length > 2, true);
+});
 check('the answer tells the names', demo('Names', '&reveal=1'), async ({ page }) => {
   await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => /^say "[A-G], [A-G]"$/.test(line.textContent)));
 });

@@ -6,7 +6,7 @@ import type { TraceConfig } from './logic.ts';
 import { ARABIC, ARABIC_SIGNS, DIGITS, LETTERS, type ArabicLetter } from './signs.ts';
 
 const options = <T extends string>(signs: readonly T[], label: (sign: T) => string) => signs.map((value) => ({ value, label: text(label(value), label(value), label(value)) }));
-const ALL = text('None chosen means all of them.', 'Sans choix de votre part, tous sont utilisés.', 'إن لم تختر شيئًا استعملت كلها.');
+const ALL = text('None chosen means all of them.', 'Sans choix de votre part, tout est utilisé.', 'إن لم تختر شيئًا استعملت كلها.');
 
 export const SETTINGS: SettingSpec<TraceConfig>[] = [
   {

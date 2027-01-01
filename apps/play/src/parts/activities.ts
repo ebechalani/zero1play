@@ -1,5 +1,6 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import { bestStars, LANGS, recommend, type Activity, type Attempt, type Lang, type Library, type LocalizedText, type Mission, type Sequence, type Suggestion, type World } from '@zero1/core';
+import { defineStrings } from '@zero1/i18n';
 import { useActiveProfile, useApp, usePlayLang, useProgress, useWorkshop, type Zero1App } from '@zero1/runtime';
 import { useShallow } from 'zustand/shallow';
 import { inBrowsingOrder } from '@zero1/studio/activity-filter.ts';
@@ -86,7 +87,10 @@ export function useWorldPath(worldId: string): Stop[] {
 export type Playable = { id: string; title: LocalizedText } & ({ kind: 'game'; activity: Activity } | { kind: 'lesson'; lesson: Sequence; activities: Activity[] } | { kind: 'story'; story: Mission });
 export const asGame = (activity: Activity): Playable => ({ kind: 'game', id: activity.id, title: activity.title, activity });
 export const asLesson = (lesson: Sequence, activities: Activity[]): Playable => ({ kind: 'lesson', id: lesson.id, title: lesson.title, lesson, activities });
-export const asStory = (story: Mission): Playable => ({ kind: 'story', id: story.id, title: story.title, story });
+/** A story can be finished without a title. Its button still needs a name, for whoever listens to the screen. */
+const K = defineStrings('app.playable', { story: { en: 'A story', fr: 'Une histoire', ar: 'قِصَّة' } });
+export const titleOf = ({ title }: Mission): LocalizedText => (Object.values(title).some((text) => text?.trim()) ? title : K.story);
+export const asStory = (story: Mission): Playable => ({ kind: 'story', id: story.id, title: titleOf(story), story });
 
 /** What somebody has made on this device for the children. */
 export type Made = Playable & {
@@ -193,7 +197,9 @@ export function activityAfter(app: Pick<Zero1App, 'library' | 'workshop'>, activ
   else if (search.has('new') || part === NEWEST) list = newestActivities(app.library, lang);
   else if (isGroup(part)) list = groupActivities(app.library, part, lang);
   else if (place === 'worlds' && id) list = worldActivities(app, id, lang);
-  else if (activity.worldId || place === 'browse' || place === 'worlds') list = worldActivities(app, activity.worldId ?? CLASSROOM, lang);
+  // A game from a file can still name the island it stood on elsewhere. Here it is in the classroom.
+  else if (app.workshop.getState().activities.some((own) => own.id === activity.id)) list = place === 'browse' || place === 'worlds' ? worldActivities(app, CLASSROOM, lang) : [];
+  else if (activity.worldId) list = worldActivities(app, activity.worldId, lang);
   const index = list.findIndex((entry) => entry.id === activity.id);
   if (index < 0) return null;
   if (list[index + 1] || place === 'lesson') return list[index + 1] ?? null;

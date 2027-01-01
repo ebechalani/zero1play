@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { cleanup, renderHook } from '@testing-library/react';
+import { useLayoutEffect } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { useLater } from './later.ts';
 
@@ -59,4 +60,15 @@ it('does nothing more when the stage has gone, whenever it was planned', () => {
   result.current.later(ring, 100);
   vi.advanceTimersByTime(1000);
   expect(ring).not.toHaveBeenCalled();
+});
+
+it('does only once what was planned in the moment in which the stage appears', () => {
+  const ring = vi.fn();
+  renderHook(() => {
+    const { later } = useLater(false);
+    // The parts inside a stage are there a little earlier than the stage itself.
+    useLayoutEffect(() => later(ring, 100), [later]);
+  });
+  vi.advanceTimersByTime(1000);
+  expect(ring).toHaveBeenCalledTimes(1);
 });

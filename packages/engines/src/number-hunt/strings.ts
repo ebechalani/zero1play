@@ -8,7 +8,6 @@ export const S = defineStrings('number-hunt', {
   isFlower: { en: '{stone}: a flower', fr: '{stone} : une fleur', ar: '{stone}: زَهْرَة' },
   isTried: { en: '{stone}: does not fit', fr: '{stone} : ne convient pas', ar: '{stone}: لَا يُنَاسِب' },
   hasSnail: { en: '{stone}: the snail is asleep here', fr: '{stone} : l’escargot y dort', ar: '{stone}: الْحَلَزُونُ نَائِمٌ هُنَا' },
-  makes: { en: '{sum} makes {n}', fr: '{sum} égale {n}', ar: '{sum} يُسَاوِي {n}' },
   between: { en: '{value} lies between {low} and {high}', fr: '{value} est entre {low} et {high}', ar: '{value} بَيْنَ {low} وَ {high}' },
   left: { en: '{sum}: {rest} left over', fr: '{sum} : il reste {rest}', ar: '{sum}: يَبْقَى {rest}' },
   bigger: { en: '{value} is bigger than {n}', fr: '{value} est plus grand que {n}', ar: '{value} أَكْبَرُ مِنْ {n}' },

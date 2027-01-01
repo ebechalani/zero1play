@@ -1,5 +1,5 @@
 import { useMemo, useRef, type CSSProperties } from 'react';
-import { DragArea, FitPieces, NumberTile, useChoices, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { DragArea, FitPieces, NumberTile, UNKNOWN, useChoices, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { cx } from '@zero1/ui';
 import { useFirstFocus, WATCH_KEYS } from '../counting/counting.ts';
@@ -101,11 +101,11 @@ function SumSign({ box, round: { count, friends, each, rest, hasJar }, isEachKno
         <i>{t(S.divided)}</i>
         <span>{n(friends.length)}</span>
         <i>=</i>
-        <b className={cx('share-gap', isEachKnown && 'share-known')} data-asks={(asks === 'each' && !isEachKnown) || undefined}>{isEachKnown ? n(each) : t(S.unknown)}</b>
+        <b className={cx('share-gap', isEachKnown && 'share-known')} data-asks={(asks === 'each' && !isEachKnown) || undefined}>{isEachKnown ? n(each) : t(UNKNOWN)}</b>
         {hasJar && (
           <>
             <SmallJar />
-            <b className={cx('share-gap', isRestKnown && 'share-known')} data-asks={(asks === 'rest' && !isRestKnown) || undefined}>{isRestKnown ? n(rest) : t(S.unknown)}</b>
+            <b className={cx('share-gap', isRestKnown && 'share-known')} data-asks={(asks === 'rest' && !isRestKnown) || undefined}>{isRestKnown ? n(rest) : t(UNKNOWN)}</b>
           </>
         )}
       </span>

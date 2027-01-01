@@ -301,4 +301,20 @@ check('detail: the first hint helps with a turned piece', `${DEMO}&name=Detail&l
   equal('a quarter', await page.locator('.df-quarter').count(), 1);
 });
 
+// Safari and Firefox tell the time in whole milliseconds or worse, so that a step can come exactly when it is due.
+check('detail: the answer is also shown by a browser with a coarse clock', `${DEMO}&name=Detail&lang=en`, async ({ page }) => {
+  await isReady(page);
+  await page.evaluate(() => {
+    const now = performance.now.bind(performance);
+    performance.now = () => Math.floor(now() / 100) * 100;
+  });
+  for (let i = 0; i < 4; i++) {
+    await press(page, 'Show answer');
+    await page.waitForTimeout(1500);
+    equal('rings', await page.locator('.df-ring').count(), 1);
+    await press(page, 'Next round');
+    await isReady(page);
+  }
+});
+
 await runChecks();

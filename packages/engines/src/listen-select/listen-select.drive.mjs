@@ -134,9 +134,13 @@ check('the toy answers every touch, but not in a pause', demo('Names'), async (t
   await toy(table).click({ force: true });
   await pause.click();
   await heard(table, 2);
-  await picture(table, id).click();
-  // In the middle of the ending, which has to wait: the picture is still on its way into the toy.
-  await pause.click();
+  // In the middle of the ending, which has to wait: the picture is still on its way into the toy. The page itself opens the
+  // menu, because on a busy computer a click from here could come after the word.
+  const button = await pause.elementHandle();
+  await picture(table, id).evaluate((answer, button) => {
+    answer.click();
+    setTimeout(() => button.click(), 50);
+  }, button);
   await table.page.waitForTimeout(1500);
   equal('words behind the menu', await table.page.evaluate(() => spoken.length), 2);
   await pause.click();

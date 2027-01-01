@@ -1,8 +1,6 @@
 import { defineStrings } from '@zero1/i18n';
 
 export const S = defineStrings('counting', {
-  /** Stands in the sum where the answer belongs. */
-  unknown: { en: '?', fr: '?', ar: '؟' },
   plus: { en: '{a} plus {b}', fr: '{a} plus {b}', ar: '{a} زَائِد {b}' },
   minus: { en: '{a} minus {b}', fr: '{a} moins {b}', ar: '{a} نَاقِص {b}' },
   /** Said at the end. */

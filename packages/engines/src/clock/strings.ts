@@ -11,7 +11,6 @@ export const S = defineStrings('clock', {
     fr: 'La petite aiguille montre les heures, et la grande montre les minutes.',
     ar: 'الْعَقْرَبُ الْقَصِيرُ يَدُلُّ عَلَى السَّاعَة، وَالْعَقْرَبُ الطَّوِيلُ يَدُلُّ عَلَى الدَّقَائِق.',
   },
-  unknown: { en: '?', fr: '?', ar: '؟' },
   /* For those who listen to the screen */
   clock: { en: 'A clock. Short hand: {hour}. Long hand: {minute} minutes.', fr: 'Une horloge. Petite aiguille : {hour}. Grande aiguille : {minute} minutes.', ar: 'سَاعَة. الْعَقْرَبُ الْقَصِير: {hour}. الْعَقْرَبُ الطَّوِيل: {minute}.' },
   hour: { en: 'Hours', fr: 'Heures', ar: 'السَّاعَات' },

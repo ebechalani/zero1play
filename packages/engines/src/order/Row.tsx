@@ -23,7 +23,7 @@ const LETTERS = 0.4;
 const AROUND = 0.62;
 
 export function RowStage({ round, deal, env, api }: StageProps<OrderConfig, RowRound> & { deal: Deal }) {
-  const { t } = useLocale();
+  const { t, spoken } = useLocale();
   const { cards, tray } = deal;
   const table = useRef<HTMLDivElement>(null);
   const size = useStageSize(table);
@@ -39,7 +39,7 @@ export function RowStage({ round, deal, env, api }: StageProps<OrderConfig, RowR
 
   const nameOf = (index: number) => cards[index].spoken;
   const ask = (before: number | undefined) => {
-    if (before !== undefined) return t(isTrain ? S.larger : S.after, { name: nameOf(before) });
+    if (before !== undefined) return spoken(isTrain ? S.larger : S.after, { name: nameOf(before) });
     return isTrain ? (isDown ? S.largest : S.smallest) : S.alphabet;
   };
   const names = cards.map(({ spoken }) => spoken).join(', ');

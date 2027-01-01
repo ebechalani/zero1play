@@ -15,7 +15,7 @@ const ROW = 'row';
 
 /** Puts stones in a row until they are the number, the way the Romans did. */
 export function WriteRoman({ round: { value, stones, look, counts }, env, api }: Props) {
-  const { t, n, listOf } = useLocale();
+  const { t, n, listOf, spoken } = useLocale();
   const numeral = toRoman(value);
   const [row, setRow] = useState('');
   const [reason, setReason] = useState<Reason | null>(null);
@@ -24,13 +24,13 @@ export function WriteRoman({ round: { value, stones, look, counts }, env, api }:
   const isOver = isSolved || env.reveal;
 
   const sums = useSums();
-  useSaidTask(() => api.say(t(S.goal, { n: value })), env);
+  useSaidTask(() => api.say(spoken(S.goal, { n: value })), env);
   useSaidEnding(isSolved, () => api.say(String(value)), env, api);
   useSaidHint(numeral.length > 1 ? sums.tell('roman', value) : listOf([numeral, n(value)]), env, api);
   const steps = useSolution({ steps: numeral.length - row.length, onStep: () => api.sfx('drop'), say: () => api.say(sums.tell('roman', value)), text: t(S.shown, { name: numeral }) }, env, api);
 
-  const textOf = (reason: Reason) =>
-    reason.kind === 'before' ? t(S.before, { small: reason.part[0], big: reason.part[1], n: n(reason.value) }) : reason.kind === 'bigFirst' ? t(S.bigFirst) : t(S.tooMuch, { n: n(reason.worth) });
+  const textOf = (reason: Reason, say = t) =>
+    reason.kind === 'before' ? say(S.before, { small: reason.part[0], big: reason.part[1], n: n(reason.value) }) : reason.kind === 'bigFirst' ? say(S.bigFirst) : say(S.tooMuch, { n: n(reason.worth) });
 
   const put = (stone: Stone, element: Element | null) => {
     if (isOver || env.paused) return false;
@@ -40,7 +40,7 @@ export function WriteRoman({ round: { value, stones, look, counts }, env, api }:
       const why = reasonAgainst(value, row.length, stone);
       setReason(why);
       api.announce(textOf(why));
-      void api.say(textOf(why));
+      void api.say(textOf(why, spoken));
       return false;
     }
     setReason(null);

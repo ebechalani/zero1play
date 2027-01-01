@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { Icon } from '@zero1/art';
-import { FitText, usePress } from '@zero1/engine-sdk';
+import { FitText, UNKNOWN, usePress } from '@zero1/engine-sdk';
+import { useLocale } from '@zero1/i18n';
 import { Face } from './Face.tsx';
 import type { Person } from './families.ts';
 import type { Box } from './room.ts';
@@ -22,6 +23,7 @@ export interface BoardProps {
 
 /** The question on a white board. */
 export function Board({ size, isTall, faces, text, way, isGlad, isReading, hear }: BoardProps) {
+  const { t } = useLocale();
   const press = usePress<HTMLButtonElement>(() => hear?.onPress());
   const small = Math.min(size.height, size.width * 0.6);
   // Faces above the text need a high board.
@@ -34,7 +36,7 @@ export function Board({ size, isTall, faces, text, way, isGlad, isReading, hear 
           <span key={person.id} className="fam-mini" data-look={look}>
             <Face someone={person} back={person.side} mood={isGlad ? 'laugh' : 'smile'} />
             {look === 'me' && <span className="fam-sign fam-star"><Icon name="star" /></span>}
-            {look === 'asked' && !isGlad && <span className="fam-sign fam-what">?</span>}
+            {look === 'asked' && !isGlad && <span className="fam-sign fam-what">{t(UNKNOWN)}</span>}
           </span>
         ))}
       </span>}

@@ -30,5 +30,5 @@ export function useHint({ done, isWhole, question, answer, told, env, api }: Hin
   return hint > 1 && asked.done === done && !reveal;
 }
 
-/** After the first hint so many of the cards that are left stay bright: always fewer than there are, as long as there is a choice. */
+/** After the first hint so many of the cards that are left stay bright: fewer than there are, as long as there are more than two. */
 export const brightOf = (left: number) => (left > 3 ? 3 : 2);

@@ -8,6 +8,7 @@ import { starterItems } from '@zero1/content/seed.ts';
 import { LibraryProvider, Picture } from '@zero1/engine-sdk';
 import { createDemoLibrary, demoFile } from '@zero1/engine-sdk/harness.ts';
 import { ENGINES } from '@zero1/engines/logic.ts';
+import { LocaleProvider } from '@zero1/i18n';
 import { ActivityCover } from './ActivityCover.tsx';
 
 afterEach(cleanup);
@@ -56,6 +57,41 @@ it('shows on the cover of every game what it is about, and never a lost picture'
   // A picture, a drawing, or at least a number or a word.
   const isEmpty = (cover: Element) => !cover.querySelector('.z1-cover-things :is(img, svg > *)') && !cover.querySelector('.z1-cover-things')?.textContent?.trim();
   expect(covers.filter(isEmpty).map(({ id }) => id)).toEqual([]);
+});
+
+it('asks with the Arabic sign in Arabic', () => {
+  const { container } = render(
+    <LocaleProvider lang="ar">
+      <LibraryProvider library={library}>
+        {activities.map((activity) => (
+          <div key={activity.id} id={activity.id}>
+            <ActivityCover activity={activity} plain />
+          </div>
+        ))}
+      </LibraryProvider>
+    </LocaleProvider>,
+  );
+  expect([...container.children].filter(({ textContent }) => textContent.includes('?')).map(({ id }) => id)).toEqual([]);
+  expect(container.textContent).toContain('؟');
+});
+
+it('shows Arabic letters, and no others, where the letters of a game are Arabic', () => {
+  const games = activities.filter(({ engine, config, languages }) => languages.includes('ar') && (['letters', 'order', 'trace'].includes(engine.id) || (['typing', 'dots', 'flight'].includes(engine.id) && config.mode !== 'dice')));
+  const { container } = render(
+    <LocaleProvider lang="ar">
+      <LibraryProvider library={library}>
+        {games.map((activity) => (
+          <div key={activity.id} id={activity.id}>
+            <ActivityCover activity={activity} plain />
+          </div>
+        ))}
+      </LibraryProvider>
+    </LocaleProvider>,
+  );
+  expect([...container.children].filter(({ textContent }) => /[a-z]/i.test(textContent)).map(({ id }) => id)).toEqual([]);
+  const withLetters = games.filter(({ engine, config }) => ['letters', 'typing'].includes(engine.id) || config.mode === 'letters');
+  // Tracing draws its letter.
+  expect(withLetters.filter(({ id, engine }) => engine.id !== 'trace' && !/[\u0621-\u064A]/.test(container.querySelector(`[id="${id}"]`)!.textContent)).map(({ id }) => id)).toEqual([]);
 });
 
 /**

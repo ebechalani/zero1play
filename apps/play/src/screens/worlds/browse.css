@@ -75,6 +75,9 @@
 @media (hover: hover) { .browse-part > h2 > button:hover > .browse-part-all { transform: scale(1.04); } }
 /* Beside large letters on a phone there is only room for the arrow. */
 @container parts (width < 19rem) {
+  .browse-part > h2 > .z1-island, .browse-part > h2 > button > .z1-island { width: 3.25rem; }
+  /* "programmation" is a long word. */
+  .browse-part > h2 > button > span:not([class]) { min-width: 0; font-size: 1.125rem; overflow-wrap: anywhere; hyphens: auto; }
   .browse-part-all { padding: 0.625rem; }
   .browse-part-all > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }

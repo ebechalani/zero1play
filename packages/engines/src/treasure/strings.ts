@@ -15,7 +15,7 @@ export const S = defineStrings('treasure', {
   found: { en: 'Found: {name}', fr: 'Trouvé : {name}', ar: 'وَجَدْنَا: {name}' },
   lookHere: { en: 'Look here: {name}', fr: 'Regarde ici : {name}', ar: 'لِنَنْظُرْ هُنَا: {name}' },
   /** Said with the solution. */
-  hereIs: { en: 'Here it was: {name}', fr: 'C’était ici : {name}', ar: 'كَانَ هُنَا: {name}' },
+  hereIs: { en: 'Here it was: {name}', fr: 'C’était ici : {name}', ar: 'هُنَا كَانَ الْكَنْز: {name}' },
   /* The map. */
   meet: { en: 'Where {a} and {b} meet.', fr: 'Là où {a} et {b} se croisent.', ar: 'مَكَانُ لِقَاءِ {a} وَ{b}.' },
   goTo: { en: 'Go to {place}.', fr: 'Va en {place}.', ar: 'نَذْهَبُ إِلَى {place}.' },
@@ -23,7 +23,6 @@ export const S = defineStrings('treasure', {
   from: { en: 'From {place}: {way}.', fr: 'Depuis {place} : {way}.', ar: 'مِنَ {place}: {way}.' },
   then: { en: ', then ', fr: ', puis ', ar: '، ثُمَّ ' },
   square: { en: 'Column {x}, row {y}', fr: 'Colonne {x}, ligne {y}', ar: 'الْعَمُودُ {x}، الصَّفُّ {y}' },
-  start: { en: 'Start', fr: 'Départ', ar: 'الْبِدَايَة' },
   map: { en: 'Treasure map', fr: 'Carte au trésor', ar: 'خَرِيطَةُ الْكَنْز' },
   again: { en: 'Listen again', fr: 'Écouter encore', ar: 'لِنَسْمَعْ مَرَّةً أُخْرَى' },
 });

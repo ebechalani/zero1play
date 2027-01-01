@@ -124,6 +124,13 @@ describe('the steps of a shown solution', () => {
     clock.mockRestore();
   });
 
+  it('are there at once when nobody wishes for a pause between them', () => {
+    const { result, rerender } = solution(3, 0);
+    rerender({ reveal: true, held: false });
+    play(760);
+    expect(result.current).toBe(3);
+  });
+
   it('stand still while a menu is open', () => {
     const { result, rerender } = solution(4, 500);
     rerender({ reveal: true, held: false });

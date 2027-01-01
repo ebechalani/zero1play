@@ -29,7 +29,7 @@ interface Options {
 
 /** Everything that happens on the table, whether by finger, mouse, keys or help. */
 export function useTangram({ puzzle, env, api }: Options) {
-  const { t, n } = useLocale();
+  const { t, n, spoken } = useLocale();
   const { isFree } = puzzle;
   const [table, setTable] = useState(() => deal(puzzle));
   /** The newest table at once: two children can let go of two pieces at the same moment. */
@@ -194,7 +194,7 @@ export function useTangram({ puzzle, env, api }: Options) {
       setChosen(null);
       api.sfx('whoosh');
       say(S.fits, help.id);
-      void api.say(t(S.fits, { piece: t(partOf(puzzle, help.id).name) }));
+      void api.say(spoken(S.fits, { piece: spoken(partOf(puzzle, help.id).name) }));
       return change(follow(live.current, help));
     }
     const advice = advise(puzzle, live.current, inHand ?? chosen);
@@ -204,9 +204,9 @@ export function useTangram({ puzzle, env, api }: Options) {
     // With its ring a piece shows that it can be turned, and the slanted one has its button.
     if (isFree && !inHand) setChosen(id);
     const words = away.length > 0 ? S.hintAway : isFree ? howToTurn(id, spot) : S.hintPiece;
-    const piece = t(partOf(puzzle, away[0] ?? id).name);
-    void api.say(t(words, { piece }));
-    api.announce(t(words, { piece }));
+    const { name } = partOf(puzzle, away[0] ?? id);
+    void api.say(spoken(words, { piece: spoken(name) }));
+    api.announce(t(words, { piece: t(name) }));
   });
   const howToTurn = (id: string, spot: Pose) => {
     const { piece } = partOf(puzzle, id);

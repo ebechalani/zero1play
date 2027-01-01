@@ -81,8 +81,8 @@ function TypeNumber({ round, env, api }: Props) {
   useNumberEnding(round, isSolved, env, api);
 
   const write = (sign: string) => {
-    // A number that was not right stays for a moment and leaves with the next digit.
-    const next = (isWrong ? '' : typed) + sign;
+    // A number that was not right stays for a moment and leaves with the next digit. So does a wrong beginning when the key that glows is pressed.
+    const next = (isWrong || (sign === glow && !answer.startsWith(typed)) ? '' : typed) + sign;
     if (paused || !/^[1-9]\d*$/.test(next)) return false;
     setTyped(next);
     if (next.length < answer.length) return;

@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { IconName } from '@zero1/art';
 import type { Resource } from '@zero1/core';
+import { UNKNOWN } from '@zero1/engine-sdk';
+import { useLocale } from '@zero1/i18n';
 import { cx } from '@zero1/ui';
 
 /** What a kind of game shows of itself: its sign, and what stands in front of the scene of a cover. */
@@ -75,6 +77,24 @@ export const At = ({ x, y, size = 0, width = size, height = size, tilt = 0, chil
     {children}
   </span>
 );
+
+/** Size and base line of the Arabic letters that are wider or reach deeper than the others. */
+const DEEP: Record<string, [size: number, base: number]> = { م: [17, 1.4], س: [12.5, 2] };
+
+/** An Arabic letter around 0, 0, in the place of a Latin one that is drawn with lines. The covers of letter games show what the child will read. */
+export function ArabicLetter({ children, color }: { children: string; color: string }) {
+  const [size, base] = DEEP[children] ?? [17, 4.8];
+  return (
+    <text y={base} textAnchor="middle" fontSize={size} fontWeight="600" fontFamily="var(--font-display)" fill={color}>
+      {children}
+    </text>
+  );
+}
+
+/** The sign of a question. */
+export const useQuestionMark = () => useLocale().t(UNKNOWN);
+/** The same sign, drawn with lines around `x`. In Arabic it looks the other way. */
+export const Asking = ({ x = 0, children }: { x?: number; children: ReactNode }) => <g transform={useLocale().lang === 'ar' ? `translate(${2 * x} 0) scale(-1 1)` : undefined}>{children}</g>;
 
 /**
  * Where a round window looks, when what the game is about is wider than the middle of a `Scene` or lies beside it:

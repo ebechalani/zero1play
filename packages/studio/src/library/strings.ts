@@ -31,7 +31,6 @@ export const S = defineStrings('studio.library', {
   searchEverywhere: { en: 'Search the whole library', fr: 'Chercher dans toute la bibliothèque', ar: 'البحث في المكتبة كلها' },
 
   // One picture
-  choose: { en: 'Choose {name}', fr: 'Choisir {name}', ar: 'اختيار {name}' },
   about: { en: 'About this picture', fr: 'À propos de cette image', ar: 'عن هذه الصورة' },
   aboutHint: { en: 'Touch a picture to see and hear its names.', fr: 'Touchez une image pour voir et entendre ses noms.', ar: 'المس صورة لترى أسماءها وتسمعها.' },
   listenIn: { en: 'Listen in {language}', fr: 'Écouter ({language})', ar: 'الاستماع باللغة: {language}' },

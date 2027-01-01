@@ -98,7 +98,11 @@ export function useDuel({ play, dealt, match, child, opponent: [partner, setPart
     return say(kind === 'won' ? S.won : ENDING[kind], { name: say(nameOf(outcome === 0 || outcome === 1 ? outcome : child)) });
   };
   // The ending says how it went. One sound is enough for the three questions, and none after a lost match.
-  const report = () => reportsOf(result!, partner).forEach((question, i) => api.attempt({ ...question, quiet: i > 0 || result === 'lost' }));
+  const report = () => {
+    // The match is played. However few tries a teacher allows, nobody has to be shown an answer after a draw.
+    api.markSolved();
+    reportsOf(result!, partner).forEach((question, i) => api.attempt({ ...question, quiet: i > 0 || result === 'lost' }));
+  };
   useLater(
     () => {
       setShownRun(run);

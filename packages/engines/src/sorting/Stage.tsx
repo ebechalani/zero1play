@@ -187,17 +187,21 @@ function useHint(hint: number, sorted: number): number {
   return asked.sorted === sorted ? asked.hint : 0;
 }
 
-/** Milliseconds between two things that go into their baskets when the answer is shown. */
-const NEXT = 650;
+/** Milliseconds between two things that go into their baskets when the answer is shown: a basket with only one thing has to say its whole name. */
+const NEXT = 900;
 
 /** What lies in the baskets: whatever was sorted, and when the answer is shown everything else as well. One basket is filled after the other, and says its name. */
 function useRevealed(sorted: readonly string[], { baskets, pieces }: SortingRound, env: StageEnv, api: StageApi): readonly string[] {
   const rest = baskets.flatMap(({ id }) => pieces.filter((piece) => piece.basketId === id && !sorted.includes(piece.id)));
   const count = useShownSteps(rest.length, NEXT, env);
+  const named = useRef('');
   const tell = useEffectEvent(() => {
     api.sfx('drop');
-    const [before, now] = [rest[count - 2], rest[count - 1]];
-    if (before?.basketId !== now.basketId) void sayName(api, baskets.find(({ id }) => id === now.basketId)!.label);
+    // A slow computer leaves out steps, so the first thing of a basket may never have been the last one.
+    const { basketId } = rest[count - 1];
+    if (named.current === basketId) return;
+    named.current = basketId;
+    void sayName(api, baskets.find(({ id }) => id === basketId)!.label);
   });
   useEffect(() => {
     if (count > 0) tell();

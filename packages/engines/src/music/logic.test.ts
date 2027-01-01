@@ -144,6 +144,10 @@ describe('a rhythm', () => {
   });
 });
 
+it('has another piano for free play at every level, so a child may choose the one with six instruments and a recorder', () => {
+  expect(new Set(LEVELS.map((level) => JSON.stringify(plan('free', level)))).size).toBe(3);
+  expect(music.levelled?.(music.schema.parse({ mode: 'free' })) ?? true).toBe(true);
+});
 it('can be printed when there are notes to read, and helps in every game that asks something', () => {
   const configs = (['echo', 'free', 'names', 'read', 'rhythm'] as const).map((mode) => music.schema.parse({ mode }));
   expect(configs.map((config) => music.printable!(config))).toEqual([false, false, true, true, false]);

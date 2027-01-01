@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent } from 'react';
-import { heard, useEnding, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { heard, UNKNOWN, useEnding, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { AnswerStage } from './AnswerStage.tsx';
 import { flagStyle, turns } from './flag.ts';
@@ -63,7 +63,7 @@ export function Read({ round, env, api }: StageProps<NumberLineConfig, ReadRound
   const below = marksOf(line).filter((mark) => mark < value && isRead(mark)).at(-1)!;
   const place = isShown || isRead(value) ? t(S.flagOn, { n: write(value) }) : t(S.flagAfter, { count: n((value - below) / line.step), n: write(below) });
   const look = isShown ? 'right' : answering.refused !== null ? 'refused' : 'asked';
-  const text = isShown ? write(value) : answering.refused !== null ? write(answering.refused) : answering.typed ? spell(answering.typed) : t(S.unknown);
+  const text = isShown ? write(value) : answering.refused !== null ? write(answering.refused) : answering.typed ? spell(answering.typed) : t(UNKNOWN);
   const x = shape ? xOf(shape, line, value) : 0;
   return (
     <AnswerStage env={env} kind={kind} answering={answering} answer={answer} values={choices} used={isFound ? [value] : []} per={line.per}>

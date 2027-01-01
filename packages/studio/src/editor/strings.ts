@@ -9,7 +9,6 @@ export const S = defineStrings('studio.editor', {
   redo: { en: 'Redo', fr: 'Rétablir', ar: 'إعادة' },
   saved: { en: 'Saved', fr: 'Enregistré', ar: 'محفوظ' },
   saving: { en: 'Saving…', fr: 'Enregistrement…', ar: 'جارٍ الحفظ…' },
-  notSaved: { en: 'Not saved', fr: 'Non enregistré', ar: 'لم يُحفظ' },
   saveAgain: { en: 'Try to save again', fr: 'Réessayer d’enregistrer', ar: 'إعادة محاولة الحفظ' },
   tryIt: { en: 'Try it', fr: 'Essayer', ar: 'تجربة' },
   almostReady: { en: 'Almost ready', fr: 'Presque prêt', ar: 'تكاد تكون جاهزة' },
@@ -47,7 +46,6 @@ export const S = defineStrings('studio.editor', {
   // The pictures of the game
   tray: { en: 'Pictures of the game', fr: 'Images du jeu', ar: 'صور اللعبة' },
   touchToAdd: { en: 'Touch pictures in the library, or drag them here', fr: 'Touchez des images dans la bibliothèque ou glissez-les ici', ar: 'المس صورًا في المكتبة أو اسحبها إلى هنا' },
-  empty: { en: 'Nothing chosen', fr: 'Rien de choisi', ar: 'لم يُختر شيء' },
   tileHelp: { en: '{name}, picture {n} of {count}. Arrow keys move it, Delete removes it.', fr: '{name}, image {n} sur {count}. Les flèches la déplacent, Suppr la retire.', ar: '{name}، الصورة {n} من {count}. تحرّكها مفاتيح الأسهم، ويزيلها مفتاح Delete.' },
   tileMoved: { en: '{name} is now number {n}', fr: '{name} est maintenant numéro {n}', ar: '{name} الآن رقم {n}' },
   tileRemoved: { en: '{name} removed', fr: '{name} : image retirée', ar: 'أُزيلت: {name}' },

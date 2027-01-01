@@ -26,7 +26,7 @@ export function Stage({ round, roundIndex, env, api }: StageProps<LightsConfig, 
 
   const wish = goal === 'sleep' ? S.sleep : S.party;
   const askSign = usePress<HTMLButtonElement>(() => {
-    if (!env.paused) void api.say(t(wish));
+    if (!env.paused) void api.say(wish);
   });
 
   return (

@@ -175,6 +175,33 @@ check('the gate waits until everything is collected', `${GAME}Garden&level=2&rou
   await arrives(table, view, outside);
 });
 
+check('the voice gets the vowel marks of Arabic also where the page leaves them out', `${GAME}Garden&level=2&round=1&speed=3&lang=ar`, async (table) => {
+  const { page } = table;
+  // A browser that cannot put the marks where they belong.
+  await page.addInitScript(() => {
+    const draw = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text, x, y) {
+      draw.call(this, text, x, text === 'لِ' ? y - 12 : y);
+    };
+  });
+  await page.reload();
+  await page.locator('.mz-friend').waitFor();
+  // The friend pops up, and is measured below.
+  await page.waitForFunction(() => document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity || one.playState !== 'running'));
+  const { maze, view } = await mazeOf(table);
+  let from = maze.start;
+  for (const place of wayTo({ ...maze, items: [] }, { place: maze.start }).slice(0, -1)) {
+    await page.keyboard.press(ARROWS[view.heading(headingTo(maze, from, place))]);
+    await arrives(table, view, place);
+    from = place;
+  }
+  await page.keyboard.press(ARROWS[view.heading(headingTo(maze, from, maze.goal))]);
+  const line = await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].find((line) => line.textContent.startsWith('say "'))?.textContent);
+  const words = await line.jsonValue();
+  truthy(`without marks: ${words}`, /\p{M}/u.test(words));
+  truthy('the page has no marks', !/\p{M}/u.test(await page.locator('.z1-harness-guide').innerText()));
+});
+
 check('three orders with the mouse', `${GAME}Turns&level=2&round=1&speed=2`, async (table) => {
   const { maze, view } = await mazeOf(table);
   await drive(table, maze, view, (order) => table.page.locator(`[data-order="${order}"]`).click());

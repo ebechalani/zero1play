@@ -39,6 +39,23 @@ describe('searching for activities', () => {
     expect(shows('codes', 'read-with-fingers', 'Braille')).toBe(true);
     expect(shows('codes', 'roman-numerals', 'braille')).toBe(false);
   });
+  it('finds an Arabic word with its article, as people type it', () => {
+    const shows = (engineId: string, words: string) => {
+      const game = activity('game', { engine: { id: engineId, version: '1.0.0' } });
+      return matches(game, searchText(game, library, []), { ...NO_FILTER, words });
+    };
+    for (const [engineId, words] of [['draughts', 'الداما'], ['sudoku', 'السودوكو'], ['sudoku', 'السُّودُوكُو']]) expect(shows(engineId, words), words).toBe(true);
+    // "ال" alone, or at the beginning of a name, is no article that can be left out.
+    expect(shows('sudoku', 'الس')).toBe(false);
+  });
+  it('finds games with numbers under the name of the subject', () => {
+    const shows = (engineId: string, words: string) => {
+      const game = activity('game', { engine: { id: engineId, version: '1.0.0' } });
+      return matches(game, searchText(game, library, []), { ...NO_FILTER, words });
+    };
+    for (const engineId of ['sums', 'columns', 'counting', 'fractions', 'number-line']) for (const words of ['math', 'maths', 'mathématiques', 'رياضيات', 'الرياضيات']) expect(shows(engineId, words), `${engineId}: ${words}`).toBe(true);
+    expect(shows('paint', 'maths')).toBe(false);
+  });
   it('has other words only for kinds of games that exist', () => {
     const known = new Set<string>([...ENGINE_IDS, ...CATALOG.templates.map(({ id }) => id)]);
     expect(KINDS_WITH_OTHER_WORDS.filter((id) => !known.has(id))).toEqual([]);

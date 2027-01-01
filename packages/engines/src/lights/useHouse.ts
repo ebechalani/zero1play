@@ -1,7 +1,7 @@
 // The game itself: which windows are lit, what a press does, help, and the end.
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { heard, showPace, useEnding, useLater, type StageProps } from '@zero1/engine-sdk';
-import { pluralForm, useLocale } from '@zero1/i18n';
+import { useLocale } from '@zero1/i18n';
 import { cellsOf, countOf, press, shortest, wayAfter, withPress } from './house.ts';
 import { goalOf, type LightsConfig, type LightsRound } from './logic.ts';
 import { FEWEST, LIT, RIDDLE, S } from './strings.ts';
@@ -21,7 +21,7 @@ const [PRESS, TUNE, SNORING] = [320, 950, 1000];
 export const fewFor = (best: number) => best * 2 + 2;
 
 export function useHouse({ round, roundIndex, env, api }: Pick<StageProps<LightsConfig, LightsRound>, 'round' | 'roundIndex' | 'env' | 'api'>) {
-  const { t, tn, n, lang, spoken } = useLocale();
+  const { t, tn, n, spokenCount } = useLocale();
   const goal = goalOf(round);
   const [presses, setPresses] = useState<readonly number[]>([]);
   /** Two quick taps come between two pictures of the screen, and both of them count. */
@@ -50,7 +50,7 @@ export function useHouse({ round, roundIndex, env, api }: Pick<StageProps<Lights
     await calm(PRESS);
     celebrate();
     await calm(TUNE);
-    await heard(api.say(t(round.goal === 'sleep' ? S.goodNight : S.hooray)), env.speed);
+    await heard(api.say(round.goal === 'sleep' ? S.goodNight : S.hooray), env.speed);
     await calm(0);
     if (round.goal === 'sleep') {
       sing(SNORES, 'flute', 0.3, 0.7);
@@ -59,7 +59,7 @@ export function useHouse({ round, roundIndex, env, api }: Pick<StageProps<Lights
     // The youngest do not count.
     if (env.difficulty > 1) {
       const [phrase, number] = count <= round.best ? ([FEWEST, count] as const) : ([RIDDLE, round.best] as const);
-      await heard(api.say(spoken(pluralForm(phrase, number, lang), { count: n(number) })), env.speed);
+      await heard(api.say(spokenCount(phrase, number)), env.speed);
     }
     setHeard(true);
   };

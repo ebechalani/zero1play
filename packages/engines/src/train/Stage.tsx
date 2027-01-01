@@ -15,7 +15,7 @@ const MODEL: Record<Phase, Move> = { look: 'in', leaving: 'out', build: 'away', 
 const OURS: Record<Phase, Move> = { look: 'away', leaving: 'away', build: 'in', peek: 'out' };
 
 export function Stage({ config, round, env, api }: StageProps<TrainConfig, TrainRound>) {
-  const { t, n } = useLocale();
+  const { t, n, spoken } = useLocale();
   const { train, shed, task } = round;
   const table = useRef<HTMLDivElement>(null);
   const size = useStageSize(table);
@@ -24,7 +24,7 @@ export function Stage({ config, round, env, api }: StageProps<TrainConfig, Train
   const nameOf = (id: string) => t(hasPictures ? env.resource(id)?.name : NAMES[id as Load]);
   const sayName = (id: string) => {
     const resource = hasPictures ? env.resource(id) : undefined;
-    void (resource ? api.sayResource(resource) : api.say(nameOf(id)));
+    void (resource ? api.sayResource(resource) : api.say(spoken(NAMES[id as Load])));
   };
   const game = useTrain({ round, hasPictures, table, nameOf, sayName, env, api });
   const { phase, order, waiting, isWhole, isDriving, isBuilding } = game;

@@ -34,7 +34,10 @@ const backTo = (activity: Activity) => (activity.worldId ? paths.world(activity.
  * Without a game from the classroom there is nothing for somebody who has not played yet.
  */
 export function chooseCarryOn({ sessions, attempts, made, worlds, activity, nextIn }: Facts): CarryOn | null {
-  const begun = [...sessions].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).flatMap(({ activityId }) => activity(activityId) ?? []);
+  const begun = [...sessions].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).flatMap(({ activityId }) => {
+    const left = activity(activityId);
+    return left?.status === 'published' ? left : [];
+  });
   const fresh = made.filter(({ isNew }) => isNew);
   const isFresh = (one: Activity) => fresh.some(({ id }) => id === one.id);
   const left = begun.find(isFresh) ?? (fresh.length === 0 ? begun[0] : undefined);

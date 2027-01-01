@@ -102,7 +102,7 @@ export function Pieces({ config, round, isFirst, env, api }: PiecesProps) {
     if (piece === null) return;
     const withPlace = piece === held || piece === before;
     setAid({ piece, withPlace });
-    void api.say(t(withPlace ? S.hintPlace : S.hintPiece));
+    void api.say(withPlace ? S.hintPlace : S.hintPiece);
   });
   const isReady = game !== null;
   useEffect(() => {

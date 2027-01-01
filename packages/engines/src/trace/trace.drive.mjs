@@ -176,6 +176,21 @@ check('the solution waits behind a menu, and is over in time', `${GAME}Lines&lev
   truthy(`${Math.round(needed)} ms`, needed < 7000);
 });
 
+check('a menu right after the last stroke: the name is said once, and the picture has its turn', `${GAME}Game&level=1&signs=l`, async (table) => {
+  const { page } = table;
+  await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent.startsWith('say "')));
+  const greeted = (await said(table)).length;
+  const [stroke] = await strokesOf(table, { alphabet: 'small', sign: 'l' });
+  await drawWithMouse(table, stroke);
+  await page.waitForSelector('.tr-sign[data-done]');
+  await menu(table);
+  await page.waitForSelector('.tr-stage[data-held]');
+  await menu(table);
+  await completed(table);
+  await page.waitForTimeout(300);
+  equal('names after the last stroke', (await said(table)).length - greeted, 1);
+});
+
 check('the second hint leaves the end to the child, and both are heard', `${GAME}Game&level=2&signs=l`, async (table) => {
   const { page } = table;
   const help = () => page.locator('.z1-harness-top button').last().dispatchEvent('click');
@@ -189,6 +204,24 @@ check('the second hint leaves the end to the child, and both are heard', `${GAME
   truthy('a hint was silent', (await said(table)).filter((line) => /ball|goes/.test(line)).length === 2 && greeted < 3);
   const [stroke] = await strokesOf(table, { alphabet: 'small', sign: 'l' });
   await drawWithMouse(table, stroke.slice(10));
+  await completed(table);
+});
+
+check('a finger that waits while the game writes takes the ball when that stands still', `${GAME}Game&level=2&signs=l&speed=0.5`, async (table) => {
+  const { page } = table;
+  const help = () => page.locator('.z1-harness-top button').last().dispatchEvent('click');
+  const [stroke] = await strokesOf(table, { alphabet: 'small', sign: 'l' });
+  await help();
+  await page.waitForSelector('.tr-hand');
+  await help();
+  await page.waitForSelector('.tr-ball[data-busy]');
+  const rest = stroke.slice(12);
+  await page.mouse.move(rest[0].x, rest[0].y);
+  await page.mouse.down();
+  truthy('the game still writes', await page.locator('.tr-ball[data-busy]').count());
+  await page.waitForSelector('.tr-ball:not([data-busy])');
+  for (const { x, y } of rest) await page.mouse.move(x, y, { steps: 2 });
+  await page.mouse.up();
   await completed(table);
 });
 
@@ -228,6 +261,8 @@ check('after two tries in vain comes the groove', `${GAME}Game&level=3&signs=c`,
   await drawWithMouse(table, wrong);
   await ready.click();
   await page.waitForSelector('.tr-ball');
+  truthy('the groove comes without a word', await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent.includes('Put your finger on the yellow ball'))));
+  truthy('no arrows show the way', await page.locator('[stroke="var(--arrow)"] path').count());
   const [led] = await strokesOf(table, { alphabet: 'small', sign: 'c' });
   await drawWithMouse(table, led);
   await completed(table);

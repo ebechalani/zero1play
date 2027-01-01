@@ -78,6 +78,8 @@ export function useFlight<F extends Flight>({ env, api, round, root, start, step
 
   const arrive = (now: F) => {
     setThere(true);
+    // Before the mistake: where a teacher allows only so many, a rough landing must not end the round as a lost one.
+    api.markSolved();
     if (isGentle && !isGentle(now)) miss('soft');
     // One good sound, however much was right the first time.
     ['arrive', 'soft', 'no-bump'].filter((id) => !missed.current.has(id)).forEach((question, i) => api.attempt({ question, correct: true, quiet: i > 0 }));

@@ -127,11 +127,13 @@ export function useBall({ tracks, tolerance, reach, toUnits, env, api, isShown, 
 
   const press = (event: PointerEvent<HTMLElement>) => {
     const w = world.current;
-    if (!canPlay || w.pointer !== null || event.button > 0 || w.pilot) return;
+    if (!canPlay || w.pointer !== null || event.button > 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     const finger = toUnits(event);
     const track = tracks[w.stroke];
     Object.assign(w, { pointer: event.pointerId, finger, isBarred: false, idle: -PATIENCE.again });
+    // While the game writes, a finger may wait on the line. It takes the ball as soon as its turn has come.
+    if (w.pilot) return;
     const isClose = distance(pointAt(track, w.at), finger) <= reach || canGrab(track, w.at, finger, tolerance);
     if (!isClose) {
       // Nothing is dead: the ball calls "here I am".
@@ -150,7 +152,7 @@ export function useBall({ tracks, tolerance, reach, toUnits, env, api, isShown, 
     const [from, finger] = [w.finger, toUnits(event)];
     w.finger = finger;
     w.idle = -PATIENCE.again;
-    if (isDot(track) || w.isBarred) return;
+    if (isDot(track) || w.isBarred || w.pilot) return;
     if (!w.hold) {
       if (canGrab(track, w.at, finger, tolerance * 0.7)) w.hold = grab(w.at);
       return;

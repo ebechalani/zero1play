@@ -62,8 +62,8 @@ function Ground({ mode }: { mode: string }) {
   if (mode === 'letters') {
     return (
       <>
-        <path d="M0 68q5-2.4 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0V120H0Z" fill="#5cc4ee" />
-        <path d="M0 74q5-2.4 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0V120H0Z" fill="#2f9fdd" />
+        <path d="M0 68q5-2.4 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0h20V120H0Z" fill="#5cc4ee" />
+        <path d="M0 74q5-2.4 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0h20V120H0Z" fill="#2f9fdd" />
       </>
     );
   }
@@ -72,11 +72,11 @@ function Ground({ mode }: { mode: string }) {
       <>
         <path d="M-6 80 16 50c2-2.5 5-2.5 7 0l22 30ZM52 80l20-24c2-2 4-2 6 0l22 24Z" fill="#9a8bdc" />
         <path d="M10.5 57.5 16 50c2-2.5 5-2.5 7 0l5.5 7.5c-2.5.5-3.5-1-5.5-1-2.5 0-2.5 2.5-5 2.5s-3-2-7.5-1.5ZM67.5 61.5 72 56c2-2 4-2 6 0l4.5 5c-2.5.8-3.5-.5-5-.5-2 0-2.5 2-4.5 2s-3-1.5-5.5-1Z" fill="#fff" />
-        <path d="M0 74c20-6 40-5 62-1s40 1 58-2V120H0Z" fill="#5fa87e" />
+        <path d="M0 74c20-6 40-5 62-1s40 1 58-2h20V120H0Z" fill="#5fa87e" />
       </>
     );
   }
-  return <path d="M0 72c20-8 40-7 62-2s40 2 58-3V120H0Z" fill="#7fd08a" />;
+  return <path d="M0 72c20-8 40-7 62-2s40 2 58-3h20V120H0Z" fill="#7fd08a" />;
 }
 
 function Cover({ config }: CoverProps) {

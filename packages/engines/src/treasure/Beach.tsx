@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { Caption, heard, useEnding, useLater, useStageSize, type StageProps } from '@zero1/engine-sdk';
-import { pluralForm, useLocale } from '@zero1/i18n';
+import { useLocale } from '@zero1/i18n';
 import { useSaidAnswer } from '../where/answers.ts';
 import { bestStone, fadedHalf, fewFor, possibleWorlds, readingOf } from './explore.ts';
 import { middleOf, neighboursOf, roomOf, stoneBeside, stonesOf, TIP } from './hex.ts';
@@ -16,7 +16,7 @@ import { colourOf, pitchOf } from './warmth.ts';
 const TURNING = 300;
 
 export function Beach({ round, env, api }: StageProps<TreasureConfig, BeachRound>) {
-  const { t, tn, n, listOf, spoken, lang } = useLocale();
+  const { t, tn, n, listOf, spoken, spokenCount } = useLocale();
   const stage = useRef<HTMLDivElement>(null);
   const size = useStageSize(stage);
   const { cols, treasures, tells, clever } = round;
@@ -118,7 +118,7 @@ export function Beach({ round, env, api }: StageProps<TreasureConfig, BeachRound
         await wait(0);
         const [phrase, count] = lastWords(now.length);
         // On its own, because nobody waits longer than five seconds for both together.
-        await heard(api.say(spoken(pluralForm(phrase, count, lang), { count: n(count) })), env.speed);
+        await heard(api.say(spokenCount(phrase, count)), env.speed);
       }
       setTold(true);
     };

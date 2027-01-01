@@ -17,7 +17,7 @@ const BEAT = 420;
 const SPOKEN = 620;
 
 export function Names({ round: { clef, pitches, choices, help }, env, api }: StageProps<MusicConfig, RoundOf<'names'>>) {
-  const { t, n, listOf } = useLocale();
+  const { t, n, listOf, spoken } = useLocale();
   const { nameOf, sungNameOf } = useNoteNames();
   const stage = useRef<HTMLDivElement>(null);
   const { width, height } = useStageSize(stage);
@@ -107,7 +107,7 @@ export function Names({ round: { clef, pitches, choices, help }, env, api }: Sta
     if (isOver || answer === undefined) return;
     setHelped({ at, times: hints + 1 });
     const offered = choices.filter((pitch) => pitch === answer || (hints === 0 && pitch === decoy)).map(nameOf);
-    say(offered.length > 1 ? t(S.oneOfTwo, { one: offered[0]!, other: offered[1]! }) : offered[0]!);
+    say(offered.length > 1 ? spoken(S.oneOfTwo, { one: offered[0]!, other: offered[1]! }) : offered[0]!);
   });
   useEffect(() => {
     if (env.hint > 0) tellHint();

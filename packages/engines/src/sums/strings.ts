@@ -8,7 +8,6 @@ export const S = defineStrings('sums', {
   divided: { en: '{a} divided by {b}', fr: '{a} divisé par {b}', ar: '{a} عَلَى {b}' },
   equals: { en: '{sum} equals {n}', fr: '{sum} égale {n}', ar: '{sum} يُسَاوِي {n}' },
   hear: { en: 'Hear the sum', fr: 'Écouter le calcul', ar: 'نَسْمَعُ الْمَسْأَلَة' },
-  unknown: { en: '?', fr: '?', ar: '؟' },
   height: { en: 'The rocket: {n} of {all}', fr: 'La fusée : {n} sur {all}', ar: 'الصَّارُوخ: {n} مِنْ {all}' },
   landed: { en: 'The rocket has landed.', fr: 'La fusée est arrivée.', ar: 'وَصَلَ الصَّارُوخ.' },
   thisTime: { en: 'This flight', fr: 'Ce vol', ar: 'هٰذِهِ الرِّحْلَة' },

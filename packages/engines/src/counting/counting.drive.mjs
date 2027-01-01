@@ -319,6 +319,12 @@ check('Collect: the friend asks for the number, and the first hint says what is 
   await heardAfter(table, `say "That makes 1. We need ${goal}."`);
 });
 
+check('Collect: where a teacher wrote the task, the game itself says how many', game('Collect', '&level=1&round=2&own=1'), async (table) => {
+  const goal = await goalOf(table);
+  await table.page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent.startsWith('say ')));
+  equal('words', await said(table), [`Put ${goal} into the basket.`]);
+});
+
 check('the end of a round: first the sum is heard, then the round is over', game('Add', '&level=2'), async (table) => {
   const [a, b] = (await table.page.locator('.count-sum > b').allTextContents()).map(Number);
   await table.page.locator('.count-sum').click();

@@ -9,6 +9,7 @@ export const S = defineStrings('stage', {
   retry: { en: 'Try again', fr: 'Essaie encore', ar: 'لِنُحَاوِلْ مَرَّةً أُخْرَى' },
   hint: { en: 'Look here', fr: 'Regarde ici', ar: 'لِنَنْظُرْ هُنَا' },
   matched: { en: 'Done', fr: 'C’est fait', ar: 'تَمّ' },
+  unknown: { en: '?', fr: '?', ar: '؟' },
 
   howToMove: {
     en: 'Press Enter to pick it up. Choose a place with the arrow keys or the Tab key and press Enter again. Escape puts it back.',
@@ -26,6 +27,9 @@ export const S = defineStrings('stage', {
   answers: { en: 'Answers', fr: 'Corrigé', ar: 'اَلْحَلّ' },
   page: { en: 'Page {n} of {count}', fr: 'Page {n} sur {count}', ar: 'اَلصَّفْحَةُ {n} مِنْ {count}' },
 });
+
+/** Stands where the answer will be. In Arabic it looks the other way. */
+export const UNKNOWN = S.unknown;
 
 /** The same moments when things are connected with ropes instead of moved. */
 export const ROPE = defineStrings('rope', {

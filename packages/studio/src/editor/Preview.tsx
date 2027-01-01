@@ -23,7 +23,7 @@ function useSettled<T>(value: T, ms: number): T {
 
 /** The game itself, playable at any time. It starts again whenever something about it changes. */
 export function Preview({ target, small }: { target: 'scene' | 'game' | null; small: boolean }) {
-  const { activity, library, lang, setLang, level, setLevel, issues } = useEditor();
+  const { activity, engine: logic, config: content, library, lang, setLang, level, setLevel, issues } = useEditor();
   const { t } = useLocale();
   const { playerSettings, companion = 'zero' } = useStudio();
   const calm = useReducedMotion();
@@ -42,7 +42,10 @@ export function Preview({ target, small }: { target: 'scene' | 'game' | null; sm
     <section className="ed-preview" aria-label={t(S.preview)}>
       <h2 className="sr-only">{t(S.preview)}</h2>
       <div className="ed-preview-bar">
-        <Segmented hideLabel size="sm" label={t(S.level)} value={String(level)} onChange={(value) => setLevel(Number(value) as typeof level)} options={LEVELS.map((one) => ({ value: String(one), label: t(LEVEL_NAMES[one]) }))} />
+        {/* Nobody is offered a level where it changes nothing. */}
+        {(logic.levelled?.(content) ?? true) && (
+          <Segmented hideLabel size="sm" label={t(S.level)} value={String(level)} onChange={(value) => setLevel(Number(value) as typeof level)} options={LEVELS.map((one) => ({ value: String(one), label: t(LEVEL_NAMES[one]) }))} />
+        )}
         <span className="ed-preview-tools">
           {activity.languages.length > 1 && (
             <Segmented hideLabel size="sm" label={t(S.language)} value={langFor(activity, lang)} onChange={(value: Lang) => setLang(value)} options={activity.languages.map((one) => ({ value: one, label: small ? LANG_INFO[one].shortName : LANG_INFO[one].nativeName }))} />

@@ -186,6 +186,9 @@ describe('the shown solution', () => {
   it('is over before the player goes on, also when everything is slow', () => {
     for (const isCalm of [false, true]) expect(solutionOf(star, 0, 0, 10, isCalm)(6000)).toEqual({ stroke: star.length, at: 0 });
   });
+  it('leaves time to say the name, also at half speed', () => {
+    for (const [name, { tracks }] of SIGNS) for (const isCalm of [false, true]) expect(solutionOf(tracks, 0, 0, 60, isCalm)(5000), name).toEqual({ stroke: tracks.length, at: 0 });
+  });
   it('goes on from where the child is, and never back', () => {
     for (const isCalm of [false, true]) {
       const show = solutionOf(star, 1, 7, 120, isCalm);

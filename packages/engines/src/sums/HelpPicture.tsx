@@ -1,4 +1,5 @@
 // The picture that helps with a sum. Dots with volume, and a line with jumps.
+import { UNKNOWN } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { SumHelp } from './help.ts';
 
@@ -77,7 +78,7 @@ function Rows({ rows, cols }: { rows: number; cols: number }) {
 const WIDTH = 300;
 /** Jumps on a line of numbers. The last number is still a question. */
 function Jumps({ stops, isKnown }: { stops: number[]; isKnown: boolean }) {
-  const { n } = useLocale();
+  const { t, n } = useLocale();
   const [low, high] = [Math.min(...stops), Math.max(...stops)];
   // Small jumps would be too narrow for their names, so every jump gets a part of the line for itself.
   const jumps = stops.slice(1).map((stop, i) => Math.abs(stop - stops[i]));
@@ -104,7 +105,7 @@ function Jumps({ stops, isKnown }: { stops: number[]; isKnown: boolean }) {
       {stops.map((stop, i) => (
         <g key={stop}>
           <Dot x={places[i]} y={56} r={7.5} look={i === 0 ? 'one' : 'two'} />
-          <text x={places[i]} y="86" textAnchor="middle" className="sm-jump-stop">{i < stops.length - 1 || isKnown ? n(stop) : '?'}</text>
+          <text x={places[i]} y="86" textAnchor="middle" className="sm-jump-stop">{i < stops.length - 1 || isKnown ? n(stop) : t(UNKNOWN)}</text>
         </g>
       ))}
     </svg>

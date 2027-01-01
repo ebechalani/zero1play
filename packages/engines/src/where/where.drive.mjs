@@ -110,7 +110,7 @@ async function withVoice({ page }, ms) {
   await page.locator('.wh-ask').waitFor();
 }
 
-check('name: answers without pictures are read out, one after the other, until somebody touches something', demo('Game', '&level=3&round=5&speed=0.05'), async (table) => {
+check('name: answers without pictures are read out, one after the other, until somebody touches something', demo('Game', '&level=3&round=5&speed=0.01'), async (table) => {
   const { page } = table;
   await withVoice(table, 800);
   const flat = (text) => text.replace(/\s+/g, ' ').trim();
@@ -184,7 +184,8 @@ check('put: keys only', demo('Put', '&level=2&round=1&speed=3'), async (table) =
 async function countsOf(page, selector, total) {
   await page.evaluate((selector) => {
     const counts = (globalThis.counts = [document.querySelectorAll(selector).length]);
-    globalThis.began = performance.now();
+    // On a busy computer the click below arrives late.
+    addEventListener('click', () => void (globalThis.began = performance.now()), { capture: true, once: true });
     new MutationObserver(() => {
       const now = document.querySelectorAll(selector).length;
       if (now === counts.at(-1)) return;

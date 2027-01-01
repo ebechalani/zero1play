@@ -229,6 +229,42 @@ check('the answer fills one basket after the other, says their names, and waits 
   for (const name of ['Farm', 'Savanna', 'Sea']) await isSaid(table, `say "${name}"`);
 });
 
+check('the answer lets every basket say its whole name, also when only one thing goes into it', `${GAME}Fewest`, async (table) => {
+  const { page } = table;
+  // A clock in our hands, so that a busy computer changes nothing.
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 5000);
+  await press(page, 'Show answer');
+  let passed = 0;
+  /** When a basket said its name. */
+  const saidAt = async (name) => {
+    for (; passed < 5000; passed += 50) {
+      if ((await said(table)).includes(`say "${name}"`)) return passed;
+      await page.clock.runFor(50);
+      await page.waitForTimeout(40);
+    }
+    return Infinity;
+  };
+  const first = await saidAt('Farm');
+  const second = await saidAt('Savanna');
+  truthy(`names after ${first} and ${second} ms`, second < Infinity && second - first >= 800);
+});
+
+check('a computer that gets stuck in the middle of the answer still names the basket it goes on with', `${GAME}Three&level=3`, async (table) => {
+  const { page } = table;
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 5000);
+  await press(page, 'Show answer');
+  await page.waitForTimeout(300);
+  // Three things for each basket: first one on the farm, and then at once the second one on the savanna.
+  for (const time of [750, 2444]) {
+    await page.clock.fastForward(time);
+    await page.waitForTimeout(300);
+  }
+  equal('things in the baskets', (await inBaskets(table)).length, 5);
+  equal('names', (await said(table)).filter((line) => /"(Farm|Savanna)"/.test(line)), ['say "Farm"', 'say "Savanna"']);
+});
+
 /* ---------- What can get in the way ---------- */
 
 check('the window turns in the middle of a round', `${GAME}Three&level=2${FAST}`, async (table) => {

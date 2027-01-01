@@ -1,6 +1,6 @@
 import { useMemo, useRef, type CSSProperties } from 'react';
 import { createRng } from '@zero1/core';
-import { FitPieces, NumberTile, useChoices, usePress, useStageSize, type StageApi, type StageEnv, type StageProps } from '@zero1/engine-sdk';
+import { FitPieces, NumberTile, UNKNOWN, useChoices, usePress, useStageSize, type StageApi, type StageEnv, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { ArrowPicture, Board } from './Board.tsx';
 import { Controls } from './Controls.tsx';
@@ -58,7 +58,7 @@ export function Target({ round, env, api }: StageProps<ReachConfig, TargetRound>
                     ))}
                     <li>
                       <i>=</i>
-                      <b className="rc-goal" data-open={(isAdding && !isShown) || undefined}>{isAdding ? (isShown ? n(total) : t(S.unknown)) : n(goal)}</b>
+                      <b className="rc-goal" data-open={(isAdding && !isShown) || undefined}>{isAdding ? (isShown ? n(total) : t(UNKNOWN)) : n(goal)}</b>
                     </li>
                   </ol>
                 );

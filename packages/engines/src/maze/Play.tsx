@@ -96,7 +96,7 @@ export function Play({ round, isFirst, env, api, plan, onPlay }: PlayProps) {
     setInviting(null);
     const gate = board.current!.querySelector('.mz-gate > div');
     if (!env.reducedMotion) gate?.animate([{ translate: '0' }, { translate: '4%' }, { translate: '-4%' }, { translate: '2%' }, { translate: '0' }], { duration: 380 });
-    void api.say(t(S.gateShut));
+    void api.say(S.gateShut);
   };
 
   const arrive = (from: number, item: number | null, walk: Walk) => {
@@ -125,7 +125,7 @@ export function Play({ round, isFirst, env, api, plan, onPlay }: PlayProps) {
       setFace('happy');
       const left = maze.items.length - taken.size;
       if (left > 0) api.announce(t(S.found, { n: n(left) }));
-      else void api.say(t(S.gateOpen));
+      else void api.say(S.gateOpen);
     }
     // Far too many steps are only counted where everybody sees that this was not the way.
     if (count > limit && isDeadEnd(maze, place) && item === null && !isFar.current) {

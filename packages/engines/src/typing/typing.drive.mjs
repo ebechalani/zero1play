@@ -250,6 +250,22 @@ check('words: a hint is about one letter, the second one shows its key, and the 
   equal('glowing key for the next letter', await glowing(), '');
 });
 
+check('words: a hint that a menu cuts off names its letter afterwards', demo('Words', '&level=2&seed=4'), async (table) => {
+  const { page } = table;
+  const word = await wordOf(table);
+  const named = async () => (await table.log()).filter((line) => line.includes(`say "${word[0].toUpperCase()}"`)).length;
+  // Both in one go: otherwise a quick voice has said everything before the menu opens.
+  await page.evaluate(() => {
+    const press = (name) => [...document.querySelectorAll('.z1-harness-bar button')].find((button) => [button.ariaLabel, button.title, button.textContent].includes(name)).click();
+    press('Hint');
+    setTimeout(() => press('Pause'), 0);
+  });
+  await page.waitForTimeout(700);
+  equal('the letter is named behind the menu', await named(), 0);
+  await inBar(table, 'Pause');
+  await until(table, 1, `say "${word[0].toUpperCase()}"`);
+});
+
 check('words: the solution writes letter by letter, and stands still behind a menu', demo('Words', '&level=3&seed=2'), async (table) => {
   const { page } = table;
   const count = await page.locator('.ty-slot').count();
@@ -315,6 +331,21 @@ check('a page that is read aloud is silent behind a menu', demo('Write'), async 
   await page.waitForFunction(() => window.calls.at(-1)?.includes('hello'));
   await inBar(table, 'Pause');
   await page.waitForFunction(() => window.calls.at(-1) === 'silence', undefined, { timeout: 6000 });
+});
+
+check('words: a computer that gets stuck in the middle of the solution says the word all the same', demo('Words', '&level=3'), async (table) => {
+  const { page } = table;
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 5000);
+  await inBar(table, 'Show answer');
+  await page.waitForTimeout(300);
+  const before = (await table.log()).filter((line) => line.startsWith('sayResource')).length;
+  // The look up and the first letter, and then everything at once.
+  for (const time of [800, 6000, 100]) {
+    await page.clock.fastForward(time);
+    await page.waitForTimeout(300);
+  }
+  equal('the word is said', (await table.log()).filter((line) => line.startsWith('sayResource')).length, before + 1);
 });
 
 check('press any key: few large keys for the youngest, all letters and digits at the last level', demo('Free', '&level=1'), async (table) => {

@@ -143,8 +143,10 @@ export function Zoom({ round, roundIndex, env, api }: Omit<StageProps<PointerCon
     if (body && !env.reducedMotion) setFetched({ index: found, from: body.getBoundingClientRect() });
     looksFor.current = found + 1;
     const goOn = () => {
-      if (looksFor.current === round.ids.length) setIsHeard(true);
-      else if (looksFor.current === found + 1) ask(found + 1);
+      // Whoever was quicker already hears the name of the next thing, and only that one goes on.
+      if (looksFor.current !== found + 1) return;
+      if (found + 1 === round.ids.length) setIsHeard(true);
+      else ask(found + 1);
     };
     void heard(resource && api.sayResource(resource), env.speed).then(() => later(goOn, 0));
   };

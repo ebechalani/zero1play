@@ -46,6 +46,9 @@ check('lamps: reading a number, typed with keys, after a mistake', demo('Lamps',
   await completed(table);
 });
 
+const valueOfLamps = async (page) =>
+  String(await page.locator('.codes-lamp-row > .codes-lamp').evaluateAll((lamps) => lamps.reduce((sum, lamp, i) => sum + (lamp.querySelector('[data-on]') ? 2 ** (lamps.length - 1 - i) : 0), 0)));
+
 /* ---------- Braille ---------- */
 
 /** What is written in signs on the card, letter by letter. */
@@ -285,6 +288,16 @@ check('a quick child loses no touch between two letters', demo('LongWords', '&la
   await completed(table);
   equal('mistakes', (await attempts(table)).filter((line) => line.includes('retry')), []);
 });
+check('braille: a quick child loses no dot between two letters', demo('Game', '&level=3&round=1'), async (table) => {
+  const { page } = table;
+  const word = (await page.locator('.codes-letter').allTextContents()).map((letter) => tableOf('braille', 'en').get(letter.toLowerCase()));
+  truthy('no word to write', word.length > 1);
+  // A dot that was the last one is taken for a double tap, so each letter begins with another one.
+  const dots = word.reduce((all, sign) => all + [...sign].sort((a, b) => (a === all.at(-1)) - (b === all.at(-1))).join(''), '');
+  for (const dot of dots) await page.keyboard.press(dot);
+  await completed(table);
+  equal('mistakes', (await attempts(table)).filter((line) => line.includes('retry')), []);
+});
 check('a second finger on the telegraph does not cut a long sign short', demo('Morse', '&level=2&round=1'), async (table) => {
   const { page } = table;
   const key = page.locator('.codes-key');
@@ -309,6 +322,53 @@ check('roman: why a stone does not fit is also said', demo('LongNumbers', '&leve
   await table.piece([...'IVX'].find((stone) => stone !== numeral[0])).click();
   const reason = await page.locator('.codes-reason > span:last-child').textContent();
   await isLogged(page, `say "${reason}"`);
+});
+
+check('morse: the same letter twice is sent twice', demo('LongWords', '&seed=1'), async (table) => {
+  const { page } = table;
+  let word = [];
+  // One of the rounds asks for such a word, for example "moon".
+  const twice = () => word.findIndex((letter, i) => letter === word[i + 1]);
+  for (let round = 0; round < 6 && twice() < 0; round++) {
+    if (round > 0) await press(page, 'Next round');
+    await page.waitForTimeout(300);
+    word = await lettersAsked(page, 'morse');
+  }
+  truthy('no word has the same letter twice', twice() >= 0);
+  const notes = async () => (await table.log()).filter((line) => line.startsWith('note 76')).length;
+  for (const letter of word.slice(0, twice() + 1)) {
+    await tileOf(page, letter).click();
+    await table.settled();
+  }
+  const signal = tableOf('morse', 'en').get(word[twice() + 1]).length;
+  // What is still on its way belongs to the letter before.
+  await page.waitForFunction(() => !document.querySelector('.codes-signal [data-at]'));
+  const before = await notes();
+  await page.waitForTimeout(3000);
+  equal('beats of the second one', (await notes()) - before, signal);
+});
+for (const [name, rest] of [['Game', '&level=3&round=1'], ['Morse', '&level=3&round=1'], ['Game', '&level=3']])
+  check(`the table does not cover the solution: ${name}${rest}`, demo(name, rest), async ({ page }) => {
+    await page.locator('.codes-table-button').click({ force: true });
+    await page.locator('.codes-table').waitFor();
+    await press(page, 'Show answer');
+    await counted(page, '.codes-table', 0);
+  });
+check('a digit that glows is right, also after a wrong one', demo('Lamps', '&level=3&seed=2'), async (table) => {
+  const { page } = table;
+  const typed = async () => (await page.locator('.codes-typed > b').allTextContents()).join('');
+  const value = await valueOfLamps(page);
+  truthy('the number is too short', value.length > 1);
+  await page.keyboard.type(value[0] === '9' ? '8' : '9');
+  const hint = page.locator('.z1-harness-bar button').first();
+  await hint.click();
+  await hint.click();
+  await page.locator('[data-glow]').click({ force: true });
+  await page.waitForFunction(() => !document.querySelector('[data-glow]'));
+  equal('what is written', await typed(), value[0]);
+  await page.keyboard.type(value.slice(1));
+  await completed(table);
+  equal('reports', (await attempts(table)).filter((line) => line.startsWith('attempt')), ['attempt number: correct']);
 });
 
 await runChecks();

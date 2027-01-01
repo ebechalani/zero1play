@@ -67,7 +67,9 @@ function useEntries(): Entry[] {
     const entry = (what: Playable, isOwn = false, isNew = false): Entry => {
       const games = what.kind === 'game' ? [what.activity] : what.kind === 'lesson' ? what.activities : [];
       const pictures = what.kind === 'story' ? storyResourceIds(what.story) : games.flatMap((activity) => usedResourceIds(activity, app.engines));
-      return { ...what, isOwn, isNew, text: searchText(itemOf(what), library, pictures) };
+      // Such a game names no island of its own. Whoever types "my classroom" still means these.
+      const item = isOwn ? { ...itemOf(what), worldId: CLASSROOM } : itemOf(what);
+      return { ...what, isOwn, isNew, text: searchText(item, library, pictures) };
     };
     const isOut = ({ status }: { status: string }) => status === 'published';
     return [
@@ -174,10 +176,12 @@ function AllGames() {
 
   const card = (entry: Entry, part = '') => {
     const props = { here: placeOf(place, entry.id, part), tools: isSearching, isOwn: entry.isOwn, isNew: entry.isNew };
-    if (entry.kind === 'story') return <StoryCard key={entry.id} story={entry.story} {...props} />;
-    if (entry.kind === 'lesson') return <LessonCard key={entry.id} lesson={entry.lesson} activities={entry.activities} {...props} />;
+    // A pack can bring a game that a file had brought before. Then it stands here twice, once for the class.
+    const key = entry.isOwn ? `own ${entry.id}` : entry.id;
+    if (entry.kind === 'story') return <StoryCard key={key} story={entry.story} {...props} />;
+    if (entry.kind === 'lesson') return <LessonCard key={key} lesson={entry.lesson} activities={entry.activities} {...props} />;
     const stars = best.get(entry.id);
-    return <GameCard key={entry.id} activity={entry.activity} stars={stars} {...props} isNew={entry.isNew && stars === undefined} />;
+    return <GameCard key={key} activity={entry.activity} stars={stars} {...props} isNew={entry.isNew && stars === undefined} />;
   };
   const color = here.world?.palette.primary ?? here.pack?.summary.color;
   const numbers = { story: count(shown, 'story'), lesson: count(shown, 'lesson'), game: count(shown, 'game') };

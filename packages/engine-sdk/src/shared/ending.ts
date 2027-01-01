@@ -50,7 +50,8 @@ export function useShownSteps(count: number, wished: number, { reveal, held, spe
   const [shown, setShown] = useState(0);
   /** For how long the solution was seen, without the breaks. */
   const seen = useRef(0);
-  const pace = showPace(count, wished / speed);
+  // Never nothing: a step that is exactly due could not be told from one that is not.
+  const pace = Math.max(1, showPace(count, wished / speed));
   useEffect(() => {
     if (!reveal || held || shown >= count) return;
     const since = performance.now();

@@ -3,7 +3,7 @@ import { defineStrings } from '@zero1/i18n';
 /** What the friend says when somebody asks for help. */
 export const HINTS = defineStrings('trace.hints', {
   ball: { en: 'Put your finger on the yellow ball and push it along the arrows.', fr: 'Pose ton doigt sur la boule jaune et pousse-la dans le sens des flèches.', ar: 'نَضَعُ الْإِصْبَعَ عَلَى الْكُرَةِ الصَّفْرَاءِ وَنَدْفَعُهَا مَعَ الْأَسْهُم.' },
-  dot: { en: 'Tap the yellow ball to make a dot.', fr: 'Touche la boule jaune pour faire un point.', ar: 'نَلْمُسُ الْكُرَةَ الصَّفْرَاءَ لِنَرْسُمَ نُقْطَة.' },
+  dot: { en: 'Tap the yellow ball to make a dot.', fr: 'Touche la boule jaune pour faire un point.', ar: 'نَلْمِسُ الْكُرَةَ الصَّفْرَاءَ لِنَرْسُمَ نُقْطَة.' },
   way: { en: 'Put your finger in the yellow ring and follow the path.', fr: 'Pose ton doigt dans le rond jaune et suis le chemin.', ar: 'نَضَعُ الْإِصْبَعَ فِي الدَّائِرَةِ الصَّفْرَاءِ وَنَتْبَعُ الطَّرِيق.' },
   watch: { en: 'Look how it goes. Then it is your turn.', fr: 'Regarde comment on fait. Ensuite, c’est à toi.', ar: 'نَنْظُرُ كَيْفَ يَكُونُ ذٰلِكَ، ثُمَّ نُكْمِلُ وَحْدَنَا.' },
   model: { en: 'Write over the big model. Follow the arrows.', fr: 'Repasse sur le grand modèle en suivant les flèches.', ar: 'نَكْتُبُ فَوْقَ النَّمُوذَجِ الْكَبِيرِ مَعَ الْأَسْهُم.' },

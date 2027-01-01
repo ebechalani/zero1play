@@ -48,7 +48,7 @@ const NO_NAMES = text(
 const ONLY_LETTERS = text(
   'The pictures are only used for whole words. Switch on “Whole words” for a level.',
   'Les images ne servent que pour les mots entiers. Activez « Mots entiers » pour un niveau.',
-  'تُستخدم الصور للكلمات الكاملة فقط. فعّلوا «كلمات كاملة» لأحد المستويات.',
+  'تُستخدم الصور للكلمات الكاملة فقط. فعّل «كلمات كاملة» لأحد المستويات.',
 );
 
 /** Nobody should look for a picture that never comes. */

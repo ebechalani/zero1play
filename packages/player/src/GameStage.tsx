@@ -7,6 +7,8 @@ import { useLocale } from '@zero1/i18n';
 import { useStore } from 'zustand';
 import type { Companion } from './companion.ts';
 import type { Effects } from './effects/Effects.tsx';
+import { hasOwnWords } from './game.ts';
+import { sleepy } from './quiet.ts';
 import type { Game } from './session.ts';
 
 /** How somebody prefers to play. */
@@ -61,6 +63,8 @@ export function GameStage({ game, activity, library, audio, companion, effects, 
   const { tapMode, reducedMotion, speed, showWords, scale = 1 } = settings;
 
   useEffect(() => (paused ? holdClock() : undefined), [paused]);
+  // Behind an open menu nobody plays. What some games still show there makes no sound.
+  const sounds = useMemo(() => sleepy(audio, () => !game.getState().paused), [audio, game]);
 
   const env = useMemo<StageEnv>(
     () => ({
@@ -71,8 +75,9 @@ export function GameStage({ game, activity, library, audio, companion, effects, 
       reveal: phase === 'answer',
       paused: paused || phase !== 'playing',
       held: paused,
+      ownWords: hasOwnWords(activity, lang),
     }),
-    [lang, dir, numerals, theme, friend, scale, speed, reducedMotion, tapMode, showWords, hint, game, library, phase, paused],
+    [lang, dir, numerals, theme, friend, scale, speed, reducedMotion, tapMode, showWords, hint, activity, game, library, phase, paused],
   );
 
   const api = useMemo<StageApi>(
@@ -92,15 +97,15 @@ export function GameStage({ game, activity, library, audio, companion, effects, 
       ask: (question) => latest.current.onAsk(question),
       sayResource: (resource: Resource) => companion.say(spoken(resource.name), resource.audio[lang]),
       playSound: ({ sounds }) => (sounds.length > 0 ? companion.play(sounds[0]) : Promise.resolve(false)),
-      sfx: (name) => audio.sfx(name),
-      note: (pitch, options) => audio.note(pitch, options),
+      sfx: (name) => sounds.sfx(name),
+      note: (pitch, options) => sounds.note(pitch, options),
       sparkle: (target) => effects.sparkle(target),
       mascot: (expression, ms) => companion.react(expression, ms),
       // The same words twice in a row would not be read out again without a difference.
       announce: (text) => setAnnouncement((before) => (before === text ? `${text}\u00A0` : text)),
       keep: (picture) => latest.current.onKeep(picture),
     }),
-    [game, audio, companion, spoken, lang, library, effects],
+    [game, audio, sounds, companion, spoken, lang, library, effects],
   );
 
   return (

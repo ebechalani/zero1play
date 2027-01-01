@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Look, Scene, type EngineCover } from './parts.tsx';
+import { Asking, Look, Scene, type EngineCover } from './parts.tsx';
 
 /** Light, middle, dark side: one for each note, as on the keys and the bars of the game. */
 const PAINTS = [
@@ -94,7 +94,9 @@ const Names = () => (
     <Note x={56} y={44} paint={PAINTS[6]} />
     <circle cx="83" cy="42" r="16" fill="#D9601A" />
     <circle cx="83" cy="40" r="16" fill="#FBBF24" />
-    <path d="M77.5 35.5c.5-7 11.5-7 11.5 0 0 4.5-5.7 4.5-5.7 9M83.3 50.5h.01" fill="none" stroke={INK} strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
+    <Asking x={83}>
+      <path d="M77.5 35.5c.5-7 11.5-7 11.5 0 0 4.5-5.7 4.5-5.7 9M83.3 50.5h.01" fill="none" stroke={INK} strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
+    </Asking>
   </Paper>
 );
 

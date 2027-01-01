@@ -173,7 +173,7 @@ interface ControlsProps {
   onLeave(): void;
   onGroup(): void;
   onRestart(): void;
-  /** Free play has no levels. */
+  /** Another level changes something. */
   levelled: boolean;
   onLevel(level: Difficulty): void;
   /** A round is over. */

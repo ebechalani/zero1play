@@ -67,7 +67,7 @@ check('first: what does not fit goes home', `${DEMO}&name=First&level=3&round=1`
   await settled();
   const after = await formOf(page, one.piece.id);
   equal('back in the tray', [after.on, after.x, after.y], ['free', one.piece.x, one.piece.y]);
-  equal('one mistake', (await log()).filter((line) => line.includes('retry')).length, 1);
+  equal('one mistake', (await log()).filter((line) => /^attempt .*: retry/.test(line)).length, 1);
 });
 
 check('first: with keys only', `${DEMO}&name=First&level=2`, async ({ page, log }) => {
@@ -320,6 +320,30 @@ check('nothing moves during a pause', `${DEMO}&name=First&paused=1`, async ({ pa
   await mouse(piece, place);
   equal('it did not move', await formOf(page, piece.id), piece);
   equal('silence', await page.evaluate(() => globalThis.sounds.length), 0);
+});
+
+/** Begins again in a browser that cannot put the vowel marks of Arabic where they belong, so that the page leaves them out. */
+async function withoutMarks(page) {
+  await page.addInitScript(() => {
+    const draw = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text, x, y) {
+      draw.call(this, text, x, text === 'لِ' ? y - 12 : y);
+    };
+  });
+  await page.reload();
+}
+/** The first words of the game, as the voice gets them. */
+async function firstWords(page) {
+  const line = await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].find((line) => line.textContent.startsWith('say "'))?.textContent);
+  return line.jsonValue();
+}
+check('the voice gets the vowel marks of Arabic also where the page leaves them out', `${DEMO.replace('lang=en', 'lang=ar')}&name=Game&level=3`, async ({ page }) => {
+  await withoutMarks(page);
+  await page.locator('.tg-piece').first().waitFor();
+  await page.locator('.z1-harness-top button').last().dispatchEvent('click');
+  const words = await firstWords(page);
+  truthy(`without marks: ${words}`, /\p{M}/u.test(words));
+  truthy('the page has no marks', !/\p{M}/u.test(await page.locator('.z1-harness-guide').innerText()));
 });
 
 await runChecks();

@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties } from 'react';
-import { StageLayout, usePress, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { StageLayout, UNKNOWN, usePress, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { CodesConfig, CodesRound } from './logic.ts';
 import { Bulb } from './machines.tsx';
@@ -15,7 +15,7 @@ const worthsOf = (lamps: number) => Array.from({ length: lamps }, (_, i) => 2 **
 
 /** Switches lamps on until all of them together are the number. */
 export function LightLamps({ round: { value, lamps, beads, dots, counts }, roundIndex, env, api }: Props) {
-  const { t, n } = useLocale();
+  const { t, n, spoken } = useLocale();
   const stage = useRef<HTMLDivElement>(null);
   const { width, height } = useStageSize(stage);
   const [lit, setLit] = useState(0);
@@ -33,7 +33,7 @@ export function LightLamps({ round: { value, lamps, beads, dots, counts }, round
   );
   const shown = lightAfter(steps);
 
-  useSaidTask(() => api.say(t(S.goal, { n: value })), env);
+  useSaidTask(() => api.say(spoken(S.goal, { n: value })), env);
   useSaidEnding(isSolved, () => api.say(sums.tell('binary', value)), env, api);
 
   const turn = (worth: number, lamp: Element | null) => {
@@ -62,7 +62,7 @@ export function LightLamps({ round: { value, lamps, beads, dots, counts }, round
   const hint = useHintFor(lit, env);
   const first = lit > value ? wrong.find((worth) => lit & worth) : wrong.find((worth) => value & worth);
   const wants = (worth: number) => !isOver && (hint > 1 ? wrong.includes(worth) : hint === 1 && worth === first);
-  useSaidHint(lit > value ? t(S.tooBright) : null, env, api);
+  useSaidHint(lit > value ? spoken(S.tooBright) : null, env, api);
   // Two rows when one would be too narrow for a finger.
   const cols = lamps > 4 && width < Math.min(height * 1.2, 96 * lamps) ? Math.ceil(lamps / 2) : lamps;
   const parts = litLamps(shown).map(n);
@@ -86,7 +86,7 @@ export function LightLamps({ round: { value, lamps, beads, dots, counts }, round
                 {beads && <Beads goal={value} lit={shown} most={2 ** lamps - 1} />}
                 {!dots && (counts || isRiddle || isTooMuch || isOver) && (
                   <span className="codes-sum" dir="ltr" data-over={isTooMuch || undefined} aria-hidden>
-                    {isRiddle ? litLamps(value).map((worth) => (lit & worth ? n(worth) : '?')).join(' + ') : `${parts.join(' + ') || n(0)}${parts.length > 1 ? ` = ${n(shown)}` : ''}`}
+                    {isRiddle ? litLamps(value).map((worth) => (lit & worth ? n(worth) : t(UNKNOWN))).join(' + ') : `${parts.join(' + ') || n(0)}${parts.length > 1 ? ` = ${n(shown)}` : ''}`}
                   </span>
                 )}
               </Panel>

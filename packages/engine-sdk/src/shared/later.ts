@@ -16,6 +16,8 @@ export function useLater(holds: boolean) {
   const plans = useRef(new Set<Plan>());
   const isHeld = useRef(holds);
   const start = useCallback((plan: Plan) => {
+    // What was planned while the stage was still being put together runs already.
+    clearTimeout(plan.timer);
     plan.since = performance.now();
     plan.timer = setTimeout(() => {
       plans.current.delete(plan);

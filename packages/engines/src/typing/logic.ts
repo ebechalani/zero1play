@@ -57,7 +57,9 @@ export interface Falling {
   /** Where each of them would like to come down: 0 is left, 1 is right. */
   spots: number[];
 }
-export interface FreeRound { mode: 'free'; itemIds: string[] }
+/** Free play has other keys at every level: a few large ones, all letters, and the digits as well. */
+const FREE_KEYS = { 1: 'few', 2: 'letters', 3: 'all' } as const;
+export interface FreeRound { mode: 'free'; itemIds: string[]; keys: (typeof FREE_KEYS)[1 | 2 | 3] }
 export interface WriteRound { mode: 'write' }
 export interface LettersRound extends Falling { mode: 'letters'; signs: string[]; glow: boolean }
 export interface WordRound { mode: 'words'; resourceId: string; word: string; sight: TypingLevel['sight']; glow: boolean }
@@ -305,7 +307,7 @@ export const typing: EngineLogic<TypingConfig, TypingRound> = {
     const isFree = config.mode === 'free' || config.mode === 'write';
     const rounds = ctx.rules.rounds ?? (isFree ? 1 : level.rounds);
     switch (config.mode) {
-      case 'free': return Array.from({ length: rounds }, () => ({ mode: 'free', itemIds: available(config.items, ctx).map(({ id }) => id) }));
+      case 'free': return Array.from({ length: rounds }, () => ({ mode: 'free', itemIds: available(config.items, ctx).map(({ id }) => id), keys: FREE_KEYS[ctx.difficulty] }));
       case 'write': return Array.from({ length: rounds }, () => ({ mode: 'write' }));
       case 'letters': return planLetters(ctx, level, rounds);
       case 'words': return planWords(config, ctx, level, rounds);
@@ -340,5 +342,5 @@ export const typing: EngineLogic<TypingConfig, TypingRound> = {
   // A page of words can be written with a pencil. Letters that fall cannot.
   printable: ({ mode }) => mode === 'words',
   help: ({ mode }) => (mode === 'free' || mode === 'write' ? 'none' : mode === 'words' ? 'answer' : 'tips'),
-  levelled: ({ mode }) => mode !== 'free' && mode !== 'write',
+  levelled: ({ mode }) => mode !== 'write',
 };

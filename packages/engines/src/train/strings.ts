@@ -5,7 +5,6 @@ export const S = defineStrings('train', {
   station: { en: 'The train in the station', fr: 'Le train en gare', ar: 'الْقِطَارُ فِي الْمَحَطَّة' },
   yours: { en: 'Our train', fr: 'Notre train', ar: 'قِطَارُنَا' },
   shed: { en: 'Wagons in the shed', fr: 'Les wagons du hangar', ar: 'عَرَبَاتُ الْمُسْتَوْدَع' },
-  loco: { en: 'The locomotive', fr: 'La locomotive', ar: 'الْقَاطِرَة' },
   go: { en: 'Green light: the train leaves', fr: 'Feu vert : le train part', ar: 'الضَّوْءُ الْأَخْضَر: يَنْطَلِقُ الْقِطَار' },
   again: { en: 'Look at the train again', fr: 'Revoir le train', ar: 'لِنَرَ الْقِطَارَ مَرَّةً أُخْرَى' },
   wagon: { en: '{n}: {name}', fr: '{n} : {name}', ar: '{n}: {name}' },

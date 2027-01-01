@@ -8,7 +8,7 @@ import { useApp, usePlayLang, useProgress } from '@zero1/runtime';
 import { Badge, IconButton, Menu, Stars, useToast } from '@zero1/ui';
 import { useGo } from '../../app/navigation.ts';
 import { paths } from '../../app/paths.ts';
-import { copyOfLesson, languagesOf } from '../../parts/activities.ts';
+import { copyOfLesson, languagesOf, titleOf } from '../../parts/activities.ts';
 import { NOTE } from './place.ts';
 import { GAMES, S } from './strings.ts';
 
@@ -116,7 +116,7 @@ export function StoryCard({ story, here, ...shown }: { story: Mission } & Shown)
   return (
     <Card
       {...shown}
-      item={story}
+      item={{ ...story, title: titleOf(story) }}
       cover={<StoryCover story={story} className="browse-cover" />}
       here={here}
       to={paths.story(story.id, here)}

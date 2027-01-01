@@ -60,7 +60,8 @@ const query = new URLSearchParams(typeof location === 'undefined' ? '' : locatio
  * Plays an engine before the real player exists, as it will look inside of it. The
  * address can start it in any situation, which is handy for screenshots and tests:
  * `level=1..3 round=0.. hint=1 reveal=1 paused=1 tap=1 words=1 numerals=arabic scale=1.4
- * speed=0.5 seed=7 scene=bg-space page=worksheet|answers`, and `bare=1` leaves out the bar.
+ * speed=0.5 seed=7 scene=bg-space page=worksheet|answers`, `own=1` as if a teacher had written
+ * the task, and `bare=1` leaves out the bar.
  */
 export function StageHarness({ lang: first = (document.documentElement.lang || 'en') as Lang, resources, ...props }: StageHarnessProps) {
   const [lang, setLang] = useState(first);
@@ -233,6 +234,7 @@ function Game({ view, logic, config: raw, seed = Number(query.get('seed')) || 1,
       showWords: bench.showWords,
       paused: !isPlaying,
       held: bench.paused,
+      ownWords: query.has('own'),
     }),
     [lang, dir, numerals, difficulty, reducedMotion, hint, reveal, library, bench, isPlaying],
   );

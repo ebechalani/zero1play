@@ -1,5 +1,5 @@
 import { memo, type CSSProperties } from 'react';
-import { usePress } from '@zero1/engine-sdk';
+import { UNKNOWN, usePress } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { Spot } from './layout.ts';
 import { COLOURS, VARIANTS } from './shapes.tsx';
@@ -7,10 +7,10 @@ import { equationOf, type Equation, type Stone } from './stones.ts';
 
 /** Written from left to right in every language. */
 export function Label({ equation, className, isStacked }: { equation: Equation; className?: string; isStacked?: boolean }) {
-  const { n } = useLocale();
+  const { t, n } = useLocale();
   return (
     <b className={className ?? 'nh-label'} data-stacked={isStacked || undefined} dir="ltr">
-      {equation.map((part, i) => (typeof part === 'number' ? <span key={i}>{n(part)}</span> : <i key={i}>{part}</i>))}
+      {equation.map((part, i) => (typeof part === 'number' ? <span key={i}>{n(part)}</span> : <i key={i}>{part === '?' ? t(UNKNOWN) : part}</i>))}
     </b>
   );
 }

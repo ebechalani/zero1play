@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useLocale } from '@zero1/i18n';
-import { At, Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { At, Look, Scene, useQuestionMark, type CoverProps, type EngineCover } from './parts.tsx';
 
 /** Shade, colour and light. */
 const PAINTS = {
@@ -37,7 +37,7 @@ const Parcel = ({ x, y }: { x: number; y: number }) => (
     <g fill="none" stroke="#0E9C8E" strokeWidth="2.2"><ellipse cx="-4" cy="-23.5" rx="3.6" ry="2.4" transform="rotate(18 -4 -23.5)" /><ellipse cx="4" cy="-23.5" rx="3.6" ry="2.4" transform="rotate(-18 4 -23.5)" /></g>
     <circle cy="-22" r="2" fill="#5FE0D0" />
     <rect x="-5.5" y="-12.5" width="11" height="10.5" rx="3" fill="#FFFAEB" />
-    <text y="-4" textAnchor="middle" fontFamily="var(--font-display)" fontWeight="700" fontSize="9.5" fill="#1E2A5A">?</text>
+    <text y="-4" textAnchor="middle" fontFamily="var(--font-display)" fontWeight="700" fontSize="9.5" fill="#1E2A5A">{useQuestionMark()}</text>
   </g>
 );
 

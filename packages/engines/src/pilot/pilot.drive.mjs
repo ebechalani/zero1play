@@ -129,6 +129,24 @@ check('land: a menu stops everything that moves, and the sentence at the end is 
   const fact = await page.evaluate(() => [...document.querySelectorAll('.z1-harness-log li')].map((line) => line.textContent).slice(-3));
   truthy(`the sentence was not said again: ${fact}`, fact.some((line) => line.startsWith('say "')));
 });
+check('land: a rough landing is an arrival too, and is told before the mistake that could be one too many', at('Game', '&speed=0.5'), async (table) => {
+  // Just fast enough to stand without being soft: the flame burns only while the face is worried.
+  await table.page.evaluate(async () => {
+    const stage = document.querySelector('.pi-stage');
+    const send = (type) => window.dispatchEvent(new KeyboardEvent(type, { key: 'ArrowUp', code: 'ArrowUp', bubbles: true, cancelable: true }));
+    send('keydown');
+    send('keyup');
+    for (let isDown = false; stage.dataset.phase !== 'arrived'; await new Promise(requestAnimationFrame)) {
+      const isWanted = stage.dataset.mood === 'worry' && stage.dataset.laugh !== '1';
+      if (isWanted !== isDown) send(isWanted ? 'keydown' : 'keyup');
+      isDown = isWanted;
+    }
+  });
+  await won(table.page);
+  const log = (await table.log()).filter((line) => /^(solved|attempt|announce)/.test(line));
+  truthy(`it landed too softly, or bumped too often, to try this: ${log.join(', ')}`, log.includes('attempt soft: retry') && log.filter((line) => line.startsWith('announce "Boing')).length < 2);
+  truthy(`the player heard of the mistake first: ${log.join(', ')}`, log.indexOf('solved') < log.indexOf('attempt soft: retry') && log.includes('attempt arrive: correct'));
+});
 check('land: whoever only bumps gets the help without asking', at('Game'), async ({ page }) => {
   await page.keyboard.press('Space');
   await page.waitForFunction(() => document.querySelector('.pi-stage').dataset.advice !== undefined, null, { timeout: 90_000 });

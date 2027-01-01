@@ -24,7 +24,6 @@ export const S = defineStrings('calendar', {
   askWeek: { en: 'Which day comes {steps}?', fr: 'Quel jour vient {steps} ?', ar: 'أَيُّ يَوْمٍ يَأْتِي {steps}؟' },
   found: { en: 'It is {name}!', fr: 'C’est {name} !', ar: 'إِنَّهُ {name}!' },
   /* Small words on the board, and for those who listen to the screen */
-  unknown: { en: '?', fr: '?', ar: '؟' },
   listen: { en: 'Listen: {text}', fr: 'Écouter : {text}', ar: 'نَسْتَمِع: {text}' },
   page: { en: 'Calendar: {month}', fr: 'Calendrier : {month}', ar: 'التَّقْوِيم: {month}' },
   turnBack: { en: 'Previous month', fr: 'Mois précédent', ar: 'الشَّهْرُ السَّابِق' },
