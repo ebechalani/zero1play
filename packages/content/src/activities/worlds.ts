@@ -2,6 +2,7 @@
 import { WORLD_IDS, type WorldId } from '@zero1/core';
 import templates from '../catalog/templates.ts';
 import { GAMES } from './games/index.ts';
+import { isNewest } from './newest.ts';
 import { ARABIC_ALPHABET, LATIN_ALPHABET, range, text, type ActivitySeed } from './seed.ts';
 
 const PAINTS = ['red', 'blue', 'yellow', 'green', 'orange', 'purple'].map((color) => `paint-${color}`);
@@ -424,4 +425,4 @@ const wellMixed = (seeds: ActivitySeed[]) => {
 
 export const WORLD_ACTIVITIES: ActivitySeed[] = WORLD_IDS.flatMap((world) =>
   wellMixed(easiestFirst([...(WORLDS[world] ?? []).map((seed) => ({ ...seed, world })), ...GAMES.filter((game) => game.world === world)])),
-);
+).map((seed) => ({ ...seed, isNew: isNewest(seed.id) }));

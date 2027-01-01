@@ -1,4 +1,6 @@
-import { searchKey, type Activity, type Lang, type Library, type Mission, type Sequence } from '@zero1/core';
+import { searchKey, type Activity, type Lang, type Library, type LocalizedText, type Mission, type Sequence } from '@zero1/core';
+import { ENGINES } from '@zero1/engines/logic.ts';
+import { otherWords } from './kinds/other-words.ts';
 
 export interface Filter {
   words: string;
@@ -20,20 +22,29 @@ const kindOf = (item: Findable) => ('engine' in item ? item.engine.id : 'scenes'
 /** A lesson leads through several worlds and belongs to none. */
 const worldOf = (item: Findable) => ('worldId' in item ? item.worldId : null);
 
+/** "Battle of the pawns" is a game of chess, and its title does not say so. */
+function kindNames(item: Findable, { catalog }: Library): (LocalizedText | undefined)[] {
+  if (!('engine' in item)) return [];
+  const engines: Partial<Record<string, { name: LocalizedText }>> = ENGINES;
+  return [engines[item.engine.id]?.name, catalog.templates.find((template) => template.id === item.templateId)?.name];
+}
+
 /**
- * Everything somebody could type to find an activity, a story or a lesson: its title, its world,
- * its skills and the names of its pictures, in all languages, because teachers do not always
+ * Everything somebody could type to find an activity, a story or a lesson: its title, its kind, its
+ * world, its skills and the names of its pictures, in all languages, because teachers do not always
  * search in the language they play in.
  */
 export function searchText(item: Findable, library: Library, pictures: string[]): string {
   const { worlds, skills } = library.catalog;
   const names = [
     item.title,
+    ...kindNames(item, library),
     worlds.find((world) => world.id === worldOf(item))?.name,
     ...('skills' in item ? item.skills : []).map((id) => skills.find((skill) => skill.id === id)?.name),
     ...pictures.map((id) => library.resource(id)?.name),
   ];
-  return searchKey(names.flatMap((name) => Object.values(name ?? {})).join(' '));
+  const more = 'engine' in item ? otherWords(item.engine.id, item.templateId) : '';
+  return searchKey([...names.flatMap((name) => Object.values(name ?? {})), more].join(' '));
 }
 
 export function matches(item: Findable, text: string, filter: Filter): boolean {

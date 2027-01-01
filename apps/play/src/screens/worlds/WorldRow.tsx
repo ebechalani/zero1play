@@ -9,20 +9,22 @@ import { PackCover } from '../packs/PackBox.tsx';
 import type { Place } from './place.ts';
 import { K, S } from './strings.ts';
 
-/** A world, a pack, or neither of them for all the games. */
-type Where = Pick<Place, 'worldId' | 'packId'>;
-const ANYWHERE: Where = { worldId: '', packId: '' };
+/** A world, a pack, what is new, or nothing of that for all the games. */
+type Where = Pick<Place, 'worldId' | 'packId' | 'isNew'>;
+const ANYWHERE: Where = { worldId: '', packId: '', isNew: false };
 
 interface WorldRowProps {
   worlds: World[];
   /** What was downloaded stands behind the islands. */
   packs: PackSummary[];
+  /** Whether there are games with the sign "New". */
+  hasNew: boolean;
   value: Where;
   onChange(where: Where): void;
 }
 
 /** All worlds and packs as a row of pictures. Who cannot read yet chooses by the picture, and hears the name. */
-export function WorldRow({ worlds, packs, value, onChange }: WorldRowProps) {
+export function WorldRow({ worlds, packs, hasNew, value, onChange }: WorldRowProps) {
   const { audio } = useApp();
   const speak = useSpeak();
   const { t } = useLocale();
@@ -33,12 +35,12 @@ export function WorldRow({ worlds, packs, value, onChange }: WorldRowProps) {
     const isCalm = isFirst.current || document.documentElement.dataset.motion === 'reduced';
     row.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: isCalm ? 'instant' : 'smooth' });
     isFirst.current = false;
-  }, [value.worldId, value.packId]);
+  }, [value.worldId, value.packId, value.isNew]);
   const button = (name: Translatable, place: Partial<Where>) => {
     const where = { ...ANYWHERE, ...place };
     return {
       type: 'button' as const,
-      'aria-pressed': where.worldId === value.worldId && where.packId === value.packId,
+      'aria-pressed': where.worldId === value.worldId && where.packId === value.packId && where.isNew === value.isNew,
       onClick: () => {
         audio.sfx('tap');
         void speak(name);
@@ -54,6 +56,14 @@ export function WorldRow({ worlds, packs, value, onChange }: WorldRowProps) {
         </span>
         <span>{t(K.allGames)}</span>
       </button>
+      {hasNew && (
+        <button {...button(K.newGames, { isNew: true })}>
+          <span className="browse-all browse-new">
+            <Icon name="sparkles" />
+          </span>
+          <span>{t(K.newGames)}</span>
+        </button>
+      )}
       {worlds.map((world) => (
         <button key={world.id} {...button(world.name, { worldId: world.id })} style={{ '--world': world.palette.primary } as CSSProperties}>
           <WorldPicture world={world} still />

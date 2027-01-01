@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_CATALOG, zActivity, zSequence, type Activity, type Library } from '@zero1/core';
+import { CATALOG } from '@zero1/content/catalog/index.ts';
+import { EMPTY_CATALOG, ENGINE_IDS, zActivity, zSequence, type Activity, type Library } from '@zero1/core';
 import { inBrowsingOrder, isFiltered, LESSON_KIND, matches, NO_FILTER, searchText, STORY_KIND } from './activity-filter.ts';
+import { KINDS_WITH_OTHER_WORDS } from './kinds/other-words.ts';
 
 const activity = (id: string, change: Partial<Activity> = {}): Activity =>
   zActivity.parse({
@@ -9,7 +11,7 @@ const activity = (id: string, change: Partial<Activity> = {}): Activity =>
   });
 const world = (id: string, order: number, en: string) => ({ id, name: { en }, order }) as Library['catalog']['worlds'][number];
 const library = {
-  catalog: { ...EMPTY_CATALOG, worlds: [world('logic-lab', 2, 'Logic Lab'), world('number-kingdom', 1, 'Number Kingdom')], skills: [{ id: 'visual-memory', name: { en: 'Visual memory', fr: 'Mémoire visuelle' } }] },
+  catalog: { ...EMPTY_CATALOG, templates: [{ id: 'chess-puzzle', name: { en: 'Checkmate in one' } }], worlds: [world('logic-lab', 2, 'Logic Lab'), world('number-kingdom', 1, 'Number Kingdom')], skills: [{ id: 'visual-memory', name: { en: 'Visual memory', fr: 'Mémoire visuelle' } }] },
   resource: (id: string) => (id === 'cow' ? { name: { en: 'cow', fr: 'vache', ar: 'بَقَرَةٌ' } } : undefined),
 } as unknown as Library;
 
@@ -21,6 +23,25 @@ describe('searching for activities', () => {
   it('finds titles, worlds, skills and pictures in every language', () => {
     for (const words of ['farm', 'FERME', 'logic', 'memoire', 'vache', 'بقرة', 'المزرعة', 'cow farm', '']) expect(find({ words }), words).toBe(true);
     for (const words of ['horse', 'farm horse']) expect(find({ words }), words).toBe(false);
+  });
+  it('finds a kind of game by its name, although the title says something else', () => {
+    const pawns = activity('pawns', { title: { en: 'Battle of the pawns' }, engine: { id: 'chess', version: '1.0.0' }, templateId: 'chess-puzzle' });
+    const shows = (words: string) => matches(pawns, searchText(pawns, library, []), { ...NO_FILTER, words });
+    for (const words of ['chess', 'échecs', 'شطرنج', 'pawns', 'checkmate']) expect(shows(words), words).toBe(true);
+    for (const words of ['draughts', 'memory']) expect(shows(words), words).toBe(false);
+  });
+  it('knows what else people call a kind of game', () => {
+    const shows = (engineId: string, templateId: string, words: string) => {
+      const game = activity('game', { engine: { id: engineId, version: '1.0.0' }, templateId } as Partial<Activity>);
+      return matches(game, searchText(game, library, []), { ...NO_FILTER, words });
+    };
+    expect(shows('draughts', 'draughts-puzzle', 'checkers')).toBe(true);
+    expect(shows('codes', 'read-with-fingers', 'Braille')).toBe(true);
+    expect(shows('codes', 'roman-numerals', 'braille')).toBe(false);
+  });
+  it('has other words only for kinds of games that exist', () => {
+    const known = new Set<string>([...ENGINE_IDS, ...CATALOG.templates.map(({ id }) => id)]);
+    expect(KINDS_WITH_OTHER_WORDS.filter((id) => !known.has(id))).toEqual([]);
   });
   it('combines world, kind and age', () => {
     expect(find({ worldId: 'logic-lab', engineId: 'memory', age: 6 })).toBe(true);

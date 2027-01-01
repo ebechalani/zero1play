@@ -10,6 +10,7 @@ export * from './Completion.tsx';
 export * from './PictureFrame.tsx';
 export * from './ActivityCover.tsx';
 export * from './LessonCover.tsx';
+export * from './NewSign.tsx';
 export * from './world/WorldPicture.tsx';
 export * from './story/run.ts';
 export type { Cast } from './story/cast.ts';

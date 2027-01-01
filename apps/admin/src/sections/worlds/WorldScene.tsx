@@ -3,7 +3,7 @@ import { Avatar, draw, Drawing, Icon, type IconName } from '@zero1/art';
 import type { World } from '@zero1/core';
 import { CharacterView, Picture, SceneBackdrop, useLibrary } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
-import { ActivityCover } from '@zero1/player';
+import { ActivityCover, NewBall, NewSign } from '@zero1/player';
 import { useStudio } from '@zero1/studio';
 import { PagerDots, Plate, RoundButton, SpeechBubble, Stars } from '@zero1/ui';
 import '@zero1/player/world/world.css';
@@ -36,6 +36,8 @@ export function WorldScene({ world, games, layout, hidden }: WorldSceneProps) {
   const isClassroom = world.id === CLASSROOM;
   const background = world.backgroundId ? library.resource(world.backgroundId) : undefined;
   const done = hidden ? 0 : 1;
+  const newIn = (part: readonly Game[]) => part.filter(({ data }) => data.isNew).length;
+  const [newBefore, newAfter] = [newIn(games.slice(done, first)), newIn(games.slice(Math.max(done, first + points.length)))];
   return (
     <SceneBackdrop resource={background} className="world world-scene" style={{ width: screen.width, height: screen.height }}>
       <div className="world-scene-head" data-narrow={isNarrow || undefined}>
@@ -79,6 +81,7 @@ export function WorldScene({ world, games, layout, hidden }: WorldSceneProps) {
                     <span className="world-sign">
                       <Icon name={sign} />
                     </span>
+                    {activity.isNew && state !== 'done' && <NewSign className="world-new" />}
                   </span>
                   {state === 'done' && <Stars value={3} size="sm" className="world-stars" />}
                   <span className="world-title">{t(activity.title)}</span>
@@ -89,6 +92,8 @@ export function WorldScene({ world, games, layout, hidden }: WorldSceneProps) {
           <div className="world-scene-path" data-tall={path.width < path.height || undefined} style={{ left: path.left, top: path.top, width: path.width, height: path.height }}>
             {back && <RoundButton icon="previous" label="" color="white" size="lg" className="world-turn" style={{ left: back.x, top: back.y }} onClick={() => {}} />}
             {on && <RoundButton icon="next" label="" color="white" size="lg" className="world-turn" style={{ left: on.x, top: on.y }} onClick={() => {}} />}
+            {back && newBefore > 0 && <NewBall count={newBefore} className="world-turn-new" style={{ left: back.x, top: back.y }} />}
+            {on && newAfter > 0 && <NewBall count={newAfter} className="world-turn-new" style={{ left: on.x, top: on.y }} />}
             {layout.dots !== null && (
               <div className="world-dots" style={{ left: layout.dots }}>
                 <PagerDots count={layout.pages} index={layout.page} onChange={() => {}} />

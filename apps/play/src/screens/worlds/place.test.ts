@@ -7,8 +7,9 @@ it('keeps in the address what the list shows', () => {
   expect(placeOf({})).toBe('/browse');
   expect(read('/browse')).toEqual(EVERYTHING);
   for (const place of [
-    { words: 'قطة & co', worldId: 'letter-forest', packId: '', engineId: 'memory', age: 5, tools: true, from: '' },
+    { words: 'قطة & co', worldId: 'letter-forest', packId: '', isNew: false, engineId: 'memory', age: 5, tools: true, from: '' },
     { ...EVERYTHING, packId: 'pack-farm' },
+    { ...EVERYTHING, isNew: true },
     // Whoever came from another screen gets back there, also after a game.
     { ...EVERYTHING, tools: true, from: '/create' },
     { ...EVERYTHING, worldId: 'letter-forest', tools: true },

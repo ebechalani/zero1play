@@ -3,6 +3,7 @@ import { definePlural, defineStrings } from '@zero1/i18n';
 export const K = defineStrings('app.worlds', {
   where: { en: 'Where shall we go?', fr: 'Où allons-nous ?', ar: 'إِلَى أَيْنَ نَذْهَب؟' },
   allGames: { en: 'All the games', fr: 'Tous les jeux', ar: 'كُلُّ الْأَلْعَاب' },
+  newGames: { en: 'New games', fr: 'Nouveaux jeux', ar: 'أَلْعَابٌ جَدِيدَة' },
   allHere: { en: 'All the games of this island', fr: 'Tous les jeux de cette île', ar: 'كُلُّ أَلْعَابِ هٰذِهِ الْجَزِيرَة' },
   asleep: { en: 'This island is still asleep. Come back soon!', fr: 'Cette île dort encore. Reviens bientôt !', ar: 'هٰذِهِ الْجَزِيرَةُ مَا زَالَتْ نَائِمَة. نَلْتَقِي قَرِيبًا!' },
   helpWanted: { en: 'A story: {title}', fr: 'Une histoire : {title}', ar: 'قِصَّة: {title}' },
@@ -11,12 +12,20 @@ export const K = defineStrings('app.worlds', {
   game: { en: 'Game {n}: {title}', fr: 'Jeu {n} : {title}', ar: 'اَللُّعْبَةُ {n}: {title}' },
   challenge: { en: 'The big challenge: {title}', fr: 'Le grand défi : {title}', ar: 'لُعْبَةُ التَّحَدِّي الْكَبِير: {title}' },
   done: { en: 'done', fr: 'terminé', ar: 'أَنْهَيْنَاهَا' },
+  isNew: { en: 'new', fr: 'nouveau', ar: 'جَدِيدَة' },
   previousPart: { en: 'Back along the path', fr: 'Reculer sur le chemin', ar: 'اَلْجُزْءُ السَّابِقُ مِنَ الطَّرِيق' },
   nextPart: { en: 'Further along the path', fr: 'Avancer sur le chemin', ar: 'اَلْجُزْءُ التَّالِي مِنَ الطَّرِيق' },
   discovery: { en: 'A hidden discovery', fr: 'Une découverte cachée', ar: 'اِكْتِشَافٌ مَخْفِيّ' },
   discoveries: { en: 'Discoveries: {done} of {count}', fr: 'Découvertes : {done} sur {count}', ar: 'اَلِاكْتِشَافَات: {done} مِنْ {count}' },
 
   classroomEmpty: { en: 'Your teacher’s games will live here', fr: 'Les jeux de ta classe seront ici', ar: 'هُنَا سَتَظْهَرُ أَلْعَابُ صَفِّنَا' },
+});
+
+/** What a pink ball with a number means, for children who listen to the screen. */
+export const NEW_GAMES = definePlural('app.worlds.new', {
+  en: { one: '{count} new game', other: '{count} new games' },
+  fr: { one: '{count} nouveau jeu', other: '{count} nouveaux jeux' },
+  ar: { zero: 'لَا أَلْعَابَ جَدِيدَة', one: 'لُعْبَةٌ جَدِيدَةٌ وَاحِدَة', two: 'لُعْبَتَانِ جَدِيدَتَان', few: '{count} أَلْعَابٍ جَدِيدَة', many: '{count} لُعْبَةً جَدِيدَة', other: '{count} لُعْبَةٍ جَدِيدَة' },
 });
 
 /** Seen by grown-ups. */

@@ -26,3 +26,6 @@ export function nextOrder(games: readonly Placed[], worldId: string | null): num
   const path = worldId === null ? [] : games.filter((game) => game.worldId === worldId && !game.mastery).sort(alongPath);
   return orderAt(path, path.length)!;
 }
+
+/** A game that somebody makes or copies here. It has the sign "New" until somebody takes it off. */
+export const madeHere = (game: Activity): Activity => ({ ...game, origin: 'zero1', isNew: true });

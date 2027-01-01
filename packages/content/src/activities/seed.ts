@@ -31,6 +31,8 @@ export interface ActivitySeed {
   preset?: Record<string, unknown>;
   /** The last and hardest activity of its world. */
   mastery?: boolean;
+  /** Carries the sign "New". `newest.ts` decides it for the games of the worlds. */
+  isNew?: boolean;
   /** Only for activities about one language, such as its letters. */
   languages?: Lang[];
   background?: string;
@@ -75,6 +77,7 @@ export function toActivity(seed: ActivitySeed, order: number, { engines, catalog
     worldId: seed.world,
     order,
     mastery: seed.mastery ?? false,
+    isNew: seed.isNew ?? false,
     skills: seed.skills,
     objectiveIds: objectivesOf(seed.id),
     ageRange: seed.ages,

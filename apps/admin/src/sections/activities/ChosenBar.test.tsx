@@ -20,12 +20,12 @@ const world = (id: string, order: number) =>
   }) as SaveInput;
 
 /** Two games of the sea are chosen. */
-async function open() {
+async function open(newOnes: string[] = []) {
   const workspace = await openWorkspace([
     world('sea', 1),
     world('wood', 2),
-    game('fish', [], { worldId: 'sea', order: 0 }),
-    game('whale', [], { worldId: 'sea', order: 1, mastery: true }),
+    game('fish', [], { worldId: 'sea', order: 0, isNew: newOnes.includes('fish') }),
+    game('whale', [], { worldId: 'sea', order: 1, mastery: true, isNew: newOnes.includes('whale') }),
     game('oak', [], { worldId: 'wood', order: 0 }),
   ]);
   const selection = { chosen: new Set(['whale', 'fish']), toggle: vi.fn(), set: vi.fn() };
@@ -53,6 +53,18 @@ it('moves the chosen games behind what somebody else has just put there, and bac
   fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
   await waitFor(() => expect(path(workspace, 'sea')).toEqual(['fish', 'whale!']));
   expect(path(workspace, 'wood')).toEqual(['oak', 'elm', 'owl!']);
+});
+
+it.each([
+  ['puts the sign "New" on all of the chosen games when one of them lacks it', ['fish'], ['fish', 'whale']],
+  ['takes the sign "New" off when all of them have it', ['fish', 'whale'], []],
+])('%s', async (_, before, after) => {
+  const { workspace } = await open(before);
+  fireEvent.click(await screen.findByRole('button', { name: 'Who sees it' }));
+  const sign = await screen.findByRole('menuitemcheckbox', { name: /^Sign “New”/ });
+  expect(sign.getAttribute('aria-checked')).toBe(String(before.length === 2));
+  fireEvent.click(sign);
+  await waitFor(() => expect(workspace.all('activity').flatMap(({ id, data }) => (data.isNew ? [id] : [])).toSorted()).toEqual(after));
 });
 
 it('puts nothing into a world that somebody else has just deleted', async () => {

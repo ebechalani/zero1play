@@ -59,6 +59,9 @@ export function ChosenBar({ found, selection }: { found: readonly Game[]; select
     checked: chosen.every((game) => game.inCore === inCore),
     onSelect: () => void change(ids, (game) => ({ ...game, inCore })),
   }));
+  // What is on everywhere is taken off. Otherwise everything gets it.
+  const areNew = chosen.every(({ data }) => data.isNew);
+  const sign = { label: t(S.newSign), hint: t(S.newSignText), checked: areNew, onSelect: () => void change(ids, (game) => ({ ...game, data: { ...game.data, isNew: !areNew } })) };
   const removeAll = () => void remove(chosen).then((gone) => selection.set(ids.filter((id) => !gone.includes(id))));
   const makeLesson = () => void navigate(`/lessons/new?with=${ids.map(encodeURIComponent).join()}`);
   return (
@@ -73,7 +76,7 @@ export function ChosenBar({ found, selection }: { found: readonly Game[]; select
       </Button>
       <span className="games-chosen-all">
         <Menu label={t(K.status)} side="top" trigger={<Button iconEnd="chevron-up">{t(K.status)}</Button>} entries={states} />
-        <Menu label={t(K.visibility)} side="top" trigger={<Button iconEnd="chevron-up">{t(K.visibility)}</Button>} entries={homes} />
+        <Menu label={t(K.visibility)} side="top" trigger={<Button iconEnd="chevron-up">{t(K.visibility)}</Button>} entries={[...homes, 'line', sign]} />
         <Button onClick={makeLesson}>{t(S.makeLesson)}</Button>
         <IconButton icon="trash" variant="secondary" label={t(K.delete)} onClick={removeAll} />
       </span>
@@ -82,7 +85,7 @@ export function ChosenBar({ found, selection }: { found: readonly Game[]; select
         side="top"
         align="end"
         trigger={<IconButton icon="more" variant="secondary" className="games-chosen-more" label={t(K.more)} />}
-        entries={[...states, 'line', ...homes, 'line', { label: t(S.makeLesson), icon: 'lesson', onSelect: makeLesson }, { label: t(K.delete), icon: 'trash', danger: true, onSelect: removeAll }]}
+        entries={[...states, 'line', ...homes, 'line', sign, 'line', { label: t(S.makeLesson), icon: 'lesson', onSelect: makeLesson }, { label: t(K.delete), icon: 'trash', danger: true, onSelect: removeAll }]}
       />
       <WorldDialog open={isMoving} onClose={() => setIsMoving(false)} onChoose={moveTo} />
     </div>

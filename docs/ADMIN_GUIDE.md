@@ -100,6 +100,11 @@ Before children meet it:
 The **challenge** of a world is always the last game on its path. A child who wins two stars in
 it gets the reward of that world. Each world can have one.
 
+Every game that you make begins with the sign **New**. Each child sees it until they have played
+the game to its end. After some weeks, take it off: the part **Place** has the switch for one game.
+For many, choose **Needs attention** > **With the sign "New"** in the list, tick the games, and use
+**Who sees it**.
+
 "What is still missing" stands above every game that is not complete yet. A ready game with a
 real problem stops the next release, so that no child ever meets it.
 

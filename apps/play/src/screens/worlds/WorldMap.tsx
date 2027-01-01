@@ -3,7 +3,7 @@ import { Drawing, Icon, Img, mapPropSvg } from '@zero1/art';
 import type { Mission } from '@zero1/core';
 import { CharacterView, useFileUrl } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
-import { WorldPicture } from '@zero1/player';
+import { NewBall, WorldPicture } from '@zero1/player';
 import { BRIDGES, MAP_HEIGHT, mapWidth, MAP_WIDTH, ISLANDS, placeOf, ROUTES, SIGHTS, STORY_PLACES, type Box, type Sight } from '@zero1/player/world/map.ts';
 import { useApp, useProgress } from '@zero1/runtime';
 import { RoundButton } from '@zero1/ui';
@@ -13,7 +13,7 @@ import { useMusic, useSpeak } from '../../app/sound.ts';
 import { CLASSROOM, useLibraryContent, useSuggestions, useWorlds, type WorldProgress } from '../../parts/activities.ts';
 import { usePlayer } from '../../parts/players.ts';
 import { PlayerBadge, ScreenHead } from '../../parts/ScreenHead.tsx';
-import { K } from './strings.ts';
+import { K, NEW_GAMES } from './strings.ts';
 import './map.css';
 
 const at = ([left, top, width]: Box): CSSProperties => ({ '--x': left, '--y': top, '--w': width }) as CSSProperties;
@@ -150,17 +150,18 @@ interface PlaceProps {
 }
 
 function Place({ entry, box, guide, onVisit }: PlaceProps) {
-  const { world, done, count } = entry;
-  const { t, n, dir } = useLocale();
+  const { world, done, count, fresh } = entry;
+  const { t, tn, n, listOf, dir } = useLocale();
   const isAsleep = count === 0 && world.id !== CLASSROOM;
   const name = t(world.name);
+  const progress = count > 0 ? t(K.progress, { name, done: n(done), count: n(count) }) : name;
   return (
     <button
       type="button"
       className="map-place"
       style={at(box)}
       data-invited={guide !== null || undefined}
-      aria-label={count > 0 ? t(K.progress, { name, done: n(done), count: n(count) }) : name}
+      aria-label={fresh > 0 ? listOf([progress, tn(NEW_GAMES, fresh)]) : progress}
       onClick={(event) => onVisit(entry, event.currentTarget)}
     >
       <WorldPicture world={world} isAsleep={isAsleep} />
@@ -168,6 +169,7 @@ function Place({ entry, box, guide, onVisit }: PlaceProps) {
       <span className="map-name" dir={dir}>
         {count > 0 && <ZeroRing share={done / count} />}
         {name}
+        {fresh > 0 && <NewBall count={fresh} className="map-new" />}
       </span>
     </button>
   );

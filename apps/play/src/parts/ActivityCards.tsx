@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Icon } from '@zero1/art';
 import type { Activity, Mission, Sequence } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
-import { ActivityCover, LessonCover, StoryCover } from '@zero1/player';
+import { ActivityCover, LessonCover, NewSign, StoryCover } from '@zero1/player';
 import { useProgress } from '@zero1/runtime';
 import { cx, Stars } from '@zero1/ui';
 import { useGo } from '../app/navigation.ts';
@@ -32,6 +32,7 @@ export function ActivityCards({ items, from, children, className }: ActivityCard
             <ActivityCover activity={activity} className="activity-card-cover" />
             <span>{t(activity.title)}</span>
             {stars > 0 && <Stars value={stars} size="sm" />}
+            {stars === 0 && activity.isNew && <NewSign className="activity-card-new" />}
           </button>
         </li>
       ))}

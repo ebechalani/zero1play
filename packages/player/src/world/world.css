@@ -25,6 +25,8 @@ li[data-mastery] .world-sign { background: var(--color-purple); color: var(--col
 @keyframes world-call { 50% { transform: translateY(-5%) scale(1.04); } }
 @keyframes world-glow { 50% { transform: scale(1.12); opacity: 0.55; } }
 .world-stars { position: absolute; top: calc(var(--d) * -0.09); left: 50%; translate: -50% 0; }
+/* Where the stars will stand once the game is played. Large letters would hide a small window, so there the sign stays small. */
+.world-new { position: absolute; top: -0.625rem; left: 50%; font-size: clamp(18px, calc(var(--d) * 0.2), 1.125rem); translate: -50% 0; }
 /* Large letters stay a little smaller where the path has no room for them, so that two lines are enough. */
 .world-title { display: inline-block; max-width: 100%; margin-top: 0.25rem; padding: 0.0625rem 0.75rem; border-radius: 1rem; background: rgb(255 255 255 / 0.94); color: var(--color-ink); font-family: var(--font-display); font-size: min(1.125rem, max(18px, calc(var(--label) * 0.12))); font-weight: var(--font-weight-medium); line-height: 1.15; text-wrap: balance; }
 
@@ -39,6 +41,7 @@ li[data-mastery] .world-sign { background: var(--color-purple); color: var(--col
 
 .world-turn { position: absolute; z-index: 2; translate: -50% -50%; }
 [data-tall] > .world-turn svg { rotate: calc(var(--dir) * 90deg); }
+.world-turn-new { position: absolute; z-index: 2; translate: calc(-50% + 1.625rem) calc(-50% - 1.75rem); }
 .world-dots { position: absolute; bottom: -0.5rem; translate: -50% 0; }
 
 /* The companion stands on the ground of the scene. */

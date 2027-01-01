@@ -3,6 +3,13 @@
 <!-- The page with the installers shows the part of its version (tools/release.ts). It is written for teachers and
 parents: what is possible now, and not how it was built. The newest version stands first. -->
 
+## 0.7.1
+
+- **New games are easy to find.** They wear a pink sign, **New**, until a child has played them. Pink numbers on
+  the map say how many wait on each island, and **All the games** has a button that shows all of them together.
+- **The search knows what a game is called:** "chess", "checkers", "puzzle" or "braille" finds every game of this
+  kind, in English, French and Arabic.
+
 ## 0.7.0
 
 - **198 kinds of games**, and 296 games on the islands. There are more board games against Zero, One

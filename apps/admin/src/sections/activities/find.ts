@@ -9,8 +9,8 @@ import { alongPath } from './path.ts';
 export const NO_WORLD = 'none';
 export const ORDERS = ['path', 'newest', 'changed', 'name'] as const;
 export type Order = (typeof ORDERS)[number];
-/** `problems`: something is not right. `home`: ready, but neither for everybody nor in a pack. */
-export type Need = 'problems' | 'home';
+/** `problems`: something is not right. `home`: ready, but neither for everybody nor in a pack. `new`: has the sign "New", which somebody has to take off one day. */
+export type Need = 'problems' | 'home' | 'new';
 
 export interface Search {
   words: string;
@@ -78,6 +78,7 @@ export function createFinder() {
         (!search.age || (data.ageRange[0] <= age && age <= data.ageRange[1])) &&
         (search.need !== 'problems' || (check !== undefined && !isFine(check))) &&
         (search.need !== 'home' || hasNoHome(game, brought)) &&
+        (search.need !== 'new' || data.isNew) &&
         words.every((word) => wordsOf(game).includes(word))
       );
     };

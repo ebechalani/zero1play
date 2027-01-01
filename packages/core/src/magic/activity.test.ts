@@ -141,7 +141,7 @@ describe('activityFiles', () => {
 });
 
 describe('duplicateActivity', () => {
-  const original: Activity = { ...create(), version: 4, worldId: 'number-kingdom', order: 3, mastery: true, origin: 'zero1', skills: ['count'] };
+  const original: Activity = { ...create(), version: 4, worldId: 'number-kingdom', order: 3, mastery: true, isNew: true, origin: 'zero1', skills: ['count'] };
   it('makes an independent copy that belongs to the teacher', () => {
     const copy = duplicateActivity(original, { id: 'act_2', now: '2026-06-01T00:00:00.000Z' });
     expect(copy).toMatchObject({
@@ -151,6 +151,7 @@ describe('duplicateActivity', () => {
       worldId: null,
       order: 0,
       mastery: false,
+      isNew: false,
       skills: ['count'],
       basedOn: { id: 'act_1', version: 4 },
       createdAt: '2026-06-01T00:00:00.000Z',

@@ -623,7 +623,8 @@ ending, a window that turns, and the teacher's editor.
    keeps a picture of the library in its place in every shape.
 4. Add at least one template, or nobody will find the game. The words that Zero1 Magic
    understands for a kind of game are in `packages/core/src/magic/vocabulary.ts`.
-5. Add at least one ready-made game for children in `packages/content/src/activities/games/<id>.ts`.
+5. Add at least one ready-made game for children in `packages/content/src/activities/games/<id>.ts`, and
+   put it under the next version in `packages/content/src/activities/newest.ts`. So it gets the sign "New".
    Every template needs one, and a test asks for it.
 
 **A template** is data: an engine, a preset and words for teachers. It needs no code.

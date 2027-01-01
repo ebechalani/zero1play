@@ -130,6 +130,7 @@ export function duplicateActivity(activity: Activity, { id = newId('act'), now =
     worldId: null,
     order: 0,
     mastery: false,
+    isNew: false,
     origin: 'teacher',
     status: 'draft',
     basedOn: { id: activity.id, version: activity.version },

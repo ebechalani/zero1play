@@ -4,8 +4,8 @@ import { draw, Drawing, Icon, type RampName } from '@zero1/art';
 import type { Expression, Reward, World } from '@zero1/core';
 import { CharacterView, Picture, SceneBackdrop, useLibrary, useStageSize } from '@zero1/engine-sdk';
 import { useLocale, type Translatable } from '@zero1/i18n';
-import { ActivityCover, EffectsContext, EffectsLayer, useEffects, useWorldColors } from '@zero1/player';
-import { freeSpots, layPage, partsOf, spotIn } from '@zero1/player/world/trail.ts';
+import { ActivityCover, EffectsContext, EffectsLayer, NewBall, NewSign, useEffects, useWorldColors } from '@zero1/player';
+import { freeSpots, layPage, partsOf, spotIn, type Point } from '@zero1/player/world/trail.ts';
 import { useActiveProfile, useApp, useSettings } from '@zero1/runtime';
 import { PagerDots, RoundButton, SpeechBubble, Stars } from '@zero1/ui';
 import { useGo } from '../../app/navigation.ts';
@@ -18,7 +18,7 @@ import { PlayerBadge, ScreenHead } from '../../parts/ScreenHead.tsx';
 import { Missing } from '../play/Missing.tsx';
 import { Classroom } from './Classroom.tsx';
 import { placeOf } from './place.ts';
-import { K } from './strings.ts';
+import { K, NEW_GAMES } from './strings.ts';
 import '@zero1/player/world/world.css';
 
 /** What the companion says at the edge of the path. */
@@ -139,7 +139,7 @@ interface PathProps {
 function Path({ world, stops, found, onDiscover }: PathProps) {
   const { audio } = useApp();
   const library = useLibrary();
-  const { t, n, listOf, dir } = useLocale();
+  const { t, tn, n, listOf, dir } = useLocale();
   const go = useGo();
   const box = useRef<HTMLDivElement>(null);
   const size = useStageSize(box);
@@ -182,6 +182,25 @@ function Path({ world, stops, found, onDiscover }: PathProps) {
     audio.sfx('open');
     void go(paths.play(activity.id, paths.world(world.id)), { origin: element });
   };
+  /** An arrow to another part of the path. It tells how many new games wait there. */
+  const turn = (at: Point, isOn: boolean) => {
+    const fresh = (isOn ? stops.slice(first + points.length) : stops.slice(0, first)).filter(({ isNew }) => isNew).length;
+    const label = t(isOn ? K.nextPart : K.previousPart);
+    return (
+      <>
+        <RoundButton
+          icon={isOn ? 'next' : 'previous'}
+          color="white"
+          size="lg"
+          label={fresh > 0 ? listOf([label, tn(NEW_GAMES, fresh)]) : label}
+          className="world-turn"
+          style={{ left: at.x, top: at.y }}
+          onClick={() => setTurned(page + (isOn ? 1 : -1))}
+        />
+        {fresh > 0 && <NewBall count={fresh} className="world-turn-new" style={{ left: at.x, top: at.y }} />}
+      </>
+    );
+  };
 
   return (
     <div className="world-path" data-tall={size.width < size.height || undefined} ref={box}>
@@ -211,16 +230,17 @@ function Path({ world, stops, found, onDiscover }: PathProps) {
           })}
           <ol className="world-stops" style={{ '--d': `${stopSize}px`, '--label': `${label}px` } as CSSProperties}>
             {stops.slice(first, first + points.length).map((stop, index) => {
-              const { activity, state, stars } = stop;
+              const { activity, state, stars, isNew } = stop;
               const title = t(activity.mastery ? K.challenge : K.game, { n: n(first + index + 1), title: t(activity.title) });
               return (
                 <li key={activity.id} data-state={state} data-mastery={activity.mastery || undefined} style={{ left: points[index].x, top: points[index].y }}>
-                  <button type="button" className="world-stop" aria-label={listOf([title, ...(state === 'done' ? [t(K.done)] : [])])} onClick={(event) => enter(stop, event.currentTarget)}>
+                  <button type="button" className="world-stop" aria-label={listOf([title, ...(state === 'done' ? [t(K.done)] : isNew ? [t(K.isNew)] : [])])} onClick={(event) => enter(stop, event.currentTarget)}>
                     <ActivityCover activity={activity} plain className="world-cover" />
                     <Drawing svg={RINGS[activity.mastery && state !== 'done' ? 'mastery' : state]} className="world-ring" />
                     <span className="world-sign">
                       <Icon name={activity.mastery ? 'trophy' : state === 'done' ? 'check' : 'play'} />
                     </span>
+                    {isNew && <NewSign className="world-new" />}
                   </button>
                   {state === 'done' && <Stars value={stars} size="sm" className="world-stars" />}
                   <span className="world-title">{t(activity.title)}</span>
@@ -228,8 +248,8 @@ function Path({ world, stops, found, onDiscover }: PathProps) {
               );
             })}
           </ol>
-          {back && <RoundButton icon="previous" color="white" size="lg" label={t(K.previousPart)} className="world-turn" style={{ left: back.x, top: back.y }} onClick={() => setTurned(page - 1)} />}
-          {on && <RoundButton icon="next" color="white" size="lg" label={t(K.nextPart)} className="world-turn" style={{ left: on.x, top: on.y }} onClick={() => setTurned(page + 1)} />}
+          {back && turn(back, false)}
+          {on && turn(on, true)}
           {dots !== null && (
             <div className="world-dots" style={{ left: dots }}>
               <PagerDots count={pages} index={page} onChange={setTurned} />

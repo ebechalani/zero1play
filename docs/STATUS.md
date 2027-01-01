@@ -1,6 +1,6 @@
 # Status
 
-As of 31 December 2026.
+As of 1 January 2027.
 
 **Everything that was planned for the first release is built, and the complete way works:** an
 administrator uploads pictures and publishes them, a teacher makes a game with them, takes it to
@@ -22,7 +22,7 @@ a phone, in English, French and Arabic.
 | Part | How it was checked |
 | --- | --- |
 | 198 kinds of games on three levels, made by 62 engines ([GAMES.md](GAMES.md)): 296 games on 12 islands, 5 in a story, and 74 more in 13 packs | Tests. A program plays the games of every engine with mouse, finger and keys. Seen, on every kind of screen and also with large letters. Nearly every new kind was played once more by a helper that had not built it, and repaired |
-| Home, map, worlds, "All the games" with islands and packs, choosing the level | Tests, seen |
+| Home, map, worlds, "All the games" with islands, packs and the newest games, the sign "New", the search, choosing the level | Tests, seen |
 | What the friend says in a game, the end with its presents, and the windows for children: words in the bubble and every button in sight on 16 screens, also with large letters. Fingers that swipe lead nowhere by accident | Test in a browser |
 | My World: room, own look, trophies, passport, album of paintings, progress report, certificates | Tests, seen, also as printed pages |
 | Create, Zero1 Magic, the editors for games, lessons and stories | Tests, seen |

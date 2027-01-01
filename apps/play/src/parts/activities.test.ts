@@ -6,12 +6,13 @@ import { activityAfter, CLASSROOM, lessonActivities, packActivities, pathOf, wor
 
 const inFarm = (id: string, order: number, changes: Partial<Activity> = {}) =>
   activity(id, [], { worldId: 'farm', order, languages: ['en', 'fr', 'ar'], status: 'published', ...changes });
-const FARM = [inFarm('b', 2), inFarm('final', 0, { mastery: true }), inFarm('a', 1), inFarm('english', 3, { languages: ['en'] })];
+const FARM = [inFarm('b', 2, { isNew: true }), inFarm('final', 0, { mastery: true }), inFarm('a', 1), inFarm('english', 3, { languages: ['en'] })];
 const OWN = [inFarm('mine', 0, { worldId: null, origin: 'teacher' }), inFarm('secret', 0, { status: 'hidden' }), inFarm('unfinished', 0, { status: 'draft' })];
 
 const app = {
   library: {
-    activities: () => [...FARM, inFarm('elsewhere', 0, { worldId: 'space' }), inFarm('off', 0, { status: 'hidden' })],
+    catalog: { worlds: [{ id: 'farm', order: 1 }, { id: 'space', order: 2 }] },
+    activities: () => [...FARM, inFarm('elsewhere', 0, { worldId: 'space', isNew: true }), inFarm('off', 0, { status: 'hidden', isNew: true })],
     activity: (id: string) => FARM.find((entry) => entry.id === id),
     sequences: () => [lesson('of-zero1', ['a', 'b'])],
     packsOf: (id: string) => (id === 'elsewhere' ? ['space'] : ['zero1-core', 'farm-pack']),
@@ -43,6 +44,13 @@ describe('a world', () => {
     expect(states([played('a', 0, false), played('b', 2)])).toEqual(['next 0', 'done 2', 'later 0', 'later 0']);
   });
 
+  it('calls a game new until it was played to its end', () => {
+    const newOnes = (attempts: Attempt[]) => pathOf(worldActivities(app, 'farm', 'en'), attempts).flatMap(({ activity, isNew }) => (isNew ? [activity.id] : []));
+    expect(newOnes([])).toEqual(['b']);
+    expect(newOnes([played('b', 0, false)])).toEqual(['b']);
+    expect(newOnes([played('b', 1)])).toEqual([]);
+  });
+
   it('goes on with a game for the age of the child', () => {
     const path = [inFarm('small', 0, { ageRange: [3, 5] }), inFarm('middle', 1, { ageRange: [5, 9] }), inFarm('big', 2, { ageRange: [8, 12] })];
     const next = (age: number | null, attempts: Attempt[] = []) => pathOf(path, attempts, age).find(({ state }) => state === 'next')?.activity.id;
@@ -62,6 +70,7 @@ describe('what comes after a game', () => {
     expect(after('a', '/packs/farm-pack')).toBe('b');
     expect(after('a', '/browse?pack=farm-pack&at=a')).toBe('b');
     expect(after('a', '/browse?pack=space&at=a')).toBeUndefined();
+    expect(after('b', '/browse?new=1&at=b')).toBe('elsewhere');
     // From anywhere else it is the world of the game.
     expect(after('a', null)).toBe('b');
     expect(after('mine', null)).toBeUndefined();

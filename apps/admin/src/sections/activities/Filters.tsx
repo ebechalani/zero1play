@@ -82,6 +82,7 @@ export function Filters({ games, search, onSearch }: FiltersProps) {
             { value: '', label: t(S.need) },
             { value: 'problems', label: t(S.needsProblem) },
             { value: 'home', label: t(S.needsHome) },
+            { value: 'new', label: t(S.needsNew) },
           ]}
         />
         <IconButton icon="filter" label={t(L.moreFilters)} pressed={more} onClick={() => setMore(!more)} />

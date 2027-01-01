@@ -7,6 +7,7 @@ import { ActivityCover, ENGINE_NAMES, engineIcon } from '@zero1/player';
 import { Button, Chip, EmptyState, SearchField } from '@zero1/ui';
 import { sampleOf } from '../editor/samples.ts';
 import { useStudio } from '../host.tsx';
+import { otherWords } from './other-words.ts';
 import { GROUPS, S } from './strings.ts';
 import './kinds.css';
 
@@ -30,8 +31,10 @@ export interface KindsOfGamesProps {
 const SHORT = 8;
 
 /** Everything somebody could type to find a kind of game, in all languages. */
-const wordsOf = ({ name, description, engineId }: Template) =>
-  searchKey([name, description, (ENGINE_NAMES as Partial<Record<string, Phrase>>)[engineId]].flatMap((text) => Object.values(text ?? {})).join(' '));
+const wordsOf = ({ id, name, description, engineId }: Template) => {
+  const names = [name, description, (ENGINE_NAMES as Partial<Record<string, Phrase>>)[engineId]];
+  return searchKey([...names.flatMap((text) => Object.values(text ?? {})), otherWords(engineId, id)].join(' '));
+};
 
 /** There are more than a hundred kinds of games. So this shows a few of every group, one whole group, or what somebody searches for. */
 export function KindsOfGames({ templates, look, onLook, linkTo, onChoose }: KindsOfGamesProps) {

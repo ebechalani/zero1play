@@ -1,10 +1,10 @@
 import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useNavigate, useNavigationType, useSearchParams } from 'react-router';
 import { Icon, Mascot, type IconName } from '@zero1/art';
 import { bestStars, CORE_PACK_ID, duplicateStory, isPrintable, LANG_INFO, storyLangs, storyResourceIds, usedResourceIds, type Activity, type Lang, type Mission } from '@zero1/core';
 import { useLocale, YEARS, YEARS_FROM } from '@zero1/i18n';
-import { ActivityCover, LessonCover, StoryCover } from '@zero1/player';
+import { ActivityCover, LessonCover, NewSign, StoryCover } from '@zero1/player';
 import { useApp, useContent, usePlayLang, useProgress } from '@zero1/runtime';
 import { Badge, Button, cx, EmptyState, IconButton, Menu, RoundButton, SearchField, SelectField, Stars, useToast } from '@zero1/ui';
 import { useGo, useGoBack } from '../../app/navigation.ts';
@@ -28,6 +28,17 @@ const NO_SEARCH = { words: NO_FILTER.words, engineId: NO_FILTER.engineId, age: N
 
 /** All stories, lessons and games in one list, for everybody who would rather choose than explore. */
 export function Screen() {
+  const [params] = useSearchParams();
+  const address = placeOf(placeFrom(params), params.get('at') ?? '');
+  // The news about new games can lead here while this list is open already. Then it begins anew. It does not
+  // when it only notes its own place, before a game is opened.
+  const isNote = useNavigationType() === 'REPLACE';
+  const [arrival, setArrival] = useState(address);
+  if (arrival !== address && !isNote) setArrival(address);
+  return <AllGames key={arrival} />;
+}
+
+function AllGames() {
   const app = useApp();
   const library = useLibraryContent();
   usePlayer();
@@ -75,13 +86,17 @@ export function Screen() {
   // A world that was switched off and a pack that was removed can still be in the address.
   const world = worlds.find(({ id }) => id === place.worldId);
   const pack = packs.find(({ id }) => id === place.packId);
+  // The newest games stay together when they are played. Only their signs go away.
+  const newest = useMemo(() => all.flatMap(({ activity }) => (activity.isNew ? [activity] : [])), [all]);
+  const isNew = place.isNew && newest.length > 0;
   const isHere = useMemo(() => {
     const filter = worlds.some(({ id }) => id === wanted.worldId) ? wanted : { ...wanted, worldId: '' };
     const chosen = packs.find(({ id }) => id === wanted.packId)?.manifest;
     const inPack = chosen && new Set([...chosen.activities, ...chosen.sequences, ...chosen.missions].map(({ id }) => id));
-    return (item: Parameters<typeof matches>[0], text: string) => (!inPack || inPack.has(item.id)) && matches(item, text, filter);
+    const fresh = wanted.isNew && newest.length > 0 && new Set(newest.map(({ id }) => id));
+    return (item: Parameters<typeof matches>[0], text: string) => (!inPack || inPack.has(item.id)) && (!fresh || fresh.has(item.id)) && matches(item, text, filter);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the worlds come from the list of all games
-  }, [all, packs, wanted]);
+  }, [all, newest, packs, wanted]);
   const shown = useMemo(() => all.filter(({ activity, text }) => isHere(activity, text)), [all, isHere]);
   const lessons = useMemo(() => allLessons.filter(({ lesson, text }) => isHere(lesson, text)), [allLessons, isHere]);
   const stories = useMemo(() => allStories.filter(({ story, text }) => isHere(story, text)), [allStories, isHere]);
@@ -112,7 +127,8 @@ export function Screen() {
       <WorldRow
         worlds={worlds}
         packs={packs.map(({ summary }) => summary)}
-        value={{ worldId: world?.id ?? '', packId: pack?.id ?? '' }}
+        hasNew={newest.length > 0}
+        value={{ worldId: world?.id ?? '', packId: pack?.id ?? '', isNew }}
         onChange={(where) => {
           change(where);
           list.current?.scrollTo({ top: 0 });
@@ -185,6 +201,8 @@ interface Shown {
 interface CardProps extends Shown {
   item: Pick<Activity, 'id' | 'title' | 'ageRange'>;
   cover: ReactNode;
+  /** Carries the sign "New". */
+  isNew?: boolean;
   /** The address that plays it. */
   to: string;
   languages: readonly Lang[];
@@ -196,7 +214,7 @@ interface CardProps extends Shown {
   onCopy(): Promise<string>;
 }
 
-function Card({ item, cover, here, tools, to, languages, reached, entries = [], onCopy }: CardProps) {
+function Card({ item, cover, isNew, here, tools, to, languages, reached, entries = [], onCopy }: CardProps) {
   const go = useGo();
   const navigate = useNavigate();
   const toast = useToast();
@@ -221,6 +239,7 @@ function Card({ item, cover, here, tools, to, languages, reached, entries = [], 
       <button type="button" className="browse-open" onClick={(event) => void open(to, event.currentTarget)}>
         {cover}
         <span className="browse-title">{t(item.title)}</span>
+        {isNew && <NewSign className="browse-sign" />}
       </button>
       <div className="browse-foot">
         <div className="browse-facts">
@@ -251,6 +270,7 @@ function GameCard({ activity, stars, here, tools }: { activity: Activity; stars:
     <Card
       item={activity}
       cover={<ActivityCover activity={activity} className="browse-cover" />}
+      isNew={activity.isNew && stars === undefined}
       here={here}
       tools={tools}
       to={paths.play(activity.id, here)}

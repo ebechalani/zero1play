@@ -1,0 +1,7 @@
+/* Stickers. The white edge keeps them apart from every picture below, and a finger goes through them to what they stand on. */
+@layer components {
+  .z1-new, .z1-new-ball { border: 0.1875rem solid var(--color-white); background: var(--color-pink); box-shadow: 0 0.1875rem 0 rgb(30 42 90 / 0.24); color: var(--color-ink); font-family: var(--font-display); font-size: 1.125rem; font-weight: var(--font-weight-semibold); white-space: nowrap; pointer-events: none; }
+  .z1-new { display: inline-block; padding: 0 0.5625rem; border-radius: 1.5rem; line-height: 1.25; rotate: calc(var(--dir, 1) * -5deg); }
+  .z1-new-ball { display: inline-grid; place-items: center; min-width: 1.875rem; height: 1.875rem; padding: 0 0.25rem; border-radius: 1rem; line-height: 1; }
+  .z1-new-ball::before { content: attr(data-count); }
+}

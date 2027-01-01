@@ -198,7 +198,8 @@ What the children find:
 | **Stars** | One to three at the end of each game. They open presents: badges, and things for the child's own room in **My world**. |
 | **Album** | A finished painting is kept. It hangs in the album in **My world**, where the child can look at it, save it as a picture, print it, hang it up in the room, or throw it away. The newest 60 pictures of each child stay. |
 | **Going on later** | A game that was left waits where it was. |
-| **All the games** | The button with four small squares: on the map it shows every game, on an island all the games of this island. |
+| **All the games** | The button with four small squares: on the map it shows every game, on an island all the games of this island. The magnifier finds games by title, by kind (chess, puzzle, memory) and by picture. |
+| **New games** | They wear a pink sign, **New**, until the child has played them to the end. A pink number on the map says how many wait on an island. In **All the games**, the pink button shows them all at once. |
 | **Playing against somebody** | On the island **Game Garden**, children play board games against Zero or One, or against a friend who sits beside them. The small switch beside the board, with the two pictures, changes between the two. |
 | **Zero1 Packs** | More games in sets, such as kindergarten, the Arabic alphabet, French words and Lebanon. The button is on the start page. |
 

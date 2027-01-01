@@ -119,6 +119,8 @@ export const zActivity = z.object({
   order: z.number().default(0),
   /** The last, hardest activity of a world. */
   mastery: z.boolean().default(false),
+  /** One of the newest games. It carries the sign "New" until a child has played it. */
+  isNew: z.boolean().default(false),
   skills: z.array(zId).max(20).default([]),
   objectiveIds: z.array(zId).max(40).default([]),
   ageRange: zAgeRange.default([3, 8]),

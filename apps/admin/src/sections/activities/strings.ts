@@ -19,6 +19,7 @@ export const S = defineStrings('admin.activities', {
   anyLanguage: { en: 'All languages', fr: 'Toutes les langues', ar: 'كل اللغات' },
   need: { en: 'Needs attention', fr: 'À vérifier', ar: 'يحتاج إلى مراجعة' },
   needsProblem: { en: 'With problems', fr: 'Avec des problèmes', ar: 'فيه مشكلات' },
+  needsNew: { en: 'With the sign “New”', fr: 'Avec l’étiquette « Nouveau »', ar: 'بعلامة "جديد"' },
   needsHome: { en: 'Ready, but nobody gets it', fr: 'Prêt, mais personne ne le reçoit', ar: 'جاهز، لكنه لا يصل إلى أحد' },
   checking: { en: 'Looking at the games…', fr: 'Vérification des jeux…', ar: 'جارٍ فحص الألعاب…' },
   byPath: { en: 'World by world', fr: 'Monde par monde', ar: 'حسب العالم' },
@@ -80,6 +81,13 @@ export const S = defineStrings('admin.activities', {
   challengeShort: { en: 'Challenge', fr: 'Défi', ar: 'تحدٍّ' },
   challengeText: { en: 'Always the last game of the path. Mastering it earns the reward of the world.', fr: 'Toujours le dernier jeu du parcours. Le réussir donne la récompense du monde.', ar: 'دائمًا آخر لعبة في المسار، وإتقانها يمنح مكافأة العالم.' },
   challengeTaken: { en: 'This world has one already: “{name}”.', fr: 'Ce monde en a déjà un : « {name} ».', ar: 'لهذا العالم تحدٍّ، وهو "{name}".' },
+  newSign: { en: 'Sign “New”', fr: 'Étiquette « Nouveau »', ar: 'علامة "جديد"' },
+  newSignText: {
+    en: 'For the newest games. Every child sees the sign until they have played the game to its end.',
+    fr: 'Pour les derniers jeux arrivés. Chaque enfant la voit jusqu’à ce qu’il ait terminé le jeu.',
+    ar: 'لأحدث الألعاب. يرى كل طفل هذه العلامة إلى أن يُنهي اللعبة.',
+  },
+  newShort: { en: 'New', fr: 'Nouveau', ar: 'جديد' },
   roomMade: { en: 'The games of this path were numbered anew', fr: 'Les jeux de ce parcours ont été renumérotés', ar: 'أُعيد ترقيم ألعاب هذا المسار' },
 });
 

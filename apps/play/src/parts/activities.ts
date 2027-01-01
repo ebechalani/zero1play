@@ -1,6 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import { bestStars, LANGS, recommend, type Activity, type Attempt, type Lang, type Library, type LocalizedText, type Mission, type Sequence, type Suggestion, type World } from '@zero1/core';
 import { useActiveProfile, useApp, usePlayLang, useProgress, useWorkshop, type Zero1App } from '@zero1/runtime';
+import { inBrowsingOrder } from '@zero1/studio/activity-filter.ts';
 
 /** The world in which children find what their teacher made. */
 export const CLASSROOM = 'my-classroom';
@@ -42,6 +43,8 @@ export interface Stop {
   /** One that is not done yet is `next`. The others come `later`. */
   state: 'done' | 'next' | 'later';
   stars: number;
+  /** One of the newest games, and this child has not finished it yet. */
+  isNew: boolean;
 }
 
 /**
@@ -59,6 +62,7 @@ export function pathOf(activities: Activity[], attempts: readonly Attempt[], age
     activity,
     stars: best.get(activity.id) ?? 0,
     state: isDone(activity) ? 'done' : activity === next ? 'next' : 'later',
+    isNew: activity.isNew && !isDone(activity),
   }));
 }
 
@@ -80,6 +84,8 @@ export interface WorldProgress {
   world: World;
   done: number;
   count: number;
+  /** So many of its games carry the sign "New". */
+  fresh: number;
 }
 
 /** Every world that is switched on, in order, and how far the child is in it. */
@@ -96,7 +102,8 @@ export function useWorlds(): WorldProgress[] {
       .sort((a, b) => a.order - b.order)
       .map((world) => {
         const activities = worldActivities(app, world.id, lang);
-        return { world, count: activities.length, done: activities.filter((activity) => best.has(activity.id)).length };
+        const open = activities.filter((activity) => !best.has(activity.id));
+        return { world, count: activities.length, done: activities.length - open.length, fresh: open.filter((activity) => activity.isNew).length };
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the revision and the own activities stand for what the app returns
   }, [app, library, library.revision, lang, attempts, own]);
@@ -125,13 +132,15 @@ export function useSuggestions(limit = 6): (Suggestion & { activity: Activity })
  * island, so at the end of its path comes whatever was not played there yet. A lesson ends with its last game.
  */
 export function activityAfter(app: Pick<Zero1App, 'library' | 'workshop'>, activity: Activity, from: string | null, lang: Lang, attempts: readonly Attempt[] = []): Activity | null {
-  const [path, search] = (from ?? '').split('?');
+  const [path, query] = (from ?? '').split('?');
   const [, place, id] = path.split('/').map(decodeURIComponent);
-  // The list of all games can show a single pack, too.
-  const packId = place === 'packs' ? id : place === 'browse' && new URLSearchParams(search).get('pack');
+  // The list of all games can show a single pack or only the newest games, too.
+  const search = new URLSearchParams(place === 'browse' ? query : '');
+  const packId = place === 'packs' ? id : search.get('pack');
   let list: Activity[] = [];
   if (place === 'lesson') list = lessonActivities(app, id);
   else if (packId) list = packActivities(app.library, packId, lang);
+  else if (search.has('new')) list = newestActivities(app.library, lang);
   else if (place === 'worlds' && id) list = worldActivities(app, id, lang);
   else if (activity.worldId) list = worldActivities(app, activity.worldId, lang);
   const index = list.findIndex((entry) => entry.id === activity.id);
@@ -188,6 +197,13 @@ export function useReadyLessons(): ReadyLesson[] {
 
 /** What a teacher's own version of a lesson begins with. */
 export const copyOfLesson = ({ title, description, steps, color, ageRange }: Sequence) => ({ title, description, steps, color, ageRange });
+
+/** The newest games of all worlds and packs, in the order of the list that shows them. */
+export const newestActivities = (library: Library, lang: Lang): Activity[] =>
+  library
+    .activities()
+    .filter((activity) => activity.isNew && activity.status === 'published' && activity.languages.includes(lang))
+    .sort(inBrowsingOrder(library, lang));
 
 export function packActivities(library: Library & { packsOf?(activityId: string): string[] }, packId: string, lang: Lang): Activity[] {
   return library
