@@ -41,8 +41,10 @@ export interface StageEnv {
   hint: number;
   /** Show the right answer and ignore input. The player moves on by itself afterwards. */
   reveal: boolean;
-  /** Ignore input: a menu is open, the solution is shown or the round is over. A shown solution goes on all the same. */
+  /** Ignore input: a menu is open, the solution is shown or the round is over. */
   paused: boolean;
+  /** A menu lies above the game. Everything stands still and is silent, also a shown solution, and goes on afterwards. */
+  held: boolean;
 }
 
 export interface AttemptReport {

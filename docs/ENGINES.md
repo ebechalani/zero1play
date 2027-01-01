@@ -101,7 +101,8 @@ mounted afresh for every round, so its state simply starts with `useState`.
 | `reducedMotion`, `speed`, `scale` | No motion; slower or faster motion; bigger pieces |
 | `hint` | How many hints were asked for in this round: 0, 1 or 2. The first narrows down, the second points at the answer. |
 | `reveal` | Show the solution and ignore input. The player goes on by itself. Its button "Go on" stands beside the companion, so the stage keeps all its room. |
-| `paused` | Ignore input: a menu is open, or the round is over. |
+| `paused` | Ignore input: a menu is open, the solution is shown, or the round is over. |
+| `held` | A menu lies above the game: everything stands still and is silent, also a shown solution, and goes on afterwards. |
 
 | `api` | Meaning |
 | --- | --- |
@@ -420,6 +421,16 @@ same on every machine; `draw` writes `style.transform` of a few elements, once f
 picture of the screen. Keep the world in a ref and `step` in a pure function without React,
 so that a test can play the game. Never set React state sixty times a second.
 
+`useLater(env.held)` is for everything that happens a little later: the next note of a tune, a
+card that turns back, a word after a sound. `later(what, ms)` works like `setTimeout`, but it
+stands still while a menu is open and is forgotten when the round has gone; `wait(ms)` is the
+same as a promise. A bare `setTimeout` goes on behind the menu and after the child has left.
+
+`useShownSteps(count, wished, env)` says how many steps of the shown solution can be seen by
+now. The player goes on after seven seconds (`ANSWER_TIME`), so long solutions run faster
+(`showPace`), a slow computer leaves out a picture instead of being late, and the solution
+stands still while a menu is open.
+
 ### Board games for two
 
 `packages/engines/src/kit/match` does everything that board games share: the friend who plays
@@ -525,8 +536,9 @@ Give a worksheet its own `instruction`: on paper nobody drags or listens.
 7. **Reduced motion.** With `env.reducedMotion` nothing moves by itself, and everything can
    still be understood. Divide your own durations by `env.speed`. Animate only `transform`
    and `opacity`.
-8. **Respect `paused` and `reveal`.** The player ignores reports then, so a stage must not
-   change either. The shared parts take care of it when they get `env`.
+8. **Respect `paused`, `held` and `reveal`.** The player ignores reports then, so a stage must
+   not change either. While `held` is true nothing moves and nothing sounds. The shared parts
+   take care of it when they get `env`.
 9. **Words** for people live in `defineStrings` with English, French and Arabic, vowelled
    where children read it. From `useLocale()`, numbers go through `n()`, and names that
    stand one after the other through `listOf()`.

@@ -227,6 +227,7 @@ function Game({ view, logic, config: raw, seed = Number(query.get('seed')) || 1,
       tapMode: bench.tapMode,
       showWords: bench.showWords,
       paused: !isPlaying,
+      held: bench.paused,
     }),
     [lang, dir, numerals, difficulty, reducedMotion, hint, reveal, library, bench, isPlaying],
   );

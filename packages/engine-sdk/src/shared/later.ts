@@ -8,7 +8,10 @@ interface Plan {
   timer?: ReturnType<typeof setTimeout>;
 }
 
-/** Things that happen a little later. They wait while a menu is open, and are forgotten when the stage has gone. */
+/**
+ * Things that happen a little later, such as the next note of a tune or a card that turns back. They stand still while
+ * `holds` is true (a good value is `env.held`), go on afterwards, and are forgotten when the stage has gone.
+ */
 export function useLater(holds: boolean) {
   const plans = useRef(new Set<Plan>());
   const isHeld = useRef(holds);
@@ -22,11 +25,13 @@ export function useLater(holds: boolean) {
   useEffect(() => {
     isHeld.current = holds;
     const all = plans.current;
-    if (!holds) for (const plan of all) start(plan);
+    if (!holds) all.forEach(start);
     return () => {
+      // Whoever still waits for a voice when the stage has gone starts nothing any more.
+      isHeld.current = true;
       for (const plan of all) {
         clearTimeout(plan.timer);
-        if (!holds) plan.rest -= performance.now() - plan.since;
+        if (!holds) plan.rest = Math.max(0, plan.rest - (performance.now() - plan.since));
       }
     };
   }, [holds, start]);
@@ -35,14 +40,16 @@ export function useLater(holds: boolean) {
       clearTimeout(plan.timer);
       plans.current.delete(plan);
     };
+    /** Like `setTimeout`. What it returns calls it off. */
+    const later = (what: () => void, ms: number) => {
+      const plan: Plan = { what, rest: ms, since: 0 };
+      plans.current.add(plan);
+      if (!isHeld.current) start(plan);
+      return () => forget(plan);
+    };
     return {
-      /** Returns what calls it off. */
-      later(what: () => void, ms: number) {
-        const plan: Plan = { what, rest: ms, since: 0 };
-        plans.current.add(plan);
-        if (!isHeld.current) start(plan);
-        return () => forget(plan);
-      },
+      later,
+      wait: (ms: number) => new Promise<void>((resolve) => later(resolve, ms)),
       forgetAll: () => plans.current.forEach(forget),
     };
   }, [start]);

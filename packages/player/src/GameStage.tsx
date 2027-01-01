@@ -68,6 +68,7 @@ export function GameStage({ game, activity, library, audio, companion, effects, 
       resource: (id) => library.resource(id),
       reveal: phase === 'answer',
       paused: paused || phase !== 'playing',
+      held: paused,
     }),
     [lang, dir, numerals, theme, friend, scale, speed, reducedMotion, tapMode, showWords, hint, game, library, phase, paused],
   );

@@ -35,7 +35,8 @@ export { RopeBoard, type RopeBoardProps, type RopeEnd, type RopeSide } from './c
 /* Small things that every game needs. */
 export { useReducedMotion } from './shared/motion.ts';
 export { FitText } from './shared/FitText.tsx';
-export { ANSWER_TIME, heard, showPace, useEnding } from './shared/ending.ts';
+export { ANSWER_TIME, heard, showPace, useEnding, useShownSteps } from './shared/ending.ts';
+export { useLater } from './shared/later.ts';
 export { canvasPicture, svgPicture } from './shared/keeping.ts';
 export { STEP, useGameLoop, type GameLoop } from './shared/loop.ts';
 export { isKeyClick, usePress } from './shared/press.ts';

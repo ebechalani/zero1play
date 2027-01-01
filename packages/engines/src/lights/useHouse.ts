@@ -1,11 +1,10 @@
 // The game itself: which windows are lit, what a press does, help, and the end.
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { heard, showPace, useEnding, type StageProps } from '@zero1/engine-sdk';
+import { heard, showPace, useEnding, useLater, type StageProps } from '@zero1/engine-sdk';
 import { pluralForm, useLocale } from '@zero1/i18n';
 import { cellsOf, countOf, press, shortest, wayAfter, withPress } from './house.ts';
 import { goalOf, type LightsConfig, type LightsRound } from './logic.ts';
 import { FEWEST, LIT, RIDDLE, S } from './strings.ts';
-import { useTimers } from './useTimers.ts';
 
 /** One tone for each row of windows, the attic highest. They sound well together, whatever is pressed. */
 const TONES = [84, 81, 79, 76, 74];
@@ -36,10 +35,9 @@ export function useHouse({ round, roundIndex, env, api }: Pick<StageProps<Lights
   const [way, setWay] = useState(0);
   const [isHeard, setHeard] = useState(false);
 
-  // A shown solution runs until the player goes on.
-  const { after, wait } = useTimers(env.paused && !env.reveal);
-  const later = (what: () => void, ms: number) => after(ms / env.speed, what);
-  const calm = (ms: number) => wait(ms / env.speed);
+  const timers = useLater(env.held || (env.paused && !env.reveal));
+  const later = (what: () => void, ms: number) => timers.later(what, ms / env.speed);
+  const calm = (ms: number) => timers.wait(ms / env.speed);
   const sing = (tune: readonly (readonly [number, number])[], instrument: 'celesta' | 'flute' | 'marimba', volume: number, seconds = 0.6) =>
     tune.forEach(([pitch, ms]) => later(() => api.note(pitch, { instrument, volume, seconds }), ms));
 
