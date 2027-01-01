@@ -327,6 +327,7 @@ reading directions and without motion. Use them before you write your own.
 | `DropZone` | `id`, `label`, `kind`: `slot` for one piece or `basket` for many, `title`, `paint`, `filled`, `hint`, `accepts` |
 | `Caption` | A word on a label that can be read on every background |
 | `FitText` | Text that shrinks until it fits its box. The box gets its size from outside: when it grows with its text, nothing ever shrinks. |
+| `useLetters()` | How many fonts have arrived. Whoever measures words measures again when it changes, because other letters stood in for the real ones. |
 
 `state` is `idle`, `selected`, `correct`, `retry`, `hint`, `disabled` or `matched`. Each
 one has its own sign, shape and motion, so nobody has to tell colours apart. A tile with

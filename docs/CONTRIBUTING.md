@@ -59,3 +59,7 @@ It sends a demo as a few files, put together anew after every change, so that pi
     of its parts writes in `components` or in no layer at all, and wins. Without that, the
     finished app decides otherwise than the development server: it loads its style sheets in
     another order. Judge sizes and places in the finished app.
+14. Safari measures three things in its own way. A box with `aspect-ratio` and a border or an
+    inner margin is a grid (`display: grid`): otherwise a circle becomes an egg. A box with
+    `aspect-ratio` and margins beside it has a `width`. An invisible field over its label has
+    a `width` and a `height`. `tools/styles.test.ts` finds all three.

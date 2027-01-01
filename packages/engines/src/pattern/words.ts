@@ -1,5 +1,4 @@
 // How much room words need below the beads. They are never written smaller than children can read.
-import { useEffect, useReducer } from 'react';
 import type { Size } from '@zero1/engine-sdk';
 import type { WordWish } from './layout.ts';
 
@@ -48,13 +47,4 @@ export function letterings(room: Size, scale: number, onString: readonly string[
     { ...short, cell: 0 },
     { letters, lines: 2, height: height(2), choices: onChoices.map((word) => label(onTwoLines(word, letters))), cell: 0 },
   ];
-}
-
-/** Renders again when the real letters have arrived, which are wider than those that stood in for them. */
-export function useLetters() {
-  const [, again] = useReducer((count: number) => count + 1, 0);
-  useEffect(() => {
-    document.fonts?.addEventListener('loadingdone', again);
-    return () => document.fonts?.removeEventListener('loadingdone', again);
-  }, []);
 }

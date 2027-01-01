@@ -2,11 +2,11 @@
 import { useRef, type CSSProperties, type ReactNode } from 'react';
 import { Drawing } from '@zero1/art';
 import { cx } from '@zero1/ui';
-import { DragArea, DragPiece, DropTarget, Tile, useEnding, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { DragArea, DragPiece, DropTarget, Tile, useEnding, useLetters, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { Deal } from './deal.ts';
 import type { OrderConfig, OrderRound } from './logic.ts';
-import { useLetters, widthInLetters } from './measure.ts';
+import { widthInLetters } from './measure.ts';
 import { intoRows, planRow } from './plan.ts';
 import { cardId, hop, placeId } from './moves.ts';
 import { feet, head, locomotive, wheel } from './scenes/rides.ts';

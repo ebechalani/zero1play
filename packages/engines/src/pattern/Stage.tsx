@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties, type SyntheticEvent } from 'react';
-import { DragArea, DragPiece, useEnding, useLater, useMarks, useShownSteps, useStageSize, type Drop, type StageProps } from '@zero1/engine-sdk';
+import { DragArea, DragPiece, useEnding, useLater, useLetters, useMarks, useShownSteps, useStageSize, type Drop, type StageProps } from '@zero1/engine-sdk';
 import { walkWithArrows } from '@zero1/engine-sdk/layout/arrows.ts';
 import { useLocale } from '@zero1/i18n';
 import { Ball, Gap, Halo, Name } from './beads.tsx';
@@ -12,7 +12,6 @@ import { EDGE, planStage } from './plan.ts';
 import { useSong, useTones } from './song.ts';
 import { S } from './strings.ts';
 import { Tray } from './Tray.tsx';
-import { useLetters } from './words.ts';
 
 /** Milliseconds. A second tap on the same bead that comes this soon is an accident, unless the bead fits again. */
 const ECHO = 400;

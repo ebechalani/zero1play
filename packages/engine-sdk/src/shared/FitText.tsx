@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type ComponentProps } from 'react';
 import { cx } from '@zero1/ui';
+import { onLetters } from './letters.ts';
 import './shared.css';
 
 /** Words never get smaller than this share of their normal size. The longest ones need it in the wide letters for dyslexia. */
@@ -34,11 +35,10 @@ export function FitText({ children, className, ...rest }: ComponentProps<'span'>
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(box);
-    // The real letters may be wider than those of the font that stood in for them.
-    document.fonts?.addEventListener('loadingdone', fit);
+    const stop = onLetters(fit);
     return () => {
       observer.disconnect();
-      document.fonts?.removeEventListener('loadingdone', fit);
+      stop();
     };
   }, [children]);
 

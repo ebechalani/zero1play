@@ -1,6 +1,7 @@
 // How wide words are. Questions can be long or short, so their letters are chosen before anything is drawn.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import type { Lang } from '@zero1/core';
+import { useLetters } from '@zero1/engine-sdk';
 import type { Measure } from './room.ts';
 
 let pen: CanvasRenderingContext2D | null = null;
@@ -10,12 +11,7 @@ export const lineHeightOf = (lang: Lang) => (lang === 'ar' ? 1.6 : 1.22);
 
 /** Measures texts in the height of their letters, and changes when the real letters have arrived. */
 export function useMeasure(): Measure {
-  const [round, again] = useState(0);
-  useEffect(() => {
-    const arrived = () => again((count) => count + 1);
-    document.fonts?.addEventListener('loadingdone', arrived);
-    return () => document.fonts?.removeEventListener('loadingdone', arrived);
-  }, []);
+  const letters = useLetters();
   return useCallback(
     (text: string) => {
       pen ??= document.createElement('canvas').getContext('2d')!;
@@ -24,6 +20,6 @@ export function useMeasure(): Measure {
       return pen.measureText(text).width / 100;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- other letters have other widths
-    [round],
+    [letters],
   );
 }

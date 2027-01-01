@@ -24,7 +24,8 @@ parents: what is possible now, and not how it was built. The newest version stan
 - **A new picture, the submarine.** It dives in **Land, water or air?** and can be used in your own games.
 - **The start page says who made the app:** Eddy Bachaalany, for Zero1 Education.
 - **Repaired in the apps for Mac and Linux:** in **Knock, knock!**, the friends stay hidden until their doors
-  open, and no Arabic letter jumps out of its word any more.
+  open. In **Rare colours**, the signs on the fence are round, and the frames of the paintings fit their pictures.
+  No Arabic letter jumps out of its word any more.
 - **With the letters for dyslexia,** every name on the start page, on the map and in the games can be read whole,
   also on a phone.
 

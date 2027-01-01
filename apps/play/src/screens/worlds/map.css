@@ -141,6 +141,7 @@ html[data-font='dyslexic']:not(:lang(ar)) .map-story > .map-name { width: min(ma
 /* Soap bubbles from the school: what is new there. */
 .map-made {
   z-index: 1;
+  display: grid;
   aspect-ratio: 1;
   border: calc(var(--u) * 12) solid var(--color-pink);
   border-radius: 50%;

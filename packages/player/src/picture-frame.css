@@ -7,9 +7,10 @@
     --width: min(var(--room-w, 100%), var(--room-h, 100rem) * var(--ratio));
     --lip: calc(var(--frame, 0.75rem) * 0.42);
     position: relative;
-    display: block;
+    display: grid;
     box-sizing: content-box;
     width: var(--width);
+    min-height: 0;
     aspect-ratio: var(--ratio);
     padding: var(--frame, 0.75rem);
     border-radius: calc(var(--frame, 0.75rem) * 1.3);

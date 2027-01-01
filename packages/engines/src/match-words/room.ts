@@ -1,21 +1,17 @@
 // How to share a stage between pictures and words, so that all of them are easy to
 // recognise. Pictures are square, but a word can lie on a shorter or a longer capsule.
 // All sizes are pixels, a shape is width divided by height.
-import { useEffect, useReducer, type RefObject } from 'react';
-import { planStage, useStageSize, type Pieces, type Size } from '@zero1/engine-sdk';
+import type { RefObject } from 'react';
+import { planStage, useLetters, useStageSize, type Pieces, type Size } from '@zero1/engine-sdk';
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /** From the shortest to the longest capsule. It is always a One: longer than high. */
 const shapes = (shortest: number, longest: number) => Array.from({ length: Math.round((longest - shortest) / 0.2) + 1 }, (_, i) => shortest + i * 0.2);
 
-/** The room for a stage. Asks again when the real letters have arrived: they are wider than those that stood in for them. */
+/** The room for a stage. Whoever asks for it draws again when the real letters have arrived. */
 export function useRoom(ref: RefObject<HTMLElement | null>): Size {
-  const [, again] = useReducer((count: number) => count + 1, 0);
-  useEffect(() => {
-    document.fonts?.addEventListener('loadingdone', again);
-    return () => document.fonts?.removeEventListener('loadingdone', again);
-  }, []);
+  useLetters();
   return useStageSize(ref);
 }
 

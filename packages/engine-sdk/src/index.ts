@@ -36,6 +36,7 @@ export { RopeBoard, type RopeBoardProps, type RopeEnd, type RopeSide } from './c
 export { UNKNOWN } from './strings.ts';
 export { useReducedMotion } from './shared/motion.ts';
 export { FitText } from './shared/FitText.tsx';
+export { useLetters } from './shared/letters.ts';
 export { ANSWER_TIME, heard, showPace, useEnding, useShownSteps } from './shared/ending.ts';
 export { holdClock } from './shared/clock.ts';
 export { useLater } from './shared/later.ts';

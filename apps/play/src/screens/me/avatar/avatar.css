@@ -47,7 +47,8 @@
 .wardrobe .avatar-faces { grid-template-columns: repeat(6, clamp(64px, min((100cqw - 60px) / 6, (100cqh - 120px) / 2), 120px)); gap: 12px; }
 .wardrobe .avatar-colors { gap: 10px; }
 .wardrobe .avatar-color { width: 64px; height: 64px; }
-.wardrobe .avatar-color > input { inset: -5px; width: auto; height: auto; }
+/* A finger finds the small colours easily. Safari needs the size as well, because it never stretches a field to its edges. */
+.wardrobe .avatar-color > input { --more: 5px; inset: calc(var(--more) * -1); width: calc(100% + 2 * var(--more)); height: calc(100% + 2 * var(--more)); }
 .wardrobe .companion-picker { --height: clamp(96px, min(100cqh - 7rem, (100cqw - 72px) / 1.7), 304px); gap: 12px clamp(12px, 6cqw, 48px); }
 /* The Zero below each one lies on the white of the wardrobe, and the names on something darker. */
 .wardrobe .companion { isolation: isolate; padding: 8px 12px; font-size: min(1.375rem, 8cqw); }
@@ -96,13 +97,13 @@
 @container (448px <= width < 640px) and (height < 384px) {
   .wardrobe .avatar-picker { --tile: clamp(56px, min((100cqw - 64px) / 7, (100cqh - 28px) / 3), 80px); grid-template-columns: auto auto; align-items: center; gap: 16px; }
   .wardrobe .avatar-faces { grid-template-columns: repeat(4, var(--tile)); gap: 8px; }
-  .wardrobe .avatar-face > input { inset: -4px; width: auto; height: auto; }
+  .wardrobe .avatar-face > input { inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); }
   .wardrobe .avatar-colors { grid-template-columns: repeat(3, var(--tile)); gap: 8px; }
   /* As large as the faces look, with room around them for a finger. */
   .wardrobe .avatar-color { width: calc(var(--tile) - 8px); height: calc(var(--tile) - 8px); margin: 4px; }
-  .wardrobe .avatar-color > input { inset: -8px; }
+  .wardrobe .avatar-color > input { --more: 8px; }
   /* The chosen one is larger already, and leaves its neighbours their space. */
-  .wardrobe .avatar-color:has(:checked) > input { inset: -4px; }
+  .wardrobe .avatar-color:has(:checked) > input { --more: 4px; }
 }
 @container (width < 416px) {
   .clothes > .how-to > div { flex: 1 1 9.5rem; }

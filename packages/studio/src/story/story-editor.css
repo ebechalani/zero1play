@@ -93,8 +93,8 @@
 .st-head h2 { display: flex; flex: 1; align-items: center; gap: 0.5rem; min-width: 0; margin: 0; font-size: 1.25rem; }
 .st-head h2:focus { outline: 0; }
 .st-head h2 > svg { flex: none; width: 1.5rem; height: 1.5rem; color: var(--color-blue-deep); }
-/* In a low window only the height gives way. Without the smallest width, Safari makes the picture narrower as well. */
-.st-stage { flex: none; min-width: calc(100% - 2rem); aspect-ratio: 16 / 9; max-height: 38dvh; margin-inline: 1rem; border: 0; border-radius: 1.25rem; box-shadow: none; }
+/* In a low window only the height gives way. Safari needs to know the width: otherwise it makes the picture narrower as well, and forgets the margins when it works out the height. */
+.st-stage { --beside: 1rem; flex: none; width: calc(100% - 2 * var(--beside)); aspect-ratio: 16 / 9; max-height: 38dvh; margin-inline: var(--beside); border: 0; border-radius: 1.25rem; box-shadow: none; }
 .st-stage-cover { width: 100%; height: 100%; }
 /* The stage is small, so a game is shown without its companion. */
 .st-stage .zp { --zp-guide: 0rem; }
@@ -163,7 +163,7 @@
 .st[data-room='narrow'] :is(.st-board, .st-desk) { grid-area: main; }
 .st[data-room='narrow'] .st-desk { position: relative; overflow: auto; border-radius: 1.5rem 1.5rem 0 0; }
 .st[data-room='narrow'] .st-head { padding-inline: 0.5rem; }
-.st[data-room='narrow'] .st-stage { height: auto; margin-inline: 0.75rem; }
+.st[data-room='narrow'] .st-stage { --beside: 0.75rem; height: auto; }
 .st[data-room='narrow'] .st-fields { flex: none; overflow: visible; padding-inline: 0.75rem; }
 .st[data-room='narrow'] .st-scenery { grid-template-columns: minmax(0, 1fr); }
 /* A phone on its side: the stage moves away with everything below it. */

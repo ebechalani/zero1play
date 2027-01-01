@@ -1,10 +1,10 @@
 // Words become a sentence. They have no places of their own: each one joins the end of the line, as in writing.
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { DragArea, DragPiece, DropTarget, useEnding, useLater, useMarks, useStageSize, type Drop, type StageProps } from '@zero1/engine-sdk';
+import { DragArea, DragPiece, DropTarget, useEnding, useLater, useLetters, useMarks, useStageSize, type Drop, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { mayFollow, nextOf, restOf, type Deal } from './deal.ts';
 import type { OrderConfig, OrderRound } from './logic.ts';
-import { useLetters, widthInLetters } from './measure.ts';
+import { widthInLetters } from './measure.ts';
 import { cardId, enter, hop } from './moves.ts';
 import { planWords } from './plan.ts';
 import { S } from './strings.ts';
