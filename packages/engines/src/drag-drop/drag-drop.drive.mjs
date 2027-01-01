@@ -239,9 +239,10 @@ check('the window turns in the middle of a round', `${GAME}Pairs&level=2`, async
   for (const size of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
     const { x } = await table.at(table.target(first[1]));
     await page.setViewportSize(size);
-    await page.waitForFunction(([id, x]) => Math.abs(document.querySelector(`[data-target="${id}"]`).getBoundingClientRect().x - x) > 20, [first[1], x]);
+    // Everything glides to its new place.
+    await page.waitForTimeout(1500);
+    truthy('the places did not move', Math.abs((await table.at(table.target(first[1]))).x - x) > 20);
   }
-  await table.settled();
   equal('the first picture', await table.whereIs(first[0]), first[1]);
   for (const piece of others) await drag(table, ...piece);
   await nextRound(table);

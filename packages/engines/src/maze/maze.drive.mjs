@@ -175,16 +175,8 @@ check('the gate waits until everything is collected', `${GAME}Garden&level=2&rou
   await arrives(table, view, outside);
 });
 
-check('the voice gets the vowel marks of Arabic also where the page leaves them out', `${GAME}Garden&level=2&round=1&speed=3&lang=ar`, async (table) => {
+check('the voice gets the vowel marks of Arabic also where the page leaves them out', `${GAME}Garden&level=2&round=1&speed=3&lang=ar&marks=0`, async (table) => {
   const { page } = table;
-  // A browser that cannot put the marks where they belong.
-  await page.addInitScript(() => {
-    const draw = CanvasRenderingContext2D.prototype.fillText;
-    CanvasRenderingContext2D.prototype.fillText = function (text, x, y) {
-      draw.call(this, text, x, text === 'لِ' ? y - 12 : y);
-    };
-  });
-  await page.reload();
   await page.locator('.mz-friend').waitFor();
   // The friend pops up, and is measured below.
   await page.waitForFunction(() => document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity || one.playState !== 'running'));

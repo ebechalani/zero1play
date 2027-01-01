@@ -179,7 +179,7 @@ check('a second finger does not take the joystick out of the hand', straight('&s
 }, { hasTouch: true, viewport: { width: 1024, height: 768 } });
 
 /** What a tablet reports that is held like this. */
-const held = ({ page }, beta, gamma) => page.evaluate(([beta, gamma]) => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta, gamma })), [beta, gamma]);
+const held = ({ page }, beta, gamma) => page.evaluate(([beta, gamma]) => window.dispatchEvent(Object.assign(new Event('deviceorientation'), { beta, gamma })), [beta, gamma]);
 
 check('a tablet that is tilted rolls the ball, from the way in which it was held', straight(), async (table) => {
   await held(table, 40, 5);

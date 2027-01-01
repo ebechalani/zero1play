@@ -140,7 +140,7 @@ check('tangram: with keys only', `${DEMO}&name=Game&level=3`, async ({ page }) =
     await page.locator(`[data-piece="${id}"]`).focus();
     await turnUntilRight(page, id, place, () => page.keyboard.press('r'), () => page.keyboard.press('f'));
     await page.keyboard.press('Enter');
-    const unit = await page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('.tg-figure > g')).transform).a || document.querySelector('.tg-figure > g').getCTM().a);
+    const unit = await page.evaluate(() => document.querySelector('.tg-figure > g').getScreenCTM().a);
     for (let step = 0; step < 40; step++) {
       const { x, y } = await formOf(page, id);
       const [right, down] = [(place.x - x) / unit, (place.y - y) / unit];
@@ -322,23 +322,12 @@ check('nothing moves during a pause', `${DEMO}&name=First&paused=1`, async ({ pa
   equal('silence', await page.evaluate(() => globalThis.sounds.length), 0);
 });
 
-/** Begins again in a browser that cannot put the vowel marks of Arabic where they belong, so that the page leaves them out. */
-async function withoutMarks(page) {
-  await page.addInitScript(() => {
-    const draw = CanvasRenderingContext2D.prototype.fillText;
-    CanvasRenderingContext2D.prototype.fillText = function (text, x, y) {
-      draw.call(this, text, x, text === 'لِ' ? y - 12 : y);
-    };
-  });
-  await page.reload();
-}
 /** The first words of the game, as the voice gets them. */
 async function firstWords(page) {
   const line = await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].find((line) => line.textContent.startsWith('say "'))?.textContent);
   return line.jsonValue();
 }
-check('the voice gets the vowel marks of Arabic also where the page leaves them out', `${DEMO.replace('lang=en', 'lang=ar')}&name=Game&level=3`, async ({ page }) => {
-  await withoutMarks(page);
+check('the voice gets the vowel marks of Arabic also where the page leaves them out', `${DEMO.replace('lang=en', 'lang=ar')}&name=Game&level=3&marks=0`, async ({ page }) => {
   await page.locator('.tg-piece').first().waitFor();
   await page.locator('.z1-harness-top button').last().dispatchEvent('click');
   const words = await firstWords(page);

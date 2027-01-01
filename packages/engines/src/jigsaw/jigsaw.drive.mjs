@@ -283,23 +283,12 @@ check('a pause holds everything', `${GAME}Slide&level=1&reduced=1&paused=1`, asy
   equal('the board', (await read(page)).board, board);
 });
 
-/** Begins again in a browser that cannot put the vowel marks of Arabic where they belong, so that the page leaves them out. */
-async function withoutMarks(page) {
-  await page.addInitScript(() => {
-    const draw = CanvasRenderingContext2D.prototype.fillText;
-    CanvasRenderingContext2D.prototype.fillText = function (text, x, y) {
-      draw.call(this, text, x, text === 'لِ' ? y - 12 : y);
-    };
-  });
-  await page.reload();
-}
 /** The first words of the game, as the voice gets them. */
 async function firstWords(page) {
   const line = await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].find((line) => line.textContent.startsWith('say "'))?.textContent);
   return line.jsonValue();
 }
-check('the voice gets the vowel marks of Arabic also where the page leaves them out', `${GAME}Game&level=1&lang=ar`, async ({ page }) => {
-  await withoutMarks(page);
+check('the voice gets the vowel marks of Arabic also where the page leaves them out', `${GAME}Game&level=1&lang=ar&marks=0`, async ({ page }) => {
   await page.locator('.jig-home canvas').first().waitFor();
   await page.locator('.z1-harness-top button').last().dispatchEvent('click');
   const words = await firstWords(page);

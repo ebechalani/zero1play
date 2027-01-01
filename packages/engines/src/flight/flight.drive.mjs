@@ -76,9 +76,11 @@ check('a cloud that was clicked is reached although the mouse moves on', demo('&
 
 check('a tap on the plane is only fun', demo('&level=2'), async (table) => {
   const { page } = table;
+  // In the first half second of a wave, a tap was still meant for the cloud before it.
+  await page.waitForTimeout(1000);
   const plane = await table.at(page.locator('.fl-craft'));
   await page.touchscreen.tap(plane.x, plane.y);
-  truthy('nothing happens', await page.evaluate(() => document.querySelector('.fl-craft-body').getAnimations().length > 1));
+  await page.waitForFunction(() => document.querySelector('.fl-craft-body').getAnimations().length > 1);
   equal('the reports', await reports(table), []);
 }, PHONE);
 

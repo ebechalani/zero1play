@@ -144,6 +144,8 @@ check('a menu takes the ball out of the hand', `${GAME}Lines&level=1&signs=strai
   await page.mouse.move(way[0].x, way[0].y);
   await page.mouse.down();
   for (const { x, y } of way.slice(0, 14)) await page.mouse.move(x, y);
+  // The ball is drawn with the next picture, and behind a menu there is none.
+  await page.waitForTimeout(200);
   await menu(table);
   await page.waitForSelector('.tr-stage[data-held]');
   const before = await left(table);

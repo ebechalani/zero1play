@@ -63,6 +63,7 @@ check('a stroke passes over later dots without a mistake', demo('Game', 'star'),
   await table.page.mouse.down();
   for (const i of [3, 2, 1]) await table.page.mouse.move(all[i].x, all[i].y, { steps: 6 });
   await table.page.mouse.up();
+  await until(table, 'the second dot is joined', () => document.querySelectorAll('.dt-bead')[1].dataset.place !== 'open');
   equal('joined dots', await joined(table), 2);
   equal('the reports', await reports(table), []);
 });

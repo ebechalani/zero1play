@@ -171,6 +171,8 @@ check('number on the line with mouse and keys', demo('NumberGame', '&level=2&rou
   const line = page.locator('.sg-meadow');
   const { x, y, width, height } = await line.boundingBox();
   await table.mouse({ x: x + 80, y: y + height * 0.3 }, { x: x + width / 2, y: y + height * 0.3 });
+  // The balloon follows with the next picture.
+  await page.waitForTimeout(100);
   const middle = Number(await line.getAttribute('aria-valuenow'));
   truthy(`the middle is ${middle}`, Math.abs(middle - (max + 1) / 2) <= 1);
   await line.focus();

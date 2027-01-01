@@ -56,7 +56,11 @@ function tableOf(page) {
     }, id),
     ropes: () => page.evaluate(() => [...document.querySelectorAll('[data-from][data-shown]')].map(({ dataset }) => `${dataset.from} ${dataset.to}`)),
     isPulling: () => page.evaluate(() => document.querySelector('[data-loose]').hasAttribute('data-shown')),
-    log: () => page.evaluate(() => [...document.querySelectorAll('.z1-harness-log li')].map((line) => line.textContent)),
+    /** What the player heard from the game. The page writes it down with its next picture. */
+    async log() {
+      await new Promise((done) => setTimeout(done, 50));
+      return page.evaluate(() => [...document.querySelectorAll('.z1-harness-log li')].map((line) => line.textContent));
+    },
     /** Nothing is in the air any more. A piece in hand floats for ever, so endless movements do not count. */
     settled: () =>
       page.waitForFunction(
@@ -122,6 +126,8 @@ const essence = (text) =>
 /** A workbench that starts afresh in the middle of a check drops its files. That says nothing about the game. */
 const WAS_AWAY = /ERR_CONNECTION|ERR_EMPTY_RESPONSE|status of (404|504)|dynamically imported module/;
 const ONLY_IN_CHROME = /CDP session is only available/;
+/** Said when a size has changed twice within one picture. The browser measures again with the next one. */
+const NO_FAULT = /^ResizeObserver loop/;
 let leftOut = 0;
 
 async function run(browser, toCheck, isSecondTime = false) {
@@ -132,7 +138,7 @@ async function run(browser, toCheck, isSecondTime = false) {
   // Long, because the computer may be busy with other things. The first page of a day takes longest.
   page.setDefaultTimeout(120_000);
   const errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('pageerror', ({ message }) => NO_FAULT.test(message) || errors.push(message));
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
   // A workbench that has been running for a while only finds newer demo files when it is asked under a new address.
   await page.route(/\/src\/main\.tsx$/, async (route) => route.fulfill({ response: await route.fetch({ url: `${route.request().url()}?at=${Date.now()}` }) }));

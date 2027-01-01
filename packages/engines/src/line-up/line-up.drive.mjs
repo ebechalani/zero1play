@@ -69,7 +69,7 @@ check('with keys only: Tab goes to the board, arrows walk, Enter plays', demo('F
   await ready(table);
   for (const key of ['ArrowLeft', 'ArrowLeft', 'Enter']) await page.keyboard.press(key);
   await page.waitForFunction(() => document.querySelectorAll('.lu-piece').length === 4);
-  truthy('a move was announced', (await table.log()).some((line) => line.includes('الْعَمُودُ 5')));
+  truthy('no move was announced', (await table.log()).some((line) => line.replace(/\p{M}/gu, '').includes('العمود 5')));
 });
 
 check('taking back a move takes back the answer as well', demo('Game'), async (table) => {

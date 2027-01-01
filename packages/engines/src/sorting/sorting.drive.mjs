@@ -262,6 +262,9 @@ check('a computer that gets stuck in the middle of the answer still names the ba
     await page.waitForTimeout(300);
   }
   equal('things in the baskets', (await inBaskets(table)).length, 5);
+  // Where there is a voice, the second name waits for the end of the first one.
+  await page.clock.resume();
+  await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent === 'say "Savanna"'));
   equal('names', (await said(table)).filter((line) => /"(Farm|Savanna)"/.test(line)), ['say "Farm"', 'say "Savanna"']);
 });
 
@@ -275,7 +278,9 @@ check('the window turns in the middle of a round', `${GAME}Three&level=2${FAST}`
   for (const size of [{ width: 360, height: 560 }, { width: 844, height: 390 }, { width: 390, height: 844 }]) {
     const { x } = await table.target('sea').boundingBox();
     await page.setViewportSize(size);
-    await page.waitForFunction((x) => Math.abs(document.querySelector('[data-target="sea"]').getBoundingClientRect().x - x) > 20, x);
+    // Everything glides to its new place.
+    await page.waitForTimeout(1500);
+    truthy('the baskets did not move', Math.abs((await table.target('sea').boundingBox()).x - x) > 20);
   }
   equal('what is in the baskets', (await inBaskets(table)).toSorted(), [pieces[0], pieces[4]].toSorted());
   equal('all pictures, once', (await idsOf(page, '[data-piece]')).toSorted(), pieces.toSorted());

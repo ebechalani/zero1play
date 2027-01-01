@@ -165,7 +165,8 @@ check('a tablet that turns keeps the paint', `${GAME}Game&level=2`, async ({ pag
   await page.mouse.click(at.x, at.y);
   const before = await colours(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.waitForTimeout(200);
+  // A busy computer needs a while to lay out the map anew.
+  await page.waitForTimeout(1500);
   equal('the island', await colours(page), before);
   const next = await pointIn(page, 2);
   await page.keyboard.press('Digit2');

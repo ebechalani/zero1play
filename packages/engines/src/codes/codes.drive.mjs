@@ -221,7 +221,8 @@ for (const [name, rest] of [['Lamps', ''], ['Game', '&level=2'], ['Morse', '&lev
     const lines = await page.locator('.z1-harness-log li').count();
     await page.locator('.z1-harness-bar button').first().click();
     truthy('nothing changed', (await look()) !== before);
-    if (name === 'Game' || name === 'Morse') truthy('nobody says it', (await page.locator('.z1-harness-log li').allTextContents()).slice(lines).some((line) => line.startsWith('say')));
+    if (name === 'Game' || name === 'Morse')
+      await page.waitForFunction((lines) => [...document.querySelectorAll('.z1-harness-log li')].slice(lines).some((line) => line.textContent.startsWith('say')), lines);
   });
 for (const [name, rest, step, all] of [
   ['LongNumbers', '&level=3&round=5', '.codes-row > .codes-stone', null],

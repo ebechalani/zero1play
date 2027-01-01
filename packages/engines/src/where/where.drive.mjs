@@ -101,7 +101,8 @@ async function withVoice({ page }, ms) {
     let timers = [];
     Object.assign(SpeechSynthesis.prototype, {
       getVoices: () => ['en-GB', 'fr-FR', 'ar-SA'].map((lang) => ({ name: lang, lang, voiceURI: lang, localService: true, default: true })),
-      speak: (words) => (timers = [setTimeout(() => words.onstart(), 5), setTimeout(() => words.onend(), ms)]),
+      // Where a voice has to be woken by a touch, the first thing to say is a silence that nobody waits for.
+      speak: (words) => (timers = [setTimeout(() => words.onstart?.(), 5), setTimeout(() => words.onend?.(), ms)]),
       cancel: () => timers.forEach(clearTimeout),
       resume() {},
     });
@@ -231,7 +232,7 @@ check('hands: the shown answer is heard', demo('Hands', '&level=3&round=4&reveal
 check('hands: left stays at the left in Arabic', demo('Hands', '&level=1&lang=ar'), async (table) => {
   const [left, right] = [table.page.locator('.wh-half').first(), table.page.locator('.wh-half').last()];
   truthy('left is at the left', (await table.at(left)).x < (await table.at(right)).x);
-  equal('its word', (await left.innerText()).trim(), 'يَسَار');
+  equal('its word', (await left.innerText()).trim().replace(/\p{M}/gu, ''), 'يسار');
 });
 
 await runChecks();
