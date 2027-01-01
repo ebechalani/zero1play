@@ -131,6 +131,8 @@ export function useDuel({ play, dealt, match, child, opponent: [partner, setPart
   useEnding(isEnded && (!isChoice || hasLeft), hasLeft || heardRun === run, env, api);
 
   const restart = () => {
+    // The question has its answer.
+    void api.say('');
     setRun(run + 1);
     setHasLeft(false);
     onRestart();

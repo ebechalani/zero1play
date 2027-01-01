@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { act, cleanup, renderHook } from '@testing-library/react';
-import { createActivity, type Activity, type Difficulty, type Library } from '@zero1/core';
+import { createActivity, type Activity, type Difficulty, type EngineId, type Library } from '@zero1/core';
 import { CATALOG } from '@zero1/content';
 import { ENGINES } from '@zero1/engines/logic.ts';
 import { LocaleProvider } from '@zero1/i18n';
@@ -14,9 +14,9 @@ afterEach(cleanup);
 const LEFT = { en: 'And how many are left over?', fr: 'Et combien en reste-t-il ?', ar: 'وَكَمْ يَبْقَى؟' };
 const library = { catalog: CATALOG, resource: () => undefined, fileUrl: async () => '' } as unknown as Library;
 
-function open(change: Partial<Activity> = {}, difficulty: Difficulty = 1) {
-  const template = CATALOG.templates.find(({ id }) => id === 'good-night-house')!;
-  const made = createActivity({ engine: ENGINES.lights, template, catalog: CATALOG, resources: [], lang: 'en', now: '2026-01-01T00:00:00.000Z', id: 'act_1' });
+function open(change: Partial<Activity> = {}, difficulty: Difficulty = 1, templateId = 'good-night-house') {
+  const template = CATALOG.templates.find(({ id }) => id === templateId)!;
+  const made = createActivity({ engine: ENGINES[template.engineId as EngineId], template, catalog: CATALOG, resources: [], lang: 'en', now: '2026-01-01T00:00:00.000Z', id: 'act_1' });
   const activity = { ...made, ...change };
   const { game, issue } = openGame({ activity, library, lang: 'en', numerals: 'western', difficulty, seed: 3 });
   if (issue) throw new Error(issue.en);
@@ -54,8 +54,8 @@ const ON = 'It’s party time! Let’s light up every window!';
 const VOICE = { path: 'files/voice.webm', mime: 'audio/webm' } as never;
 
 /** What the friend says in every round by itself. A star stands for the recorded voice. */
-function told(change: Partial<Activity>, difficulty: Difficulty) {
-  const { game, result } = open(change, difficulty);
+function told(change: Partial<Activity>, difficulty: Difficulty, templateId?: string) {
+  const { game, result } = open(change, difficulty, templateId);
   let before: unknown;
   const lines = game.rounds().map((_, round) => {
     act(() => game.goTo(round));
@@ -92,6 +92,29 @@ it('repeats both sentences for whoever wants to hear the task again, and shows w
   expect(result.current.instruction.en).toBe(last);
 });
 
+it('never says the usual sentence where a teacher has replaced it, also not when it is its turn again', () => {
+  let mixed = 0;
+  for (const { id, engineId } of CATALOG.templates) for (const difficulty of [1, 2, 3] as const) {
+    let usual: ReturnType<typeof told>;
+    try {
+      usual = told({}, difficulty, id);
+    } catch {
+      // This game needs pictures.
+      continue;
+    }
+    const { game } = open({}, difficulty, id);
+    const general = ENGINES[engineId as EngineId].instructions(game.config, difficulty).en;
+    const own = told({ instructions: { en: SENTENCE } }, difficulty, id).lines;
+    const where = `${id} ${difficulty}`;
+    expect(own[0], where).toEqual(usual.lines[0]![0] === general ? [SENTENCE] : [SENTENCE, ...usual.lines[0]!]);
+    expect(own.slice(1), where).toEqual(usual.lines.slice(1).map((line) => line.map((text) => (text === general ? SENTENCE : text))));
+    if (own.slice(1).flat().includes(SENTENCE)) mixed++;
+    cleanup();
+  }
+  // There are such games.
+  expect(mixed).toBeGreaterThan(2);
+});
+
 it('follows while a teacher is still writing, and tells nothing again when only something else changes', () => {
   const { activity, result, rerender } = open({ instructions: { en: 'Good' } });
   rerender({ ...activity, instructions: { en: SENTENCE } });
@@ -103,14 +126,32 @@ it('follows while a teacher is still writing, and tells nothing again when only 
   expect(result.current.instruction.en).toBe(OFF);
 });
 
+it('shows what a teacher is writing in every round, also where the round asks for something else', () => {
+  const { game, activity, result, rerender } = open({ instructions: { en: SENTENCE } }, 3);
+  act(() => game.goTo(game.rounds().findIndex((round) => ENGINES.lights.instructions(game.config, 3, round).en === ON)));
+  for (const words of ['Dear', 'Dear children']) {
+    rerender({ ...activity, instructions: { en: words } });
+    expect(result.current.own?.en).toBe(words);
+    expect(result.current.now.map(({ text }) => text.en)).toEqual([words, ON]);
+  }
+});
+
+it('leaves room only for what can be heard', () => {
+  // The usual sentence of this game is longer, but nobody hears it after the teacher has found a shorter one.
+  expect(open().result.current.words).toBe('some');
+  expect(open({ instructions: { en: 'Well, go!' } }).result.current.words).toBe('few');
+  expect(open({ instructions: { en: 'Well, go!' } }, 3).result.current.words).toBe('some');
+});
+
 it('does not say the sentence for the whole game again after a second question', () => {
   const { game, result } = open({ instructions: { en: SENTENCE }, voice: { en: VOICE } });
   expect(result.current.now).toEqual([{ text: { en: SENTENCE }, recording: VOICE }]);
   act(() => result.current.ask(LEFT));
   expect(result.current.now).toEqual([expect.objectContaining({ text: LEFT })]);
-  expect(result.current.whole).toBe(result.current.now);
+  expect(result.current.whole).toEqual(result.current.now);
+  // The next round begins with the first question again, and that is the one of the teacher.
   act(() => game.goTo(1));
-  expect(result.current.now.map(({ text, recording }) => [text.en, recording])).toEqual([[OFF, undefined]]);
+  expect(result.current.now).toEqual([{ text: { en: SENTENCE }, recording: VOICE }]);
   // Whoever plays once more begins at the beginning.
   act(() => game.restart());
   expect(result.current.now.map(({ text }) => text.en)).toEqual([SENTENCE]);

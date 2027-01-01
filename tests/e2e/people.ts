@@ -92,16 +92,21 @@ export async function playMemory(page: Page, onRound?: (round: number) => Promis
   for (let round = 1; ; round++) {
     await expect.poll(now).not.toBe('waiting');
     if ((await now()) === 'celebration') return;
-    const keys = await cards.evaluateAll((all) => all.map((card) => (card as HTMLElement).dataset.card!));
-    for (const [turn, key] of keys.toSorted().entries()) {
-      if (turn === 2) await onRound?.(round);
-      // A card cannot be turned while the two before it are compared.
-      await expect(async () => {
-        const card = page.locator(`[data-card="${key}"]`);
-        if ((await card.getAttribute('data-open')) === null) await card.click();
-        await expect(card).toHaveAttribute('data-open', /.*/, { timeout: 500 });
-      }).toPass();
-    }
+    await turnAllCards(page, () => onRound?.(round));
+  }
+}
+
+/** One round of a memory game, pair by pair. `onPair` sees it with one pair found. */
+export async function turnAllCards(page: Page, onPair?: () => unknown) {
+  const keys = await page.locator('.mem-card').evaluateAll((all) => all.map((card) => (card as HTMLElement).dataset.card!));
+  for (const [turn, key] of keys.toSorted().entries()) {
+    if (turn === 2) await onPair?.();
+    // A card cannot be turned while the two before it are compared.
+    await expect(async () => {
+      const card = page.locator(`[data-card="${key}"]`);
+      if ((await card.getAttribute('data-open')) === null) await card.click();
+      await expect(card).toHaveAttribute('data-open', /.*/, { timeout: 500 });
+    }).toPass();
   }
 }
 

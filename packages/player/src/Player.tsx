@@ -139,7 +139,7 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   const state = useStore(game);
   const { phase, roundIndex, run, hint, paused, roundSolved } = state;
   const scene = useMemo(() => sceneFor(activity, library, friend), [activity, library, friend]);
-  const { instruction, now, whole, words, ask } = useInstruction(activity, game);
+  const { instruction, own, now, whole, words, ask } = useInstruction(activity, game);
   const [companion] = useState(() => createCompanion({ audio, lang, spoken, urlOf: (file) => library.fileUrl(file) }));
   const { line, expression, talking } = useStore(companion);
   const { effects, layer } = useEffects(awake && !settings.reducedMotion, scene.colors);
@@ -169,6 +169,11 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
     if (isOver) isCut.current ||= document.hidden;
   };
   const begin = useEffectEvent(() => void instruct(now));
+  /** The friend is still saying what the task is. */
+  const isTelling = useEffectEvent(() => {
+    const { line } = companion.getState();
+    return line !== null && whole.some(({ text }) => t(text) === t(line));
+  });
   useEffect(() => {
     begin();
     return () => companion.quiet();
@@ -189,9 +194,8 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   useEffect(() => {
     // Whoever has solved the round meanwhile knows what to do.
     if (!isHeld) return void (isCut.current && !game.getState().roundSolved && begin());
-    const { line, talking } = companion.getState();
     // A hidden page is silent already.
-    isCut.current ||= line !== null && whole.some(({ text }) => t(text) === t(line)) && (talking || document.hidden);
+    isCut.current ||= isTelling() && (companion.getState().talking || document.hidden);
     return companion.hold();
   }, [isHeld, companion]);
   useEffect(() => {
@@ -259,9 +263,14 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
   useEffect(() => setOffersHelp(false), [roundIndex, run, hint]);
   useEffect(() => {
     if (!canHelp || paused || relaxed || quiet || hint > 0) return;
-    const startedAt = performance.now();
+    let startedAt = performance.now();
     const look = () => {
       const now = performance.now();
+      // Whoever still listens is not stuck. A teacher can record a whole minute.
+      if (isTelling()) {
+        startedAt = now;
+        return void (timer = setTimeout(look, 1000));
+      }
       const rest = Math.min(startedAt + BUSY_MS / settings.speed, Math.max(startedAt, touchedAt.current) + QUIET_MS / settings.speed) - now;
       if (rest > 0) return void (timer = setTimeout(look, rest));
       setOffersHelp(true);
@@ -347,7 +356,8 @@ function Table(props: TableProps & { game: Game; alarm: ReturnType<typeof create
             <>
               <aside className="zp-guide">
                 <SpeechBubble className="zp-bubble" tail={tall ? 'start' : 'bottom'} live wordy={words !== 'few'} speaking={talking} onListen={() => void instruct(whole)}>
-                  {t(line ?? instruction)}
+                  {/* Who is writing the sentence in the editor wants to see it, until the preview is played. */}
+                  {t(line ?? (awake ? instruction : (own ?? instruction)))}
                 </SpeechBubble>
                 {/* Touching the friend is what children try first. Everybody else has the button in the bubble. */}
                 <div className="zp-friend" onClick={() => void instruct(whole)}>

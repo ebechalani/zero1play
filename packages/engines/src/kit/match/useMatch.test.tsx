@@ -159,6 +159,8 @@ it('offers the same match again when the friend has won, and only the last one c
   expect(answers(hall)).toEqual([]);
   hall.do(() => hall.match().again());
   expect(hall.match()).toMatchObject({ count: 0, outcome: null, ending: null });
+  // The next match does not begin with the rest of the question.
+  expect(hall.api.say.mock.calls.at(-1)).toEqual(['']);
   await lose();
   // There is no tip any more. Whoever asks for help hears the question once more.
   const said = hall.api.say.mock.calls.length;
@@ -175,7 +177,8 @@ it('offers the same match again when the friend has won, and only the last one c
 
 it('says again what a menu has cut off, and asks its question again in any case', async () => {
   const hall = table(simple);
-  const said = () => hall.api.say.mock.calls.length;
+  // Without the silence at the beginning of a match.
+  const said = () => (hall.api.say.mock.calls as unknown as string[][]).filter(([words]) => words !== '').length;
   const menu = async () => {
     hall.now({ paused: true, held: true });
     await hall.wait(20_000);

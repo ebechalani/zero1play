@@ -97,6 +97,21 @@ it('keeps the level of a game in which nothing can be wrong, also when the child
   await button('Level: Hard');
 }, 60_000);
 
+it('keeps the level of such a game also when it was chosen at the end', async () => {
+  const template = CATALOG.templates.find(({ id }) => id === 'press-any-key')!;
+  const made = createActivity({ engine: ENGINES.typing, template, catalog: CATALOG, resources: [], lang: 'en', now: '2026-01-01T00:00:00.000Z', id: 'keys' });
+  const { app } = await open('/play/keys', { freeLevels: { keys: 1 } }, { activities: [{ ...made, rules: { ...made.rules, rounds: 1 } }] });
+  await button('Level: Easy');
+  await waitFor(() => {
+    fireEvent.keyDown(window, { key: 'a', code: 'KeyA' });
+    fireEvent.click(screen.getByRole('button', { name: 'I’m done' }));
+  }, PATIENT);
+  await unwrap();
+  fireEvent.click(await button('One level higher: Medium'));
+  await button('Level: Medium');
+  await waitFor(() => expect(app.profiles.active()?.freeLevels).toEqual({ keys: 2 }), PATIENT);
+}, 60_000);
+
 it('keeps the level that a grown-up has chosen', async () => {
   const { app } = await open('/play/farm', { level: 2 });
   await findAllPairs();

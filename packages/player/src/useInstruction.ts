@@ -13,7 +13,7 @@ const MANY_WORDS = 70;
 
 /**
  * What the friend asks for: `now` by itself, `whole` when somebody wants to hear it again. `instruction` stands in the
- * bubble. And how much room the longest sentence of the game takes.
+ * bubble, and `own` is what somebody has written or recorded for the whole game. And how much room the longest sentence takes.
  */
 export function useInstruction(activity: Activity, game: Game) {
   const { lang, t } = useLocale();
@@ -38,28 +38,29 @@ export function useInstruction(activity: Activity, game: Game) {
   // A question that came up in this round takes the place of the task until the next one.
   const question = asked?.round === `${run}-${roundIndex}` ? asked.question : null;
   const task = question ?? tasks[Math.min(roundIndex, tasks.length - 1)];
-  const [said, setSaid] = useState({ run, task, isFirst: true });
-  if (said.run !== run) setSaid({ run, task, isFirst: true });
-  // The same words again are nothing new to say.
-  else if (t(said.task) !== t(task)) setSaid({ run, task, isFirst: false });
-  // What somebody has written or recorded for the whole game is heard once, at its beginning. It cannot say how many eggs
-  // it is this time, so the friend adds that. Whoever has done it by then needs no second sentence.
+  // The words of a teacher take the place of the usual sentence. They cannot say how many eggs it is this time.
   const own: Line | null = hasOwnWords(activity, lang) ? { text: instructionOf(activity, config, lang, difficulty), recording: activity.voice[lang] } : null;
-  const now = useMemo(
-    () => {
-      const line: Line = { text: said.task, isLate: () => game.getState().roundSolved };
-      if (!own || !said.isFirst) return [line];
-      return t(said.task) === t(taskOf(activity, config, difficulty)) ? [own] : [own, line];
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the editor makes new objects all the time, and only other words are something new
-    [game, said, own && t(own.text), own?.recording],
-  );
-  // The layout belongs to the game. It does not change with every remark of the friend.
-  const length = Math.max(...[...tasks, ...(own ? [own.text] : [])].map((text) => t(text).replace(/\p{M}/gu, '').length));
+  const isUsual = (text: LocalizedText) => t(text) === t(taskOf(activity, config, difficulty));
+  /** At the beginning everything is said, and later only what is new. Whoever has done it by then needs no second sentence. */
+  const tell = (isFirst: boolean) => {
+    const line: Line = own && isUsual(task) ? own : { text: task, isLate: () => game.getState().roundSolved };
+    const whole = own && own !== line && !question ? [own, line] : [line];
+    return { run, task, own, whole, now: isFirst ? whole : [line] };
+  };
+  const [said, setSaid] = useState(() => tell(true));
+  const isSameOwn = said.own?.recording === own?.recording && t(said.own?.text ?? {}) === t(own?.text ?? {});
+  // Somebody plays again, or is still writing in the editor.
+  if (said.run !== run || !isSameOwn) setSaid(tell(true));
+  // The same words again are nothing new to say.
+  else if (t(said.task) !== t(task)) setSaid(tell(false));
+  // The layout belongs to the game. It does not change with every remark of the friend, and not for words that nobody hears.
+  const heard = own ? [own.text, ...tasks.filter((text) => !isUsual(text))] : tasks;
+  const length = Math.max(...heard.map((text) => t(text).replace(/\p{M}/gu, '').length));
   return {
-    instruction: now.at(-1)!.text,
-    now,
-    whole: own && !question && !said.isFirst ? [own, ...now] : now,
+    instruction: said.now.at(-1)!.text,
+    own: said.own?.text ?? null,
+    now: said.now,
+    whole: said.whole,
     words: length > MANY_WORDS ? 'many' : length > FEW_WORDS ? 'some' : 'few',
     ask,
   } as const;

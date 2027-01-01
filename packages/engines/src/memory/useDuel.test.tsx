@@ -88,3 +88,10 @@ it('asks after a lost match whether to play again, and once more after a menu or
   expect(answers(hall)).toEqual(['played true', 'not-lost false', 'won false']);
   expect(hall.api.complete).toHaveBeenCalledTimes(1);
 });
+
+it('asks no more when the next match begins', async () => {
+  const hall = table({ cat: 1, dog: 1 });
+  await hall.wait(8000);
+  hall.do(() => hall.duel().again());
+  expect(hall.api.say.mock.calls.at(-1)).toEqual(['']);
+});

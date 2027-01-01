@@ -94,6 +94,12 @@ function Run({ activity, back, onBack, next, onDone, player, level, onAgain }: R
     return saved;
   };
 
+  /** Once more at another level. Free play has no end that would be kept, so its level is kept at once. */
+  const playAt = (wanted: Difficulty) => {
+    if (isFreePlay) app.profiles.update(player.id, ({ freeLevels }) => ({ freeLevels: { ...freeLevels, [activity.id]: wanted } })).catch((error: unknown) => console.error('The level could not be kept.', error));
+    onAgain(wanted);
+  };
+
   const finish = async (result: PlayResult) => {
     const counts = activity.rules.scoring === 'stars';
     let [rewards, certificate]: [Reward[], string | null] = [[], null];
@@ -139,9 +145,7 @@ function Run({ activity, back, onBack, next, onDone, player, level, onAgain }: R
               onChoose: (wanted) => {
                 // The game that was begun is not continued at another level.
                 app.progress.dropSession(activity.id).catch((error: unknown) => console.error('An old game could not be forgotten.', error));
-                // Free play has no end that would be kept, so the level is kept at once.
-                if (isFreePlay) app.profiles.update(player.id, ({ freeLevels }) => ({ freeLevels: { ...freeLevels, [activity.id]: wanted } })).catch((error: unknown) => console.error('The level could not be kept.', error));
-                onAgain(wanted);
+                playAt(wanted);
               },
             }
           : null
@@ -159,7 +163,7 @@ function Run({ activity, back, onBack, next, onDone, player, level, onAgain }: R
             next={next && { title: next.activity.title, onPlay: next.onPlay }}
             onCertificate={prize.certificate ? () => void go(paths.certificate(prize.certificate!, paths.world(prize.certificate!)), { replace: true }) : undefined}
             onAgain={() => onAgain()}
-            higher={mayChoose && prize.level < 3 && (prize.stars ?? 3) >= 2 ? { level: stepLevel(prize.level, 1), onPlay: () => onAgain(stepLevel(prize.level, 1)) } : null}
+            higher={mayChoose && prize.level < 3 && (prize.stars ?? 3) >= 2 ? { level: stepLevel(prize.level, 1), onPlay: () => playAt(stepLevel(prize.level, 1)) } : null}
             onBack={onBack}
             back={back}
           />

@@ -48,15 +48,21 @@ export function searchText(item: Findable, library: Library, pictures: string[])
   return searchKey([...names.flatMap((name) => Object.values(name ?? {})), kind.more].join(' '));
 }
 
-/** What Arabic writes at the beginning of a word, where the article was or would be: "للأذكياء", "وسودوكو". */
-const JOINED = ['', 'لل', 'و', 'ف', 'ب', 'ك', 'ل'];
+/** How a word with the article may stand in a text without it: "سودوكو", "للأذكياء", "وأرقام". */
+function withoutArticle(word: string): string[] {
+  const bare = word.slice(2);
+  // Nobody writes three lams: "for the playing" is "للعب".
+  const forms = [bare, (bare.startsWith('ل') ? 'ل' : 'لل') + bare];
+  // What looks like "and" belongs to many a short word: "واحد" is not "and Sunday".
+  return bare.length > 3 ? [...forms, `و${bare}`] : forms;
+}
 
 /**
  * Whether a text from `searchText` has this word. Who looks for "السودوكو" finds "سودوكو", too, but only where
  * a word begins: "ألوان" has no article, and its rest is also the end of "حيوان".
  */
 export const hasWord = (text: string, word: string): boolean =>
-  text.includes(word) || (word.startsWith('ال') && word.length > 4 && JOINED.some((letters) => ` ${text}`.includes(` ${letters}${word.slice(2)}`)));
+  text.includes(word) || (word.startsWith('ال') && word.length > 4 && withoutArticle(word).some((form) => ` ${text}`.includes(` ${form}`)));
 
 export function matches(item: Findable, text: string, filter: Filter): boolean {
   const { worldId, engineId, age } = filter;

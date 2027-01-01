@@ -13,6 +13,8 @@ import { Player } from './Player.tsx';
 let api: StageApi;
 /** What the game itself asks as soon as a round begins. */
 let question = '';
+/** How long the sentence of the teacher takes. */
+let taskMs = 3000;
 const Stage = (props: { api: StageApi }) => {
   api = props.api;
   useEffect(() => {
@@ -24,6 +26,7 @@ vi.mock('@zero1/engines/views.ts', () => ({ loadEngineView: async () => ({ Stage
 
 beforeEach(() => {
   question = '';
+  taskMs = 3000;
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
 });
 afterEach(() => {
@@ -32,7 +35,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** Every text takes three seconds. Another one cuts it off, as with a real voice. */
+/** Every other text takes three seconds. Another one cuts it off, as with a real voice. */
 function voice() {
   const said: string[] = [];
   let stop = () => {};
@@ -40,7 +43,7 @@ function voice() {
     stop();
     said.push(text);
     return new Promise<'device'>((resolve) => {
-      const timer = setTimeout(() => resolve('device'), 3000);
+      const timer = setTimeout(() => resolve('device'), text === TASK ? taskMs : 3000);
       stop = () => {
         clearTimeout(timer);
         resolve('device');
@@ -60,9 +63,11 @@ interface Options {
   level?: 1 | 2 | 3;
   /** The tablet was locked while the game was still loading. */
   isHidden?: boolean;
+  /** The preview beside the editor, which nobody has touched yet. */
+  isPreview?: boolean;
 }
 
-async function open({ level = 1, isHidden = false }: Options = {}) {
+async function open({ level = 1, isHidden = false, isPreview = false }: Options = {}) {
   const { said, audio } = voice();
   const onExit = vi.fn();
   if (isHidden) vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
@@ -77,7 +82,7 @@ async function open({ level = 1, isHidden = false }: Options = {}) {
         <Player
           activity={{ ...made, instructions: { en: TASK } }} library={library} lang="en" difficulty={level} companion="zero" seed={3}
           settings={{ tapMode: false, reducedMotion: true, speed: 1, showWords: true }}
-          muted={false} onMuted={nothing} onFinish={nothing} onExit={onExit} levels={{ stars: {}, onChoose: nothing }}
+          muted={false} onMuted={nothing} onFinish={nothing} onExit={onExit} levels={{ stars: {}, onChoose: nothing }} quiet={isPreview}
         />
       </AudioProvider>
     </StrictMode>
@@ -155,6 +160,30 @@ it('adds what only this round asks for to the sentence of a teacher, and repeats
   await press(/^Hard/);
   await pass(7000);
   expect(said).toEqual([TASK, expect.stringMatching(ROUND), MENU, TASK, expect.stringMatching(ROUND)]);
+});
+
+it('shows who writes it the sentence for the whole game, also where the first round asks for something else', async () => {
+  const words = () => document.querySelector('.zp-bubble')!.textContent;
+  const { unmount } = await open({ level: 3, isPreview: true });
+  expect(words()).toBe(TASK);
+  unmount();
+  await open({ level: 3 });
+  await pass(12_000);
+  expect(words()).not.toBe(TASK);
+});
+
+it('offers its help when somebody is stuck, and not in the middle of what a teacher has recorded', async () => {
+  const OFFER = 'Shall I help? Tap the light bulb.';
+  const { said, unmount } = await open();
+  await pass(30_000);
+  expect(said).toEqual([OFFER]);
+  unmount();
+  taskMs = 40_000;
+  const { said: later } = await open();
+  await pass(55_000);
+  expect(later).toEqual([]);
+  await pass(10_000);
+  expect(later).toEqual([OFFER]);
 });
 
 it('lets the question of the game wait until both sentences are over', async () => {

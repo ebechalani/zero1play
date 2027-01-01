@@ -67,6 +67,9 @@ describe('searching for activities', () => {
     // Arabic writes small words together with the next one, and leaves out a letter of the article.
     expect(shows('أَسْئِلَةٌ لِلْأَذْكِيَاء', 'الأذكياء')).toBe(true);
     expect(shows('حُرُوفٌ وَأَلْوَان', 'الألوان')).toBe(true);
+    expect(shows('وَقْتٌ لِلَّعِب', 'اللعب')).toBe(true);
+    // But a word that only begins with such a letter is another one: a penguin is not on the way.
+    for (const [title, words] of [['بِطْرِيقٌ صَغِير', 'الطريق'], ['وَاحِدٌ لِكُلِّ وَاحِد', 'الأحد'], ['لِنَقْرَأْ مَعًا', 'النقر'], ['بَاذِنْجَانَة', 'الأذن']]) expect(shows(title, words), words).toBe(false);
   });
   it('has other words only for kinds of games that exist', () => {
     const known = new Set<string>([...ENGINE_IDS, ...CATALOG.templates.map(({ id }) => id)]);

@@ -139,6 +139,8 @@ export function useMatch<State, Move>(options: MatchOptions<State, Move>): Match
     api.announce(t(S.moved, { name: t(nameOf(by)), move: options.describe(move, state) }));
   };
   const restart = () => {
+    // The question has its answer.
+    void api.say('');
     setAnswered(env.hint);
     setHasLeft(false);
     show(beginning(start, track.run + 1));
