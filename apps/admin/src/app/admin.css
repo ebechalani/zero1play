@@ -75,7 +75,8 @@ body { overflow: hidden; background: var(--color-paper); }
 .item-link { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; padding: 0.25rem 0.5rem; margin-inline: -0.5rem; border-radius: 0.75rem; color: inherit; text-decoration: none; }
 .item-link svg { flex: none; width: 1.375rem; height: 1.375rem; color: var(--color-blue-deep); }
 .item-link span { display: grid; min-width: 0; line-height: 1.25; }
-.item-link strong { overflow: hidden; text-overflow: ellipsis; }
+/* With a little room for the accents above and the letters that reach below the line. */
+.item-link strong { overflow: hidden; margin-block: -0.2em; padding-block: 0.2em; text-overflow: ellipsis; }
 .item-link small { color: var(--color-ink-2); font-size: 0.875rem; }
 @media (hover: hover) { .item-link:hover { background: var(--color-mist); } }
 .history-list li { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding-block: 0.5rem; }

@@ -207,7 +207,8 @@ check('tangram: ten quick taps, and the tablet is turned in the middle', `${DEMO
   const { place, id } = await hinted(page);
   const [start] = (await pieces(page)).filter((piece) => piece.id === id);
   // Eight taps are a whole turn, so sixteen change nothing. A piece swings away below the finger, and still every tap counts.
-  for (let i = 0; i < 16; i++) await page.mouse.click(start.x, start.y);
+  // Each is pressed for a moment, as by a hand. The piece may swing in below the mouse before it is let go.
+  for (let i = 0; i < 16; i++) await page.mouse.click(start.x, start.y, { delay: 40 });
   equal('it looks as before', (await formOf(page, id)).form, start.form);
   await turnUntilRight(page, id, place, () => page.mouse.click(start.x, start.y), () => {});
   await settled();

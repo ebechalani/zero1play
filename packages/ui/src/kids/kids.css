@@ -816,8 +816,9 @@ html[data-motion='reduced'] .z1-spark {
   .z1-kid-actions {
     flex-direction: column;
   }
+  /* Large ones must not reach over the edge of the window, or everything could be pushed sideways. */
   .z1-kid-close {
-    inset-inline-end: -0.5rem;
+    inset-inline-end: max(-0.5rem, 0.25rem - 4vw);
   }
 }
 /* On an upright phone, the letters for dyslexia grow only as far as a word has room. */

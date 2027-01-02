@@ -2,6 +2,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { setUpKeyboard } from './keyboard.ts';
 
+const { focus } = HTMLElement.prototype;
 const asked = vi.fn();
 beforeAll(() => {
   for (const { prototype } of [HTMLElement, SVGElement]) prototype.focus = asked;
@@ -25,6 +26,30 @@ it('shows the ring after a key, and not after a finger or the mouse', () => {
   expect(how('button', { focusVisible: true })).toEqual({ focusVisible: true });
   // Whoever writes sees where, whatever was used before.
   expect([how('input:not([type])'), how('textarea', { preventScroll: true })]).toEqual([undefined, { preventScroll: true }]);
+});
+
+it('shows the ring as soon as somebody goes on with the keys, and nobody hears that the focus was gone', () => {
+  document.body.innerHTML = '<button></button>';
+  const button = document.querySelector('button')!;
+  // For happy-dom, every focus is a visible one.
+  vi.spyOn(button, 'matches').mockReturnValue(false);
+  const heard: string[] = [];
+  for (const type of ['focus', 'blur']) button.addEventListener(type, () => heard.push(type));
+  const press = (key: string, more: KeyboardEventInit = {}) => {
+    asked.mockClear();
+    button.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...more }));
+    return asked.mock.calls;
+  };
+  asked.mockImplementation(focus);
+  dispatchEvent(new Event('pointerdown'));
+  button.focus();
+  expect([heard, press('z', { ctrlKey: true })]).toEqual([['focus'], []]);
+  expect(press('ArrowDown')).toEqual([[{ focusVisible: true, preventScroll: true }]]);
+  expect(heard).toEqual(['focus', 'focus']);
+  // Once is enough.
+  expect(press('ArrowDown')).toEqual([]);
+  button.blur();
+  expect(heard).toEqual(['focus', 'focus', 'blur']);
 });
 
 describe('the arrow keys in a page from right to left', () => {

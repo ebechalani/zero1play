@@ -47,6 +47,12 @@
   .shelf[data-type='badge'] { --columns: 4; }
   .shelf[data-type='badge'] > li:nth-child(4n + 1)::after { content: ''; }
 }
+/* The smallest phones, and narrow windows beside another app. */
+@container (width < 280px) {
+  .shelf[data-type] { --columns: 3; }
+  .shelf[data-type] > li:nth-child(4n + 1)::after { content: none; }
+  .shelf[data-type] > li:nth-child(3n + 1)::after { content: ''; }
+}
 .shelf-thing { position: relative; display: grid; place-items: end center; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 26%; background: none; touch-action: manipulation; transition: transform 220ms var(--ease-toy); transform-origin: 50% 100%; }
 @media (hover: hover) { .shelf-thing:hover { transform: scale(1.06); } }
 .shelf-thing:active { transform: scale(0.95); }
@@ -103,8 +109,9 @@
   .podium-friend { display: none; }
   .podium-bubble > .z1-bubble-flow { padding: 0.5rem 0.75rem 0.25rem; }
   .podium-bubble > .z1-bubble-foot { padding: 0.25rem 0.75rem 0.625rem; }
-  .podium-bubble .z1-toy { --cap: 2.75rem; font-size: max(18px, 1rem); }
+  .podium-bubble .z1-toy { --cap: 2.75rem; font-size: max(18px, min(1rem, 6.2vw)); }
   .podium-way .z1-toy-cap { padding-inline: 0.75em; }
+  html[data-font='dyslexic']:not(:lang(ar)) .podium-bubble .z1-toy { font-size: max(18px, min(1rem, 5.6vw)); }
 }
 @container me ((width < 48rem) or (960px <= width < 57rem)) and (orientation: landscape) {
   .podium-bubble { font-size: max(18px, 1rem); }

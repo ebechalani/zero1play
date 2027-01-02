@@ -8,6 +8,7 @@
 .screen-head > :first-child { justify-self: start; }
 .screen-head-start { display: flex; align-items: center; gap: 1rem; min-width: max-content; }
 .screen-head-end { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; }
+.screen-head-end > .z1-pager { min-width: 0; }
 
 .player-badge {
   display: flex;
@@ -40,7 +41,7 @@
 
 /* On a phone the sign takes its own line, so that a long name fits. */
 @container page (width < 40rem) {
-  .screen-head { grid-template-columns: auto 1fr; }
+  .screen-head { grid-template-columns: auto minmax(0, 1fr); }
   .screen-head > .z1-plate { grid-row: 2; grid-column: 1 / -1; justify-self: center; font-size: clamp(1.25rem, 6.2vw, 1.75rem); }
   .screen-head > span:empty { display: none; }
 }
@@ -51,6 +52,15 @@
     .screen-head > .z1-plate { grid-area: auto; padding-inline: 1em; font-size: clamp(1.125rem, 3.4vw, 1.5rem); }
     .screen-head > .z1-plate::before, .screen-head > .z1-plate::after { content: none; }
   }
+  /* The smallest phone with the largest letters. */
+  @container page (width < 26rem) {
+    .screen-head .z1-toy-round { --cap: 2.75rem; }
+    .screen-head > .z1-plate.z1-plate { padding-inline: 0.75em; font-size: clamp(18px, 3.4vw, 1.125rem); }
+  }
+  /* The letters for dyslexia are wider. A sign of four lines would cover the picture. */
+  @container page (width < 30rem) {
+    html[data-font='dyslexic']:not(:lang(ar)) .screen-head.screen-head > .z1-plate { padding-inline: 0.75em; font-size: clamp(18px, 3.4vw, 1.125rem); }
+  }
 }
 /* The largest letters on a phone. */
 @container page (width < 19rem) {
@@ -60,4 +70,10 @@
   .player-badge-face { width: 3rem; }
   .player-badge-stars { height: 2.25rem; margin-inline-end: -1.125rem; padding: 0 1.5rem 0 0.75rem; font-size: 1.125rem; }
   .player-badge-stars:dir(rtl) { padding: 0 0.75rem 0 1.5rem; }
+}
+@container page (width < 14rem) {
+  .screen-head { padding-inline: 0.5rem; }
+  .screen-head-start { gap: 0.5rem; }
+  /* Two buttons, the face and the stars have no room beside each other. */
+  .screen-head-start:has(> :nth-child(2)) ~ .screen-head-end .player-badge-stars, .screen-head-end > .z1-toy ~ .player-badge .player-badge-stars { display: none; }
 }

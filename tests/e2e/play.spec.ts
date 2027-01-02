@@ -198,6 +198,9 @@ test('the keyboard shows where it is, goes where its arrows point, and a click s
     await page.evaluate(() => addEventListener('mousedown', (event) => event.preventDefault()));
     await settings.click();
     expect(await ring()).toBe(false);
+    // Whoever goes on with the keys sees where.
+    await page.keyboard.press('a');
+    expect(await ring()).toBe(true);
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await settings.press('Enter');
@@ -308,6 +311,36 @@ test('the name of a new player fits on a phone', async () => {
     await expect(name).toBeInViewport({ ratio: 1 });
     await name.fill('Alexandrina');
     await expect(name).toBeInViewport({ ratio: 1 });
+    // With the largest letters, too.
+    await page.evaluate(() => document.documentElement.style.setProperty('--z1-text-scale', '1.5'));
+    const field = page.locator('.new-player-field');
+    await field.scrollIntoViewIfNeeded();
+    await expect(field).toBeInViewport({ ratio: 1 });
+    expect(computer.errors).toEqual([]);
+  } finally {
+    await computer.close();
+    await internet.close();
+  }
+});
+
+test('a new player sees all faces, both friends and every age at once, on a phone and on its side', async () => {
+  const internet = await openInternet();
+  const computer = await newComputer('faces', { lang: 'en', calm: true });
+  try {
+    const { page } = computer;
+    await begin(page, 'en');
+    for (const [width, height] of [[360, 640], [667, 375], [960, 540]]) {
+      await page.setViewportSize({ width, height });
+      await goTo(page, '/players?new=1');
+      for (const [answers, count] of [['.avatar-face', 12], ['.companion', 2], ['.new-player-ages label', 10]] as const) {
+        await expect(page.locator(answers)).toHaveCount(count);
+        // The chosen one is a little larger than its place.
+        for (const answer of await page.locator(answers).all()) await expect(answer).toBeInViewport({ ratio: 0.9 });
+        if (answers !== '.new-player-ages label') await button(page, 'Next').click();
+      }
+      await goTo(page, '/');
+      await expect(page.locator('.new-player')).toHaveCount(0);
+    }
     expect(computer.errors).toEqual([]);
   } finally {
     await computer.close();
@@ -334,7 +367,7 @@ function sumsIn(selector: string): string[] {
   return sums;
 }
 
-test('sums with Arabic digits are read from the left, on cards, on their covers and on paper', async () => {
+test('sums with Arabic digits are read from the left, on cards, on their covers and on paper, and letters from the right', async () => {
   const internet = await openInternet();
   const computer = await newComputer('digits', { lang: 'ar', calm: true });
   try {
@@ -353,6 +386,19 @@ test('sums with Arabic digits are read from the left, on cards, on their covers 
       await expect.poll(async () => (await found()).length).toBeGreaterThan(0);
       expect((await found()).filter((sum) => sum !== 'right')).toEqual([]);
     }
+
+    // Letters go on to the left, as always: the one that begins a word is joined there.
+    await goTo(page, '/browse?world=letter-forest');
+    const joined = page.locator('.z1-cover-number').filter({ hasText: 'بـ' }).first();
+    const [letter, stroke] = await joined.evaluate(({ firstChild: sign }) =>
+      [0, 1].map((at) => {
+        const place = document.createRange();
+        place.setStart(sign!, at);
+        place.setEnd(sign!, at + 1);
+        return place.getBoundingClientRect().left;
+      }),
+    );
+    expect(letter).toBeGreaterThan(stroke);
     expect(computer.errors).toEqual([]);
   } finally {
     await computer.close();

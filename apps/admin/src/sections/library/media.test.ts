@@ -45,6 +45,8 @@ describe('a picture that is made smaller', () => {
     expect(await typeOf({ 'image/png': 30, 'image/jpeg': 4 })).toBe('image/jpeg');
     expect(await typeOf({ 'image/png': 3, 'image/jpeg': 4 })).toBe('image/png');
     expect(await typeOf({ 'image/png': 30, 'image/jpeg': 4 }, 120)).toBe('image/png');
+    // Nobody can see through the single pixels of 254 that its engine leaves in a photo.
+    expect(await typeOf({ 'image/png': 30, 'image/jpeg': 4 }, 254)).toBe('image/jpeg');
   });
 });
 

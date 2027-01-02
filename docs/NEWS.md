@@ -24,8 +24,12 @@ parents: what is possible now, and not how it was built. The newest version stan
 - **A new picture, the submarine.** It dives in **Land, water or air?** and can be used in your own games.
 - **The start page says who made the app:** Eddy Bachaalany, for Zero1 Education.
 - **Better on phones:** **A soft landing** goes on when the phone is turned on its side, and a long menu can be
-  pulled to its last button. The name of a new child fits on a small screen, and every word about the packs can
-  be read.
+  pulled to its last button. **Who is playing?** shows at least four children instead of two. A new child sees all
+  faces, both friends and every age at once, and the name fits on a small screen. A pack shows its button for
+  playing without pulling.
+- **Words stay whole:** no word runs out of its button any more, and where a very long one must be cut, it gets a
+  hyphen. The **largest letters** now have room on every screen of a small phone, for the children and in the
+  tools for making games.
 - **Sums with Arabic digits** are read from the left everywhere, also on small cards, on covers and on paper.
 - **Repaired in the apps for Mac and Linux:** in **Knock, knock!**, the friends stay hidden until their doors
   open. In **Rare colours**, the signs on the fence are round, and the frames of the paintings fit their pictures.
@@ -34,8 +38,11 @@ parents: what is possible now, and not how it was built. The newest version stan
   leaves it out.
 - **Easier to build a game on a small laptop:** the buttons below the game stay in view while something is still
   missing. A long list, such as the one of the melodies, opens where there is room for it.
+- **Every vowel mark and accent is there:** in the picture library, on the cards of a story and in the lists of
+  the portal, some marks above and below the letters were cut off, above all in Arabic.
 - **With the letters for dyslexia,** every name on the start page, on the map and in the games can be read whole,
-  also on a phone.
+  with all its accents, also on a phone.
+- **Tangram:** every quick click turns the piece.
 
 ## 0.7.0
 

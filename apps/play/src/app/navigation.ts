@@ -1,5 +1,6 @@
 import { useCallback, type MouseEvent } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { opensAsCircle } from './pace.ts';
 
 /** Where the circle opens or closes: the touched thing, or the middle of the screen. */
 type Origin = Pick<MouseEvent, 'currentTarget'> | Element | null | undefined;
@@ -29,8 +30,7 @@ export function useGo() {
   const navigate = useNavigate();
   return useCallback(
     (to: string, { origin, direction = 'in', replace = false }: GoOptions = {}) => {
-      const { motion, circle } = document.documentElement.dataset;
-      const animate = motion !== 'reduced' && circle !== 'none';
+      const animate = opensAsCircle();
       if (animate) aimCircle(origin, direction);
       return navigate(to, { replace, viewTransition: animate });
     },

@@ -60,6 +60,8 @@ export function Holder({ player, companion, trophies }: HolderProps) {
           <li key={icon}>
             <button type="button" data-fact={icon} onClick={(event) => count(event, spokenCount(words, value))}>
               <Icon name={icon} />
+              {/* The smallest page has room for the number alone. */}
+              <b aria-hidden="true">{n(value)}</b>
               <span>{tn(words, value)}</span>
             </button>
           </li>

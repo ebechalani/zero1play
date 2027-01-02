@@ -188,7 +188,8 @@
   @container zp (height < 30rem) {
     /* Large letters must not take the room of the game. */
     .zp:not([data-relaxed]) > * { --zp-bar: min(4.25rem, 23cqh); }
-    .zp-bar .z1-toy { --cap: min(3.5rem, 17cqh); }
+    /* With the largest letters, this is also an upright phone. */
+    .zp-bar .z1-toy { --cap: min(3.5rem, 17cqh, 14.5cqw); }
     .zp-bubble { font-size: min(1.125rem, 6.5cqh); }
     /* Safari gives prettier lines more of them, and here is no room for another one. */
     .zp-bubble .z1-bubble-text { text-wrap: wrap; }

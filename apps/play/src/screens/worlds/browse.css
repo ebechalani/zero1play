@@ -77,7 +77,8 @@
 @container parts (width < 19rem) {
   .browse-part > h2 > .z1-island, .browse-part > h2 > button > .z1-island { width: 3.25rem; }
   /* "programmation" is a long word. */
-  .browse-part > h2 > button > span:not([class]) { min-width: 0; font-size: 1.125rem; overflow-wrap: anywhere; hyphens: auto; }
+  .browse-part > h2 > button > span:not([class]) { min-width: 0; font-size: min(1.125rem, 6.6cqw); overflow-wrap: anywhere; }
+  html[data-font='dyslexic']:not(:lang(ar)) .browse-part > h2 > button > span:not([class]) { font-size: max(18px, min(1.125rem, 5.6cqw)); }
   .browse-part-all { padding: 0.625rem; }
   .browse-part-all > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
@@ -85,6 +86,14 @@
 @container parts (width < 26rem) {
   html[data-font='dyslexic']:not(:lang(ar)) .browse-part-all { padding: 0.625rem; }
   html[data-font='dyslexic']:not(:lang(ar)) .browse-part-all > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* The largest letters on a small phone: a smaller sign and arrow, and long words stay whole. */
+@container parts (width < 14.5rem) {
+  .browse-part > h2 > button { gap: 0.5rem; }
+  .browse-part > h2 > button > .browse-part-sign { width: 2.5rem; height: 2.5rem; }
+  .browse-part-sign > svg { width: 1.5rem; height: 1.5rem; }
+  .browse-part-all, html[data-font='dyslexic']:not(:lang(ar)) .browse-part-all { padding: 0.375rem; }
+  .browse-part > h2 > button > span:not([class]) { hyphens: auto; hyphenate-limit-chars: 13; }
 }
 /* One row of cards, as many as fit beside each other. Where that is only two, there are two rows. */
 @container parts (width < 111.875rem) { .browse-part li:nth-child(n + 8) { display: none; } }
@@ -120,6 +129,13 @@
   .browse-worlds > button { flex: 1 0 4rem; min-width: 4rem; padding: 0.25rem 0.375rem 0.375rem; }
   .browse-worlds > button > :first-child { width: 3.25rem; }
   .browse-worlds > button > :last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .browse-all > svg { width: 2.75rem; height: 2.75rem; padding: 0.5rem; }
+  .browse-pack > .pack-cover { width: 2.875rem; height: 2.875rem; padding: 0.3125rem; border-width: 0.1875rem; }
+}
+/* The smallest phones with the largest letters: one of the pictures says what the sign has said, and the games need the room. */
+@container page (width < 14rem) {
+  .browse > .screen-head > .z1-plate { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .browse-worlds > button > :first-child { width: 3.25rem; }
   .browse-all > svg { width: 2.75rem; height: 2.75rem; padding: 0.5rem; }
   .browse-pack > .pack-cover { width: 2.875rem; height: 2.875rem; padding: 0.3125rem; border-width: 0.1875rem; }
 }

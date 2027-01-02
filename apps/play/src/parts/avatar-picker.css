@@ -1,5 +1,6 @@
 .avatar-picker { display: grid; gap: 1rem; }
-.avatar-picker fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+/* The hidden names of both groups have their place in here, and scroll with them. */
+.avatar-picker fieldset { position: relative; min-width: 0; margin: 0; padding: 0; border: 0; }
 /* Safari stretches no field that keeps its own look. */
 .avatar-picker input { position: absolute; inset: 0; margin: 0; appearance: none; opacity: 0; cursor: pointer; }
 /* Twelve faces: always full rows. */

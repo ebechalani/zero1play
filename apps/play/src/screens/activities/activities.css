@@ -66,3 +66,9 @@
   .lesson-step { grid-template-columns: auto auto minmax(0, 1fr); }
   .lesson-step-cover { display: none; }
 }
+/* A very small phone, or large letters: the name and the note go below the buttons. */
+@container page (width < 22rem) {
+  .lesson-step > div { grid-row: 2; grid-column: 1 / -1; }
+  .lesson-step > .lesson-step-number { justify-self: start; }
+  .lesson-step > :last-child { justify-self: end; }
+}

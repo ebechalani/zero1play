@@ -1,6 +1,7 @@
-// Every screen of the app, on three kinds of devices and in three languages, and with the wider
-// letters for dyslexia. Nothing may stick out or stay behind while scrolling, everything has a name
-// for people who cannot see it, and everything is large enough for a finger.
+// Every screen of the app, on three kinds of devices and in three languages, with the wider letters
+// for dyslexia, and with the largest letters on a small phone. Nothing may stick out or stay behind
+// while scrolling, no word is cut in two, everything has a name for people who cannot see it, and
+// everything is large enough for a finger.
 import { expect, test, type Page } from '@playwright/test';
 import { picturesReady } from '../../tools/lib/browser.mjs';
 import { faultsOn, FINGER, MOUSE } from './checks.ts';
@@ -15,6 +16,7 @@ const DEVICES = [
   { name: 'phone', lang: 'ar', size: { width: 390, height: 844 }, touch: true },
   { name: 'laptop', lang: 'en', size: { width: 1366, height: 609 }, touch: false, font: 'dyslexic' },
   { name: 'phone', lang: 'fr', size: { width: 390, height: 844 }, touch: true, font: 'dyslexic' },
+  { name: 'phone', lang: 'fr', size: { width: 360, height: 640 }, touch: true, large: true },
 ] as const;
 
 /** What a teacher has made from ours. */
@@ -83,11 +85,11 @@ async function copyOf(page: Page, kind: string): Promise<string> {
   return new URL(page.url()).hash.split(/[/?]/).at(-1)!;
 }
 
-for (const { name, lang, size, touch, font } of DEVICES.map((device) => ({ font: null, ...device }))) {
-  test(`every screen on a ${name}, in ${lang}${font ? ', letters for dyslexia' : ''}`, async () => {
+for (const { name, lang, size, touch, font, large } of DEVICES.map((device) => ({ font: null, large: false, ...device }))) {
+  test(`every screen on a ${name}, in ${lang}${font ? ', letters for dyslexia' : ''}${large ? ', the largest letters' : ''}`, async () => {
     test.setTimeout(15 * 60_000);
     const internet = await openInternet();
-    const computer = await newComputer(`screens-${name}-${font}`, { lang, size, touch, calm: true });
+    const computer = await newComputer(`screens-${name}-${font}-${large}`, { lang, size, touch, calm: true });
     try {
       const { page } = computer;
       const faults: string[] = [];
@@ -104,6 +106,13 @@ for (const { name, lang, size, touch, font } of DEVICES.map((device) => ({ font:
       await look('the companion');
       await page.locator('.welcome-actions').getByRole('button').last().click();
       await page.locator('.welcome-actions').waitFor({ state: 'detached' });
+      if (large) {
+        await goTo(page, '/?panel=accessibility');
+        await page.locator('dialog[open] label').filter({ hasText: 'A+++' }).click();
+        await look('see, hear, move', '/grown-ups');
+        await page.locator('dialog[open] .z1-kid-actions button').click();
+        await page.locator('dialog[open]').waitFor({ state: 'detached' });
+      }
 
       const own: Own = { game: await copyOf(page, 'counting'), lesson: await copyOf(page, 'lesson'), story: await copyOf(page, 'story') };
       for (const [what, address] of SCREENS) {

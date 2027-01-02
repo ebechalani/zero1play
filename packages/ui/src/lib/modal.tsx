@@ -67,8 +67,11 @@ export function useModal({ open, onClose, dismissible = true }: ModalOptions) {
     openQuietly(dialog);
     return () => {
       dialog.close();
-      const front = stack.at(-1);
-      if (opener instanceof HTMLElement && opener.isConnected && (!front || front.contains(opener))) opener.focus({ preventScroll: true });
+      const front = stack.filter((other) => other !== dialog).at(-1);
+      if (!(opener instanceof HTMLElement) || !opener.isConnected || (front && !front.contains(opener))) return;
+      // The browser has given the focus back already, in Safari with the ring for keys.
+      if (document.activeElement === opener) opener.blur();
+      opener.focus({ preventScroll: true });
     };
   }, [mounted]);
 

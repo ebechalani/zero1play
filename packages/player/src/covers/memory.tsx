@@ -12,7 +12,7 @@ const Sign = ({ children }: { children: ReactNode }) => (
 );
 /** Sums are longer. */
 const Small = ({ children }: { children: ReactNode }) => (
-  <span className="z1-cover-number" dir="ltr" style={{ whiteSpace: 'nowrap', fontSize: '9.4cqw' }}>
+  <span className="z1-cover-number z1-cover-sum" style={{ whiteSpace: 'nowrap' }}>
     {children}
   </span>
 );

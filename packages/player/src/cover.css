@@ -32,8 +32,9 @@
   .z1-cover-group[data-leaving] > :first-child { grid-column: auto; justify-self: stretch; width: auto; }
   .z1-cover-group[data-leaving] > :last-child { opacity: 0.5; transform: translate(calc(var(--dir, 1) * 4cqw), -14cqw) rotate(calc(var(--dir, 1) * 14deg)); }
   .z1-cover-group > * { aspect-ratio: 1; }
-  /* Written from the left, also a sum with Arabic digits. */
-  .z1-cover-number { direction: ltr; unicode-bidi: isolate-override; color: var(--color-ink); font-size: 17cqw; font-weight: var(--font-weight-semibold); line-height: 1; }
+  .z1-cover-number { color: var(--color-ink); font-size: 17cqw; font-weight: var(--font-weight-semibold); line-height: 1; }
+  /* Written from the left, also with Arabic digits. Arabic letters would change their shapes. */
+  .z1-cover-sum { direction: ltr; unicode-bidi: isolate-override; font-size: 9.4cqw; }
   .z1-cover-word { width: 34cqw; aspect-ratio: 1.6; }
   .z1-cover-text { display: grid; align-content: center; justify-items: center; gap: 2.4cqw; width: 100%; }
   .z1-cover-text i { display: block; width: 76%; height: 3.6cqw; border-radius: 99px; background: var(--color-ink); }

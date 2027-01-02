@@ -178,15 +178,19 @@ html[data-font='dyslexic']:not(:lang(ar)) .home-friend { z-index: 0; }
 .home-carry-play { position: absolute; inset-block-end: -0.2em; inset-inline-end: -0.3em; display: grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--color-yellow); box-shadow: 0 0.125rem 0 var(--color-yellow-deep); }
 .home-carry-text { display: grid; min-width: 0; line-height: 1.15; }
 .home-carry-text:lang(ar) { line-height: 1.55; }
-.home-carry-text > span { color: var(--color-ink-2); font-size: max(16px, 0.86em); }
-.home-carry-text > strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-weight: var(--font-weight-semibold); }
+.home-carry-text > span { color: var(--color-ink-2); font-size: max(18px, 0.86em); }
+/* The tail of a "y" needs a little room below the line, and so do the marks of Arabic. */
+.home-carry-text > strong { display: -webkit-box; margin-bottom: -0.08em; padding-bottom: 0.08em; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-weight: var(--font-weight-semibold); }
+/* The letters for dyslexia are higher: room for the accents of the first line, and none for those of a line that is left out. */
+html[data-font='dyslexic']:not(:lang(ar)) .home-carry-text > strong { margin-block: -0.15em 0; padding-block: 0.15em 0; line-height: 1.4; }
 
 /* ---------- small things at the edges ---------- */
 
 .home-player, .home-settings, .home-grown-ups { position: absolute; z-index: 5; display: flex; align-items: center; font-size: var(--top); }
 .home-player { inset-block-start: 0.875em; inset-inline-start: max(1em, env(safe-area-inset-left)); gap: 0.6em; padding: 0.25em; padding-inline-end: 1em; border: 0; border-radius: 3em; background: rgb(255 255 255 / 0.94); box-shadow: 0 0.1875em 0 rgb(30 42 90 / 0.12), var(--shadow-soft); touch-action: manipulation; transition: transform 240ms var(--ease-toy); }
 .home-face { width: 3.5em; height: 3.5em; border-radius: 50%; }
-.home-player-name { overflow: hidden; max-width: 8em; font-family: var(--font-display); font-size: 1.25em; font-weight: var(--font-weight-semibold); text-overflow: ellipsis; white-space: nowrap; }
+/* The accent of a name such as Élodie needs a little room above. */
+.home-player-name { overflow: hidden; max-width: 8em; margin-block: -0.3em; padding-block: 0.3em; font-family: var(--font-display); font-size: max(18px, 1.25em); font-weight: var(--font-weight-semibold); text-overflow: ellipsis; white-space: nowrap; }
 .home-others { display: flex; }
 .home-others img { width: 1.75em; height: 1.75em; border-radius: 50%; box-shadow: 0 0 0 0.125em var(--color-white); }
 .home-others img + img { margin-inline-start: -0.6em; }
@@ -442,6 +446,8 @@ html[data-font='dyslexic'] .home-scene:is(:has(.home-carry, .home-one-says, .wel
   [dir='rtl'] .home-scene:has(.home-faces) :is(.home-sun, .home-sunlight) { left: 57%; }
   /* With large letters, a wider bubble needs fewer lines, and does not reach up to the logo. */
   @container home (width < 54rem) { .home-say { --say: 440; } }
+  /* There is room for the name of the game alone. */
+  @container home (width < 62rem) { .home-carry-text:not(:lang(ar)) > span { display: none; } }
 }
 
 /* With large letters there is not always room for it, and nobody wants half a sentence. The page about the app says it as well. */

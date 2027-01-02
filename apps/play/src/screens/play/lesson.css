@@ -36,8 +36,11 @@
   .lesson-path li + li::before { display: none; }
   .lesson-foot { grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; }
   .lesson-friend { height: 6rem; margin-top: 0; }
-  /* The letters for dyslexia are wider. */
+  /* The button stands beside the friend. French words are longer, and the letters for dyslexia are wider. */
+  .lesson-foot .z1-toy:lang(fr) { font-size: min(2.25rem, 6.6vw); }
   html[data-font='dyslexic']:not(:lang(ar)) .lesson-foot .z1-toy { font-size: min(2.25rem, 6vw); }
+  /* So the name of a lesson needs fewer lines. */
+  .lesson-head .z1-plate { padding-inline: 1.25em; font-size: min(1.75rem, 6.4cqw); }
 }
 /* The largest letters on a phone: the sign and the button need the whole width. */
 @container page (width < 19rem) {
@@ -45,4 +48,7 @@
   .lesson-foot > :last-child:not(:first-child) { grid-column: 1; }
   .lesson-foot { min-height: 0; }
   .lesson-foot:has(.z1-toy) .lesson-friend { display: none; }
+  .lesson-foot .z1-toy { font-size: min(1.625rem, 8.5vw); }
+  .lesson-head .z1-plate { padding-inline: 1em; font-size: 1.25rem; }
+  .lesson-head .z1-plate::before, .lesson-head .z1-plate::after { content: none; }
 }

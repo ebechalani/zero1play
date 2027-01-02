@@ -310,7 +310,8 @@ check('pairs are suggested until there are none', `${GAME}EditorEmpty`, async ({
 check('problems stand beside the pair', `${GAME}EditorProblems`, async ({ page }) => {
   const problems = page.locator('.dd-editor li .dd-editor-note');
   equal('problems', await problems.count(), 3);
-  await page.locator('.dd-editor-pair > button').first().click();
+  // With keys, because in Safari a click gives no button the focus.
+  await page.locator('.dd-editor-pair > button').first().press('Enter');
   equal('problems with another picture', await problems.count(), 2);
   truthy('the focus is lost', await page.evaluate(() => document.activeElement.matches('.dd-editor-pair > button')));
 });

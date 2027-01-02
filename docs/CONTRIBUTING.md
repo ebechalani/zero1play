@@ -75,3 +75,11 @@ It sends a demo as a few files, put together anew after every change, so that pi
 16. Names and words that somebody has typed may be Arabic in an English or French app. Where
     they stand alone, give them `lang={langOf(name)}`. `SpeechBubble`, `Plate` and `Dialog` do
     it for the Arabic words in a sentence. Without it, the letters for dyslexia squeeze them.
+    A line that may end in three dots has `dir="auto"` as well, or it loses its beginning.
+17. French words are long, the letters for dyslexia are wider, and everything must also have room
+    with the largest letters. `1rem` grows with them, so a phone of 360 pixels is only 15rem wide
+    then, and less than 30rem high: a rule for phones that lie on their side needs
+    `(orientation: landscape)` as well. A word that does not fit is cut in two without a sign, or
+    runs out of its button. `minmax(min-content, 1fr)` keeps the words of a grid whole. Where there
+    is no room at all, `hyphens: auto` with `hyphenate-limit-chars: 13` gives the longest words a
+    hyphen. `faultsOn` in `tests/e2e/checks.ts` finds words that are cut or stick out.

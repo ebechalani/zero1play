@@ -1,4 +1,4 @@
-.companion-picker { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: 1rem clamp(1rem, 4vw, 3rem); min-width: 0; margin: 0; padding: 0; border: 0; }
+.companion-picker { position: relative; display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: 1rem clamp(1rem, 4vw, 3rem); min-width: 0; margin: 0; padding: 0; border: 0; }
 .companion { position: relative; display: grid; justify-items: center; gap: 1.125rem; padding: 0.5rem 0.75rem; font-family: var(--font-display); font-size: 1.375rem; font-weight: var(--font-weight-semibold); }
 .companion input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .companion-figure { width: auto; height: clamp(9rem, 30vh, 16rem); transform-origin: 50% 100%; transition: transform 300ms var(--ease-toy); }

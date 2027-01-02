@@ -41,6 +41,10 @@
 .st-face-words strong, .st-face-empty { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; font-size: 0.9375rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
 .st-face-empty { color: var(--color-ink-3); font-style: normal; font-weight: 600; }
 .st-title-page .st-face-words strong { -webkit-line-clamp: 2; line-clamp: 2; font-family: var(--font-display); font-size: 1.0625rem; font-weight: var(--font-weight-semibold); }
+/* Arabic with its vowel marks is higher, and so are the letters for dyslexia. The marks of the first line need room, and those of a line that is left out must not be seen. */
+:is(.st-face-words strong, .st-face-empty):lang(ar) { margin-top: -0.15em; padding-block: 0.15em 0.05em; line-height: 1.6; }
+html[data-font='dyslexic']:not(:lang(ar)) :is(.st-face-words strong, .st-face-empty) { margin-top: -0.15em; padding-top: 0.15em; line-height: 1.45; }
+:is(html:lang(ar), html[data-font='dyslexic']) .st-title-page .st-face-words strong { font-size: 1rem; }
 .st-title-page small { overflow: hidden; font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; opacity: 0.9; }
 .st-card-sign { position: absolute; top: -0.5rem; inset-inline-end: -0.5rem; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--color-yellow); box-shadow: 0 0 0 2px var(--color-white); color: var(--color-ink); }
 .st-card-sign svg { width: 1.125rem; height: 1.125rem; }

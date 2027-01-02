@@ -55,7 +55,7 @@ export function Screen() {
               <ActivityCover activity={last} />
               <span>
                 <small>{t(S.goOn)}</small>
-                <strong>{t(last.title) || t(S.noTitle)}</strong>
+                <strong dir="auto">{t(last.title) || t(S.noTitle)}</strong>
               </span>
               <Icon name="forward" />
             </button>

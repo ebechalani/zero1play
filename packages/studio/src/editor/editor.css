@@ -7,7 +7,9 @@
   background: linear-gradient(to bottom, var(--color-sky), var(--color-mist) 16rem);
 }
 .ed[data-room='medium'] { grid-template: 'bar bar' auto 'middle panels' minmax(0, 1fr) / minmax(0, 1fr) 21.5rem; }
-.ed[data-room='narrow'] { grid-template: 'bar' auto 'middle' auto 'panels' minmax(0, 1fr) / minmax(0, 1fr); }
+/* With the largest letters a phone has no room for everything: then the whole table moves under the finger. */
+.ed[data-room='narrow'] { position: relative; grid-template: 'bar' auto 'middle' max-content 'panels' minmax(12rem, 1fr) / minmax(0, 1fr); overflow-y: auto; }
+.ed[data-room='narrow'] :is(.ed-table, .ed-panels .z1-tab-panel) { overscroll-behavior-y: auto; }
 .ed-closed { height: 100%; }
 
 /* ---------- The bar on top ---------- */
@@ -213,6 +215,9 @@
 
 /* ---------- Less room ---------- */
 
+/* On a phone that is held sideways, and with the largest letters, the tray lies below the edge. */
+.ed:not([data-room='narrow']) .ed-middle { position: relative; overflow-y: auto; overscroll-behavior: contain; }
+.ed:not([data-room='narrow']) .ed-table { flex-shrink: 0; }
 @container page (width < 90rem) { .ed-save > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .ed[data-room='medium'] .ed-middle { padding-inline: 1rem; }
 /* On a phone the name has a line of its own, together with whether it is saved and the way back. */
@@ -239,7 +244,18 @@
 .ed[data-room='narrow'] .ed-panel { padding-inline: 1rem; }
 .ed[data-room='narrow'] .ed-slot { padding: 0; background: none; box-shadow: none; }
 /* The letters for dyslexia are wider: what stands in one row has room in two. */
-html[data-font='dyslexic']:not(:lang(ar)) :is(.ed-slot-head, .ed[data-room='narrow'] :is(.ed-preview-bar, .ed-panels [role='tablist'])) { flex-wrap: wrap; }
+html[data-font='dyslexic']:not(:lang(ar)) :is(.ed-slot-head, .ed-preview-bar, .ed[data-room='narrow'] .ed-panels [role='tablist']) { flex-wrap: wrap; }
 html[data-font='dyslexic']:not(:lang(ar)) .ed[data-room='narrow'] .ed-panels .z1-tab { flex-basis: 30%; min-height: 2.5rem; padding-block: 0.25rem; }
 html[data-font='dyslexic']:not(:lang(ar)) .ed[data-room='narrow'] .ed-panels .z1-tab svg { display: none; }
+/* In French that is so on large screens as well. */
+html[data-font='dyslexic']:lang(fr) .ed-panels [role='tablist'] { flex-wrap: wrap; }
+html[data-font='dyslexic']:lang(fr) .ed-panels .z1-tab { flex-basis: 30%; min-height: 2.5rem; padding-block: 0.25rem; }
+html[data-font='dyslexic']:lang(fr) .ed-panels .z1-tab svg { display: none; }
 html[data-font='dyslexic']:not(:lang(ar)) .ed[data-room='narrow'] .ed-screen { height: clamp(10rem, 30dvh, 22rem); }
+/* And so are the largest letters on a phone. */
+@container page (width < 19rem) {
+  .ed-slot-head, .ed[data-room='narrow'] :is(.ed-preview-bar, .ed-panels [role='tablist']) { flex-wrap: wrap; }
+  .ed[data-room='narrow'] .ed-panels .z1-tab { flex-basis: 30%; min-height: 2.5rem; padding-block: 0.25rem; }
+  .ed[data-room='narrow'] .ed-panels .z1-tab svg { display: none; }
+  html[data-font='dyslexic']:not(:lang(ar)) .ed[data-room='narrow'] .ed-panels .z1-tab { font-size: min(0.9375rem, 5.4vw); }
+}

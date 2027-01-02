@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '@zero1/art';
 import { useAudio } from '@zero1/audio';
 import { LANG_INFO, scoreSession, type Activity, type Lang, type PlayResult } from '@zero1/core';
@@ -110,7 +110,8 @@ export function TryFrame({ label, onClose, children }: { label: string; onClose(
   const dialog = useRef<HTMLDialogElement>(null);
   const [muted, setMuted] = useState(audio.settings.muted);
   const settings = { tapMode: false, showWords: true, speed: 1, ...playerSettings, reducedMotion: playerSettings?.reducedMotion ?? calm };
-  useEffect(() => {
+  // Before the window has left the page: after that, nobody gives the focus back.
+  useLayoutEffect(() => {
     const element = dialog.current!;
     openQuietly(element);
     firstStop(element)?.focus({ preventScroll: true });

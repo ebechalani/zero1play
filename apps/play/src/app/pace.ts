@@ -27,7 +27,10 @@ export async function findPace(root: HTMLElement = document.documentElement): Pr
   root.dataset.pace = 'slow';
 }
 
-/** The circle that opens the next screen usually has more than 25 pictures. With fewer than these it does not grow, it jumps. */
+/** Whether the next screen opens as a circle: not for somebody who wants it calm, nor on a device that cannot draw it. */
+export const opensAsCircle = ({ dataset }: HTMLElement = document.documentElement) => dataset.motion !== 'reduced' && dataset.circle !== 'none';
+
+/** That circle usually has more than 25 pictures. With fewer than these it does not grow, it jumps. */
 const CIRCLE_PICTURES = 6;
 
 /**
@@ -53,7 +56,7 @@ export function watchCircle(root: HTMLElement = document.documentElement): void 
   // Nothing moves until the next screen is ready. After four seconds, the browser stops waiting and gives up the circle.
   const { startViewTransition } = document;
   if (!startViewTransition) return;
-  document.startViewTransition = (change) => {
+  const open: typeof startViewTransition = (change) => {
     const circle = startViewTransition.call(document, change);
     const ready = circle.ready.catch((reason: DOMException) => {
       if (reason.name !== 'TimeoutError') throw reason;
@@ -61,4 +64,6 @@ export function watchCircle(root: HTMLElement = document.documentElement): void 
     });
     return Object.defineProperty(circle, 'ready', { value: ready });
   };
+  // The router looks for this function before every change, also on the way back with the button of a browser or a tablet.
+  Object.defineProperty(document, 'startViewTransition', { configurable: true, get: () => (opensAsCircle(root) ? open : undefined) });
 }

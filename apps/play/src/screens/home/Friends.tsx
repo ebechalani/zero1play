@@ -97,7 +97,7 @@ function Faces({ faces, onChoose }: { faces: Profile[]; onChoose(profile: Profil
       {faces.slice(0, 3).map((profile) => (
         <button key={profile.id} type="button" onClick={() => onChoose(profile)}>
           <Avatar {...profile.avatar} />
-          <span lang={langOf(profile.name)}>{profile.name || t(PLAYERS.guest)}</span>
+          <span dir="auto" lang={langOf(profile.name)}>{profile.name || t(PLAYERS.guest)}</span>
         </button>
       ))}
       <button type="button" onClick={(event) => void go(paths.players, { origin: event })}>

@@ -10,7 +10,6 @@
 .games-filter-row > * { flex: 0 0 auto; }
 .games-filter-row > .z1-field { flex: 1 1 auto; max-width: 16rem; }
 .games-filter-row > .z1-search { flex: 3 1 8rem; max-width: 26rem; }
-.games-filter-row select { white-space: nowrap; }
 .games-count { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; min-height: var(--control); color: var(--color-ink-2); }
 .games-count > p { margin: 0; font-weight: 700; }
 .games-order { margin-inline-start: auto; }
@@ -28,6 +27,8 @@
 .game-tile .z1-cover { width: 100%; aspect-ratio: 16 / 10; margin-bottom: 0.625rem; border-radius: 1.125rem; }
 .game-tile strong { display: flex; align-items: baseline; gap: 0.5rem; padding-inline: 0.5rem; font-family: var(--font-display); font-size: 1.0625rem; font-weight: var(--font-weight-semibold); }
 .game-tile strong > span { min-width: 0; overflow-wrap: anywhere; }
+/* On a phone, a word such as "soustractions" needs the whole tile. */
+@media (width < 30rem) { .game-tile strong { gap: 0.375rem; padding-inline: 0.25rem; font-size: 1rem; } }
 /* The place on the path stands in a Zero. */
 .game-tile i { flex: none; display: grid; place-items: center; min-width: 1.625rem; height: 1.625rem; padding-inline: 0.25rem; border-radius: 1rem; background: var(--color-blue-soft); color: var(--color-blue-deep); font-size: 0.9375rem; font-style: normal; line-height: 1; }
 .game-tile-kind { display: flex; align-items: center; gap: 0.375rem; margin-top: 0.25rem; padding-inline: 0.5rem; color: var(--color-ink-2); font-size: 0.9375rem; }

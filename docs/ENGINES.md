@@ -614,7 +614,8 @@ check receives also has `piece(id)`, `target(id)`, `mouse(from, to)`, `swipe(fro
 `sorting.drive.mjs` is a good example of a whole game: a mouse, a finger, taps, keys, a
 miss, hints, the answer, a pause in the middle of the ending, a window that turns, and the
 teacher's editor. With `E2E_BROWSER=webkit` in front, the checks play in the engine of
-Safari. Those that move single fingers are left out there.
+Safari. Those that move single fingers are left out there. On a Mac, its Tab key passes over
+buttons, so the checks press Option and Tab.
 
 **On paper.** Print the worksheet once, with and without answers.
 

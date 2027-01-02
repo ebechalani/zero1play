@@ -188,6 +188,8 @@ legend.z1-field-label:not(.sr-only) {
   display: block;
   padding-block: 0.625rem;
   line-height: inherit;
+  /* As in the copy, which has the wider spaces of the letters for dyslexia. */
+  word-spacing: inherit;
   resize: none;
   /* One line is enough for one word. Older browsers begin with as many as `rows` says. */
   field-sizing: content;
@@ -580,13 +582,30 @@ legend.z1-field-label:not(.sr-only) {
     transform 180ms var(--ease-toy),
     opacity 60ms;
 }
-/* Too narrow for words next to the icon: they get a line of their own. */
-@container (width < 12rem) {
+/* Too narrow for words next to the icon: they get a line of their own. "Automatiquement" is a long one. */
+@container (width < 13.75rem) {
   .z1-card-icon + .z1-card-text:has(small) {
     order: 1;
     flex-basis: 100%;
   }
   .z1-card-text:has(small) + .z1-card-mark {
+    margin-inline-start: auto;
+  }
+}
+/* For the longest words even that may be too narrow. */
+@container (width < 11rem) {
+  .z1-card-text {
+    hyphens: auto;
+    hyphenate-limit-chars: 14;
+  }
+}
+/* The letters for dyslexia are wider. */
+@container (width < 16rem) {
+  html[data-font='dyslexic']:not(:lang(ar)) .z1-card-icon + .z1-card-text:has(small) {
+    order: 1;
+    flex-basis: 100%;
+  }
+  html[data-font='dyslexic']:not(:lang(ar)) .z1-card-text:has(small) + .z1-card-mark {
     margin-inline-start: auto;
   }
 }
@@ -700,6 +719,12 @@ legend.z1-field-label:not(.sr-only) {
 }
 .z1-segmented label > :nth-last-child(1 of :not(.sr-only)) {
   margin-inline-end: var(--side, 1.125rem);
+}
+/* The largest letters on a phone, in the wide ones for dyslexia. */
+@container page (width < 19rem) {
+  html[data-font='dyslexic']:not(:lang(ar)) .z1-segmented label {
+    font-size: min(0.9375rem, 5.2vw);
+  }
 }
 .z1-segmented input {
   position: absolute;

@@ -10,9 +10,11 @@
 .world-trail path { fill: none; stroke: var(--color-white); stroke-width: 15; stroke-linecap: round; stroke-dasharray: 0.1 31; filter: drop-shadow(0 3px 0 rgb(30 42 90 / 0.22)); }
 
 .world-stops { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
-.world-stops > li { position: absolute; width: var(--label); transform: translate(-50%, calc(var(--d) / -2)); text-align: center; }
-.world-stops > li > * { pointer-events: auto; }
-.world-stop { position: relative; display: block; width: calc(var(--d) * 0.93); height: var(--d); margin-inline: auto; padding: 0; border: 0; border-radius: 50%; background: none; touch-action: manipulation; transition: transform 240ms var(--ease-toy); }
+/* The name has room for two lines. A longer one covers a little of its picture, so that the edge of the window never cuts it. */
+.world-stops > li { position: absolute; display: flex; flex-direction: column; align-items: center; width: var(--label); height: calc(var(--d) + 3rem); transform: translate(-50%, calc(var(--d) / -2)); text-align: center; }
+.world-stops > li::after { content: ''; order: 1; flex: 0 1 calc(var(--d) + 0.25rem); }
+.world-stops > li > * { flex: none; pointer-events: auto; }
+.world-stop { position: relative; width: calc(var(--d) * 0.93); height: var(--d); margin: 0 auto calc(-1 * var(--d)); padding: 0; border: 0; border-radius: 50%; background: none; touch-action: manipulation; transition: transform 240ms var(--ease-toy); }
 .world-stop:active { transform: scale(0.94); }
 @media (hover: hover) { .world-stop:hover { transform: translateY(-4%) scale(1.03); } }
 .world-cover { position: absolute; inset: 7%; border-radius: 50%; }
@@ -28,7 +30,7 @@ li[data-mastery] .world-sign { background: var(--color-purple); color: var(--col
 /* Where the stars will stand once the game is played. Large letters would hide a small window, so there the sign stays small. */
 .world-new { position: absolute; top: -0.625rem; left: 50%; font-size: clamp(18px, calc(var(--d) * 0.2), 1.125rem); translate: -50% 0; }
 /* Large letters stay a little smaller where the path has no room for them, so that two lines are enough. */
-.world-title { display: inline-block; letter-spacing: var(--close-letters, normal); word-spacing: var(--close-words, normal); max-width: 100%; margin-top: 0.25rem; padding: 0.0625rem 0.75rem; border-radius: 1rem; background: rgb(255 255 255 / 0.94); color: var(--color-ink); font-family: var(--font-display); font-size: min(1.125rem, max(18px, calc(var(--label) * 0.12))); font-weight: var(--font-weight-medium); line-height: 1.15; text-wrap: balance; }
+.world-title { position: relative; order: 2; letter-spacing: var(--close-letters, normal); word-spacing: var(--close-words, normal); max-width: 100%; padding: 0.0625rem min(0.75rem, calc(var(--label) * 0.068)); border-radius: 1rem; background: rgb(255 255 255 / 0.94); color: var(--color-ink); font-family: var(--font-display); font-size: min(1.125rem, max(18px, calc(var(--label) * 0.12))); font-weight: var(--font-weight-medium); line-height: 1.15; text-wrap: balance; }
 
 /* As large as `freeSpots` reckons with, whatever the size of the letters. */
 .world-surprise { position: absolute; width: 72px; height: 72px; padding: 0; border: 0; background: none; transform: translate(-50%, -50%); touch-action: manipulation; }

@@ -87,8 +87,10 @@ function tableOf(page) {
       await send('mouseMoved', 0.9, 1);
       await send('mouseReleased', 1, 0);
     },
-    /** A tap in the middle, without waiting until a floating piece holds still. */
+    /** A tap in the middle, without waiting until a floating piece holds still. Only what is just popping up cannot be touched yet. */
     async tap(locator) {
+      const isThere = (element) => getComputedStyle(element).pointerEvents !== 'none';
+      await page.waitForFunction(isThere, await locator.elementHandle(), { timeout: 1000 }).catch(() => {});
       const { x, y } = await table.at(locator);
       await page.touchscreen.tap(x, y);
     },
@@ -126,6 +128,8 @@ const essence = (text) =>
 /** A workbench that starts afresh in the middle of a check drops its files. That says nothing about the game. */
 const WAS_AWAY = /ERR_CONNECTION|ERR_EMPTY_RESPONSE|status of (404|504)|dynamically imported module/;
 const ONLY_IN_CHROME = /CDP session is only available/;
+/** There the Tab key passes over buttons, unless the person asks for them in the settings. With the Option key it reaches them all. */
+const IS_SAFARI_ON_A_MAC = process.platform === 'darwin' && process.env.E2E_BROWSER === 'webkit';
 /** Said when a size has changed twice within one picture. The browser measures again with the next one. */
 const NO_FAULT = /^ResizeObserver loop/;
 let leftOut = 0;
@@ -137,6 +141,11 @@ async function run(browser, toCheck, isSecondTime = false) {
   const page = await context.newPage();
   // Long, because the computer may be busy with other things. The first page of a day takes longest.
   page.setDefaultTimeout(120_000);
+  if (IS_SAFARI_ON_A_MAC) {
+    const { keyboard } = page;
+    const press = keyboard.press.bind(keyboard);
+    keyboard.press = (key, ...rest) => press(key.replace(/^(Shift\+)?Tab$/, '$1Alt+Tab'), ...rest);
+  }
   const errors = [];
   page.on('pageerror', ({ message }) => NO_FAULT.test(message) || errors.push(message));
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));

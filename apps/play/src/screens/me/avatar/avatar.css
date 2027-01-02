@@ -114,6 +114,21 @@
   .wardrobe .avatar-faces { grid-template-columns: repeat(4, minmax(64px, 80px)); }
   .clothes { --gap: 12px; }
 }
+/* Four beside each other need this much, */
+@container (width < 292px) {
+  .wardrobe .avatar-faces { gap: 10px; }
+  .clothes { --gap: 10px; }
+}
+/* and on the smallest phones, or in a narrow window beside another app, there is only room for three. */
+@container (width < 286px) {
+  .wardrobe .avatar-faces { grid-template-columns: repeat(3, minmax(64px, 80px)); }
+  .wardrobe .avatar-colors { grid-template-columns: repeat(3, 64px); }
+  .clothes { --tile: clamp(64px, (100cqw - 2 * var(--gap)) / 3, 80px); }
+  .clothes-rail { grid-template-columns: repeat(3, var(--tile)); }
+  .clothes-rail > li:not(:last-child)::before { border-radius: 0; }
+  .clothes-rail > li:nth-child(3n + 1)::before { border-start-start-radius: 1rem; border-end-start-radius: 1rem; }
+  .clothes-rail > li:nth-child(3n)::before { border-start-end-radius: 1rem; border-end-end-radius: 1rem; }
+}
 
 /* ---------- smaller windows ---------- */
 
@@ -134,6 +149,10 @@
   .dressing-corner { margin-top: 12px; }
   .wardrobe, .wardrobe:dir(rtl) { margin-inline: 12px; padding: 1.125rem 12px 12px; }
   .wardrobe-inside { padding: 12px; }
+}
+/* The largest letters on a phone: the name needs the room of the pegs. */
+@container me (width < 19rem) {
+  .dressing-name::before, .dressing-name::after { content: none; }
 }
 @container me (height < 480px) and (orientation: landscape) {
   .dressing-page { grid-template: minmax(0, 1fr) / minmax(0, 3fr) minmax(0, 5fr); }

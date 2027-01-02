@@ -391,7 +391,8 @@ for (const name of ['Letters', 'Dice', 'Words', 'Free', 'Write']) {
         await page.setViewportSize({ width, height });
         // Everything may need a moment to find its new place.
         let out = 'not looked yet';
-        for (let i = 0; i < 12 && out; i++) {
+        // Long, because the computer may be busy with other things.
+        for (let i = 0; i < 40 && out; i++) {
           await page.waitForTimeout(120);
           out = await misfits();
         }

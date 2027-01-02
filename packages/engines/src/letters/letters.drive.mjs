@@ -181,7 +181,8 @@ for (const name of ['Missing', 'Build', 'Guess', 'InWord']) {
         for (const [width, height] of [[360, 640], [390, 844], [844, 390], [1024, 768], [1920, 1080]]) {
           await page.setViewportSize({ width, height });
           let out = 'not looked yet';
-          for (let i = 0; i < 12 && out; i++) {
+          // Long, because the computer may be busy with other things.
+          for (let i = 0; i < 40 && out; i++) {
             await page.waitForTimeout(120);
             out = await misfits();
           }

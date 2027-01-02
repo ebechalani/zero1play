@@ -13,17 +13,39 @@ const WRITTEN = 'textarea, input:not([type="radio"], [type="checkbox"], [type="r
  * Shows the ring of the keyboard only to those who use the keyboard. In Safari, a button does not take the focus from a
  * finger or the mouse. After a tap, everything that the app itself gives the focus to would therefore get the ring: the
  * first button of every window, and the way on at the end of every game. So each `focus()` says what was used last.
+ * The ring comes as soon as somebody goes on with the keys there.
  */
 function ringForKeysOnly(): void {
   let byKeys = false;
-  addEventListener('keydown', () => void (byKeys = true), true);
+  /** Has got the focus after a tap, and shows no ring. */
+  let quiet: HTMLElement | SVGElement | null = null;
   addEventListener('pointerdown', () => void (byKeys = false), true);
   for (const { prototype } of [HTMLElement, SVGElement]) {
     const { focus } = prototype;
     prototype.focus = function (this: HTMLElement | SVGElement, options?: FocusOptions) {
-      focus.call(this as never, this.matches(WRITTEN) ? options : { focusVisible: byKeys, ...options });
+      const isWritten = this.matches(WRITTEN);
+      focus.call(this as never, isWritten ? options : { focusVisible: byKeys, ...options });
+      quiet = isWritten || byKeys ? null : this;
     };
   }
+  addEventListener(
+    'keydown',
+    ({ altKey, ctrlKey, metaKey }) => {
+      // Shortcuts are for everybody. Browsers show no ring for them either.
+      if (altKey || ctrlKey || metaKey) return;
+      byKeys = true;
+      const at = quiet;
+      quiet = null;
+      if (!at || at !== document.activeElement || at.matches(':focus-visible')) return;
+      // Chrome thinks about the ring again only when the focus comes anew. Nobody needs to hear that it was gone for a moment.
+      const moment = new AbortController();
+      for (const type of ['blur', 'focusout']) addEventListener(type, (event) => event.stopImmediatePropagation(), { capture: true, signal: moment.signal });
+      at.blur();
+      moment.abort();
+      at.focus({ preventScroll: true });
+    },
+    true,
+  );
 }
 
 /**

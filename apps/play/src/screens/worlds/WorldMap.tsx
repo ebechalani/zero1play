@@ -60,7 +60,7 @@ export function Screen() {
 
   return (
     <main className="map">
-      <div className="map-view" ref={view}>
+      <div className="map-view" data-plan ref={view}>
         <div className="map-sea" style={{ '--map-w': mapWidth(extras.length) } as CSSProperties}>
           <div className="map-board">
             <Water />

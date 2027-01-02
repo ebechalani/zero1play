@@ -37,6 +37,7 @@ describe('the circle that opens the next screen', () => {
     vi.stubGlobal('requestAnimationFrame', (draw: () => void) => waiting.push(draw));
     watchCircle((root = document.createElement('div')));
   });
+  afterEach(() => void Reflect.deleteProperty(document, 'startViewTransition'));
   const send = (type: string, pseudoElement: string) => root.dispatchEvent(Object.assign(new Event(type), { pseudoElement }));
   /** An animation that the device draws in so many pictures. */
   const draw = (pictures: number, part = '::view-transition-new(root)') => {
@@ -55,13 +56,19 @@ describe('the circle that opens the next screen', () => {
     draw(1, '::view-transition-old(root)');
     expect(root.dataset.circle).toBe('none');
   });
+  it('is not there for whoever wants it calm', () => {
+    document.startViewTransition = vi.fn<typeof document.startViewTransition>();
+    watchCircle(root);
+    expect(document.startViewTransition).toBeTypeOf('function');
+    root.dataset.motion = 'reduced';
+    expect(document.startViewTransition).toBeUndefined();
+  });
   it('is not judged by other movements', () => {
     for (let i = 0; i < 3; i++) draw(1, '');
     expect(root.dataset.circle).toBeUndefined();
   });
 
   describe('that the browser gives up', () => {
-    afterEach(() => void Reflect.deleteProperty(document, 'startViewTransition'));
     const giveUp = (name: string) => {
       document.startViewTransition = () => ({ ready: Promise.reject(new DOMException('given up', name)) }) as never;
       watchCircle(root);
@@ -74,6 +81,8 @@ describe('the circle that opens the next screen', () => {
       expect(root.dataset.circle).toBeUndefined();
       await change();
       expect(root.dataset.circle).toBe('none');
+      // The router finds nothing that it could start, neither forwards nor on the way back.
+      expect(document.startViewTransition).toBeUndefined();
     });
     it('for another reason is told to whoever asked for it', async () => {
       const change = giveUp('AbortError');

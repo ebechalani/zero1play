@@ -28,7 +28,7 @@ export function Player({ player }: { player: Profile }) {
       onClick={(event) => void go(paths.players, { origin: event })}
     >
       <Avatar {...player.avatar} className="home-face" />
-      <span className="home-player-name" lang={langOf(player.name)} data-asks={!player.name || undefined}>
+      <span className="home-player-name" dir="auto" lang={langOf(player.name)} data-asks={!player.name || undefined}>
         {player.name || t(PLAYERS.title)}
       </span>
       {others.length > 0 && (
