@@ -286,10 +286,11 @@ check('a new size of the window moves nothing', demo('&level=2'), async (table) 
   await holdsAny(table);
   const before = await yardOf(table);
   await table.page.setViewportSize({ width: 390, height: 844 });
-  await table.page.waitForTimeout(300);
+  await until(table, 'all parts have their place on the smaller stage', () => {
+    const [stage, ...parts] = ['.cr-stage', '.cr-yard', '.cr-plan', '.cr-pad'].map((part) => document.querySelector(part).getBoundingClientRect());
+    return stage.width <= 390 && parts.every(({ left, top, right, bottom }) => left >= stage.left - 1 && top >= stage.top - 1 && right <= stage.right + 1 && bottom <= stage.bottom + 1);
+  });
   equal('the yard', await yardOf(table), before);
-  const [stage, ...parts] = await Promise.all(['.cr-stage', '.cr-yard', '.cr-plan', '.cr-pad'].map((part) => table.page.locator(part).boundingBox()));
-  for (const { x, y, width, height } of parts) truthy('a part is outside of the stage', x >= stage.x - 1 && y >= stage.y - 1 && x + width <= stage.x + stage.width + 1 && y + height <= stage.y + stage.height + 1);
 });
 
 await runChecks();

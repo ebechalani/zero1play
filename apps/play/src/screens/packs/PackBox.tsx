@@ -58,7 +58,7 @@ export function PackBox({ pack: { summary, state }, progress, onOpen, className 
       {state !== 'ready' && (
         <span className="pack-flag">
           <Icon name={icon} />
-          {t(label)}
+          <span>{t(label)}</span>
         </span>
       )}
     </>

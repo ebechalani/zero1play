@@ -41,10 +41,12 @@ export async function picturesReady(page, { full = false, timeout = 10_000 } = {
     .catch(() => {});
 }
 
+export const isWorkbenchThere = () => fetch('http://localhost:5199/').then((answer) => answer.ok, () => false);
+
 /** Waits until the workbench answers, a minute at most. It may just be starting. */
 export async function workbenchThere() {
   for (let i = 0; i < 120; i++) {
-    if (await fetch('http://localhost:5199/').then((answer) => answer.ok, () => false)) return;
+    if (await isWorkbenchThere()) return;
     await new Promise((done) => setTimeout(done, 500));
   }
 }

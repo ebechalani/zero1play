@@ -147,6 +147,7 @@ async function run(browser, toCheck, isSecondTime = false) {
     keyboard.press = (key, ...rest) => press(key.replace(/^(Shift\+)?Tab$/, '$1Alt+Tab'), ...rest);
   }
   const errors = [];
+  let hasBegun = false;
   page.on('pageerror', ({ message }) => NO_FAULT.test(message) || errors.push(message));
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
   // A workbench that has been running for a while only finds newer demo files when it is asked under a new address.
@@ -156,6 +157,7 @@ async function run(browser, toCheck, isSecondTime = false) {
     // Pieces pop up when a round begins.
     await page.waitForFunction(() => document.querySelector('#root > *') && document.getAnimations().every((a) => a.effect?.getTiming().iterations === Infinity || a.playState !== 'running'));
     await picturesReady(page);
+    hasBegun = true;
     page.setDefaultTimeout(40_000);
     await play(tableOf(page));
   } catch (error) {
@@ -173,7 +175,9 @@ async function run(browser, toCheck, isSecondTime = false) {
     await page.unrouteAll({ behavior: 'ignoreErrors' }).catch(() => {});
     await context.close();
   }
-  if (!isSecondTime && errors.some((error) => WAS_AWAY.test(error))) return run(browser, toCheck, true);
+  // On a busy computer a page may never be painted. When something is wrong with the game, it does not begin the second time either.
+  if (!isSecondTime && !hasBegun) console.log(`again   ${name}: it did not begin`);
+  if (!isSecondTime && (!hasBegun || errors.some((error) => WAS_AWAY.test(error)))) return run(browser, toCheck, true);
   if (errors.length === 0) console.log(`ok      ${name}`);
   else console.log(`FAILED  ${name}\n        ${errors.flatMap(essence).join('\n        ')}`);
   return errors.length === 0;

@@ -325,7 +325,7 @@
   .z1-dialog-foot > .z1-btn {
     padding-inline: 0.625rem;
   }
-  .z1-dialog-foot > .z1-btn svg {
+  .z1-dialog-foot > .z1-btn .z1-btn-content > svg {
     display: none;
   }
   .z1-dialog-close {

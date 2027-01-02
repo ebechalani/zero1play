@@ -46,6 +46,21 @@ function faultsOfLayout(finger: number): string[] {
 
   // Words that nobody can read to the end.
   const pen = document.createElement('canvas').getContext('2d')!;
+  // A copy of a word on a line of its own, out of sight. A box with nothing in it stands on that line, so it shows where the line is.
+  const copy = document.createElement('div');
+  copy.style.cssText = 'position: fixed; visibility: hidden; white-space: pre';
+  const foot = document.createElement('i');
+  foot.style.display = 'inline-block';
+  const copied = document.createTextNode('');
+  copy.append(copied, foot);
+  document.body.append(copy);
+  const copyOf = (word: string) => {
+    copied.data = word;
+    const range = document.createRange();
+    range.selectNodeContents(copied);
+    const { top, height } = range.getBoundingClientRect();
+    return { height, base: foot.getBoundingClientRect().bottom - top };
+  };
   const words = document.createTreeWalker(front === document ? document.body : front, NodeFilter.SHOW_TEXT);
   for (let node = words.nextNode(); node; node = words.nextNode()) {
     const holder = node.parentElement;
@@ -104,13 +119,22 @@ function faultsOfLayout(finger: number): string[] {
       const box = outer.getBoundingClientRect();
       [above, below] = [Math.max(above, box.top), Math.min(below, box.bottom)];
     }
-    const shown = ({ top, bottom, height }: DOMRect) => (Math.min(bottom, below) - Math.max(top, above)) / height;
+    // Nothing hides the words without such a box.
+    if (below - above === Infinity) continue;
+    const { fontStyle, fontWeight, fontSize, fontSizeAdjust, fontFamily } = getComputedStyle(holder);
+    Object.assign(copy.style, { fontStyle, fontWeight, fontSize, fontSizeAdjust, fontFamily });
+    // Firefox gives words in the letters of another font, such as Arabic ones, a taller box. What counts is the room of the usual letters on their line.
+    const [usual, whole] = [copyOf('x'), copyOf(node.textContent.trim().replace(/\s+/g, ' '))];
+    const shown = (rect: DOMRect) => {
+      const isTaller = whole.height > 1.1 * usual.height && rect.height > 1.1 * usual.height;
+      const [top, height] = isTaller ? [rect.top + whole.base - usual.base, usual.height] : [rect.top, rect.height];
+      return (Math.min(top + height, below) - Math.max(top, above)) / height;
+    };
     if (rects.some((rect) => shown(rect) > 0.1 && shown(rect) < 0.75)) found.add(`"${node.textContent.trim().slice(0, 40)}" is cut off at the top or below`);
 
     // What stands above and below the letters belongs to them, such as the accent of "École" and the vowel marks of an Arabic word.
-    // Nothing hides the words without such a box, and a box of one pixel is meant for a voice.
-    if (below - above === Infinity || below - above < 3) continue;
-    const { fontStyle, fontWeight, fontSize, fontFamily } = getComputedStyle(holder);
+    // A box of one pixel is meant for a voice.
+    if (below - above < 3) continue;
     // Browsers measure in whole pixels. Ten times as large, that is exact enough.
     pen.font = `${fontStyle} ${fontWeight} ${10 * parseFloat(fontSize)}px ${fontFamily}`;
     for (const { 0: word, index } of node.textContent.matchAll(/\S+/gu)) {
@@ -119,13 +143,17 @@ function faultsOfLayout(finger: number): string[] {
       const [place] = line.getClientRects();
       if (!place || place.width < 1 || place.height < 3) continue;
       const ink = pen.measureText(word);
-      const scale = place.height / (ink.fontBoundingBoxAscent + ink.fontBoundingBoxDescent);
-      const base = place.top + ink.fontBoundingBoxAscent * scale;
+      // The page may show it larger or smaller than its copy.
+      const own = copyOf(word);
+      const size = place.height / own.height;
+      const base = place.top + own.base * size;
+      const scale = (size * usual.height) / (ink.fontBoundingBoxAscent + ink.fontBoundingBoxDescent);
       const [high, low] = [base - ink.actualBoundingBoxAscent * scale, base + ink.actualBoundingBoxDescent * scale];
       const isShown = high + low > 2 * above && high + low < 2 * below;
       if (isShown && (above - high > 1.5 || low - below > 1.5)) found.add(`"${word}" loses what stands above or below its letters in ${name(holder)}`);
     }
   }
+  copy.remove();
 
   for (const control of front.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, [role=tab], [role=slider]')) {
     if (control.closest('[inert]') || !control.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;

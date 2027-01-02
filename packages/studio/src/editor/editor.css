@@ -215,9 +215,10 @@
 
 /* ---------- Less room ---------- */
 
-/* On a phone that is held sideways, and with the largest letters, the tray lies below the edge. */
-.ed:not([data-room='narrow']) .ed-middle { position: relative; overflow-y: auto; overscroll-behavior: contain; }
-.ed:not([data-room='narrow']) .ed-table { flex-shrink: 0; }
+/* On a phone that is held sideways, and with the largest letters, the tray lies below the edge, and a finger on it pulls it into sight.
+   The room at the top is for the ring of the keyboard. */
+.ed:not([data-room='narrow']) .ed-middle { position: relative; overflow-y: auto; overscroll-behavior: contain; margin-top: -0.5rem; padding-top: 0.5rem; }
+.ed:not([data-room='narrow']) .ed-table { overscroll-behavior-y: auto; }
 @container page (width < 90rem) { .ed-save > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .ed[data-room='medium'] .ed-middle { padding-inline: 1rem; }
 /* On a phone the name has a line of its own, together with whether it is saved and the way back. */

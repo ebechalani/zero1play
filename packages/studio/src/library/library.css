@@ -127,7 +127,7 @@ html[data-font='dyslexic']:not(:lang(ar)) .lib-shelves[data-look='cards'] > ul:f
   .lib-shelves[data-look='rows'] .lib-shelf[aria-current] { background: var(--color-blue-soft); }
   .lib-picker { height: calc(100dvh - 2.5rem); }
   /* With the largest letters the pictures have no room between the shelves and the buttons: then everything moves under the finger. */
-  .lib-picker .z1-dialog-body { overflow-y: auto; }
+  .lib-picker .z1-dialog-body { overflow-y: auto; padding-bottom: 0.25rem; }
   .lib-picker :is(.lib-shelves, .lib-scroll) { overscroll-behavior-y: auto; }
   .lib-picker .lib { height: max(100%, 20rem); }
   .lib-picker .z1-dialog-foot { flex-wrap: wrap; }

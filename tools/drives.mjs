@@ -12,7 +12,7 @@ import { globSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { workbenchThere } from './lib/browser.mjs';
+import { isWorkbenchThere, workbenchThere } from './lib/browser.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 /** Each of them plays three of its checks at a time. */
@@ -33,9 +33,16 @@ if (unknown.length > 0 || names.length === 0) {
 
 /** Starts a workbench, unless one is already running. Returns how to close it. */
 async function openWorkbench() {
-  const workbench = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--config', 'apps/workbench/vite.config.ts'], { cwd: ROOT, stdio: 'ignore' });
+  const workbench = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--config', 'apps/workbench/vite.config.ts'], { cwd: ROOT, stdio: ['ignore', 'ignore', 'pipe'] });
+  let said = '';
+  workbench.stderr.setEncoding('utf8').on('data', (text) => void (said += text));
   const closed = once(workbench, 'exit');
-  await workbenchThere();
+  // It ends at once when another one is running.
+  await Promise.race([workbenchThere(), closed]);
+  if (!(await isWorkbenchThere())) {
+    console.error(`The workbench does not start.\n${said}`);
+    process.exit(1);
+  }
   return () => {
     workbench.kill();
     return closed;
@@ -54,8 +61,9 @@ async function play(name) {
   }
   const isFine = results.every((result) => result.isFine);
   console.log(`${isFine ? 'ok     ' : 'FAILED '} ${name}: ${results.map(({ lines }) => lines.at(-1)).join(', ')}, ${((Date.now() - start) / 60_000).toFixed(1)} minutes`);
-  // What was said about the checks that failed.
-  if (!isFine) console.log(results.flatMap(({ lines }) => lines.slice(0, -1)).filter((line) => !/^(ok|left out) /.test(line)).join('\n'));
+  // What was said about the checks that failed, or that had to begin twice.
+  const said = results.flatMap(({ lines }) => lines.slice(0, -1)).filter((line) => !/^(ok|left out) /.test(line));
+  if (said.length > 0) console.log(said.join('\n'));
   return isFine;
 }
 
