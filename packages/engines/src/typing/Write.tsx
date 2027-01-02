@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useAudio } from '@zero1/audio';
-import { Keyboard, PadStage, useKeys, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { Keyboard, PadStage, useKeys, useLetters, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { RoundButton, ToyButton } from '@zero1/ui';
 import type { TypingConfig, WriteRound } from './logic.ts';
@@ -40,6 +40,7 @@ export function Write({ config, env, api }: StageProps<TypingConfig, WriteRound>
   const game = useRef<HTMLDivElement>(null);
   const paper = useRef<HTMLDivElement>(null);
   const { width, height } = useStageSize(game);
+  const letters = useLetters();
 
   useLayoutEffect(() => {
     const sheet = paper.current!;
@@ -52,7 +53,7 @@ export function Write({ config, env, api }: StageProps<TypingConfig, WriteRound>
     setSize(next);
     // On a very full page the last line matters most.
     sheet.scrollTop = sheet.scrollHeight;
-  }, [text, wish, width, height]);
+  }, [text, wish, width, height, letters]);
 
   const canWrite = !env.paused;
   const add = (sign: string): void | false => {

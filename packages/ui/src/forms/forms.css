@@ -92,7 +92,7 @@ legend.z1-field-label:not(.sr-only) {
 }
 .z1-input > input,
 .z1-input > select,
-.z1-input > textarea,
+.z1-input > .z1-growing > textarea,
 .z1-number-value > input {
   flex: 1;
   align-self: stretch;
@@ -173,21 +173,50 @@ legend.z1-field-label:not(.sr-only) {
   color: var(--color-slate);
 }
 
-.z1-textarea,
-.z1-input[data-multiline] > textarea {
-  display: block;
-  padding-block: 0.625rem;
+.z1-growing {
+  display: grid;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: var(--font-weight-medium);
   line-height: 1.5;
-  resize: none;
-  /* Grows with the text. Older browsers show a scrollbar instead. */
-  field-sizing: content;
 }
-.z1-textarea:lang(ar),
-.z1-input[data-multiline] > textarea:lang(ar) {
+.z1-growing:lang(ar) {
   line-height: 1.8;
 }
-.z1-textarea {
+.z1-growing > textarea,
+.z1-input > .z1-growing > textarea {
+  display: block;
+  padding-block: 0.625rem;
+  line-height: inherit;
+  resize: none;
+  /* One line is enough for one word. Older browsers begin with as many as `rows` says. */
+  field-sizing: content;
+}
+/* An invisible copy of the words keeps the room. Older browsers let no field grow, and Safari makes it too low for its hint. */
+.z1-growing::after {
+  content: attr(data-words) ' ';
+  padding-block: 0.625rem;
+  visibility: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.z1-growing > textarea,
+.z1-growing::after {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.z1-growing:has(> .z1-textarea)::after {
+  padding-inline: 0.875rem;
+  border-block: 1.5px solid;
+  overflow: hidden;
+}
+.z1-textarea,
+.z1-growing:has(> .z1-textarea)::after {
   max-height: 24rem;
+}
+.z1-input > .z1-growing {
+  flex: 1;
+  align-self: stretch;
 }
 
 .z1-search {
@@ -273,15 +302,18 @@ legend.z1-field-label:not(.sr-only) {
     /* For a long choice that needs two lines. */
     padding-block: 0.375rem;
     line-height: 1.3;
+    white-space: normal;
   }
   .z1-select > select::picker-icon {
     display: none;
   }
   .z1-select > select::picker(select) {
     position-anchor: --z1-select;
-    /* Below the field when there is room, not where there is most of it. */
+    /* Below the field when there is room for some choices, otherwise above it, and never over it. */
     position-try-order: normal;
     min-width: anchor-size(width);
+    min-height: calc-size(max-content, min(size, 14rem, 35vh));
+    max-height: calc(100% - 0.75rem);
     margin-block: 0.375rem;
     padding: 0.375rem;
     border: 0;
@@ -327,6 +359,8 @@ legend.z1-field-label:not(.sr-only) {
 /* ---------- Toggle and checkbox ---------- */
 
 .z1-choice {
+  /* A hidden label stays here. In CSS columns, Safari would put it far below the end of the page. */
+  position: relative;
   display: inline-flex;
   align-items: flex-start;
   gap: 0.75rem;
@@ -670,8 +704,6 @@ legend.z1-field-label:not(.sr-only) {
 .z1-segmented input {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
   margin: 0;
   appearance: none;
   border-radius: inherit;
@@ -824,6 +856,7 @@ legend.z1-field-label:not(.sr-only) {
 .z1-swatch input {
   position: absolute;
   inset: -0.3125rem;
+  /* No browser stretches the field for a colour of one's own. */
   width: calc(100% + 0.625rem);
   height: calc(100% + 0.625rem);
   margin: 0;

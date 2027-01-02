@@ -46,4 +46,6 @@ export * from './lib/SoundFeedback.tsx';
 export { loadScreen, type NotLoadedProps } from './lib/lazy-screen.tsx';
 export type { Align, Side } from './lib/Floating.tsx';
 export { cx } from './lib/cx.ts';
+export { firstStop, openQuietly } from './lib/dom.ts';
+export { setUpKeyboard } from './lib/keyboard.ts';
 export { formatBytes } from './lib/format.ts';

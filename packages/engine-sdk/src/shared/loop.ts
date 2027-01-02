@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent } from 'react';
+import { useEffectEvent, useLayoutEffect } from 'react';
 
 /** Seconds of one step. A game with a ball or a boat behaves the same on every machine, however fast that is. */
 export const STEP = 1 / 120;
@@ -20,7 +20,8 @@ export interface GameLoop {
 export function useGameLoop({ runs, speed = 1, step, draw }: GameLoop): void {
   const doStep = useEffectEvent(step);
   const doDraw = useEffectEvent(draw);
-  useEffect(() => {
+  // The clock stops together with the game. An effect would stop it a moment later, and it would draw on a stage that is gone.
+  useLayoutEffect(() => {
     if (!runs) return;
     let last = performance.now();
     let left = 0;

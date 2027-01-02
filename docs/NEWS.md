@@ -23,9 +23,16 @@ parents: what is possible now, and not how it was built. The newest version stan
   a chess game. In Arabic, games with letters show Arabic letters.
 - **A new picture, the submarine.** It dives in **Land, water or air?** and can be used in your own games.
 - **The start page says who made the app:** Eddy Bachaalany, for Zero1 Education.
+- **Better on phones:** **A soft landing** goes on when the phone is turned on its side. The name of a new child
+  fits on a small screen, and every word about the packs can be read.
+- **Sums with Arabic digits** are read from the left everywhere, also on small cards, on covers and on paper.
 - **Repaired in the apps for Mac and Linux:** in **Knock, knock!**, the friends stay hidden until their doors
   open. In **Rare colours**, the signs on the fence are round, and the frames of the paintings fit their pictures.
-  No Arabic letter jumps out of its word any more.
+  No Arabic letter jumps out of its word any more. In Arabic, the left arrow key goes to the left. A tap no longer
+  draws a ring around a button, and a computer that is too slow for the growing circle between two screens soon
+  leaves it out.
+- **Easier to build a game on a small laptop:** the buttons below the game stay in view while something is still
+  missing. A long list, such as the one of the melodies, opens where there is room for it.
 - **With the letters for dyslexia,** every name on the start page, on the map and in the games can be read whole,
   also on a phone.
 

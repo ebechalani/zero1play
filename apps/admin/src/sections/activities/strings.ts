@@ -84,7 +84,7 @@ export const S = defineStrings('admin.activities', {
   newSign: { en: 'Sign “New”', fr: 'Étiquette « Nouveau »', ar: 'علامة "جديد"' },
   newSignText: {
     en: 'For the newest games. Every child sees the sign until they have played the game to its end.',
-    fr: 'Pour les derniers jeux arrivés. Chaque enfant la voit jusqu’à ce qu’il ait terminé le jeu.',
+    fr: 'Pour les jeux les plus récents. Chaque enfant voit cette étiquette jusqu’à ce qu’il ait terminé le jeu.',
     ar: 'لأحدث الألعاب. يرى كل طفل هذه العلامة إلى أن يُنهي اللعبة.',
   },
   newShort: { en: 'New', fr: 'Nouveau', ar: 'جديد' },

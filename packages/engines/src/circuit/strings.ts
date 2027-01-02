@@ -45,7 +45,7 @@ export const S = defineStrings('circuit', {
   missing: { en: 'The missing part: {part}.', fr: 'La pièce qui manquait : {part}.', ar: 'الْقِطْعَةُ النَّاقِصَة: {part}.' },
   here: { en: 'Something is missing here.', fr: 'Ici, il manque quelque chose.', ar: 'هُنَا يَنْقُصُ شَيْء.' },
   belongs: { en: 'This belongs here: {part}.', fr: 'Ici, il faut : {part}.', ar: 'هُنَا نَضَعُ: {part}.' },
-  useless: { en: 'This does not help here: {part}.', fr: 'Ici, ceci n’aide pas : {part}.', ar: 'هٰذَا لَا يُفِيدُ هُنَا: {part}.' },
+  useless: { en: 'This does not help here: {part}.', fr: 'Cette pièce n’aide pas ici : {part}.', ar: 'هٰذَا لَا يُفِيدُ هُنَا: {part}.' },
   turnThis: { en: 'Turn this one around.', fr: 'Tourne cette pièce.', ar: 'لِنُدِرْ هٰذِهِ الْقِطْعَة.' },
   clue: { en: 'Look at this row of the table.', fr: 'Regarde cette ligne du tableau.', ar: 'لِنَنْظُرْ إِلَى هٰذَا الصَّفِّ فِي الْجَدْوَل.' },
   odd: { en: 'In this row the lamp does something else.', fr: 'Sur cette ligne, la lampe fait autre chose.', ar: 'فِي هٰذَا الصَّفِّ يَفْعَلُ الْمِصْبَاحُ شَيْئًا آخَر.' },

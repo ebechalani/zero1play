@@ -74,7 +74,8 @@
 /* ---------- The game, on a screen on the table ---------- */
 
 .ed-middle { grid-area: middle; display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; min-height: 0; padding: 0 1.25rem 1.25rem; }
-.ed-preview { display: flex; flex: 1 1 auto; flex-direction: column; gap: 0.5rem; min-height: 17.5rem; }
+/* Its own content does not count, or a message in place of the game would take the room of the tray. */
+.ed-preview { display: flex; flex: 1 1 17.5rem; flex-direction: column; gap: 0.5rem; min-height: 17.5rem; }
 .ed-preview-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
 .ed-preview-tools { display: flex; align-items: center; gap: 0.25rem; margin-inline-start: auto; }
 .ed-screen { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 0.375rem solid var(--color-white); border-radius: 1.75rem; background: var(--color-sky); box-shadow: var(--shadow-soft); isolation: isolate; }
@@ -229,7 +230,7 @@
 .ed[data-room='narrow'] .ed-bar[data-tools] .ed-try-button { padding-inline: 0.75rem; }
 .ed[data-room='narrow'] .ed-bar[data-tools] .ed-try-button .z1-btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .ed[data-room='narrow'] .ed-middle { padding: 0 0.75rem 0.75rem; }
-.ed[data-room='narrow'] .ed-preview { min-height: 0; }
+.ed[data-room='narrow'] .ed-preview { flex-basis: auto; min-height: 0; }
 .ed[data-room='narrow'] .ed-screen { flex: none; height: clamp(13rem, 34dvh, 22rem); }
 /* A small screen shows the game alone. Its companion comes back when it is tried out. */
 .ed[data-room='narrow'] .zp { --zp-guide: 0rem; }

@@ -74,8 +74,10 @@
 .present-points button { display: grid; place-items: center; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 1.25rem; opacity: 0.75; }
 .present-points button:disabled { opacity: 0.25; }
 
-.present-finale { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; padding: 1rem; overflow: auto; }
-.present-friends { display: flex; height: min(34cqh, 18rem); }
+/* In the middle when there is room, otherwise from the top. The controls lie over the lower end. */
+.present-finale { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 1.25rem; padding: 1rem 1rem 6.25rem; overflow: auto; }
+/* Without `min-height`, the friends would not make room in Safari. */
+.present-friends { display: flex; height: min(34cqh, 18rem); min-height: 5rem; }
 .present-friends > * { width: auto; height: 100%; }
 .present-result { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; max-width: 60rem; margin: 0; padding: 0; list-style: none; }
 .present-result li { display: flex; align-items: center; gap: 1rem; padding: 0.625rem 1.25rem; border-radius: 1.5rem; background: var(--color-white); box-shadow: inset 0 0 0 0.25rem var(--member); font-size: 1.5rem; }

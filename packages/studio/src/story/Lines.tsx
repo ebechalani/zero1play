@@ -111,8 +111,10 @@ export function Lines({ scene }: { scene: DialogueScene }) {
             const name = characterName(one.speaker);
             const recording = one.voice[lang];
             const id = idOf(one);
+            const showOnStage = () => index !== line && setLine(index);
             return (
-              <div className="st-line" data-active={index === line || undefined} onFocus={() => index !== line && setLine(index)}>
+              // In Safari, a button that is clicked does not take the focus.
+              <div className="st-line" data-active={index === line || undefined} onFocus={showOnStage} onPointerDownCapture={showOnStage}>
                 <Speaker line={one} onChange={(part) => set(id, () => part)} />
                 <div className="st-line-words">
                   <div className="st-line-box">

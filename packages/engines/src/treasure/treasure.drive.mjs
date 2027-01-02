@@ -227,7 +227,7 @@ check('map solution: one treasure after the other, and heard', demo('Map', '&lev
   truthy(`it is over before the player goes on, after ${Math.round(took)} ms`, took < 6900);
   truthy('the first place is said', (await said(table)).some((line) => line.startsWith('say "Go to ')));
 });
-check('beach solution: the treasure is named', demo('Game', '&level=2&reveal=1'), (table) => logged(table, 'say "Here it was: '));
+check('beach solution: the treasure is named', demo('Game', '&level=2&reveal=1'), (table) => logged(table, 'say "It was here: '));
 check('map hint: asked for while a treasure is dug out, it helps with the next one', demo('Map', '&level=2&round=1&speed=0.4').replace('&speed=3', ''), async (table) => {
   const { page } = table;
   await square(table, await goalOf(table)).click();

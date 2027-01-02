@@ -5,7 +5,7 @@ import { LANG_INFO, scoreSession, type Activity, type Lang, type PlayResult } fr
 import { CharacterView, useReducedMotion } from '@zero1/engine-sdk';
 import { LEVEL_NAMES, LEVELS, useLocale } from '@zero1/i18n';
 import { Completion, langFor, Player, type PlayerProps } from '@zero1/player';
-import { IconButton, Segmented, ToyButton } from '@zero1/ui';
+import { firstStop, IconButton, openQuietly, Segmented, ToyButton } from '@zero1/ui';
 import { useStudio } from '../host.tsx';
 import { useEditor } from './context.ts';
 import { Solution } from './Solution.tsx';
@@ -112,7 +112,8 @@ export function TryFrame({ label, onClose, children }: { label: string; onClose(
   const settings = { tapMode: false, showWords: true, speed: 1, ...playerSettings, reducedMotion: playerSettings?.reducedMotion ?? calm };
   useEffect(() => {
     const element = dialog.current!;
-    element.showModal();
+    openQuietly(element);
+    firstStop(element)?.focus({ preventScroll: true });
     return () => {
       element.close();
       audio.music(null);

@@ -1,6 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { KeyboardEvent, MouseEvent, PointerEvent, SyntheticEvent } from 'react';
-import { firstStop, inSelectList, loopFocus, settled } from './dom.ts';
+import { firstStop, inSelectList, loopFocus, openQuietly, settled } from './dom.ts';
 
 /* The open dialogs, front one last. Everything outside the front one is inert, so
    toasts have to know where to live. */
@@ -63,11 +63,8 @@ export function useModal({ open, onClose, dismissible = true }: ModalOptions) {
     if (!mounted || !dialog) return;
     const opener = currentOpener();
     openers.set(dialog, opener);
-    // The browser would scroll down to the first control. The next effect finds the right one without scrolling.
-    const box = dialog.firstElementChild as HTMLElement;
-    box.inert = true;
-    dialog.showModal();
-    box.inert = false;
+    // The next effect finds the right control for the focus.
+    openQuietly(dialog);
     return () => {
       dialog.close();
       const front = stack.at(-1);

@@ -5,6 +5,7 @@ import { IconButton } from '../actions/IconButton.tsx';
 import type { Tone } from '../actions/Badge.tsx';
 import { cx } from '../lib/cx.ts';
 import { Freeze, useModal } from '../lib/modal.tsx';
+import { Words } from '../lib/Words.tsx';
 import { S } from '../strings.ts';
 
 export interface DialogProps {
@@ -57,7 +58,9 @@ export function Dialog(props: DialogProps) {
                 </span>
               )}
               <div>
-                <h2 id={`${id}-title`}>{title}</h2>
+                <h2 id={`${id}-title`}>
+                  <Words>{title}</Words>
+                </h2>
                 {/* A list may be part of it, and a paragraph cannot hold one. */}
                 {description && <div id={`${id}-text`}>{description}</div>}
               </div>

@@ -17,6 +17,17 @@ export function firstStop(root: Element): HTMLElement | null {
   return root.querySelector<HTMLElement>('[data-autofocus]') ?? tabStops(root)[0] ?? root.querySelector<HTMLElement>('[tabindex]');
 }
 
+/**
+ * Opens a window in which nothing has the focus yet. The browser would give it to the first control, scroll down to it,
+ * and in Safari also show the ring of the keyboard there after a tap.
+ */
+export function openQuietly(dialog: HTMLDialogElement): void {
+  const box = dialog.firstElementChild;
+  box?.toggleAttribute('inert', true);
+  dialog.showModal();
+  box?.toggleAttribute('inert', false);
+}
+
 /** Keeps Tab inside `root`: after the last control comes the first one again. */
 export function loopFocus(event: { key: string; shiftKey: boolean; preventDefault(): void }, root: HTMLElement): void {
   if (event.key !== 'Tab') return;

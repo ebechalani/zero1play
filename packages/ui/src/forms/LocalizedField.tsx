@@ -5,6 +5,7 @@ import { useLocale } from '@zero1/i18n';
 import { moveBetweenTabs } from '../data/Tabs.tsx';
 import { S } from '../strings.ts';
 import { Field, type FieldTexts } from './Field.tsx';
+import { GrowingText } from './GrowingText.tsx';
 import { InputBox } from './InputBox.tsx';
 import { CharactersLeft } from './TextField.tsx';
 
@@ -49,7 +50,7 @@ export function LocalizedField(props: LocalizedFieldProps) {
   };
 
   const input = (lang: Lang, control: { id?: string; 'aria-describedby': string | undefined; 'aria-invalid': true | undefined }, name: string) => {
-    const Input = multiline ? 'textarea' : 'input';
+    const Input = multiline ? GrowingText : 'input';
     return (
       <Input
         // A fresh element per language, so that undo never brings back the text of another one.

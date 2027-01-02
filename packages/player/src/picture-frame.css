@@ -8,6 +8,8 @@
     --lip: calc(var(--frame, 0.75rem) * 0.42);
     position: relative;
     display: grid;
+    /* The picture never makes its room larger, also while its file is still being read. */
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     box-sizing: content-box;
     width: var(--width);
     min-height: 0;

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Avatar, Icon, Mascot } from '@zero1/art';
 import { summarise, type Attempt, type Profile } from '@zero1/core';
 import { Picture } from '@zero1/engine-sdk';
-import { useLocale } from '@zero1/i18n';
+import { langOf, useLocale } from '@zero1/i18n';
 import { useApp, useProfiles, useSettings } from '@zero1/runtime';
 import { Button, EmptyState, Panel, Spinner } from '@zero1/ui';
 import { useGoBack } from '../../../app/navigation.ts';
@@ -104,7 +104,7 @@ function Sheet({ child, name, attempts }: { child: Profile; name: string; attemp
     <div className="report-sheet">
       <header className="report-head">
         <Avatar {...child.avatar} />
-        <h2>{name}</h2>
+        <h2 lang={langOf(name)}>{name}</h2>
         <p>{dateText(new Date().toISOString(), lang, { dateStyle: 'long' })}</p>
       </header>
       <dl className="report-facts">

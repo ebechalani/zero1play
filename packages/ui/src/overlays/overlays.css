@@ -263,8 +263,8 @@
   overflow: auto;
   overscroll-behavior: contain;
   background:
-    linear-gradient(var(--color-white), var(--color-white)) top / 100% 2px no-repeat local,
-    linear-gradient(var(--color-white), var(--color-white)) bottom / 100% 2px no-repeat local,
+    linear-gradient(var(--color-white), var(--color-white)) top / 100% 3px no-repeat local,
+    linear-gradient(var(--color-white), var(--color-white)) bottom / 100% 3px no-repeat local,
     linear-gradient(var(--color-line), var(--color-line)) top / 100% 1.5px no-repeat scroll,
     linear-gradient(var(--color-line), var(--color-line)) bottom / 100% 1.5px no-repeat scroll;
 }

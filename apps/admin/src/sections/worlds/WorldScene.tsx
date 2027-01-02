@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { Avatar, draw, Drawing, Icon, type IconName } from '@zero1/art';
+import { Avatar, draw, Drawing, Icon, stretched, type IconName, type RampName } from '@zero1/art';
 import type { World } from '@zero1/core';
 import { CharacterView, Picture, SceneBackdrop, useLibrary } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
@@ -11,12 +11,13 @@ import { CLASSROOM, type Game } from './games.ts';
 import type { Layout, Point } from './layout.ts';
 import { S } from './strings.ts';
 
+const zero = (name: string, paint: RampName) => stretched(draw(`world-${name}`, (a) => a.ring(256, 256, 232, 252, 52, paint)));
 /** The rings around the games, as in the app. */
 const RINGS = {
-  done: draw('world-done', (a) => a.ring(256, 256, 232, 252, 52, 'leaf')),
-  next: draw('world-next', (a) => a.ring(256, 256, 232, 252, 52, 'yellow')),
-  later: draw('world-later', (a) => a.ring(256, 256, 232, 252, 52, 'turquoise')),
-  mastery: draw('world-mastery', (a) => a.ring(256, 256, 232, 252, 52, 'purple')),
+  done: zero('done', 'leaf'),
+  next: zero('next', 'yellow'),
+  later: zero('later', 'turquoise'),
+  mastery: zero('mastery', 'purple'),
 };
 
 interface WorldSceneProps {

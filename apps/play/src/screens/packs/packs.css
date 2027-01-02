@@ -26,8 +26,8 @@
 .packs-shelf > li:last-child::after { border-start-end-radius: 0.6rem; border-end-end-radius: 0.6rem; }
 .pack-facts { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.875rem; height: var(--facts, 3.5rem); margin: 0; padding-top: 1.4rem; overflow: hidden; color: var(--color-wood-shade); font-weight: 700; line-height: 1.6; }
 .pack-facts { color: #6f431f; }
-/* The letters for dyslexia are wider: on a phone, the two facts stand below each other. */
-@container page (width < 26rem) { html[data-font='dyslexic']:not(:lang(ar)) .packs-shelf { --facts: 5.1rem; } }
+/* On a phone, the two facts stand below each other. */
+@container page (width < 30rem) { .packs-shelf { --facts: 5.1rem; } }
 
 .pack-box {
   position: relative;

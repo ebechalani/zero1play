@@ -29,7 +29,7 @@
 .new-player-face { display: grid; grid-template-columns: auto minmax(0, 34rem); align-items: center; gap: clamp(1rem, 4vw, 3rem); }
 .new-player-look { display: grid; justify-items: center; gap: 1rem; }
 .new-player-portrait { width: clamp(9rem, 30vh, 14rem); height: auto; border-radius: 50%; box-shadow: 0 0 0 0.5rem #fff, 0 1rem 1.75rem rgb(30 42 90 / 0.2); animation: z1-pop 380ms var(--ease-toy) both; }
-.new-player-name { display: grid; justify-items: center; gap: 0.875rem; width: min(42rem, 100%); }
+.new-player-name { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0.875rem; width: min(42rem, 100%); }
 .new-player-field { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.625rem 0.875rem 0.625rem 0.625rem; border-radius: 3rem; background: var(--color-white); box-shadow: 0 0.375rem 0 rgb(30 42 90 / 0.12), var(--shadow-soft); }
 .new-player-field:focus-within { outline: 4px solid var(--color-ink); outline-offset: 3px; }
 .new-player-stamp { flex: none; width: 4rem; height: 4rem; }

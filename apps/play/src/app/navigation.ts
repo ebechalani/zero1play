@@ -22,13 +22,15 @@ export interface GoOptions {
 
 /**
  * Moves between screens. The next one opens as a Zero, a growing circle around
- * what was touched. Without animations when somebody prefers that.
+ * what was touched. Without animations when somebody prefers that, or when the
+ * device cannot draw the circle (`watchCircle`).
  */
 export function useGo() {
   const navigate = useNavigate();
   return useCallback(
     (to: string, { origin, direction = 'in', replace = false }: GoOptions = {}) => {
-      const animate = document.documentElement.dataset.motion !== 'reduced';
+      const { motion, circle } = document.documentElement.dataset;
+      const animate = motion !== 'reduced' && circle !== 'none';
       if (animate) aimCircle(origin, direction);
       return navigate(to, { replace, viewTransition: animate });
     },

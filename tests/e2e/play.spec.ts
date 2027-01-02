@@ -184,6 +184,157 @@ for (const lang of ['en', 'ar'] as const) {
   });
 }
 
+test('the keyboard shows where it is, goes where its arrows point, and a click shows nothing of it', async () => {
+  const internet = await openInternet();
+  const computer = await newComputer('keyboard', { lang: 'ar', calm: true });
+  try {
+    const { page } = computer;
+    const settings = page.locator('.home-puff').nth(2);
+    const dialog = page.locator('dialog[open]');
+    const ring = () => dialog.locator(':focus').evaluate((control) => control.matches(':focus-visible'));
+    await begin(page, 'ar');
+
+    // In Safari, no button takes the focus from a mouse or a finger.
+    await page.evaluate(() => addEventListener('mousedown', (event) => event.preventDefault()));
+    await settings.click();
+    expect(await ring()).toBe(false);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await settings.press('Enter');
+    expect(await ring()).toBe(true);
+
+    // In Arabic, what comes next lies on the left.
+    const sizes = dialog.getByRole('radio');
+    await sizes.first().focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(sizes.nth(1)).toBeChecked();
+    await expect(sizes.nth(1)).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(sizes.first()).toBeChecked();
+    const speed = dialog.getByRole('slider');
+    await expect(speed).toHaveValue('1');
+    await speed.press('ArrowLeft');
+    await expect(speed).toHaveValue('1.25');
+    await speed.press('ArrowRight');
+    await speed.press('ArrowRight');
+    await expect(speed).toHaveValue('0.75');
+    expect(computer.errors).toEqual([]);
+  } finally {
+    await computer.close();
+    await internet.close();
+  }
+});
+
+test('a long list of choices lies beside its field, so that a second press closes it', async () => {
+  const internet = await openInternet();
+  const computer = await newComputer('choices', { lang: 'en', calm: true });
+  try {
+    const { page } = computer;
+    await begin(page, 'en');
+    test.skip(!(await page.evaluate(() => CSS.supports('appearance', 'base-select'))), 'This browser shows the list of the device.');
+    await goTo(page, '/browse');
+    await button(page, 'Search for a game or a picture').click();
+    const kinds = page.getByRole('combobox', { name: 'Kind of game' });
+    for (const [width, height] of [[1366, 768], [390, 844], [844, 390]]) {
+      await page.setViewportSize({ width, height });
+      const field = (await kinds.boundingBox())!;
+      for (let press = 1; press <= 2; press++) await page.mouse.click(field.x + field.width / 2, field.y + field.height / 2);
+      await expect(kinds).toHaveValue('');
+    }
+    expect(computer.errors).toEqual([]);
+  } finally {
+    await computer.close();
+    await internet.close();
+  }
+});
+
+test('a phone that is turned on its side keeps the game', async () => {
+  const internet = await openInternet();
+  const computer = await newComputer('turned', { lang: 'en', size: { width: 360, height: 640 }, calm: true, touch: true });
+  try {
+    const { page } = computer;
+    await begin(page, 'en');
+    // When this machine is turned, its buttons leave its window no height for a moment.
+    for (const [width, height] of [[640, 360], [568, 320]]) {
+      await page.setViewportSize({ width: 360, height: 640 });
+      await goTo(page, '/play/a-soft-landing');
+      const view = page.locator('.pi-glass');
+      await view.waitFor();
+      await page.setViewportSize({ width, height });
+      await expect.poll(async () => (await view.boundingBox())?.height ?? 0).toBeGreaterThan(150);
+      await goTo(page, '/browse');
+    }
+    expect(computer.errors).toEqual([]);
+  } finally {
+    await computer.close();
+    await internet.close();
+  }
+});
+
+test('the name of a new player fits on a phone', async () => {
+  const internet = await openInternet();
+  const computer = await newComputer('name', { lang: 'en', size: { width: 360, height: 640 }, calm: true, touch: true });
+  try {
+    const { page } = computer;
+    await begin(page, 'en');
+    await goTo(page, '/players?new=1');
+    for (let step = 1; step <= 2; step++) await button(page, 'Next').click();
+    const name = page.getByRole('textbox');
+    await expect(name).toBeInViewport({ ratio: 1 });
+    await name.fill('Alexandrina');
+    await expect(name).toBeInViewport({ ratio: 1 });
+    expect(computer.errors).toEqual([]);
+  } finally {
+    await computer.close();
+    await internet.close();
+  }
+});
+
+/** Runs in the page. All sums, with a mark at those in which a number stands on the wrong side of the one before it. */
+function sumsIn(selector: string): string[] {
+  const sums: string[] = [];
+  for (const sum of document.querySelectorAll(selector)) {
+    const places: number[] = [];
+    const words = document.createTreeWalker(sum, NodeFilter.SHOW_TEXT);
+    for (let text = words.nextNode() as Text | null; text; text = words.nextNode() as Text | null) {
+      for (const { 0: number, index } of text.data.matchAll(/[٠-٩٫]+/g)) {
+        const place = document.createRange();
+        place.setStart(text, index);
+        place.setEnd(text, index + number.length);
+        places.push(place.getBoundingClientRect().left);
+      }
+    }
+    if (places.length > 1) sums.push(places.every((left, i) => i === 0 || left > places[i - 1]) ? 'right' : `wrong: ${sum.textContent}`);
+  }
+  return sums;
+}
+
+test('sums with Arabic digits are read from the left, on cards, on their covers and on paper', async () => {
+  const internet = await openInternet();
+  const computer = await newComputer('digits', { lang: 'ar', calm: true });
+  try {
+    const { page } = computer;
+    await begin(page, 'ar');
+    await page.locator('.home-puff').first().click();
+    await page.locator('dialog[open] label').filter({ hasText: '٣' }).click();
+    await page.keyboard.press('Escape');
+    for (const [path, sums] of [
+      ['/play/minus-pairs', '.mem-sum'],
+      ['/browse?world=number-kingdom', '.z1-cover-number'],
+      ['/print/tenths-together', '.fx-paper-number'],
+    ]) {
+      const found = () => page.evaluate(sumsIn, sums);
+      await goTo(page, path);
+      await expect.poll(async () => (await found()).length).toBeGreaterThan(0);
+      expect((await found()).filter((sum) => sum !== 'right')).toEqual([]);
+    }
+    expect(computer.errors).toEqual([]);
+  } finally {
+    await computer.close();
+    await internet.close();
+  }
+});
+
 /** Draws a finger over the screen. */
 async function swipe(page: Page, from: [x: number, y: number], to: [x: number, y: number]) {
   const screen = await page.context().newCDPSession(page);

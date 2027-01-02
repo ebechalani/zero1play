@@ -71,6 +71,8 @@
   .scales-paper-note { color: var(--color-ink-2); font-size: 4mm; text-align: center; }
   .scales-paper-choice { display: flex; flex-wrap: wrap; justify-content: center; gap: 1mm; }
   .scales-paper-sum { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2mm; font-size: 6.5mm; white-space: nowrap; }
+  /* Written from the left, also a sum with Arabic digits. */
+  .scales-paper-terms { direction: ltr; unicode-bidi: isolate-override; }
   .scales-paper-part { display: flex; align-items: center; gap: 2mm; }
   .scales-paper-only { display: flex; align-items: center; gap: 2mm; }
   .scales-paper-only > .z1-picture { width: 9mm; height: 9mm; }

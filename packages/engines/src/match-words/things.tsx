@@ -1,7 +1,7 @@
 // The two things of this game: a picture lives in a Zero, and a word is a One.
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Resource } from '@zero1/core';
-import { FitText, Picture, Tile, type StageApi, type StageEnv, type TileProps } from '@zero1/engine-sdk';
+import { FitText, Picture, Tile, useLetters, type StageApi, type StageEnv, type TileProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { RoundButton } from '@zero1/ui';
 import { S } from './strings.ts';
@@ -86,6 +86,7 @@ interface Line {
 export function ReadingLine({ speed }: { speed: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [lines, setLines] = useState<Line[]>([]);
+  const fonts = useLetters();
   useLayoutEffect(() => {
     const layer = ref.current!;
     const measure = () => setLines(linesOf(layer));
@@ -93,7 +94,7 @@ export function ReadingLine({ speed }: { speed: number }) {
     const observer = new ResizeObserver(measure);
     observer.observe(layer);
     return () => observer.disconnect();
-  }, []);
+  }, [fonts]);
   const total = lines.reduce((sum, { width }) => sum + width, 0);
   let before = 0;
   return (

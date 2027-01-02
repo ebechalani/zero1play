@@ -1,7 +1,7 @@
 import type { CSSProperties, Ref } from 'react';
 import { CertificateFrame, Drawing, mascotSvg } from '@zero1/art';
 import type { CertificateWay, World } from '@zero1/core';
-import { useLocale } from '@zero1/i18n';
+import { langOf, useLocale } from '@zero1/i18n';
 import { WorldPicture } from '@zero1/player';
 import { dateText } from '../../../parts/dates.ts';
 import { frameFor } from './frame.ts';
@@ -33,7 +33,7 @@ export function Paper({ world, name, way, earnedAt, ref }: PaperProps) {
         {t(K.to)}
       </p>
       {name ? (
-        <p data-line className="certificate-name" style={{ '--size': sizeOf(name) } as CSSProperties}>
+        <p data-line className="certificate-name" lang={langOf(name)} style={{ '--size': sizeOf(name) } as CSSProperties}>
           {name}
         </p>
       ) : (

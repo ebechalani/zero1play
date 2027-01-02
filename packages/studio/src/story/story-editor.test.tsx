@@ -236,6 +236,15 @@ describe('the lines of a conversation', () => {
     expect(lines(story())[0]).toMatchObject({ speaker: 'one', expression: 'thinking' });
     expect(button(/^One speaks: Thinking/)).toBeTruthy();
   });
+
+  it('come onto the stage as soon as one of their buttons is touched, also in Safari, where it does not take the focus', () => {
+    write(rocket());
+    fireEvent.click(cards()[1]);
+    const onStage = () => [...desk().querySelectorAll('.st-line')].findIndex((one) => one.hasAttribute('data-active'));
+    expect(onStage()).toBe(0);
+    fireEvent.pointerDown(desk().querySelectorAll('.st-speaker')[1]);
+    expect(onStage()).toBe(1);
+  });
 });
 
 describe('a recording that is still going on', () => {

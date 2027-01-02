@@ -2,7 +2,7 @@ import { useRef, type CSSProperties, type MouseEvent } from 'react';
 import { Avatar, Icon } from '@zero1/art';
 import { starCount, type Profile } from '@zero1/core';
 import { CharacterView } from '@zero1/engine-sdk';
-import { useLocale } from '@zero1/i18n';
+import { langOf, useLocale } from '@zero1/i18n';
 import { useApp, useProgress } from '@zero1/runtime';
 import { useGo } from '../../../app/navigation.ts';
 import { paths } from '../../../app/paths.ts';
@@ -51,7 +51,7 @@ export function Holder({ player, companion, trophies }: HolderProps) {
         </span>
       </button>
       {player.name && (
-        <h2 className="passport-name" style={{ '--letters': letters } as CSSProperties}>
+        <h2 className="passport-name" lang={langOf(player.name)} style={{ '--letters': letters } as CSSProperties}>
           {player.name}
         </h2>
       )}

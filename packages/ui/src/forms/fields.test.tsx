@@ -14,7 +14,7 @@ describe('LinesField', () => {
     const [value, setValue] = useState(start);
     return (
       <>
-        <LinesField label="Questions" value={value} onChange={setValue} lines={3} letters={8} />
+        <LinesField label="Questions" placeholder="What?" value={value} onChange={setValue} lines={3} letters={8} />
         <button onClick={() => setValue(['Before'])}>Undo</button>
         <output>{JSON.stringify(value)}</output>
       </>
@@ -39,6 +39,14 @@ describe('LinesField', () => {
     type('One\nTwo');
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(field().value).toBe('Before');
+  });
+
+  it('keeps room for its text, and for its hint while it is empty', () => {
+    render(<Questions start={[]} />);
+    const room = () => field().closest<HTMLElement>('[data-words]')?.dataset.words;
+    expect(room()).toBe('What?');
+    type('One\nTwo');
+    expect(room()).toBe('One\nTwo');
   });
 });
 

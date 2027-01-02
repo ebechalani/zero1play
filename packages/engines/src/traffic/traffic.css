@@ -103,6 +103,7 @@
   .tf-ghost > img {
     inset: calc(var(--u) * -0.1);
     width: calc(100% + var(--u) * 0.2);
+    max-width: none;
     height: calc(100% + var(--u) * 0.2);
   }
   .tf-car[data-held] .tf-body > img {

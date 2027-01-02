@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import { Children, type ReactNode } from 'react';
 import { useLocale } from '@zero1/i18n';
 import { cx } from '../lib/cx.ts';
+import { Words } from '../lib/Words.tsx';
 import { K } from '../strings.ts';
 import { RoundButton } from './ToyButton.tsx';
 
@@ -23,14 +24,14 @@ export interface SpeechBubbleProps {
 }
 
 /** Children read "a-t-il" as one word, so it stays on one line: U+2060 forbids the break behind a hyphen. */
-const joined = (words: ReactNode) => (typeof words === 'string' ? words.replace(/(?<=\p{L})-(?=\p{L})/gu, '-\u2060') : words);
+const joined = (words: ReactNode) => Children.map(words, (part) => (typeof part === 'string' ? part.replace(/(?<=\p{L})-(?=\p{L})/gu, '-\u2060') : part));
 
 /** What a character says. Grows with its text. */
 export function SpeechBubble({ children, tail = 'start', onListen, speaking = false, size = 'md', live = false, wordy = false, foot, className }: SpeechBubbleProps) {
   const { t, dir } = useLocale();
   const text = (
     <div className="z1-bubble-text" aria-live={live ? 'polite' : undefined}>
-      {joined(children)}
+      <Words>{joined(children)}</Words>
     </div>
   );
   const listen = onListen && (

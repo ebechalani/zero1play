@@ -3,7 +3,7 @@ import { useParams } from 'react-router';
 import { Icon, type IconName } from '@zero1/art';
 import { hasLevels, type Difficulty, type PlayResult } from '@zero1/core';
 import { CharacterView, LibraryProvider } from '@zero1/engine-sdk';
-import { LEVEL_NAMES, LEVELS, useLocale } from '@zero1/i18n';
+import { langOf, LEVEL_NAMES, LEVELS, useLocale } from '@zero1/i18n';
 import { ActivityCover, LEVEL_LOOK, Player, type Game } from '@zero1/player';
 import { useApp, usePlayLang, useSettings, useSignal } from '@zero1/runtime';
 import { Button, EmptyState, Plate, Popover, Segmented, ToyButton } from '@zero1/ui';
@@ -364,7 +364,7 @@ function GroupBar({ group, onChange }: { group: Group; onChange(group: Group): v
       <ul ref={list}>
         {group.members.map((member, at) => (
           <li key={member.id} style={memberStyle(member)} data-active={at === group.turn || undefined}>
-            <button type="button" className="present-name" aria-pressed={at === group.turn} onClick={() => onChange({ ...group, turn: at })}>
+            <button type="button" className="present-name" lang={langOf(member.name)} aria-pressed={at === group.turn} onClick={() => onChange({ ...group, turn: at })}>
               {member.name}
             </button>
             {group.scoring && (
@@ -420,7 +420,7 @@ function Finale({ group, children }: { group: Group; children: ReactNode }) {
         <ul className="present-result">
           {group.members.map((member) => (
             <li key={member.id} style={memberStyle(member)}>
-              <span>{member.name}</span>
+              <span lang={langOf(member.name)}>{member.name}</span>
               <b>{tn(POINTS, member.points)}</b>
             </li>
           ))}

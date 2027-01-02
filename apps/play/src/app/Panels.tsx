@@ -116,7 +116,8 @@ function Language() {
             onChange={(value) => update({ numerals: value })}
             options={[
               { value: 'western', label: '1 2 3' },
-              { value: 'arabic', label: '١ ٢ ٣' },
+              // The sign in front says that it is read from the right. Browsers do not agree on that for digits alone.
+              { value: 'arabic', label: '\u200F١ ٢ ٣' },
             ]}
           />
           {canDrawVowelMarks() && <Toggle row label={t(P.vowels)} checked={tashkeel} onChange={(value) => update({ tashkeel: value })} />}

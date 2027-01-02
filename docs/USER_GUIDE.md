@@ -309,7 +309,7 @@ have painted are not in the copy either: save those that matter one by one, in t
 
 | What happens | What helps |
 | --- | --- |
-| **No sound** | If the loudspeaker at the top of the start page has a small cross, press it. Then look at the volume of the device. |
+| **No sound** | If the loudspeaker at the top of the start page has a small cross, press it. Then look at the volume of the device. On an iPad or iPhone, also switch the silent mode off in the Control Center: it silences the games. |
 | **No voice, or the wrong one** | The app speaks with the voices of the device. See below. |
 | **"This browser is too old for Zero1 Play"** | On Android, update **Chrome** and **Android System WebView** in the Play Store. On a Mac, the installed app needs macOS 14 or newer: on an older one use Chrome ([chapter 6](#6-ipad-chromebook-or-nothing-to-install)). On an iPad you need iPadOS 17 or newer. |
 | **"Zero1 Play" is damaged** (Mac) | Do not open it. Delete the file and download it again. If the message comes back, tell the person who gave you this guide. |

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isWhole, sizeProblem } from './media.ts';
+import { isWhole, lightest, sizeProblem } from './media.ts';
 
 const bytes = (...parts: (string | number[])[]) => Uint8Array.from(parts.flatMap((part) => (typeof part === 'string' ? [...part].map((letter) => letter.charCodeAt(0)) : part)));
 const png = (...chunks: [string, number][]) =>
@@ -21,6 +21,30 @@ describe('a file that was cut off', () => {
   it('is noticed in a WebP', () => {
     expect(isWhole(bytes('RIFF', [8, 0, 0, 0], 'WEBP1234'), 'image/webp')).toBe(true);
     expect(isWhole(bytes('RIFF', [90, 0, 0, 0], 'WEBP1234'), 'image/webp')).toBe(false);
+  });
+});
+
+describe('a picture that is made smaller', () => {
+  /** Files weigh what is given here. Without a weight for WebP, the browser writes a PNG instead, like Safari. */
+  const canvas = (weights: Record<string, number>, alpha = 255) =>
+    ({
+      width: 1,
+      height: 2,
+      toBlob: (done: BlobCallback, asked: string) => {
+        const type = asked in weights ? asked : 'image/png';
+        done(new Blob(['x'.repeat(weights[type])], { type }));
+      },
+      getContext: () => ({ getImageData: () => ({ data: [1, 2, 3, 255, 1, 2, 3, alpha] }) }),
+    }) as unknown as HTMLCanvasElement;
+  const typeOf = async (...given: Parameters<typeof canvas>) => (await lightest(canvas(...given))).type;
+
+  it('is a WebP where the browser can write one', async () => {
+    expect(await typeOf({ 'image/webp': 5, 'image/png': 30, 'image/jpeg': 4 })).toBe('image/webp');
+  });
+  it('is a JPEG in Safari, unless a PNG is lighter or something in it is see-through', async () => {
+    expect(await typeOf({ 'image/png': 30, 'image/jpeg': 4 })).toBe('image/jpeg');
+    expect(await typeOf({ 'image/png': 3, 'image/jpeg': 4 })).toBe('image/png');
+    expect(await typeOf({ 'image/png': 30, 'image/jpeg': 4 }, 120)).toBe('image/png');
   });
 });
 

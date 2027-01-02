@@ -534,7 +534,9 @@ Give a worksheet its own `instruction`: on paper nobody drags or listens.
 5. **Meaning is never carried by colour alone**, and never by sound alone.
 6. **Right to left.** Use logical properties (`ms-4`, `inset-inline-start`) and look at the
    game in Arabic. Pictures, clocks, arithmetic and orders for a robot are not mirrored:
-   the icon `turn-left` stays as it is, while `undo` turns around.
+   the icon `turn-left` stays as it is, while `undo` turns around. A sum has the styles
+   `direction: ltr; unicode-bidi: isolate-override`: `dir="ltr"` alone is not enough, because
+   Chrome writes ٢ + ٣ from the right even there.
 7. **Reduced motion.** With `env.reducedMotion` nothing moves by itself, and everything can
    still be understood. Divide your own durations by `env.speed`. Animate only `transform`
    and `opacity`.

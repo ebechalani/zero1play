@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useParams } from 'react-router';
-import { draw, Drawing, Icon, type RampName } from '@zero1/art';
+import { draw, Drawing, Icon, stretched, type RampName } from '@zero1/art';
 import type { Expression, Reward, World } from '@zero1/core';
 import { CharacterView, Picture, SceneBackdrop, useLibrary, useStageSize } from '@zero1/engine-sdk';
 import { useLocale, type Translatable } from '@zero1/i18n';
@@ -121,7 +121,7 @@ function Inside({ world, companion, onBack }: { world: World; companion: string;
   );
 }
 
-const zero = (name: string, paint: RampName) => draw(`stop-${name}`, (a) => a.ring(256, 256, 232, 252, 52, paint));
+const zero = (name: string, paint: RampName) => stretched(draw(`stop-${name}`, (a) => a.ring(256, 256, 232, 252, 52, paint)));
 const RINGS: Record<Stop['state'] | 'mastery', string> = {
   done: zero('done', 'leaf'),
   next: zero('next', 'yellow'),

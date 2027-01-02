@@ -26,3 +26,26 @@ export async function findPace(root: HTMLElement = document.documentElement): Pr
   for (let times = 0; times < 2; times++) if ((await usualPicture()) < SLOW_MS) return;
   root.dataset.pace = 'slow';
 }
+
+/** The circle that opens the next screen usually has more than 25 pictures. With fewer than these it does not grow, it jumps. */
+const CIRCLE_PICTURES = 6;
+
+/**
+ * Where no graphics chip helps, Safari's engine may need half a second for each picture of that circle, and the app seems
+ * to have got stuck. After two circles like that, the screens change without one, until the app starts again.
+ */
+export function watchCircle(root: HTMLElement = document.documentElement): void {
+  let pictures = 0;
+  let jumps = 0;
+  const count = () => void (++pictures < CIRCLE_PICTURES && requestAnimationFrame(count));
+  const listen = (type: 'animationstart' | 'animationend', then: () => void) =>
+    root.addEventListener(type, ({ pseudoElement }) => void (pseudoElement.startsWith('::view-transition') && then()));
+  listen('animationstart', () => {
+    pictures = 0;
+    requestAnimationFrame(count);
+  });
+  listen('animationend', () => {
+    jumps = pictures < CIRCLE_PICTURES ? jumps + 1 : 0;
+    if (jumps === 2) root.dataset.circle = 'none';
+  });
+}

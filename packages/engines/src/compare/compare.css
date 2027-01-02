@@ -200,7 +200,8 @@
   .cmp-row { min-height: 0; }
   .cmp-mouth { order: 2; flex: none; width: var(--middle); height: var(--middle); }
   .cmp-card > span { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .cmp-number { position: relative; font-size: var(--letters); line-height: 1.04; white-space: nowrap; }
+  /* Written from the left, also a sum with Arabic digits. */
+  .cmp-number { position: relative; direction: ltr; font-size: var(--letters); line-height: 1.04; white-space: nowrap; unicode-bidi: isolate-override; }
   /* The font for dyslexia has very wide spaces. */
   html[data-font='dyslexic'] .cmp-number:not(:lang(ar)) { word-spacing: -0.4em; }
   .cmp-dots { position: relative; display: grid; grid-template-columns: repeat(5, var(--dot)); gap: calc(var(--dot) * 0.12); align-content: start; margin-top: 0.4rem; }

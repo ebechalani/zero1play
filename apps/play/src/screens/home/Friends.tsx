@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Avatar, Icon, Mascot } from '@zero1/art';
 import type { Expression, Profile } from '@zero1/core';
-import { useLocale } from '@zero1/i18n';
+import { langOf, useLocale } from '@zero1/i18n';
 import { useApp } from '@zero1/runtime';
 import { RoundButton, SpeechBubble } from '@zero1/ui';
 import { useGo } from '../../app/navigation.ts';
@@ -97,7 +97,7 @@ function Faces({ faces, onChoose }: { faces: Profile[]; onChoose(profile: Profil
       {faces.slice(0, 3).map((profile) => (
         <button key={profile.id} type="button" onClick={() => onChoose(profile)}>
           <Avatar {...profile.avatar} />
-          <span>{profile.name || t(PLAYERS.guest)}</span>
+          <span lang={langOf(profile.name)}>{profile.name || t(PLAYERS.guest)}</span>
         </button>
       ))}
       <button type="button" onClick={(event) => void go(paths.players, { origin: event })}>

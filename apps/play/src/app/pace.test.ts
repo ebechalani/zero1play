@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { findPace } from './pace.ts';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { findPace, watchCircle } from './pace.ts';
 
 /** A screen that shows a picture every `gap` milliseconds. `gapAt` can change that for single ones. */
 function screen(gapAt: (picture: number) => number) {
@@ -26,5 +26,37 @@ describe('the pace of a computer', () => {
   });
   it('is slow when it stays slow', async () => {
     expect(await paceWith(() => 45)).toBe('slow');
+  });
+});
+
+describe('the circle that opens the next screen', () => {
+  let root: HTMLElement;
+  let waiting: (() => void)[] = [];
+  beforeEach(() => {
+    waiting = [];
+    vi.stubGlobal('requestAnimationFrame', (draw: () => void) => waiting.push(draw));
+    watchCircle((root = document.createElement('div')));
+  });
+  const send = (type: string, pseudoElement: string) => root.dispatchEvent(Object.assign(new Event(type), { pseudoElement }));
+  /** An animation that the device draws in so many pictures. */
+  const draw = (pictures: number, part = '::view-transition-new(root)') => {
+    send('animationstart', part);
+    for (let i = 0; i < pictures; i++) for (const next of waiting.splice(0)) next();
+    send('animationend', part);
+  };
+
+  it('stays where it is drawn well, also after one that jumped', () => {
+    for (const pictures of [30, 2, 24, 1, 12]) draw(pictures);
+    expect(root.dataset.circle).toBeUndefined();
+  });
+  it('is left out where it jumps twice', () => {
+    draw(3);
+    expect(root.dataset.circle).toBeUndefined();
+    draw(1, '::view-transition-old(root)');
+    expect(root.dataset.circle).toBe('none');
+  });
+  it('is not judged by other movements', () => {
+    for (let i = 0; i < 3; i++) draw(1, '');
+    expect(root.dataset.circle).toBeUndefined();
   });
 });

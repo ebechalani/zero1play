@@ -154,6 +154,8 @@
     font-size: calc(16px * var(--z1-text-scale, 1));
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
+    /* Small hands often tap twice. On an iPad, that could enlarge the page. Two fingers still can. */
+    touch-action: manipulation;
   }
   body {
     margin: 0;

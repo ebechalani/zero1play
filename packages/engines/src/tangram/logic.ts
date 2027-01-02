@@ -164,7 +164,7 @@ export const tangram: EngineLogic<TangramConfig, TangramRound> = {
   validate: (config) => {
     const issues: ConfigIssue[] = [];
     const warn = (en: string, fr: string, ar: string) => issues.push({ level: 'warning', message: text(en, fr, ar) });
-    if (config.themes.length === 0) warn('No kind of picture is chosen, so all of them come.', 'Aucun type d’image n’est choisi : toutes les images viennent.', 'لم تُختر أي مجموعة صور، لذلك تظهر كلها.');
+    if (config.themes.length === 0) warn('No kind of picture is chosen, so all of them appear.', 'Aucun type d’image n’est choisi : ils apparaissent donc tous.', 'لم تُختر أي مجموعة صور، لذلك تظهر كلها.');
     const fewest = Math.min(...Object.values(PICTURES).filter(({ theme }) => config.themes.length === 0 || config.themes.includes(theme)).map(({ ease }) => ease));
     if (isFirst(config) && ([1, 2, 3] as const).some((level) => config.levels[level].pieces < fewest))
       warn(`The chosen pictures have at least ${fewest} pieces.`, `Les images choisies ont au moins ${fewest} pièces.`, `لا يقل عدد قطع الصور المختارة عن ${fewest}.`);

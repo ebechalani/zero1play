@@ -4,6 +4,7 @@
 import '@zero1/ui/styles.css';
 import { StrictMode, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
+import { setUpKeyboard } from '@zero1/ui';
 
 const files = import.meta.glob<Record<string, ComponentType>>([
   '../../../packages/*/src/**/*.demo.tsx',
@@ -19,6 +20,7 @@ document.documentElement.lang = lang;
 document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
 if (params.has('reduced')) document.documentElement.dataset.motion = 'reduced';
 
+setUpKeyboard();
 const root = createRoot(document.getElementById('root')!);
 const key = params.get('demo');
 const load = key ? byKey.get(key) : undefined;

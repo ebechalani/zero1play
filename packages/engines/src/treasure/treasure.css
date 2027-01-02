@@ -526,6 +526,7 @@
     position: absolute;
     inset: -4%;
     width: 108%;
+    max-width: none;
     height: 108%;
     opacity: 0;
   }

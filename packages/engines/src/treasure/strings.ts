@@ -15,7 +15,7 @@ export const S = defineStrings('treasure', {
   found: { en: 'Found: {name}', fr: 'Trouvé : {name}', ar: 'وَجَدْنَا: {name}' },
   lookHere: { en: 'Look here: {name}', fr: 'Regarde ici : {name}', ar: 'لِنَنْظُرْ هُنَا: {name}' },
   /** Said with the solution. */
-  hereIs: { en: 'Here it was: {name}', fr: 'C’était ici : {name}', ar: 'هُنَا كَانَ الْكَنْز: {name}' },
+  hereIs: { en: 'It was here: {name}', fr: 'C’était ici : {name}', ar: 'هُنَا كَانَ الْكَنْز: {name}' },
   /* The map. */
   meet: { en: 'Where {a} and {b} meet.', fr: 'Là où {a} et {b} se croisent.', ar: 'مَكَانُ لِقَاءِ {a} وَ{b}.' },
   goTo: { en: 'Go to {place}.', fr: 'Va en {place}.', ar: 'نَذْهَبُ إِلَى {place}.' },

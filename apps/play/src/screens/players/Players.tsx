@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Avatar, Icon } from '@zero1/art';
 import type { Profile } from '@zero1/core';
-import { useLocale } from '@zero1/i18n';
+import { langOf, useLocale } from '@zero1/i18n';
 import { MAX_PROFILES, useApp, useProfiles } from '@zero1/runtime';
 import { useToast } from '@zero1/ui';
 import { useGoBack } from '../../app/navigation.ts';
@@ -76,7 +76,7 @@ export function Screen() {
             <li key={player.id}>
               <button type="button" className="player" aria-pressed={player.id === activeId} onClick={(event) => void choose(player, event.currentTarget)}>
                 <Avatar {...player.avatar} className="player-face" />
-                <span className="player-name">{player.name || t(K.guest)}</span>
+                <span className="player-name" lang={langOf(player.name)}>{player.name || t(K.guest)}</span>
               </button>
             </li>
           ))}

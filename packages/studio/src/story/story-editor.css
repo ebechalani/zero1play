@@ -127,7 +127,8 @@
 .st-speaker[aria-expanded='true'] { background: var(--color-white); }
 .st-line-words { display: grid; align-content: start; gap: 0.5rem; min-width: 0; }
 .st-line-box { position: relative; }
-.st-line-box textarea { display: block; min-height: 5rem; padding-inline-end: 3rem; }
+.st-line-box textarea { display: block; min-height: 5rem; }
+.st-line-box textarea, .st-line-box .z1-growing::after { padding-inline-end: 3rem; }
 .st-line-box > .z1-btn { position: absolute; bottom: 0.25rem; inset-inline-end: 0.25rem; }
 .st-line-tools { display: grid; align-content: start; justify-items: center; }
 .st-add-line { justify-self: start; margin-top: 0.75rem; }

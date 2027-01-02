@@ -7,14 +7,18 @@ import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react';
  */
 export function useSight(view: RefObject<HTMLElement | null>, scene: RefObject<HTMLElement | null>, start: number): () => void {
   const middle = useRef(start);
+  const sizes = useRef('');
   const look = useCallback(() => {
     const [frame, room] = [view.current!, scene.current!];
+    sizes.current = `${frame.clientWidth} ${room.offsetWidth}`;
     frame.scrollLeft = room.offsetLeft + middle.current * room.offsetWidth - frame.clientWidth / 2;
   }, [view, scene]);
   useLayoutEffect(() => {
     const [frame, room] = [view.current!, scene.current!];
     look();
     const notice = () => {
+      // When the window gets another shape, the browser may move the room before it has its new size. Nobody wished that.
+      if (sizes.current !== `${frame.clientWidth} ${room.offsetWidth}`) return;
       if (frame.scrollWidth > frame.clientWidth) middle.current = (frame.scrollLeft + frame.clientWidth / 2 - room.offsetLeft) / room.offsetWidth;
     };
     const observer = new ResizeObserver(look);

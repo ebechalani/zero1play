@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent } from 'react';
 import { Icon } from '@zero1/art';
 import type { Profile } from '@zero1/core';
-import { useLocale } from '@zero1/i18n';
+import { langOf, useLocale } from '@zero1/i18n';
 import { Figure } from './Figure.tsx';
 import type { Point } from './placing.ts';
 import { hopFrom, perform } from './reactions.ts';
@@ -64,7 +64,7 @@ export function Child({ player, at, depth, still, onHello, onWalk, onName }: Chi
           {t(K.nameMe)}
         </button>
       ) : (
-        <span className="room-name" dir={dir}>
+        <span className="room-name" dir={dir} lang={langOf(name)}>
           {name}
         </span>
       )}

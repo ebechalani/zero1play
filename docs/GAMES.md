@@ -88,7 +88,7 @@ common, and what is still planned, is in [GAME_TEMPLATES.md](GAME_TEMPLATES.md).
 | **Match the words** | Children read the words and drag each picture to the right one. | `drag-drop` |
 | **Join pictures and words** | Children tie a rope from every picture to its word. | `match-words` |
 | **Guess the sound** | Children hear a sound, such as an animal or an engine, and find out where it comes from. | `listen-select` |
-| **Write the letters** | Small letters in English and French, and all 28 letters in Arabic, stroke by stroke and in the right direction. At level 3 they write on an empty sheet, with a small model beside it. | `trace` |
+| **Write the letters** | Small letters in English and French, and all 28 letters in Arabic, stroke by stroke and in the right direction. At level 3 children write on an empty sheet, with a small model beside it. | `trace` |
 | **Write the capital letters** | The 26 capital letters, for children who read English or French. They are easier to write than small letters. | `trace` |
 | **Dot to dot with letters** | Children join the letters in the order of the alphabet of their own language. | `dots` |
 | **Where is it?** | Something hides in, on, under or behind a piece of furniture, and children choose the words that say where it is. | `where` |
@@ -275,7 +275,7 @@ default, so a game is ready as soon as it has been chosen.
 | `tangram` | none | Pieces, Pictures, Help on the board ●, Pieces have to be turned ●, Pieces at most ●, Places show the colour of their piece ●, Pieces that do not belong ●, Pictures to lay ● |
 | `differences` | Things in the picture: 3 to 60; Scenes: none or up to 12 | Game, Differences ●, Where to look ●, Things in the picture ●, What may be different |
 | `paint` | Stamps: none or up to 40; Scenes under the painting: none or up to 8 | What children do, Pictures to colour in, The mirror shows ●, Tools ●, Wheels to choose from ●, Colours ●, Paper at the beginning, Paintings ● |
-| `grid-paint` | none | Task, Motifs, Size of the pictures ●, Colours to choose from ●, Also with a lying mirror ● |
+| `grid-paint` | none | Task, Motifs, Size of the pictures ●, Colours to choose from ●, Also with a horizontal mirror ● |
 | `crane` | Things for the crane: 2 to 60 | Things to move ●, Places side by side ●, Rows ●, Posts in the way ●, Lines on the plan ●, Rounds ● |
 | `where` | Things and animals: none or up to 40 | What children do, Words to practise ●, Two conditions at once ●, Answers to choose from ●, Things in one round ●, How far hands are turned (degrees) ●, Also show palms ●, Also show a robot, a child and a bear ●, Small pictures beside the words ●, Rounds ● |
 | `football` | none | In goal, Size of the goal ●, The keeper ●, Cones and players in the way ●, Some goals only work off the boards ●, Length of the dotted line while aiming ●, Shots ● |

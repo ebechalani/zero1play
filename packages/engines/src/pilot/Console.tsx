@@ -8,12 +8,16 @@ import type { Hands } from './useHeld.ts';
 import { ControlIcon, type ControlSign } from './icons.tsx';
 import './pilot.css';
 
+const NO_ROOM = { width: 0, height: 0 };
+
 /** The machine and its window, measured. */
 export function useConsole(scale: number) {
   const root = useRef<HTMLDivElement>(null);
   const glass = useRef<HTMLDivElement>(null);
   const { width, height } = useStageSize(root);
-  return { root, glass, plan: planConsole(width, height, scale), room: useStageSize(glass) };
+  const room = useStageSize(glass);
+  // Before the machine knows how large it is, its buttons may leave no height for the window.
+  return { root, glass, plan: planConsole(width, height, scale), room: room.height > 0 ? room : NO_ROOM };
 }
 
 interface ConsoleProps {
