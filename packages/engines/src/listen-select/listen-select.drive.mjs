@@ -134,13 +134,43 @@ check('the toy answers every touch, but not in a pause', demo('Names'), async (t
   await toy(table).click({ force: true });
   await pause.click();
   await heard(table, 2);
-  await picture(table, id).click();
-  // In the middle of the ending, which has to wait.
+  // In the middle of the ending, which has to wait: the picture is still on its way into the toy. The page itself opens the
+  // menu, because on a busy computer a click from here could come after the word.
+  const button = await pause.elementHandle();
+  await picture(table, id).evaluate((answer, button) => {
+    answer.click();
+    setTimeout(() => button.click(), 50);
+  }, button);
+  await table.page.waitForTimeout(1500);
+  equal('words behind the menu', await table.page.evaluate(() => spoken.length), 2);
   await pause.click();
   await heard(table, 3);
-  await pause.click();
   await until(table, 1, 'complete');
   equal('reports', await answers(table), [right(id), 'complete']);
+});
+
+check('behind a menu the answer waits, and what the menu has cut off is said again', demo('Names'), async (table) => {
+  await begin(table, 400);
+  const id = await asked(table);
+  await heard(table, 1);
+  const pause = tool(table, 'Pause');
+  // The menu opens while the name of the answer is being said. The page does it itself: from here it can be too late.
+  await pause.evaluate((button) => {
+    const timer = setInterval(() => {
+      if (spoken.length < 2 || spoken.at(-1).isOver) return;
+      clearInterval(timer);
+      button.click();
+      document.body.dataset.held = 'yes';
+    }, 10);
+  });
+  for (let i = 0; i < 3; i++) await tool(table, i < 2 ? 'Hint' : 'Show answer').click();
+  await table.page.waitForSelector('body[data-held]');
+  await table.page.waitForFunction(() => !document.querySelector('.ls-toy[data-heard]'));
+  await table.page.waitForTimeout(1500);
+  const before = (await lines(table, 'sayResource')).length;
+  await pause.click();
+  await until(table, before + 1, 'sayResource');
+  equal('last word', (await lines(table, 'sayResource')).at(-1), `sayResource ${id}`);
 });
 
 check('a miss: the picture shakes its head, and the word comes once more', demo('Names', '&level=2'), async (table) => {
@@ -192,7 +222,7 @@ check('only with keys, and with all the help there is', demo('Names', '&level=3&
   const resting = await table.page.evaluate(() => [...document.querySelectorAll('[data-quiet]')].map(({ dataset }) => dataset.piece));
   equal('quiet pictures', resting.length, 3);
   truthy('The answer has become quiet.', !resting.includes(id));
-  // The friend says "Look for the glow!"
+  // The friend says "Look, here is a little tip!"
   const glowing = await table.page.evaluate(() => [...document.querySelectorAll('[data-piece] > [data-state="hint"]')].map(({ parentElement }) => parentElement.dataset.piece));
   equal('glowing pictures', glowing.length, 3);
   truthy('The answer does not glow.', glowing.includes(id));

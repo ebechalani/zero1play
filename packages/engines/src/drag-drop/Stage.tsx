@@ -1,5 +1,5 @@
-import { useRef, useState, type CSSProperties } from 'react';
-import { DragArea, DragPiece, PictureTile, PieceGap, StageLayout, useEnding, useStageSize, type Drop, type Grid, type StageProps } from '@zero1/engine-sdk';
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react';
+import { DragArea, DragPiece, PictureTile, PieceGap, StageLayout, useEnding, useShownSteps, useStageSize, type Drop, type Grid, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import './drag-drop.css';
 import { helpWith, isAside } from './help.ts';
@@ -13,7 +13,17 @@ import { useNames } from './voice.ts';
 
 type Piece = DragRound['pieces'][number];
 
+/** Milliseconds between two pictures that go to their places when the answer is shown. */
+const NEXT = 1100;
+
 const pieceOn = (stage: HTMLElement, id: string) => stage.querySelector(`[data-piece="${CSS.escape(id)}"]`)!;
+
+/** A hint is about one picture. When that is in its place, everybody thinks again. */
+function useHint(hint: number, placed: number): number {
+  const [asked, setAsked] = useState({ hint, placed });
+  if (asked.hint !== hint) setAsked({ hint, placed });
+  return asked.placed === placed ? asked.hint : 0;
+}
 
 export function Stage({ round: planned, env, api }: StageProps<DragConfig, DragRound>) {
   /** Two things with the same shadow may change their places. */
@@ -33,11 +43,33 @@ export function Stage({ round: planned, env, api }: StageProps<DragConfig, DragR
   const names = useNames(env, api);
   useEnding(placed.length === targets.length, isHeard, env, api);
 
-  const found = env.reveal ? pieces.flatMap(({ id, targetId }) => (targetId ? id : [])) : placed;
+  const rest = targets.flatMap(({ id }) => pieces.filter((piece) => piece.targetId === id && !placed.includes(piece.id)));
+  const shown = useShownSteps(rest.length, NEXT, env);
+  const found = [...placed, ...rest.slice(0, shown).map(({ id }) => id)];
+  const tellShown = useEffectEvent(() => {
+    api.sfx('drop');
+    names.sayUnlessBusy(...wordsOf(rest[shown - 1]!));
+  });
+  useEffect(() => {
+    if (shown > 0) tellShown();
+  }, [shown]);
+
   const isDone = found.length === targets.length;
-  const help = helpWith(round, found, env.hint, inMind);
+  const hint = useHint(env.hint, placed.length);
+  const help = helpWith(round, found, hint, inMind);
   const { resource } = env;
   const nameOf = (id: string) => t(resource(id)?.name);
+  /** What is said about a picture in its place: its name, and that of its partner. */
+  const wordsOf = ({ resourceId, targetId }: Piece) => (mode === 'pairs' ? [resourceId, targets.find(({ id }) => id === targetId)!.resourceId] : [resourceId]);
+  const tellHint = useEffectEvent(() => {
+    const piece = pieces.find(({ id }) => id === help.pieceId);
+    const thing = spoken(resource(piece?.resourceId ?? '')?.name);
+    // Without a name the companion has words of its own.
+    if (thing) void api.say(spoken(help.placesFor(piece!.id).length > 1 ? S.either : S.here, { thing }));
+  });
+  useEffect(() => {
+    if (env.hint > 0) tellHint();
+  }, [env.hint]);
 
   const drop = ({ pieceId, targetId, target }: Drop) => {
     const piece = pieces.find(({ id }) => id === pieceId)!;
@@ -57,15 +89,14 @@ export function Stage({ round: planned, env, api }: StageProps<DragConfig, DragR
     api.sparkle(target);
     if (isTwin) setRound(exchange(round, pieceId, targetId));
     setPlaced([...placed, pieceId]);
-    const partner = targets.find(({ id }) => id === targetId)!.resourceId;
-    const toSay = mode === 'pairs' ? [piece.resourceId, partner] : [piece.resourceId];
+    const toSay = wordsOf({ ...piece, targetId });
     if (placed.length + 1 < targets.length) void names.say(...toSay);
     else void names.sayLast(...toSay).then(() => setHeard(true));
   };
   const pick = (pieceId: string) => {
     setInMind(pieceId);
     // The name of a picture is the word that a beginning reader looks for. Only with a hint it is said before it was found.
-    if (mode !== 'words' || env.hint > 0) void names.say(pieces.find(({ id }) => id === pieceId)!.resourceId);
+    if (mode !== 'words' || hint > 0) void names.say(pieces.find(({ id }) => id === pieceId)!.resourceId);
   };
 
   const labelOf = ({ id, resourceId }: Piece) => nameOf(resourceId) || t(S.picture, { n: n(pieces.findIndex((each) => each.id === id) + 1) });
@@ -98,7 +129,7 @@ export function Stage({ round: planned, env, api }: StageProps<DragConfig, DragR
       waitAt: plan!.direction === 'row' && i >= cols * (rows - 1) ? 0 : 1,
       resource: resource(resourceId),
       named,
-      hint: env.hint > 1 && !isFound && possible?.[0] === id,
+      hint: hint > 1 && !isFound && possible?.[0] === id,
       quiet: possible !== null && !isFound && !possible.includes(id),
       children: settled,
     };

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { forLevel } from '@zero1/core';
-import { FitText, useChoices, useEnding, usePress, type StageProps } from '@zero1/engine-sdk';
+import { FitText, UNKNOWN, useChoices, useEnding, usePress, type StageProps } from '@zero1/engine-sdk';
 import { useT } from '@zero1/i18n';
 import { Clock } from './Clock.tsx';
 import { momentAt } from './day.ts';
@@ -11,7 +11,6 @@ import type { ClockConfig } from './logic.ts';
 import { Cake, Table, type Shape } from './parts.tsx';
 import type { Desk } from './room.ts';
 import { answerOf, type LaterRound } from './rounds.ts';
-import { S } from './strings.ts';
 import { Tiles, TRAYS } from './Tiles.tsx';
 import { useBell } from './useBell.ts';
 import { useCheck } from './useCheck.ts';
@@ -130,10 +129,10 @@ function Goal({ answer, isOver, isDay, onTouch }: { answer: number; isOver: bool
   const press = usePress<HTMLButtonElement>(onTouch);
   return (
     <div className="ck-goal" data-over={isOver || undefined}>
-      <button type="button" className="ck-goal-picture" aria-label={t(S.unknown)} {...press}>
+      <button type="button" className="ck-goal-picture" aria-label={t(UNKNOWN)} {...press}>
         <svg viewBox="0 0 100 104" aria-hidden><DayPicture time={answer} moment={momentAt(answer)} rim="#FFD84F" /></svg>
       </button>
-      <span className="ck-goal-time" dir="ltr">{isOver ? <Digits time={answer} isDay={isDay} /> : <b>{t(S.unknown)}</b>}</span>
+      <span className="ck-goal-time" dir="ltr">{isOver ? <Digits time={answer} isDay={isDay} /> : <b>{t(UNKNOWN)}</b>}</span>
     </div>
   );
 }

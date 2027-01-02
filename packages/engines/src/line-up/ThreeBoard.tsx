@@ -12,7 +12,7 @@ const PLACES = gridPlaces(3, 3);
 const MIDDLE = 4;
 
 /** Nine hollows in a tray. */
-export function ThreeBoard({ match, rules, size, placeName, api }: BoardProps) {
+export function ThreeBoard({ match, rules, size, isHeld, placeName, api }: BoardProps) {
   const t = useT();
   const places = usePlaces(PLACES, MIDDLE);
   const { state, names, moves, tip, last, outcome, turn } = match;
@@ -22,7 +22,7 @@ export function ThreeBoard({ match, rules, size, placeName, api }: BoardProps) {
     if (!match.play(cell) && state.cells[cell] !== EMPTY) refuse(button.firstElementChild!, api);
   });
   return (
-    <div className="lu-tray" role="group" aria-label={t(S.board)} style={{ '--c': `${size.width / 3.3}px` } as CSSProperties} data-open={moves.length > 0 || undefined} data-invite={(match.count === 0 && moves.length > 0 && tip === null) || undefined}>
+    <div className="lu-tray" role="group" aria-label={t(S.board)} style={{ '--c': `${size.width / 3.3}px` } as CSSProperties} data-open={moves.length > 0 || undefined} data-held={isHeld || undefined} data-invite={(match.count === 0 && moves.length > 0 && tip === null) || undefined}>
       {PLACES.map((_, cell) => {
         const held = state.cells[cell]!;
         const side = held === EMPTY ? null : (Number(held) as Side);

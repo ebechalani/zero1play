@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { FitText, heard, Picture, Tile, useChoices, useEnding, usePress, useStageSize, type StageApi, type StageEnv } from '@zero1/engine-sdk';
+import { cx } from '@zero1/ui';
+import { FitText, heard, Picture, Tile, useChoices, useEnding, useLater, usePress, useStageSize, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { walkWithArrows } from '@zero1/engine-sdk/layout/arrows.ts';
 import { useLocale } from '@zero1/i18n';
+import { useSaidAnswer } from './answers.ts';
 import { Ask, useQuestion } from './Ask.tsx';
 import { layoutOf, spotAt } from './layout.ts';
 import type { NameRound } from './logic.ts';
@@ -31,16 +33,17 @@ export function NameStage({ round: { world, thingId, answer, choices: places, pi
   });
   useEnding(choices.isSolved, isTold, env, api);
   const isOpen = !choices.isSolved && !env.reveal;
-  const question = useQuestion({ spoken: thing ? questionFor(thing, lang, spoken) : '', isOpen, env, api });
+  const hasPictures = pictures || env.hint > 0;
+  const answers = hasPictures ? [] : places.map((place) => wordsFor(world, place, spoken));
+  const question = useQuestion({ spoken: thing ? questionFor(thing, lang, spoken) : '', answers, isOpen, env, api });
+  useSaidAnswer(spoken(S.shown, { text: wordsFor(world, answerId, spoken) }), env, api);
 
   const [ghost, setGhost] = useState<{ place: PlaceId; key: number } | null>(null);
-  useEffect(() => {
-    if (!ghost) return;
-    const timer = setTimeout(() => setGhost(null), GHOST / env.speed);
-    return () => clearTimeout(timer);
-  }, [ghost, env.speed]);
+  const { later } = useLater(env.held);
+  useEffect(() => (ghost ? later(() => setGhost(null), GHOST / env.speed) : undefined), [ghost, later, env.speed]);
   const choose = (place: PlaceId, tile: HTMLElement) => {
     if (!isOpen || env.paused) return;
+    question.stop();
     choices.choose(place, tile);
     if (place === answerId) return;
     void api.say(spoken(S.thatIs, { place: wordsFor(world, place, spoken) }));
@@ -48,16 +51,16 @@ export function NameStage({ round: { world, thingId, answer, choices: places, pi
   };
 
   const layout = useMemo(() => layoutOf(world), [world]);
-  const hasPictures = pictures || env.hint > 0;
   const plan = planName(size, places.length, hasPictures, env.scale, world.person !== null && world.marks.length > 0);
   const frame = frameOf(layout, plan.scene.width, plan.scene.height);
   const spot = spotAt(layout, answer);
-  const { touched, onPointerUp } = useTouched({ layout, frame, person: world.person, env, api });
+  const { touched, onPointerUp } = useTouched({ layout, frame, person: world.person, onTouched: question.stop, env, api });
 
   const [hops, setHops] = useState(0);
   const pressThing = usePress(() => {
     if (!thing || env.paused) return;
     setHops(hops + 1);
+    question.stop();
     void api.playSound(thing).then((wasHeard) => { if (!wasHeard) void api.sayResource(thing); });
   });
   const isFound = !isOpen;
@@ -85,8 +88,8 @@ export function NameStage({ round: { world, thingId, answer, choices: places, pi
             </div>
           </div>
           <div role="group" aria-label={t(S.answers)} className="wh-answers" style={{ gap: plan.gap, gridTemplateColumns: `repeat(${plan.cols}, ${plan.tile.width}px)` }}>
-            {places.map((place) => (
-              <Tile key={place} size={plan.tile} state={choices.stateOf(place)} label={wordsFor(world, place, t)} className="wh-answer" onPress={(tile) => choose(place, tile)}>
+            {places.map((place, i) => (
+              <Tile key={place} size={plan.tile} state={choices.stateOf(place)} label={wordsFor(world, place, t)} className={cx('wh-answer', question.answer === i && 'wh-answer-heard')} onPress={(tile) => choose(place, tile)}>
                 <span className="wh-answer-row" data-stacked={plan.isStacked || undefined}>
                   {hasPictures && <Mini world={world} place={place === answerId ? answer : place} width={plan.mini.width} height={plan.mini.height} />}
                   <FitText className="wh-answer-words">{wordsFor(world, place, t)}</FitText>

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { At, Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 const Paints = () => (
   <defs>
@@ -118,7 +118,7 @@ function Cages() {
   );
 }
 
-const Cover = ({ config, pictures, show }: CoverProps) => {
+const Board = ({ config, pictures, show }: CoverProps) => {
   const { signs, cages } = config as { signs?: string; cages?: boolean };
   // Real pictures lie above the drawing, in the squares of the same board.
   if (!cages && signs === 'pictures' && pictures.length >= 4) return <Pictures pictures={pictures} show={show} />;
@@ -130,22 +130,23 @@ const Cover = ({ config, pictures, show }: CoverProps) => {
   );
 };
 
-/** The drawing with nothing in its squares, and the pictures of this game on top. Measured in the 120 × 80 of a scene. */
+/** The drawing with nothing in its squares, and the pictures of this game on top. */
 function Pictures({ pictures, show }: Pick<CoverProps, 'pictures' | 'show'>) {
-  const u = (length: number) => `${length / 1.2}cqw`;
-  const box = (cx: number, cy: number, side: number) => ({ position: 'absolute', left: u(26 + cx - side / 2), top: u(6 + cy - side / 2), width: u(side), height: u(side) }) as const;
   return (
-    <span style={{ position: 'absolute', left: 0, top: `calc(50% - ${u(40)})`, width: u(120), height: u(80) }}>
+    <>
       <Scene>
         <Paints />
         <Blocks draw={() => null} />
       </Scene>
       {ROWS.flatMap((signs, row) =>
-        signs.map((sign, col) => sign > 0 && <span key={`${row}${col}`} style={box(x(col) + PLACE / 2 - 0.2, y(row) + PLACE / 2 - 0.2, 12.4)}>{show(pictures[sign - 1])}</span>),
+        signs.map((sign, col) => sign > 0 && <At key={`${row}${col}`} x={26 + x(col) + PLACE / 2 - 0.2} y={6 + y(row) + PLACE / 2 - 0.2} size={12.4}>{show(pictures[sign - 1])}</At>),
       )}
-      <span style={{ ...box(NEXT.x, NEXT.y - 0.4, 17.5), rotate: '-10deg' }}>{show(pictures[3])}</span>
-    </span>
+      <At x={26 + NEXT.x} y={6 + NEXT.y - 0.4} size={17.5} tilt={-10}>{show(pictures[3])}</At>
+    </>
   );
 }
+
+/** The whole board, with the sign that is on its way. */
+const Cover = (props: CoverProps) => <Look x={57} y={42} width={88}><Board {...props} /></Look>;
 
 export const cover: EngineCover = { icon: 'sudoku', Cover };

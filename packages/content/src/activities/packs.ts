@@ -10,7 +10,7 @@ export interface PackSeed {
   lesson: { id: string; title: ReturnType<typeof text>; description: ReturnType<typeof text> };
 }
 
-const VEHICLES = ['car', 'bus', 'bicycle', 'train', 'airplane', 'boat', 'helicopter', 'truck', 'ambulance', 'fire-truck', 'tractor'];
+const VEHICLES = ['car', 'bus', 'bicycle', 'train', 'airplane', 'boat', 'submarine', 'helicopter', 'truck', 'ambulance', 'fire-truck', 'tractor'];
 const PARTS = ['gear', 'battery', 'motor', 'wheel', 'light-bulb', 'robot-arm', 'antenna', 'switch', 'magnet', 'screwdriver', 'sensor'];
 const FARM_ANIMALS = ['cow', 'horse', 'sheep', 'hen', 'duck', 'goat', 'donkey', 'rabbit'];
 
@@ -123,7 +123,7 @@ export const PACKS: PackSeed[] = [
       { id: 'numbers-hear-1-10', template: 'listen-pick', ages: [4, 6], skills: ['number-recognition'], title: text('Hear 1 to 10', 'Écoute les nombres de 1 à 10', 'لِنَسْتَمِعْ مِنْ 1 إِلَى 10'), resources: range('number-', 1, 10), background: 'bg-kingdom' },
       { id: 'numbers-hear-11-20', template: 'listen-pick', ages: [5, 8], skills: ['number-recognition'], title: text('Hear 11 to 20', 'Écoute les nombres de 11 à 20', 'لِنَسْتَمِعْ مِنْ 11 إِلَى 20'), resources: range('number-', 11, 20), background: 'bg-kingdom' },
       { id: 'numbers-words', template: 'word-to-picture', ages: [6, 9], level: 2, skills: ['number-recognition', 'reading-words'], title: text('Read the numbers', 'Lis les nombres', 'لِنَقْرَأِ الْأَعْدَاد'), resources: range('number-', 1, 20), background: 'bg-kingdom' },
-      { id: 'numbers-count-20', template: 'count-objects', ages: [5, 8], level: 3, skills: ['count-to-20'], title: text('Count up to 20', "Compte jusqu'à 20", 'لِنَعُدَّ حَتَّى 20'), resources: ['star', 'coin', 'flower', 'balloon'], background: 'bg-kingdom' },
+      { id: 'numbers-count-20', template: 'count-objects', ages: [5, 8], level: 3, skills: ['count-to-20'], title: text('Count up to 20', "Compte jusqu'à 20", 'لِنَعُدَّ حَتَّى 20'), resources: ['star', 'coin', 'flower', 'balloon'], background: 'bg-kingdom', preset: { levels: { 1: { min: 6, max: 12 }, 2: { min: 9, max: 16 }, 3: { min: 11, max: 20 } } } },
       { id: 'numbers-collect', template: 'count-tap', ages: [4, 8], level: 2, skills: ['count-to-10', 'number-recognition'], title: text('Collect just enough', "Ramasse juste ce qu'il faut", 'لِنَجْمَعْ مَا يَكْفِي'), resources: ['coin', 'cookie', 'cherry'], background: 'bg-kingdom' },
       { id: 'numbers-add', template: 'first-additions', ages: [5, 9], level: 2, skills: ['addition-to-10'], title: text('Put them together', 'Réunis-les', 'لِنَضُمَّهَا مَعًا'), resources: ['ball', 'balloon', 'apple'], background: 'bg-kingdom' },
       { id: 'numbers-take-away', template: 'first-subtractions', ages: [6, 9], level: 2, skills: ['subtraction-to-10'], title: text('How many stay?', 'Combien en reste-t-il ?', 'كَمْ يَبْقَى؟'), resources: ['butterfly', 'ladybug', 'bee'], background: 'bg-kingdom' },
@@ -209,7 +209,7 @@ export const PACKS: PackSeed[] = [
     resources: [],
     activities: [
       { id: 'kg1-who-is-it', template: 'listen-pick', ages: [3, 4], skills: ['listening-vocabulary'], background: 'bg-farm', title: text('Who is it?', 'Qui est-ce ?', 'مَنْ هٰذَا؟'), resources: ['cat', 'dog', 'cow', 'fish', 'duck', 'rabbit'] },
-      { id: 'kg1-red-or-yellow', template: 'two-groups', ages: [3, 5], skills: ['colours', 'sort-by-attribute'], background: 'bg-valley', title: text('Red or yellow?', 'Rouge ou jaune ?', 'أَحْمَرُ أَمْ أَصْفَر؟'), resources: ['apple', 'strawberry', 'cherry', 'tomato', 'banana', 'lemon', 'star', 'chick'], preset: { attributeId: 'color', levels: { 3: { count: 6 } } } },
+      { id: 'kg1-red-or-yellow', template: 'two-groups', ages: [3, 5], skills: ['colours', 'sort-by-attribute'], background: 'bg-valley', title: text('Red or yellow?', 'Rouge ou jaune ?', 'أَحْمَرُ أَمْ أَصْفَر؟'), resources: ['apple', 'strawberry', 'cherry', 'tomato', 'ladybug', 'banana', 'lemon', 'star', 'chick', 'sun'], preset: { attributeId: 'color', levels: { 3: { count: 8 } } } },
       { id: 'kg1-my-shadow', template: 'match-shadows', ages: [3, 4], skills: ['matching'], background: 'bg-classroom', title: text('Find my shadow', 'Trouve mon ombre', 'أَيْنَ ظِلِّي؟'), resources: ['cat', 'duck', 'car', 'tree', 'teddy-bear', 'house', 'fish'] },
       { id: 'kg1-first-pairs', template: 'memory-pictures', ages: [3, 4], skills: ['visual-memory'], background: 'bg-classroom', title: text('My first pairs', 'Mes premières paires', 'أَوَّلُ لُعْبَةِ ذَاكِرَة'), resources: ['ball', 'teddy-bear', 'kite', 'balloon', 'drum', 'car', 'umbrella', 'duck'] },
       { id: 'kg1-fill-the-basket', template: 'count-tap', ages: [3, 5], skills: ['count-to-5'], background: 'bg-farm', title: text('Fill the basket', 'Remplis le panier', 'لِنَمْلَأِ السَّلَّة'), resources: ['apple', 'banana', 'strawberry'] },

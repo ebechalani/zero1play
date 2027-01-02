@@ -15,7 +15,7 @@ export function Stage(props: StageProps<FootballConfig, FootballRound>) {
   const [kept, setKept] = useState<ShapeName[]>();
   const place = useMemo(() => (size.width > 0 && size.height > 0 ? placeIn(size, kept) : null), [size, kept]);
   return (
-    <div ref={stage} className="fb-stage">
+    <div ref={stage} className="fb-stage" data-still={props.env.held || undefined}>
       {place && <Shape key={place.shape} {...props} place={place} onSolved={() => setKept([place.shape])} />}
     </div>
   );

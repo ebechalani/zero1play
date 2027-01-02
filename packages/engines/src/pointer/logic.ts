@@ -1,7 +1,7 @@
 import type { ConfigIssue, EngineLogic, Idea, LocalizedText } from '@zero1/core';
 import { z } from 'zod';
 import { setLevel, startingConfig, zIds, zLevels } from '../kit/config.ts';
-import { allNamed, isPicture, text, tooFew } from '../kit/pictures.ts';
+import { allNamed, available, isPicture, text, tooFew } from '../kit/pictures.ts';
 import { families, isCover, LEAST, MOST, OWN, planRounds, type PointerRound } from './plan.ts';
 
 export const MODES = ['touch', 'wipe', 'tap', 'double', 'sides', 'zoom', 'both-hands'] as const;
@@ -35,8 +35,8 @@ export type { PointerRound };
 
 const INSTRUCTIONS: Record<Mode, LocalizedText> = {
   touch: text('Touch the friends. They want to play!', 'Touche les amis : ils veulent jouer !', 'لِنَلْمِسِ الْأَصْدِقَاءَ، فَهُمْ يُرِيدُونَ اللَّعِب!'),
-  wipe: text('Who is hiding? Wipe everything away!', 'Qui se cache ? Balaie tout !', 'مَنْ يَخْتَبِئُ هُنَا؟ لِنَمْسَحْ كُلَّ شَيْء!'),
-  tap: text('Who is hiding? Click everything away!', 'Qui se cache ? Clique partout !', 'مَنْ يَخْتَبِئُ هُنَا؟ لِنَنْقُرْ فَوْقَ كُلِّ قِطْعَة!'),
+  wipe: text('What is hiding? Wipe everything away!', 'Qu’est-ce qui se cache ? Balaie tout !', 'مَا الَّذِي يَخْتَبِئُ هُنَا؟ لِنَمْسَحْ كُلَّ شَيْء!'),
+  tap: text('What is hiding? Click everything away!', 'Qu’est-ce qui se cache ? Clique partout !', 'مَا الَّذِي يَخْتَبِئُ هُنَا؟ لِنَنْقُرْ فَوْقَ كُلِّ قِطْعَة!'),
   double: text('Click twice, quickly: knock, knock!', 'Clique deux fois, très vite : toc, toc !', 'نَنْقُرُ مَرَّتَيْنِ بِسُرْعَة: طَقْ طَقْ!'),
   sides: text('Which basket? Press left or right.', 'Quel panier ? Appuie à gauche ou à droite.', 'أَيُّ سَلَّة؟ نَضْغَطُ يَسَارًا أَوْ يَمِينًا.'),
   zoom: text('Look closer. What is sparkling?', 'Regarde de plus près. Qu’est-ce qui brille ?', 'لِنَنْظُرْ عَنْ قُرْب. مَا الَّذِي يَلْمَع؟'),
@@ -48,6 +48,13 @@ const UNUSED = text(
   'Cette façon de jouer se passe d’images. Celles que vous avez choisies n’apparaissent pas dans le jeu.',
   'هذه الطريقة في اللعب بلا صور، فلن تظهر الصور المختارة في اللعبة.',
 );
+
+const onlyOnce = (wanted: number, have: number) =>
+  text(
+    `A round should look for ${wanted} things, but there are only ${have} pictures, and nothing is looked for twice. Add more pictures.`,
+    `Une manche devrait faire chercher ${wanted} objets, mais il n’y a que ${have} images, et rien n’est cherché deux fois. Ajoutez des images.`,
+    `المطلوب البحث عن أشياء عددها ${wanted} في الجولة، لكن عدد الصور ${have} فقط، ولا يُبحث عن الشيء نفسه مرتين. أضف صورًا أخرى.`,
+  );
 
 export const pointer: EngineLogic<PointerConfig, PointerRound> = {
   id: 'pointer',
@@ -156,8 +163,12 @@ export const pointer: EngineLogic<PointerConfig, PointerRound> = {
     },
   ],
 
-  validate: ({ mode, items }, ctx): ConfigIssue[] => {
-    if (mode !== 'both-hands') return tooFew(items, ctx, LEAST[mode]);
+  validate: ({ mode, items, levels }, ctx): ConfigIssue[] => {
+    if (mode !== 'both-hands') {
+      const have = available(items, ctx).length;
+      const wanted = mode === 'zoom' ? Math.max(...Object.values(levels).map(({ count }) => count ?? 0)) : 0;
+      return [...tooFew(items, ctx, LEAST[mode]), ...(have > 0 && wanted > have ? [{ level: 'warning' as const, slotId: 'items', message: onlyOnce(wanted, have) }] : [])];
+    }
     return items.length > 0 ? [{ level: 'warning', slotId: 'items', message: UNUSED }] : [];
   },
   plan: planRounds,
@@ -177,7 +188,7 @@ export const pointer: EngineLogic<PointerConfig, PointerRound> = {
       ideas.push(idea('touch', 'touch-the-animals', animals, 0.45, text('Hello, little friends', 'Bonjour, petits amis', 'مَرْحَبًا يَا أَصْدِقَاءَنَا الصِّغَار'), text('Animals that small children can touch.', 'Des animaux à toucher, pour les plus petits.', 'حيوانات يلمسها الصغار.')));
     }
     if (pictures.length > 2) {
-      ideas.push(idea('wipe', 'wipe-it-clean', pictures, 0.4, text('Who is hiding there?', 'Qui se cache là ?', 'مَنْ يَخْتَبِئُ هُنَاك؟'), text('Every picture can hide.', 'Chaque image peut se cacher.', 'يمكن إخفاء كل صورة.')));
+      ideas.push(idea('wipe', 'wipe-it-clean', pictures, 0.4, text('What is hiding there?', 'Qu’est-ce qui se cache là ?', 'مَا الَّذِي يَخْتَبِئُ هُنَاك؟'), text('Every picture can hide.', 'Chaque image peut se cacher.', 'يمكن إخفاء كل صورة.')));
     }
     if (families(pictures).length > 1) {
       ideas.push(idea('sides', 'left-or-right-button', pictures, 0.35, text('Left or right?', 'À gauche ou à droite ?', 'يَسَارًا أَمْ يَمِينًا؟'), text('There are two groups to tell apart.', 'Il y a deux groupes à distinguer.', 'هناك مجموعتان يمكن التمييز بينهما.')));

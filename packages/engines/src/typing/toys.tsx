@@ -8,6 +8,9 @@ import type { Dots, Falling } from './logic.ts';
 export const PAINTS: readonly ToyColor[] = ['coral', 'blue', 'yellow', 'purple', 'leaf', 'orange', 'turquoise', 'pink'];
 export const paintOf = (index: number) => PAINTS[index % PAINTS.length];
 
+/** Milliseconds from the sound of a right answer to the voice, so that they do not talk across each other. */
+export const LANDING = 450;
+
 /** Holds the thing below it. Its colours come from the paint around it. */
 export function Carrier({ kind }: { kind: Falling['carrier'] }) {
   return (

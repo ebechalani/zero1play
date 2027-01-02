@@ -27,6 +27,17 @@ function* pitches(seeds: number[]): Generator<{ round: FootballRound; shape: Sha
 }
 const ALL = [...pitches([1, 2, 3])];
 
+describe('the sentence of the friend', () => {
+  it('speaks of the side only in rounds in which the way is blocked', () => {
+    const config = football.schema.parse({});
+    const sentences = plan(3, 1).map((round) => football.instructions(config, 3, round).en!.includes('side'));
+    expect(sentences).toEqual([false, true, false, true, false]);
+  });
+  it('and there is such a round even when a teacher wishes for a single shot', () => {
+    expect(plan(3, 1, { levels: { 3: { rounds: 1 } } }).map(({ board }) => board)).toEqual([true]);
+  });
+});
+
 describe('every shot', () => {
   it('can be scored in the way that help shows, wherever the keeper is on his walk', () => {
     for (const { pitch, good, level, name } of ALL) {

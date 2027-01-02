@@ -1,8 +1,7 @@
 // Plays one small world: takes the touches, tells what happened, counts, helps, shows the solution and ends the round.
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import { heard, useEnding, type StageApi, type StageEnv } from '@zero1/engine-sdk';
+import { heard, useEnding, useLater, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale, type Phrase } from '@zero1/i18n';
-import { useLater } from '../tower/useLater.ts';
 import { guideOf, type Answer, type Machine } from './machine.ts';
 import { playStep } from './sounds.ts';
 import type { Words } from './strings.ts';
@@ -82,7 +81,7 @@ export function useLab<State>({ env, api, machine, guided, words, task, lasts, r
   const now = useRef({ state: machine.start, doing: null as string | null, waiting: [] as string[], best: Infinity, n: 0 });
 
   // When the round is over, the player pauses as well, but the world may go on being glad.
-  const isFrozen = env.paused && !env.reveal && !isHeard;
+  const isFrozen = env.held || (env.paused && !env.reveal && !isHeard);
   const { later, forgetAll } = useLater(isFrozen);
   /** For what only the pictures need. The solution does not call that off. */
   const picture = useLater(isFrozen);

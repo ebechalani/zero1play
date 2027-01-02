@@ -1,4 +1,4 @@
-import { createRng, EMPTY_CATALOG, LANGS, type Difficulty } from '@zero1/core';
+import { createRng, EMPTY_CATALOG, LANGS, slotsIn, type Difficulty } from '@zero1/core';
 import { describe, expect, it } from 'vitest';
 import { ALBUM, PICTURE_IDS } from './album.ts';
 import { fieldsOf } from './fields.ts';
@@ -34,6 +34,13 @@ describe('the rounds', () => {
   it('have something to draw with, even without a single tool in the settings', () => {
     const [round] = roundsOf({ levels: { 1: { tools: ['eraser'] } } }, 1);
     expect(round).toMatchObject({ tools: ['paint', 'eraser'] });
+  });
+  it('offer teachers places for pictures only where they are used, and say when a scene would be missing', () => {
+    const placesOf = (mode: string) => slotsIn(logic, logic.schema.parse({ mode })).map(({ id }) => id);
+    expect(MODES.map(placesOf)).toEqual([['stamps', 'scenes'], [], ['stamps'], []]);
+    const config = (mode: string, sceneIds: string[] = []) => logic.schema.parse({ mode, paper: 'scene', sceneIds });
+    expect(MODES.map((mode) => logic.validate!(config(mode), { catalog: EMPTY_CATALOG, resource: () => undefined } as never).length)).toEqual([1, 0, 1, 1]);
+    expect(logic.validate!(config('free', ['bg-farm']), { catalog: EMPTY_CATALOG, resource: () => undefined } as never)).toEqual([]);
   });
   it('get harder: more colours, more tools, more mirrors', () => {
     expect(LEVELS.map((level) => roundsOf({ mode: 'mirror' }, level)[0])).toMatchObject(PARTS.map((parts) => ({ parts })));

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { DragArea, DragPiece, heard, Picture, PictureTile, PieceGap, PieceGrid, Tile, useEnding, useStageSize, type Drop, type StageEnv, type StageProps } from '@zero1/engine-sdk';
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react';
+import { DragArea, DragPiece, heard, Picture, PictureTile, PieceGap, PieceGrid, Tile, useEnding, useLater, useShownSteps, useStageSize, type Drop, type StageApi, type StageEnv, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { Basket } from './Basket.tsx';
 import { deal } from './deal.ts';
@@ -14,9 +14,9 @@ import { sayName } from './voice.ts';
 
 type Piece = SortingRound['pieces'][number];
 
-export function Stage({ round, env, api }: StageProps<SortingConfig, SortingRound>) {
+export function Stage({ round, roundIndex, env, api }: StageProps<SortingConfig, SortingRound>) {
   const { baskets, pieces } = round;
-  const { t, n, lang } = useLocale();
+  const { t, n, lang, spoken, listOf } = useLocale();
   const stage = useRef<HTMLDivElement>(null);
   const size = useStageSize(stage);
   const plan = useRoom(stage, size, round, env);
@@ -27,18 +27,41 @@ export function Stage({ round, env, api }: StageProps<SortingConfig, SortingRoun
   const [isHeard, setHeard] = useState(false);
   useEnding(sorted.length === pieces.length, isHeard, env, api);
 
-  const inside = useRevealed(sorted, pieces, env);
+  const inside = useRevealed(sorted, round, env, api);
   const { shelf, line } = deal(pieces.map(({ id }) => id), plan ? plan.shelf.cols * plan.shelf.rows : 0, inside);
   const isDone = sorted.length === pieces.length;
   const onShelf = shelf.filter((id) => id !== null);
   /** What a hint is about: the piece somebody got stuck with, or the first one. */
-  const hinted = env.hint > 0 && !env.reveal ? (onShelf.find((id) => id === inMind) ?? onShelf[0]) : undefined;
-  const possible = hinted === undefined ? null : basketsFor(round, hinted, env.hint);
+  const hint = useHint(env.hint, sorted.length);
+  const hinted = hint > 0 && !env.reveal ? (onShelf.find((id) => id === inMind) ?? onShelf[0]) : undefined;
+  const possible = hinted === undefined ? null : basketsFor(round, hinted, hint);
 
   const { resource } = env;
   const pieceOf = (id: string) => pieces.find((piece) => piece.id === id)!;
   const labelOf = ({ id, resourceId }: Piece) => t(resource(resourceId)?.name) || t(S.picture, { n: n(pieces.findIndex((each) => each.id === id) + 1) });
   const bodyOf = (basket: Element) => basket.querySelector('.sort-body');
+
+  const tellHint = useEffectEvent(() => {
+    if (hinted === undefined || possible === null) return;
+    const thing = spoken(resource(pieceOf(hinted).resourceId)?.name);
+    const [a, b] = baskets.filter(({ id }) => possible.includes(id)).map(({ label }) => spoken(label));
+    // Without names the companion has words of its own.
+    if (thing && a && (b || possible.length === 1)) void api.say(spoken(b ? S.oneOf : S.only, { thing, a, b: b ?? '' }));
+  });
+  useEffect(() => {
+    if (env.hint > 0) tellHint();
+  }, [env.hint]);
+
+  const { later } = useLater(env.held);
+  const introduce = useEffectEvent(() => {
+    const names = baskets.map(({ label }) => spoken(label)).filter(Boolean);
+    if (names.length > 0 && inMind === null && !env.reveal) void api.say(listOf(names));
+  });
+  useEffect(() => {
+    // Not everybody can read what stands on the baskets. It is said once, after the question.
+    if (roundIndex === 0) return later(introduce, 0);
+  }, [later, roundIndex]);
+
   const pieceNow = (id: string) => stage.current!.querySelector(`[data-piece="${CSS.escape(id)}"]`);
 
   const drop = ({ pieceId, targetId, target }: Drop) => {
@@ -86,8 +109,8 @@ export function Stage({ round, env, api }: StageProps<SortingConfig, SortingRoun
         row={{ isFirst: i % plan!.baskets.cols === 0, isLast: i === baskets.length - 1 || (i + 1) % plan!.baskets.cols === 0 }}
         tag={plan!.tag}
         room={pieces.filter(({ basketId }) => basketId === id).length}
-        accepts={(pieceId) => basketsFor(round, pieceId, env.hint).includes(id)}
-        hint={env.hint > 1 && possible?.includes(id) === true}
+        accepts={(pieceId) => basketsFor(round, pieceId, hint).includes(id)}
+        hint={hint > 1 && possible?.includes(id) === true}
         quiet={possible !== null && !possible.includes(id)}
         onTouch={(pieceId) => {
           if (env.paused || env.reveal) return;
@@ -157,19 +180,39 @@ function lineStyle(line: Line | null, waiting: number): CSSProperties | undefine
   return { '--line-size': `${line.size}px`, '--line-step': `${line.step}px`, '--line-length': `${line.length}px`, '--line-start': `${start}px` } as CSSProperties;
 }
 
-/** Milliseconds between two things that go into their baskets when the answer is shown. */
-const NEXT = 140;
+/** A hint is about one thing. When that lies in its basket, everybody thinks again. */
+function useHint(hint: number, sorted: number): number {
+  const [asked, setAsked] = useState({ hint, sorted });
+  if (asked.hint !== hint) setAsked({ hint, sorted });
+  return asked.sorted === sorted ? asked.hint : 0;
+}
 
-/** What lies in the baskets: whatever was sorted, and when the answer is shown everything else as well, one after the other. */
-function useRevealed(sorted: readonly string[], pieces: readonly Piece[], { reveal, reducedMotion, speed }: StageEnv): readonly string[] {
-  const [count, setCount] = useState(0);
-  const rest = pieces.map(({ id }) => id).filter((id) => !sorted.includes(id));
-  const isMoving = reveal && !reducedMotion && count < rest.length;
+/** Milliseconds between two things that go into their baskets when the answer is shown: a basket with only one thing has to say its whole name. */
+const NEXT = 900;
+
+/** What lies in the baskets: whatever was sorted, and when the answer is shown everything else as well. One basket is filled after the other, and says its name. */
+function useRevealed(sorted: readonly string[], { baskets, pieces }: SortingRound, env: StageEnv, api: StageApi): readonly string[] {
+  const rest = baskets.flatMap(({ id }) => pieces.filter((piece) => piece.basketId === id && !sorted.includes(piece.id)));
+  const count = useShownSteps(rest.length, NEXT, env);
+  const named = useRef('');
+  /** The names wait for one another: behind the words of the friend each new one would take the place of the one before. */
+  const names = useRef<Promise<unknown>>(Promise.resolve());
+  const isOn = useRef(false);
   useEffect(() => {
-    if (!isMoving) return;
-    const timer = setTimeout(() => setCount(count + 1), count === 0 ? 0 : NEXT / speed);
-    return () => clearTimeout(timer);
-  }, [isMoving, count, speed]);
-  if (!reveal) return sorted;
-  return [...sorted, ...(reducedMotion ? rest : rest.slice(0, count))];
+    isOn.current = true;
+    return () => void (isOn.current = false);
+  }, []);
+  const tell = useEffectEvent(() => {
+    api.sfx('drop');
+    // A slow computer leaves out steps, so the first thing of a basket may never have been the last one.
+    const { basketId } = rest[count - 1];
+    if (named.current === basketId) return;
+    named.current = basketId;
+    const { label } = baskets.find(({ id }) => id === basketId)!;
+    names.current = names.current.then(() => isOn.current && sayName(api, label));
+  });
+  useEffect(() => {
+    if (count > 0) tell();
+  }, [count]);
+  return env.reveal ? [...sorted, ...rest.slice(0, count).map(({ id }) => id)] : sorted;
 }

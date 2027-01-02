@@ -16,6 +16,9 @@ different people look like one family.
 | Library backgrounds | `packages/content/art/backgrounds/<group>.ts` | `background(id, a => …)` |
 | Artwork of the app itself (islands, rewards, avatars) | `packages/art/src/<folder>/` | `draw(name, a => …)` |
 
+A drawing keeps its shape in Safari and Firefox, and only Chrome stretches it to the place where it stands. When a
+drawing has to fill a place of another shape, such as a door or a row of hills, write `stretched(draw(…))`.
+
 Each file in `packages/content/art/**` has a default export: an array of drawings.
 
 ```ts

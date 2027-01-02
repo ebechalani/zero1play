@@ -53,9 +53,10 @@ export function beginning(text: string, most = 48): string {
 /** How a scene begins: its own first words, or the title of its game. Empty when nothing is written yet. */
 export function useSceneWords(): (scene: MissionScene, most?: number) => string {
   const { lang, activityOf } = useStory();
+  const { t } = useLocale();
   return (scene, most) => {
     const written = scene.type === 'activity' ? activityOf(scene.activityId)?.title : scene.type === 'ending' ? scene.text : scene.lines[0].text;
-    return beginning(typeset(pickText(written, lang).trim(), lang), most);
+    return beginning(t(typeset(pickText(written, lang).trim(), lang)), most);
   };
 }
 

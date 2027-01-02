@@ -9,23 +9,25 @@
 .packs-room > h2 { margin: 1rem 0 0.75rem; font-size: 1.625rem; }
 
 .packs-shelf { --gap: clamp(1rem, 2.5vw, 2rem); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(12.5rem, 40vw), 1fr)); gap: 1.75rem var(--gap); margin: 0; padding: 0; list-style: none; }
-@container page (width < 19rem) { .packs-shelf { grid-template-columns: minmax(0, 1fr); } }
+@container page (width < 20rem) { .packs-shelf { grid-template-columns: minmax(0, 1fr); } }
+@container page (width < 22rem) { html[data-font='dyslexic']:not(:lang(ar)) .packs-shelf { grid-template-columns: minmax(0, 1fr); } }
+.packs-shelf > li { display: grid; grid-template-rows: 1fr auto; padding-top: 0.5rem; }
+/* Neighbours share both rows. However many lines the facts of one pack need, all boxes stand on the same board. */
+@supports (grid-template-rows: subgrid) { .packs-shelf > li { grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; } }
+.pack-facts { position: relative; z-index: 0; display: flex; flex-wrap: wrap; justify-content: center; align-content: start; gap: 0 0.875rem; margin: 0; padding-block: 1.4rem 0.3rem; color: #6f431f; font-weight: 700; line-height: 1.6; text-align: center; }
 /* Every place brings its own piece of the shelf. Side by side they make one long board. */
-.packs-shelf > li { position: relative; display: grid; grid-template-rows: 1fr auto; padding-top: 0.5rem; }
-.packs-shelf > li::after {
+.packs-shelf .pack-facts::before {
   content: '';
   position: absolute;
-  z-index: 0;
+  z-index: -1;
   inset-inline: calc(var(--gap) / -2);
-  bottom: 2.6rem;
+  top: -0.225rem;
   height: 1.125rem;
   background: linear-gradient(to bottom, #f7cf92 0 35%, var(--color-wood) 35% 80%, var(--color-wood-deep) 80%);
   box-shadow: 0 0.75rem 1rem -0.5rem rgb(142 90 52 / 0.35);
 }
-.packs-shelf > li:first-child::after { border-start-start-radius: 0.6rem; border-end-start-radius: 0.6rem; }
-.packs-shelf > li:last-child::after { border-start-end-radius: 0.6rem; border-end-end-radius: 0.6rem; }
-.pack-facts { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.875rem; height: 3.5rem; margin: 0; padding-top: 1.4rem; overflow: hidden; color: var(--color-wood-shade); font-weight: 700; line-height: 1.6; }
-.pack-facts { color: #6f431f; }
+.packs-shelf > :first-child > .pack-facts::before { border-start-start-radius: 0.6rem; border-end-start-radius: 0.6rem; }
+.packs-shelf > :last-child > .pack-facts::before { border-start-end-radius: 0.6rem; border-end-end-radius: 0.6rem; }
 
 .pack-box {
   position: relative;
@@ -92,6 +94,16 @@
   text-wrap: balance;
 }
 .pack-name:lang(ar) { line-height: 1.45; }
+/* On a phone, a long word gets the whole width of its box, and in the wide letters everywhere. */
+@container page (width < 26rem) {
+  .packs-shelf .pack-front { padding-inline: 0.25rem; }
+  .packs-shelf .pack-name { padding-inline: 0.125rem; }
+}
+@container page (width < 22rem) { .packs-shelf .pack-name { font-size: 1.125rem; } }
+html[data-font='dyslexic']:not(:lang(ar)) .packs-shelf .pack-front { padding-inline: 0.25rem; }
+html[data-font='dyslexic']:not(:lang(ar)) .packs-shelf .pack-name { padding-inline: 0; }
+@container page (width < 30rem) { html[data-font='dyslexic']:not(:lang(ar)) .packs-shelf .pack-name { font-size: 1.125rem; } }
+@container page (width < 26rem) { html[data-font='dyslexic']:not(:lang(ar)) .packs-shelf .pack-name { letter-spacing: -0.12em; } }
 .pack-progress { width: 100%; }
 /* What can be downloaded is still wrapped. */
 .pack-box[data-state='new'] .pack-window, .pack-box[data-state='too-new'] .pack-window { background: radial-gradient(circle at 35% 25%, #fff, color-mix(in oklab, var(--pack) 22%, white) 80%); }
@@ -104,7 +116,10 @@
   display: flex;
   align-items: center;
   gap: 0.25rem;
+  /* A long word may be wider than a small box, and is not cut. */
+  min-width: min-content;
   max-width: 100%;
+  min-height: 2.1875rem;
   padding: 0.25rem 0.75rem;
   border-radius: 1.25rem;
   background: var(--color-yellow);
@@ -112,7 +127,10 @@
   color: var(--color-ink);
   font-size: 1.125rem;
   font-weight: var(--font-weight-semibold);
+  line-height: 1.25;
+  text-align: center;
 }
+.pack-flag:lang(ar) { line-height: 1.5; }
 .pack-box[data-state='update'] .pack-flag { background: var(--color-turquoise-light); box-shadow: 0 0.1875rem 0 var(--color-turquoise), 0 0.375rem 0.625rem rgb(30 42 90 / 0.2); }
 .pack-box:is([data-state='too-new'], [data-state='paused']) .pack-flag { background: var(--color-snow-deep); box-shadow: 0 0.1875rem 0 var(--color-slate), 0 0.375rem 0.625rem rgb(30 42 90 / 0.2); }
 button.pack-box:active { transform: scale(0.96); }
@@ -136,6 +154,12 @@ button.pack-box:active { transform: scale(0.96); }
 .pack-stand .pack-box { max-width: none; }
 .pack-stand .pack-window { width: min(13rem, 86%); }
 .pack-stand .pack-name { font-size: 1.625rem; }
+/* On a small box, the flag lies across its middle and may stand out on both sides. That a newer app is needed is also said in the note below. */
+@container page (width < 46rem) {
+  .pack-stand .pack-flag { inset-inline: -2rem; width: max-content; max-width: calc(100% + 1.25rem); margin-inline: auto; }
+  .pack-stand .pack-box[data-state='too-new'] .pack-flag > span { position: absolute; overflow: hidden; width: 1px; height: 1px; white-space: nowrap; }
+}
+@container page (width < 30rem) { html[data-font='dyslexic']:not(:lang(ar)) .pack-stand .pack-box:not([data-state='too-new']) .pack-flag > svg { display: none; } }
 .pack-about { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: start; gap: 0.875rem; }
 .pack-about h1 { font-size: clamp(1.875rem, 4vw, 2.75rem); }
 .pack-text { font-size: 1.25rem; }
@@ -150,4 +174,44 @@ button.pack-box:active { transform: scale(0.96); }
   .pack-stand { width: min(18rem, 80vw); }
   .pack-about { justify-items: center; text-align: center; }
   .pack-badges, .pack-actions { justify-content: center; }
+}
+/* A tablet held upright: a narrower box, so that the button for playing keeps its words on one line. */
+@container page (46rem <= width < 60rem) {
+  .pack-page { grid-template-columns: minmax(12rem, 18rem) minmax(0, 40rem); }
+  .pack-actions > .z1-toy { --cap: 5rem; font-size: min(1.75rem, 3.2cqw); }
+}
+/* A phone: a small box, and its name only once, so that the button for playing is seen at once. */
+@container page (width < 30rem) {
+  .pack-page { padding-inline: 1rem; }
+  .pack-stand { width: min(10rem, 48vw); }
+  .pack-stand .pack-front { padding: 0.75rem 0.75rem 1.125rem; }
+  .pack-stand .pack-name { display: none; }
+  .pack-about h1 { font-size: min(1.75rem, 10.5cqw); line-height: 1.15; }
+  .pack-text { font-size: 1.125rem; }
+  .pack-actions > .z1-toy { --cap: 4.25rem; font-size: min(1.625rem, 6.6cqw); }
+  html[data-font='dyslexic']:not(:lang(ar)) .pack-actions > .z1-toy { font-size: min(1.625rem, 5.8cqw); }
+}
+/* As long as the letters leave room for it, the box stands beside its words. Its name needs the whole width. */
+@container page (19rem <= width < 30rem) {
+  .pack-page { grid-template-columns: 8rem minmax(0, 1fr); justify-items: stretch; gap: 0.75rem 1rem; }
+  .pack-stand { grid-area: 2 / 1; align-self: center; width: auto; padding-inline: 0.5rem; }
+  .pack-about { display: contents; }
+  .pack-about > * { grid-column: 1 / -1; justify-self: center; }
+  .pack-about > h1 { grid-row: 1; }
+  .pack-about > .pack-text { grid-area: 2 / 2; place-self: center start; text-align: start; }
+}
+@container page (19rem <= width < 21rem) { .pack-page { grid-template-columns: 6.75rem minmax(0, 1fr); column-gap: 0.75rem; } }
+/* A phone on its side: the same. */
+@media (orientation: landscape) and (height < 30rem) {
+  .pack-page { grid-template-columns: min(12rem, 26vw) minmax(0, 40rem); justify-items: stretch; padding-top: 0; }
+  .pack-stand { width: auto; padding-inline: 0.5rem; }
+  .pack-stand .pack-window { width: min(9rem, 100%); }
+  .pack-stand .pack-name { display: none; }
+  .pack-about { justify-items: start; gap: 0.5rem; text-align: start; }
+  .pack-about h1 { font-size: min(1.875rem, 8.5vh); line-height: 1.15; }
+  .pack-text { font-size: 1.125rem; line-height: 1.35; }
+  .pack-badges { gap: 0.375rem; }
+  .pack-badges, .pack-actions { justify-content: start; }
+  .pack-actions { margin-top: 0; }
+  .pack-actions > .z1-toy { --cap: min(4rem, 20vh); font-size: 1.5rem; }
 }

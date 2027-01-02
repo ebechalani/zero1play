@@ -45,6 +45,9 @@ export function Stage({ round, roundIndex, env, api }: StageProps<TangramConfig,
   /** In calm mode the piece does not glide to its place. Both of them glow instead. */
   const isPointing = isWaiting && !isFree && env.reducedMotion;
   const active = chosen ?? (isWaiting && isFree ? parts[0].id : null);
+  // Whoever has turned the first piece the right way sees where it goes, as long as some places are drawn.
+  const ready = roundIndex === 0 && isFree && isActive && game.hasTurned && !game.hasMoved && !help && !carried ? parts.find(({ id }) => id === active) : undefined;
+  const readyPlace = ready && puzzle.lines.map((i) => places[i]).find((place) => matches(ready.piece, table[ready.id], place));
 
   /** Pixels on the stage for a point of the figure, and back. */
   const pixels = ({ x, y }: Point): Point => ({ x: plan!.origin.x + x * plan!.unit, y: plan!.origin.y + y * plan!.unit });
@@ -105,7 +108,7 @@ export function Stage({ round, roundIndex, env, api }: StageProps<TangramConfig,
   const ringed = isFree && isActive && !carried && !dragged ? parts.find(({ id }) => id === active) : undefined;
 
   return (
-    <div ref={stage} className="tg-stage" dir="ltr" data-calm={env.reducedMotion || undefined} style={{ '--speed': env.speed } as CSSProperties} onClick={onTapBoard}>
+    <div ref={stage} className="tg-stage" dir="ltr" data-calm={env.reducedMotion || undefined} data-held={env.held || undefined} style={{ '--speed': env.speed } as CSSProperties} onClick={onTapBoard}>
       {plan && (
         <>
           <Board plan={plan} puzzle={puzzle} label={t(S.board, { name: t(puzzle.name) })} />
@@ -139,6 +142,7 @@ export function Stage({ round, roundIndex, env, api }: StageProps<TangramConfig,
                   mark={markOf(id)}
                   isLocked={!isFree && spot.on === 'figure'}
                   isActive={isActive}
+                  refusals={game.refused.id === id ? game.refused.count : 0}
                   isLeftOver={isDone && spot.on === 'tray'}
                   order={i}
                   reach={spot.on === 'figure' ? 0 : Math.min(14, Math.max(0, (TOUCHABLE - small) / 2)) / scale}
@@ -159,6 +163,7 @@ export function Stage({ round, roundIndex, env, api }: StageProps<TangramConfig,
           {isWaiting && !isFree && !isPointing && first && firstPlace && (
             <Invitation part={first} place={firstPlace} plan={plan} from={homeOf(first)} />
           )}
+          {ready && readyPlace && !env.reducedMotion && <Invitation part={{ ...ready, start: table[ready.id] }} place={readyPlace} plan={plan} from={homeOf(ready)} />}
           {ringed && <Ring {...ringAround(ringed)} isCalling={!game.hasTurned} flip={ringed.piece.kind === 'slant' ? { label: t(S.flip), onFlip: () => game.flip(ringed.id) } : null} side={table[ringed.id].on === 'tray' ? 'left' : 'right'} width={width} height={height} />}
           {isDone && (
             <div className="tg-name" style={{ left: plan.tray.left, top: plan.tray.top, width: plan.tray.width, height: plan.tray.height }} dir={env.dir}>

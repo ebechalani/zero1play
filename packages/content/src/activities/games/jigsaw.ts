@@ -22,7 +22,7 @@ const games: ActivitySeed[] = [
   {
     id: 'beautiful-places', world: 'creative-studio', template: 'jigsaw-picture', level: 2, ages: [5, 11], skills: ['puzzles', 'observation'],
     title: text('Beautiful places', 'De beaux endroits', 'أَمَاكِنُ جَمِيلَة'),
-    resources: ['bg-easter', 'bg-kingdom', 'bg-studio', 'bg-forest', 'bg-underwater', 'bg-valley', 'bg-winter', 'bg-dinosaur'],
+    resources: ['bg-easter', 'bg-kingdom', 'bg-studio', 'bg-forest', 'bg-space', 'bg-dinosaur', 'bg-games'],
   },
 ];
 

@@ -77,6 +77,21 @@ const single = (id: 'walkerId' | 'goalId' | 'itemId') => ({
   set: (config: MazeConfig, ids: string[]) => ({ ...config, [id]: ids[0] ?? null }),
 });
 
+const SENTENCES: Record<MazeConfig['mode'], Record<'go' | 'collect', ReturnType<typeof text>>> = {
+  see: {
+    go: text('Let’s find the way!', 'Trouvons le chemin !', 'لِنَبْحَثْ عَنِ الطَّرِيقِ!'),
+    collect: text('Let’s collect everything and find the way!', 'Ramassons tout et trouvons le chemin !', 'لِنَجْمَعْ كُلَّ شَيْءٍ وَنَبْحَثْ عَنِ الطَّرِيقِ!'),
+  },
+  turns: {
+    go: text('Steer all the way to the goal!', 'Conduis jusqu’au but !', 'لِنَقُدْ حَتَّى نَصِلَ إِلَى الْهَدَفِ!'),
+    collect: text('Collect everything, then steer to the goal!', 'Ramasse tout, puis conduis jusqu’au but !', 'لِنَجْمَعْ كُلَّ شَيْءٍ، ثُمَّ لِنَقُدْ إِلَى الْهَدَفِ!'),
+  },
+  dark: {
+    go: text('It is night. Let’s find the way!', 'Il fait nuit. Trouvons le chemin !', 'حَلَّ اللَّيْلُ. لِنَبْحَثْ عَنِ الطَّرِيقِ!'),
+    collect: text('It is night. Let’s collect everything and find the way!', 'Il fait nuit. Ramassons tout et trouvons le chemin !', 'حَلَّ اللَّيْلُ. لِنَجْمَعْ كُلَّ شَيْءٍ وَنَبْحَثْ عَنِ الطَّرِيقِ!'),
+  },
+};
+
 export const maze: EngineLogic<MazeConfig, MazeRound> = {
   id: 'maze',
   version: '1.0.0',
@@ -91,12 +106,9 @@ export const maze: EngineLogic<MazeConfig, MazeRound> = {
     const [goal, item] = pictures.filter((picture) => picture !== walker);
     return zMazeConfig.parse({ walkerId: walker?.id ?? null, goalId: goal?.id ?? null, itemId: item?.id ?? null, ...startingConfig('maze', catalog, preset) });
   },
-  instructions: ({ mode }) =>
-    mode === 'turns'
-      ? text('Steer all the way to the goal!', 'Conduis jusqu’au but !', 'لِنَقُدْ حَتَّى نَصِلَ إِلَى الْهَدَفِ!')
-      : mode === 'dark'
-        ? text('It is night. Let’s find the way!', 'Il fait nuit. Trouvons le chemin !', 'حَلَّ اللَّيْلُ. لِنَبْحَثْ عَنِ الطَّرِيقِ!')
-        : text('Let’s find the way!', 'Trouvons le chemin !', 'لِنَبْحَثْ عَنِ الطَّرِيقِ!'),
+  // The gate stays shut until everything is collected, so that is said before.
+  instructions: ({ mode, levels }, difficulty, round) =>
+    SENTENCES[mode][(round ? round.mazes[0].items.length : levels[difficulty].items) > 0 ? 'collect' : 'go'],
   resourceIds: ({ walkerId, goalId, itemId }) => [...new Set([walkerId, goalId, itemId].filter((id) => id !== null))],
 
   slots: [

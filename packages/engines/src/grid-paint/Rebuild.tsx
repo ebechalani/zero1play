@@ -1,6 +1,6 @@
 // Copying, mirroring and laying a mosaic are the same work: our own squares become like others.
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { heard, useEnding, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { heard, useEnding, useLater, useShownSteps, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { Board, type BoardHandle } from './Board.tsx';
 import { designOf, imageOf, needsSigns } from './design.ts';
@@ -14,15 +14,18 @@ import { PaintBox } from './Piece.tsx';
 import { Lens, Pots, ToolButton } from './Pots.tsx';
 import { COLOUR_NAMES, DIFFERENT, S, tileName } from './strings.ts';
 import { useDigits } from './useDigits.ts';
+import { useJustPainted } from './useJustPainted.ts';
 
-/** Milliseconds in which the solution paints itself. */
-const SHOW = 1700;
+/** Milliseconds for one square of the solution, if there are only a few. */
+const SHOW = 450;
+/** From the landing of the last square to its name. */
+const LANDING = 450;
 /** Milliseconds between two sounds for a finished row. One quick stroke can finish eight of them. */
 const CHEER = 700;
 const OPPOSITE: Record<Side, Side> = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' };
 
 export function Rebuild({ round, roundIndex, env, api }: StageProps<GridPaintConfig, GridPaintRound>) {
-  const { t, n, tn, listOf } = useLocale();
+  const { t, n, spokenCount, listOf } = useLocale();
   const [design] = useState(() => designOf(round));
   const { cols, rows, kinds, target, given, axis } = design;
   const isMirror = axis !== null;
@@ -50,6 +53,8 @@ export function Rebuild({ round, roundIndex, env, api }: StageProps<GridPaintCon
   const [count, setCount] = useState<number | null>(null);
   const [scan, setScan] = useState(0);
   const locked = env.paused || env.reveal || isRight;
+  const { wait } = useLater(env.held);
+  const justPainted = useJustPainted();
 
   const fill = (index: number, kind: number) => {
     now.current = now.current.map((before, i) => (i === index ? kind : before));
@@ -59,6 +64,7 @@ export function Rebuild({ round, roundIndex, env, api }: StageProps<GridPaintCon
     // A stroke that runs on over the last square must not spoil the finished picture.
     if (given[index] || now.current[index] === kind || differences(design, now.current).length === 0) return;
     fill(index, kind);
+    justPainted.remember(index);
     setCount(null);
     setIsTouched(true);
     if (kind === 0) api.sfx('tap');
@@ -108,36 +114,52 @@ export function Rebuild({ round, roundIndex, env, api }: StageProps<GridPaintCon
 
   /* ---------- Help, and the end ---------- */
 
+  /** Squares that the second hint shows. They glow until they are right, and no others after them. */
+  const [hinted, setHinted] = useState<number[]>([]);
   const compare = (isAsked: boolean) => {
     const different = differences(design, now.current).length;
     setCount(different);
     setScan((before) => before + 1);
-    api.announce(tn(DIFFERENT, different));
+    void api.say(spokenCount(DIFFERENT, different));
     if (!isAsked) return;
     // One report is enough: comparing is a good idea, whatever it finds.
     const mistaken = questionsOf(design).find((row) => !rightRows.current.has(row) && isRowMistaken(design, now.current, row));
     if (mistaken === undefined) api.sfx('count');
     else api.attempt({ question: `row-${mistaken + 1}`, correct: false });
   };
-  const onHint = useEffectEvent(() => compare(false));
+  const onHint = useEffectEvent(() => {
+    compare(false);
+    if (env.hint > 1) setHinted(placesToShow(design, now.current));
+  });
   useEffect(() => {
     if (env.hint > 0) onHint();
   }, [env.hint]);
 
-  const showNext = useEffectEvent(() => {
-    const next = differences(design, now.current)[0];
-    if (next !== undefined) fill(next, target[next]!);
+  const missing = useRef<number>(undefined);
+  if (env.reveal) missing.current ??= differences(design, now.current).length;
+  const toShow = missing.current ?? 0;
+  // The last quarter of the time belongs to the finished picture and its name.
+  const shownSteps = useShownSteps(toShow + Math.ceil(toShow / 3), SHOW, env);
+  const isNamed = useRef(false);
+  const showUpTo = useEffectEvent((steps: number) => {
+    const open = differences(design, now.current);
+    const next = open.slice(0, Math.max(0, open.length - toShow + steps));
+    for (const index of next) fill(index, target[index]!);
+    const last = target[next.at(-1) ?? -1];
+    if (last) api.note(noteOf(kinds[last - 1]!.paint), { instrument: 'marimba', seconds: 0.35, volume: 0.35 });
+    // A slow computer leaves out steps, so this is not always exactly the one after the last square.
+    if (steps <= toShow || isNamed.current || !design.name) return;
+    isNamed.current = true;
+    void api.say(NAMES[design.name]);
   });
   useEffect(() => {
-    if (!env.reveal) return;
-    const missing = differences(design, now.current).length;
-    if (env.reducedMotion) return void Array.from({ length: missing }, showNext);
-    const timer = setInterval(showNext, SHOW / env.speed / Math.max(1, missing));
-    return () => clearInterval(timer);
-  }, [env.reveal, env.reducedMotion, env.speed, design]);
+    if (shownSteps > 0) showUpTo(shownSteps);
+  }, [shownSteps]);
 
   const celebrate = useEffectEvent(async () => {
     api.sparkle(sheet.current?.element ?? null);
+    // First the sound of the last row, then the voice.
+    await wait(LANDING / env.speed);
     await heard(design.name ? api.say(NAMES[design.name]) : undefined, env.speed);
     setIsHeard(true);
   });
@@ -157,8 +179,9 @@ export function Rebuild({ round, roundIndex, env, api }: StageProps<GridPaintCon
   };
   const nameOfPlace = (index: number) => t(S.place, { row: n(Math.floor(index / cols) + 1), col: n((index % cols) + 1), thing: cells[index] ? nameOfKind(cells[index]) : t(S.empty) });
   const isDone = isRight || (env.reveal && differences(design, cells).length === 0);
-  const shown = env.hint > 1 && !env.reveal && !isDone ? placesToShow(design, cells) : [];
-  const invites = !isTouched && !env.reveal && roundIndex === 0 && env.hint === 0;
+  const shown = env.reveal || isDone ? [] : hinted.filter((i) => cells[i] !== target[i]);
+  // In the first round, and for everybody who asks before the first touch.
+  const invites = !isTouched && !env.reveal && (roundIndex === 0 || env.hint > 0);
   const glowing = isMirror ? [...shown, ...shown.map((i) => imageOf(i, design))] : shown;
 
   return (
@@ -210,7 +233,7 @@ export function Rebuild({ round, roundIndex, env, api }: StageProps<GridPaintCon
                 return true;
               },
               onEnter: (index) => paint(index),
-              onAgain: (index) => (chosen === 0 ? hop(sheet.current?.square(index), env) : paint(index, 0)),
+              onAgain: (index) => (chosen === 0 || justPainted.is(index) ? hop(sheet.current?.square(index), env) : paint(index, 0)),
             }}
           />
           <Pots

@@ -73,7 +73,7 @@ export function NewPlayer({ guest, onCancel, onDone }: NewPlayerProps) {
       </ScreenHead>
       <form className="new-player-form" onSubmit={(event) => void next(event)}>
         <div className="new-player-scroll" key={step}>
-          <div className="new-player-ask">
+          <div className="new-player-ask" data-anchored>
             {step !== 'friend' && <CharacterView id={companion} expression={step === 'name' ? 'happy' : 'waving'} className="new-player-friend" />}
             <SpeechBubble size="lg" live tail={step === 'friend' ? 'bottom' : 'start'} onListen={() => void speak(question)}>
               {t(question)}

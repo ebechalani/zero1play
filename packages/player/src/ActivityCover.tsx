@@ -1,13 +1,14 @@
-import { useMemo } from 'react';
+import { useContext, useMemo } from 'react';
 import { Icon, Img, type IconName } from '@zero1/art';
 import { PICTURE_KINDS, usedResourceIds, withSnapshots, type Activity, type Library, type Resource } from '@zero1/core';
 import { LibraryProvider, Picture, SceneBackdrop, useFileUrl, useLibrary } from '@zero1/engine-sdk';
 import { ENGINES } from '@zero1/engines/logic.ts';
-import { defineStrings, type Phrase } from '@zero1/i18n';
+import { defineStrings, LocaleProvider, useLocale, type Phrase } from '@zero1/i18n';
 import { cx } from '@zero1/ui';
 import { coverOf } from './covers/index.ts';
 import { CORE_CHARACTER, Thing } from './covers/parts.tsx';
-import { sceneFor } from './scene.ts';
+import { PlayLanguage } from './play-language.ts';
+import { langFor, sceneFor } from './scene.ts';
 import './cover.css';
 
 /** What a grown-up calls each kind of game. The words come from the engines, and an administrator may choose others. */
@@ -24,21 +25,26 @@ export interface ActivityCoverProps {
 
 /**
  * A picture for an activity, made from its own scene and pictures. The arrangement
- * shows what to do: pairs of cards, baskets, a row that goes on, a shadow to fill.
+ * shows what to do: pairs of cards, baskets, a row that goes on, a shadow to fill. Letters on it are
+ * those of the game, also when the page around it speaks another language.
  */
 export function ActivityCover({ activity, plain = false, className }: ActivityCoverProps) {
   const shared = useLibrary();
   const library = useMemo(() => withSnapshots(shared, activity.snapshots), [shared, activity]);
+  const { lang } = useLocale();
+  const wanted = useContext(PlayLanguage) ?? lang;
   return (
     <LibraryProvider library={library}>
-      <span className={cx('z1-cover', className)} data-engine={activity.engine.id} aria-hidden>
-        {activity.thumbnail ? <OwnCover activity={activity} /> : <DrawnCover activity={activity} library={library} />}
-        {!plain && (
-          <span className="z1-cover-sign">
-            <Icon name={engineIcon(activity.engine.id)} />
-          </span>
-        )}
-      </span>
+      <LocaleProvider lang={langFor(activity, wanted)}>
+        <span className={cx('z1-cover', className)} data-engine={activity.engine.id} aria-hidden>
+          {activity.thumbnail ? <OwnCover activity={activity} /> : <DrawnCover activity={activity} library={library} />}
+          {!plain && (
+            <span className="z1-cover-sign">
+              <Icon name={engineIcon(activity.engine.id)} />
+            </span>
+          )}
+        </span>
+      </LocaleProvider>
     </LibraryProvider>
   );
 }
@@ -49,6 +55,7 @@ function OwnCover({ activity }: { activity: Activity }) {
 }
 
 function DrawnCover({ activity, library }: { activity: Activity; library: Library }) {
+  const { dir } = useLocale();
   const scene = useMemo(() => sceneFor(activity, library, CORE_CHARACTER), [activity, library]);
   const pictures = useMemo(() => {
     const scenery = new Set([activity.scene.backgroundId, activity.scene.characterId]);
@@ -59,7 +66,7 @@ function DrawnCover({ activity, library }: { activity: Activity; library: Librar
   }, [activity, library]);
   return (
     <SceneBackdrop resource={scene.background} className="z1-cover-scene">
-      <span className="z1-cover-things">
+      <span className="z1-cover-things" dir={dir}>
         <Things engineId={activity.engine.id} pictures={pictures} config={activity.config} />
       </span>
     </SceneBackdrop>

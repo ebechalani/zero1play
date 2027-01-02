@@ -1,10 +1,10 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { LANDS, MAP } from '@zero1/engines/discover/earth.ts';
 import { Instrument } from '@zero1/engines/discover/Instrument.tsx';
 import { Planet } from '@zero1/engines/discover/Planet.tsx';
 import { COLOURS, type ColourId, type InstrumentId, type SkyId } from '@zero1/engines/discover/pools.ts';
 import { Sign } from '@zero1/engines/discover/Sign.tsx';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { At, Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 interface Box {
   /** The middle, in the drawing of 120 x 80. */
@@ -12,19 +12,6 @@ interface Box {
   y: number;
   size: number;
 }
-
-/** A picture of the library in front of the drawing. It keeps its place when the edges are cut off. */
-const At = ({ x, y, size, children }: Box & { children: ReactNode }) => {
-  const units = (value: number) => `${(value / 1.2).toFixed(2)}cqw`;
-  const style: CSSProperties = {
-    position: 'absolute',
-    left: `calc(50% + ${units(x - 60 - size / 2)})`,
-    top: `calc(50% + ${units(y - 40 - size / 2)})`,
-    width: units(size),
-    height: units(size),
-  };
-  return <span style={style}>{children}</span>;
-};
 
 /** One of the drawings of the game inside this drawing. */
 const Inset = ({ x, y, size, children }: Box & { children: ReactNode }) => (
@@ -71,7 +58,7 @@ const BALLS: (Box & { id: SkyId })[] = [
 
 const Sky = () => (
   <Scene>
-    <rect width="120" height="80" fill="#29286F" />
+    <rect x="-20" y="-30" width="160" height="140" fill="#29286F" />
     {[[24, 10], [66, 9], [84, 71], [45, 73], [111, 44], [70, 20], [28, 70]].map(([x, y], i) => <circle key={x} cx={x} cy={y} r={i % 2 ? 0.8 : 0.5} fill="#FFF" />)}
     {[36, 50, 64, 80, 104].map((r) => <circle key={r} cx="4" cy="40" r={r} fill="none" stroke="#AAB4FF" strokeOpacity=".4" strokeWidth=".7" strokeDasharray=".6 2.6" strokeLinecap="round" />)}
     <Inset x={6} y={40} size={58}><Planet id="sun" /></Inset>
@@ -85,7 +72,7 @@ const PLAYERS: (Box & { id: InstrumentId })[] = [{ id: 'banjo', x: 29, y: 28, si
 
 const World = () => (
   <Scene>
-    <rect width="120" height="80" fill="#63C3F0" />
+    <rect x="-20" y="-30" width="160" height="140" fill="#63C3F0" />
     <g transform={`translate(1 9) scale(${118 / MAP.width} ${(118 / MAP.width) * 1.15})`}>
       <path d={LANDS} transform="translate(0 9)" fill="#2E9E5B" />
       <path d={LANDS} fill="#7ED37A" />
@@ -146,10 +133,13 @@ const Book = ({ pictures, show }: CoverProps) => (
 );
 
 const COVERS: Record<string, (props: CoverProps) => ReactNode> = { planets: Sky, music: World, colours: Fence, words: Book };
+/** The sun with its first planets, three instruments, the boards with the brush, and both pages of the book. */
+const LOOKS: Record<string, { x?: number; width: number }> = { planets: { x: 47, width: 78 }, music: { width: 80 }, colours: { x: 69, width: 80 }, words: { x: 54, width: 86 } };
 
 function Cover(props: CoverProps) {
-  const Picture = COVERS[props.config.topic] ?? Visit;
-  return <Picture {...props} />;
+  const { topic } = props.config;
+  const Picture = COVERS[topic] ?? Visit;
+  return <Look {...(LOOKS[topic] ?? { y: 42, width: 94 })}><Picture {...props} /></Look>;
 }
 
 export const cover: EngineCover = { icon: 'discover', Cover };

@@ -92,7 +92,7 @@ export function Yard({ round, env, api, crane, box, cell }: YardProps) {
   const hangs = held !== null || heading !== null ? HANGS.holding : at === null || isDone ? HANGS.waiting : HANGS.free;
   const looks = motion.kind === 'step' || motion.kind === 'bump' ? TOWARDS[motion.direction!] : [0, 0.6];
   const face = isDone || motion.kind === 'land' || motion.kind === 'honk' ? 'happy' : motion.kind === 'bump' ? 'surprised' : 'calm';
-  const isTarget = advice !== null && env.hint > 1;
+  const isTarget = advice !== null && advice.showsPlace;
   const trail = isTarget ? advice.way.reduce<number[]>((way, direction) => [...way, nextTo(round, way.at(-1) ?? places[advice.thing], direction)!], []).slice(0, -1) : [];
   const landed = motion.kind === 'land' && at !== null ? places.indexOf(at) : -1;
   return (

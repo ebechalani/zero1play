@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 const Paints = () => (
   <defs>
@@ -145,14 +145,18 @@ const Lamps = () =>
 const dice = (count: number) => [[[0, 0]], [[-3.4, 0], [3.4, 0]], [], [[-3.4, -3.4], [3.4, -3.4], [-3.4, 3.4], [3.4, 3.4]]][count - 1];
 
 const PICTURES: Record<string, () => ReactNode> = { braille: Dots, morse: Telegraph, roman: Clock, binary: Lamps };
+/** What the round window of an island shows of each. */
+const LOOKS: Record<string, { x?: number; y?: number; width: number }> = { braille: { width: 92 }, morse: { x: 63, y: 41, width: 94 }, roman: { y: 42, width: 76 }, binary: { y: 42, width: 92 } };
 
 function Cover({ config }: CoverProps) {
   const Picture = PICTURES[config.mode as string] ?? Dots;
   return (
-    <Scene>
-      <Paints />
-      <Picture />
-    </Scene>
+    <Look {...(LOOKS[config.mode as string] ?? LOOKS.braille)}>
+      <Scene>
+        <Paints />
+        <Picture />
+      </Scene>
+    </Look>
   );
 }
 

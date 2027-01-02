@@ -16,8 +16,13 @@ export function openGame(options: Omit<GameOptions, 'engines'>): OpenedGame {
   }
 }
 
+/** Whether the author says in this language what to do. A recorded voice speaks for the whole game. */
+export const hasOwnWords = ({ instructions, voice }: Activity, lang: Lang) => Boolean(voice[lang]) || hasText(instructions, lang);
+
+/** What a round asks for, in the words of the engine. Without a round: what all of them have in common. */
+export const taskOf = (activity: Activity, config: unknown, difficulty: Difficulty, round?: unknown): LocalizedText =>
+  ENGINES[activity.engine.id as keyof typeof ENGINES].instructions(config, difficulty, round as never);
+
 /** What the child is asked to do: the author's words, otherwise those of the engine. In some games they follow the round. */
-export function instructionOf(activity: Activity, config: unknown, lang: Lang, difficulty: Difficulty, round?: unknown): LocalizedText {
-  if (hasText(activity.instructions, lang)) return activity.instructions;
-  return ENGINES[activity.engine.id as keyof typeof ENGINES].instructions(config, difficulty, round as never);
-}
+export const instructionOf = (activity: Activity, config: unknown, lang: Lang, difficulty: Difficulty, round?: unknown): LocalizedText =>
+  hasText(activity.instructions, lang) ? activity.instructions : taskOf(activity, config, difficulty, round);

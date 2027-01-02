@@ -14,13 +14,11 @@ import { S } from './strings.ts';
 import { Table, type Command, type Thing } from './Table.tsx';
 import { colorThings, trayKindFor } from './tray.ts';
 import { useFinish } from './useFinish.ts';
-import { useWheel } from './useWheel.ts';
+import { isPicture, useWheel } from './useWheel.ts';
 import { FIRST, holesFor, petalsOf, wheelsFor } from './wheels.ts';
 
 /** One leaf of a flower after the other makes a little melody. */
 const TUNE = [60, 64, 67, 72, 69, 67, 64, 62];
-/** A line shorter than this is only a dot. */
-const SOMETHING = 0.2;
 
 /** Drawing with toothed wheels. */
 export function Wheels({ round, env, api }: StageProps<PaintConfig, WheelsRound>) {
@@ -55,9 +53,8 @@ export function Wheels({ round, env, api }: StageProps<PaintConfig, WheelsRound>
   });
 
   const look = () => {
-    const strokes = machine.curves.current.flatMap((curve) => curve.strokes);
-    setMade(strokes.some(({ from, to }) => to - from > SOMETHING));
-    setBegun(hasBegun || strokes.length > 0);
+    setMade(isPicture(machine.curves.current));
+    setBegun(hasBegun || machine.curves.current.some(({ strokes }) => strokes.length > 0));
   };
   useEffect(look, [machine.drawn]);
   // Another wheel or another hole lies in the ring at once.
@@ -72,7 +69,6 @@ export function Wheels({ round, env, api }: StageProps<PaintConfig, WheelsRound>
     take();
     machine.redraw();
   };
-  const hasLines = machine.curves.current.length > 0 && isMade;
   const commands: Command[] = [
     {
       id: 'play', label: t(machine.isPlaying ? S.stop : S.play), look: machine.isPlaying ? 'pause' : 'play', color: 'yellow', isOff,
@@ -99,14 +95,14 @@ export function Wheels({ round, env, api }: StageProps<PaintConfig, WheelsRound>
         }]
       : []),
     {
-      id: 'undo', label: t(S.undo), look: 'undo', isOff: !hasLines || isOff,
+      id: 'undo', label: t(S.undo), look: 'undo', isOff: !machine.canUndo || isOff,
       onPress() {
         undo(machine.undo);
         api.sfx('whoosh');
       },
     },
     {
-      id: 'fresh', label: t(S.fresh), look: 'file', isOff: !hasLines || isOff,
+      id: 'fresh', label: t(S.fresh), look: 'file', isOff: !isMade || isOff,
       onPress() {
         undo(machine.clear);
         api.sfx('flip');

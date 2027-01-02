@@ -123,8 +123,23 @@ async function shrink(bytes: Bytes, file: FileRef, kind: ResourceKind): Promise<
   const pen = canvas.getContext('2d')!;
   pen.imageSmoothingQuality = 'high';
   pen.drawImage(picture, 0, 0, canvas.width, canvas.height);
-  // Browsers that cannot write WebP hand over a PNG instead, which is fine too.
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.9));
-  if (!blob) throw new Error('The browser could not write the picture.');
-  return new Uint8Array(await blob.arrayBuffer());
+  return new Uint8Array(await (await lightest(canvas)).arrayBuffer());
+}
+
+/** The lightest file that this browser can write. */
+export async function lightest(canvas: HTMLCanvasElement): Promise<Blob> {
+  const written = (type: Mime) =>
+    new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('The browser could not write the picture.'))), type, 0.9));
+  const file = await written('image/webp');
+  // Safari cannot write WebP and hands over a PNG. As a PNG, a photo would be even heavier than before.
+  if (file.type === 'image/webp' || !isOpaque(canvas)) return file;
+  const photo = await written('image/jpeg');
+  return photo.size < file.size ? photo : file;
+}
+
+function isOpaque(canvas: HTMLCanvasElement): boolean {
+  const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+  // A photo that Safari made smaller has single pixels of 254.
+  for (let i = 3; i < data.length; i += 4) if (data[i] < 250) return false;
+  return true;
 }

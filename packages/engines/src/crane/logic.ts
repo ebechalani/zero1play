@@ -1,8 +1,8 @@
-import { forLevel, PICTURE_KINDS, type EngineLogic } from '@zero1/core';
+import { forLevel, PICTURE_KINDS, type ConfigIssue, type Difficulty, type EngineLogic } from '@zero1/core';
 import { z } from 'zod';
 import { setLevel, startingConfig, zIds, zLevels } from '../kit/config.ts';
 import { available, isPicture, text, tooFew } from '../kit/pictures.ts';
-import { inventPuzzle, type Yard } from './world.ts';
+import { inventPuzzle, roomFor, type Yard } from './world.ts';
 
 const zCraneConfig = z.object({
   /** What the crane carries. */
@@ -39,6 +39,28 @@ export interface CraneRound extends Yard {
   things: CraneThing[];
   lines: boolean;
 }
+
+/** What the teacher wishes for does not fit. The game goes on with less, and says so here. */
+const TOO_MANY = {
+  things: (level: Difficulty, wanted: number, room: number) =>
+    text(
+      `Level ${level}: the grid has room for ${room} moving things at most, not ${wanted}. Choose a larger grid or fewer posts.`,
+      `Niveau ${level} : la grille peut contenir au plus ${room} objets à déplacer, et non ${wanted}. Choisissez une grille plus grande ou moins de poteaux.`,
+      `المستوى ${level}: أكبر عدد من الأشياء تتسع له الشبكة هو ${room} وليس ${wanted}. اختر شبكة أكبر أو أعمدة أقل.`,
+    ),
+  posts: (level: Difficulty, wanted: number, room: number) =>
+    text(
+      `Level ${level}: the grid has room for ${room} posts at most, not ${wanted}. Choose a larger grid.`,
+      `Niveau ${level} : la grille peut contenir au plus ${room} poteaux, et non ${wanted}. Choisissez une grille plus grande.`,
+      `المستوى ${level}: أكبر عدد من الأعمدة تتسع له الشبكة هو ${room} وليس ${wanted}. اختر شبكة أكبر.`,
+    ),
+  pictures: (level: Difficulty, wanted: number, have: number) =>
+    text(
+      `Level ${level} moves ${wanted} different things, but there are only ${have} pictures. Add more pictures.`,
+      `Le niveau ${level} fait déplacer ${wanted} objets différents, mais il n’y a que ${have} images. Ajoutez des images.`,
+      `في المستوى ${level} عدد الأشياء المختلفة ${wanted}، لكن عدد الصور ${have} فقط. أضف صورًا أخرى.`,
+    ),
+};
 
 export const crane: EngineLogic<CraneConfig, CraneRound> = {
   id: 'crane',
@@ -113,7 +135,19 @@ export const crane: EngineLogic<CraneConfig, CraneRound> = {
     },
   ],
 
-  validate: (config, ctx) => tooFew(config.items, ctx, 2),
+  validate: (config, ctx) => {
+    const have = available(config.items, ctx).length;
+    const warnings = ([1, 2, 3] as const).flatMap((level): ConfigIssue[] => {
+      const { cols, rows, things, posts } = config.levels[level];
+      const room = roomFor(cols, rows, posts);
+      return [
+        ...(things > room.things ? [{ level: 'warning' as const, message: TOO_MANY.things(level, things, room.things) }] : []),
+        ...(posts > room.posts ? [{ level: 'warning' as const, message: TOO_MANY.posts(level, posts, room.posts) }] : []),
+        ...(have > 1 && Math.min(things, room.things) > have ? [{ level: 'warning' as const, slotId: 'items', message: TOO_MANY.pictures(level, things, have) }] : []),
+      ];
+    });
+    return [...tooFew(config.items, ctx, 2), ...warnings];
+  },
   plan: (config, { rng, rules, difficulty, resource }) => {
     const pictures = available(config.items, { resource });
     if (pictures.length < 2) return [];

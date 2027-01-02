@@ -117,19 +117,22 @@ function Columns({ columns, rows, parent, onChange }: { columns: readonly Column
   return (
     <fieldset className="paste-columns">
       <legend>{t(isOutline ? S.lines : S.columns)}</legend>
-      {columns.map((column, i) => {
-        const cells = [...new Set(rows.map((row) => row[i]).filter(Boolean))].slice(0, 3);
-        return (
-          <SelectField
-            key={i}
-            label={t(isOutline ? S.depth : S.column, { n: n(i + 1) })}
-            help={<bdi>{cells.join(' · ')}</bdi>}
-            value={column}
-            onChange={(to) => onChange(withColumn(columns, i, to))}
-            options={options}
-          />
-        );
-      })}
+      {/* A box of their own: among the cells of a grid, Safari counts the title as the first one. */}
+      <div>
+        {columns.map((column, i) => {
+          const cells = [...new Set(rows.map((row) => row[i]).filter(Boolean))].slice(0, 3);
+          return (
+            <SelectField
+              key={i}
+              label={t(isOutline ? S.depth : S.column, { n: n(i + 1) })}
+              help={<bdi>{cells.join(' · ')}</bdi>}
+              value={column}
+              onChange={(to) => onChange(withColumn(columns, i, to))}
+              options={options}
+            />
+          );
+        })}
+      </div>
     </fieldset>
   );
 }

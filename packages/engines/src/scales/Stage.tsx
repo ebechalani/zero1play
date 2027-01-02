@@ -1,5 +1,5 @@
 import { useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
-import { CharacterView, DragArea, DragPiece, DropTarget, usePress, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { CharacterView, DragArea, DragPiece, DropTarget, UNKNOWN, usePress, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { cx } from '@zero1/ui';
 import { useFirstFocus, WATCH_KEYS } from '../counting/counting.ts';
@@ -69,7 +69,7 @@ export function Stage({ round, roundIndex, env, api }: StageProps<ScalesConfig, 
     const things: ReactNode[] = [
       ...fixed.map(({ id, value }, i) => (
         <span key={`fixed${i}`} className="scales-fixed" style={{ ...at(i), '--m': `${pieceSize}px` } as CSSProperties}>
-          {isParcel ? <Parcel paper={roundIndex} label={game.isLabelled ? write(value) : '?'} isKnown={game.isLabelled} /> : lookOf(id, value)}
+          {isParcel ? <Parcel paper={roundIndex} label={game.isLabelled ? write(value) : t(UNKNOWN)} isKnown={game.isLabelled} /> : lookOf(id, value)}
         </span>
       )),
       ...added.map((index, i) => piece(index, at(fixed.length + i), pieceSize)),
@@ -102,7 +102,7 @@ export function Stage({ round, roundIndex, env, api }: StageProps<ScalesConfig, 
     return values.map((value, i) => (isShort && i < values.length - 1 ? words.onWeight(value).number : words.write(value)));
   };
   const screen = {
-    left: isParcel ? [game.isLabelled ? write(now.left) : '?'] : terms([...left.map(({ value }) => value), ...valuesOn('left')]),
+    left: isParcel ? [game.isLabelled ? write(now.left) : t(UNKNOWN)] : terms([...left.map(({ value }) => value), ...valuesOn('left')]),
     right: game.isLabelled && isMixed ? [words.write(now.right)] : terms(valuesOn('right')),
   };
   return (

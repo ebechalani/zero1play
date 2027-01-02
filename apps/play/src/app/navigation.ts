@@ -1,5 +1,6 @@
 import { useCallback, type MouseEvent } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { opensAsCircle } from './pace.ts';
 
 /** Where the circle opens or closes: the touched thing, or the middle of the screen. */
 type Origin = Pick<MouseEvent, 'currentTarget'> | Element | null | undefined;
@@ -22,13 +23,14 @@ export interface GoOptions {
 
 /**
  * Moves between screens. The next one opens as a Zero, a growing circle around
- * what was touched. Without animations when somebody prefers that.
+ * what was touched. Without animations when somebody prefers that, or when the
+ * device cannot draw the circle (`watchCircle`).
  */
 export function useGo() {
   const navigate = useNavigate();
   return useCallback(
     (to: string, { origin, direction = 'in', replace = false }: GoOptions = {}) => {
-      const animate = document.documentElement.dataset.motion !== 'reduced';
+      const animate = opensAsCircle();
       if (animate) aimCircle(origin, direction);
       return navigate(to, { replace, viewTransition: animate });
     },
@@ -36,11 +38,11 @@ export function useGo() {
   );
 }
 
-/** Back to where `?from=` says, otherwise to `fallback`. Always inside the app. */
-export function useGoBack(fallback: string) {
+/** Back to where `?from=` says, otherwise to `fallback`. Always inside the app. A screen that keeps its place itself gives its own `from`. */
+export function useGoBack(fallback: string, own?: string) {
   const go = useGo();
   const [params] = useSearchParams();
-  const from = params.get('from');
+  const from = own ?? params.get('from');
   const target = from?.startsWith('/') && !from.startsWith('//') ? from : fallback;
   return useCallback((origin?: Origin) => go(target, { origin, direction: 'out', replace: true }), [go, target]);
 }

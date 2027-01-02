@@ -20,7 +20,7 @@ export const PRAISE = {
   played: Object.values(
     defineStrings('player.praise.played', {
       well: { en: 'Well played!', fr: 'Bien joué !', ar: 'لَعِبٌ رَائِع!' },
-      done: { en: 'You made it!', fr: 'Tu as réussi !', ar: 'نَجَحْنَا!' },
+      game: { en: 'What a game!', fr: 'Quelle belle partie !', ar: 'يَا لَهَا مِنْ لُعْبَةٍ جَمِيلَة!' },
       lovely: { en: 'Wonderful work!', fr: 'Quel beau travail !', ar: 'عَمَلٌ رَائِع!' },
       watching: { en: 'That was great to watch!', fr: 'C’était beau à voir !', ar: 'مَا أَجْمَلَ هٰذَا!' },
     }),
@@ -40,6 +40,10 @@ export const PRAISE = {
   ),
 };
 
+/** What is said at the end of a round. A game without a question can also have been lost, so its words fit every end. */
+export const praiseFor = (asks: boolean, hints: number, mistakes: number) =>
+  !asks ? PRAISE.played : hints > 0 ? PRAISE.withHelp : mistakes > 0 ? PRAISE.keptTrying : PRAISE.firstTry;
+
 export const TRY_AGAIN = Object.values(
   defineStrings('player.retry', {
     almost: { en: 'Almost! Let us look again.', fr: 'Presque ! Regardons encore.', ar: 'اِقْتَرَبْنَا! لِنَنْظُرْ مَرَّةً أُخْرَى.' },
@@ -50,9 +54,9 @@ export const TRY_AGAIN = Object.values(
 );
 
 export const K = defineStrings('player', {
-  hint: { en: 'Look for the glow!', fr: 'Cherche ce qui brille !', ar: 'لِنَبْحَثْ عَنِ الشَّيْءِ الْمُضِيء!' },
-  tip: { en: 'Here is a little tip!', fr: 'Voici un petit indice !', ar: 'هَا هِيَ فِكْرَةٌ صَغِيرَة!' },
+  hint: { en: 'Look, here is a little tip!', fr: 'Regarde, voici un petit indice !', ar: 'لِنَنْظُرْ! هَا هِيَ فِكْرَةٌ صَغِيرَة.' },
   shown: { en: 'Look, it goes like this.', fr: 'Regarde, c’est comme ça.', ar: 'هٰكَذَا يَكُونُ الْحَلّ.' },
+  goOn: { en: 'Never mind! On we go.', fr: 'Ce n’est pas grave ! On continue.', ar: 'لَا بَأْس! لِنُتَابِعْ.' },
   needHelp: { en: 'Shall I help? Tap the light bulb.', fr: 'Je t’aide ? Touche l’ampoule.', ar: 'هَلْ نَحْتَاجُ إِلَى مُسَاعَدَة؟ لِنَلْمِسِ الْمِصْبَاح.' },
   help: { en: 'Help me', fr: 'Aide-moi', ar: 'مُسَاعَدَة' },
   next: { en: 'Go on', fr: 'Continuer', ar: 'لِنُتَابِعْ' },

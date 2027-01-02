@@ -3,3 +3,16 @@
 .tool-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.875rem clamp(1rem, 3vw, 2rem) 0.625rem; }
 .tool-head h1 { flex: 1 1 12rem; min-width: 0; font-size: clamp(1.5rem, 3vw, 2rem); }
 .tool-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem; }
+/* On a phone, two buttons beside each other. */
+@container page (width < 24rem) {
+  .tool-actions { gap: 0.375rem; }
+  .tool-actions .z1-btn { padding-inline: 0.75rem; font-size: 0.9375rem; }
+}
+/* The largest letters on a phone: the head must leave room for what is below it. */
+@container page (width < 19rem) {
+  .tool-head { gap: 0.375rem 0.75rem; padding: 0.5rem 0.75rem; }
+  .tool-head .z1-toy-round { --cap: 2.75rem; }
+  .tool-head h1 { flex-basis: 8rem; font-size: 1.25rem; }
+  .tool-actions { gap: 0.375rem; }
+  .tool-actions .z1-btn { min-height: 2.5rem; padding-inline: 0.875rem; font-size: 1rem; }
+}

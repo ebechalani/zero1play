@@ -69,6 +69,16 @@ export default group<typeof CORE_IDS['vehicles']>(
         'حَتَّى الْقَارِبُ الْمَصْنُوعُ مِنْ مَعْدِنٍ ثَقِيلٍ يَطْفُو، لِأَنَّهُ مَمْلُوءٌ بِالْهَوَاء.',
       ),
     },
+    submarine: {
+      words: ['submarine/submarines', 'sous-marin/sous-marins', 'غَوَّاصَة/غَوَّاصَات'],
+      attributes: { color: 'yellow', travels: 'water', wheels: '0' },
+      tags: ['sea', 'underwater', 'diving'],
+      fact: text(
+        'To dive, a submarine lets water into its tanks. To come up again, it blows the water out with air.',
+        "Pour plonger, un sous-marin remplit ses réservoirs d'eau. Pour remonter, il chasse l'eau avec de l'air.",
+        'تَمْلَأُ الْغَوَّاصَةُ خَزَّانَاتِهَا بِالْمَاءِ لِتَغُوصَ، وَتُخْرِجُهُ مِنْهَا لِتَصْعَد.',
+      ),
+    },
     rocket: {
       words: ['rocket/rockets', 'fusée/fusées', 'صَارُوخ/صَوَارِيخ'],
       attributes: { travels: 'space', wheels: '0', sound: 'loud' },

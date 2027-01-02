@@ -19,6 +19,10 @@
   .mu-room {
     container-type: size;
   }
+  /* Behind an open menu everything stands still. */
+  .mu-room[data-held] * {
+    animation-play-state: paused !important;
+  }
   .mu-instrument {
     width: 100%;
     height: 100%;

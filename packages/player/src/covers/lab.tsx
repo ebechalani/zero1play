@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 /** Light from the upper left on everything. */
 const Ball = ({ id, colors: [light, base, deep] }: { id: string; colors: [string, string, string] }) => (
@@ -173,9 +173,12 @@ const Energy = () => (
 
 const SCENES = { water: Water, lock: Lock, energy: Energy };
 
+/** The drop and the sky, the boat, and the windmill with the houses. */
+const LOOKS = new Map([[Water, { x: 52, y: 41, width: 80 }], [Energy, { x: 53, y: 40, width: 88 }]]);
+
 function Cover({ config }: CoverProps) {
   const Drawing = SCENES[config.scene as keyof typeof SCENES] ?? Water;
-  return <Drawing />;
+  return <Look {...LOOKS.get(Drawing)}><Drawing /></Look>;
 }
 
 export const cover: EngineCover = { icon: 'lab', Cover };

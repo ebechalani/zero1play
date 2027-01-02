@@ -141,7 +141,7 @@ function Game({ scene, onHelp, actions }: { scene: GameScene; onHelp(id: string)
           <div className="st-hard-way">
             <button type="button" className="st-hard-target" onClick={() => select(hard.id, 'card')}>
               <Icon name={KINDS[hard.type].icon} />
-              <span>{nameOf(hard)}</span>
+              <span dir="auto">{nameOf(hard)}</span>
             </button>
             <Button size="sm" variant="quiet" icon="link-off" onClick={() => change((now) => leadTo(now, { from: scene.id, way: 'hard' }, null))}>
               {t(S.cut)}

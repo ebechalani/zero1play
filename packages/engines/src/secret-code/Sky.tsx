@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
-import { draw, Drawing, Icon } from '@zero1/art';
-import { Caption, CharacterView, type StageEnv } from '@zero1/engine-sdk';
+import { draw, Drawing, Icon, stretched } from '@zero1/art';
+import { Caption, CharacterView, UNKNOWN, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { Answer } from './halves.ts';
 import { liftFor, type SkyRoom } from './skyRoom.ts';
@@ -31,9 +31,9 @@ const CLOUD = draw('sg-cloud', (a) => {
 }, 100, 50);
 
 /** Hills far away, a sun, and the light around it. They are stretched, so they have no details. */
-const HILLS = draw('sg-hills', (a) => {
+const HILLS = stretched(draw('sg-hills', (a) => {
   a.flat('M0 62Q60 20 128 50T262 40T400 58V100H0Z', '#BFE6C9').flat('M0 80Q90 44 190 72T400 66V100H0Z', '#97D68E').flat('M0 92Q120 70 230 88T400 82V100H0Z', '#7BC96B');
-}, 400, 100).replace('<svg ', '<svg preserveAspectRatio="none" ');
+}, 400, 100));
 const SUN = draw('sg-sun', (a) => {
   a.dot(50, 50, 48, 48, '#FFF6CF', 0.35).dot(50, 50, 38, 38, '#FFF1B0', 0.5);
   a.ball(50, 50, 28, 28, 'yellow', {});
@@ -63,7 +63,7 @@ export function Sky({ game, room, spot, typed, isStones, env }: SkyProps) {
   const half = balloon * 0.52;
   const x = Math.min(sky.width - half, Math.max(half, spot));
   const isWaiting = phase === 'choose' && !answer && (isStones || typed === '');
-  const text = typed ? n(Number(typed)) : at === null || isWaiting ? '?' : n(at);
+  const text = typed ? n(Number(typed)) : at === null || isWaiting ? t(UNKNOWN) : n(at);
   const shown = tries.slice(-Math.max(3, Math.floor((sky.width - 16) / (84 * room.zoom))));
   return (
     <div className="sg-sky" style={{ height: sky.height, '--w': `${balloon}px` } as CSSProperties}>

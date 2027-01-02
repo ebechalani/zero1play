@@ -175,6 +175,25 @@ check('the gate waits until everything is collected', `${GAME}Garden&level=2&rou
   await arrives(table, view, outside);
 });
 
+check('the voice gets the vowel marks of Arabic also where the page leaves them out', `${GAME}Garden&level=2&round=1&speed=3&lang=ar&marks=0`, async (table) => {
+  const { page } = table;
+  await page.locator('.mz-friend').waitFor();
+  // The friend pops up, and is measured below.
+  await page.waitForFunction(() => document.getAnimations().every((one) => one.effect?.getTiming().iterations === Infinity || one.playState !== 'running'));
+  const { maze, view } = await mazeOf(table);
+  let from = maze.start;
+  for (const place of wayTo({ ...maze, items: [] }, { place: maze.start }).slice(0, -1)) {
+    await page.keyboard.press(ARROWS[view.heading(headingTo(maze, from, place))]);
+    await arrives(table, view, place);
+    from = place;
+  }
+  await page.keyboard.press(ARROWS[view.heading(headingTo(maze, from, maze.goal))]);
+  const line = await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].find((line) => line.textContent.startsWith('say "'))?.textContent);
+  const words = await line.jsonValue();
+  truthy(`without marks: ${words}`, /\p{M}/u.test(words));
+  truthy('the page has no marks', !/\p{M}/u.test(await page.locator('.z1-harness-guide').innerText()));
+});
+
 check('three orders with the mouse', `${GAME}Turns&level=2&round=1&speed=2`, async (table) => {
   const { maze, view } = await mazeOf(table);
   await drive(table, maze, view, (order) => table.page.locator(`[data-order="${order}"]`).click());
@@ -228,6 +247,43 @@ check('a hint shows the next steps and a pause stops everything', `${GAME}Garden
 check('the answer walks to the goal', `${GAME}Night&level=3&round=1&reveal=1`, async (table) => {
   await table.page.waitForSelector('.mz-board[data-won]');
   equal('no answers of its own', (await table.log()).filter((line) => /^(attempt|complete)/.test(line)), []);
+});
+
+/** Where the friend is right now. */
+const place = ({ page }) => page.evaluate(() => document.querySelector('.mz-friend').style.transform);
+
+check('the answer stands still behind the menu, and is over in time', `${GAME}Garden&level=3&round=3&speed=0.5`, async (table) => {
+  const { page } = table;
+  const from = await place(table);
+  await press(page, 'Show answer');
+  await page.waitForFunction((from) => document.querySelector('.mz-friend').style.transform !== from, from);
+  await press(page, 'Pause');
+  const at = await place(table);
+  await page.waitForTimeout(1500);
+  equal('behind the menu', await place(table), at);
+  // Counted in the page from the moment when the friend may walk again. Two long breaks of a busy computer are forgiven.
+  const took = await page.evaluate(() => new Promise((done) => {
+    [...document.querySelectorAll('.z1-harness-bar button')].find((button) => button.getAttribute('aria-label') === 'Pause').click();
+    const times = [performance.now()];
+    const look = () => {
+      times.push(performance.now());
+      if (!document.querySelector('.mz-board[data-won]')) return requestAnimationFrame(look);
+      const breaks = times.slice(1).map((time, i) => time - times[i]).sort((a, b) => b - a);
+      done(times.at(-1) - times[0] - breaks[0] - (breaks[1] ?? 0));
+    };
+    look();
+  }));
+  truthy(`it took ${Math.round(took)} ms`, took < 6300);
+});
+
+check('a hint says what to do', `${GAME}Garden&level=2&hint=1`, async (table) => {
+  await table.page.waitForFunction(() => document.querySelector('.z1-harness-log').textContent.includes('say "Follow the dots!"'));
+});
+check('a hint for the driver says the order that helps', `${GAME}Turns&level=2&hint=1`, async (table) => {
+  const { maze } = await mazeOf(table);
+  const name = { forward: 'Forward', left: 'Turn left', right: 'Turn right' }[ordersTo(maze, { place: maze.start })[0]];
+  await table.page.waitForFunction((name) => document.querySelector('.z1-harness-log').textContent.includes(`say "${name}"`), name);
+  equal('it glows', await table.page.locator('[data-order][data-glow]').count(), 1);
 });
 
 await runChecks();

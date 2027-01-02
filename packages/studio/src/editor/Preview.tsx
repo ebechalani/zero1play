@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '@zero1/art';
 import { useAudio } from '@zero1/audio';
 import { LANG_INFO, scoreSession, type Activity, type Lang, type PlayResult } from '@zero1/core';
 import { CharacterView, useReducedMotion } from '@zero1/engine-sdk';
 import { LEVEL_NAMES, LEVELS, useLocale } from '@zero1/i18n';
 import { Completion, langFor, Player, type PlayerProps } from '@zero1/player';
-import { IconButton, Segmented, ToyButton } from '@zero1/ui';
+import { firstStop, IconButton, openQuietly, Segmented, ToyButton } from '@zero1/ui';
 import { useStudio } from '../host.tsx';
 import { useEditor } from './context.ts';
 import { Solution } from './Solution.tsx';
@@ -23,7 +23,7 @@ function useSettled<T>(value: T, ms: number): T {
 
 /** The game itself, playable at any time. It starts again whenever something about it changes. */
 export function Preview({ target, small }: { target: 'scene' | 'game' | null; small: boolean }) {
-  const { activity, library, lang, setLang, level, setLevel, issues } = useEditor();
+  const { activity, engine: logic, config: content, library, lang, setLang, level, setLevel, issues } = useEditor();
   const { t } = useLocale();
   const { playerSettings, companion = 'zero' } = useStudio();
   const calm = useReducedMotion();
@@ -42,7 +42,10 @@ export function Preview({ target, small }: { target: 'scene' | 'game' | null; sm
     <section className="ed-preview" aria-label={t(S.preview)}>
       <h2 className="sr-only">{t(S.preview)}</h2>
       <div className="ed-preview-bar">
-        <Segmented hideLabel size="sm" label={t(S.level)} value={String(level)} onChange={(value) => setLevel(Number(value) as typeof level)} options={LEVELS.map((one) => ({ value: String(one), label: t(LEVEL_NAMES[one]) }))} />
+        {/* Nobody is offered a level where it changes nothing. */}
+        {(logic.levelled?.(content) ?? true) && (
+          <Segmented hideLabel size="sm" label={t(S.level)} value={String(level)} onChange={(value) => setLevel(Number(value) as typeof level)} options={LEVELS.map((one) => ({ value: String(one), label: t(LEVEL_NAMES[one]) }))} />
+        )}
         <span className="ed-preview-tools">
           {activity.languages.length > 1 && (
             <Segmented hideLabel size="sm" label={t(S.language)} value={langFor(activity, lang)} onChange={(value: Lang) => setLang(value)} options={activity.languages.map((one) => ({ value: one, label: small ? LANG_INFO[one].shortName : LANG_INFO[one].nativeName }))} />
@@ -107,9 +110,11 @@ export function TryFrame({ label, onClose, children }: { label: string; onClose(
   const dialog = useRef<HTMLDialogElement>(null);
   const [muted, setMuted] = useState(audio.settings.muted);
   const settings = { tapMode: false, showWords: true, speed: 1, ...playerSettings, reducedMotion: playerSettings?.reducedMotion ?? calm };
-  useEffect(() => {
+  // Before the window has left the page: after that, nobody gives the focus back.
+  useLayoutEffect(() => {
     const element = dialog.current!;
-    element.showModal();
+    openQuietly(element);
+    firstStop(element)?.focus({ preventScroll: true });
     return () => {
       element.close();
       audio.music(null);

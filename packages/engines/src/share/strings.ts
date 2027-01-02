@@ -15,7 +15,6 @@ export const S = defineStrings('share', {
   sameAndRest: { en: 'Everybody gets {n}, with {rest} left over.', fr: 'Chacun en reçoit {n}, et il en reste {rest}.', ar: 'لِكُلِّ وَاحِدٍ {n}، وَيَبْقَى {rest}.' },
 
   /* On the stage. */
-  unknown: { en: '?', fr: '?', ar: '؟' },
   /** The sign for dividing, as schools write it. */
   divided: { en: '÷', fr: ':', ar: '÷' },
 

@@ -19,6 +19,8 @@ export interface ScreenHeadProps {
   onBack(origin: Element): void;
   /** Goes to the home screen, not only one step back. */
   home?: boolean;
+  /** One more button, beside the way back. */
+  beside?: ReactNode;
   title?: string;
   color?: PlateProps['color'];
   /** Buttons at the end. By default, the child's own portrait with their stars. */
@@ -27,11 +29,19 @@ export interface ScreenHeadProps {
 }
 
 /** The upper edge of a children's screen: the way back, a sign with the title, and the child. */
-export function ScreenHead({ onBack, home = false, title, color = 'yellow', children = <PlayerBadge />, className }: ScreenHeadProps) {
+export function ScreenHead({ onBack, home = false, beside, title, color = 'yellow', children = <PlayerBadge />, className }: ScreenHeadProps) {
   const { t } = useLocale();
+  const back = <RoundButton icon={home ? 'home' : 'back'} label={t(home ? APP.goHome : APP.back)} color="white" onClick={(event) => onBack(event.currentTarget)} />;
   return (
     <header className={cx('screen-head', className)}>
-      <RoundButton icon={home ? 'home' : 'back'} label={t(home ? APP.goHome : APP.back)} color="white" onClick={(event) => onBack(event.currentTarget)} />
+      {beside ? (
+        <div className="screen-head-start">
+          {back}
+          {beside}
+        </div>
+      ) : (
+        back
+      )}
       {title ? (
         <Plate level={1} size="lg" color={color}>
           {title}

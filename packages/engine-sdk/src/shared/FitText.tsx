@@ -1,13 +1,16 @@
 import { useLayoutEffect, useRef, type ComponentProps } from 'react';
 import { cx } from '@zero1/ui';
+import { useLetters } from './letters.ts';
 import './shared.css';
 
-/** Words never get smaller than this share of their normal size. */
-const SMALLEST = 0.4;
+/** Words never get smaller than this share of their normal size. The longest ones need it in the wide letters for dyslexia. */
+const SMALLEST = 0.3;
 
 /** Text that shrinks until it fits into its box, on two lines if that helps. The box gets its size from outside. */
 export function FitText({ children, className, ...rest }: ComponentProps<'span'>) {
   const ref = useRef<HTMLSpanElement>(null);
+  // Drawn again together with the game around it, which may choose another size for the real letters.
+  const letters = useLetters();
 
   useLayoutEffect(() => {
     const box = ref.current!;
@@ -34,13 +37,8 @@ export function FitText({ children, className, ...rest }: ComponentProps<'span'>
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(box);
-    // The real letters may be wider than those of the font that stood in for them.
-    document.fonts?.addEventListener('loadingdone', fit);
-    return () => {
-      observer.disconnect();
-      document.fonts?.removeEventListener('loadingdone', fit);
-    };
-  }, [children]);
+    return () => observer.disconnect();
+  }, [children, letters]);
 
   return (
     <span ref={ref} className={cx('z1-fit-text', className)} {...rest}>

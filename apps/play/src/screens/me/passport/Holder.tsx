@@ -2,7 +2,7 @@ import { useRef, type CSSProperties, type MouseEvent } from 'react';
 import { Avatar, Icon } from '@zero1/art';
 import { starCount, type Profile } from '@zero1/core';
 import { CharacterView } from '@zero1/engine-sdk';
-import { pluralForm, useLocale } from '@zero1/i18n';
+import { langOf, useLocale } from '@zero1/i18n';
 import { useApp, useProgress } from '@zero1/runtime';
 import { useGo } from '../../../app/navigation.ts';
 import { paths } from '../../../app/paths.ts';
@@ -21,7 +21,7 @@ interface HolderProps {
 /** The first page: who this passport belongs to, and what they have collected. */
 export function Holder({ player, companion, trophies }: HolderProps) {
   const { audio } = useApp();
-  const { t, tn, n, lang, spoken } = useLocale();
+  const { t, tn, n, lang, spoken, spokenCount } = useLocale();
   const go = useGo();
   const speak = useSpeak();
   const stars = useProgress((state) => starCount(state.attempts));
@@ -51,15 +51,17 @@ export function Holder({ player, companion, trophies }: HolderProps) {
         </span>
       </button>
       {player.name && (
-        <h2 className="passport-name" style={{ '--letters': letters } as CSSProperties}>
+        <h2 className="passport-name" lang={langOf(player.name)} style={{ '--letters': letters } as CSSProperties}>
           {player.name}
         </h2>
       )}
       <ul className="passport-facts">
         {facts.map(({ icon, value, words }) => (
           <li key={icon}>
-            <button type="button" data-fact={icon} onClick={(event) => count(event, spoken(pluralForm(words, value, lang), { count: n(value) }))}>
+            <button type="button" data-fact={icon} onClick={(event) => count(event, spokenCount(words, value))}>
               <Icon name={icon} />
+              {/* The smallest page has room for the number alone. */}
+              <b aria-hidden="true">{n(value)}</b>
               <span>{tn(words, value)}</span>
             </button>
           </li>

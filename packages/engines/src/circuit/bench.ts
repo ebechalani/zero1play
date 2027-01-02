@@ -64,6 +64,26 @@ export function advise({ solution, turnable }: Pick<Task, 'solution' | 'turnable
   return wrong ? { kind: 'turn', piece: wrong.id, cell: wrong } : { kind: 'none' };
 }
 
+/**
+ * From the board as it is to a solved one, a part with every step. What the child has built and is right stays, and in
+ * the end everything is taken away that nobody needs.
+ */
+export function wayTo(task: Pick<Task, 'solution' | 'turnable'>, start: readonly Placed[], loose: readonly Part[]): Placed[][] {
+  const way: Placed[][] = [];
+  const { solution } = task;
+  let parts = start;
+  const step = (next: Placed[]) => way.push((parts = next) as Placed[]);
+  for (let steps = 0; steps < 2 * solution.length; steps++) {
+    const advice = advise(task, parts, loose);
+    if (advice.kind === 'none') break;
+    if (advice.kind === 'turn') step(parts.map((part) => (part.id === advice.piece ? { ...part, rot: at(solution, part)!.rot } : part)));
+    else step([...parts.filter((part) => part.id !== advice.piece && part !== at(parts, advice.cell)), advice.part]);
+  }
+  const needed = parts.filter((part) => at(solution, part));
+  if (needed.length < parts.length) step(needed);
+  return way;
+}
+
 /** Nothing lies in the way any more: every place of the solution is taken by something. */
 export const isFull = ({ solution }: Pick<Task, 'solution'>, parts: readonly Placed[]) => solution.every((cell) => at(parts, cell));
 export const switchesOf = (parts: readonly Placed[]) => parts.filter(({ kind }) => isSwitch(kind));

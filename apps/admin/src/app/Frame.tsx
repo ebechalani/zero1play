@@ -105,6 +105,7 @@ function Sidebar() {
             ))}
           </div>
         ))}
+        <p className="portal-credit">{t(S.createdBy)}</p>
       </nav>
     </>
   );

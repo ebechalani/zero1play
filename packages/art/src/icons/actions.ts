@@ -1,5 +1,5 @@
 /** Moving around and doing things: the icons found on buttons. */
-import { arrow, circling, cross, head, heart, icon, page, pencil, question, star, starHole } from './parts.ts';
+import { arrow, circling, cross, head, heart, icon, page, pencil, question, sparkle, star, starHole } from './parts.ts';
 import { arc, around, bar, box, circle, cut, flip, line, move, path, pen, poly, ring, turn } from './shape.ts';
 
 const tray = pen(7.5, 31, 90, [3.5, [6, -90], 21, [6, -90], 3.5], 6.4);
@@ -57,6 +57,7 @@ export const actions = {
   unlock: () => icon([box(3.6, 21.5, 31, 22.5, 8.5), cut(bar(19.1, 30.2, 19.1, 36.2, 7.6, 4))], [pen(26.6, 26, -90, [12, [7.4, 180], 5.4], 6.2)]),
   star: () => icon([star(24, 25, 20), cut(bar(17.5, 20.5, 21, 14.5, 3.4))], [bar(17.5, 20.5, 21, 14.5, 5)]),
   'star-outline': () => icon([star(24, 25, 20), starHole(24, 25, 20, 5)]),
+  sparkles: () => icon([sparkle(29, 26, 17), sparkle(10.4, 11.6, 8)], [sparkle(10, 38, 7)]),
   heart: () => icon([heart(24, 24), cut(arc(14.4, 17.4, 5.6, 185, 262, 3.4))], [circle(14.4, 17.4, 8)]),
   'heart-outline': () => icon([heart(24, 24), cut(heart(24, 24, 1, 5))]),
 

@@ -12,7 +12,7 @@ const workspace = await openWorkspace([
   world('farm', 1),
   picture('cow', { name: { en: 'cow', fr: 'vache' } }),
   picture('hen'),
-  ready(game('waves', ['cow', 'hen'], { worldId: 'sea', order: 0, languages: ['en'], ageRange: [3, 5] })),
+  ready(game('waves', ['cow', 'hen'], { worldId: 'sea', order: 0, languages: ['en'], ageRange: [3, 5], isNew: true })),
   ready(game('barn', ['cow', 'hen'], { worldId: 'farm', order: 5, title: { en: 'Barn', ar: 'حَظِيرَة' }, languages: ['en', 'ar'], ageRange: [3, 5], createdAt: '2026-02-01T00:00:00.000Z' })),
   ready(game('field', ['hen', 'hen'], { worldId: 'farm', order: 2, languages: ['fr'], ageRange: [6, 9] }), false),
   game('attic', ['hen', 'hen'], { worldId: null, languages: ['fr'], ageRange: [6, 9] }),
@@ -54,6 +54,7 @@ describe('finding games', () => {
     expect(ids({ need: 'problems' })).toEqual(['barn']);
     expect(ids({ need: 'home' })).toEqual(['field']);
     expect(ids({ need: 'home' }, { brought: new Set(['field']) })).toEqual([]);
+    expect(ids({ need: 'new' })).toEqual(['waves']);
   });
   it('sorts by name and by date', () => {
     expect(ids({ order: 'name' })).toEqual(['attic', 'barn', 'field', 'waves']);

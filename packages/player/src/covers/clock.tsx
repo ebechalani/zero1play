@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useLocale } from '@zero1/i18n';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 const Paints = () => (
   <defs>
@@ -126,17 +126,17 @@ const TurnScene = () => (
 /** Half an hour goes by on the ring, and the sun goes down. */
 const LaterScene = () => (
   <>
-    <Clock x={42} y={43} hour={5} minute={0}>
+    <Clock x={41} y={43} hour={5} minute={0}>
       <path d={`M${at(0, 26.8)}A26.8 26.8 0 0 1 ${at(180, 26.8)}`} fill="none" stroke="#8453EE" strokeWidth="6.2" />
     </Clock>
-    <g transform="translate(96 18)">
+    <g transform="translate(91 18)">
       <circle cy="1.5" r="14" fill="#1E2A5A" opacity=".25" />
       <circle r="14" fill="#FFF" />
       <circle r="12.3" fill="url(#clc-day)" />
       <circle cx="-2" cy="-1.5" r="5.5" fill="#FFD84F" />
       <path d="M-11.8 3.5C-6 0 2 1 11.9 3A12.3 12.3 0 0 1-11.8 3.5Z" fill="#7ACF63" />
     </g>
-    <g transform="translate(96 56)">
+    <g transform="translate(91 56)">
       <circle cy="1.5" r="14" fill="#1E2A5A" opacity=".25" />
       <circle r="14" fill="#FFF" />
       <circle r="12.3" fill="url(#clc-night)" />
@@ -145,16 +145,21 @@ const LaterScene = () => (
       <circle cx="-5" cy="-8" r=".7" fill="#FFF3B8" />
       <path d="M-11.8 3.5C-6 1 2 5 11.9 3A12.3 12.3 0 0 1-11.8 3.5Z" fill="#3E63B5" />
     </g>
-    <path d="M92 35h8l-4 4.6Z" fill="#8453EE" stroke="#FFF" strokeWidth="5" strokeLinejoin="round" />
-    <path d="M92 35h8l-4 4.6Z" fill="#8453EE" stroke="#8453EE" strokeWidth="2.2" strokeLinejoin="round" />
+    <path d="M87 35h8l-4 4.6Z" fill="#8453EE" stroke="#FFF" strokeWidth="5" strokeLinejoin="round" />
+    <path d="M87 35h8l-4 4.6Z" fill="#8453EE" stroke="#8453EE" strokeWidth="2.2" strokeLinejoin="round" />
   </>
 );
 
+/** A round window looks at the clock. Where time flies, the sun and the moon belong to it. */
+const LOOKS: Record<string, { x: number; y: number; width: number }> = { set: { x: 43, y: 42, width: 70 }, later: { x: 57, y: 41, width: 92 } };
+
 const Cover = ({ config: { mode } }: CoverProps) => (
-  <Scene>
-    <Paints />
-    {mode === 'set' ? <TurnScene /> : mode === 'later' ? <LaterScene /> : <ReadScene />}
-  </Scene>
+  <Look {...(LOOKS[mode] ?? { x: 43, y: 41, width: 66 })}>
+    <Scene>
+      <Paints />
+      {mode === 'set' ? <TurnScene /> : mode === 'later' ? <LaterScene /> : <ReadScene />}
+    </Scene>
+  </Look>
 );
 
 export const cover: EngineCover = { icon: 'clock', Cover };

@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { heard, useEnding, usePress, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { heard, UNKNOWN, useEnding, usePress, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { AnswerStage } from './AnswerStage.tsx';
 import { HouseToy, type HouseToyProps } from './HouseToy.tsx';
@@ -60,9 +60,9 @@ export function Street({ round: { houses, gaps, step, choices, answer: kind }, e
   const signOf = (house: number): Pick<HouseToyProps, 'look' | 'text'> => {
     if (!gaps.includes(house)) return { look: 'known', text: n(houses[house]) };
     if (found.includes(house) || env.reveal) return { look: 'right', text: n(houses[house]) };
-    if (house !== active) return { look: 'later', text: t(S.unknown) };
+    if (house !== active) return { look: 'later', text: t(UNKNOWN) };
     if (answering.refused !== null) return { look: 'refused', text: n(answering.refused) };
-    return answering.typed ? { look: 'typed', text: n(Number(answering.typed)) } : { look: 'asked', text: t(S.unknown) };
+    return answering.typed ? { look: 'typed', text: n(Number(answering.typed)) } : { look: 'asked', text: t(UNKNOWN) };
   };
 
   return (

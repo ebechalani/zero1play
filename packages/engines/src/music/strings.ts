@@ -1,5 +1,5 @@
 import { definePlural, defineStrings, type Phrase } from '@zero1/i18n';
-import type { PicturedInstrument } from '../kit/music/index.ts';
+import { isBlack, type PicturedInstrument } from '../kit/music/index.ts';
 import type { Song } from './tunes.ts';
 
 /** What children hear, and what screen readers say. */
@@ -29,6 +29,7 @@ export const S = defineStrings('music', {
   staff: { en: 'Notes on the staff', fr: 'Notes sur la portée', ar: 'نُوتَاتٌ عَلَى الْمُدَرَّج' },
   noteNumber: { en: 'Note {n}', fr: 'Note {n}', ar: 'اَلنُّوتَةُ {n}' },
   isCalled: { en: 'Note {n} is {name}', fr: 'La note {n}, c’est {name}', ar: 'اَلنُّوتَةُ {n} هِيَ {name}' },
+  oneOfTwo: { en: '{one} or {other}?', fr: '{one} ou {other} ?', ar: '{one} أَمْ {other}؟' },
   names: { en: 'Names of the notes', fr: 'Noms des notes', ar: 'أَسْمَاءُ النُّوتَات' },
 
   long: { en: 'long', fr: 'long', ar: 'طَوِيل' },
@@ -54,5 +55,7 @@ export const BEATS = definePlural('music.beats', {
   ar: { one: 'ضَرْبَةٌ وَاحِدَة', two: 'ضَرْبَتَان', few: '{count} ضَرَبَات', other: '{count} ضَرْبَة' },
 });
 
+/** Below a staff there is no room for "fa dièse": it would run into the names beside it. */
+export const shortName = (pitch: number, nameOf: (pitch: number) => string) => (isBlack(pitch) ? `${nameOf(pitch - 1)}♯` : nameOf(pitch));
 export const INSTRUMENT_NAMES: Record<PicturedInstrument, Phrase> = { keys: S.piano, xylophone: S.xylophone, flute: S.flute, trumpet: S.trumpet, harp: S.harp, handdrum: S.drum };
 export const SONG_TITLES: Record<Song, Phrase> = { 'frere-jacques': S.frere, twinkle: S.twinkle, 'au-clair': S.auClair, ode: S.ode, own: S.own };

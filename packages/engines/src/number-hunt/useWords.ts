@@ -7,10 +7,10 @@ const SIGN_OF = new Map<string, Sign | 'equals'>([...SIGNS.map((sign) => [SIGN[s
 
 /** What the garden says and writes. A sum is written from left to right in every language, also in the middle of an Arabic line. */
 export function useWords(quest: Quest) {
-  const { t, n, tn, listOf, spoken } = useLocale();
+  const { t, n, tn, listOf, spoken, spokenCount } = useLocale();
   const { rule, number } = quest;
   const written = (equation: Equation) => `\u2066\u202D${equation.map((part) => (typeof part === 'number' ? n(part) : part)).join('\u00A0')}\u202C\u2069`;
-  const said = (equation: Equation) => equation.map((part) => (typeof part === 'number' ? n(part) : t(SPOKEN_SIGNS[SIGN_OF.get(part)!]))).join(' ');
+  const said = (equation: Equation) => equation.map((part) => (typeof part === 'number' ? n(part) : spoken(SPOKEN_SIGNS[SIGN_OF.get(part)!]))).join(' ');
   type Write = typeof written;
   type Tell = (text: LocalizedText, values?: Record<string, string>) => string;
 
@@ -46,7 +46,7 @@ export function useWords(quest: Quest) {
     spokenReason: (reason: Reason) => reasonWith(reason, said, spoken),
     /** `left`: the stones that still have to be found. */
     tip: (left: readonly Stone[]) => tipWith(left, written, t),
-    spokenTip: (left: readonly Stone[]) => `${tn(LEFT, left.length)} ${tipWith(left, said, spoken)}`,
+    spokenTip: (left: readonly Stone[]) => `${spokenCount(LEFT, left.length)} ${tipWith(left, said, spoken)}`,
     left: (count: number) => tn(LEFT, count),
   };
 }

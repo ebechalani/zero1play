@@ -11,7 +11,6 @@ export const S = defineStrings('discover', {
   previous: { en: 'Page before', fr: 'Page précédente', ar: 'الصَّفْحَةُ السَّابِقَة' },
   try: { en: 'Touch the one that glows: {name}', fr: 'Touche ce qui brille : {name}', ar: 'نَلْمِسُ مَا يَلْمَع: {name}' },
   allSeen: { en: 'Everything is discovered!', fr: 'Tout est découvert !', ar: 'اِكْتَشَفْنَا كُلَّ شَيْء!' },
-  answers: { en: 'Answers', fr: 'Réponses', ar: 'الْإِجَابَات' },
 
   whereIs: { en: 'Look for this one: {name}', fr: 'Cherche bien : {name} !', ar: 'نَبْحَثُ عَنْ هٰذَا الِاسْم: {name}' },
   whoSays: { en: 'Who says “{call}”?', fr: 'Qui fait « {call} » ?', ar: 'مَنْ يَقُولُ «{call}»؟' },
@@ -23,7 +22,6 @@ export const S = defineStrings('discover', {
   nameColour: { en: 'What is this colour called?', fr: 'Comment s’appelle cette couleur ?', ar: 'مَا اسْمُ هٰذَا اللَّوْن؟' },
   nameThing: { en: 'What is this called?', fr: 'Comment ça s’appelle ?', ar: 'مَا اسْمُ هٰذَا؟' },
   listen: { en: 'Listen again', fr: 'Écoute encore', ar: 'لِنَسْمَعْ مَرَّةً أُخْرَى' },
-  clue: { en: 'It comes from here: {place}', fr: 'Il vient d’ici : {place}', ar: 'مَوْطِنُهَا {place}' },
 
   order: { en: 'Put the planets in order, from the Sun outwards.', fr: 'Range les planètes, en partant du Soleil.', ar: 'نُرَتِّبُ الْكَوَاكِبَ بَدْءًا مِنَ الشَّمْس.' },
   seat: { en: 'Place {n} in the row', fr: 'Place {n} dans la rangée', ar: 'الْمَكَانُ {n} فِي الصَّفّ' },

@@ -19,7 +19,7 @@ import { useChange } from '../library/useChange.ts';
 import { shelf } from './Activities.tsx';
 import { withFacts } from './facts.tsx';
 import { EVERYTHING } from './find.ts';
-import { nextOrder } from './path.ts';
+import { madeHere, nextOrder } from './path.ts';
 import { P, S } from './strings.ts';
 import { WorldField } from './WorldField.tsx';
 
@@ -97,7 +97,7 @@ function Ideas({ pictures, worldId }: { pictures: string; worldId: string | null
     const first = nextOrder(library.activities(), worldId);
     setIsSaving(true);
     const saved = await attempt(() =>
-      workspace.saveMany(activities.map((game, i) => ({ kind: 'activity', id: game.id, data: { ...game, origin: 'zero1', worldId, order: worldId ? first + i : 0 }, status: 'draft', inCore: true, baseVersion: null }))),
+      workspace.saveMany(activities.map((game, i) => ({ kind: 'activity', id: game.id, data: { ...madeHere(game), worldId, order: worldId ? first + i : 0 }, status: 'draft', inCore: true, baseVersion: null }))),
     );
     setIsSaving(false);
     if (!saved) return;

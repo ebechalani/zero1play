@@ -32,7 +32,7 @@ export const gridFor = (pieces: number): Grid => GRIDS.findLast((grid) => countO
 
 /** Small fingers cannot take hold of less. */
 export const SMALLEST = 56;
-const LARGEST = 240;
+const LARGEST = 320;
 /** Between the things on the table. */
 const GAP = 9;
 /** The landscapes look good from 4:3 to 16:9. */

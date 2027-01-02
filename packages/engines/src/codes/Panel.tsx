@@ -65,21 +65,22 @@ export interface LettersProps {
   given: 'signs' | 'letters';
   /** The sign of the letter that is being written, as far as it is there. */
   partly?: ReactNode;
-  env: StageEnv;
+  /** The solution is being shown: nothing is asked any more. */
+  isShown: boolean;
 }
 
 /** A word, letter by letter: signs above and letters below. Always from left to right, as braille is. */
-export function LetterRow({ code, word, at, given, partly, env }: LettersProps) {
+export function LetterRow({ code, word, at, given, partly, isShown }: LettersProps) {
   const { lang } = useLocale();
   const letters = [...word];
   return (
     <div className="codes-letters" dir="ltr" data-code={code} data-arrows={lang === 'ar' || undefined} style={{ '--letters': letters.length } as CSSProperties}>
       {letters.map((letter, i) => {
-        const isDone = i < at || env.reveal;
-        const isNow = i === at && !env.reveal;
+        const isDone = i < at;
+        const isNow = i === at && !isShown;
         return (
           <span key={i} data-now={isNow || undefined} data-done={isDone || undefined}>
-            <span className="codes-letter-sign">{given === 'signs' || isDone ? <Sign code={code} sign={signOf(code, lang, letter)} /> : isNow && partly}</span>
+            <span className="codes-letter-sign">{given === 'signs' || isDone ? <Sign code={code} sign={signOf(code, lang, letter)} /> : i === at && partly}</span>
             <b className="codes-letter">{(given === 'letters' || isDone) && written(letter, lang)}</b>
           </span>
         );

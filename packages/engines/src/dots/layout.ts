@@ -80,8 +80,15 @@ export function lettersOn(size: number, labels: readonly string[]): number {
   return size * ((size < 34 ? [0, 0.7, 0.66, 0.47] : [0, 0.66, 0.6, 0.44])[longest]);
 }
 
-/** The dot under a finger, or nothing. */
-export function dotAt(dots: readonly Dot[], reach: number, x: number, y: number): number | null {
+/**
+ * The dot under a finger, or nothing. A finger that comes down between two dots means the one whose turn it is,
+ * and only a finger on another dot means that one.
+ */
+export function dotAt({ dots, size, reach }: Pick<Layout, 'dots' | 'size' | 'reach'>, { x, y }: { x: number; y: number }, turn: number): number | null {
+  const isOn = (away: number) => away <= size / 2;
+  const wanted = dots[turn];
+  const isOther = dots.some((dot, i) => i !== turn && isOn(Math.hypot(dot.x - x, dot.y - y)));
+  if (wanted && !isOther && Math.hypot(wanted.x - x, wanted.y - y) <= reach) return turn;
   let best: number | null = null;
   let least = reach;
   dots.forEach((dot, i) => {

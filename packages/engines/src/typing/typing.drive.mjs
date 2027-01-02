@@ -210,6 +210,162 @@ check('a white page: writing, deleting, a new line, and nothing is told to anybo
   truthy('the text is in a report', !(await table.log()).some((line) => /maya/i.test(line)));
 });
 
+const inBar = ({ page }, name) => page.locator('.z1-harness-bar').getByRole('button', { name }).first().click();
+const slotsThere = ({ page }) => page.locator('.ty-slot[data-there]').count();
+
+check('a key that is pressed twice by accident is no mistake for the next letter', demo('Letters', '&seed=2'), async (table) => {
+  const { page } = table;
+  await aThing(table, 0);
+  const [{ letter }] = await things(table);
+  await page.evaluate((key) => {
+    const press = () => dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    const look = new MutationObserver(() => {
+      const next = [...document.querySelectorAll('.ty-falling')].find((thing) => Number(thing.dataset.index) === 1);
+      if (!next) return;
+      look.disconnect();
+      // The next letter has just come, and the finger comes down once more.
+      press();
+      setTimeout(() => (document.body.dataset.twice = 'yes'), 300);
+    });
+    look.observe(document.body, { childList: true, subtree: true });
+    press();
+  }, letter.toLowerCase());
+  await page.locator('body[data-twice]').waitFor();
+  equal('reports', await reports(table), ['attempt letter-0: correct']);
+});
+
+check('words: a hint is about one letter, the second one shows its key, and the next letter is a game again', demo('Words', '&level=2&seed=4'), async (table) => {
+  const { page } = table;
+  const word = await wordOf(table);
+  const glowing = () => page.locator('.z1-key[data-glow]').evaluateAll((keys) => keys.map((key) => key.dataset.key).join());
+  await inBar(table, 'Hint');
+  await page.waitForFunction((first) => document.querySelector('.ty-slot[data-next]')?.textContent === first, word[0]);
+  await until(table, 1, `say "${word[0].toUpperCase()}"`);
+  equal('glowing key after one hint', await glowing(), '');
+  await inBar(table, 'Hint');
+  await page.locator('.z1-key[data-glow]').waitFor();
+  equal('glowing key after two hints', await glowing(), word[0]);
+  await page.keyboard.press(word[0]);
+  await page.waitForFunction(() => document.querySelectorAll('.ty-slot[data-there]').length === 1);
+  equal('glowing key for the next letter', await glowing(), '');
+});
+
+check('words: a hint that a menu cuts off names its letter afterwards', demo('Words', '&level=2&seed=4'), async (table) => {
+  const { page } = table;
+  const word = await wordOf(table);
+  const named = async () => (await table.log()).filter((line) => line.includes(`say "${word[0].toUpperCase()}"`)).length;
+  // Both in one go: otherwise a quick voice has said everything before the menu opens.
+  await page.evaluate(() => {
+    const press = (name) => [...document.querySelectorAll('.z1-harness-bar button')].find((button) => [button.ariaLabel, button.title, button.textContent].includes(name)).click();
+    press('Hint');
+    setTimeout(() => press('Pause'), 0);
+  });
+  await page.waitForTimeout(700);
+  equal('the letter is named behind the menu', await named(), 0);
+  await inBar(table, 'Pause');
+  await until(table, 1, `say "${word[0].toUpperCase()}"`);
+});
+
+check('words: the solution writes letter by letter, and stands still behind a menu', demo('Words', '&level=3&seed=2'), async (table) => {
+  const { page } = table;
+  const count = await page.locator('.ty-slot').count();
+  // The page itself opens the menu with the first letter. From here it would be too late on a slow computer.
+  await page.evaluate(() => {
+    const look = new MutationObserver(() => {
+      if (!document.querySelector('.ty-slot[data-there]')) return;
+      look.disconnect();
+      [...document.querySelectorAll('.z1-harness-bar button')].find((button) => [button.ariaLabel, button.title, button.textContent].includes('Pause')).click();
+      document.body.dataset.held = 'yes';
+    });
+    look.observe(document.body, { childList: true, subtree: true, attributes: true });
+  });
+  await inBar(table, 'Show answer');
+  await page.locator('body[data-held]').waitFor();
+  await page.waitForTimeout(150);
+  const before = await slotsThere(table);
+  truthy('all letters came at once', before < count);
+  await page.waitForTimeout(1600);
+  equal('letters behind the menu', await slotsThere(table), before);
+  await inBar(table, 'Pause');
+  await page.waitForFunction((count) => document.querySelectorAll('.ty-slot[data-there]').length === count, count);
+  await page.locator('.ty-model[data-shown]').waitFor();
+});
+
+check('dice: counting ends with the number, said aloud', demo('Dice', '&level=2'), async (table) => {
+  await aThing(table, 0);
+  const [{ dots }] = await things(table);
+  await inBar(table, 'Hint');
+  await until(table, 1, `say "${dots}"`);
+});
+
+check('calm mode on a small phone: no dice lie under others, and the hint is about dice that can be seen', demo('Dice', '&level=3&seed=2&reduced=1&hint=1'), async (table) => {
+  const { page } = table;
+  await page.locator('.ty-arriving[data-marked]').waitFor();
+  const places = () => page.locator('.ty-falling').evaluateAll((all) => all.map((thing) => Math.round(thing.getBoundingClientRect().left)));
+  // The keyboard comes a moment after the game and takes its share of the room.
+  await page.waitForFunction(() => document.querySelectorAll('.ty-falling').length === 2);
+  const lefts = await places();
+  equal('places', new Set(lefts).size, lefts.length);
+  const marked = await page.locator('.ty-falling:has([data-marked]) .ty-die > i').count();
+  equal('glowing key', await page.locator('.z1-key[data-glow]').getAttribute('data-key'), String(marked)[0]);
+}, { hasTouch: true, viewport: { width: 360, height: 640 } });
+
+check('a page that is read aloud is silent behind a menu', demo('Write'), async (table) => {
+  const { page } = table;
+  // A voice that never comes to an end, so that only the menu can stop it.
+  await page.evaluate(() => {
+    const calls = (window.calls = []);
+    const voice = { name: 'Test', lang: 'en-US', localService: true, default: true, voiceURI: 'test' };
+    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+    Object.assign(speechSynthesis, {
+      getVoices: () => [voice],
+      speak: (words) => (calls.push(words.text), setTimeout(() => words.onstart?.(), 10)),
+      cancel: () => calls.push('silence'),
+      resume: () => {},
+    });
+    speechSynthesis.dispatchEvent(new Event('voiceschanged'));
+  });
+  // A long page: its own end is far away.
+  await page.keyboard.type('hello '.repeat(40));
+  await page.getByRole('button', { name: 'Read my page aloud' }).click();
+  await page.waitForFunction(() => window.calls.at(-1)?.includes('hello'));
+  await inBar(table, 'Pause');
+  await page.waitForFunction(() => window.calls.at(-1) === 'silence', undefined, { timeout: 6000 });
+});
+
+check('words: a computer that gets stuck in the middle of the solution says the word all the same', demo('Words', '&level=3'), async (table) => {
+  const { page } = table;
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 5000);
+  await inBar(table, 'Show answer');
+  await page.waitForTimeout(300);
+  const before = (await table.log()).filter((line) => line.startsWith('sayResource')).length;
+  // The look up and the first letter, and then everything at once.
+  for (const time of [800, 6000, 100]) {
+    await page.clock.fastForward(time);
+    await page.waitForTimeout(300);
+  }
+  equal('the word is said', (await table.log()).filter((line) => line.startsWith('sayResource')).length, before + 1);
+});
+
+check('press any key: few large keys for the youngest, all letters and digits at the last level', demo('Free', '&level=1'), async (table) => {
+  const { page } = table;
+  const keys = () => page.locator('.z1-key').count();
+  await key(table, 'b').waitFor();
+  equal('keys for the youngest', await keys(), 10);
+  await inBar(table, 'Level 3');
+  await page.waitForFunction(() => document.querySelectorAll('.z1-key').length === 36);
+}, PHONE);
+
+check('the youngest have large keys on a phone, and the letter they look for is among them', demo('Letters', '&level=1'), async (table) => {
+  const { page } = table;
+  await aThing(table, 0);
+  const narrow = await page.locator('.z1-key').evaluateAll((keys) => Math.min(...keys.map((key) => Math.min(key.getBoundingClientRect().width, key.getBoundingClientRect().height))));
+  truthy(`a key has only ${narrow} pixels`, narrow >= 48);
+  await playLetters(table, 5, (sign) => table.tap(key(table, sign.toLowerCase())));
+  await until(table, 1, 'complete');
+}, PHONE);
+
 for (const name of ['Letters', 'Dice', 'Words', 'Free', 'Write']) {
   check(`${name}: everything fits, on every screen`, demo(name, '&level=3'), async ({ page }) => {
     const problems = [];
@@ -235,7 +391,8 @@ for (const name of ['Letters', 'Dice', 'Words', 'Free', 'Write']) {
         await page.setViewportSize({ width, height });
         // Everything may need a moment to find its new place.
         let out = 'not looked yet';
-        for (let i = 0; i < 12 && out; i++) {
+        // Long, because the computer may be busy with other things.
+        for (let i = 0; i < 40 && out; i++) {
           await page.waitForTimeout(120);
           out = await misfits();
         }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import type { AlbumPicture, LocalizedText, Profile } from '@zero1/core';
 import { CharacterView, useLibrary } from '@zero1/engine-sdk';
-import { useLocale } from '@zero1/i18n';
+import { langOf, useLocale } from '@zero1/i18n';
 import { useCelebration } from '@zero1/player';
 import { isHung, pictureFile, useApp } from '@zero1/runtime';
 import { KidDialog, RoundButton, ToyButton, useToast } from '@zero1/ui';
@@ -166,7 +166,7 @@ export function Look({ player, picture, name, place, count, before, after, frien
             <Framed picture={picture} />
           </span>
           <figcaption dir={dir}>
-            {player.name && !player.guest && <b>{player.name}</b>}
+            {player.name && !player.guest && <b lang={langOf(player.name)}>{player.name}</b>}
             <span>{t(K.painted, { date: dateText(picture.at, lang, { dateStyle: 'long' }) })}</span>
           </figcaption>
         </figure>

@@ -89,6 +89,12 @@ describe('a game', () => {
     const { game: together } = play({ activity: limited, relaxed: true });
     for (let i = 0; i < 5; i++) together.attempt({ question: 'q', correct: false });
     expect(together.getState().phase).toBe('playing');
+    // A match that was lost is over as well, and has no answer.
+    const { game: match } = play({ activity: limited });
+    match.markSolved();
+    for (const question of ['not-lost', 'won']) match.attempt({ question, correct: false });
+    match.complete();
+    expect(match.getState()).toMatchObject({ phase: 'solved', shown: [], mistakes: 2 });
   });
   it('measures active time only, whatever the reasons for a pause', () => {
     const { game, wait } = play();

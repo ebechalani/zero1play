@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { Drawing } from '@zero1/art';
 import { createRng } from '@zero1/core';
-import { heard, Picture, STEP, useEnding, useGameLoop, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { heard, Picture, STEP, useEnding, useGameLoop, useLater, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { RoundButton } from '@zero1/ui';
 import { FAR, hidingPlaces, moved, scaleOf, sightOf, toWindow, towards, within, WORLD, zoomAt, type Camera, type Point } from './camera.ts';
@@ -10,6 +10,7 @@ import { Fetched } from './Fetched.tsx';
 import { Invite, useInvite } from './Invite.tsx';
 import { useArrows } from './keys.ts';
 import type { PointerConfig } from './logic.ts';
+import { useSpokenHint } from './moments.ts';
 import type { ZoomRound } from './plan.ts';
 import { landscape } from './scenes.ts';
 import { S } from './strings.ts';
@@ -23,7 +24,7 @@ const WAYS: Partial<Record<string, [number, number]>> = { ArrowLeft: [1, 0], Arr
 
 /** Something tiny hides in a wide landscape. Whoever looks closer finds it, goes back out, and looks for the next one. */
 export function Zoom({ round, roundIndex, env, api }: Omit<StageProps<PointerConfig, ZoomRound>, 'roundCount'>) {
-  const { t } = useLocale();
+  const { t, spoken } = useLocale();
   const root = useRef<HTMLDivElement>(null);
   const pane = useRef<HTMLDivElement>(null);
   const land = useRef<HTMLDivElement>(null);
@@ -45,6 +46,10 @@ export function Zoom({ round, roundIndex, env, api }: Omit<StageProps<PointerCon
   const [shaking, setShaking] = useState<number | null>(null);
   /** How near the child is, in the few steps that change what the buttons say. */
   const [zoom, setZoom] = useState(1);
+  /** What is looked for lies outside the window. */
+  const [isAway, setIsAway] = useState(false);
+  const { later } = useLater(env.held);
+  const looksFor = useRef(0);
   const isDone = found >= round.ids.length;
   const target: Point | undefined = isDone ? undefined : places[found];
   const isFull = shown >= round.ids.length;
@@ -68,12 +73,14 @@ export function Zoom({ round, roundIndex, env, api }: Omit<StageProps<PointerCon
       layer.toggleAttribute('data-moving', isMoving);
     }
     things.current!.style.setProperty('--small', String(1 / scale));
-    if (!target || !compass.current) return;
+    if (!target) return;
     // An arrow at the edge points to what is out of sight.
     const at = toWindow({ x: target.x, y: target.y - size / 2 }, camera.current, view);
     const margin = 34;
     const [cx, cy] = [Math.min(view.width - margin, Math.max(margin, at.x)), Math.min(view.height - margin, Math.max(margin, at.y))];
     const isOut = Math.hypot(at.x - cx, at.y - cy) > 6;
+    setIsAway(isOut);
+    if (!compass.current) return;
     compass.current.toggleAttribute('data-shown', isOut);
     compass.current.style.transform = `translate(${cx}px, ${cy}px) rotate(${Math.atan2(at.y - cy, at.x - cx)}rad)`;
   };
@@ -121,6 +128,8 @@ export function Zoom({ round, roundIndex, env, api }: Omit<StageProps<PointerCon
 
   /* ---------- Finding ---------- */
 
+  const ask = (index: number) => void api.say(spoken(S.find, { name: spoken(env.resource(round.ids[index])?.name) }));
+  useSpokenHint(env.hint, () => !isDone && ask(found));
   const take = () => {
     if (!target) return;
     const id = round.ids[found];
@@ -132,8 +141,14 @@ export function Zoom({ round, roundIndex, env, api }: Omit<StageProps<PointerCon
     api.announce(t(S.found, { name: t(resource?.name) }));
     setFound(found + 1);
     if (body && !env.reducedMotion) setFetched({ index: found, from: body.getBoundingClientRect() });
-    const saying = heard(resource && api.sayResource(resource), env.speed);
-    if (found + 1 === round.ids.length) void saying.then(() => setIsHeard(true));
+    looksFor.current = found + 1;
+    const goOn = () => {
+      // Whoever was quicker already hears the name of the next thing, and only that one goes on.
+      if (looksFor.current !== found + 1) return;
+      if (found + 1 === round.ids.length) setIsHeard(true);
+      else ask(found + 1);
+    };
+    void heard(resource && api.sayResource(resource), env.speed).then(() => later(goOn, 0));
   };
   const tap = (point: Point) => {
     if (env.paused || isDone || !target) return;
@@ -219,7 +234,7 @@ export function Zoom({ round, roundIndex, env, api }: Omit<StageProps<PointerCon
   useEnding(isDone, isHeard, env, api);
 
   const isNear = zoom >= near * 0.98;
-  const isTooNear = found > 0 && !isDone && zoom > 1.6;
+  const isTooNear = (found > 0 || isInviting) && !isDone && zoom > 1.6 && isAway;
   const hand = <Invite gesture="tap" size={74} style={{ left: '55%', top: '50%' }} />;
   return (
     <div className="ptr-zoom" ref={root} style={{ '--speed': env.speed } as CSSProperties}>
@@ -287,6 +302,7 @@ export function Zoom({ round, roundIndex, env, api }: Omit<StageProps<PointerCon
         </div>
         <span className="ptr-knob" data-glow={isTooNear || undefined}>
           <RoundButton icon="minus" label={t(S.away)} color="orange" size="lg" sound={null} disabled={zoom <= 1.01} onClick={() => look(1 / CLOSER)} />
+          {isTooNear && isInviting && hand}
         </span>
       </div>
       {fetched && (

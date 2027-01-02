@@ -49,13 +49,14 @@ round, saving. A stage renders one round and reports what happened.
 | `id`, `version`, `name`, `description` | Who it is. The name begins the title of a new game ("Counting: Fruit"), so children read it. The description is for teachers. | The name is fully vowelled in Arabic. See section 8 for versions. |
 | `schema` | A zod schema that completes and checks a configuration. | Every key has a default, so `schema.parse({})` works. Every number and list has a limit: files are imported from anywhere. |
 | `createConfig` | A playable configuration from chosen pictures and the preset of a template. | `startingConfig` from the kit merges the preset with the administrator's level settings. |
-| `instructions` | One spoken sentence for children, in three languages. | Arabic is fully vowelled and says what we do ("نَعُدُّ"), never what one boy has to do ("عُدَّ"). It may depend on the configuration, on the level when the task changes with it, and on the round when the rounds ask for different things: `instructions(config, difficulty, round)`. The friend says it again only when the words change. Without a round it says what fits all of them. |
+| `instructions` | One spoken sentence for children, in three languages. | Arabic is fully vowelled and says what we do ("نَعُدُّ"), never what one boy has to do ("عُدَّ"). It may depend on the configuration, on the level when the task changes with it, and on the round when the rounds ask for different things: `instructions(config, difficulty, round)`. The friend says it again only when the words change. Without a round it says what fits all of them. Where a teacher has written or recorded one sentence for the whole game, the friend says that once, at the beginning. He adds the sentence of the first round if it differs from the general one, and later says only the sentences of the rounds, whenever they change: otherwise nobody would know how many things to collect. |
 | `resourceIds` | Every resource the configuration mentions. | Forget one, and it is missing in saved activities, downloads and exports. |
 | `slots` | Where the teacher puts pictures in the studio. Empty for games that are not about pictures, such as a maze: `suggest` then has no ideas. | `get` and `set` return new objects. `set(config, ids, resource)` can look up what is known about a new picture, for example to put it into the right basket. When a setting decides whether pictures are used at all, `needs(config)` says how many are needed now, or `null` for none: teachers are then not asked for them, and the place stays hidden. |
 | `settings` | What teachers can change in the studio: a `toggle`, a `number`, a `choice`, several of them (`multi`), or `lines` of their own words. | `level: true` for settings that differ per difficulty. |
 | `validate` | What would make the game unplayable (`error`) or confusing (`warning`). | Say what to do about it: "Add 2 more pictures." |
 | `plan` | Builds the rounds. | See below. |
-| `help` | What the light bulb does. `answer`: two hints, and then the solution. `tips`: a good idea as often as somebody asks, and never a solution, for board games and games of skill. `none`: free play has no light bulb. | Without it: `answer`. Only then does a stage ever see `env.reveal`. |
+| `help` | What the light bulb does. `answer`: two hints, and then the solution. `tips`: a good idea as often as somebody asks, and never a solution, for board games and games of skill. `none`: free play has no light bulb. | Without it: `answer`. A game with `tips` sees `env.reveal` only when a teacher allows so many tries and no more: the round is over then, and the friend says "Never mind! On we go." |
+| `levelled` | False when another level changes nothing, as on an empty page to write on: nobody is offered a level then, neither children nor teachers. | Without it, every level has to bring other rounds. A test looks at every game of the library. |
 | `printable` | False when the game makes no sense on paper, such as rolling a ball. | Without it, everything can be printed. A view whose engine always says no needs no `Worksheet`. |
 | `suggest` | Ideas for Zero1 Magic: which games can these pictures become, and which facts are missing for more? | Every idea must be playable as it is. |
 | `retheme` | Swaps pictures that are only decoration for those of a theme. | Leave it out when the pictures are what is being learned. |
@@ -101,7 +102,8 @@ mounted afresh for every round, so its state simply starts with `useState`.
 | `reducedMotion`, `speed`, `scale` | No motion; slower or faster motion; bigger pieces |
 | `hint` | How many hints were asked for in this round: 0, 1 or 2. The first narrows down, the second points at the answer. |
 | `reveal` | Show the solution and ignore input. The player goes on by itself. Its button "Go on" stands beside the companion, so the stage keeps all its room. |
-| `paused` | Ignore input: a menu is open, or the round is over. |
+| `paused` | Ignore input: a menu is open, the solution is shown, or the round is over. |
+| `held` | A menu lies above the game: everything stands still and is silent, also a shown solution, and goes on afterwards. |
 
 | `api` | Meaning |
 | --- | --- |
@@ -325,6 +327,7 @@ reading directions and without motion. Use them before you write your own.
 | `DropZone` | `id`, `label`, `kind`: `slot` for one piece or `basket` for many, `title`, `paint`, `filled`, `hint`, `accepts` |
 | `Caption` | A word on a label that can be read on every background |
 | `FitText` | Text that shrinks until it fits its box. The box gets its size from outside: when it grows with its text, nothing ever shrinks. |
+| `useLetters()` | How many fonts have arrived. Whoever measures words measures again when it changes, because other letters stood in for the real ones. |
 
 `state` is `idle`, `selected`, `correct`, `retry`, `hint`, `disabled` or `matched`. Each
 one has its own sign, shape and motion, so nobody has to tell colours apart. A tile with
@@ -419,6 +422,16 @@ falling letters. `step` moves the world on by exactly `STEP` seconds, so a game 
 same on every machine; `draw` writes `style.transform` of a few elements, once for every
 picture of the screen. Keep the world in a ref and `step` in a pure function without React,
 so that a test can play the game. Never set React state sixty times a second.
+
+`useLater(env.held)` is for everything that happens a little later: the next note of a tune, a
+card that turns back, a word after a sound. `later(what, ms)` works like `setTimeout`, but it
+stands still while a menu is open and is forgotten when the round has gone; `wait(ms)` is the
+same as a promise. A bare `setTimeout` goes on behind the menu and after the child has left.
+
+`useShownSteps(count, wished, env)` says how many steps of the shown solution can be seen by
+now. The player goes on after seven seconds (`ANSWER_TIME`), so long solutions run faster
+(`showPace`), a slow computer leaves out a picture instead of being late, and the solution
+stands still while a menu is open.
 
 ### Board games for two
 
@@ -521,15 +534,24 @@ Give a worksheet its own `instruction`: on paper nobody drags or listens.
 5. **Meaning is never carried by colour alone**, and never by sound alone.
 6. **Right to left.** Use logical properties (`ms-4`, `inset-inline-start`) and look at the
    game in Arabic. Pictures, clocks, arithmetic and orders for a robot are not mirrored:
-   the icon `turn-left` stays as it is, while `undo` turns around.
+   the icon `turn-left` stays as it is, while `undo` turns around. A sum has the styles
+   `direction: ltr; unicode-bidi: isolate-override`: `dir="ltr"` alone is not enough, because
+   Chrome writes ٢ + ٣ from the right even there.
 7. **Reduced motion.** With `env.reducedMotion` nothing moves by itself, and everything can
    still be understood. Divide your own durations by `env.speed`. Animate only `transform`
    and `opacity`.
-8. **Respect `paused` and `reveal`.** The player ignores reports then, so a stage must not
-   change either. The shared parts take care of it when they get `env`.
+8. **Respect `paused`, `held` and `reveal`.** The player ignores reports then, so a stage must
+   not change either. While `held` is true nothing moves and nothing sounds. The shared parts
+   take care of it when they get `env`.
 9. **Words** for people live in `defineStrings` with English, French and Arabic, vowelled
    where children read it. From `useLocale()`, numbers go through `n()`, and names that
-   stand one after the other through `listOf()`.
+   stand one after the other through `listOf()`. What is **said** is the phrase itself,
+   `spoken()` or `spokenCount()`, never `t()` or `tn()`: a child may read Arabic without
+   vowel marks, but a voice cannot. A lonely question mark is `UNKNOWN`, because the Arabic
+   one looks the other way. Words of a round that children read, such as a name, a question or
+   the cards of a sentence, are shown with `t(text)`: it leaves the marks out where nobody wants
+   them, and where the browser puts them in the wrong places. `marks.test.tsx` opens every kind
+   of game and its worksheet to see to it.
 10. **Fits every screen** without scrolling, with the largest number of pieces that the
     settings allow.
 11. **Fits every scene.** Whoever makes an activity chooses where it takes place, and space
@@ -585,12 +607,15 @@ check('hints lead to the answer, with keys only', `${GAME}&hint=2`, async ({ pag
 await runChecks();
 ```
 
-`node packages/engines/src/odd-one-out/odd-one-out.drive.mjs` plays it. For games with
-pieces, the table that every check receives also has `piece(id)`, `target(id)`,
-`mouse(from, to)`, `swipe(from, to)`, `tap(locator)`, `whereIs(id)` and `settled()`; see
-`packages/engine-sdk/src/demo/drive.mjs`. `sorting.drive.mjs` is a good example of a whole
-game: a mouse, a finger, taps, keys, a miss, hints, the answer, a pause in the middle of the
-ending, a window that turns, and the teacher's editor.
+`node packages/engines/src/odd-one-out/odd-one-out.drive.mjs` plays it, and
+`npm run test:games` plays those of all games. For games with pieces, the table that every
+check receives also has `piece(id)`, `target(id)`, `mouse(from, to)`, `swipe(from, to)`,
+`tap(locator)`, `whereIs(id)` and `settled()`; see `packages/engine-sdk/src/demo/drive.mjs`.
+`sorting.drive.mjs` is a good example of a whole game: a mouse, a finger, taps, keys, a
+miss, hints, the answer, a pause in the middle of the ending, a window that turns, and the
+teacher's editor. With `E2E_BROWSER=webkit` in front, the checks play in the engine of
+Safari. Those that move single fingers are left out there. On a Mac, its Tab key passes over
+buttons, so the checks press Option and Tab.
 
 **On paper.** Print the worksheet once, with and without answers.
 
@@ -604,10 +629,15 @@ ending, a window that turns, and the teacher's editor.
    engine: the registry (`logic.ts` and `views.ts` in `packages/engines/src`), its place in
    a lesson (`packages/core/src/magic/lesson.ts`), and its sign and picture on the cards
    (`packages/player/src/covers/<id>.tsx`, entered in `index.ts` beside it; `Scene` in
-   `parts.tsx` is a free drawing).
+   `parts.tsx` is a free drawing of 120 × 80). A card shows nearly all of a drawing, the round
+   window of an island only an upright oval in its middle, 60 wide and 72 high, with the play
+   button over its lower right. `Look` turns the window to what the game is about, and `At`
+   keeps a picture of the library in its place in every shape. The letters of
+   a cover are those that the child will read: `ArabicLetter` stands in for a Latin one.
 4. Add at least one template, or nobody will find the game. The words that Zero1 Magic
    understands for a kind of game are in `packages/core/src/magic/vocabulary.ts`.
-5. Add at least one ready-made game for children in `packages/content/src/activities/games/<id>.ts`.
+5. Add at least one ready-made game for children in `packages/content/src/activities/games/<id>.ts`, and
+   put it under the next version in `packages/content/src/activities/newest.ts`. So it gets the sign "New".
    Every template needs one, and a test asks for it.
 
 **A template** is data: an engine, a preset and words for teachers. It needs no code.

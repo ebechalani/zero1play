@@ -1,8 +1,29 @@
 /* Everything on the map is measured in units of the big picture. One unit is --u on this screen. */
-.map { position: relative; height: 100%; overflow: hidden; background: #2a93e0; }
+.map { --foot: 1.75rem; position: relative; height: 100%; overflow: hidden; background: #2a93e0; }
 .map-head { position: absolute; inset: 0 0 auto; z-index: 3; pointer-events: none; }
-.map-head > *, .map-head .screen-head-end > * { pointer-events: auto; }
-.map-head .screen-head-end { pointer-events: none; }
+.map-head :is(button, .z1-plate) { pointer-events: auto; }
+
+/* Everything on one list. It stands beside the way home, and on upright screens below the islands. */
+@media (orientation: landscape) {
+  /* On a phone the sign makes room for its words, */
+  @container page (width < 62rem) {
+    .map-head > .z1-plate { padding-inline: 1em; }
+    .map-head > .z1-plate::before, .map-head > .z1-plate::after { content: none; }
+    html[data-font='dyslexic']:not(:lang(ar)) .map-head > .z1-plate { font-size: 1.25rem; }
+  }
+  /* and where there is none, the picture has to do. */
+  @container page (width < 48.5rem) {
+    .map-all .z1-toy-cap { width: var(--cap); padding: 0; }
+    .map-all .z1-toy-content > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+}
+@media (orientation: portrait) {
+  .map { --foot: 5.75rem; }
+  /* In these letters a name can take three lines, and its last one shall not end below the button. */
+  html[data-font='dyslexic']:not(:lang(ar)) .map { --foot: 6.25rem; }
+  .map-head { inset: 0; align-content: start; }
+  .map-all { position: absolute; inset: auto 0 max(0.625rem, env(safe-area-inset-bottom)); width: max-content; margin-inline: auto; }
+}
 
 .map-view {
   --head: 5.75rem;
@@ -23,18 +44,20 @@
 }
 .map-sea {
   /* The names of the lowest islands hang over the edge of the picture. */
-  --u: max(var(--least, 0.4px), (100cqh - var(--head) - 1.75rem) / 1300);
+  --u: max(var(--least, 0.4px), (100cqh - var(--head) - var(--foot)) / 1300);
   display: grid;
   justify-content: center;
   min-width: max-content;
   min-height: 100%;
+  /* Long names reach over its sides, too. */
+  padding-inline: 1.5rem;
   background: radial-gradient(120% 90% at 30% 10%, #7fddf7 0%, #45b9f0 45%, #2a93e0 100%);
 }
 /* On a small laptop only a little is missing. The map gets smaller there, before anybody has to move it. */
 @container (height >= 590px) { .map-sea { --least: 0.365px; } }
-.map-board { position: relative; width: calc(var(--u) * var(--map-w)); height: calc(var(--u) * 1300); margin-block: var(--head) 1.75rem; }
+.map-board { position: relative; width: calc(var(--u) * var(--map-w)); height: calc(var(--u) * 1300); margin-block: var(--head) var(--foot); }
 
-.map-thing, .map-place, .map-story { position: absolute; left: calc(var(--u) * var(--x)); top: calc(var(--u) * var(--y)); width: calc(var(--u) * var(--w)); max-width: none; }
+.map-thing, .map-place, .map-story, .map-made { position: absolute; left: calc(var(--u) * var(--x)); top: calc(var(--u) * var(--y)); width: calc(var(--u) * var(--w)); max-width: none; }
 .map-thing > img { display: block; width: 100%; }
 .map-routes { position: absolute; top: 0; left: 0; width: calc(var(--u) * 2400); height: calc(var(--u) * 1300); overflow: visible; }
 .map-routes path { fill: none; stroke: #fff; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 0.1 26; opacity: 0.6; }
@@ -50,7 +73,7 @@
 @keyframes map-glide { 25% { transform: translate(28%, -10%) rotate(-3deg); } 50% { transform: translate(60%, 4%); } 75% { transform: translate(26%, 12%) rotate(3deg); } }
 @keyframes map-drift { 50% { transform: translateX(45%); } }
 
-.map-place, .map-story { display: block; padding: 0; border: 0; background: none; touch-action: manipulation; }
+.map-place, .map-story, .map-made { display: block; padding: 0; border: 0; background: none; touch-action: manipulation; }
 .map-place > .z1-island { width: 100%; transition: transform 320ms var(--ease-toy); transform-origin: 50% 80%; }
 @media (hover: hover) { :is(.map-place, .map-story):hover > :first-child { transform: translateY(-2.5%) scale(1.035); } }
 :is(.map-place, .map-story):active > :first-child { transform: scale(0.96); }
@@ -73,19 +96,34 @@
   font-size: clamp(1.125rem, calc(var(--u) * 34), 2rem);
   font-weight: var(--font-weight-semibold);
   line-height: 1.2;
+  letter-spacing: var(--close-letters, normal);
+  word-spacing: var(--close-words, normal);
   white-space: nowrap;
   transform: translate(-50%, 50%);
 }
 .map-name:lang(ar) { padding-block: 0; }
-/* On low screens the next island is so near that long names need two lines, and that large letters stay a little smaller. */
+/* A name that is longer than the way to the next island gets two lines. */
+:is(.map-place, .map-story) > .map-name { max-width: calc(var(--u) * 570); text-align: center; text-wrap: balance; white-space: normal; }
+/* On low screens the next island is so near that many names need them, and that large letters stay a little smaller. */
 @container (height < 42rem) {
-  :is(.map-place, .map-story) > .map-name { max-width: calc(var(--u) * 480); padding-inline: min(0.875rem, calc(var(--u) * 30)); font-size: min(clamp(1.125rem, calc(var(--u) * 34), 2rem), calc(var(--u) * 55)); text-wrap: balance; white-space: normal; }
+  :is(.map-place, .map-story) > .map-name { max-width: calc(var(--u) * 480); padding-inline: min(0.875rem, calc(var(--u) * 30)); font-size: min(clamp(1.125rem, calc(var(--u) * 34), 2rem), calc(var(--u) * 55)); }
+}
+/* So they do in the wide letters for dyslexia. */
+html[data-font='dyslexic']:not(:lang(ar)) .map-place > .map-name { max-width: calc(var(--u) * 480); }
+@container (height < 42rem) {
+  html[data-font='dyslexic']:not(:lang(ar)) .map-place > .map-name {
+    gap: 0.25rem;
+    padding-inline: min(0.625rem, calc(var(--u) * 18));
+    font-size: min(clamp(1.125rem, calc(var(--u) * 34), 2rem), max(calc(var(--u) * 49), min(18px, calc(var(--u) * 55))));
+  }
 }
 .map-place[data-invited] .map-name { background: var(--color-yellow); }
 .map-ring { flex: none; width: 1.25em; height: 1.4em; margin-inline-start: -0.25em; fill: none; stroke-width: 6; stroke: var(--color-line); }
 .map-place[data-invited] .map-ring { stroke: rgb(255 255 255 / 0.75); }
 .map-ring ellipse + ellipse { stroke: var(--color-leaf); stroke-linecap: round; transform: rotate(-90deg) scale(-1, 1); transform-origin: 50% 50%; }
 .map-full { color: var(--color-yellow-deep); }
+/* On top of the name, at its end. Beside it stands the name of the next island already. */
+.map-new { position: absolute; top: -1.5rem; inset-inline-end: -0.5rem; }
 .map-place[data-invited] .map-full { color: var(--color-ink); }
 .map-guide { position: absolute; right: -4%; bottom: 7%; width: 34%; pointer-events: none; }
 
@@ -103,5 +141,25 @@
 .map-story-ring > * { width: 82%; translate: 0 8%; }
 .map-story-ring > img { width: 100%; height: 100%; object-fit: cover; translate: none; }
 .map-story[data-done] .map-story-ring { animation: map-float 7s ease-in-out infinite; }
-.map-story .map-name { bottom: auto; top: 96%; display: block; width: max(10.5rem, calc(var(--u) * 340)); padding-block: 0.25rem; line-height: 1.15; text-align: center; text-wrap: balance; white-space: normal; transform: translateX(-50%); }
+.map-story > .map-name { bottom: auto; top: 96%; display: block; width: max(10.5rem, calc(var(--u) * 340)); padding-block: 0.25rem; line-height: 1.15; transform: translateX(-50%); }
+html[data-font='dyslexic']:not(:lang(ar)) .map-story > .map-name { width: min(max(13.5rem, calc(var(--u) * 480)), calc(var(--u) * 640)); max-width: none; }
+/* The name of the island on the left is near. */
+@container (height < 42rem) { .map-story > .map-name { top: 88%; transform: translateX(calc(-50% + var(--u) * 40)); } }
+/* Soap bubbles from the school: what is new there. */
+.map-made {
+  z-index: 1;
+  display: grid;
+  aspect-ratio: 1;
+  border: calc(var(--u) * 12) solid var(--color-pink);
+  border-radius: 50%;
+  background: var(--color-white);
+  box-shadow: 0 calc(var(--u) * 8) 0 var(--color-pink-deep), 0 0 0 calc(var(--u) * 11) rgb(255 255 255 / 0.55);
+  animation: map-float 6s ease-in-out infinite;
+}
+.map-made:nth-last-of-type(2n) { animation-delay: -2.5s; }
+/* On low screens a finger needs more room than the picture has. */
+.map-made::before { content: ''; position: absolute; inset: min(0px, calc((100% - 4rem) / 2)); border-radius: 50%; }
+.map-made > .z1-cover { width: 100%; height: 100%; border-radius: 50%; transition: transform 320ms var(--ease-toy); }
+@media (hover: hover) { .map-made:hover > .z1-cover { transform: scale(1.06); } }
+.map-made:active > .z1-cover { transform: scale(0.94); }
 @keyframes map-call { 0%, 60%, 100% { transform: none; } 15% { transform: translateY(-7%) rotate(-3deg); } 30% { transform: rotate(3deg); } 45% { transform: translateY(-4%) rotate(-2deg); } }

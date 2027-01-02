@@ -40,7 +40,7 @@ export function Stage({ round, roundIndex, roundCount, env, api }: StageProps<Li
   const Board = shape.falls ? FourBoard : ThreeBoard;
   return (
     <MatchTable match={match} env={env} aspect={shape.falls ? fourAspect(shape) : 1}>
-      {(size) => <Board match={match} rules={rules} shape={shape} size={size} placeName={placeName} api={api} />}
+      {(size) => <Board match={match} rules={rules} shape={shape} size={size} isHeld={env.held} placeName={placeName} api={api} />}
     </MatchTable>
   );
 }

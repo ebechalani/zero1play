@@ -1,15 +1,21 @@
 import { defineStrings } from '@zero1/i18n';
 
 export const S = defineStrings('counting', {
-  /** Stands in the sum where the answer belongs. */
-  unknown: { en: '?', fr: '?', ar: '؟' },
   plus: { en: '{a} plus {b}', fr: '{a} plus {b}', ar: '{a} زَائِد {b}' },
   minus: { en: '{a} minus {b}', fr: '{a} moins {b}', ar: '{a} نَاقِص {b}' },
+  /** Said at the end. */
+  added: { en: '{a} plus {b} makes {n}.', fr: '{a} plus {b} égale {n}.', ar: '{a} زَائِد {b} يُسَاوِي {n}.' },
+  taken: { en: '{a} minus {b} makes {n}.', fr: '{a} moins {b} égale {n}.', ar: '{a} نَاقِص {b} يُسَاوِي {n}.' },
   again: { en: 'Watch again', fr: 'Revoir', ar: 'مُشَاهَدَةٌ مِنْ جَدِيد' },
 
   /** Said to put a number of things into the basket. */
   goal: { en: 'Put {n} into the basket.', fr: 'Mets-en {n} dans le panier.', ar: 'نَضَعُ {n} فِي السَّلَّة.' },
   different: { en: 'That makes {n}. We need {goal}.', fr: 'Ça fait {n}. Il en faut {goal}.', ar: 'هٰذِهِ {n}. نَحْتَاجُ إِلَى {goal}.' },
+  /** Said with the first hint. */
+  enough: { en: 'That makes {n}. Tap the green button.', fr: 'Ça fait {n}. Touche le bouton vert.', ar: 'هٰذِهِ {n}. نَلْمِسُ الزِّرَّ الْأَخْضَر.' },
+  countAll: { en: 'Touch every picture and count.', fr: 'Touche chaque image et compte.', ar: 'نَلْمِسُ كُلَّ صُورَةٍ وَنَعُدّ.' },
+  last: { en: 'The last number tells how many there are.', fr: 'Le dernier nombre dit combien il y en a.', ar: 'اَلْعَدَدُ الْأَخِيرُ يَقُولُ كَمْ عَدَدُهَا.' },
+  nothing: { en: 'Look, there is nothing here.', fr: 'Regarde, il n’y a rien ici.', ar: 'لَا يُوجَدُ شَيْءٌ هُنَا.' },
   ready: { en: 'Ready', fr: 'C’est prêt', ar: 'اِنْتَهَيْنَا' },
   /** About the keys. */
   howTo: {

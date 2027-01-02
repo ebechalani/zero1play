@@ -50,7 +50,8 @@
   .fx-paper-bars rect { fill: #fff; stroke: var(--color-ink); stroke-width: 1.3; print-color-adjust: exact; }
   .fx-paper-bars [data-light] { fill: #e1e6f4; }
   .fx-paper-bars path { fill: none; stroke: var(--color-ink); stroke-width: 2.4; stroke-linecap: round; }
-  .fx-paper-number { font-size: 7.5mm; line-height: 1; white-space: nowrap; }
+  /* Written from the left, also a sum with Arabic digits. */
+  .fx-paper-number { direction: ltr; font-size: 7.5mm; line-height: 1; white-space: nowrap; unicode-bidi: isolate-override; }
   .fx-paper-number > i { color: var(--color-purple-deep); font-style: normal; }
   .fx-paper-decimal { display: inline-flex; align-items: center; gap: 0.8mm; font-size: 8mm; }
   .fx-paper-sum { display: grid; justify-items: center; gap: 4mm; }

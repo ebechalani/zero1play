@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Icon } from '@zero1/art';
-import { DragArea, DragPiece, DropTarget, FitPieces, PieceGap, useEnding, usePress, useStageSize, useTargetView, type StageProps } from '@zero1/engine-sdk';
+import { DragArea, DragPiece, DropTarget, FitPieces, PieceGap, UNKNOWN, useEnding, usePress, useStageSize, useTargetView, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { weekFrom } from './dates.ts';
 import type { CalendarConfig } from './logic.ts';
@@ -105,7 +105,7 @@ export function Order({ round, config, env, api }: StageProps<CalendarConfig, Or
                 }
                 return (
                   <DropTarget id={placeOf(item)} label={words.t(S.gap, { number: words.n(place + 1) })} accepts={!isIn} className="cal-gap">
-                    <Hollow id={placeOf(item)} isNext={item === next && !isOver} mark={words.t(S.unknown)} />
+                    <Hollow id={placeOf(item)} isNext={item === next && !isOver} mark={words.t(UNKNOWN)} />
                     {isIn && (
                       <span className="cal-hopper" data-hop={isHopping || undefined}><DragPiece id={String(item)} label={words.t(name(item))} disabled>{piece}</DragPiece></span>
                     )}

@@ -42,7 +42,7 @@ function Exercise({ round, env, answers }: Pick<WorksheetProps<ScalesConfig, Sca
       </div>
     );
   }
-  const sumOf = (loads: readonly Load[]) => loads.map((load) => words.write(load.value)).join(' + ');
+  const sumOf = (loads: readonly Load[]) => <span className="scales-paper-terms">{loads.map((load) => words.write(load.value)).join(' + ')}</span>;
   return (
     <div className="scales-paper" data-mode={mode}>
       <PaperBalance left={<>{draw(left)}{answers && draw(missing('left'), true)}</>} right={answers && draw(missing('right'), true)} />

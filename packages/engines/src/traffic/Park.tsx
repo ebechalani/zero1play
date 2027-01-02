@@ -99,6 +99,8 @@ export function Park({ jam, best, seed, count, around, isFirst, table, env, api 
     const wasOpen = isOpen;
     const next = game.play({ vehicle, to });
     if (isOut(next.places)) {
+      // The taxi is out, whatever a teacher allows: with how many moves is another question.
+      api.markSolved();
       for (const report of reportsFor(next.way.length, best)) api.attempt(report);
       api.announce(t(S.out));
       return;

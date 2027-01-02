@@ -29,7 +29,7 @@
 .create-last > span:nth-child(2) { display: grid; padding: 0.75rem 3.5rem 0.875rem 1.25rem; }
 [dir='rtl'] .create-last > span:nth-child(2) { padding: 0.75rem 1.25rem 0.875rem 3.5rem; }
 .create-last small { color: var(--color-ink-2); font-size: 0.9375rem; }
-.create-last strong { overflow: hidden; font-family: var(--font-display); font-size: 1.125rem; font-weight: var(--font-weight-semibold); text-overflow: ellipsis; white-space: nowrap; }
+.create-last strong { overflow: hidden; justify-self: start; max-width: 100%; font-family: var(--font-display); font-size: 1.125rem; font-weight: var(--font-weight-semibold); text-overflow: ellipsis; white-space: nowrap; }
 .create-last > svg { position: absolute; bottom: 1.375rem; inset-inline-end: 1.25rem; width: 1.5rem; height: 1.5rem; color: var(--color-blue); }
 @media (hover: hover) { .create-last:hover { box-shadow: var(--shadow-lift); } }
 
@@ -110,7 +110,9 @@
 .magic-pictures .magic-add svg { width: 1.75rem; height: 1.75rem; }
 .magic-pictures li:only-child { grid-column: 1 / -1; }
 .magic-pictures li:only-child .magic-add { display: flex; justify-content: center; gap: 0.625rem; aspect-ratio: auto; min-height: 4.5rem; }
-.magic-sets ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin: 0.625rem 0 0; padding: 0; list-style: none; }
+/* Two beside each other, as long as the longest word fits beside its picture. */
+.magic-sets ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.25rem, 100%), 1fr)); gap: 0.5rem; margin: 0.625rem 0 0; padding: 0; list-style: none; }
+html[data-font='dyslexic']:not(:lang(ar)) .magic-sets ul { grid-template-columns: repeat(auto-fill, minmax(min(11.25rem, 100%), 1fr)); }
 .magic-sets button { display: flex; align-items: center; gap: 0.5rem; width: 100%; height: 100%; min-height: 3.5rem; padding: 0.375rem 0.625rem; border: 0; border-radius: 1rem; font-size: 0.9375rem; font-weight: 700; line-height: 1.25; text-align: start; }
 .magic-sets button > :first-child { flex: none; width: 2.75rem; height: 2.75rem; }
 @media (hover: hover) { .magic-sets button:hover { box-shadow: inset 0 0 0 2px var(--color-blue-light); } }
@@ -144,4 +146,8 @@
 }
 @container page (width < 19rem) {
   .magic-sets ul { grid-template-columns: minmax(0, 1fr); }
+}
+/* The letters for dyslexia are wider. */
+@container page (width < 24rem) {
+  html[data-font='dyslexic']:not(:lang(ar)) .magic-sets ul { grid-template-columns: minmax(0, 1fr); }
 }

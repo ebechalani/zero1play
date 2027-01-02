@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { At, Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 /** White paper with a crayon that has just drawn something on it. */
 const Sheet = ({ children }: { children: ReactNode }) => (
@@ -150,25 +150,19 @@ function Wheels() {
 
 const COVERS: Partial<Record<string, () => ReactNode>> = { 'color-in': ColorIn, mirror: Mirror, wheels: Wheels };
 
-/** Something on top of the drawing, in hundredths of its width. */
-const At = ({ x, y, size, turn, children }: { x: number; y: number; size: number; turn: number; children: ReactNode }) => (
-  <span style={{ position: 'absolute', left: `${x}cqw`, top: `${y}cqw`, width: `${size}cqw`, transform: `rotate(${turn}deg)` }}>
-    <span style={{ display: 'block', aspectRatio: 1 }}>{children}</span>
-  </span>
-);
 /** Where the first two pictures were stamped, above both ends of the rainbow. */
-const STAMPED = [{ x: 19, y: 9, turn: -8 }, { x: 72, y: 5, turn: 7 }];
+const STAMPED = [{ x: 35.4, y: 25.9, tilt: -8 }, { x: 99, y: 21.1, tilt: 7 }];
 
 function Cover({ config, pictures, show }: CoverProps) {
-  const Look = COVERS[config.mode];
-  const stamps = Look ? [] : pictures.filter(({ kind }) => kind !== 'background').slice(0, STAMPED.length);
+  const Picture = COVERS[config.mode];
+  const stamps = Picture ? [] : pictures.filter(({ kind }) => kind !== 'background').slice(0, STAMPED.length);
   return (
-    <>
-      <Scene>{Look ? <Look /> : <Free hasStamps={stamps.length > 0} />}</Scene>
+    <Look x={Picture ? 60 : 66} y={Picture ? 40 : 38} width={Picture ? 76 : 104}>
+      <Scene>{Picture ? <Picture /> : <Free hasStamps={stamps.length > 0} />}</Scene>
       {stamps.map((picture, i) => (
-        <At key={picture.id} size={21} {...STAMPED[i]}>{show(picture)}</At>
+        <At key={picture.id} size={25.2} {...STAMPED[i]}>{show(picture)}</At>
       ))}
-    </>
+    </Look>
   );
 }
 

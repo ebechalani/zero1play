@@ -85,6 +85,15 @@ check('footprints show the way as often as somebody asks', straight(), async (ta
   truthy('nobody was told the way', (await table.log()).includes('announce "This way: right"'));
 });
 
+check('help that is wanted while the ball lies in a hole comes when it is back, and is said', demo('Board', '&board=9'), async (table) => {
+  await table.page.keyboard.down('ArrowRight');
+  await logged(table, 'attempt no fall: retry');
+  await table.page.keyboard.up('ArrowRight');
+  await table.page.locator('.z1-harness-top button').first().click();
+  await until(table, 'there are footprints', () => document.querySelector('.bl-print'));
+  truthy('the voice did not tell the way', (await table.log()).some((line) => line.startsWith('say "This way')));
+});
+
 // Slow, so that the ball does not arrive before a busy computer has pressed the button.
 check('nothing moves in a pause, and a key that was held does not count afterwards', straight('&speed=0.15'), async (table) => {
   const leans = (isLeaning) => until(table, `the board ${isLeaning ? 'leans' : 'is level'}`, (isLeaning) => {
@@ -126,11 +135,51 @@ check('a knock at the closed gate says so, and shows what opens it', demo('Board
   await table.page.keyboard.down('ArrowRight');
   await logged(table, 'announce "The gate is still closed."');
   await table.page.keyboard.up('ArrowRight');
+  truthy('the voice did not say it', (await table.log()).includes('say "The gate is still closed."'));
   equal('the reports', await reports(table), []);
 });
 
+const notes = async ({ log }) => (await log()).filter((line) => line.startsWith('note')).length;
+
+check('behind an open menu the ball does not go on laughing', straight('&speed=0.1'), async (table) => {
+  const before = await ballAt(table);
+  const pause = table.page.getByRole('button', { name: 'Pause' });
+  await table.page.mouse.click(before.x, before.y);
+  await until(table, 'the ball laughs', () => document.querySelector('.bl-ball-drawing').dataset.mood === 'laughing');
+  await pause.click();
+  const heard = await notes(table);
+  await table.page.waitForTimeout(3000);
+  equal('the notes', await notes(table), heard);
+  await pause.click();
+  await until(table, 'the laugh is over', () => [...document.querySelectorAll('.z1-harness-log li')].filter(({ textContent }) => textContent.startsWith('note')).length === 3);
+});
+
+check('a tap while the ball still laughs counts as soon as it rolls again', demo('Board', '&board=9'), async (table) => {
+  await table.page.keyboard.down('ArrowRight');
+  await logged(table, 'attempt no fall: retry');
+  await table.page.keyboard.up('ArrowRight');
+  await until(table, 'the ball laughs', () => document.querySelector('.bl-ball-drawing').dataset.mood === 'laughing');
+  const ball = await ballAt(table);
+  const land = await table.page.locator('.bl-floor').boundingBox();
+  await table.page.mouse.click(ball.x + land.width / 3, ball.y);
+  await until(table, 'the ball has come', (x) => document.querySelector('.bl-ball').getBoundingClientRect().x > x, ball.x + 20);
+});
+
+check('a second finger does not take the joystick out of the hand', straight('&speed=0.6'), async (table) => {
+  const { x, y } = await middle(table, '.bl-stick');
+  const before = await ballAt(table);
+  const stick = { x: x + 70, y, id: 1 };
+  await table.touch('touchStart', { x, y, id: 1 });
+  await table.touch('touchMove', stick);
+  await until(table, 'the ball rolls', (x) => document.querySelector('.bl-ball').getBoundingClientRect().x > x, before.x + 10);
+  await table.touch('touchStart', stick, { x: before.x, y: before.y + 40, id: 2 });
+  await table.touch('touchEnd', stick);
+  await table.touch('touchMove', { ...stick, x: stick.x + 2 });
+  await logged(table, 'complete');
+}, { hasTouch: true, viewport: { width: 1024, height: 768 } });
+
 /** What a tablet reports that is held like this. */
-const held = ({ page }, beta, gamma) => page.evaluate(([beta, gamma]) => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta, gamma })), [beta, gamma]);
+const held = ({ page }, beta, gamma) => page.evaluate(([beta, gamma]) => window.dispatchEvent(Object.assign(new Event('deviceorientation'), { beta, gamma })), [beta, gamma]);
 
 check('a tablet that is tilted rolls the ball, from the way in which it was held', straight(), async (table) => {
   await held(table, 40, 5);

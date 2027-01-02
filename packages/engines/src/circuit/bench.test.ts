@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { advise, put, turn } from './bench.ts';
+import { ANSWER_TIME, showPace } from '@zero1/engine-sdk';
+import { createRng } from '@zero1/core';
+import { advise, put, turn, wayTo } from './bench.ts';
 import { TASK_IDS } from './names.ts';
-import { at, isInsulator, isWire, type Kind, type Placed, type Side } from './parts.ts';
+import { at, isAlike, isInsulator, isWire, type Kind, type Placed, type Side } from './parts.ts';
 import { simulate } from './solver.ts';
 import { buildTask, isSolved, type Task } from './tasks.ts';
 
@@ -113,6 +115,46 @@ describe('the tasks', () => {
           parts = advice.kind === 'turn' ? turn(parts, advice.piece) : put(parts, task.loose.find(({ id }) => id === advice.piece)!, { x: advice.cell.x, y: advice.cell.y }, task);
         }
         expect(isSolved(parts, task.cases), about(task)).toBe(true);
+      }
+    }));
+});
+
+describe('the shown solution', () => {
+  /** What a child may have done before: some things lie anywhere, turned anyhow. */
+  const mess = (task: Task, seed: number) => {
+    const rng = createRng(seed);
+    const cells = task.places ?? Array.from({ length: task.cols * task.rows }, (_, i) => ({ x: i % task.cols, y: Math.floor(i / task.cols) })).filter((cell) => !at(task.fixed, cell));
+    return rng.sample(task.loose, rng.int(0, Math.min(cells.length, task.loose.length))).reduce((parts, part) => turn(put(parts, part, rng.pick(cells), task), part.id, rng.int(0, 3)), task.fixed);
+  };
+  it('goes on from what the child has built, one part at a time, and ends with a circuit that works', () =>
+    each((task) => {
+      for (const seed of [1, 2, 3]) {
+        const start = mess(task, seed);
+        const way = wayTo(task, start, task.loose);
+        expect(isSolved(way.at(-1) ?? start, task.cases), about(task)).toBe(true);
+        for (const [i, parts] of way.entries()) {
+          const before = way[i - 1] ?? start;
+          const isLast = i === way.length - 1;
+          const fresh = parts.filter((part) => !before.includes(part));
+          expect(fresh.length, about(task)).toBeLessThanOrEqual(1);
+          if (!isLast) expect(fresh).toHaveLength(1);
+        }
+        // Everything that is right stays where it is.
+        const isRight = (part: Placed) => task.solution.some((wanted) => wanted.x === part.x && wanted.y === part.y && wanted.mark === part.mark && isAlike(wanted, part));
+        for (const part of start.filter(isRight)) expect(way.at(-1) ?? start, about(task)).toContain(part);
+      }
+    }));
+  it('is slow enough to follow and over before the player goes on', () =>
+    each((task) => {
+      const steps = wayTo(task, task.fixed, task.loose).length + 2 * task.cases.length;
+      expect(showPace(steps, 1400), about(task)).toBeGreaterThan(400);
+      expect(steps * showPace(steps, 1400)).toBeLessThan(ANSWER_TIME - 1000);
+    }));
+  it('and every hint has something to show as long as something is wrong', () =>
+    each((task) => {
+      for (const seed of [4, 5, 6]) {
+        const parts = mess(task, seed);
+        if (!isSolved(parts, task.cases)) expect(advise(task, parts, task.loose).kind, about(task)).not.toBe('none');
       }
     }));
 });

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FocusEvent } from 'react';
 import { Avatar, Icon, type IconName } from '@zero1/art';
 import type { Profile } from '@zero1/core';
-import { useLocale } from '@zero1/i18n';
+import { langOf, useLocale } from '@zero1/i18n';
 import { useApp, useContent, useProfiles, useSignal } from '@zero1/runtime';
 import { Button, Popover, ProgressBar, Tooltip } from '@zero1/ui';
 import { useGo, usePanel } from '../../app/navigation.ts';
@@ -28,7 +28,7 @@ export function Player({ player }: { player: Profile }) {
       onClick={(event) => void go(paths.players, { origin: event })}
     >
       <Avatar {...player.avatar} className="home-face" />
-      <span className="home-player-name" data-asks={!player.name || undefined}>
+      <span className="home-player-name" dir="auto" lang={langOf(player.name)} data-asks={!player.name || undefined}>
         {player.name || t(PLAYERS.title)}
       </span>
       {others.length > 0 && (

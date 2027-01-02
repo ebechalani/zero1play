@@ -1,4 +1,4 @@
-import { fillText, LANGS, pickText, stripTashkeel, type Lang, type LocalizedText } from '@zero1/core';
+import { fillText, LANGS, pickText, withoutMarks, type Lang, type LocalizedText } from '@zero1/core';
 
 /** An interface text with a stable id, so administrators can reword it without a new app. */
 export interface Phrase {
@@ -51,7 +51,7 @@ export function definePlural(id: string, forms: Record<Lang, PluralForms>): Plur
 
 export interface TranslateOptions {
   lang: Lang;
-  /** Keep Arabic vowel marks. */
+  /** Keep Arabic vowel marks. Arabic words also stand in the texts of other languages. */
   tashkeel: boolean;
   /** Replacements published by an administrator, by phrase id. */
   overrides?: ReadonlyMap<string, LocalizedText>;
@@ -79,7 +79,7 @@ export function translate(text: Translatable, options: TranslateOptions, values?
     result = pickText(override?.[options.lang] ? override : text, options.lang);
   }
   if (values) result = fillText(result, values);
-  return options.lang === 'ar' && !options.tashkeel ? stripTashkeel(result) : typeset(result, options.lang);
+  return typeset(options.tashkeel ? result : withoutMarks(result), options.lang);
 }
 
 const rules = new Map<Lang, Intl.PluralRules>(LANGS.map((lang) => [lang, new Intl.PluralRules(lang)]));

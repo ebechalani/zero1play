@@ -1,5 +1,6 @@
 // The string of flags across the sky. What was collected flies to its flag.
 import type { CSSProperties } from 'react';
+import { UNKNOWN } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { SkyPlan, Spot } from './layout.ts';
 import type { FlightRound, Sign } from './logic.ts';
@@ -24,7 +25,7 @@ export function Flags({ round: { signs, rule }, sky, next, showsNext, from, writ
   const { flag, badge } = sky;
   const place = ({ x, y }: Spot, { width, height }: { width: number; height: number }) => ({ left: x - width / 2, top: y, width, height });
   return (
-    <div className="fl-string" style={{ '--flag': `${Math.min(flag.width, flag.height)}px` } as CSSProperties} role="img" aria-label={t(S.string, { signs: listOf(signs.slice(0, next).map(write)) || t(S.open) })}>
+    <div className="fl-string" style={{ '--flag': `${Math.min(flag.width, flag.height)}px` } as CSSProperties} role="img" aria-label={t(S.string, { signs: listOf(signs.slice(0, next).map(write)) || t(UNKNOWN) })}>
       <svg className="fl-rope" width={sky.width} height={sky.height} aria-hidden="true">
         {sky.ropes.map(({ from, low, to }) => {
           const way = `M${from.x} ${from.y}Q${low.x} ${low.y} ${to.x} ${to.y}`;
@@ -58,7 +59,7 @@ export function Flags({ round: { signs, rule }, sky, next, showsNext, from, writ
             style={style as CSSProperties}
           >
             {isHere && <b key="sign" data-new={isLast || undefined}>{text}</b>}
-            {i === next && <b className="fl-asked" data-shown={showsNext || undefined}>{showsNext ? text : t(S.open)}</b>}
+            {i === next && <b className="fl-asked" data-shown={showsNext || undefined}>{showsNext ? text : t(UNKNOWN)}</b>}
           </span>
         );
       })}

@@ -61,8 +61,8 @@ export function useLaying({ round, env, api, words, things, tray }: LayingOption
 
   const begin = useEffectEvent(() => {
     const start = {
-      pay: () => t(S.price, { price: words.say(goal) }),
-      change: () => `${t(S.price, { price: words.say(from) })} ${t(S.paid, { paid: words.say(from + goal) })}`,
+      pay: () => spoken(S.price, { price: words.say(goal) }),
+      change: () => `${spoken(S.price, { price: words.say(from) })} ${spoken(S.paid, { paid: words.say(from + goal) })}`,
       spend: () => `${t(S.spend)} ${t(S.have, { paid: words.say(goal) })}`,
     }[task]();
     api.announce(start);

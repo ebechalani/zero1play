@@ -15,7 +15,8 @@ export type Guide = (typeof SIGNS)[number] | (typeof CARDS)[number];
 /** Stand at the edges of a map for the youngest. */
 export const SYMBOLS = ['palm', 'shell', 'crab', 'starfish', 'anchor', 'leaf', 'sun', 'coconut', 'moon'] as const;
 export type SymbolId = (typeof SYMBOLS)[number];
-const MOST_SYMBOLS = { cols: 5, rows: 4 };
+/** More signs than these nobody finds quickly. */
+export const MOST_SYMBOLS = { cols: 5, rows: 4 };
 /** Stand on the map. Ways begin at them. */
 export const LANDMARKS = ['palm', 'hut', 'volcano', 'lighthouse', 'ship', 'rock'] as const;
 export type LandmarkId = (typeof LANDMARKS)[number];

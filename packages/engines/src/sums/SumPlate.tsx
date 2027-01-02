@@ -1,8 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Icon } from '@zero1/art';
-import { usePress } from '@zero1/engine-sdk';
+import { UNKNOWN, usePress } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
-import { S } from './strings.ts';
 
 export interface SlotProps {
   /** What was found out. */
@@ -21,7 +20,7 @@ export function Slot({ value = null, typed = '', refused = null, isAsked = true 
   const shown = value ?? refused ?? (typed ? Number(typed) : null);
   return (
     <span className="sm-slot" data-state={state}>
-      <b key={`${state}${shown}`}>{shown !== null ? n(shown) : isAsked ? t(S.unknown) : ''}</b>
+      <b key={`${state}${shown}`}>{shown !== null ? n(shown) : isAsked ? t(UNKNOWN) : ''}</b>
       {state === 'right' && <Icon name="check" />}
     </span>
   );

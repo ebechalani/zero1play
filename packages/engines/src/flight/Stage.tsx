@@ -46,11 +46,12 @@ function Sky({ round, roundIndex, env, api, size }: Props & { size: Size }) {
   });
 
   const land = landOf(roundIndex, env.difficulty);
-  // The first hint is for one sign. Whoever asks again gets help until the end of the round.
-  const isHelped = env.hint >= 2 || env.reveal;
+  // Every hint is for one sign: the first names it, and the second lets its cloud glow. After that the child looks again.
+  const isNamed = env.hint > 0 && askedFor === world.next;
+  const isHelped = env.reveal || (isNamed && env.hint >= 2);
   // Later rounds wait a little before they glow, and do not write down what the child can work out.
   const guide = isHelped || (round.guide && roundIndex === 0) ? 'now' : round.guide ? 'late' : undefined;
-  const showsNext = isHelped || (env.hint === 1 && askedFor === world.next) || (round.guide && (roundIndex === 0 || round.rule === null));
+  const showsNext = isHelped || isNamed || (round.guide && (roundIndex === 0 || round.rule === null));
   const box = { width: sky.cloud.width, height: sky.cloud.height };
   const at = ({ x, y }: Spot) => ({ left: x - sky.cloud.width / 2, top: y - sky.cloud.height / 2 });
   const lengthOf = (sign: Sign) => ({ '--digits': [...write(sign)].length }) as React.CSSProperties;
@@ -67,6 +68,7 @@ function Sky({ round, roundIndex, env, api, size }: Props & { size: Size }) {
       data-night={dark || land === 'town' || undefined}
       data-still={world.isStill || undefined}
       data-paused={!isPlaying || undefined}
+      data-held={env.held || undefined}
       style={{ '--cloud': `${sky.cloud.height}px`, '--time': `${1 / env.speed}s` } as React.CSSProperties}
       {...handlers}
       onFocus={({ target }) => void (hadFocus.current = target.matches('.fl-cloud:focus-visible'))}

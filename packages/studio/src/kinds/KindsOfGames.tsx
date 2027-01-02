@@ -5,8 +5,10 @@ import { useLibrary } from '@zero1/engine-sdk';
 import { useLocale, type Phrase } from '@zero1/i18n';
 import { ActivityCover, ENGINE_NAMES, engineIcon } from '@zero1/player';
 import { Button, Chip, EmptyState, SearchField } from '@zero1/ui';
+import { hasWord } from '../activity-filter.ts';
 import { sampleOf } from '../editor/samples.ts';
 import { useStudio } from '../host.tsx';
+import { otherWords } from './other-words.ts';
 import { GROUPS, S } from './strings.ts';
 import './kinds.css';
 
@@ -30,8 +32,10 @@ export interface KindsOfGamesProps {
 const SHORT = 8;
 
 /** Everything somebody could type to find a kind of game, in all languages. */
-const wordsOf = ({ name, description, engineId }: Template) =>
-  searchKey([name, description, (ENGINE_NAMES as Partial<Record<string, Phrase>>)[engineId]].flatMap((text) => Object.values(text ?? {})).join(' '));
+const wordsOf = ({ id, name, description, engineId, group }: Template) => {
+  const names = [name, description, (ENGINE_NAMES as Partial<Record<string, Phrase>>)[engineId]];
+  return searchKey([...names.flatMap((text) => Object.values(text ?? {})), otherWords(engineId, id, group)].join(' '));
+};
 
 /** There are more than a hundred kinds of games. So this shows a few of every group, one whole group, or what somebody searches for. */
 export function KindsOfGames({ templates, look, onLook, linkTo, onChoose }: KindsOfGamesProps) {
@@ -42,7 +46,7 @@ export function KindsOfGames({ templates, look, onLook, linkTo, onChoose }: Kind
   const words = searchKey(look.words).split(/\s+/).filter(Boolean);
   const isShort = !chosen && words.length === 0;
   const shown = (chosen ? [chosen] : groups)
-    .map((group) => ({ ...group, found: group.all.filter(({ text }) => words.every((word) => text.includes(word))).map(({ template }) => template) }))
+    .map((group) => ({ ...group, found: group.all.filter(({ text }) => words.every((word) => hasWord(text, word))).map(({ template }) => template) }))
     .filter(({ found }) => found.length > 0);
   // One or the other: words look into all groups.
   const inGroup = (group: string) => onLook({ words: '', group });

@@ -45,6 +45,10 @@ async function sortAll(table, put = drag) {
   return done;
 }
 
+/** Waits until all of them lie in their own baskets. */
+const areHome = ({ page }, pieces) =>
+  page.waitForFunction((homes) => homes.every(([piece, home]) => document.querySelector(`[data-target="${home}"] [data-piece="${piece}"]`)), pieces.map((piece) => [piece, homeOf(piece)]));
+
 /** Waits until the round is over and the next one lies there, so that a second report would have been seen. */
 async function nextRound({ page }) {
   await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent === 'complete'));
@@ -66,8 +70,8 @@ check('a quick mouse', `${GAME}Three&level=2`, async (table) => {
   // The next one leaves before the last one has landed.
   const done = await sortAll(table);
   equal('pictures', done.length, 6);
-  await table.settled();
-  for (const piece of done) equal(`the basket of ${piece}`, await table.whereIs(piece), homeOf(piece));
+  // All at once: on a busy computer the next round is there before the last one was asked about.
+  await areHome(table, done);
   await nextRound(table);
   equal('reports', await reports(table), [...right(done), 'complete']);
 });
@@ -97,6 +101,8 @@ check('taps on a small phone, and the line moves up', `${GAME}Most&level=3&tap=1
     // An impatient finger. The second tap must not count as another answer.
     await table.tap(table.target(homeOf(piece)));
     await table.tap(table.target(homeOf(piece)));
+    // A busy computer hears of a tap later than we do.
+    await areHome(table, [piece]);
   });
   equal('all of them, once', done.toSorted(), all.toSorted());
   await nextRound(table);
@@ -181,6 +187,87 @@ check('the answer', `${GAME}Most&level=3${FAST}`, async (table) => {
   equal('reports', await reports(table), right([first]));
 }, PHONE);
 
+/** Waits until the game has said this. */
+const isSaid = ({ page }, line) => page.waitForFunction((line) => [...document.querySelectorAll('.z1-harness-log li')].some((each) => each.textContent === line), line);
+
+check('the baskets say their names at the beginning, because not everybody can read them', `${GAME}Three&level=2`, async (table) => {
+  await isSaid(table, 'say "Farm, Savanna, Sea"');
+  await press(table.page, 'Next round');
+  await table.page.waitForFunction(() => !document.querySelector('[data-target] [data-piece]'));
+  equal('said once', (await said(table)).length, 1);
+});
+
+check('a hint says its thing and its baskets, and is over when the thing is sorted', `${GAME}Four&level=3`, async (table) => {
+  const { page } = table;
+  await press(page, 'Hint');
+  await press(page, 'Hint');
+  const [piece] = await idsOf(page, '[data-piece]:has([data-state="hint"])');
+  equal('the basket', await page.locator('[data-target][data-hint]').getAttribute('data-target'), homeOf(piece));
+  const lines = await said(table);
+  truthy(`two baskets to choose from: ${lines.at(-2)}`, / or .*\?"$/.test(lines.at(-2)));
+  const [first, ...rest] = homeOf(piece);
+  truthy(`one basket: ${lines.at(-1)}`, lines.at(-1).endsWith(`: ${first.toUpperCase()}${rest.join('')}."`));
+  await drag(table, piece);
+  await table.settled();
+  equal('nothing is given away any more', [await page.locator('[data-target][data-hint], [data-target][data-quiet]').count(), await page.locator('[data-state="hint"]').count()], [0, 0]);
+  // So a mistake is possible again.
+  const [next] = await onShelf(table);
+  await drag(table, next, Object.keys(HOMES).find((home) => home !== homeOf(next)));
+  equal('reports', await reports(table), [...right([piece]), `attempt ${next}: retry (${thingOf(next)})`]);
+});
+
+check('the answer fills one basket after the other, says their names, and waits behind a menu', `${GAME}Three&level=3`, async (table) => {
+  const { page } = table;
+  await press(page, 'Show answer');
+  await page.waitForFunction(() => document.querySelector('[data-target] [data-piece]'));
+  await press(page, 'Pause');
+  const before = (await inBaskets(table)).length;
+  await page.waitForTimeout(2000);
+  equal('behind the menu', (await inBaskets(table)).length, before);
+  await press(page, 'Pause');
+  await page.waitForFunction(() => document.querySelectorAll('[data-target] [data-piece]').length === 9);
+  for (const name of ['Farm', 'Savanna', 'Sea']) await isSaid(table, `say "${name}"`);
+});
+
+check('the answer lets every basket say its whole name, also when only one thing goes into it', `${GAME}Fewest`, async (table) => {
+  const { page } = table;
+  // A clock in our hands, so that a busy computer changes nothing.
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 5000);
+  await press(page, 'Show answer');
+  let passed = 0;
+  /** When a basket said its name. */
+  const saidAt = async (name) => {
+    for (; passed < 5000; passed += 50) {
+      if ((await said(table)).includes(`say "${name}"`)) return passed;
+      await page.clock.runFor(50);
+      await page.waitForTimeout(40);
+    }
+    return Infinity;
+  };
+  const first = await saidAt('Farm');
+  const second = await saidAt('Savanna');
+  truthy(`names after ${first} and ${second} ms`, second < Infinity && second - first >= 800);
+});
+
+check('a computer that gets stuck in the middle of the answer still names the basket it goes on with', `${GAME}Three&level=3`, async (table) => {
+  const { page } = table;
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 5000);
+  await press(page, 'Show answer');
+  await page.waitForTimeout(300);
+  // Three things for each basket: first one on the farm, and then at once the second one on the savanna.
+  for (const time of [750, 2444]) {
+    await page.clock.fastForward(time);
+    await page.waitForTimeout(300);
+  }
+  equal('things in the baskets', (await inBaskets(table)).length, 5);
+  // Where there is a voice, the second name waits for the end of the first one.
+  await page.clock.resume();
+  await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent === 'say "Savanna"'));
+  equal('names', (await said(table)).filter((line) => /"(Farm|Savanna)"/.test(line)), ['say "Farm"', 'say "Savanna"']);
+});
+
 /* ---------- What can get in the way ---------- */
 
 check('the window turns in the middle of a round', `${GAME}Three&level=2${FAST}`, async (table) => {
@@ -191,7 +278,9 @@ check('the window turns in the middle of a round', `${GAME}Three&level=2${FAST}`
   for (const size of [{ width: 360, height: 560 }, { width: 844, height: 390 }, { width: 390, height: 844 }]) {
     const { x } = await table.target('sea').boundingBox();
     await page.setViewportSize(size);
-    await page.waitForFunction((x) => Math.abs(document.querySelector('[data-target="sea"]').getBoundingClientRect().x - x) > 20, x);
+    // Everything glides to its new place.
+    await page.waitForTimeout(1500);
+    truthy('the baskets did not move', Math.abs((await table.target('sea').boundingBox()).x - x) > 20);
   }
   equal('what is in the baskets', (await inBaskets(table)).toSorted(), [pieces[0], pieces[4]].toSorted());
   equal('all pictures, once', (await idsOf(page, '[data-piece]')).toSorted(), pieces.toSorted());

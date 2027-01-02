@@ -153,6 +153,11 @@
 [data-paused] .fl-layer {
   animation-play-state: paused;
 }
+/* Behind an open menu everything stands still. */
+.fl-sky[data-held] *,
+.fl-sky[data-held] *::before {
+  animation-play-state: paused !important;
+}
 
 /* ---------- Clouds ---------- */
 

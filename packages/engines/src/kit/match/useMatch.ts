@@ -139,6 +139,8 @@ export function useMatch<State, Move>(options: MatchOptions<State, Move>): Match
     api.announce(t(S.moved, { name: t(nameOf(by)), move: options.describe(move, state) }));
   };
   const restart = () => {
+    // The question has its answer.
+    void api.say('');
     setAnswered(env.hint);
     setHasLeft(false);
     show(beginning(start, track.run + 1));
@@ -177,14 +179,16 @@ export function useMatch<State, Move>(options: MatchOptions<State, Move>): Match
     return say(words?.[kind] ?? ENDING[kind], { name: say(nameOf(outcome === 0 || outcome === 1 ? outcome : other(child))) });
   };
   // The ending says how it went. One sound is enough for the three questions, and none after a lost match.
-  const report = () => reportsOf(result!, partner, isDrawBest).forEach((question, i) => api.attempt({ ...question, quiet: i > 0 || result === 'lost' }));
+  const report = () => {
+    // The match is played. However few tries a teacher allows, nobody has to be shown an answer after a draw.
+    api.markSolved();
+    reportsOf(result!, partner, isDrawBest).forEach((question, i) => api.attempt({ ...question, quiet: i > 0 || result === 'lost' }));
+  };
   const finish = useEffectEvent(() => {
-    const { run } = track;
-    setShownRun(run);
+    setShownRun(track.run);
     if (result === 'lost' && !isShared) losses.current++;
     else report();
     api.announce(endingText(t));
-    void heard(api.say(endingText(spoken)), env.speed).then(() => setHeardRun(run));
   });
   const wait = useEffectEvent(() => LOOK + settling());
   const isEndNew = outcome !== null && shownRun !== track.run && !isStill;
@@ -194,6 +198,19 @@ export function useMatch<State, Move>(options: MatchOptions<State, Move>): Match
     return () => clearTimeout(timer);
   }, [isEndNew, env.speed]);
   const isChoice = isEnded && result === 'lost' && !isShared;
+  /* A menu can cut the last word off. It is said again then, and a question is always asked again. */
+  const say = useEffectEvent(() => heard(api.say(endingText(spoken)), env.speed));
+  const isAsking = isChoice ? !hasLeft : isEnded && heardRun !== track.run;
+  const isTelling = isAsking && !env.held;
+  useEffect(() => {
+    if (!isTelling) return;
+    let isNewest = true;
+    void say().then(() => isNewest && setHeardRun(track.run));
+    return () => void (isNewest = false);
+  }, [isTelling, track.run]);
+  // There is nothing to help with any more. Whoever asks for it hears the question once more.
+  const askAgain = useEffectEvent(() => isChoice && !hasLeft && void api.say(endingText(spoken)));
+  useEffect(() => void (env.hint > 0 && askAgain()), [env.hint]);
   useEnding(isEnded && (!isChoice || hasLeft), hasLeft || heardRun === track.run, env, api);
 
   function play(move: Move, isFriend = false): boolean {

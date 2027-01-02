@@ -1,6 +1,6 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useAudio } from '@zero1/audio';
-import { Keyboard, PadStage, useKeys, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { Keyboard, PadStage, useKeys, useLetters, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { RoundButton, ToyButton } from '@zero1/ui';
 import type { TypingConfig, WriteRound } from './logic.ts';
@@ -28,7 +28,7 @@ function toolsIn({ width, height }: { width: number; height: number }) {
 
 /** A sheet of paper. A child writes what it likes, and nobody corrects it. */
 export function Write({ config, env, api }: StageProps<TypingConfig, WriteRound>) {
-  const { t, n, lang, dir } = useLocale();
+  const { t, n, lang, dir, spoken } = useLocale();
   const audio = useAudio();
   const [text, setText] = useState('');
   const [letterCase, setLetterCase] = useState<'lower' | 'upper'>('lower');
@@ -40,6 +40,7 @@ export function Write({ config, env, api }: StageProps<TypingConfig, WriteRound>
   const game = useRef<HTMLDivElement>(null);
   const paper = useRef<HTMLDivElement>(null);
   const { width, height } = useStageSize(game);
+  const letters = useLetters();
 
   useLayoutEffect(() => {
     const sheet = paper.current!;
@@ -52,7 +53,7 @@ export function Write({ config, env, api }: StageProps<TypingConfig, WriteRound>
     setSize(next);
     // On a very full page the last line matters most.
     sheet.scrollTop = sheet.scrollHeight;
-  }, [text, wish, width, height]);
+  }, [text, wish, width, height, letters]);
 
   const canWrite = !env.paused;
   const add = (sign: string): void | false => {
@@ -72,11 +73,25 @@ export function Write({ config, env, api }: StageProps<TypingConfig, WriteRound>
   useKeys({ lang, paused: env.paused, onSign: add, onDelete: erase, onEnter: newLine });
 
   // The page may hold the name of a child. Only a voice that lives in this device may read it.
-  const read = () => void audio.say(text, lang, { toStrangers: t(S.lovely) });
+  const reading = useRef<Promise<unknown>>(null);
+  const read = () => {
+    const saying = audio.say(text, lang, { toStrangers: spoken(S.lovely) });
+    reading.current = saying;
+    void saying.then(() => {
+      if (reading.current === saying) reading.current = null;
+    });
+  };
+  // A full page takes a minute. Nobody wants to hear it behind a menu.
+  useEffect(() => {
+    if (!env.held || !reading.current) return;
+    reading.current = null;
+    audio.stopVoice();
+  }, [env.held, audio]);
   const finish = () => {
     if (!canWrite || isFinished.current) return;
     isFinished.current = true;
-    api.attempt({ question: 'made', correct: true });
+    // The sound of the finished round follows at once. One is enough.
+    api.attempt({ question: 'made', correct: true, quiet: true });
     api.sparkle(paper.current);
     api.complete();
   };

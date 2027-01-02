@@ -41,6 +41,10 @@
 .st-face-words strong, .st-face-empty { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; font-size: 0.9375rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
 .st-face-empty { color: var(--color-ink-3); font-style: normal; font-weight: 600; }
 .st-title-page .st-face-words strong { -webkit-line-clamp: 2; line-clamp: 2; font-family: var(--font-display); font-size: 1.0625rem; font-weight: var(--font-weight-semibold); }
+/* Arabic with its vowel marks is higher, and so are the letters for dyslexia. The marks of the first line need room, and those of a line that is left out must not be seen. */
+:is(.st-face-words strong, .st-face-empty):lang(ar) { margin-top: -0.15em; padding-block: 0.15em 0.05em; line-height: 1.6; }
+html[data-font='dyslexic']:not(:lang(ar)) :is(.st-face-words strong, .st-face-empty) { margin-top: -0.15em; padding-top: 0.15em; line-height: 1.45; }
+:is(html:lang(ar), html[data-font='dyslexic']) .st-title-page .st-face-words strong { font-size: 1rem; }
 .st-title-page small { overflow: hidden; font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; opacity: 0.9; }
 .st-card-sign { position: absolute; top: -0.5rem; inset-inline-end: -0.5rem; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--color-yellow); box-shadow: 0 0 0 2px var(--color-white); color: var(--color-ink); }
 .st-card-sign svg { width: 1.125rem; height: 1.125rem; }
@@ -93,7 +97,8 @@
 .st-head h2 { display: flex; flex: 1; align-items: center; gap: 0.5rem; min-width: 0; margin: 0; font-size: 1.25rem; }
 .st-head h2:focus { outline: 0; }
 .st-head h2 > svg { flex: none; width: 1.5rem; height: 1.5rem; color: var(--color-blue-deep); }
-.st-stage { flex: none; aspect-ratio: 16 / 9; max-height: 38dvh; margin-inline: 1rem; border: 0; border-radius: 1.25rem; box-shadow: none; }
+/* In a low window only the height gives way. Safari needs to know the width: otherwise it makes the picture narrower as well, and forgets the margins when it works out the height. */
+.st-stage { --beside: 1rem; flex: none; width: calc(100% - 2 * var(--beside)); aspect-ratio: 16 / 9; max-height: 38dvh; margin-inline: var(--beside); border: 0; border-radius: 1.25rem; box-shadow: none; }
 .st-stage-cover { width: 100%; height: 100%; }
 /* The stage is small, so a game is shown without its companion. */
 .st-stage .zp { --zp-guide: 0rem; }
@@ -126,7 +131,8 @@
 .st-speaker[aria-expanded='true'] { background: var(--color-white); }
 .st-line-words { display: grid; align-content: start; gap: 0.5rem; min-width: 0; }
 .st-line-box { position: relative; }
-.st-line-box textarea { display: block; min-height: 5rem; padding-inline-end: 3rem; }
+.st-line-box textarea { display: block; min-height: 5rem; }
+.st-line-box textarea, .st-line-box .z1-growing::after { padding-inline-end: 3rem; }
 .st-line-box > .z1-btn { position: absolute; bottom: 0.25rem; inset-inline-end: 0.25rem; }
 .st-line-tools { display: grid; align-content: start; justify-items: center; }
 .st-add-line { justify-self: start; margin-top: 0.75rem; }
@@ -162,7 +168,7 @@
 .st[data-room='narrow'] :is(.st-board, .st-desk) { grid-area: main; }
 .st[data-room='narrow'] .st-desk { position: relative; overflow: auto; border-radius: 1.5rem 1.5rem 0 0; }
 .st[data-room='narrow'] .st-head { padding-inline: 0.5rem; }
-.st[data-room='narrow'] .st-stage { height: auto; margin-inline: 0.75rem; }
+.st[data-room='narrow'] .st-stage { --beside: 0.75rem; height: auto; }
 .st[data-room='narrow'] .st-fields { flex: none; overflow: visible; padding-inline: 0.75rem; }
 .st[data-room='narrow'] .st-scenery { grid-template-columns: minmax(0, 1fr); }
 /* A phone on its side: the stage moves away with everything below it. */

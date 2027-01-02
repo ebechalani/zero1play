@@ -63,6 +63,7 @@ check('a stroke passes over later dots without a mistake', demo('Game', 'star'),
   await table.page.mouse.down();
   for (const i of [3, 2, 1]) await table.page.mouse.move(all[i].x, all[i].y, { steps: 6 });
   await table.page.mouse.up();
+  await until(table, 'the second dot is joined', () => document.querySelectorAll('.dt-bead')[1].dataset.place !== 'open');
   equal('joined dots', await joined(table), 2);
   equal('the reports', await reports(table), []);
 });
@@ -120,14 +121,83 @@ check('three wrong dots light up the area by themselves', demo('Game', 'fish'), 
   await table.page.keyboard.press('2');
   await until(table, 'the light goes out', () => !document.querySelector('.dt-area'));
 });
-check('the second hint leads through the whole picture', demo('Game', 'fish', '&hint=2'), async (table) => {
-  for (let i = 0; i < 3; i++) await table.page.keyboard.press(`${i + 1}`);
-  truthy('the next dot does not glow', (await beads(table))[3].isGlowing);
+check('the second hint leads over the next three dots, and then the child goes on alone', demo('Game', 'fish', '&hint=2'), async (table) => {
+  for (let i = 0; i < 3; i++) {
+    truthy(`dot ${i + 1} does not glow`, (await beads(table))[i].isGlowing);
+    await table.page.keyboard.press(`${i + 1}`);
+  }
+  equal('dots that glow', (await beads(table)).filter(({ isGlowing }) => isGlowing).length, 0);
+});
+check('both hints are said aloud', demo('Steps', 'fish', '&level=1'), async (table) => {
+  const help = table.page.locator('.z1-harness-top button').first();
+  await help.click();
+  await logged(table, 'say "Touch the dot that glows!"');
+  const all = await beads(table);
+  await table.page.mouse.click(all[0].x, all[0].y);
+  await help.click();
+  await until(table, 'the next number is said', () => [...document.querySelectorAll('.z1-harness-log li')].some(({ textContent }) => /^say "Now comes \d+\. Look for the glow!"$/.test(textContent)));
+});
+check('a wrong dot is named, and after three of them the voice asks the question', demo('Game', 'fish'), async (table) => {
+  await table.page.keyboard.press('1');
+  for (const key of '586') await table.page.keyboard.press(key);
+  await logged(table, 'say "Which number comes after 1?"');
 });
 
 check('the solution joins everything and reports nothing', demo('Game', 'dinosaur', '&level=3&reveal=1'), async (table) => {
   await isShown(table, 'dinosaur');
   equal('the reports', await reports(table), []);
+});
+
+check('the solution goes on from the dots of the child, slowly, and says what it is', demo('Game', 'fish'), async (table) => {
+  for (const key of '1234') await table.page.keyboard.press(key);
+  const start = Date.now();
+  for (let i = 0; i < 3; i++) await table.page.locator('.z1-harness-top button').first().click();
+  await until(table, 'the solution begins', () => document.querySelectorAll('.dt-bead:not([data-place="open"])').length > 4);
+  await isShown(table, 'fish');
+  truthy('nobody can follow so quickly', Date.now() - start > 2000);
+  await logged(table, 'say "fish"');
+});
+
+check('behind an open menu the solution stands still', demo('Game', 'dinosaur', '&level=3&reveal=1'), async (table) => {
+  const pause = table.page.getByRole('button', { name: 'Pause' });
+  await until(table, 'the solution begins', () => document.querySelectorAll('.dt-bead:not([data-place="open"])').length > 2);
+  await pause.click();
+  const before = await joined(table);
+  await table.page.waitForTimeout(2500);
+  equal('joined dots', await joined(table), before);
+  await pause.click();
+  await isShown(table, 'dinosaur');
+});
+
+check('behind an open menu the picture waits, and nobody says its name', demo('Game', 'house', '&speed=0.2'), async (table) => {
+  const pause = table.page.getByRole('button', { name: 'Pause' });
+  for (const key of '1234') await table.page.keyboard.press(key);
+  // Both in one moment, however busy the computer is.
+  await pause.evaluate((button) => {
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '5', bubbles: true }));
+    button.click();
+  });
+  equal('joined dots', await joined(table), 5);
+  await table.page.waitForTimeout(3500);
+  truthy('the picture came behind the menu', !(await table.page.$('.dt-board[data-shown]')));
+  await pause.click();
+  await isShown(table, 'house');
+  await logged(table, 'say "house"');
+});
+
+check('a menu takes the line out of the hand', demo('Game', 'house'), async (table) => {
+  const [first] = await beads(table);
+  await table.page.mouse.move(first.x, first.y);
+  await table.page.mouse.down();
+  await table.page.mouse.move(first.x + 30, first.y + 40, { steps: 3 });
+  const hangs = () => table.page.evaluate(() => document.querySelector('.dt-rubber').style.visibility === 'visible');
+  truthy('no line hangs on the finger', await hangs());
+  await table.page.getByRole('button', { name: 'Pause' }).evaluate((button) => button.click());
+  await until(table, 'the line is gone', () => document.querySelector('.dt-rubber').style.visibility !== 'visible');
+  await table.page.getByRole('button', { name: 'Pause' }).evaluate((button) => button.click());
+  await table.page.mouse.move(first.x + 60, first.y + 80, { steps: 3 });
+  truthy('the line is back without a touch', !(await hangs()));
+  await table.page.mouse.up();
 });
 
 check('nothing answers during a pause', demo('Game', 'house', '&paused=1'), async (table) => {

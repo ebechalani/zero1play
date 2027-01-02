@@ -86,8 +86,10 @@ export const differences: EngineLogic<DifferencesConfig, DifferencesRound> = {
   schema: zDifferencesConfig,
 
   createConfig,
-  instructions: ({ mode }) =>
-    mode === 'detail'
+  instructions: ({ mode }, _difficulty, round) =>
+    round?.mode === 'detail' && round.turns > 0
+      ? text('This piece is turned. Where is it in the picture?', 'Ce morceau est tourné. Où est-il dans l’image ?', 'دَارَ هٰذَا الْجُزْءُ حَوْلَ نَفْسِهِ. أَيْنَ هُوَ فِي الصُّورَة؟')
+    : mode === 'detail'
       ? text('Where is this in the picture?', 'Où est ce détail dans l’image ?', 'أَيْنَ هٰذَا فِي الصُّورَة؟')
       : text('What is different? Tap it!', 'Qu’est-ce qui est différent ? Touche-le !', 'مَا الْمُخْتَلِفُ بَيْنَ الصُّورَتَيْن؟ لِنَلْمِسْه!'),
   resourceIds: ({ items, places }) => [...items, ...places],

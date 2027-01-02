@@ -19,11 +19,16 @@ export interface Line {
   recording?: FileRef | null;
   /** How long the line stays at least. By default, as long as it takes to read it. */
   holdMs?: number;
+  /** Asked when its turn comes after another line. Nobody has to hear what is done by then. */
+  isLate?(): boolean;
 }
 
 export interface Companion extends StoreApi<CompanionState> {
-  /** Says a line and resolves when it is over. A newer line takes the place of an older one. */
-  tell(line: Line): Promise<void>;
+  /**
+   * Says a line, or several one after the other, and resolves when they are over. Newer ones take their place,
+   * and then it resolves with false. The words of the game wait for the last of them.
+   */
+  tell(...lines: readonly Line[]): Promise<boolean>;
   /** Shows a feeling for a moment, without words. */
   react(expression: Expression, ms?: number): void;
   /**
@@ -33,8 +38,12 @@ export interface Companion extends StoreApi<CompanionState> {
   say(text: string, recording?: FileRef | null): Promise<SpokenBy>;
   /** A sound of the game itself, such as an animal. It waits like words. False when nothing could be heard. */
   play(sound: FileRef): Promise<boolean>;
+  /** Such a sound can be heard now. */
+  isPlaying(): boolean;
   /** How often the game itself has wanted to say or play something until now. */
   wishes(): number;
+  /** A menu opens, and now only the menu talks. Everybody else waits until the function that this returns is called. */
+  hold(): () => void;
   /** Stops talking and forgets the line, for example when a round ends early. */
   quiet(): void;
 }
@@ -59,6 +68,11 @@ export function createCompanion({ audio, lang, spoken, urlOf }: CompanionOptions
   let wish = 0;
   /** Is over when the companion has stopped talking. */
   let telling: Promise<unknown> | null = null;
+  /** Is over when the last menu has closed. */
+  let menu: Promise<void> | null = null;
+  let menus = 0;
+  let closeMenu = () => {};
+  let sounds = 0;
   let feeling: ReturnType<typeof setTimeout> | undefined;
 
   const find = (file: FileRef | null | undefined) => (file ? urlOf(file).catch(() => null) : Promise.resolve(null));
@@ -67,30 +81,40 @@ export function createCompanion({ audio, lang, spoken, urlOf }: CompanionOptions
   async function inTurn<Heard>(file: FileRef | null | undefined, perform: (url: string | null) => Promise<Heard>, nothing: Heard): Promise<Heard> {
     const mine = ++wish;
     const url = await find(file);
-    while (telling) await telling;
+    while (menu || telling) await (menu ?? telling);
     return mine === wish ? perform(url) : nothing;
   }
 
   return Object.assign(store, {
-    async tell({ text, expression = 'explaining', recording, holdMs }: Line) {
+    async tell(...lines: readonly Line[]) {
       const mine = ++newest;
       const isNewest = () => mine === newest;
       clearTimeout(feeling);
-      const words = spoken(text);
-      store.setState({ line: text, expression, talking: false });
-      const enoughTime = wait(holdMs ?? readingTime(words));
+      let enoughTime: Promise<void> | undefined;
       const speak = async () => {
-        const url = await find(recording);
-        if (!isNewest()) return;
-        store.setState({ talking: true });
-        await audio.say(words, lang, { recording: url });
+        for (const { text, expression = 'explaining', recording, holdMs, isLate } of lines) {
+          if (enoughTime) await enoughTime;
+          if (!isNewest()) return;
+          if (enoughTime && isLate?.()) continue;
+          const words = spoken(text);
+          store.setState({ line: text, expression, talking: false });
+          enoughTime = wait(holdMs ?? readingTime(words));
+          const url = await find(recording);
+          while (menu) await menu;
+          if (!isNewest()) return;
+          store.setState({ talking: true });
+          await audio.say(words, lang, { recording: url });
+          if (!isNewest()) return;
+          store.setState({ talking: false });
+        }
       };
       await (telling = speak());
-      if (!isNewest()) return;
+      if (!isNewest()) return false;
       telling = null;
-      store.setState({ talking: false });
       await enoughTime;
-      if (isNewest()) store.setState(REST);
+      if (!isNewest()) return false;
+      store.setState(REST);
+      return true;
     },
     react(expression: Expression, ms = 1600) {
       clearTimeout(feeling);
@@ -98,8 +122,29 @@ export function createCompanion({ audio, lang, spoken, urlOf }: CompanionOptions
       feeling = setTimeout(() => store.setState({ expression: store.getState().line ? 'explaining' : 'idle' }), ms);
     },
     say: (text: string, recording?: FileRef | null) => inTurn<SpokenBy>(recording, (url) => audio.say(text, lang, { recording: url }), 'none'),
-    play: (sound: FileRef) => inTurn(sound, async (url) => url !== null && audio.playUrl(url), false),
+    play: (sound: FileRef) =>
+      inTurn(
+        sound,
+        async (url) => {
+          if (url === null) return false;
+          sounds++;
+          return audio.playUrl(url).finally(() => sounds--);
+        },
+        false,
+      ),
+    isPlaying: () => sounds > 0,
     wishes: () => wish,
+    hold() {
+      let isOpen = true;
+      if (menus++ === 0) menu = new Promise((resolve) => (closeMenu = resolve));
+      return () => {
+        if (!isOpen) return;
+        isOpen = false;
+        if (--menus > 0) return;
+        menu = null;
+        closeMenu();
+      };
+    },
     quiet() {
       newest++;
       wish++;

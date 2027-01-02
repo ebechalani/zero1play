@@ -198,6 +198,14 @@ describe('the submarine', () => {
       expect([sub.phase, isOpen(sub), sub.bumps], JSON.stringify(round)).toEqual(['arrived', true, 0]);
     }
   });
+  it('is led to the gate after a cave also when the child only works the tanks', LONG, () => {
+    const config = pilot.schema.parse({ mode: 'submarine', levels: { 3: { steering: 'tanks', cave: true, things: 5, rounds: 4 } } });
+    for (const seed of seeds(12)) {
+      for (const round of pilot.plan(config, { difficulty: 3, rng: createRng(seed), rules: { rounds: null } } as never) as DiveRound[]) {
+        expect(drive(round, 90).sub.phase, JSON.stringify(round)).toBe('arrived');
+      }
+    }
+  });
   it('can go back from the gate for everything that was missed', LONG, () => {
     for (const { round } of all<DiveRound>('submarine', 3)) {
       if (round.steering === 'tanks') continue;
@@ -290,6 +298,17 @@ describe('the submarine', () => {
       }
       expect(scene.gate.y).toBeLessThan(roomAt(scene, scene.gate.x - 7).bottom);
     }
+  });
+});
+
+describe('the sentence of the friend', () => {
+  const said = (mode: Mode, level: Difficulty, round?: PilotRound) => pilot.instructions(pilot.schema.parse({ mode }), level, round).en;
+  it('names what there is to do in this level and in this round', () => {
+    expect(said('land', 1)).not.toBe(said('land', 2));
+    const [shells, whale] = plan('submarine', 1, 1) as DiveRound[];
+    expect([shells.quest, whale.quest]).toEqual(['shells', 'whale']);
+    expect(said('submarine', 1, whale)).toContain('whale');
+    expect(said('submarine', 1, shells)).toBe(said('submarine', 1));
   });
 });
 

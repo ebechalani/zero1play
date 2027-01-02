@@ -1,7 +1,7 @@
 // Measures the stage and everything that is written in it, and finds the best plan for both.
-import { useEffect, useMemo, useState, type RefObject } from 'react';
+import { useMemo, type RefObject } from 'react';
 import type { Lang } from '@zero1/core';
-import type { Size, StageEnv } from '@zero1/engine-sdk';
+import { useLetters, type Size, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { SortingRound } from './logic.ts';
 import { planRoom, type Room, type Setting } from './room.ts';
@@ -39,13 +39,7 @@ function settingsOf(names: readonly string[], font: string, lineHeight: number):
 /** `stage` is the size of `box`, the whole stage. Null until it was measured. */
 export function useRoom(box: RefObject<HTMLElement | null>, stage: Size, { baskets, pieces }: SortingRound, { resource, scale, showWords, difficulty }: StageEnv): Room | null {
   const { t, lang } = useLocale();
-  /** How often letters arrived. Names are measured again with the real ones. */
-  const [fonts, setFonts] = useState(0);
-  useEffect(() => {
-    const again = () => setFonts((count) => count + 1);
-    document.fonts?.addEventListener('loadingdone', again);
-    return () => document.fonts?.removeEventListener('loadingdone', again);
-  }, []);
+  const letters = useLetters();
 
   return useMemo(() => {
     if (stage.width === 0) return null;
@@ -60,6 +54,6 @@ export function useRoom(box: RefObject<HTMLElement | null>, stage: Size, { baske
       tagNames: settingsOf(baskets.map(({ label }) => t(label)), font, lineHeightOf(lang)),
       names: showWords ? settingsOf(pieces.map(({ resourceId }) => t(resource(resourceId)?.name)), font, lineHeightOf(lang)) : null,
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `fonts` changes what a name measures
-  }, [box, stage, fonts, baskets, pieces, resource, scale, showWords, difficulty, t, lang]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- other letters have other widths
+  }, [box, stage, letters, baskets, pieces, resource, scale, showWords, difficulty, t, lang]);
 }

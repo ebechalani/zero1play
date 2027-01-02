@@ -265,6 +265,8 @@
     font-size: min(var(--piece-h) * 0.42, var(--piece-w) * 0.31);
     white-space: nowrap;
   }
+  /* Otherwise some browsers would write a sum with Arabic digits from the right: 8 − 13. */
+  .mem-sum > span { direction: ltr; unicode-bidi: isolate-override; }
   .mem-sum i {
     padding-inline: 0.14em;
     color: var(--color-purple-deep);

@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { Drawing } from '@zero1/art';
 import type { Expression } from '@zero1/core';
-import { CharacterView, heard, useEnding, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { CharacterView, heard, useEnding, useLater, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import './hands.css';
 import { Invite, useInvite } from './Invite.tsx';
@@ -18,6 +18,8 @@ const KEYS: Partial<Record<string, Side>> = { ShiftLeft: 'left', ShiftRight: 'ri
 const ONE_BY_ONE = 4000;
 /** One way of the ball. */
 const FLIGHT = 620;
+/** In calm mode nothing flies. So long the bubbles show how it went. */
+const CALM = 1200;
 
 /** Both pads at the same moment throw the ball to the friend, who throws it back. */
 export function Hands({ round, roundIndex, env, api }: Omit<StageProps<PointerConfig, HandsRound>, 'roundCount'>) {
@@ -42,6 +44,7 @@ export function Hands({ round, roundIndex, env, api }: Omit<StageProps<PointerCo
   const isDone = throws >= round.throws;
   const isInviting = (useInvite(env, roundIndex === 0, tries) || misses > 1) && !isDone;
   const pause = 1 / env.speed;
+  const { later, wait } = useLater(env.held);
 
   /* ---------- The ball. Its places are parts of the stage. ---------- */
 
@@ -56,6 +59,8 @@ export function Hands({ round, roundIndex, env, api }: Omit<StageProps<PointerCo
     if (env.reducedMotion) return;
     const frames = points.map(([x, y, scale, turn]) => ({ transform: `translate(${x - rest.x}px, ${y - rest.y}px) scale(${scale}) rotate(${turn}deg)` }));
     await ball.current?.animate(frames, { duration: duration * pause, easing, fill: 'forwards' }).finished.catch(() => {});
+    // Ends here when the child has left in the meantime.
+    await wait(0);
   };
 
   const release = useEffectEvent(async () => {
@@ -69,12 +74,17 @@ export function Hands({ round, roundIndex, env, api }: Omit<StageProps<PointerCo
     api.attempt({ question: `throw-${throws}`, correct: isRight });
     if (isRight) await good();
     else await crooked(result.gap > 0 ? 1 : -1);
+    // The last ball stays with the friend.
+    if (isRight && throws + 1 >= round.throws) return;
     isFlying.current = false;
+    // Two quick hands were there before the ball. It flies again at once. Mere drumming is forgotten, and so is one hand long ago.
+    const early = meet(presses.current, allowed);
+    if (early.kind === 'both') void release();
+    else if (early.kind === 'late' || performance.now() - Math.max(...Object.values(presses.current)) > patienceOf(allowed)) presses.current = {};
   });
 
   const good = async () => {
     setMisses(0);
-    api.sfx('whoosh');
     const top = Math.min(hands.y, rest.y) - height * 0.1;
     await fly([[rest.x, rest.y, 1, 0], [rest.x, rest.y - (rest.y - top) * 0.7, 0.9, 160], [hands.x, top, 0.74, 260], [hands.x, hands.y, 0.68, 340]], FLIGHT, 'cubic-bezier(0.25, 0.6, 0.6, 1)');
     api.note([67, 69, 71, 72, 74, 76, 79, 81][throws % 8], { instrument: 'marimba' });
@@ -82,8 +92,8 @@ export function Hands({ round, roundIndex, env, api }: Omit<StageProps<PointerCo
     api.sparkle(friend.current);
     const isLast = throws + 1 >= round.throws;
     setThrows(throws + 1);
-    if (isLast) return void heard(undefined, env.speed).then(() => setIsHeard(true));
-    await wait(env.reducedMotion ? 300 : 420);
+    if (isLast) return void heard(undefined, env.speed).then(() => later(() => setIsHeard(true), 0));
+    await wait(env.reducedMotion ? CALM : 420 * pause);
     setMood('waving');
     await fly([[hands.x, hands.y, 0.68, 340], [hands.x, hands.y - height * 0.08, 0.72, 280], [rest.x, rest.y, 1, 0]], FLIGHT, 'cubic-bezier(0.4, 0, 0.75, 0.8)');
     api.note(60, { instrument: 'handdrum', volume: 0.5 });
@@ -95,18 +105,17 @@ export function Hands({ round, roundIndex, env, api }: Omit<StageProps<PointerCo
   const crooked = async (way: -1 | 1) => {
     setMisses((count) => count + 1);
     setMood('surprised');
-    api.sfx('bump');
+    if (!env.reducedMotion) later(() => api.sfx('bump'), 500 * pause);
     const far = Math.min(width * 0.34, 380 * env.scale) * way;
     await fly(
       [[rest.x, rest.y, 1, 0], [rest.x + far * 0.6, rest.y - height * 0.32, 0.95, way * 200], [rest.x + far, rest.y - height * 0.2, 0.95, way * 320], [rest.x + far * 0.55, rest.y - height * 0.3, 0.95, way * 200], [rest.x, rest.y, 1, 0], [rest.x, rest.y - height * 0.05, 1, 0], [rest.x, rest.y, 1, 0]],
       1250,
       'ease-in-out',
     );
-    await wait(250);
+    await wait(env.reducedMotion ? CALM : 250 * pause);
     setGap(null);
     setMood('idle');
   };
-  const wait = (time: number) => new Promise((resolve) => setTimeout(resolve, time * pause));
 
   /* ---------- The pads ---------- */
 
@@ -114,19 +123,16 @@ export function Hands({ round, roundIndex, env, api }: Omit<StageProps<PointerCo
     if (env.paused || isDone) return;
     setDown((before) => ({ ...before, [side]: true }));
     api.note(side === 'left' ? 55 : 59, { instrument: 'kalimba', volume: 0.6 });
-    if (isFlying.current) return;
     presses.current = press(presses.current, side, at);
-    void release();
+    if (!isFlying.current) void release();
   });
   const lift = (side: Side) => setDown((before) => ({ ...before, [side]: false }));
   /** One hand alone waits for a while. Then its pad forgets it, so that everybody can start anew. */
   const forget = useEffectEvent(() => {
+    // While the ball is in the air, it is asked for when the ball is back.
     if (!isFlying.current) presses.current = {};
   });
-  useEffect(() => {
-    const timer = setTimeout(() => forget(), patienceOf(allowed));
-    return () => clearTimeout(timer);
-  }, [down, allowed]);
+  useEffect(() => later(() => forget(), patienceOf(allowed)), [down, allowed, later]);
 
   useEffect(() => {
     const listen = (event: globalThis.KeyboardEvent) => {

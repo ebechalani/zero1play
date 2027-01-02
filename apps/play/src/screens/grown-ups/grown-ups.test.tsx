@@ -123,6 +123,15 @@ it('keeps children out with a code, and lets a grown-up in who has forgotten it'
   expect(app.settings.getState().pin).toBeNull();
 }, 120_000);
 
+it('shows the part that another screen leads to, also on a phone', async () => {
+  const seen: (string | null)[] = [];
+  vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) {
+    seen.push(this.getAttribute('aria-current') && this.textContent);
+  });
+  await openApp('/grown-ups?part=storage');
+  await waitFor(() => expect(seen).toContain('Storage and privacy'), PATIENT);
+}, 90_000);
+
 it('says which lessons and activities need a pack before it is removed', async () => {
   const SPACE = ['rocket', 'star', 'moon', 'robot'];
   const world = await createWorld([await farm(), await pack('space', SPACE, { activities: [game('space-pairs', SPACE)] })]);

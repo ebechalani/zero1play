@@ -1,6 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { KeyboardEvent, MouseEvent, PointerEvent, SyntheticEvent } from 'react';
-import { firstStop, inSelectList, loopFocus, settled } from './dom.ts';
+import { firstStop, inSelectList, loopFocus, openQuietly, settled } from './dom.ts';
 
 /* The open dialogs, front one last. Everything outside the front one is inert, so
    toasts have to know where to live. */
@@ -63,15 +63,15 @@ export function useModal({ open, onClose, dismissible = true }: ModalOptions) {
     if (!mounted || !dialog) return;
     const opener = currentOpener();
     openers.set(dialog, opener);
-    // The browser would scroll down to the first control. The next effect finds the right one without scrolling.
-    const box = dialog.firstElementChild as HTMLElement;
-    box.inert = true;
-    dialog.showModal();
-    box.inert = false;
+    // The next effect finds the right control for the focus.
+    openQuietly(dialog);
     return () => {
       dialog.close();
-      const front = stack.at(-1);
-      if (opener instanceof HTMLElement && opener.isConnected && (!front || front.contains(opener))) opener.focus({ preventScroll: true });
+      const front = stack.filter((other) => other !== dialog).at(-1);
+      if (!(opener instanceof HTMLElement) || !opener.isConnected || (front && !front.contains(opener))) return;
+      // The browser has given the focus back already, in Safari with the ring for keys.
+      if (document.activeElement === opener) opener.blur();
+      opener.focus({ preventScroll: true });
     };
   }, [mounted]);
 

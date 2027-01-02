@@ -1,6 +1,6 @@
 // What the ball meets, told to the player: sounds, faces, answers for the stars, and the end of the round.
-import { useEffect, useRef, type Dispatch, type RefObject, type SetStateAction } from 'react';
-import type { StageApi, StageEnv } from '@zero1/engine-sdk';
+import { useRef, type Dispatch, type RefObject, type SetStateAction } from 'react';
+import { useLater, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale, useT } from '@zero1/i18n';
 import type { Mood } from './Ball.tsx';
 import type { BalanceRound } from './logic.ts';
@@ -29,6 +29,8 @@ interface NewsOptions {
 
 /** Seconds between two knocks. A ball that lies at a wall is quiet. */
 const QUIET = 0.12;
+/** Seconds between the last number and the sound of the gate. */
+const UNLOCK = 0.9;
 /** The laugh of the ball: note, and seconds after it popped up. */
 const GIGGLE = [[79, 0], [84, 0.11], [81, 0.22], [86, 0.33], [84, 0.46], [88, 0.57]] as const;
 
@@ -40,18 +42,16 @@ interface News {
 
 export function useNews({ round: { row, spots }, env, api, numbers, goal, tray, ball, setShown }: NewsOptions): News {
   const t = useT();
-  const { n } = useLocale();
+  const { n, spoken } = useLocale();
   const knocked = useRef(-1);
   /** Wrong numbers that were counted already. A ball that rolls to and fro makes one mistake, not twenty. */
   const counted = useRef(new Set<string>());
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  useEffect(() => {
-    const running = timers.current;
-    return () => running.forEach(clearTimeout);
-  }, []);
+  /** Why the gate does not open is said aloud once. After that the rattling is enough. */
+  const isShutSaid = useRef(false);
+  const plans = useLater(env.held);
   const show = (patch: Partial<Shown>) => setShown((before) => ({ ...before, ...patch }));
   const isRoll = row.length === 0;
-  const later = (seconds: number, act: () => void) => timers.current.push(setTimeout(act, (seconds * 1000) / env.speed));
+  const later = (seconds: number, act: () => void) => void plans.later(act, (seconds * 1000) / env.speed);
   const hop = (selector: string, frames: Keyframe[]) => {
     if (!env.reducedMotion) tray.current?.querySelector(selector)?.animate(frames, { duration: 520 / env.speed, easing: 'ease-out' });
   };
@@ -108,16 +108,20 @@ export function useNews({ round: { row, spots }, env, api, numbers, goal, tray, 
         if (counted.current.has(mistake)) api.sfx('bump');
         else api.attempt({ question: `number ${row[world.found]}`, correct: false });
         counted.current.add(mistake);
+        void api.say(spoken(S.wrong, { n: n(value) }));
         return api.announce(t(S.wrong, { n: n(value) }));
       }
       case 'shut':
         // The bar rattles, and the button that opens it jumps: here I am!
         hop('.bl-gate-bar', [{ translate: '0 0' }, { translate: '6% 6%' }, { translate: '-6% -6%' }, { translate: '3% 3%' }, { translate: '0 0' }]);
         hop('.bl-opener > b', [{ scale: '1' }, { scale: '1.45' }, { scale: '0.92' }, { scale: '1.2' }, { scale: '1' }]);
-        return api.announce(t(S.shut));
+        if (!isShutSaid.current) void api.say(spoken(isRoll ? S.shut : S.missing));
+        isShutSaid.current = true;
+        return api.announce(t(isRoll ? S.shut : S.missing));
       case 'open':
         show({ isOpen: true });
-        api.sfx('unlock');
+        // The last number opens the gate, and has a sound and a name of its own.
+        later(isRoll ? 0 : UNLOCK, () => api.sfx('unlock'));
         return api.announce(t(S.open));
       case 'arrive':
         show({ mood: 'laughing' });
@@ -126,7 +130,7 @@ export function useNews({ round: { row, spots }, env, api, numbers, goal, tray, 
           api.attempt({ question: 'flag', correct: true });
           if (world.falls < 1) api.attempt({ question: 'no fall', correct: true, quiet: true });
           if (world.falls < 2) api.attempt({ question: 'one fall', correct: true, quiet: true });
-        }
+        } else api.sfx('collect');
         api.markSolved();
         api.sparkle(goal.current ?? ball.current);
         return api.announce(t(S.arrived));

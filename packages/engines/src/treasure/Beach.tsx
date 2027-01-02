@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { Caption, heard, useEnding, useStageSize, type StageProps } from '@zero1/engine-sdk';
-import { pluralForm, useLocale } from '@zero1/i18n';
+import { Caption, heard, useEnding, useLater, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { useLocale } from '@zero1/i18n';
+import { useSaidAnswer } from '../where/answers.ts';
 import { bestStone, fadedHalf, fewFor, possibleWorlds, readingOf } from './explore.ts';
 import { middleOf, neighboursOf, roomOf, stoneBeside, stonesOf, TIP } from './hex.ts';
 import { beachRoom, coldest as coldestOf } from './layout.ts';
@@ -15,7 +16,7 @@ import { colourOf, pitchOf } from './warmth.ts';
 const TURNING = 300;
 
 export function Beach({ round, env, api }: StageProps<TreasureConfig, BeachRound>) {
-  const { t, tn, n, listOf, spoken, lang } = useLocale();
+  const { t, tn, n, listOf, spoken, spokenCount } = useLocale();
   const stage = useRef<HTMLDivElement>(null);
   const size = useStageSize(stage);
   const { cols, treasures, tells, clever } = round;
@@ -33,11 +34,9 @@ export function Beach({ round, env, api }: StageProps<TreasureConfig, BeachRound
   const stepsOf = (stone: number) => (places.includes(stone) && (turned.includes(stone) || env.reveal) ? 0 : turned.includes(stone) ? readingOf(stone, goals, cols) : null);
   useEnding(isFound, isTold, env, api);
 
-  // Whoever does not count the treasures beside the beach hears of them.
-  const isBoth = places.length > 1;
-  useEffect(() => {
-    if (isBoth && !env.paused && turned.length === 0) void api.say(S.both);
-  }, [isBoth, env.paused]);
+  const { later, wait } = useLater(env.held);
+  /** How many treasures were found until now, also for whoever waits for a voice. */
+  const found = useRef(0);
 
   /* ---------- Hints ---------- */
 
@@ -63,6 +62,9 @@ export function Beach({ round, env, api }: StageProps<TreasureConfig, BeachRound
     await (item ? api.sayResource(item) : api.say(S.coin));
   };
 
+  const names = hidden.map((stone) => spoken(itemAt(stone)?.name ?? S.coin));
+  useSaidAnswer(names.length > 0 ? spoken(S.hereIs, { name: listOf(names) }) : '', env, api);
+
   const turn = (stone: number, button: HTMLElement) => {
     setFocus(stone);
     if (isOver || env.paused) return;
@@ -74,7 +76,8 @@ export function Beach({ round, env, api }: StageProps<TreasureConfig, BeachRound
     const isTreasure = hidden.includes(stone);
     const left = hidden.filter((place) => place !== stone);
     setTurned(now);
-    if (stone === best) setBest(-1);
+    // What was the best stone before is not worth a glow any more.
+    setBest(-1);
     api.sfx('flip');
 
     const few = fewFor(clever);
@@ -90,25 +93,36 @@ export function Beach({ round, env, api }: StageProps<TreasureConfig, BeachRound
       if (now.length === few + 1) api.attempt({ question: 'few', correct: false, quiet: true });
       return;
     }
-    api.sfx('collect');
     const item = itemAt(stone);
-    api.attempt({ question: `treasure-${places.indexOf(stone)}`, correct: true, resourceId: item?.id });
+    // One sound, when the stone has turned and the treasure can be seen.
+    api.attempt({ question: `treasure-${places.indexOf(stone)}`, correct: true, resourceId: item?.id, quiet: true });
+    later(() => {
+      api.sfx('collect');
+      api.mascot('happy');
+      if (!env.reducedMotion) api.sparkle(button);
+    }, (TURNING * 1.2) / env.speed);
+    const count = ++found.current;
     api.announce(t(S.found, { name: t(item?.name ?? S.coin) }));
-    if (!env.reducedMotion) setTimeout(() => api.sparkle(button), (TURNING * 1.2) / env.speed);
     if (left.length > 0) {
-      void sayFound(stone).then(() => api.say(S.second));
+      // A quick child has found the other one before this is said.
+      void sayFound(stone).then(() => wait(0)).then(() => {
+        if (count === found.current) void api.say(S.second);
+      });
       return;
     }
     if (now.length <= few) api.attempt({ question: 'few', correct: true, quiet: true });
     const ending = async () => {
-      await sayFound(stone);
+      await heard(sayFound(stone), env.speed);
       // The youngest have heard what they found, and that is enough.
       if (env.difficulty > 1) {
+        await wait(0);
         const [phrase, count] = lastWords(now.length);
-        await api.say(spoken(pluralForm(phrase, count, lang), { count: n(count) }));
+        // On its own, because nobody waits longer than five seconds for both together.
+        await heard(api.say(spokenCount(phrase, count)), env.speed);
       }
+      setTold(true);
     };
-    void heard(ending(), env.speed).then(() => setTold(true));
+    void ending();
   };
   /** Whoever is nearly as quick as the clever explorer hears of the own stones, everybody else of the explorer's. */
   const lastWords = (count: number) => (count <= clever + 1 ? ([ONLY, count] as const) : ([CLEVER, clever] as const));

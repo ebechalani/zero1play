@@ -24,6 +24,15 @@
   unicode-range: U+0660-0669;
 }
 
+/* The font for dyslexia has no Arabic letters, and its spaces are three times as wide as theirs. */
+@font-face {
+  font-family: 'Arabic Spaces';
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url('@fontsource-variable/cairo/files/cairo-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+20, U+A0;
+}
+
 /* Component styles live in the components layer, so a utility class can always adjust them.
    Later files build on earlier ones. They stand in a layer inside of it: a screen that changes one
    of these parts wins, in whatever order the finished app loads its style sheets. */
@@ -145,6 +154,8 @@
     font-size: calc(16px * var(--z1-text-scale, 1));
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
+    /* Small hands often tap twice. On an iPad, that could enlarge the page. Two fingers still can. */
+    touch-action: manipulation;
   }
   body {
     margin: 0;
@@ -209,6 +220,7 @@
     }
   }
   button { font: inherit; color: inherit; cursor: pointer; }
+  button, label, h1, h2, h3, h4 { letter-spacing: var(--close-letters, normal); word-spacing: var(--close-words, normal); }
   button:disabled { cursor: not-allowed; }
   img, svg { display: block; }
   ::selection { background: var(--color-blue-light); color: var(--color-ink); }
@@ -219,11 +231,28 @@
     outline-offset: 3px;
     box-shadow: 0 0 0 3px var(--focus-inside, #ffffff);
   }
-  /* Dyslexia-friendly reading, chosen in settings. */
-  html[data-font='dyslexic'] {
+  /* Dyslexia-friendly reading, chosen in settings. These letters are much wider than the others, and also taller. As tall as the others they are large enough. */
+  html[data-font='dyslexic'] { font-size-adjust: 0.5; }
+  html[data-font='dyslexic'],
+  html[data-font='dyslexic'] :lang(ar) > :not(:lang(ar)) {
     --font-display: 'Arabic Digits', 'OpenDyslexic', 'Cairo Variable', sans-serif;
     --font-body: 'Arabic Digits', 'OpenDyslexic', 'Cairo Variable', sans-serif;
+    /* For titles, buttons and signs, where there is less room. Also so, the letters stand further apart than the others. */
+    --close-letters: -0.09em;
+    --close-words: -0.3em;
+    font-family: var(--font-body);
     word-spacing: 0.12em;
+  }
+  /* Arabic keeps its letters, and only its words move apart. */
+  html[data-font='dyslexic']:lang(ar),
+  html[data-font='dyslexic'] :not(:lang(ar)) > :lang(ar) {
+    --font-display: 'Arabic Digits', 'Arabic Spaces', 'OpenDyslexic', 'Cairo Variable', sans-serif;
+    --font-body: 'Arabic Digits', 'Arabic Spaces', 'OpenDyslexic', 'Cairo Variable', sans-serif;
+    --close-letters: normal;
+    --close-words: normal;
+    font-family: var(--font-body);
+    letter-spacing: normal;
+    word-spacing: 0.25em;
   }
   /* Stronger contrast, chosen in settings: at least 7 to 1 for texts and 3 to 1 for every line. */
   html[data-contrast='more'] {

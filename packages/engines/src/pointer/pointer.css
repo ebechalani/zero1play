@@ -187,4 +187,29 @@
 
   :root[data-motion='reduced'] :is(.ptr-invite img, .ptr-invite > i, .ptr-friend, .ptr-face, .ptr-friend .z1-caption) { animation: none; }
   :root[data-motion='reduced'] .ptr-invite > i { opacity: 1; transform: scale(0.7); }
+  /* An arrow to both sides stands for the movement. */
+  :root[data-motion='reduced'] .ptr-invite[data-gesture='wipe'] > i {
+    display: block;
+    left: 50%;
+    top: 50%;
+    width: 260%;
+    height: 46%;
+    aspect-ratio: auto;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--color-ink);
+    clip-path: polygon(0 50%, 14% 0, 14% 28%, 86% 28%, 86% 0, 100% 50%, 86% 100%, 86% 72%, 14% 72%, 14% 100%);
+    transform: translate(-50%, -50%);
+  }
+  /* The hand lies on the arrow. */
+  .ptr-invite > img { position: relative; }
+  /* Two rings for two clicks. */
+  :root[data-motion='reduced'] .ptr-invite[data-gesture='double'] > i::after {
+    content: '';
+    position: absolute;
+    inset: -45%;
+    border: inherit;
+    border-radius: 50%;
+  }
 }

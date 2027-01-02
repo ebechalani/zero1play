@@ -1,4 +1,4 @@
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 /** A big drop of paint that melts into the others. */
 const Shine = ({ x, y, size = 1 }: { x: number; y: number; size?: number }) => <ellipse cx={x} cy={y} rx={4.5 * size} ry={2.2 * size} fill="#fff" opacity="0.85" transform={`rotate(-32 ${x} ${y})`} />;
@@ -39,7 +39,7 @@ const GREEN = ['#2C8A48', '#5DBB52'];
 const PURPLE = ['#5B2494', '#9A55CF'];
 
 /** Two colours run together on a palette, or three lamps meet on the stage of a theatre. */
-function Cover({ config }: CoverProps) {
+function Mixture({ config }: CoverProps) {
   if (config.medium === 'light') {
     return (
       <Scene>
@@ -95,5 +95,7 @@ function Cover({ config }: CoverProps) {
     </Scene>
   );
 }
+
+const Cover = (props: CoverProps) => <Look {...(props.config.medium === 'light' ? {} : { y: 42, width: 78 })}><Mixture {...props} /></Look>;
 
 export const cover: EngineCover = { icon: 'mix', Cover };

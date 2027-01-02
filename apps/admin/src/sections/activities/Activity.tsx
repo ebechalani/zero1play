@@ -10,7 +10,7 @@ import { useDraft, type Draft } from '../../parts/useDraft.ts';
 import { useItemId } from '../../parts/useItemId.ts';
 import { Chooser } from './Chooser.tsx';
 import { Magic } from './Magic.tsx';
-import { nextOrder } from './path.ts';
+import { madeHere, nextOrder } from './path.ts';
 import { PlacePanel } from './PlacePanel.tsx';
 import { S } from './strings.ts';
 import { StudioBar, StudioFrame, useAddDraft } from './Studio.tsx';
@@ -49,7 +49,7 @@ function ActivityPage({ id, templateId }: { id: string; templateId: string | und
     const resources = (chosen?.split(',') ?? []).flatMap((picture) => library.resource(picture) ?? []);
     const made = createActivity({ engine: engine!, template: template!, resources, catalog: library.catalog, lang, now: nowIso(), id });
     const worldId = params.get('world');
-    return { ...made, origin: 'zero1', worldId, order: nextOrder(library.activities(), worldId) };
+    return { ...madeHere(made), worldId, order: nextOrder(library.activities(), worldId) };
   };
   return <Desk id={id} create={template && create} />;
 }
@@ -60,7 +60,7 @@ function Desk({ id, create }: { id: string; create: (() => Activity) | undefined
 }
 
 const keepInDraft = async () => {};
-const copy = (activity: Activity): Activity => ({ ...duplicateActivity(activity), origin: 'zero1' });
+const copy = (activity: Activity): Activity => madeHere(duplicateActivity(activity));
 
 function Studio({ draft }: { draft: Draft<'activity'> }) {
   const { t } = useLocale();
@@ -78,7 +78,7 @@ function Studio({ draft }: { draft: Draft<'activity'> }) {
           activity={activity}
           onSave={keepInDraft}
           onBack={leave}
-          onAnother={(another) => void addDraft('activity', { ...another, origin: 'zero1' }, !isDirty.current)}
+          onAnother={(another) => void addDraft('activity', madeHere(another), !isDirty.current)}
           actions={(state) => <StudioBar content={state.activity} isComplete={state.ready} />}
           panels={panels}
         />

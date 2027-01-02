@@ -1,6 +1,6 @@
 import { defineStrings } from '@zero1/i18n';
 
-/** Only heard, by children who use a screen reader. The game itself needs no words. */
+/** Only heard: what the friend calls, and what screen readers read. The game itself needs no written words. */
 export const S = defineStrings('football', {
   pitch: {
     en: 'The pitch. Left and right arrows turn the arrow, up and down change the strength, Enter kicks.',
@@ -15,6 +15,8 @@ export const S = defineStrings('football', {
   straight: { en: 'Straight ahead. Strength {power}', fr: 'Tout droit. Force {power}', ar: 'إِلَى الْأَمَام. اَلْقُوَّة: {power}' },
   left: { en: '{degrees} to the left. Strength {power}', fr: '{degrees} vers la gauche. Force {power}', ar: '{degrees} إِلَى الْيَسَار. اَلْقُوَّة: {power}' },
   right: { en: '{degrees} to the right. Strength {power}', fr: '{degrees} vers la droite. Force {power}', ar: '{degrees} إِلَى الْيَمِين. اَلْقُوَّة: {power}' },
+  /** Said when a good shot is shown. */
+  follow: { en: 'Follow the yellow dots!', fr: 'Suis les points jaunes !', ar: 'لِنَتْبَعِ النِّقَاطَ الصَّفْرَاء!' },
   goal: { en: 'Goal!', fr: 'But !', ar: 'هَدَف!' },
   caught: { en: 'Caught!', fr: 'Arrêté !', ar: 'أَمْسَكَ الْحَارِسُ بِالْكُرَة!' },
   missed: { en: 'Not in. The ball comes back.', fr: 'À côté. Le ballon revient.', ar: 'لَمْ تَدْخُلِ الْكُرَة. هَا هِيَ تَعُود.' },

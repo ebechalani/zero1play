@@ -6,7 +6,8 @@ import { ExplainedNumeral, Numeral, RomanClock, StickPile } from './numerals.tsx
 import { Panel } from './Panel.tsx';
 import { partsOf, reasonAgainst, toRoman, WORTH, worthOf, type Reason, type Stone } from './roman.ts';
 import { S } from './strings.ts';
-import { useKeys, useSaidEnding, useToldSolution } from './useRound.ts';
+import { useSums } from './sums.ts';
+import { useHintFor, useKeys, useSaidEnding, useSaidHint, useSaidTask, useSolution } from './useRound.ts';
 
 type Props = Omit<StageProps<CodesConfig>, 'round'> & { round: Extract<CodesRound, { kind: 'write-roman' }> };
 
@@ -14,7 +15,7 @@ const ROW = 'row';
 
 /** Puts stones in a row until they are the number, the way the Romans did. */
 export function WriteRoman({ round: { value, stones, look, counts }, env, api }: Props) {
-  const { t, n, listOf } = useLocale();
+  const { t, n, listOf, spoken } = useLocale();
   const numeral = toRoman(value);
   const [row, setRow] = useState('');
   const [reason, setReason] = useState<Reason | null>(null);
@@ -22,11 +23,14 @@ export function WriteRoman({ round: { value, stones, look, counts }, env, api }:
   const isSolved = row === numeral;
   const isOver = isSolved || env.reveal;
 
-  useSaidEnding(isSolved, () => api.say(n(value)), env, api);
-  useToldSolution(env.reveal, t(S.shown, { name: numeral }), api);
+  const sums = useSums();
+  useSaidTask(() => api.say(spoken(S.goal, { n: value })), env);
+  useSaidEnding(isSolved, () => api.say(String(value)), env, api);
+  useSaidHint(numeral.length > 1 ? sums.tell('roman', value) : listOf([numeral, n(value)]), env, api);
+  const steps = useSolution({ steps: numeral.length - row.length, onStep: () => api.sfx('drop'), say: () => api.say(sums.tell('roman', value)), text: t(S.shown, { name: numeral }) }, env, api);
 
-  const textOf = (reason: Reason) =>
-    reason.kind === 'before' ? t(S.before, { small: reason.part[0], big: reason.part[1], n: n(reason.value) }) : reason.kind === 'bigFirst' ? t(S.bigFirst) : t(S.tooMuch, { n: n(reason.worth) });
+  const textOf = (reason: Reason, say = t) =>
+    reason.kind === 'before' ? say(S.before, { small: reason.part[0], big: reason.part[1], n: n(reason.value) }) : reason.kind === 'bigFirst' ? say(S.bigFirst) : say(S.tooMuch, { n: n(reason.worth) });
 
   const put = (stone: Stone, element: Element | null) => {
     if (isOver || env.paused) return false;
@@ -36,6 +40,7 @@ export function WriteRoman({ round: { value, stones, look, counts }, env, api }:
       const why = reasonAgainst(value, row.length, stone);
       setReason(why);
       api.announce(textOf(why));
+      void api.say(textOf(why, spoken));
       return false;
     }
     setReason(null);
@@ -54,9 +59,9 @@ export function WriteRoman({ round: { value, stones, look, counts }, env, api }:
     return true;
   });
 
-  const shown = env.reveal ? numeral : row;
+  const shown = numeral.slice(0, row.length + steps);
   const rows = numeral.length > 9 ? 2 : 1;
-  const next = !isOver && env.hint > 1 ? numeral[row.length] : undefined;
+  const next = useHintFor(row.length, env) > 1 && !isOver ? numeral[row.length] : undefined;
   return (
     <DragArea env={env} api={{ sfx: api.sfx, announce: () => {} }} onDrop={drop} placeFor={() => ROW} help={t(S.howToStones)} className="codes-area" dir="ltr">
       <StageLayout
@@ -81,7 +86,7 @@ export function WriteRoman({ round: { value, stones, look, counts }, env, api }:
                     <Numeral text={stone} />
                   </span>
                 ))}
-                {!isOver && <i className="codes-place" />}
+                {shown !== numeral && <i className="codes-place" />}
               </DropTarget>
               <span className="codes-why" aria-hidden>
                 {reason ? (

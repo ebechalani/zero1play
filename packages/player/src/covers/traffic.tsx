@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 interface CarProps {
   /** Where it stands, in places of the car park. */
@@ -120,7 +120,7 @@ const BESIDE: Record<Around, () => ReactNode> = {
   city: () => <><House x={107.5} y={14} light="#FF8E84" dark="#E0586A" /><House x={107.5} y={67} light="#BBA2FF" dark="#8B63EC" /></>,
 };
 
-function Cover({ config }: CoverProps) {
+function CarPark({ config }: CoverProps) {
   const id = useId();
   const paint = (name: string) => `url(#${id}${name})`;
   const around: Around = config.around in PLACES ? config.around : 'garden';
@@ -140,7 +140,7 @@ function Cover({ config }: CoverProps) {
           </linearGradient>
         ))}
       </defs>
-      <rect width="120" height="80" fill={paint('ground')} />
+      <rect x="-30" y="-20" width="180" height="120" fill={paint('ground')} />
       {/* The road leads out of the park. */}
       <rect x="88" y="28.6" width="40" height="24" fill={WHITE} />
       <rect x="-14" y="-6" width="110" height="94" rx="9" fill="#8E9CD0" />
@@ -204,5 +204,8 @@ function Cover({ config }: CoverProps) {
     </Scene>
   );
 }
+
+/** A round window looks at the taxi and at what stands in its way. */
+const Cover = (props: CoverProps) => <Look x={38.5} y={39} width={68}><CarPark {...props} /></Look>;
 
 export const cover: EngineCover = { icon: 'traffic', Cover };

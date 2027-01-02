@@ -1,7 +1,7 @@
 // Lets the world of `world.ts` run on the screen: the clock, the drawing, and what is told to the player.
 import { useEffect, useEffectEvent, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import type { Expression } from '@zero1/core';
-import { heard, STEP, useEnding, useGameLoop, type StageApi, type StageEnv } from '@zero1/engine-sdk';
+import { heard, showPace, STEP, useEnding, useGameLoop, useShownSteps, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { ARABIC_NAMES } from './alphabet.ts';
 import type { SkyPlan, Spot } from './layout.ts';
@@ -18,9 +18,12 @@ export interface Gone {
 
 /** The tune climbs from flag to flag. */
 const SCALE = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79];
-/** Seconds for one sign when the answer is shown, and how long all of them may take together: the player goes on by itself. */
-const ONE_SIGN = 1.05;
-const ALL_SIGNS = 4.2;
+/** Milliseconds for one sign when the answer is shown. */
+const ONE_SIGN = 1050;
+/** Seconds that the plane needs for one of them. */
+const FLIGHT = 0.8;
+/** The voice names so many letters or syllables of the answer, and then there is no time left. */
+const TELLING = 34;
 
 export function useFlight(round: FlightRound, sky: SkyPlan, env: StageEnv, api: StageApi) {
   const { spoken, t, n } = useLocale();
@@ -37,6 +40,14 @@ export function useFlight(round: FlightRound, sky: SkyPlan, env: StageEnv, api: 
   const clouds = useRef(new Map<number, HTMLElement>());
   const isOver = isDone(world);
   const isPlaying = !env.paused && !env.reveal && !isOver;
+  /** How much the child had collected when the answer was asked for. */
+  const answerFrom = useRef<number | null>(null);
+  if (!env.reveal) answerFrom.current = null;
+  else answerFrom.current ??= world.next;
+  const open = round.signs.length - (answerFrom.current ?? 0);
+  /** One step more than there are signs: with the last one everything is there, also when the plane is late. */
+  const steps = open + 1;
+  const shown = useShownSteps(steps, ONE_SIGN, env);
 
   const nameOf = (sign: Sign) => (typeof sign === 'number' ? String(sign) : (ARABIC_NAMES[sign] ?? sign.toUpperCase()));
   const write = (sign: Sign) => (typeof sign === 'number' ? n(sign) : sign);
@@ -65,7 +76,8 @@ export function useFlight(round: FlightRound, sky: SkyPlan, env: StageEnv, api: 
   function arrive(cloud: Cloud, place: number) {
     setFrom({ x: cloud.x, y: cloud.y });
     if (env.reveal) return;
-    api.attempt({ question: `flag-${place}`, correct: true });
+    // The tune of the flags is the sound for it. Two at once would spoil it.
+    api.attempt({ question: `flag-${place}`, correct: true, quiet: true });
     api.note(SCALE[place % SCALE.length], { instrument: 'xylophone', volume: 0.6 });
     const name = nameOf(cloud.sign);
     if (isDone(world)) {
@@ -80,10 +92,10 @@ export function useFlight(round: FlightRound, sky: SkyPlan, env: StageEnv, api: 
   }
 
   useGameLoop({
-    runs: !isOver && (env.reveal || !env.paused),
+    runs: !isOver && !env.held && (env.reveal || !env.paused),
     speed: env.speed * pace,
     step() {
-      if (env.reveal && world.chosen === null && world.age > 0.15) choose(world, world.clouds.find(({ isRight }) => isRight)?.id ?? 0);
+      if (env.reveal && !env.reducedMotion && world.chosen === null && world.age > 0.15) choose(world, world.clouds.find(({ isRight }) => isRight)?.id ?? 0);
       const { next, wave, clouds } = world;
       const happening = step(world, STEP);
       if (!happening) return;
@@ -113,19 +125,32 @@ export function useFlight(round: FlightRound, sky: SkyPlan, env: StageEnv, api: 
   useLayoutEffect(() => resize(), [sky]);
 
   const showAnswer = useEffectEvent(() => {
-    const left = round.signs.length - world.next;
-    if (left === 0) return;
-    // Nobody who wants calm has to watch a flight.
-    if (env.reducedMotion) world.next = round.signs.length;
+    if (open === 0) return;
     world.isStill = true;
     world.keys = { x: 0, y: 0 };
     launch(world);
-    setPace(Math.max(1, (left * ONE_SIGN) / ALL_SIGNS / env.speed));
+    setPace(Math.max(1, (FLIGHT * 1000) / showPace(steps, ONE_SIGN / env.speed) / env.speed));
     refresh();
+    let letters = 0;
+    const names = round.signs.slice(world.next).map((sign) => ({ name: nameOf(sign), length: typeof sign === 'number' ? 5 * String(sign).length : Math.max(3, String(sign).length) }));
+    void api.say(names.filter(({ length }) => (letters += length + 2) <= TELLING).map(({ name }) => name).join(', '));
   });
   useEffect(() => {
     if (env.reveal) showAnswer();
   }, [env.reveal]);
+
+  /** The flags fill in time also where the plane does not come along: in calm mode, where it stays, and on a slow computer. */
+  const keepUp = useEffectEvent(() => {
+    const due = Math.min(round.signs.length, (answerFrom.current ?? 0) + shown - (env.reducedMotion ? 0 : 1));
+    if (world.next >= due) return;
+    world.next = due;
+    setFrom(null);
+    launch(world);
+    refresh();
+  });
+  useEffect(() => {
+    if (shown > 0) keepUp();
+  }, [shown]);
 
   const nameNext = useEffectEvent(() => {
     setAskedFor(world.next);

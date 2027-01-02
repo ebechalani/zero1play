@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import type { Resource } from '@zero1/core';
-import { heard, type StageApi, type StageEnv } from '@zero1/engine-sdk';
+import { heard, useLater, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { planPair, useRoom } from './room.ts';
 import { ReadingLine, Word, Zero } from './things.tsx';
@@ -13,7 +13,7 @@ export interface TogetherProps {
   /** Where the two come from. */
   picture: RefObject<HTMLElement | null>;
   word: RefObject<HTMLElement | null>;
-  env: Pick<StageEnv, 'speed' | 'reducedMotion' | 'scale' | 'reveal'>;
+  env: Pick<StageEnv, 'speed' | 'reducedMotion' | 'scale' | 'held'>;
   api: Pick<StageApi, 'sayResource' | 'sfx'>;
   /** The word was said. */
   onHeard(): void;
@@ -29,11 +29,14 @@ export function Together({ resource, picture, word, env, api, onHeard }: Togethe
   const room = useRef<HTMLDivElement>(null);
   const zero = useRef<HTMLDivElement>(null);
   const one = useRef<HTMLDivElement>(null);
-  const [isReading, setReading] = useState(false);
+  /** They lie together. */
+  const [hasMet, setMet] = useState(false);
+  const [isTold, setTold] = useState(false);
   const size = useRoom(room);
   const name = t(resource?.name);
   const pair = planPair(size, env.scale, name);
-  const { speed, reducedMotion } = env;
+  const { speed, reducedMotion, held } = env;
+  const { later } = useLater(held);
 
   const isThere = pair.picture > 0;
   useLayoutEffect(() => {
@@ -44,27 +47,31 @@ export function Together({ resource, picture, word, env, api, onHeard }: Togethe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isThere]);
 
-  const latest = useRef(onHeard);
-  useLayoutEffect(() => {
-    latest.current = onHeard;
+  const meet = useEffectEvent(() => {
+    setMet(true);
+    api.sfx('drop');
+  });
+  useEffect(() => later(meet, reducedMotion ? 0 : FLIGHT / speed), [later, reducedMotion, speed]);
+
+  // A menu has a voice of its own. Whoever opens it in the middle of the word hears the word once more afterwards.
+  const tell = useEffectEvent(async (isGone: () => boolean) => {
+    await heard(resource && api.sayResource(resource), speed);
+    if (isGone()) return;
+    setTold(true);
+    onHeard();
   });
   useEffect(() => {
+    if (!hasMet || isTold || held) return;
     let isGone = false;
-    const meet = setTimeout(async () => {
-      setReading(true);
-      api.sfx('drop');
-      await heard(resource && api.sayResource(resource), speed);
-      if (!isGone) latest.current();
-    }, reducedMotion ? 0 : FLIGHT / speed);
+    void tell(() => isGone);
     return () => {
       isGone = true;
-      clearTimeout(meet);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [hasMet, isTold, held]);
+  const isReading = hasMet && (isTold || !held);
 
   return (
-    <div ref={room} className="mw-together" data-reading={isReading || undefined} aria-hidden>
+    <div ref={room} className="mw-together" data-reading={hasMet || undefined} aria-hidden>
       {isThere && (
         <div className="mw-pair" style={{ '--z1-speed': speed } as CSSProperties}>
           <i className="mw-glow" />
@@ -72,7 +79,7 @@ export function Together({ resource, picture, word, env, api, onHeard }: Togethe
             <Zero resource={resource} />
           </div>
           <div ref={one} className="mw-foot" style={{ '--piece-w': `${pair.word.width}px`, '--piece-h': `${pair.word.height}px`, marginTop: -pair.overlap } as CSSProperties}>
-            <Word text={name} state={isReading ? 'correct' : 'idle'}>
+            <Word text={name} state={hasMet ? 'correct' : 'idle'}>
               {isReading && <ReadingLine speed={speed} />}
             </Word>
           </div>

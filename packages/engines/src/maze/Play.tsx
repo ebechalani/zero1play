@@ -9,7 +9,7 @@ import type { MazeRound } from './logic.ts';
 import { exits, headingTo, ordersTo, STEP_X, STEP_Y, stepFrom, turn, wayTo, type Heading, type Order } from './maze.ts';
 import { noteOf } from './song.ts';
 import { isDeadEnd } from './steer.ts';
-import { HEADING_NAMES, S } from './strings.ts';
+import { HEADING_NAMES, ORDERS, S } from './strings.ts';
 import { useLead } from './useLead.ts';
 import { useWalker } from './useWalker.ts';
 import { isGateOpen, type News, type Walk } from './walk.ts';
@@ -21,6 +21,8 @@ const FIRST_HINT = 4;
 /** The lantern shines for so many milliseconds. After so many steps it can do it again. */
 const SHINES = 2600;
 const REFILL = 8;
+/** A long answer is walked quickly. More notes than one in so many milliseconds are only noise. */
+const QUICKEST = 110;
 /** Orders that may wait. More of them, and nobody knows any more what the friend is doing. */
 const WAITING = 4;
 
@@ -38,7 +40,7 @@ export function Play({ round, isFirst, env, api, plan, onPlay }: PlayProps) {
   const { mode } = round;
   const maze = round.mazes[plan.index];
   const { view } = plan;
-  const { t, n, listOf } = useLocale();
+  const { t, n, listOf, spoken } = useLocale();
   const isSteered = mode === 'turns';
 
   const board = useRef<HTMLDivElement>(null);
@@ -63,6 +65,7 @@ export function Play({ round, isFirst, env, api, plan, onPlay }: PlayProps) {
   });
   /** Far too many steps were reported. */
   const isFar = useRef(false);
+  const lastNote = useRef(0);
 
   const isActive = !env.paused && !env.reveal && !isWon;
   const cellName = (place: number) => {
@@ -93,7 +96,7 @@ export function Play({ round, isFirst, env, api, plan, onPlay }: PlayProps) {
     setInviting(null);
     const gate = board.current!.querySelector('.mz-gate > div');
     if (!env.reducedMotion) gate?.animate([{ translate: '0' }, { translate: '4%' }, { translate: '-4%' }, { translate: '2%' }, { translate: '0' }], { duration: 380 });
-    void api.say(t(S.gateShut));
+    void api.say(S.gateShut);
   };
 
   const arrive = (from: number, item: number | null, walk: Walk) => {
@@ -106,7 +109,12 @@ export function Play({ round, isFirst, env, api, plan, onPlay }: PlayProps) {
     setDots((dots) => (dots.includes(place) ? dots.slice(dots.indexOf(place) + 1) : dots));
     setOil((oil) => Math.min(1, oil + 1 / REFILL));
     const { x, y } = view.at(place);
-    api.note(...noteOf(round.look, x, view.rows - 1 - y));
+    // One sound at a time: what is found has its own, and the goal has the tune of the round.
+    const time = performance.now();
+    if (env.reveal ? time - lastNote.current > QUICKEST : item === null && place !== maze.goal) {
+      lastNote.current = time;
+      api.note(...noteOf(round.look, x, view.rows - 1 - y));
+    }
     if (env.reveal) {
       if (place === maze.goal) setWon(true);
       return;
@@ -117,7 +125,7 @@ export function Play({ round, isFirst, env, api, plan, onPlay }: PlayProps) {
       setFace('happy');
       const left = maze.items.length - taken.size;
       if (left > 0) api.announce(t(S.found, { n: n(left) }));
-      else void api.say(t(S.gateOpen));
+      else void api.say(S.gateOpen);
     }
     // Far too many steps are only counted where everybody sees that this was not the way.
     if (count > limit && isDeadEnd(maze, place) && item === null && !isFar.current) {
@@ -132,8 +140,9 @@ export function Play({ round, isFirst, env, api, plan, onPlay }: PlayProps) {
     setFace('celebrating');
     api.sparkle(movers.goal.current);
     api.announce(t(S.arrived));
-    if (!isFar.current) api.attempt({ question: 'way', correct: true });
-    api.attempt({ question: 'goal', correct: true });
+    // Quietly, because the tune of the round follows at once.
+    if (!isFar.current) api.attempt({ question: 'way', correct: true, quiet: true });
+    api.attempt({ question: 'goal', correct: true, quiet: true });
     api.complete();
   };
 
@@ -226,6 +235,10 @@ export function Play({ round, isFirst, env, api, plan, onPlay }: PlayProps) {
     const next = way.slice(0, Math.min(env.hint > 1 ? Math.max(FIRST_HINT + 2, Math.ceil(way.length / 2)) : FIRST_HINT, thing < 0 ? Infinity : thing + 1));
     setDots(next);
     setInviting(null);
+    // Whoever turns the tablet now keeps the maze with its dots.
+    onPlay();
+    const order = isSteered && ordersTo(maze, now)[0];
+    void api.say(spoken(order ? ORDERS[order].name : S.follow));
     const names = [now.place, ...next].slice(0, FIRST_HINT + 1).flatMap((place, i, all) => (i === 0 ? [] : t(HEADING_NAMES[view.heading(headingTo(maze, all[i - 1], place))])));
     api.announce(t(S.hintWay, { ways: listOf(names) }));
   });
@@ -235,6 +248,7 @@ export function Play({ round, isFirst, env, api, plan, onPlay }: PlayProps) {
   const show = useEffectEvent(() => {
     setDots([]);
     setInviting(null);
+    onPlay();
     setFace('walking');
     walker.showWay(isSteered);
   });

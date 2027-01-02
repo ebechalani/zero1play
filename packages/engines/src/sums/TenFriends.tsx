@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react';
-import { useEnding, type StageProps } from '@zero1/engine-sdk';
+import { UNKNOWN, useEnding, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { Choices } from './Choices.tsx';
 import type { SumsConfig } from './logic.ts';
@@ -56,7 +56,7 @@ export function TenFriends({ round, env, api }: StageProps<SumsConfig, FriendsRo
 
   const slot = <Slot value={isShown ? answer : null} />;
   const known = <b>{n(have)}</b>;
-  const parts = isFirst ? [t(S.unknown), n(have)] : [n(have), t(S.unknown)];
+  const parts = isFirst ? [t(UNKNOWN), n(have)] : [n(have), t(UNKNOWN)];
   return (
     <div className="sm-ten" data-way="friends">
       <div className="sm-ten-box">

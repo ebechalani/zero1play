@@ -1,5 +1,6 @@
 import { createRng, EMPTY_CATALOG, zResource, type Difficulty, type PlanContext } from '@zero1/core';
 import { describe, expect, it } from 'vitest';
+import { wayToEnd } from './advise.ts';
 import { cellAspect, chooseGrid, countOf, GRIDS, gridFor, serve, setTable, SMALLEST } from './layout.ts';
 import { jigsaw, type JigsawRound } from './logic.ts';
 import { cutPicture, KNOB, neighbours, outline, sidesOf, straightSides } from './shapes.ts';
@@ -136,6 +137,19 @@ describe('the table', () => {
     expect(serve([3, 1, 0, 2], 2, [])).toEqual({ table: [3, 1], waiting: [0, 2] });
     expect(serve([3, 1, 0, 2], 2, [1])).toEqual({ table: [3, 0], waiting: [2] });
     expect(serve([3, 1, 0, 2], 2, [1, 0, 3])).toEqual({ table: [null, 2], waiting: [] });
+  });
+  it('shows the solution with pieces that lie on the table, from what the child has done', () => {
+    const grid = { cols: 5, rows: 4 };
+    for (let seed = 1; seed <= 30; seed++) {
+      const order = createRng(seed).shuffle(Array.from({ length: 20 }, (_, piece) => piece));
+      const placed = order.slice(0, seed % 7);
+      const way = wayToEnd(order, 7, placed, grid);
+      expect([...placed, ...way].toSorted((a, b) => a - b)).toEqual(Array.from({ length: 20 }, (_, piece) => piece));
+      way.forEach((piece, i) => expect(serve(order, 7, [...placed, ...way.slice(0, i)]).table).toContain(piece));
+    }
+  });
+  it('helps with one piece as often as somebody asks, and slides lost tiles home', () => {
+    expect((['pieces', 'slide'] as const).map((mode) => jigsaw.help!(jigsaw.schema.parse({ mode })))).toEqual(['tips', 'answer']);
   });
   it('finds a grid for every number', () => {
     expect([1, 4, 5, 6, 11, 20, 99].map((n) => countOf(gridFor(n)))).toEqual([4, 4, 4, 6, 9, 20, 24]);

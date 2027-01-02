@@ -155,7 +155,9 @@ If any answer is no, redraw it.
 - **Cairo**: all Arabic, in both roles.
 - **Baloo Bhaijaan 2**: the ten digits ٠ to ٩, and the drawn letters and numbers of the library. Cairo draws ٢
   without its curve, which is not the sign that children learn to write.
-- **OpenDyslexic**: optional, chosen in accessibility settings (Latin scripts).
+- **OpenDyslexic**: optional, chosen in accessibility settings (Latin scripts). Its letters are much wider than the
+  others. Titles, buttons and signs move them a little closer with `--close-letters` and `--close-words`, and a sign that
+  is still too long gets a second line. Arabic keeps its own letters, and only its words move apart.
 
 Minimum text size is 18 px in child screens and 14 px in teacher and admin tools.
 

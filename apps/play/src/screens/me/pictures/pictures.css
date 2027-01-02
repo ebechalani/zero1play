@@ -31,7 +31,7 @@
 
 /* ---------- nothing painted yet ---------- */
 
-.pictures-empty { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 1rem 2rem; width: min(100%, 72rem); margin: auto; padding: 0 2rem 1.5rem; }
+.pictures-empty { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 1rem 2rem; width: min(100%, 72rem); max-height: 100%; margin: auto; padding: 0 2rem 1.5rem; overflow: hidden auto; overscroll-behavior: contain; }
 .pictures-free { --frame: 1.25rem; --room-w: min(24rem, 100% - 2 * var(--frame)); --room-h: 44cqh; display: grid; justify-items: center; }
 .pictures-free > .pictures-string { width: 8rem; height: 3rem; }
 .pictures-guide { display: flex; align-items: end; min-width: 0; }
@@ -64,9 +64,15 @@ body:has(.look-actions) .z1-toasts { inset-block-end: 6.5rem; }
 
 /* ---------- smaller windows ---------- */
 
+/* The words need more room than the frame, which is still empty. */
+@container me ((orientation: landscape) and (width < 70rem)) or (width < 44rem) {
+  .pictures-empty { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .pictures-friend { width: 24%; min-width: 0; }
+  .pictures-guide > .z1-bubble, .pictures-guide .z1-toy { font-size: 1.375rem; }
+}
 @container me (orientation: portrait) {
-  .pictures-empty { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 2rem; }
-  .pictures-free { --room-h: 34cqh; }
+  .pictures-empty { grid-template-columns: minmax(0, 1fr); align-content: safe center; gap: 2rem; }
+  .pictures-free { --room-h: max(4rem, min(34cqh, 100cqh - 31rem)); }
 }
 @container me (width < 640px) {
   .dressing-page.pictures-page { grid-template-rows: minmax(0, 1fr); }
@@ -75,9 +81,7 @@ body:has(.look-actions) .z1-toasts { inset-block-end: 6.5rem; }
   .pictures-wall > ul[data-few='3'] { --column: 15rem; --room-h: 21cqh; --frame: 0.75rem; }
   .pictures-name { margin-top: 0.75rem; padding-inline: 0.75rem; }
   .pictures-empty { padding: 5.75rem 0.75rem 1rem; }
-  .pictures-friend { width: 25%; min-width: 0; }
-  .pictures-guide > .z1-bubble { font-size: 1.375rem; }
-  .pictures-guide .z1-toy { font-size: 1.375rem; }
+  .pictures-free { --room-h: max(4rem, min(34cqh, 100cqh - 30rem)); }
   .pictures-page[data-look] { grid-template-rows: minmax(0, 1fr) auto; padding-top: 5.5rem; }
   /* The picture takes the whole width, and the arrows lie below it. */
   .look-place { grid-template: minmax(0, 1fr) auto / 1fr 1fr; gap: 0.5rem 1rem; padding-inline: 0.75rem; }
@@ -90,6 +94,29 @@ body:has(.look-actions) .z1-toasts { inset-block-end: 6.5rem; }
   .look-actions .z1-toy { font-size: 1.125rem; }
   .look-actions .z1-toy:not(.z1-toy-round) > .z1-toy-cap { padding-inline: 0.9em; }
 }
+@container me (width < 26rem) {
+  .pictures-guide .z1-toy:not(.z1-toy-round) > .z1-toy-cap { padding-inline: 0.9em; }
+  /* The letters for dyslexia need the whole width. */
+  html[data-font='dyslexic'] .pictures-friend, html[data-font='dyslexic'] .pictures-guide > .z1-bubble::before, html[data-font='dyslexic'] .pictures-guide > .z1-bubble::after { display: none; }
+  html[data-font='dyslexic'] .pictures-guide > .z1-bubble { margin-inline-start: 0; }
+}
+/* The largest letters on a phone: the words are more important than the one who says them. */
+@container me (width < 19rem) and (orientation: portrait) {
+  .pictures-empty { gap: 1rem; }
+  .pictures-free { --frame: 0.75rem; }
+  .pictures-free > .pictures-string { width: 5rem; height: 2rem; }
+  .pictures-friend, .pictures-guide > .z1-bubble::before, .pictures-guide > .z1-bubble::after { display: none; }
+  .pictures-guide > .z1-bubble { margin-inline-start: 0; font-size: 1.25rem; }
+  .pictures-guide .z1-toy { font-size: min(1.25rem, 7.5vw); }
+}
+/* The smallest ones: what to do is more important than the empty frame. */
+@container me (width < 14rem) and (height < 26rem) {
+  .pictures-free { display: none; }
+}
+@container me (height < 16rem) and (orientation: landscape) {
+  .pictures-free { display: none; }
+  .dressing-page .pictures-empty { grid-template-columns: minmax(0, 1fr); }
+}
 /* A phone on its side: the buttons stand beside the picture. */
 @container me (height < 480px) and (orientation: landscape) {
   .dressing-page.pictures-page { grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: 0; }
@@ -101,9 +128,6 @@ body:has(.look-actions) .z1-toasts { inset-block-end: 6.5rem; }
   .pictures-empty { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); padding: 0.5rem 1rem 0.5rem 5rem; }
   .pictures-empty:dir(rtl) { padding: 0.5rem 5rem 0.5rem 1rem; }
   .pictures-free { --room-h: 52cqh; --frame: 0.875rem; }
-  .pictures-friend { width: 24%; min-width: 0; }
-  .pictures-guide > .z1-bubble { font-size: 1.375rem; }
-  .pictures-guide .z1-toy { font-size: 1.375rem; }
   .pictures-page[data-look] { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; }
   .look-place { grid-template: minmax(0, 1fr) / auto minmax(0, 1fr) auto; gap: 0.5rem; padding: 0.5rem 0.75rem 0.5rem; }
   .look-paper { grid-area: 1 / 2; }
@@ -112,6 +136,16 @@ body:has(.look-actions) .z1-toasts { inset-block-end: 6.5rem; }
   .look-actions > .z1-toy-round { align-self: center; }
   .look-actions:dir(rtl) { padding: 4.25rem 0 0.5rem max(0.75rem, env(safe-area-inset-left)); }
 }
+/* The words need the room of the one who says them when the letters are large, and in the wide ones for dyslexia. */
+@container me (height < 19rem) and (orientation: landscape) {
+  .pictures-friend, .pictures-guide > .z1-bubble::before, .pictures-guide > .z1-bubble::after { display: none; }
+  .pictures-guide > .z1-bubble { margin-inline-start: 0; font-size: min(1.625rem, 8cqh); }
+  .pictures-guide .z1-toy { font-size: min(1.25rem, 7.5cqh); }
+}
+@container me (height < 480px) and (orientation: landscape) {
+  html[data-font='dyslexic'] .pictures-friend, html[data-font='dyslexic'] .pictures-guide > .z1-bubble::before, html[data-font='dyslexic'] .pictures-guide > .z1-bubble::after { display: none; }
+  html[data-font='dyslexic'] .pictures-guide > .z1-bubble { margin-inline-start: 0; }
+}
 /* The number has a corner of its own beside the frames. */
 @container me (height < 480px) and (width >= 700px) and (orientation: landscape) { .pictures-wall { padding-inline: max(5.5rem, env(safe-area-inset-left)) max(7.5rem, env(safe-area-inset-right)); } }
 /* The smallest phones: the buttons need the whole height. */
@@ -119,7 +153,7 @@ body:has(.look-actions) .z1-toasts { inset-block-end: 6.5rem; }
   .pictures-page .screen-head-end { display: none; }
   .pictures-empty { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem; }
   .pictures-guide > .z1-bubble, .pictures-guide .z1-toy { font-size: 1.125rem; }
-  .pictures-guide .z1-toy-cap { padding-inline: 0.7em; }
+  .pictures-guide .z1-toy:not(.z1-toy-round) > .z1-toy-cap { padding-inline: 0.7em; }
   .look-actions, .look-actions:dir(rtl) { justify-content: center; padding-top: 0.5rem; }
   .look-actions .z1-toy, .look-step { --cap: min(56px, 16cqh); --lip: 6px; }
 }

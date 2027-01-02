@@ -70,6 +70,29 @@ describe('rounds with doors', () => {
   });
 });
 
+describe('what the friend says', () => {
+  it('is about the task of this very round', () => {
+    for (const level of LEVELS) {
+      for (const round of plan({ mode: 'gates' }, level, 2) as GatesRound[]) {
+        expect(circuit.instructions(circuit.schema.parse({ mode: 'gates' }), level, round).en).toBe(round.ask === 'door' ? 'Which door fits the table?' : 'Find every way to light the lamp!');
+      }
+    }
+  });
+});
+
+describe('a teacher who leaves too little', () => {
+  const problems = (preset: object) => circuit.validate(circuit.schema.parse(preset), context(1, 1)).map(({ level, message }) => `${level}: ${message.en}`);
+  it('is told what the game takes instead', () => {
+    expect(problems({ mode: 'gates', levels: { 2: { doors: ['not'] } } })).toEqual([expect.stringMatching(/^warning: Level 2: .* NOT alone/)]);
+    expect(problems({ mode: 'light', levels: { 1: { tasks: [] } } })).toEqual([expect.stringMatching(/^warning: Level 1: nothing is chosen/)]);
+    expect(problems({ mode: 'free', levels: { 3: { parts: ['wire', 'lamp'] } } })).toEqual([expect.stringMatching(/^warning: Level 3 begins with an empty board/)]);
+  });
+  it('and hears nothing when everything is fine', () => {
+    for (const mode of ['light', 'gates', 'free']) expect(problems({ mode })).toEqual([]);
+    expect(problems({ mode: 'gates', levels: { 1: { doors: ['not'] } } })).toEqual([]);
+  });
+});
+
 describe('the plan', () => {
   it('has as many rounds as asked for, and every task once before one comes again', () => {
     for (const level of LEVELS) {

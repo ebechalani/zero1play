@@ -241,3 +241,13 @@ describe('the stage', () => {
     expect([after.index, after.isTurned]).toEqual([before.index, true]);
   });
 });
+
+describe('the sentence of the friend', () => {
+  it('speaks of collecting exactly where the gate waits for it', () => {
+    for (const mode of ['see', 'turns', 'dark'] as const) {
+      const config = zMazeConfig.parse({ mode, levels: { 1: { items: 0 }, 2: { items: 2 } } });
+      expect(logic.instructions!(config, 1).en).not.toMatch(/collect/i);
+      expect(logic.instructions!(config, 2).en).toMatch(/collect/i);
+    }
+  });
+});

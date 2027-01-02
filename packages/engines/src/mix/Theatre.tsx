@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { drawGlow, patchesOn, shapesOf } from './glow.ts';
 import { placed, type LightPlan } from './layout.ts';
 import { LAMPS, type Lights } from './spots.ts';
@@ -26,7 +26,8 @@ export function Cloth({ plan: { wall }, lights, steps, isCalm, speed }: { plan: 
     };
     paint.current(shown.current);
   }, [width, height, shapes, steps]);
-  useEffect(() => {
+  // It stops in the same moment as the game goes, like `useGameLoop`.
+  useLayoutEffect(() => {
     if (isCalm) return paint.current(lights);
     const from = shown.current;
     let start = 0;

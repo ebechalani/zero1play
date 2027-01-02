@@ -1,5 +1,5 @@
 // The first two levels, and all ways: a ball is led through the groove, and paint follows it.
-import { useId, useState, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useId, useState, type PointerEvent, type ReactNode } from 'react';
 import type { Difficulty, Resource } from '@zero1/core';
 import type { Size, StageApi, StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
@@ -11,7 +11,8 @@ import { frameOf, wayRoom } from './room.ts';
 import { lineOf, signOf, type SignName } from './sign.ts';
 import type { Line } from './signs.ts';
 import { toleranceOf, widthOf } from './size.ts';
-import { S } from './strings.ts';
+import { HINTS, S } from './strings.ts';
+import { isDot } from './track.ts';
 import { useBall } from './useBall.ts';
 import { Beside, Figure, matFor, Middle } from './Way.tsx';
 
@@ -26,6 +27,8 @@ interface GuidedProps {
   /** Ids of pictures that look to the left. */
   lookLeft: readonly string[];
   reward?: ReactNode;
+  /** Who has tried in vain sees arrows and the hand from the beginning. */
+  isLed?: boolean;
   onDone(): void;
 }
 
@@ -35,7 +38,7 @@ const GRIP = 44;
 /** How big travellers are, in units of their way. */
 const TALL: Record<Difficulty, number> = { 1: 40, 2: 35, 3: 30 };
 
-export function Guided({ name, level, stage, env, api, traveller, goal, lookLeft, reward, onDone }: GuidedProps) {
+export function Guided({ name, level, stage, env, api, traveller, goal, lookLeft, reward, isLed, onDone }: GuidedProps) {
   const { t, n, dir } = useLocale();
   const touch = useSameFocus<HTMLDivElement>();
   const id = useId();
@@ -48,11 +51,20 @@ export function Guided({ name, level, stage, env, api, traveller, goal, lookLeft
   const width = widthOf(sign, level);
   const tolerance = Math.max(toleranceOf(sign, level), FINGER / unit);
   const isEasy = level === 1;
+  const isGuided = isEasy || isLed || env.hint > 0;
+
+  const tell = (isTap: boolean) => void api.say(isTap ? HINTS.dot : env.hint > 1 ? HINTS.watch : isWay ? HINTS.way : HINTS.ball);
+  const explain = useEffectEvent(() => {
+    // A hint that was asked for says it anyway, and a solution that is being shown leaves nothing to do.
+    if (isLed && env.hint === 0 && !env.paused && !env.reveal) tell(isDot(tracks[0]));
+  });
+  useEffect(explain, []);
 
   const { stroke, isDone, drawing, ball, hand, on } = useBall({
     tracks, tolerance, env, api,
+    onHint: tell,
     reach: Math.max(GRIP / unit, isWay ? TALL[level] * 0.7 : 0),
-    isShown: isEasy || env.hint > 0,
+    isShown: isGuided,
     patience: isEasy ? 2 : 1,
     toUnits: ({ clientX, clientY }: PointerEvent) => {
       const { left, top } = drawing.current!.getBoundingClientRect();
@@ -70,7 +82,6 @@ export function Guided({ name, level, stage, env, api, traveller, goal, lookLeft
   // In calm mode no hand moves, and arrows show the way.
   const mat = isWay ? matFor(traveller) : 'board';
   const [first] = tracks;
-  const isGuided = isEasy || env.hint > 0;
   const size = Math.max(width * 0.62, 13 / unit);
   return (
     <div ref={touch} className="tr-touch" role="application" tabIndex={0} aria-label={isWay ? t(S.way) : t(S.sign, { name: t(nameOf(name)) })} {...on}>

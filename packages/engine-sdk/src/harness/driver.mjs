@@ -10,7 +10,8 @@
 //   await runChecks();
 //
 // The workbench must be running. `node <file>` plays everything, `node <file> cow farm` only
-// the checks whose name contains these words.
+// the checks whose name contains these words. `E2E_BROWSER=webkit node <file>` plays in the
+// engine of Safari, where checks that move single fingers are left out.
 import { stripVTControlCharacters } from 'node:util';
 import { picturesReady, withBrowser, workbenchThere } from '../../../../tools/lib/browser.mjs';
 
@@ -27,7 +28,10 @@ export const check = (name, query, play, options = {}) => checks.push({ name, qu
 
 const middle = ({ x, y, width, height }) => ({ x: x + width / 2, y: y + height / 2 });
 
-function tableOf(page, session) {
+function tableOf(page) {
+  let chrome;
+  /** Single fingers, and the time at which something happened. Only Chrome takes such orders. */
+  const session = { send: async (...order) => (chrome ??= await page.context().newCDPSession(page)).send(...order) };
   const one = (selector) => page.locator(selector).first();
   const table = {
     page,
@@ -52,7 +56,11 @@ function tableOf(page, session) {
     }, id),
     ropes: () => page.evaluate(() => [...document.querySelectorAll('[data-from][data-shown]')].map(({ dataset }) => `${dataset.from} ${dataset.to}`)),
     isPulling: () => page.evaluate(() => document.querySelector('[data-loose]').hasAttribute('data-shown')),
-    log: () => page.evaluate(() => [...document.querySelectorAll('.z1-harness-log li')].map((line) => line.textContent)),
+    /** What the player heard from the game. The page writes it down with its next picture. */
+    async log() {
+      await new Promise((done) => setTimeout(done, 50));
+      return page.evaluate(() => [...document.querySelectorAll('.z1-harness-log li')].map((line) => line.textContent));
+    },
     /** Nothing is in the air any more. A piece in hand floats for ever, so endless movements do not count. */
     settled: () =>
       page.waitForFunction(
@@ -79,8 +87,10 @@ function tableOf(page, session) {
       await send('mouseMoved', 0.9, 1);
       await send('mouseReleased', 1, 0);
     },
-    /** A tap in the middle, without waiting until a floating piece holds still. */
+    /** A tap in the middle, without waiting until a floating piece holds still. Only what is just popping up cannot be touched yet. */
     async tap(locator) {
+      const isThere = (element) => getComputedStyle(element).pointerEvents !== 'none';
+      await page.waitForFunction(isThere, await locator.elementHandle(), { timeout: 1000 }).catch(() => {});
       const { x, y } = await table.at(locator);
       await page.touchscreen.tap(x, y);
     },
@@ -117,6 +127,12 @@ const essence = (text) =>
 
 /** A workbench that starts afresh in the middle of a check drops its files. That says nothing about the game. */
 const WAS_AWAY = /ERR_CONNECTION|ERR_EMPTY_RESPONSE|status of (404|504)|dynamically imported module/;
+const ONLY_IN_CHROME = /CDP session is only available/;
+/** There the Tab key passes over buttons, unless the person asks for them in the settings. With the Option key it reaches them all. */
+const IS_SAFARI_ON_A_MAC = process.platform === 'darwin' && process.env.E2E_BROWSER === 'webkit';
+/** Said when a size has changed twice within one picture. The browser measures again with the next one. */
+const NO_FAULT = /^ResizeObserver loop/;
+let leftOut = 0;
 
 async function run(browser, toCheck, isSecondTime = false) {
   const { name, query, play, options } = toCheck;
@@ -125,19 +141,31 @@ async function run(browser, toCheck, isSecondTime = false) {
   const page = await context.newPage();
   // Long, because the computer may be busy with other things. The first page of a day takes longest.
   page.setDefaultTimeout(120_000);
+  if (IS_SAFARI_ON_A_MAC) {
+    const { keyboard } = page;
+    const press = keyboard.press.bind(keyboard);
+    keyboard.press = (key, ...rest) => press(key.replace(/^(Shift\+)?Tab$/, '$1Alt+Tab'), ...rest);
+  }
   const errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
+  let hasBegun = false;
+  page.on('pageerror', ({ message }) => NO_FAULT.test(message) || errors.push(message));
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
   // A workbench that has been running for a while only finds newer demo files when it is asked under a new address.
   await page.route(/\/src\/main\.tsx$/, async (route) => route.fulfill({ response: await route.fetch({ url: `${route.request().url()}?at=${Date.now()}` }) }));
   try {
     await page.goto(`http://localhost:5199/?${query}`);
     // Pieces pop up when a round begins.
-    await page.waitForFunction(() => document.querySelector('#root > *') && document.getAnimations().every((a) => a.effect?.getTiming().iterations === Infinity || a.playState === 'finished'));
+    await page.waitForFunction(() => document.querySelector('#root > *') && document.getAnimations().every((a) => a.effect?.getTiming().iterations === Infinity || a.playState !== 'running'));
     await picturesReady(page);
+    hasBegun = true;
     page.setDefaultTimeout(40_000);
-    await play(tableOf(page, await context.newCDPSession(page)));
+    await play(tableOf(page));
   } catch (error) {
+    if (ONLY_IN_CHROME.test(error.message) && errors.length === 0) {
+      leftOut++;
+      console.log(`left out  ${name}: only Chrome moves single fingers`);
+      return true;
+    }
     // After the complaints of the page itself, which usually explain it.
     errors.push(error.message);
     const place = /\w[\w-]*\.drive\.mjs:\d+/.exec(error.stack ?? '');
@@ -147,7 +175,9 @@ async function run(browser, toCheck, isSecondTime = false) {
     await page.unrouteAll({ behavior: 'ignoreErrors' }).catch(() => {});
     await context.close();
   }
-  if (!isSecondTime && errors.some((error) => WAS_AWAY.test(error))) return run(browser, toCheck, true);
+  // On a busy computer a page may never be painted. When something is wrong with the game, it does not begin the second time either.
+  if (!isSecondTime && !hasBegun) console.log(`again   ${name}: it did not begin`);
+  if (!isSecondTime && (!hasBegun || errors.some((error) => WAS_AWAY.test(error)))) return run(browser, toCheck, true);
   if (errors.length === 0) console.log(`ok      ${name}`);
   else console.log(`FAILED  ${name}\n        ${errors.flatMap(essence).join('\n        ')}`);
   return errors.length === 0;
@@ -171,6 +201,7 @@ export async function runChecks(words = process.argv.slice(2)) {
     };
     await Promise.all([worker(), worker(), worker()]);
   });
-  console.log(failed === 0 ? `${chosen.length} checks passed` : `${failed} of ${chosen.length} checks failed`);
+  const played = chosen.length - leftOut;
+  console.log(failed === 0 ? `${played} checks passed${leftOut ? `, ${leftOut} left out` : ''}` : `${failed} of ${played} checks failed`);
   process.exit(failed === 0 ? 0 : 1);
 }

@@ -21,25 +21,30 @@ const STEPS = 0.33;
 const BUTTON = 76;
 
 type FreeProps = StageProps<MusicConfig, RoundOf<'free'>>;
+type PartProps = FreeProps & { button: ReactNode; onPlayed(): void };
 
 export function Free(props: FreeProps) {
   const { env, api } = props;
   const t = useT();
   const [isDone, setDone] = useState(false);
+  /** Nothing can be finished before something was played. */
+  const [hasPlayed, setPlayed] = useState(false);
   const finish = () => {
     if (env.paused || isDone) return;
     setDone(true);
-    api.attempt({ question: 'made', correct: true });
+    // The fanfare of the player is the sound for it.
+    api.attempt({ question: 'made', correct: true, quiet: true });
     api.complete();
   };
-  const button = <RoundButton icon="check" color="leaf" size="lg" label={t(S.done)} sound={null} onClick={finish} className="mu-finish" />;
+  const button = <RoundButton icon="check" color="leaf" size="lg" label={t(S.done)} sound={null} onClick={finish} disabled={!hasPlayed} className="mu-finish" />;
   // The first touch should sound at once, so the notes are prepared.
   useEffect(() => api.note(MIDDLE_C, { seconds: SECONDS, volume: 0 }), [api]);
-  return env.difficulty === 3 ? <Studio {...props} button={button} /> : <SingingPiano {...props} button={button} />;
+  return props.round.piano === 'studio' ? <Studio {...props} button={button} onPlayed={() => setPlayed(true)} /> : <SingingPiano {...props} button={button} onPlayed={() => setPlayed(true)} />;
 }
 
 /** Eight keys, and a singer for each. */
-function SingingPiano({ env, api, button }: FreeProps & { button: ReactNode }) {
+function SingingPiano({ round, env, api, button, onPlayed }: PartProps) {
+  const isNamed = round.piano === 'named';
   const t = useT();
   const stage = useRef<HTMLDivElement>(null);
   const { width, height } = useStageSize(stage);
@@ -47,6 +52,7 @@ function SingingPiano({ env, api, button }: FreeProps & { button: ReactNode }) {
   const play = (pitch: number) => {
     api.note(pitch, { seconds: SECONDS });
     sing(pitch);
+    onPlayed();
   };
   // On a screen that stands upright the singers stand on two steps, with the button above the last one.
   const steps = Math.min(height * 0.5, width * STEPS + BUTTON);
@@ -56,14 +62,14 @@ function SingingPiano({ env, api, button }: FreeProps & { button: ReactNode }) {
       <Choir pitches={whiteKeys(MIDDLE_C, TOP)} inTwoRows={above >= width * STEPS + BUTTON} singing={singing} onPlay={(pitch) => env.paused || play(pitch)} />
       {button}
       <div className="mu-instrument">
-        <Piano from={MIDDLE_C} to={TOP} colors black={env.difficulty > 1} names={env.difficulty > 1} onPlay={play} disabled={env.paused} label={t(S.piano)} />
+        <Piano from={MIDDLE_C} to={TOP} colors black={isNamed} names={isNamed} onPlay={play} disabled={env.paused} label={t(S.piano)} />
       </div>
     </div>
   );
 }
 
 /** Two octaves, six instruments, a recorder and paper that writes along. */
-function Studio({ env, api, button }: FreeProps & { button: ReactNode }) {
+function Studio({ env, api, button, onPlayed }: PartProps) {
   const { t, listOf } = useLocale();
   const { nameOf } = useNoteNames();
   const stage = useRef<HTMLDivElement>(null);
@@ -88,6 +94,7 @@ function Studio({ env, api, button }: FreeProps & { button: ReactNode }) {
   const recorder = useRecorder({ isPaused: env.paused, speed: env.speed, onNote: ({ pitch, instrument }) => show(pitch, instrument) });
   const play = (pitch: number, time: number) => {
     show(pitch, instrument);
+    onPlayed();
     recorder.add(pitch, instrument, time);
   };
   const start = (what: 'record' | 'play') => {

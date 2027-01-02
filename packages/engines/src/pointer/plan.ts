@@ -157,7 +157,9 @@ function sidesRound(pictures: Resource[], count: number, { rng, difficulty }: Pl
 
 /** As many on the left as on the right, and never the same side more than three times in a row. */
 function sidesFor(count: number, rng: PlanContext['rng']): Side[] {
-  const sides = Array.from({ length: count }, (_, i): Side => (i % 2 === 0 ? 'left' : 'right'));
+  // An odd one goes to either side.
+  const first = rng.int(0, 1);
+  const sides = Array.from({ length: count }, (_, i): Side => (i % 2 === first ? 'left' : 'right'));
   for (let tries = 0; tries < 40; tries++) {
     const mixed = rng.shuffle(sides);
     if (!mixed.some((side, i) => i > 2 && mixed.slice(i - 3, i).every((other) => other === side))) return mixed;

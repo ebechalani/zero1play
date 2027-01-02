@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useLater } from '@zero1/engine-sdk';
 import type { PicturedInstrument } from '../kit/music/index.ts';
 
 export interface Take {
@@ -20,13 +21,15 @@ export function useRecorder({ isPaused, speed, onNote }: { isPaused: boolean; sp
   const last = useRef(0);
 
   const note = useEffectEvent(onNote);
-  const isPlaying = state === 'playing' && !isPaused;
+  // Behind a menu the music stands still, and then it goes on where it was.
+  const { later, forgetAll } = useLater(isPaused);
+  const isPlaying = state === 'playing';
   useEffect(() => {
     if (!isPlaying) return;
-    const timers = takes.map((take, index) => setTimeout(() => note(take, index), take.at / speed));
-    timers.push(setTimeout(() => setState('idle'), ((takes.at(-1)?.at ?? 0) + 700) / speed));
-    return () => timers.forEach(clearTimeout);
-  }, [isPlaying, takes, speed]);
+    takes.forEach((take, index) => later(() => note(take, index), take.at / speed));
+    later(() => setState('idle'), ((takes.at(-1)?.at ?? 0) + 700) / speed);
+    return forgetAll;
+  }, [isPlaying, takes, speed, later, forgetAll]);
 
   return {
     state,

@@ -1,5 +1,5 @@
 // The signs of braille and of Morse code for the letters of our three languages.
-import type { Lang } from '@zero1/core';
+import { stripTashkeel, type Lang } from '@zero1/core';
 
 export type Code = 'braille' | 'morse';
 
@@ -36,8 +36,11 @@ export const lettersToLearn = (code: Code, lang: Lang) => [...tableOf(code, lang
 export const WORDS: Record<Lang, readonly string[]> = {
   en: ['sun', 'map', 'star', 'moon', 'lamp', 'boat', 'robot', 'light', 'smile', 'cloud'],
   fr: ['clé', 'été', 'lune', 'chat', 'vélo', 'pain', 'robot', 'livre', 'fleur', 'école'],
-  ar: ['قمر', 'شمس', 'نور', 'بيت', 'باب', 'ورد', 'كتاب', 'سلام', 'قارب', 'مطر'],
+  ar: ['قَمَر', 'شَمْس', 'نُور', 'بَيْت', 'بَاب', 'وَرْد', 'كِتَاب', 'سَلَام', 'قَارِب', 'مَطَر'],
 };
+
+/** What the voice gets for one of them. Nobody writes vowel marks in signs, but a voice guesses without them. */
+export const saidWord = (lang: Lang, word: string) => WORDS[lang].find((one) => stripTashkeel(one) === word) ?? word;
 
 /** Longer words do not fit on a phone, and shorter ones are no words. */
 const [SHORTEST, LONGEST] = [3, 5];

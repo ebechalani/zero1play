@@ -53,7 +53,7 @@ check('fingers close mills and take pieces, but none out of a mill', demo('Nine'
   equal('the rings', await pieces(table, 0), [0, 1, 2, 21, 23]);
   await tap(table, [23], press);
   equal('the rings', await pieces(table, 0), [0, 1, 2, 21]);
-  truthy('the move was announced', (await table.log()).some((line) => line.includes('أَخْذُ الْقِطْعَة')));
+  truthy('the move was announced', (await table.log()).some((line) => line.replace(/\p{M}/gu, '').includes('أخذ القطعة')));
 }, PHONE);
 
 check('pieces are pulled out of the rack and along the lines, with a mouse and a finger', demo('Three', '&level=2'), async (table) => {

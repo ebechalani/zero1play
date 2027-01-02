@@ -1,6 +1,6 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, PointerEvent } from 'react';
 import { Icon } from '@zero1/art';
-import { usePress } from '@zero1/engine-sdk';
+import { isKeyClick, usePress } from '@zero1/engine-sdk';
 import { formOf } from './forms.ts';
 import type { Point } from './geometry.ts';
 import type { Plan } from './layout.ts';
@@ -22,10 +22,27 @@ interface RingProps {
   height: number;
 }
 
-/** The ground inside the ring, below all pieces. Whoever taps on an arrow, or beside a piece that has just swung away, turns it as well. */
+/**
+ * The ground inside the ring, below all pieces. Whoever taps on an arrow, or beside a piece that has just swung away, turns it as well.
+ * The piece may swing in below the mouse before its button is let go, and then there is no click. So it is the letting go that counts.
+ */
 export function TurnTable({ at, radius, label, onTurn }: Pick<RingProps, 'at' | 'radius'> & { label: string; onTurn(): void }) {
-  const press = usePress(onTurn);
-  return <button type="button" tabIndex={-1} className="tg-turntable" aria-label={label} style={{ left: at.x - radius, top: at.y - radius, width: radius * 2, height: radius * 2 }} {...press} />;
+  const isInside = ({ currentTarget, clientX, clientY }: PointerEvent<HTMLButtonElement>) => {
+    const { left, top, width } = currentTarget.getBoundingClientRect();
+    return Math.hypot(clientX - left - width / 2, clientY - top - width / 2) <= width / 2;
+  };
+  return (
+    <button
+      type="button"
+      tabIndex={-1}
+      className="tg-turntable"
+      aria-label={label}
+      style={{ left: at.x - radius, top: at.y - radius, width: radius * 2, height: radius * 2 }}
+      onPointerDown={(event) => event.button === 0 && event.currentTarget.setPointerCapture(event.pointerId)}
+      onPointerUp={(event) => event.currentTarget.hasPointerCapture(event.pointerId) && isInside(event) && onTurn()}
+      onClick={(event) => isKeyClick(event) && onTurn()}
+    />
+  );
 }
 
 /** Two arrows around the chosen piece: one more tap turns it. */

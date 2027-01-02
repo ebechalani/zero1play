@@ -4,6 +4,7 @@ import { useLocale } from '@zero1/i18n';
 import { cx } from '../lib/cx.ts';
 import { CHARACTERS_LEFT, S } from '../strings.ts';
 import { Field, type FieldTexts } from './Field.tsx';
+import { GrowingText } from './GrowingText.tsx';
 import { InputBox } from './InputBox.tsx';
 
 type Native<Tag extends 'input' | 'textarea' | 'select'> = Omit<ComponentProps<Tag>, 'value' | 'defaultValue' | 'onChange' | 'size' | 'children'>;
@@ -60,7 +61,7 @@ export function TextArea({ label, help, error, optional, hideLabel, value, onCha
   return (
     <Field {...{ label, help, error, optional, hideLabel, className }} aside={<CharactersLeft value={value} max={rest.maxLength} />}>
       {(control) => (
-        <textarea
+        <GrowingText
           {...control}
           className="z1-input z1-textarea"
           rows={rows}

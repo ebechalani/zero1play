@@ -92,6 +92,18 @@ export function isPrintable(activity: Activity, engines: EngineRegistry): boolea
   return read.ok && (read.engine.printable?.(read.config) ?? true);
 }
 
+/** Whether another level makes another game of it. Nobody is offered a choice that changes nothing. */
+export function hasLevels(activity: Activity, engines: EngineRegistry): boolean {
+  const read = readConfig(activity, engines);
+  return read.ok && (read.engine.levelled?.(read.config) ?? true);
+}
+
+/** Whether nothing in it can be right or wrong, such as on a page to paint on. */
+export function isFree(activity: Activity, engines: EngineRegistry): boolean {
+  const read = readConfig(activity, engines);
+  return read.ok && read.engine.help?.(read.config) === 'none';
+}
+
 /** Thrown when an activity cannot be played at all. `issue.message` can be shown as it is. */
 export class ActivityUnplayable extends Error {
   readonly issue: ConfigIssue;

@@ -63,6 +63,7 @@ export function SignIn({ backend, onDone, message }: { backend: AdminBackend; on
               <strong>{t(S.demo)}.</strong> {t(S.demoText)} {t(S.demoAccounts)}
             </p>
           )}
+          <p className="sign-in-credit">{t(S.createdBy)}</p>
         </Panel>
       </form>
       <Mascot who="one" expression="happy" className="sign-in-one" />

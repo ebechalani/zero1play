@@ -30,12 +30,14 @@
 .passport-change { position: absolute; top: -14px; inset-inline-end: -14px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-yellow); box-shadow: 0 0.1875rem 0 var(--color-yellow-deep); }
 .passport-change svg { width: 22px; height: 22px; }
 /* A long name gets smaller letters before it would break. */
-.passport-name { margin: 0; font-family: var(--font-display); font-size: min(var(--large, 2rem), max(18px, (100cqw - var(--beside, 0px)) / var(--letters) / 0.6)); font-weight: var(--font-weight-bold); line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+.passport-name { margin: 0; font-family: var(--font-display); font-size: min(var(--large, 2rem), max(18px, (100cqw - var(--beside, 0px)) / var(--letters) / var(--wide, 0.6))); font-weight: var(--font-weight-bold); line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
 .passport-name:lang(ar) { line-height: 1.45; }
-.passport-facts { container-type: inline-size; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; margin: 0; padding: 0; list-style: none; }
+html[data-font='dyslexic']:not(:lang(ar)) .passport-name { --wide: 0.85; }
+.passport-facts { container-type: inline-size; display: grid; grid-template-columns: repeat(2, minmax(min-content, 1fr)); gap: 10px; width: 100%; margin: 0; padding: 0; list-style: none; }
 .passport-facts button { display: flex; align-items: center; gap: 0.625rem; width: 100%; height: 100%; min-height: 64px; padding: 0.375rem 0.75rem; border: 0; border-radius: 1.25rem; background: var(--color-white); box-shadow: 0 0.1875rem 0 rgb(30 42 90 / 0.12), 0 0.25rem 0.75rem rgb(30 42 90 / 0.08); font-family: var(--font-display); font-size: 1.25rem; font-weight: var(--font-weight-semibold); line-height: 1.15; text-align: start; touch-action: manipulation; }
 .passport-facts button:active { transform: translateY(2px); }
 .passport-facts svg { flex: none; width: 30px; height: 30px; }
+.passport-facts b { display: none; }
 .passport-facts [data-fact='star'] svg { color: var(--color-yellow-deep); }
 .passport-facts [data-fact='play'] svg { color: var(--color-leaf-deep); }
 .passport-facts [data-fact='trophy'] svg { color: var(--color-coral-deep); }
@@ -50,7 +52,7 @@
 /* ---------- the stamps ---------- */
 
 .passport-visas { container-type: size; padding: 0; }
-.passport-visas > ul { --columns: 4; --stamp: min((100cqw - 56px) / var(--columns) - 14px, (100cqh - 40px) / 3 - 3.625rem); display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); grid-auto-rows: max-content; align-content: space-evenly; gap: 8px; height: 100%; margin: 0; padding: 16px 20px 16px 36px; overflow: hidden auto; list-style: none; scrollbar-width: none; border-radius: inherit;
+.passport-visas > ul { --columns: 4; --stamp: min((100cqw - 56px) / var(--columns) - 14px, (100cqh - 48px) / 3 - 3.625rem); display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); grid-auto-rows: max-content; align-content: space-evenly; gap: 8px; height: 100%; margin: 0; padding: 16px 20px 16px 36px; overflow: hidden auto; list-style: none; scrollbar-width: none; border-radius: inherit;
   /* A soft shadow shows that there are more stamps below or above. The paper in front of it moves with them. */
   background:
     linear-gradient(var(--color-paper) 40%, transparent) top / 100% 2rem no-repeat local,
@@ -100,6 +102,14 @@
   .passport { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
   .passport-facts button { gap: 0.375rem; font-size: 1.125rem; }
 }
+/* A low window: the photo stands beside the name. Above it there would be nothing left of it. */
+@container me (height < 38rem) and (orientation: landscape) {
+  .passport-holder { --photo: clamp(76px, min(100cqh - 17rem - 80px, 42cqw), 9rem); grid-template: 1fr auto auto / auto minmax(0, 1fr); gap: 10px 16px; }
+  .passport-photo { grid-area: 1 / 1 / 3 / 2; height: var(--photo); border-width: 6px; }
+  .passport-name { --beside: calc(var(--photo) * 1.12 + 24px); --large: 1.75rem; grid-area: 1 / 2; place-self: end start; text-align: start; }
+  .passport-number { --around: calc(var(--photo) * 1.12 + 60px); grid-area: 2 / 2; place-self: center start; min-height: 52px; padding: 0 0.875rem; }
+  .passport-facts { grid-area: 3 / 1 / 4 / -1; align-self: end; }
+}
 /* The passport lies the other way round: one page above the other. */
 @container me (width < 60rem) and (orientation: portrait) {
   .passport { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); height: calc(100% - 1.5rem); margin-bottom: 1rem; }
@@ -144,8 +154,19 @@
 /* As many stamps beside each other as their names have room, and the words of a fact below its picture. */
 @container (width < 29.5rem) { .passport-visas > ul { --columns: 3; } }
 @container (width < 20rem) { .passport-visas > ul { --columns: 2; } }
-@container (width < 18rem) {
+@container (width < 19rem) {
   .passport-facts button { flex-direction: column; justify-content: center; gap: 0.125rem; padding-inline: 0.25rem; font-size: min(1.125rem, 8.25cqw, 6cqh); text-align: center; }
+}
+/* The letters for dyslexia are wider. */
+html[data-font='dyslexic']:not(:lang(ar)) .passport-visas > ul { --least: 74px; }
+@container (width < 40rem) { html[data-font='dyslexic']:not(:lang(ar)) .passport-visas > ul { --columns: 3; --stamp: min((100cqw - 56px) / 3 - 14px, (100cqh - 48px) / 4 - 3.625rem); } }
+@container (width < 26rem) { html[data-font='dyslexic']:not(:lang(ar)) .passport-visas > ul { --columns: 2; } }
+@container (width < 15rem) { html[data-font='dyslexic']:not(:lang(ar)) .passport-visas > ul { --columns: 1; } }
+@container (width < 24rem) { html[data-font='dyslexic']:not(:lang(ar)) .passport-facts button { flex-direction: column; justify-content: center; gap: 0.125rem; padding-inline: 0.25rem; text-align: center; } }
+@container (width < 19rem) { html[data-font='dyslexic']:not(:lang(ar)) .passport-facts button { padding-inline: 0; font-size: max(18px, min(1.125rem, 6.4cqw, 6cqh)); } }
+@container (width < 206px) {
+  html[data-font='dyslexic']:not(:lang(ar)) .passport-facts b { display: block; font-size: min(1.75rem, 30px); }
+  html[data-font='dyslexic']:not(:lang(ar)) .passport-facts span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @container me (height < 480px) and (width < 52rem) and (orientation: landscape) {
   .passport-facts svg { width: 26px; height: 26px; }
@@ -155,6 +176,6 @@
 /* No room for the digits. The stars stand among the facts as well. */
 @container (width < 230px) {
   .passport-photo { height: 76px; }
-  .passport-name { --beside: 100px; }
+  .passport-name { --beside: 100px; --wide: 0.68; }
   .passport-number { display: none; }
 }

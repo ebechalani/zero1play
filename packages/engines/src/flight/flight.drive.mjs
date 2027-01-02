@@ -76,9 +76,11 @@ check('a cloud that was clicked is reached although the mouse moves on', demo('&
 
 check('a tap on the plane is only fun', demo('&level=2'), async (table) => {
   const { page } = table;
+  // In the first half second of a wave, a tap was still meant for the cloud before it.
+  await page.waitForTimeout(1000);
   const plane = await table.at(page.locator('.fl-craft'));
   await page.touchscreen.tap(plane.x, plane.y);
-  truthy('nothing happens', await page.evaluate(() => document.querySelector('.fl-craft-body').getAnimations().length > 1));
+  await page.waitForFunction(() => document.querySelector('.fl-craft-body').getAnimations().length > 1);
   equal('the reports', await reports(table), []);
 }, PHONE);
 
@@ -155,24 +157,58 @@ for (const [hint, glowing] of [[1, 0], [2, 1]]) {
   });
 }
 
-check('the first hint is for one sign, the second one helps until the end', demo('&level=2&hint=1'), async (table) => {
-  const { page } = table;
-  await collect(table, async () => {
-    const { x, y } = await seen(table, RIGHT);
-    await page.mouse.click(x, y);
+for (const hint of [1, 2]) {
+  check(`hint ${hint} is for one sign, and then the child looks again`, demo(`&level=2&hint=${hint}`), async (table) => {
+    const { page } = table;
+    await collect(table, async () => {
+      const { x, y } = await seen(table, RIGHT);
+      await page.mouse.click(x, y);
+    });
+    equal('on the next flag', await page.locator('.fl-asked').textContent(), '?');
+    equal('glowing clouds', await page.locator('.fl-cloud[data-guide]').count(), 0);
   });
-  equal('on the next flag', await page.locator('.fl-asked').textContent(), '?');
-});
+}
 
 check('counting in steps asks from the second round on, even at the first level', demo('&level=1&round=1&reduced=1', 'Steps'), async ({ page }) => {
   equal('on the flag', await page.locator('.fl-asked').textContent(), '?');
 }, { reducedMotion: 'reduce' });
 
-for (const [name, more, options] of [['the answer flies through all of them', ''], ['in calm mode the answer is there at once', '&reduced=1', { reducedMotion: 'reduce' }]]) {
+for (const [name, more, options] of [['the answer flies through all of them', ''], ['in calm mode the answer hangs there flag by flag', '&reduced=1', { reducedMotion: 'reduce' }]]) {
   check(`${name} and reports nothing`, demo(`&level=3&reveal=1${more}`, 'Steps'), async (table) => {
     await table.page.waitForFunction(() => !document.querySelector('.fl-flag:not([data-state="full"])'));
     await table.page.waitForTimeout(400);
     equal('the reports', (await table.log()).filter((line) => /attempt|complete/.test(line)), []);
+  }, options);
+}
+
+for (const [who, more, options] of [['flies', ''], ['in calm mode', '&reduced=1', { reducedMotion: 'reduce' }]]) {
+  check(`the answer (${who}) is over in time, is read out, and stands still behind a menu`, demo(`&level=3&speed=0.5${more}`, 'Most'), async (table) => {
+    const { page } = table;
+    const button = (name) => page.locator('.z1-harness-bar').getByRole('button', { name, exact: true });
+    const menu = () => button('Pause').click();
+    const eye = await button('Show answer').elementHandle();
+    // The page itself opens the menu after the first flag. On a busy computer this script would come too late.
+    await page.evaluate(({ eye, pause }) => new Promise((done) => {
+      const full = () => document.querySelectorAll('.fl-flag[data-state="full"]').length;
+      const before = full();
+      eye.click();
+      const look = () => {
+        if (full() === before) return setTimeout(look, 20);
+        pause.click();
+        done();
+      };
+      look();
+    }), { eye, pause: await button('Pause').elementHandle() });
+    await page.waitForSelector('.fl-sky[data-held]');
+    truthy('nobody reads it out', (await table.log()).some((line) => /^say "\d+, \d+"/.test(line)));
+    const [flagsNow, place] = [await full(table), await page.locator('.fl-craft').evaluate(({ style }) => style.transform)];
+    await page.waitForTimeout(2500);
+    equal('the flags behind the menu', await full(table), flagsNow);
+    equal('the plane behind the menu', await page.locator('.fl-craft').evaluate(({ style }) => style.transform), place);
+    equal('moving behind the menu', await page.evaluate(() => document.querySelector('.fl-sky').getAnimations({ subtree: true }).filter((a) => a.playState === 'running' && !(a instanceof CSSTransition)).length), 0);
+    await menu();
+    // Seven seconds, as in the player, and a little for the computer.
+    await page.waitForFunction(() => !document.querySelector('.fl-flag:not([data-state="full"])'), null, { timeout: 7500 });
   }, options);
 }
 

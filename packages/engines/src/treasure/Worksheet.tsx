@@ -14,6 +14,8 @@ import { follow, squaresOf, type Square } from './ways.ts';
 
 /** Millimetres that a map can take on a sheet with two of them, with the signs at its edges. */
 const ROOM = { width: 108, height: 94, largest: 24, sign: 10 } as const;
+/** Ways with three or four parts are long sentences. They need the room more than the map does. */
+const BESIDE_WORDS = 84;
 
 const at = ({ x, y }: Square) => ({ '--x': x, '--y': y }) as CSSProperties;
 /** On a map with letters the first place is told, and the others are seen: their names are written down. */
@@ -83,7 +85,8 @@ function PaperMap({ round, words, picture }: PaperMapProps) {
   const { cols, rows, guide, signs, landmarks, finds } = round;
   const hasSigns = guide === 'symbols' || guide === 'letters';
   const sign = hasSigns ? ROOM.sign : 0;
-  const unit = Math.min(ROOM.largest, (ROOM.width - sign) / cols, (ROOM.height - sign) / rows);
+  const isLong = (guide === 'compass' || guide === 'words') && finds.some(({ legs }) => legs.length > 2);
+  const unit = Math.min(ROOM.largest, ((isLong ? BESIDE_WORDS : ROOM.width) - sign) / cols, (ROOM.height - sign) / rows);
   /** Everybody who follows cards begins here. */
   const start = guide === 'arrows' || guide === 'words' ? finds[0].from : null;
   return (

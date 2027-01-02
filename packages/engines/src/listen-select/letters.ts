@@ -1,6 +1,6 @@
 // How much room words need. Nothing is ever written smaller than children can read.
-import { useEffect, useState } from 'react';
-import type { Size } from '@zero1/engine-sdk';
+import { useMemo } from 'react';
+import { useLetters, type Size } from '@zero1/engine-sdk';
 
 /** The smallest letters in pixels. */
 export const READABLE = 18.5;
@@ -44,13 +44,9 @@ function createPen(): Pen {
   };
 }
 
-/** Another pen whenever letters have arrived: the real ones are wider than those that stood in for them. */
+/** Another pen whenever letters have arrived, so that everything is measured again. */
 export function usePen(): Pen {
-  const [pen, setPen] = useState(createPen);
-  useEffect(() => {
-    const change = () => setPen(createPen);
-    document.fonts?.addEventListener('loadingdone', change);
-    return () => document.fonts?.removeEventListener('loadingdone', change);
-  }, []);
-  return pen;
+  const letters = useLetters();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- other letters have other widths
+  return useMemo(createPen, [letters]);
 }

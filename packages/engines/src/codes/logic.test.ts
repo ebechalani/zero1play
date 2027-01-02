@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRng, EMPTY_CATALOG, LANGS, zResource, type Difficulty, type Lang, type PlanContext } from '@zero1/core';
+import { createRng, EMPTY_CATALOG, LANGS, stripTashkeel, zResource, type Difficulty, type Lang, type PlanContext } from '@zero1/core';
 import { unvowelledWords } from '@zero1/i18n/vowels.ts';
 import { ordersIn } from '@zero1/i18n';
 import { codes, CODES_MODES, type CodesRound } from './logic.ts';
@@ -8,7 +8,7 @@ import { nameOfLetter } from './names.ts';
 import { fromRoman, LARGEST, partsOf, reasonAgainst, stonesUpTo, toRoman, worthOf } from './roman.ts';
 import { taskOf } from './rounds.ts';
 import { PAPER, S } from './strings.ts';
-import { lettersToLearn, signOf, tableOf, wordFor, WORDS } from './tables.ts';
+import { lettersToLearn, saidWord, signOf, tableOf, wordFor, WORDS } from './tables.ts';
 import { judge, learn, limitOf, NEW_HAND, type Hand } from './timing.ts';
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1);
@@ -52,7 +52,17 @@ describe('the tables', () => {
   });
   it('has a name for every Arabic letter, and only words that can be written', () => {
     for (const letter of alphabet.ar) expect(nameOfLetter(letter, 'ar').length).toBeGreaterThan(1);
-    for (const lang of LANGS) for (const code of ['braille', 'morse'] as const) for (const word of WORDS[lang]) expect(wordFor(code, lang, word), word).toBe(word);
+    for (const lang of LANGS) for (const code of ['braille', 'morse'] as const) for (const word of WORDS[lang]) expect(wordFor(code, lang, word), word).toBe(stripTashkeel(word));
+  });
+  it('says its Arabic words with their vowel marks, and writes them without', () => {
+    const written = plan({ mode: 'morse', levels: { 3: { words: true } } }, 3, 1, 'ar').flatMap((round) => ('word' in round ? [round.word] : []));
+    expect(written.length).toBeGreaterThan(3);
+    for (const word of written) {
+      expect(word).toBe(stripTashkeel(word));
+      expect(saidWord('ar', word)).toMatch(/[\u064B-\u0652]/);
+      expect(stripTashkeel(saidWord('ar', word))).toBe(word);
+    }
+    expect(saidWord('en', 'sun')).toBe('sun');
   });
   it('takes the vowel marks off a name, and refuses what is too long or has other letters', () => {
     expect(wordFor('braille', 'ar', 'قَمَر')).toBe('قمر');
@@ -185,6 +195,25 @@ describe('rounds', () => {
     const rounds = plan({ mode: 'morse', levels }, 2, 1, 'fr', { shuffle: false });
     expect(rounds.map((round) => round.kind === 'read' && round.word)).toEqual(WORDS.fr.slice(0, 3));
     expect(plan({ mode: 'roman' }, 1, 1, 'en', { shuffle: false, rounds: 4 }).map((round) => 'value' in round && round.value)).toEqual([1, 2, 3, 4]);
+  });
+});
+
+describe('what a teacher is told', () => {
+  const issues = (config: Record<string, unknown>, lang: Lang = 'en') =>
+    codes.validate(codes.schema.parse(config), { lang, numerals: 'western', difficulty: 3, rng: createRng(1), catalog: EMPTY_CATALOG, resource: (id) => things.get(id), rules: { rounds: null, timeLimitSec: null, attemptsPerRound: null, hints: true, shuffle: true, scoring: 'stars', passAccuracy: 0.6 } });
+  it('nothing while every picture can appear', () => {
+    expect(issues({ mode: 'braille' })).toEqual([]);
+    expect(issues({ mode: 'morse', items: ['moon', 'soap'] })).toEqual([]);
+    expect(issues({ mode: 'roman', items: ['fire-truck'] })).toEqual([]);
+  });
+  it('that the game uses its own words when no name can be written', () => {
+    expect(issues({ mode: 'braille', items: ['moon', 'fire-truck'] })).toEqual([]);
+    expect(issues({ mode: 'braille', items: ['fire-truck', 'ox'] })).toMatchObject([{ level: 'warning' }]);
+    // The name of an ox is long enough in Arabic.
+    expect(issues({ mode: 'braille', items: ['ox'] }, 'ar')).toEqual([]);
+  });
+  it('that single letters need no pictures', () => {
+    expect(issues({ mode: 'morse', items: ['moon'], levels: { 3: { words: false } } })).toHaveLength(1);
   });
 });
 

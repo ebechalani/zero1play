@@ -1,18 +1,18 @@
 import { createRng, EMPTY_CATALOG, zResource, type Difficulty, type PlanContext } from '@zero1/core';
 import { describe, expect, it } from 'vitest';
 import { crane, type CraneRound } from './logic.ts';
-import { advise, distance, inventPuzzle, nextTo, solve, towards, waysFrom, type Yard } from './world.ts';
+import { advise, distance, hasMadeWay, inventPuzzle, nextTo, solve, towards, waysFrom, type Yard } from './world.ts';
 
 const IDS = Array.from({ length: 12 }, (_, i) => `thing-${i}`);
 const resource = (id: string) =>
   IDS.includes(id)
     ? zResource.parse({ id, version: 1, kind: 'object', name: { en: id }, category: 'food', image: { hash: Buffer.from(id).toString('hex').padEnd(64, '0'), mime: 'image/svg+xml', bytes: 1 }, createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' })
     : undefined;
-const plan = (difficulty: Difficulty, seed: number, level: object = {}, items = IDS): CraneRound[] =>
-  crane.plan(crane.schema.parse({ items, levels: { [difficulty]: level } }), {
-    lang: 'en', numerals: 'western', difficulty, rng: createRng(seed), catalog: EMPTY_CATALOG, resource,
-    rules: { rounds: null, timeLimitSec: null, attemptsPerRound: null, hints: true, shuffle: true, scoring: 'stars', passAccuracy: 0.6 },
-  } satisfies PlanContext);
+const contextOf = (difficulty: Difficulty, seed: number): PlanContext => ({
+  lang: 'en', numerals: 'western', difficulty, rng: createRng(seed), catalog: EMPTY_CATALOG, resource,
+  rules: { rounds: null, timeLimitSec: null, attemptsPerRound: null, hints: true, shuffle: true, scoring: 'stars', passAccuracy: 0.6 },
+});
+const plan = (difficulty: Difficulty, seed: number, level: object = {}, items = IDS): CraneRound[] => crane.plan(crane.schema.parse({ items, levels: { [difficulty]: level } }), contextOf(difficulty, seed));
 const SEEDS = Array.from({ length: 30 }, (_, i) => i + 1);
 const LEVELS = [1, 2, 3] as const;
 const startsOf = ({ things }: CraneRound) => things.map(({ start }) => start);
@@ -113,6 +113,29 @@ describe('help', () => {
     const trips = solve(yard, [0, 2], [2, 0])!;
     expect(play(yard, [0, 2], trips)).toEqual([2, 0]);
     expect(trips.length).toBeGreaterThan(2);
+  });
+});
+
+describe('a thing that is left somewhere', () => {
+  const yard: Yard = { cols: 4, rows: 2, posts: [5] };
+  it('has made way when somebody else can go home now', () => {
+    // Thing 0 stood at 1 and closed the only way of thing 1 from 0 to 3. Now it stands at 2 and then at 6.
+    expect(hasMadeWay(yard, [6, 0], [7, 3], 0, 1, 1)).toBe(true);
+    expect(hasMadeWay(yard, [2, 0], [7, 3], 0, 1, 1)).toBe(false);
+  });
+  it('has not made way where nobody had to wait for it', () => {
+    expect(hasMadeWay({ ...yard, posts: [] }, [6, 0], [7, 3], 0, 2, 1)).toBe(false);
+    expect(hasMadeWay(yard, [6, 3], [7, 3], 0, 1, 1)).toBe(false);
+  });
+});
+
+describe('the wishes of a teacher', () => {
+  const warnings = (levels: object, items = IDS) => crane.validate(crane.schema.parse({ items, levels }), contextOf(1, 1)).map(({ level }) => level);
+  it('are fine as they come', () => expect(warnings({})).toEqual([]));
+  it('are answered with a warning when they do not fit', () => {
+    expect(warnings({ 1: { things: 8, posts: 6 } })).toEqual(['warning', 'warning']);
+    expect(warnings({ 3: { things: 8, cols: 6, rows: 4, posts: 6 } })).toEqual([]);
+    expect(warnings({}, IDS.slice(0, 3))).toEqual(['warning', 'warning']);
   });
 });
 

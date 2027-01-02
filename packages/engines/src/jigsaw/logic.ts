@@ -76,7 +76,7 @@ export const jigsaw: EngineLogic<JigsawConfig, JigsawRound> = {
   createConfig: ({ resources, catalog, preset }) => zJigsawConfig.parse({ ...startingConfig('jigsaw', catalog, preset), items: resources.filter(canBePuzzle).map(({ id }) => id) }),
   instructions: ({ mode }) =>
     mode === 'pieces'
-      ? text('Put the picture together.', 'Reconstitue l’image.', 'نُرَكِّبُ الصُّورَةَ قِطْعَةً قِطْعَة.')
+      ? text('Put the picture together.', 'Assemble les pièces du puzzle.', 'نُرَكِّبُ الصُّورَةَ قِطْعَةً قِطْعَة.')
       : text('Slide the tiles until the picture is right.', 'Fais glisser les carreaux pour refaire l’image.', 'نُحَرِّكُ الْمُرَبَّعَاتِ حَتَّى تَكْتَمِلَ الصُّورَة.'),
   resourceIds: (config) => config.items,
 
@@ -206,4 +206,7 @@ export const jigsaw: EngineLogic<JigsawConfig, JigsawRound> = {
     };
   },
   printable: isPieces,
+  // Two hints do not help much with twenty pieces, and nobody wants the whole picture put together by somebody else.
+  // So a hint helps with one piece, as often as wanted. Lost tiles can be slid home by the friend.
+  help: (config) => (isPieces(config) ? 'tips' : 'answer'),
 };

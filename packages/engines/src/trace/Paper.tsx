@@ -12,7 +12,7 @@ import { Arrows, BookLines, Filling, Groove, Paint, Starts } from './parts.tsx';
 import { frameOf } from './room.ts';
 import { rivalsOf, signOf, type SignName } from './sign.ts';
 import { widthOf } from './size.ts';
-import { S } from './strings.ts';
+import { HINTS, S } from './strings.ts';
 import { evenly, softened, trackOf, type Point } from './track.ts';
 import { usePen } from './usePen.ts';
 
@@ -33,8 +33,10 @@ const TRIES = 2;
 /** The model and the buttons lie beside a wide sheet, and above a high one. */
 function plan({ width, height }: Size) {
   const isWide = width > height * 1.05;
-  // On a phone that lies on its side the two buttons stand next to each other.
-  const strip = isWide ? Math.min(260, Math.max(height < 340 ? 160 : 118, width * 0.2)) : Math.min(210, Math.max(96, height * 0.21));
+  // On a phone that lies on its side the two buttons stand next to each other. A small one that stands has no
+  // width for that: there they stand below each other, or the model would be larger than the sheet.
+  const least = width < 420 && height > 245 ? 88 : height < 340 ? 160 : 118;
+  const strip = isWide ? Math.min(260, Math.max(least, width * 0.2)) : Math.min(210, Math.max(96, height * 0.21));
   const gap = Math.min(24, strip * 0.12);
   return { isWide, strip, gap, sheet: isWide ? { width: width - strip - gap, height } : { width, height: height - strip - gap } };
 }
@@ -77,6 +79,7 @@ export function Paper({ name, stage, env, api, reward, onDone, onGiveUp }: Paper
       return { x: view.left + (clientX - left) / unit, y: view.top + (clientY - top) / unit };
     },
     onDown: () => api.sfx('pick'),
+    onFull: () => api.sfx('bump'),
     onLine: (ink) => {
       api.note([72, 76, 79, 84][Math.min(3, ink.length - 1)], { instrument: 'marimba', seconds: 0.25, volume: 0.4 });
       check(ink, false);
@@ -84,7 +87,10 @@ export function Paper({ name, stage, env, api, reward, onDone, onGiveUp }: Paper
   });
 
   const help = useEffectEvent(() => {
-    if (hint > 1 && !isDone) onGiveUp();
+    if (hint === 0 || isDone || paused) return;
+    // When the model shines through already, the next help is the groove. It says itself what to do.
+    if (hint > 1 || misses > 0) return onGiveUp();
+    void api.say(HINTS.model);
   });
   useEffect(help, [hint]);
 

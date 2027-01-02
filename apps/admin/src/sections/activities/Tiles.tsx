@@ -3,6 +3,7 @@ import { Icon } from '@zero1/art';
 import { useLibrary } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { ActivityCover, engineIcon, WorldPicture } from '@zero1/player';
+import { Badge } from '@zero1/ui';
 import { StatusBadge } from '../../parts/StatusBadge.tsx';
 import { S as L } from '../library/strings.ts';
 import type { Selection } from '../library/useSelection.ts';
@@ -151,6 +152,7 @@ const Tile = memo(function Tile({ game, place, check, isHomeless, isChosen, isAc
         <span className="game-tile-kind">
           <Icon name={data.mastery ? 'trophy' : engineIcon(data.engine.id)} />
           {t(data.mastery ? S.challengeShort : gameName(data.engine.id))}
+          {data.isNew && <Badge tone="pink">{t(S.newShort)}</Badge>}
         </span>
         {problems.length > 0 && <span className="sr-only">{problems.join(' ')}</span>}
       </a>

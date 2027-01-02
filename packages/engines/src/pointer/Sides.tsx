@@ -1,10 +1,11 @@
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Drawing } from '@zero1/art';
-import { heard, Picture, useEnding, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { heard, Picture, useEnding, useLater, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { Invite, useInvite } from './Invite.tsx';
 import { noRepeat, useArrows } from './keys.ts';
 import type { PointerConfig } from './logic.ts';
+import { useSpokenHint } from './moments.ts';
 import type { Side, SidesRound } from './plan.ts';
 import './sides.css';
 import { alongSlide, planSlides, type Box } from './slides.ts';
@@ -21,7 +22,7 @@ const SWAP = 1100;
 
 /** Things wait on a table. The left mouse button sends them down the left slide, the right button down the right one. */
 export function Sides({ round, roundIndex, env, api }: Omit<StageProps<PointerConfig, SidesRound>, 'roundCount'>) {
-  const { t, listOf } = useLocale();
+  const { t, spoken, listOf } = useLocale();
   const root = useRef<HTMLDivElement>(null);
   const thing = useRef<HTMLDivElement>(null);
   const { width, height } = useStageSize(root);
@@ -35,6 +36,8 @@ export function Sides({ round, roundIndex, env, api }: Omit<StageProps<PointerCo
   const [isHeard, setIsHeard] = useState(false);
   /** Something is on its way, and a further click would hit the wrong thing. */
   const isBusy = useRef(false);
+  /** The thing says no. */
+  const shake = useRef<Animation>(undefined);
   /** Somebody clicked on the right basket with the left button. The hand shows them the other button. */
   const [isAsking, setIsAsking] = useState(false);
   const isInviting = useInvite(env, roundIndex === 0, deeds) || misses > 1 || isAsking;
@@ -44,54 +47,67 @@ export function Sides({ round, roundIndex, env, api }: Omit<StageProps<PointerCo
   const isDone = index >= round.things.length;
   const isSwapped = round.swapAt !== null && index >= round.swapAt;
   const pause = 1 / env.speed;
+  const { later, wait } = useLater(env.held);
 
+  const waiting = useRef(0);
   const arrive = useEffectEvent(() => {
-    if (isDone) return void heard(undefined, env.speed).then(() => setIsHeard(true));
+    waiting.current = index;
+    if (isDone) return void heard(undefined, env.speed).then(() => later(() => setIsHeard(true), 0));
+    const name = () => {
+      const resource = env.resource(now!.id);
+      if (resource) void api.sayResource(resource);
+    };
     if (index === round.swapAt) {
       isBusy.current = true;
-      setTimeout(() => (isBusy.current = false), env.reducedMotion ? 0 : SWAP * pause);
+      later(() => (isBusy.current = false), env.reducedMotion ? 0 : SWAP * pause);
       api.sfx('whoosh');
-      void api.say(S.swapped);
+      void api.say(S.swapped).then(() => later(() => waiting.current === index && name(), 0));
       return;
     }
-    const resource = env.resource(now!.id);
-    if (resource) void api.sayResource(resource);
+    name();
   });
   useEffect(() => arrive(), [index]);
   useEffect(() => {
     if (!down) return;
-    const timer = setTimeout(() => setDown(null), 220);
-    return () => clearTimeout(timer);
-  }, [down, deeds]);
+    return later(() => setDown(null), 220);
+  }, [down, deeds, later]);
+  useSpokenHint(env.hint, () => {
+    const resource = now && env.resource(now.id);
+    if (resource) void api.say(spoken(now.side === 'left' ? S.goesLeft : S.goesRight, { name: spoken(resource.name) }));
+  });
 
   const send = async (side: Side) => {
     if (env.paused || isBusy.current || !now) return;
+    const isRight = side === now.side;
+    // Whoever is quick to try the other button does not have to wait for the end of the shake. The same one again says nothing new.
+    if (!isRight && shake.current?.playState === 'running') return;
+    shake.current?.cancel();
     setDown(side);
     setIsAsking(false);
     setDeeds(deeds + 1);
-    const isRight = side === now.side;
     api.attempt({ question: `thing-${index}`, correct: isRight, resourceId: now.id });
     const start = plan.slides[side][0];
     const at = (share: number, tail = '') => {
       const [x, y] = alongSlide(plan.slides[side], share);
       return { transform: `translate(${x - start[0]}px, ${y - start[1]}px)${tail}` };
     };
-    isBusy.current = true;
     if (!isRight) {
       setMisses(misses + 1);
       const way = side === 'left' ? -1 : 1;
       if (!env.reducedMotion) {
         const lean = (share: number) => ({ transform: `translateX(${way * share * 100}%) rotate(${way * share * 40}deg)` });
-        await thing.current?.animate([lean(0), lean(0.22), lean(0.1), lean(0.2), lean(-0.05), lean(0)], { duration: SHAKE * pause, easing: 'ease-in-out' }).finished.catch(() => {});
+        shake.current = thing.current?.animate([lean(0), lean(0.22), lean(0.1), lean(0.2), lean(-0.05), lean(0)], { duration: SHAKE * pause, easing: 'ease-in-out' });
       }
-      isBusy.current = false;
       return;
     }
+    isBusy.current = true;
     if (!env.reducedMotion) {
       const turn = side === 'left' ? -1 : 1;
       const frames = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1].map((share) => at(share, ` rotate(${turn * share * 24}deg) scale(${1 - share * 0.5})`));
       await thing.current?.animate(frames, { duration: SLIDE * pause, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
     }
+    // Ends here when the child has left in the meantime.
+    await wait(0);
     isBusy.current = false;
     api.note(side === 'left' ? 60 : 67, { instrument: 'marimba', volume: 0.6 });
     setMisses(0);

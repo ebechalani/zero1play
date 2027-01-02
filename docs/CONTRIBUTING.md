@@ -7,6 +7,7 @@
 | `npx tsc -p tsconfig.json` | Type-checks everything (about five seconds) |
 | `npx vitest run packages/core` | Runs the tests below one folder |
 | `npm run test:e2e` | Builds the app and the portal, and tries them in a real browser. With `E2E_LANE=1` in front, a second run has folders and addresses of its own |
+| `npm run test:games` | Plays every kind of game in a real browser, which takes about an hour. `npm run test:games -- chess` plays one. On GitHub, **Actions > Browsers** does it on several computers |
 | `node tools/shot.mjs engines/memory/memory --name Easy --lang ar --size 1366x768 --out .artifacts/x.png` | Picture of one demo from the workbench |
 | `node tools/screens.mjs .artifacts/x.png "engines/memory/memory&name=Game&lang=ar&level=3@390x844" …` | Many screens on one picture: every level, language and size at a glance |
 | `npm run games` | Writes the list of all kinds of games, [GAMES.md](GAMES.md). Needed after every change of a template or of the settings of an engine, a test compares |
@@ -59,3 +60,26 @@ It sends a demo as a few files, put together anew after every change, so that pi
     of its parts writes in `components` or in no layer at all, and wins. Without that, the
     finished app decides otherwise than the development server: it loads its style sheets in
     another order. Judge sizes and places in the finished app.
+14. Safari measures three things in its own way. A box with `aspect-ratio` and a border or an
+    inner margin is a grid (`display: grid`): otherwise a circle becomes an egg. A box with
+    `aspect-ratio` and margins beside it has a `width`. An invisible tick box over its label has
+    `appearance: none`, or a `width` and a `height`. `tools/styles.test.ts` finds all three.
+    No test finds these two: the grid in a `fieldset` with a visible title is a box of its own,
+    because the title would take one of its places. And where things flow in CSS `columns`, the
+    parent of a hidden label has `position: relative`, or the page grows far below its end.
+15. In Safari, a button does not take the focus from a finger or the mouse, and in Arabic the
+    arrow keys go the wrong way. `setUpKeyboard()` in `@zero1/ui` puts both right for a whole
+    app. So give the focus with `focus()`, as anywhere else, and do not ask after a tap where
+    the focus is. Words that are fitted to their place use `useLetters()`: that engine never
+    says when its letters have arrived.
+16. Names and words that somebody has typed may be Arabic in an English or French app. Where
+    they stand alone, give them `lang={langOf(name)}`. `SpeechBubble`, `Plate` and `Dialog` do
+    it for the Arabic words in a sentence. Without it, the letters for dyslexia squeeze them.
+    A line that may end in three dots has `dir="auto"` as well, or it loses its beginning.
+17. French words are long, the letters for dyslexia are wider, and everything must also have room
+    with the largest letters. `1rem` grows with them, so a phone of 360 pixels is only 15rem wide
+    then, and less than 30rem high: a rule for phones that lie on their side needs
+    `(orientation: landscape)` as well. A word that does not fit is cut in two without a sign, or
+    runs out of its button. `minmax(min-content, 1fr)` keeps the words of a grid whole. Where there
+    is no room at all, `hyphens: auto` with `hyphenate-limit-chars: 13` gives the longest words a
+    hyphen. `faultsOn` in `tests/e2e/checks.ts` finds words that are cut or stick out.

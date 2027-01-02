@@ -29,6 +29,8 @@ export const zProfile = z.object({
   lang: zLang.nullable().default(null),
   /** `auto` lets the app adapt; a number is the grown-up's choice and always wins. */
   level: z.union([z.literal('auto'), zDifficulty]).default('auto'),
+  /** The level that the child has chosen last in games where nothing can be right or wrong, by activity. */
+  freeLevels: z.record(z.string(), zDifficulty).optional(),
   rewards: z
     .array(
       z.object({

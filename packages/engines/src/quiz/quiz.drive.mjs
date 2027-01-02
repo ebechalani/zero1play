@@ -14,10 +14,11 @@ const isLogged = ({ page }, line) => page.waitForFunction((line) => [...document
 const answer = ({ page }, id) => page.locator(`[data-answer="${id}"] button`);
 const wrong = ({ page }) => page.locator('[data-answer]:not([data-answer="0"]) button').first();
 const pause = ({ page }) => page.getByRole('button', { name: 'Pause' });
-/** The words of a class in the sentence that lies there now. */
+/** The words of a class in the sentence that lies there now. Some browsers show Arabic without its vowel marks. */
 async function wordsOf({ page }, lang, sign) {
+  const plain = (text) => text.replace(/\p{M}/gu, '');
   const said = await page.locator('[data-word]').allInnerTexts();
-  const sentence = [1, 2, 3].flatMap((level) => SENTENCES[lang][level]).find((one) => one.replace(/\/[a-z]/g, '') === said.map((word) => word.trim()).join(' '));
+  const sentence = [1, 2, 3].flatMap((level) => SENTENCES[lang][level]).find((one) => plain(one.replace(/\/[a-z]/g, '')) === plain(said.map((word) => word.trim()).join(' ')));
   return sentence.split(' ').flatMap((token, i) => (token.includes(`/${sign}`) ? i : []));
 }
 const word = ({ page }, index) => page.locator(`[data-word="${index}"] button`);

@@ -56,8 +56,8 @@ check('shadows with a quick mouse', `${GAME}Shadows`, async (table) => {
   equal('a second picture in the same place', await table.whereIs(others[0][0]), null);
   // The next one leaves before the last one has arrived.
   for (const piece of others) await drag(table, ...piece);
-  await table.settled();
-  for (const [piece, place] of [first, ...others]) equal(`the place of ${piece}`, await table.whereIs(piece), place);
+  // All at once: on a busy computer the next round is there before the last one was asked about.
+  await table.page.waitForFunction((all) => all.every(([piece, place]) => document.querySelector(`[data-target="${place}"] [data-piece="${piece}"]`)), [first, ...others]);
   await nextRound(table);
   equal('reports', await reports(table), [...right([first, ...others]), 'complete']);
 });
@@ -186,11 +186,48 @@ check('the answer', `${GAME}PairsExtremes&level=3`, async (table) => {
   const [first, stranger] = [all.find(([, place]) => place), all.find(([, place]) => !place)];
   await drag(table, ...first);
   await press(page, 'Show answer');
+  // One after the other.
+  await page.waitForFunction(() => document.querySelectorAll('[data-target] [data-piece]').length === 8);
   await table.settled();
   equal('places and pictures in them', [await page.locator('[data-target]').count(), await page.locator('[data-target] [data-piece]').count()], [8, 8]);
   equal('pictures that fit nowhere', (await waiting(table)).map(([, place]) => place), [null, null, null]);
   await drag(table, stranger[0], first[1]);
   equal('reports', await reports(table), right([first]));
+});
+
+check('a hint says its picture, and is over when that is in its place', `${GAME}Shadows&level=2`, async (table) => {
+  const { page } = table;
+  await press(page, 'Hint');
+  await press(page, 'Hint');
+  const id = await page.locator('[data-piece]:has([data-state="hint"])').getAttribute('data-piece');
+  const words = (await table.log()).filter((line) => line.startsWith('say '));
+  equal('two places, then one', words.map((line) => line.replace(/^say "[^.]+/, '')), ['. Here or there?"', '. Here!"']);
+  await drag(table, id, `t:${id.slice(2)}`);
+  await table.settled();
+  equal('nothing is given away any more', [await page.locator('[data-target][data-hint], [data-target][data-quiet]').count(), await page.locator('[data-state="hint"]').count()], [0, 0]);
+  // So a mistake is possible again.
+  const [first, second] = await fitting(table);
+  await drag(table, first[0], second[1]);
+  await table.settled();
+  equal('reports', await reports(table), [...right([[id]]), `attempt ${first[0]}: retry (${first[0].slice(2)})`]);
+});
+
+check('the answer brings one pair after the other, says it, and waits behind a menu', `${GAME}Pairs&level=3`, async (table) => {
+  const { page } = table;
+  const there = () => page.locator('[data-target] [data-piece]').count();
+  const names = async () => (await table.log()).flatMap((line) => line.match(/^sayResource (.*)/)?.[1] ?? []);
+  await press(page, 'Show answer');
+  await page.waitForFunction(() => document.querySelector('[data-target] [data-piece]'));
+  await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].filter(({ textContent }) => textContent.startsWith('sayResource')).length > 1);
+  await press(page, 'Pause');
+  const before = await there();
+  const [piece, partner] = await names();
+  equal('a picture and its partner were said', PARTNERS[piece], partner);
+  // So long that the next one would have come.
+  await page.waitForTimeout(2500);
+  equal('behind the menu', await there(), before);
+  await press(page, 'Pause');
+  await page.waitForFunction(() => document.querySelectorAll('[data-target] [data-piece]').length === 5);
 });
 
 /* ---------- What can get in the way ---------- */
@@ -202,9 +239,10 @@ check('the window turns in the middle of a round', `${GAME}Pairs&level=2`, async
   for (const size of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
     const { x } = await table.at(table.target(first[1]));
     await page.setViewportSize(size);
-    await page.waitForFunction(([id, x]) => Math.abs(document.querySelector(`[data-target="${id}"]`).getBoundingClientRect().x - x) > 20, [first[1], x]);
+    // Everything glides to its new place.
+    await page.waitForTimeout(1500);
+    truthy('the places did not move', Math.abs((await table.at(table.target(first[1]))).x - x) > 20);
   }
-  await table.settled();
   equal('the first picture', await table.whereIs(first[0]), first[1]);
   for (const piece of others) await drag(table, ...piece);
   await nextRound(table);
@@ -272,7 +310,8 @@ check('pairs are suggested until there are none', `${GAME}EditorEmpty`, async ({
 check('problems stand beside the pair', `${GAME}EditorProblems`, async ({ page }) => {
   const problems = page.locator('.dd-editor li .dd-editor-note');
   equal('problems', await problems.count(), 3);
-  await page.locator('.dd-editor-pair > button').first().click();
+  // With keys, because in Safari a click gives no button the focus.
+  await page.locator('.dd-editor-pair > button').first().press('Enter');
   equal('problems with another picture', await problems.count(), 2);
   truthy('the focus is lost', await page.evaluate(() => document.activeElement.matches('.dd-editor-pair > button')));
 });

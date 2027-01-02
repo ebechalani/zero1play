@@ -128,7 +128,7 @@ export function createDragController(options: () => DragOptions) {
   let pointerType = 'mouse';
   let takenWith: 'tap' | 'key' = 'tap';
   let dragEnd = -Infinity;
-  /** The last tap that counted. */
+  /** The last tap that was answered. */
   let lastTap = { x: 0, y: 0, time: -Infinity };
   const remember = ({ clientX: x, clientY: y, timeStamp: time }: MouseEvent) => void (lastTap = { x, y, time });
   /** The second tap of a double tap. */
@@ -351,13 +351,15 @@ export function createDragController(options: () => DragOptions) {
   }
 
   /** A tap, a key, or the click of a screen reader. */
+  /** This and the next two say whether they could do it. */
   function take(id: string, how: 'tap' | 'key') {
     const piece = pieces.get(id);
-    if (!piece || piece.now().disabled || !options().active || state.finger) return;
+    if (!piece || piece.now().disabled || !options().active || state.finger) return false;
     takenWith = how;
     // Rendered at once, because one of the places gets the focus.
     flushSync(() => apply({ type: 'take', pieceId: id }));
     askForPlace(piece);
+    return true;
   }
 
   function askForPlace(piece: PieceEntry) {
@@ -374,14 +376,17 @@ export function createDragController(options: () => DragOptions) {
 
   function putBack() {
     const piece = state.inHand === null ? undefined : pieces.get(state.inHand);
-    if (!piece || state.finger) return;
+    if (!piece || state.finger) return false;
     apply({ type: 'putBack' });
     piece.body.focus({ preventScroll: true });
+    return true;
   }
 
   function place(targetId: string) {
     const target = targets.get(targetId);
-    if (state.inHand !== null && target && accepts(target, state.inHand) && options().active) apply({ type: 'place', targetId });
+    if (state.inHand === null || !target || !accepts(target, state.inHand) || !options().active) return false;
+    apply({ type: 'place', targetId });
+    return true;
   }
 
   /** While something is held, the target with the focus or below the mouse shows what would happen. */
@@ -432,7 +437,8 @@ export function createDragController(options: () => DragOptions) {
       window.addEventListener(type, (event) => event.pointerId === pointerId && react(event), { signal: done.signal });
     const track = (event: PointerEvent) => apply({ type: 'move', pointerId, at: { x: event.clientX, y: event.clientY } });
     const finish = (event: PointerEvent, action: DragAction) => {
-      if (state.finger?.moving) dragEnd = event.timeStamp;
+      // A menu can take the piece out of the hand while the finger still lies on it. Letting go is no wish then, either.
+      if (state.finger?.pointerId !== pointerId || state.finger.moving) dragEnd = event.timeStamp;
       done.abort();
       apply(action);
     };
@@ -466,30 +472,34 @@ export function createDragController(options: () => DragOptions) {
   function tapped(event: MouseEvent): Element {
     const { target, clientX, clientY } = event;
     const isArriving = (element: Element) => arriving.has(pieceAt(element) ?? '');
-    // The click of a key has no place, and means what it says.
-    if (isKeyClick(event) || !isArriving(target as Element)) return target as Element;
+    if (!isArriving(target as Element)) return target as Element;
     return document.elementsFromPoint(clientX, clientY).find((element) => area?.contains(element) && !isArriving(element)) ?? area!;
   }
 
   function click(event: MouseEvent) {
-    if (!isKeyClick(event) && event.timeStamp - dragEnd < CLICK_AFTER_DRAG) return;
+    // The click of a key has no place, and means what it says.
+    if (isKeyClick(event)) return void answer(event, event.target as Element);
+    if (event.timeStamp - dragEnd < CLICK_AFTER_DRAG) return;
     const element = tapped(event);
+    const pieceId = pieceAt(element);
+    const countsAll = pieceId !== undefined && pieces.get(pieceId)?.home.dataset.everyTap !== undefined;
+    if (isTwice(event) && !countsAll) return;
+    // Whoever taps a little too early taps again at once, and that one counts.
+    if (answer(event, element)) remember(event);
+  }
+
+  function answer(event: MouseEvent, element: Element): boolean {
     const [targetId, pieceId] = [placeAt(element), pieceAt(element)];
-    if (!isKeyClick(event)) {
-      const countsAll = pieceId !== undefined && pieces.get(pieceId)?.home.dataset.everyTap !== undefined;
-      if (isTwice(event) && !countsAll) return;
-      remember(event);
-    }
     if (targetId !== undefined) return place(targetId);
     if (pieceId !== undefined) return state.inHand === pieceId ? putBack() : take(pieceId, 'tap');
-    if (state.inHand === null || state.finger) return;
+    if (state.inHand === null || state.finger) return false;
     // Another button among the places, such as one that says a word again.
-    if (element.closest('button, a, input, label, select')) return;
+    if (element.closest('button, a, input, label, select')) return false;
     const point = { x: event.clientX, y: event.clientY };
     const [near] = spots(state.inHand)
       .map(({ id, box }) => ({ id, away: distanceTo(box, point) }))
       .sort((a, b) => a.away - b.away);
-    if (near && near.away < TAP_REACH) place(near.id);
+    return near !== undefined && near.away < TAP_REACH && place(near.id);
   }
 
   function keyDown(event: KeyboardEvent) {
@@ -500,7 +510,7 @@ export function createDragController(options: () => DragOptions) {
     // Nobody else should close a menu or scroll the page with it.
     event.preventDefault();
     event.stopPropagation();
-    if (key === 'Escape') return putBack();
+    if (key === 'Escape') return void putBack();
     if (isArrow(key)) return walk(event.target as Element, key);
     // A key that is held down must not pick up and place in turns.
     if (repeat) return;

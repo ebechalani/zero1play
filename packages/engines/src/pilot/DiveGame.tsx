@@ -55,11 +55,9 @@ export function DiveGame({ round, env, api }: StageProps<PilotConfig, DiveRound>
     },
   });
   const puff = usePuffs(api);
-  const news = scene.whale ? S.whale : null;
 
   const { isThere, fact } = useFlight<Submarine>({
     env, api, round, root,
-    news,
     size: `${room.width} ${room.height}`,
     start: () => newSubmarine(scene),
     step(before) {
@@ -73,12 +71,11 @@ export function DiveGame({ round, env, api }: StageProps<PilotConfig, DiveRound>
     onStep(before, now) {
       if (now.taken === before.taken || now.taken.every((isTaken, i) => isTaken === before.taken[i])) return;
       setTaken(now.taken);
-      api.sfx('collect');
       api.announce(isOpen(now) ? `${scene.whale ? t(S.whaleFree) : t(S.found, { n: n(now.taken.length) })} ${t(S.gateOpen)}` : t(S.found, { n: n(now.taken.filter(Boolean).length) }));
-      if (isOpen(now)) {
-        api.sfx('unlock');
-        api.mascot('happy', 1600);
-      }
+      if (!isOpen(now)) return api.sfx('collect');
+      api.sfx('unlock');
+      api.mascot('happy', 1600);
+      void api.say(scene.whale ? S.whaleFree : S.gateOpen);
     },
     draw(now) {
       const { scale, top } = view;
@@ -111,7 +108,7 @@ export function DiveGame({ round, env, api }: StageProps<PilotConfig, DiveRound>
       const deep: Advice | null = up ? { press: 'up', words: S.tipAir } : down ? { press: 'down', words: S.tipWater } : null;
       // First the way ahead, then the depth: otherwise the arrows would jump from one to the other.
       if (isDriving && speed !== now.speed && (!deep || Math.abs(speed - now.speed) > 1 || speed === 0)) return speed > now.speed ? { press: 'right', words: S.tipFaster } : { press: 'left', words: speed < 0 ? S.tipBack : S.tipSlower };
-      return deep ?? { press: null, words: S.tipCoast };
+      return deep ?? { press: null, words: S.tipGlide };
     },
     isStuck: ({ x }) => x > scene.gate.x - 8,
   });
@@ -169,11 +166,6 @@ export function DiveGame({ round, env, api }: StageProps<PilotConfig, DiveRound>
         <GateFront scene={scene} view={view} open={taken} />
       </div>
       <Compass ref={compass} sight={sight} isWhale={scene.whale !== null} />
-      {news && (
-        <p className="pi-note" dir={env.dir}>
-          <span>{t(news)}</span>
-        </p>
-      )}
     </Console>
   );
 }

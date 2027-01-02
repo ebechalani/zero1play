@@ -1,12 +1,13 @@
 import { createRng, type Difficulty, type Lang, type PlanContext } from '@zero1/core';
+import { phraseProblems } from '@zero1/i18n';
 import { describe, expect, it } from 'vitest';
-import { lettersOn, neighbour, noteOf, passes, planBoard, questionOf } from './layout.ts';
+import { dotAt, lettersOn, neighbour, noteOf, passes, planBoard, questionOf } from './layout.ts';
 import { LIST, PICTURE_IDS } from './list.ts';
 import { ALPHABETS, dots, type DotsRound } from './logic.ts';
 import { readDots } from './outline.ts';
 import { placeLabels } from './paper.ts';
 import { PICTURES } from './pictures/index.ts';
-import { letterName } from './strings.ts';
+import { letterName, S } from './strings.ts';
 import { readKey } from './useKeys.ts';
 
 const context = (seed: number, difficulty: Difficulty, lang: Lang = 'en', rules: Partial<PlanContext['rules']> = {}) =>
@@ -126,11 +127,63 @@ describe('the rounds', () => {
     expect(letterName('ي', ALPHABETS.ar, 'ar')).toBe('يَاء');
     expect(letterName('g', ALPHABETS.en, 'en')).toBe('G');
   });
+  it('never mix a capital I with a small L, which look the same', () => {
+    const seen = new Set<string>();
+    eachGame({ mode: 'letters', levels: { 3: { letters: 'mixed' } } }, (rounds, level) => {
+      if (level === 3) rounds.forEach(({ labels }) => labels.forEach((label) => seen.add(String(label))));
+    });
+    expect([seen.has('I'), seen.has('l'), seen.has('i'), seen.has('L')]).toEqual([false, false, true, true]);
+    expect(seen.has('k') && seen.has('K')).toBe(true);
+  });
   it('begin with the chosen picture, and use only chosen ones', () => {
     for (let seed = 1; seed < 20; seed++) expect(plan({ mode: 'next', first: 'star' }, seed)[0].picture).toBe('star');
-    expect(plan({ first: 'star' }, 1, 2)[0].picture).not.toBe('star');
+    // A game that is called "A star from dots" has a star on every level, and then the pictures of this level.
+    for (const level of LEVELS) {
+      const [star, ...others] = plan({ mode: 'next', first: 'star' }, 1, level);
+      expect(star.picture).toBe('star');
+      expect(others.length).toBeGreaterThan(1);
+      if (level > 1) for (const { picture } of others) expect(LIST[picture].dots).toBeGreaterThanOrEqual(level === 2 ? 10 : 18);
+    }
     expect(new Set(plan({ pictures: ['cat', 'fish', 'nothing'] }, 3).map(({ picture }) => picture))).toEqual(new Set(['cat', 'fish']));
     expect(plan({ pictures: ['cat', 'fish', 'boat'] }, 3, 1, 'en', { shuffle: false, rounds: 3 }).map(({ picture }) => picture).toSorted()).toEqual(['boat', 'cat', 'fish']);
+  });
+});
+
+describe('what is said', () => {
+  it('a child hears in which steps it counts', () => {
+    const config = dots.schema.parse({ mode: 'steps' });
+    eachGame({ mode: 'steps' }, (rounds, level) => {
+      for (const round of rounds) {
+        const { en, fr } = dots.instructions(config, level, round);
+        const [wordEn, wordFr] = ({ '-1': ['backwards', 'à rebours'], 2: ['twos', 'deux en deux'], 3: ['threes', 'trois en trois'], 4: ['fours', 'quatre en quatre'], 5: ['fives', 'cinq en cinq'], 6: ['sixes', 'six en six'], 10: ['tens', 'dix en dix'] } as Record<string, string[]>)[String(round.step)];
+        expect(en).toContain(wordEn);
+        expect(fr).toContain(wordFr);
+      }
+    });
+  });
+  it('speaks to every child', () => {
+    for (const phrase of Object.values(S)) expect(phraseProblems(phrase), phrase.en).toEqual([]);
+  });
+  it('a teacher is told when the game does something else', () => {
+    const warnings = (config: object) => dots.validate(dots.schema.parse(config), undefined as never).map(({ message }) => message.en);
+    for (const mode of ['next', 'numbers', 'letters', 'steps']) expect(warnings({ mode })).toEqual([]);
+    expect(warnings({ mode: 'steps', levels: { 1: { steps: [] } } })[0]).toContain('counts by 2');
+    expect(warnings({ levels: { 3: { min: 28, max: 30 } } })[0]).toContain('no picture has 28 to 30');
+    expect(warnings({ pictures: ['cat'], levels: { 2: { rounds: 4 } } }).some((en) => en!.startsWith('Level 2: fewer'))).toBe(true);
+  });
+});
+
+describe('a finger', () => {
+  const points = readDots('100,100 140,100');
+  const board = { dots: points, size: 24, reach: 32 };
+  it('between two dots means the one whose turn it is', () => {
+    expect(dotAt(board, { x: 122, y: 100 }, 0)).toBe(0);
+    expect(dotAt(board, { x: 118, y: 100 }, 1)).toBe(1);
+  });
+  it('on another dot means that one, and far from all of them nothing', () => {
+    expect(dotAt(board, { x: 131, y: 100 }, 0)).toBe(1);
+    expect(dotAt(board, { x: 100, y: 140 }, 0)).toBeNull();
+    expect(dotAt(board, { x: 100, y: 120 }, 2)).toBe(0);
   });
 });
 

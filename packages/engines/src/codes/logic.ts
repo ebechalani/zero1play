@@ -1,7 +1,7 @@
-import { forLevel, type EngineLogic, type LocalizedText } from '@zero1/core';
+import { forLevel, pickText, type ConfigIssue, type EngineLogic, type LocalizedText, type PlanContext } from '@zero1/core';
 import { z } from 'zod';
 import { setLevel, startingConfig, zIds, zLevels } from '../kit/config.ts';
-import { isPicture, text } from '../kit/pictures.ts';
+import { available, isPicture, text } from '../kit/pictures.ts';
 import { SENTENCES } from './instructions.ts';
 import { LARGEST } from './roman.ts';
 import { planRounds, taskOf, type CodesRound } from './rounds.ts';
@@ -39,6 +39,27 @@ const zCodesConfig = z.object({
 export type CodesConfig = z.output<typeof zCodesConfig>;
 
 const usesLetters = ({ mode }: CodesConfig) => mode === 'braille' || mode === 'morse';
+
+const NO_NAMES = text(
+  'None of these pictures has a name of three to five letters. The game uses its own words.',
+  'Aucune de ces images n’a un nom de trois à cinq lettres. Le jeu utilise ses propres mots.',
+  'لا توجد صورة اسمها من ثلاثة إلى خمسة أحرف. تستخدم اللعبة كلماتها الخاصة.',
+);
+const ONLY_LETTERS = text(
+  'The pictures are only used for whole words. Switch on “Whole words” for a level.',
+  'Les images ne servent que pour les mots entiers. Activez « Mots entiers » pour un niveau.',
+  'تُستخدم الصور للكلمات الكاملة فقط. فعّل «كلمات كاملة» لأحد المستويات.',
+);
+
+/** Nobody should look for a picture that never comes. */
+function validate(config: CodesConfig, ctx: PlanContext): ConfigIssue[] {
+  const { mode, items, levels } = config;
+  if ((mode !== 'braille' && mode !== 'morse') || items.length === 0) return [];
+  const warning = (message: LocalizedText): ConfigIssue[] => [{ level: 'warning', message }];
+  if (!([1, 2, 3] as const).some((level) => levels[level].words)) return warning(ONLY_LETTERS);
+  // A few long names are usual, because every language has its own.
+  return available(items, ctx).some(({ name }) => wordFor(mode, ctx.lang, pickText(name, ctx.lang))) ? [] : warning(NO_NAMES);
+}
 
 export const codes: EngineLogic<CodesConfig, CodesRound> = {
   id: 'codes',
@@ -135,7 +156,7 @@ export const codes: EngineLogic<CodesConfig, CodesRound> = {
     },
   ],
 
-  validate: () => [],
+  validate,
   plan: planRounds,
 
   suggest: ({ resources, catalog, lang }) => {

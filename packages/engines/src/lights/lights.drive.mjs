@@ -18,7 +18,8 @@ const hasMoons = ({ page }, count) => page.waitForFunction((count) => document.q
 const reports = async ({ log }) => (await log()).filter((line) => /^(attempt|solved|complete|ignored)/.test(line));
 const logged = ({ page }, line) => page.waitForFunction((line) => [...document.querySelectorAll('.z1-harness-log li')].some(({ textContent }) => textContent === line), line);
 const isLit = ({ page }, count) => page.waitForFunction((count) => document.querySelectorAll('.lo-window[data-lit]').length === count, count);
-const SOLVED = ['attempt house: correct', 'attempt few presses: correct', 'solved', 'complete'];
+/** That it is solved comes first. Otherwise a teacher's limit of tries takes the round away again when there were too many presses. */
+const SOLVED = ['solved', 'attempt house: correct', 'attempt few presses: correct', 'solved', 'complete'];
 
 check('a mouse changes a window with its neighbours, and all of it back again', demo('Game', '&level=2'), async (table) => {
   const before = await house(table);

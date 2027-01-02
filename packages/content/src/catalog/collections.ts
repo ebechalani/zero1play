@@ -22,7 +22,7 @@ const collections: CollectionSeed[] = [
   {
     id: 'set-things-that-go', color: '#2563EB',
     name: text('Things that go', 'Tout ce qui roule, vole et navigue', 'مَا يَسِيرُ وَيَطِيرُ وَيُبْحِر'),
-    resourceIds: ['car', 'bus', 'bicycle', 'train', 'truck', 'fire-truck', 'ambulance', 'tractor', 'boat', 'airplane', 'helicopter', 'rocket'],
+    resourceIds: ['car', 'bus', 'bicycle', 'train', 'truck', 'fire-truck', 'ambulance', 'tractor', 'boat', 'submarine', 'airplane', 'helicopter', 'rocket'],
   },
   {
     id: 'set-first-words', color: '#FF8FBC',

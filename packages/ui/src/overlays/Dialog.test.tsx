@@ -89,6 +89,26 @@ describe('Dialog', () => {
     expect(document.activeElement).toBe(start);
   });
 
+  it('gives the focus back when it leaves the page at once, also inside another dialog', () => {
+    function Asked() {
+      const [asks, setAsks] = useState(false);
+      return (
+        <Dialog open title="Game" onClose={() => {}} footer={<Button onClick={() => setAsks(true)}>Delete</Button>}>
+          {asks && <Dialog open title="Sure?" onClose={() => setAsks(false)} />}
+        </Dialog>
+      );
+    }
+    render(<Asked />);
+    const opener = screen.getByRole('button', { name: 'Delete' });
+    opener.focus();
+    fireEvent.click(opener);
+    const question = screen.getByRole('dialog', { name: 'Sure?' });
+    expect(question.contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'Sure?' })).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+
   it('closes with a click outside, but not when a text selection ends there', async () => {
     openPage();
     const dialog = screen.getByRole('dialog');

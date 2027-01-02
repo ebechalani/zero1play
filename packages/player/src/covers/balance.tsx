@@ -1,5 +1,5 @@
 import { useLocale } from '@zero1/i18n';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 /** Capsules on the board, with their shade and their light. */
 const PAINTS = { leaf: ['#2E9E5B', '#6FCF5F', '#C6F08F'], turquoise: ['#0E8F86', '#2CC7B6', '#A5F3E8'] } as const;
@@ -60,45 +60,47 @@ function Cover({ config }: CoverProps) {
   const hasNumbers = config.mode === 'numbers';
   const hasHoles = config.levels?.[1]?.boards !== 'wide';
   return (
-    <Scene>
-      <ellipse cx="62" cy="71" rx="44" ry="5" fill="#1E2A5A" opacity="0.18" />
-      {/* Seen from the front, leaning to the lower right. */}
-      <g transform="matrix(0.98 0.1 -0.1 0.93 6 -4)">
-        <rect x="13" y="13.5" width="94" height="58" rx="11" fill="#8E5A34" />
-        <rect x="13" y="11" width="94" height="57" rx="11" fill="#D89B58" />
-        <rect x="13" y="10" width="94" height="56" rx="11" fill="#F2C078" />
-        <path d="M21 13.2h16" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" opacity="0.8" />
-        <rect x="18.6" y="15.6" width="82.8" height="44.8" rx="7" fill="#A8693A" />
-        <rect x="20" y="17" width="82" height="44" rx="6.4" fill="#FFF0D2" />
-        <path d="M20 31.5H102M20 46.5H102" stroke="#D9A25C" strokeWidth="0.7" opacity="0.6" />
-        {hasNumbers ? (
-          <>
-            <Wall d="M56 17V33" />
-            <Disc x={42} y={48}>{n(1)}</Disc>
-            <Disc x={66} y={43}>{n(2)}</Disc>
-            <Disc x={89} y={30}>{n(3)}</Disc>
-            <Ball x={33} y={29} />
-          </>
-        ) : (
-          <>
-            <Wall d="M50 17V37" paint={hasHoles ? 'turquoise' : 'leaf'} />
-            <Wall d="M75 61V42" paint={hasHoles ? 'turquoise' : 'leaf'} />
-            {hasHoles && <Hole x={32} y={29} />}
-            {hasHoles && <Hole x={36} y={52} />}
-            <Hole x={62} y={27} />
-            <Ball x={hasHoles ? 57 : 34} y={hasHoles ? 48 : 41} />
-            <g transform="translate(90 49)">
-              <circle r="8" fill="#E89A1C" />
-              <circle r="6.6" fill="#FFD35C" />
-              <path d="M0 -1V-22" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
-              <path d="M1 -22Q5 -24 8.5 -22T16 -22V-13Q12 -11 8.5 -13T1 -12.5Z" fill="#FF6B6B" />
-              <path d="M1 -15.5Q5 -17.5 8.5 -15.5T16 -16V-13Q12 -11 8.5 -13T1 -12.5Z" fill="#E0455A" />
-              <circle cy="-22.4" r="2" fill="#FBBF24" />
-            </g>
-          </>
-        )}
-      </g>
-    </Scene>
+    <Look x={61} width={84}>
+      <Scene>
+        <ellipse cx="62" cy="71" rx="44" ry="5" fill="#1E2A5A" opacity="0.18" />
+        {/* Seen from the front, leaning to the lower right. */}
+        <g transform="matrix(0.98 0.1 -0.1 0.93 6 -4)">
+          <rect x="13" y="13.5" width="94" height="58" rx="11" fill="#8E5A34" />
+          <rect x="13" y="11" width="94" height="57" rx="11" fill="#D89B58" />
+          <rect x="13" y="10" width="94" height="56" rx="11" fill="#F2C078" />
+          <path d="M21 13.2h16" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" opacity="0.8" />
+          <rect x="18.6" y="15.6" width="82.8" height="44.8" rx="7" fill="#A8693A" />
+          <rect x="20" y="17" width="82" height="44" rx="6.4" fill="#FFF0D2" />
+          <path d="M20 31.5H102M20 46.5H102" stroke="#D9A25C" strokeWidth="0.7" opacity="0.6" />
+          {hasNumbers ? (
+            <>
+              <Wall d="M56 17V33" />
+              <Disc x={42} y={48}>{n(1)}</Disc>
+              <Disc x={66} y={43}>{n(2)}</Disc>
+              <Disc x={89} y={30}>{n(3)}</Disc>
+              <Ball x={33} y={29} />
+            </>
+          ) : (
+            <>
+              <Wall d="M50 17V37" paint={hasHoles ? 'turquoise' : 'leaf'} />
+              <Wall d="M75 61V42" paint={hasHoles ? 'turquoise' : 'leaf'} />
+              {hasHoles && <Hole x={32} y={29} />}
+              {hasHoles && <Hole x={36} y={52} />}
+              <Hole x={62} y={27} />
+              <Ball x={hasHoles ? 57 : 34} y={hasHoles ? 48 : 41} />
+              <g transform="translate(90 49)">
+                <circle r="8" fill="#E89A1C" />
+                <circle r="6.6" fill="#FFD35C" />
+                <path d="M0 -1V-22" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
+                <path d="M1 -22Q5 -24 8.5 -22T16 -22V-13Q12 -11 8.5 -13T1 -12.5Z" fill="#FF6B6B" />
+                <path d="M1 -15.5Q5 -17.5 8.5 -15.5T16 -16V-13Q12 -11 8.5 -13T1 -12.5Z" fill="#E0455A" />
+                <circle cy="-22.4" r="2" fill="#FBBF24" />
+              </g>
+            </>
+          )}
+        </g>
+      </Scene>
+    </Look>
   );
 }
 

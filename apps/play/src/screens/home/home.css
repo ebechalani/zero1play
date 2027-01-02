@@ -1,7 +1,8 @@
 /* One world for every window. Everything stands with its foot at a share of the window
    (--x, --y) and is measured in units (--u) of the composition for that kind of window.
-   More room than the composition needs only spreads things, so they never meet. */
-.home { position: relative; height: 100%; overflow: hidden; isolation: isolate; container: home / size; background: var(--color-sky); }
+   More room than the composition needs only spreads things, so they never meet.
+   Nothing can move it up or down, also not a keyboard or a screen reader that jumps to a button. */
+.home { position: relative; height: 100%; overflow: clip; isolation: isolate; container: home / size; background: var(--color-sky); letter-spacing: var(--close-letters, normal); word-spacing: var(--close-words, normal); }
 .home-scene {
   /* The window this composition was made for. */
   --bw: 1366; --bh: 768;
@@ -16,7 +17,7 @@
   --top: min(var(--edge), max(16px, calc(var(--u) * 20)));
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  overflow: clip;
   background: linear-gradient(to bottom, #86cffb, #bfe8ff calc(var(--hz) * 0.67%), #f2fbff calc(var(--hz) * 1%));
 }
 .home-at {
@@ -91,36 +92,45 @@
   font-weight: var(--font-weight-semibold);
   line-height: 1.35;
   white-space: nowrap;
-  translate: -50% 20%;
+  translate: -50% var(--down, 20%);
 }
 .home-sign:lang(ar) { padding-block: 0 0.16em; line-height: 1.65; }
+/* The letters of this font are wide. A long sign moves away from the edge, so that all of it can be read. */
+html[data-font='dyslexic'] .home-sign { padding-inline: 0.5em; }
+html[data-font='dyslexic'] .home-sign:not(:lang(ar)) { translate: clamp(calc(0.25rem - var(--x) * 1cqw), -50%, calc((100 - var(--x)) * 1cqw - 0.25rem - 100%)) var(--down, 20%); }
 .home-place[data-lit] .home-sign { background: var(--color-yellow); }
 .home-place:focus-visible .home-sign { outline: 4px solid var(--color-ink); outline-offset: 3px; }
 .home-sign-locked { color: var(--color-ink-3); }
 .home-sign-new { color: var(--color-yellow-deep); }
 .home-place[data-lit] .home-sign-new { color: inherit; }
-.home-packs .home-sign { translate: -50% 78%; }
+.home-packs .home-sign { --down: 78%; }
 /* The smoke of the house rises behind this sign. */
 .home-packs { z-index: 2; }
 .home-window { position: absolute; overflow: hidden; aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(30 42 90 / 0.2); translate: -50% -50%; }
 .home-window > img { width: 100%; height: 100%; }
 
 .home-play { z-index: 3; }
-.home-play .home-sign { padding-inline: 1em; color: var(--color-coral-shade); font-size: max(1.75rem, calc(var(--u) * var(--sign, 50))); line-height: 1.2; translate: -50% 8%; }
+.home-play .home-sign { padding-inline: 1em; color: var(--color-coral-shade); font-size: max(1.75rem, calc(var(--u) * var(--sign, 50))); line-height: 1.2; --down: 8%; }
 .home-play .home-sign:lang(ar) { line-height: 1.5; }
 .home-play > .z1-home { animation: home-invite 3.4s ease-in-out infinite; }
 .home-play:is(:hover, :focus-visible, :active, [data-lit]) > .z1-home { animation: none; }
 @keyframes home-invite { 0%, 62%, 100% { transform: none; } 74% { transform: scale(1.045, 0.97); } 86% { transform: translateY(-3%) scale(0.985, 1.03); } }
 
+.home-all.z1-toy { --cap: max(2.75rem, calc(var(--u) * 46)); --lip: 0.3125rem; z-index: 3; width: max-content; font-size: max(1.125rem, calc(var(--u) * 22)); }
+.home-all .z1-toy-cap { padding-block: 0; }
+
 /* ---------- Zero and One ---------- */
 
 .home-friend { z-index: 2; padding: 0; border: 0; background: none; touch-action: manipulation; }
+/* The signs beside them are longer in this font, and lie over their feet. */
+html[data-font='dyslexic']:not(:lang(ar)) .home-friend { z-index: 0; }
 .home-friend > svg, .welcome-friend > svg { position: relative; width: 100%; height: auto; }
 .home-friend::before, .welcome-friend::before { content: ''; position: absolute; bottom: 1.5%; left: 15%; width: 72%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgb(11 74 58 / 0.42), rgb(11 74 58 / 0.24) 60%, transparent); }
 .home-friend:focus-visible { border-radius: 2rem; }
 
-/* The button keeps its place while the bubble next to it grows and shrinks. */
-.home-say { z-index: 4; display: flex; align-items: end; gap: 0.375rem; width: max-content; max-width: calc(var(--u) * var(--say, 390)); translate: 0 -100%; }
+/* The button keeps its place while the bubble next to it grows and shrinks. What can be seen between them can be touched. */
+.home-say { z-index: 4; display: flex; align-items: end; gap: 0.375rem; width: max-content; max-width: calc(var(--u) * var(--say, 390)); translate: 0 -100%; pointer-events: none; }
+.home-say > * { pointer-events: auto; }
 .home-listen { --cap: max(4rem, calc(var(--u) * 64)); margin-block-end: 0.875rem; }
 .home-say .home-bubble, .home-one-says { padding: 0.7em 1.15em 0.8em; border-radius: 1.5em; font-size: var(--words); }
 /* The high lines of vowelled Arabic bring their own air. */
@@ -130,9 +140,11 @@
 .home-say:has(.home-faces) { max-width: none; }
 .home-faces { display: flex; gap: 0.25rem 0.5rem; margin-block-start: 0.5rem; }
 .home-faces > button { display: grid; justify-items: center; align-content: start; width: max(4rem, calc(var(--u) * 72)); padding: 0.25rem 0; border: 0; border-radius: 1rem; background: none; font-size: 1.125rem; line-height: 1.4; touch-action: manipulation; transition: transform 240ms var(--ease-toy); }
-.home-faces img { width: 86%; border-radius: 50%; }
+/* Only the names grow with larger letters. */
+.home-faces :is(img, svg) { --face: max(55px, calc(var(--u) * 62)); }
+.home-faces img { width: min(86%, var(--face)); border-radius: 50%; }
 .home-faces span { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
-.home-faces svg { width: 86%; height: auto; padding: 24%; aspect-ratio: 1; border-radius: 50%; background: var(--color-blue-soft); color: var(--color-blue-deep); }
+.home-faces svg { width: min(86%, var(--face)); height: auto; padding: min(24%, var(--face) * 0.28); aspect-ratio: 1; border-radius: 50%; background: var(--color-blue-soft); color: var(--color-blue-deep); }
 @media (hover: hover) { .home-faces > button:hover { transform: scale(1.08); } }
 
 .home-carry {
@@ -166,15 +178,19 @@
 .home-carry-play { position: absolute; inset-block-end: -0.2em; inset-inline-end: -0.3em; display: grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--color-yellow); box-shadow: 0 0.125rem 0 var(--color-yellow-deep); }
 .home-carry-text { display: grid; min-width: 0; line-height: 1.15; }
 .home-carry-text:lang(ar) { line-height: 1.55; }
-.home-carry-text > span { color: var(--color-ink-2); font-size: max(16px, 0.86em); }
-.home-carry-text > strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-weight: var(--font-weight-semibold); }
+.home-carry-text > span { color: var(--color-ink-2); font-size: max(18px, 0.86em); }
+/* The tail of a "y" needs a little room below the line, and so do the marks of Arabic. */
+.home-carry-text > strong { display: -webkit-box; margin-bottom: -0.08em; padding-bottom: 0.08em; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-weight: var(--font-weight-semibold); }
+/* The letters for dyslexia are higher: room for the accents of the first line, and none for those of a line that is left out. */
+html[data-font='dyslexic']:not(:lang(ar)) .home-carry-text > strong { margin-block: -0.15em 0; padding-block: 0.15em 0; line-height: 1.4; }
 
 /* ---------- small things at the edges ---------- */
 
 .home-player, .home-settings, .home-grown-ups { position: absolute; z-index: 5; display: flex; align-items: center; font-size: var(--top); }
 .home-player { inset-block-start: 0.875em; inset-inline-start: max(1em, env(safe-area-inset-left)); gap: 0.6em; padding: 0.25em; padding-inline-end: 1em; border: 0; border-radius: 3em; background: rgb(255 255 255 / 0.94); box-shadow: 0 0.1875em 0 rgb(30 42 90 / 0.12), var(--shadow-soft); touch-action: manipulation; transition: transform 240ms var(--ease-toy); }
 .home-face { width: 3.5em; height: 3.5em; border-radius: 50%; }
-.home-player-name { overflow: hidden; max-width: 8em; font-family: var(--font-display); font-size: 1.25em; font-weight: var(--font-weight-semibold); text-overflow: ellipsis; white-space: nowrap; }
+/* The accent of a name such as Élodie needs a little room above. */
+.home-player-name { overflow: hidden; max-width: 8em; margin-block: -0.3em; padding-block: 0.3em; font-family: var(--font-display); font-size: max(18px, 1.25em); font-weight: var(--font-weight-semibold); text-overflow: ellipsis; white-space: nowrap; }
 .home-others { display: flex; }
 .home-others img { width: 1.75em; height: 1.75em; border-radius: 50%; box-shadow: 0 0 0 0.125em var(--color-white); }
 .home-others img + img { margin-inline-start: -0.6em; }
@@ -216,11 +232,11 @@
 .welcome-language[data-usual] { animation: home-invite 3.4s ease-in-out 1s infinite; }
 .welcome-language[data-chosen] { transform: scale(1.14); }
 .welcome-languages:has([data-chosen]) .welcome-language:not([data-chosen]) { transform: scale(0.86); }
-.welcome-companion { z-index: 4; display: grid; justify-items: center; gap: calc(var(--u) * 18); }
+.welcome-companion { z-index: 4; display: grid; justify-content: center; justify-items: center; gap: calc(var(--u) * 18); }
 .welcome-ask { padding: 0.55em 1.2em 0.65em; font-size: max(1.125rem, calc(var(--u) * var(--ask, 28))); }
 .welcome-ask:lang(ar) { padding-block: 0.15em 0.35em; line-height: 1.6; }
 .welcome-picker .companion-figure { height: calc(var(--u) * var(--figure, 292)); }
-.welcome-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem 1.25rem; }
+.welcome-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem 1.25rem; width: max-content; max-width: 94cqw; }
 /* On a large board, names and answers grow with the scene. The spot of colour stays under the feet. */
 .welcome-companion .companion { font-size: max(1.375rem, calc(var(--u) * 22)); }
 .welcome-companion .companion::before { bottom: calc(2.5rem + 0.72em); height: 1.65em; }
@@ -229,9 +245,18 @@
 
 /* ---------- where everything stands ---------- */
 
-.home-logo { --x: 50; --y: 21.5; --w: 290; margin: 0; transition: opacity 240ms; }
-.home-logo > img { width: 100%; }
-.home-play { --x: 50; --y: 91.5; --w: 300; }
+.home-logo { --x: 50; --y: 21.5; --w: 290; transition: opacity 240ms; }
+.home-logo > h1 { margin: 0; }
+.home-logo img { width: 100%; }
+/* Like the name on the cover of a book. It hangs below the logo and goes wherever the logo goes. */
+.home-credit { position: absolute; inset-block-start: 100%; inset-inline-start: 50%; width: max-content; max-width: 15em; margin: 0.15em 0 0; translate: calc(-50% * var(--dir)); font-size: max(1rem, calc(var(--u) * 16)); font-weight: 600; line-height: 1.25; text-align: center; text-wrap: balance; overflow-wrap: normal; pointer-events: none; transition: opacity 240ms; }
+/* In this font it is longer. Beside a card, the words of the friends and the first question it finds no room. */
+html[data-font='dyslexic'] .home-credit { max-width: var(--row, 20em); font-size: max(0.875rem, calc(var(--u) * 14)); }
+html[data-font='dyslexic'] .home-scene:is(:has(.home-carry, .home-one-says, .welcome-companion), :has(.home-say[data-open]):not(:has(.home-faces))) .home-credit { opacity: 0; }
+/* The question for the child, which is asked every day, reaches up to the line. So the logo makes room. */
+.home-scene:has(.home-faces) .home-logo { --x: 67; }
+.home-play { --x: 50; --y: 89; --w: 290; }
+.home-all { --x: 50; --y: 99; }
 .home-zero { --x: 31.6; --y: 91; --w: 296; }
 .home-one { --x: 69.2; --y: 91; --w: 296; }
 .home-create { --x: 12.6; --y: 52.6; --w: 298; }
@@ -250,8 +275,12 @@
   .home-scene { --bw: 1024; --bh: 768; --hz: 42; --md: 53; --l: calc(var(--u) * 0.92); }
   .home-sign { --sign: 23; }
   .home-play .home-sign { --sign: 42; }
-  .home-logo { --y: 23.5; --w: 264; }
-  .home-play { --y: 88; --w: 248; }
+  .home-logo { --w: 264; }
+  /* Here everything else begins below its first row, also the question for the child. */
+  .home-credit { max-width: none; }
+  .home-scene:has(.home-faces) .home-logo { --x: 50; }
+  .home-play { --y: 86; --w: 240; }
+  .home-all { --y: 95.5; }
   .home-zero { --x: 32.4; --y: 87.5; --w: 230; }
   .home-one { --x: 69.6; --y: 87.5; --w: 230; }
   .home-create { --x: 13.6; --y: 49; --w: 240; }
@@ -276,6 +305,7 @@
   .home-scene { --bw: 768; --bh: 1024; --hz: 35; --md: 42; --l: calc(var(--u) * 0.84); --top: min(var(--edge), max(16px, calc(var(--u) * 17))); }
   .home-logo { --y: 21.5; --w: 280; }
   .home-play { --y: 79.5; --w: 290; }
+  .home-all { --y: 88; }
   .home-zero { --x: 18.6; --y: 76.4; --w: 262; }
   .home-one { --x: 82; --y: 76.4; --w: 262; }
   .home-create { --x: 19; --y: 37.6; --w: 246; }
@@ -284,9 +314,12 @@
   .home-world { --x: 80.5; --y: 97; --w: 234; }
   .home-say { --x: 3; --y: 52; --say: 300; --tail: 3rem; }
   .home-say .home-bubble { font-size: min(max(1.125rem, calc(var(--u) * 18)), max(18px, calc(var(--u) * 21))); }
+  html[data-font='dyslexic'] .home-say { --say: 410; }
   .home-say:has(.home-faces) { --y: 50.4; justify-content: space-between; width: calc(var(--u) * 474); }
   .home-say:has(.home-faces) .home-bubble { margin-block-end: calc(var(--u) * 66); --tail: 1.25rem; }
-  .home-scene:has(.home-faces) .home-logo { --x: 46; --y: 17; }
+  .home-scene:has(.home-faces) .home-logo { --x: 46; --y: 17; --row: 15em; }
+  @container home (width >= 600px) { html[data-font='dyslexic'] .home-scene:has(.home-faces) .home-logo { --y: 16.3; } }
+  .home-credit { max-width: 15em; }
   .home-faces { display: grid; grid-template-columns: 1fr 1fr; }
   .home-carry, .home-one-says { --x: 82; --y: 49; --card: 262; }
   .home-carry { --most: max(18px, calc(var(--u) * 20)); }
@@ -313,6 +346,8 @@
   /* Between the small things at the edges, which change sides. */
   [dir='rtl'] :is(.home-sun, .home-sunlight) { left: 60%; }
   .home-player-name { max-width: 4.2em; }
+  /* A small phone has room for the portrait only. */
+  @container home (width < 350px) { .home-player-name { display: none; } .home-player { padding-inline-end: 0.25em; } }
   /* The question is too long for here. The portrait asks it as well. */
   .home-player-name[data-asks] { display: none; }
   .home-player:has(> .home-player-name[data-asks]:last-child) { padding-inline-end: 0.25em; }
@@ -320,7 +355,9 @@
   .home-sign { --sign: 18; font-size: min(max(1.125rem, calc(var(--u) * var(--sign))), max(18px, 4.9cqw)); }
   .home-play .home-sign { --sign: 32; font-size: min(max(1.75rem, calc(var(--u) * var(--sign))), max(28px, 9.6cqw)); }
   .home-logo { --y: 18.4; --w: 172; }
+  .home-credit { margin: 0; font-size: 0.875rem; line-height: 1.15; }
   .home-play { --y: 47.2; --w: 178; }
+  .home-all { display: none; }
   .home-zero { --x: 17.6; --y: 46.8; --w: 152; }
   .home-one { --x: 84; --y: 46.8; --w: 152; }
   /* His hair blows to the left in every language. */
@@ -334,12 +371,17 @@
   .home-say:not([data-open]) .home-bubble { display: none; }
   /* While he talks, his words need the place of the logo. */
   .home-scene:has(.home-say[data-open]):not(:has(.home-faces)) .home-logo { opacity: 0; }
-  .home-say:has(.home-faces) { --y: 26; width: auto; }
-  .home-say:has(.home-faces) .home-bubble { margin: 0; padding: 0.5rem 0.5rem 0.4rem; }
+  html[data-font='dyslexic'] .home-credit { display: none; }
+  /* All faces stay in the window, also with large letters. The question stays below the round buttons, and the big button below it. */
+  .home-scene:has(.home-faces) { --asked: calc(1rem + 192px); }
+  .home-say:has(.home-faces) { --y: 26; inset-block-start: max(calc(var(--y) * 1%), var(--asked)); width: auto; max-width: 94%; }
+  .home-say:has(.home-faces) .home-bubble { min-width: 0; margin: 0; padding: 0.5rem 0.5rem 0.4rem; }
   .home-faces { display: flex; gap: 0; margin-block-start: 0.25rem; }
+  .home-faces > button { flex: 1 1 0; min-width: 0; font-size: min(1.125rem, max(18px, 4.7cqw)); }
   .home-scene:has(.home-faces) .home-logo { --x: 19; --y: 8.8; --w: 124; }
-  .home-scene:has(.home-faces) .home-play { --y: 50.4; }
-  .home-scene:has(.home-faces) .home-friend { --y: 50; }
+  .home-scene:has(.welcome-languages) .home-credit { display: none; }
+  .home-scene:has(.home-faces) .home-play { --y: 50.4; inset-block-start: clamp(calc(var(--y) * 1%), calc(var(--asked) + var(--u) * 192), 66%); }
+  .home-scene:has(.home-faces) .home-friend { --y: 50; inset-block-start: clamp(calc(var(--y) * 1%), calc(var(--asked) + var(--u) * 189), 65.5%); }
   /* They hang below the word of the big button, so more lines never cover it. */
   .home-carry, .home-one-says { --x: 45; --y: 49.2; --card: 290; translate: calc(-50% * var(--dir)) 0; }
   .home-carry { --most: max(18px, 5.2cqw); }
@@ -351,9 +393,9 @@
   .welcome-one { --x: 75; --y: 95; --w: 206; }
   .welcome-languages { --y: 64; --w: 320; --disc: 104; flex-direction: column; align-items: center; gap: calc(var(--u) * 18); }
   .welcome-language .z1-toy-cap { width: calc(var(--u) * 290); }
-  .welcome-companion { --y: 93; --w: 380; --figure: 196; --ask: 22; }
+  .welcome-companion { --y: 93; width: 94cqw; --figure: 196; --ask: 22; }
   .welcome-picker { gap: 0.5rem; }
-  .welcome-picker .companion { padding-inline: 0.25rem; }
+  .welcome-picker .companion { padding-inline: 0.25rem; font-size: min(max(1.375rem, calc(var(--u) * 22)), max(22px, 6.5cqw)); }
   .welcome-actions { flex-direction: column-reverse; }
 }
 
@@ -365,6 +407,7 @@
   .home-say { --y: 27; }
   .home-say .home-bubble { padding-block: 0.4em 0.5em; }
   .home-say .home-bubble:lang(ar) { padding-block: 0.05em 0.25em; }
+  .home-scene:has(.welcome-languages) .home-logo { --y: 19.2; }
   .home-scene:has(.home-faces) .home-logo { --y: 11.4; }
   .home-scene:has(.home-faces) .home-play { --y: 58.4; }
   .home-scene:has(.home-faces) .home-friend { --y: 58; }
@@ -380,18 +423,98 @@
   .home-carry-text:not(:lang(ar)) > span { display: none; }
   .home-grown-ups { inset-inline: 0; flex-direction: column; margin-inline: auto; }
   .welcome-languages { --y: 65.6; }
-  .home-tag { justify-content: center; min-width: 44px; padding: 0 10px; font-size: 0; }
+  .home-tag { justify-content: center; min-width: 44px; padding: 0 10px; font-size: 0; font-size-adjust: none; }
   .home-tag svg { font-size: 18px; }
   .home-tag-news { font-size: 14px; }
+  /* Above the sign of the chest, which is longer in this font. */
+  html[data-font='dyslexic']:not(:lang(ar)) .home-grown-ups { inset-block-end: 2.5rem; }
   .welcome-companion { --y: 97; gap: 0.5rem; }
   .welcome-actions .z1-toy { --cap: 3rem; font-size: 1.125rem; }
+  /* Large letters take some of the room of Zero and One. */
+  @container home (height < 26rem) { .welcome-companion { --figure: 140; } }
+}
+
+/* A very short one: the round buttons are wider than beside the logo. */
+@container home (aspect-ratio < 1) and (width < 600px) and (height < 600px) {
+  .home-scene:has(.welcome-languages) .home-logo { --x: 30; }
+}
+
+/* In a wide window, the first question needs some of the room of the logo. */
+@container home (aspect-ratio >= 1.45) and (height >= 480px) {
+  .home-scene:has(.welcome-companion) .home-logo { --y: 17.8; --w: 244; }
+  /* Where the page begins on the right, the logo makes room for the question to the other side, where the sun was. */
+  [dir='rtl'] .home-scene:has(.home-faces) :is(.home-sun, .home-sunlight) { left: 57%; }
+  /* With large letters, a wider bubble needs fewer lines, and does not reach up to the logo. */
+  @container home (width < 54rem) { .home-say { --say: 440; } }
+  /* There is room for the name of the game alone. */
+  @container home (width < 62rem) { .home-carry-text:not(:lang(ar)) > span { display: none; } }
+}
+
+/* With large letters there is not always room for it, and nobody wants half a sentence. The page about the app says it as well. */
+@container home ((aspect-ratio >= 1.45) and (height < 36rem)) or ((aspect-ratio >= 1) and (aspect-ratio < 1.45) and (height < 41rem)) {
+  html[data-font='dyslexic'] .home-credit { display: none; }
+}
+/* In the lowest windows, what Zero says takes the place of the logo. */
+@container home (aspect-ratio >= 1.45) and (height < 21rem) {
+  .home-scene:has(.home-say[data-open]):not(:has(.home-faces)) .home-logo { opacity: 0; }
+}
+@container home (width < 21rem) or (height < 21rem) or ((aspect-ratio >= 1) and (height >= 480px) and ((height < 33rem) or ((width < 50rem) and (height < 36rem)))) or ((aspect-ratio >= 1) and (aspect-ratio < 1.45) and (height < 480px)) {
+  .home-credit { display: none; }
+}
+@container home ((aspect-ratio >= 1.45) and (width < 69rem)) or ((aspect-ratio >= 1) and (width < 60rem)) or ((aspect-ratio < 1) and ((aspect-ratio >= 0.7) or (width < 46rem))) {
+  .home-scene:has(.home-faces) .home-credit { display: none; }
+}
+@container home ((aspect-ratio >= 1.45) and (width < 74rem)) or ((aspect-ratio >= 1) and (aspect-ratio < 1.45) and (width < 68rem)) {
+  html[data-font='dyslexic'] .home-scene:has(.home-faces) .home-credit { display: none; }
+}
+@container home (aspect-ratio < 1) and (width >= 600px) and (((aspect-ratio >= 0.7) and (width < 38rem)) or ((aspect-ratio >= 0.83) and (width < 46rem))) {
+  .home-scene:has(.welcome-languages) .home-credit { display: none; }
+}
+@container home ((aspect-ratio >= 1) and (height < 47rem)) or ((aspect-ratio < 1) and (width >= 600px) and (height < 54rem)) or ((aspect-ratio < 1) and (width < 600px) and ((width < 21rem) or (height < 41rem))) {
+  .home-scene:has(.welcome-companion) .home-credit { display: none; }
+}
+@container home (aspect-ratio < 1) and (width >= 600px) and (width < 30rem) {
+  .home-credit, .home-all { display: none; }
+}
+/* The card of a game and the words of the friends may come up to it. Then it goes softly, for they talk only a moment. */
+@container home ((aspect-ratio >= 1.45) and (height >= 480px) and (width < 75rem)) or ((aspect-ratio >= 1.45) and (width < 48rem)) or ((aspect-ratio >= 1) and (aspect-ratio < 1.45) and (width < 60rem)) {
+  .home-scene:has(.home-carry, .home-one-says) .home-credit { opacity: 0; }
+}
+@container home ((aspect-ratio >= 1.45) and ((height < 480px) or (width < 54rem))) or ((aspect-ratio >= 1) and (aspect-ratio < 1.45) and (width < 60rem)) {
+  .home-scene:has(.home-say[data-open]):not(:has(.home-faces)) .home-credit { opacity: 0; }
+}
+/* So does the note about the sound, which hangs from the round buttons. */
+@container home (aspect-ratio < 1) {
+  .home-scene:has(.home-note) .home-credit { opacity: 0; }
+}
+/* An older browser cannot make this font as small as the others. */
+@supports not (font-size-adjust: 0.5) {
+  html[data-font='dyslexic'] .home-credit { display: none; }
 }
 
 /* Upright, there is seldom room for the words of both tags. The pictures say how the device is doing, and a touch tells more. */
 @container home (aspect-ratio < 1) and ((width < 600px) or (width < 36rem)) {
-  .home-status { justify-content: center; min-width: 44px; padding: 0 10px; font-size: 0; }
+  .home-status { justify-content: center; min-width: 44px; padding: 0 10px; font-size: 0; font-size-adjust: none; }
   .home-status svg { font-size: 1.125rem; }
   .home-status > .home-tag-news { font-size: 0.875rem; }
+}
+/* The wide letters of the font for dyslexia leave no room for the words of the second tag, and in narrower windows none for the first. */
+html[data-font='dyslexic']:not(:lang(ar)) .home-status { justify-content: center; min-width: 44px; padding: 0 10px; font-size: 0; font-size-adjust: none; }
+html[data-font='dyslexic'] .home-tag > svg { font-size: 1.125rem; }
+html[data-font='dyslexic'] .home-tag > .home-tag-news { font-size: 0.875rem; }
+@container home ((aspect-ratio >= 1) and (width < 56rem)) or ((aspect-ratio < 1) and ((width < 19rem) or ((width >= 600px) and (width < 47rem)))) {
+  html[data-font='dyslexic']:not(:lang(ar)) .home-tag { justify-content: center; min-width: 44px; padding: 0 10px; font-size: 0; font-size-adjust: none; }
+}
+
+/* Large letters in a low window: this button would cover the word of the big one. The map has it, too. */
+@container home (aspect-ratio >= 1.45) and (height < 27rem) {
+  .home-all { display: none; }
+}
+/* With the largest ones, the words of the tags would cover the sign of the chest. */
+@container home (aspect-ratio >= 1.45) and (height < 22rem) {
+  .home-tag { justify-content: center; min-width: 44px; padding: 0 10px; font-size: 0; font-size-adjust: none; }
+  .home-tag > svg { font-size: 1.125rem; }
+  .home-tag > .home-tag-news { font-size: 18px; }
 }
 
 /* A phone on its side. */
@@ -399,8 +522,11 @@
   .home-scene { --bw: 844; --bh: 390; --hz: 40; --md: 52; --l: calc(var(--u) * 0.6); --edge: clamp(0.8rem, calc(var(--u) * 14), 1rem); --top: min(var(--edge), max(12.8px, calc(var(--u) * 15))); }
   .home-sign { --sign: 18; font-size: min(max(1.125rem, calc(var(--u) * var(--sign))), max(18px, calc(var(--u) * 21))); }
   .home-play .home-sign { --sign: 32; font-size: min(max(1.75rem, calc(var(--u) * var(--sign))), max(28px, calc(var(--u) * 38))); }
-  .home-logo { --x: 46; --y: 18; --w: 122; }
+  .home-logo { --x: 43; --y: 18; --w: 122; }
+  .home-credit { margin: 0; font-size: 0.875rem; line-height: 1.15; }
+  html[data-font='dyslexic'] .home-credit { display: none; }
   .home-play { --y: 97; --w: 186; }
+  .home-all { display: none; }
   .home-zero { --x: 32; --y: 96.5; --w: 172; }
   .home-one { --x: 68.8; --y: 96.5; --w: 172; }
   .home-create { --x: 10.6; --y: 51; --w: 132; }
@@ -416,9 +542,12 @@
   .home-say:has(.home-faces) .home-bubble { padding: 0.35rem 0.5rem 0.25rem; line-height: 1.2; }
   .home-faces { gap: 0; margin-block-start: 0; }
   .home-faces > button { padding: 0; font-size: 1rem; line-height: 1.25; }
-  .home-faces :is(img, svg) { width: 2.75rem; }
-  .home-faces svg { padding: 0.625rem; }
-  .home-scene:has(.home-faces) .home-logo { --x: 9.4; --y: 17.4; --w: 116; }
+  .home-faces :is(img, svg) { width: 44px; }
+  .home-faces svg { padding: 10px; }
+  /* Both questions need its place. Then this corner is free. */
+  .home-scene:has(.home-faces, .welcome-companion) .home-logo { --x: 9.4; --y: 17.4; --w: 116; }
+  .home-scene:has(.home-faces) .home-credit { display: none; }
+  .home-sun, .home-sunlight { left: 28%; }
   [dir='rtl'] :is(.home-sun, .home-sunlight) { left: 42%; }
   .home-carry, .home-one-says { --x: 69; --y: 43; }
   .home-carry { --most: max(18px, calc(var(--u) * 20)); max-width: max(206px, calc(var(--u) * 246)); }
@@ -426,15 +555,17 @@
   .home-carry-text > span { display: none; }
   .home-flowers-start, .home-flowers-end { display: none; }
   .home-grown-ups { inset-block: 0.875em auto; inset-inline: auto calc(max(1em, env(safe-area-inset-right)) + 4 * max(44px, 3.125em) + 0.75em); font-size: var(--top); }
-  .home-tag { gap: 4px; justify-content: center; min-width: 44px; padding: 0 10px; font-size: 0; }
+  .home-tag { gap: 4px; justify-content: center; min-width: 44px; padding: 0 10px; font-size: 0; font-size-adjust: none; }
   .home-tag svg, .home-tag-news { font-size: 18px; }
   .welcome-zero { --x: 14; --y: 97; --w: 190; }
   .welcome-one { --x: 86; --y: 97; --w: 190; }
   .welcome-languages { --y: 72; --w: 500; --disc: 134; --hello: 25; }
-  .welcome-companion { --y: 98; --w: 560; --figure: 146; --ask: 18; gap: 0.5rem; }
-  .welcome-companion .companion { gap: 0.5rem; padding-block: 0; font-size: 1.125rem; }
-  .welcome-companion .companion::before { bottom: 2.25rem; height: 1.5rem; }
-  .welcome-actions .z1-toy { --cap: 3rem; font-size: 1.125rem; }
+  /* Large letters may only take so much of the height that the question stays below the edge. */
+  .welcome-companion { --y: 98; --w: 560; --figure: 146; --low: min(1.125rem, 6cqh); gap: 0.5rem; }
+  .welcome-ask { font-size: var(--low); }
+  .welcome-companion .companion { gap: 0.5rem; padding-block: 0; font-size: var(--low); }
+  .welcome-companion .companion::before { bottom: 2em; height: 1.33em; }
+  .welcome-actions .z1-toy { --cap: min(3rem, 15cqh); font-size: var(--low); }
 }
 
 /* ---------- the opening ---------- */
@@ -460,7 +591,7 @@
 .home[data-opening] .home-play { animation-delay: calc(var(--t) * 1340ms); }
 /* Early fingers end the opening. So every button grows around its own middle and is still under the finger afterwards, what
    lies behind several buttons only fades in, and nothing can be touched before it is seen. */
-.home[data-opening] :is(.welcome-language, .home-listen, .home-carry, .home-player, .home-puff, .home-tag) { animation: home-pop calc(var(--t) * 460ms) var(--ease-toy) calc(var(--t) * 1440ms) backwards; }
+.home[data-opening] :is(.welcome-language, .home-listen, .home-carry, .home-all, .home-player, .home-puff, .home-tag) { animation: home-pop calc(var(--t) * 460ms) var(--ease-toy) calc(var(--t) * 1440ms) backwards; }
 .home[data-opening] .home-bubble, .home[data-opening] .home-settings::before { animation: home-fade calc(var(--t) * 300ms) ease-out calc(var(--t) * 1440ms) backwards; }
 @keyframes home-clear { from { opacity: 1; } }
 @keyframes home-fade { from { opacity: 0; pointer-events: none; } }

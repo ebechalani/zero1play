@@ -791,6 +791,11 @@
   @keyframes pi-pop {
     from { opacity: 0; transform: scale(0.7); }
   }
+  /* Behind an open menu everything stands still. */
+  .pi-stage[data-still] *,
+  .pi-stage[data-still] *::after {
+    animation-play-state: paused !important;
+  }
   [data-motion='reduced'] .pi-stage *,
   [data-motion='reduced'] .pi-stage *::after {
     animation: none !important;

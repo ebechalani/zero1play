@@ -8,12 +8,16 @@ import type { Hands } from './useHeld.ts';
 import { ControlIcon, type ControlSign } from './icons.tsx';
 import './pilot.css';
 
+const NO_ROOM = { width: 0, height: 0 };
+
 /** The machine and its window, measured. */
 export function useConsole(scale: number) {
   const root = useRef<HTMLDivElement>(null);
   const glass = useRef<HTMLDivElement>(null);
   const { width, height } = useStageSize(root);
-  return { root, glass, plan: planConsole(width, height, scale), room: useStageSize(glass) };
+  const room = useStageSize(glass);
+  // Before the machine knows how large it is, its buttons may leave no height for the window.
+  return { root, glass, plan: planConsole(width, height, scale), room: room.height > 0 ? room : NO_ROOM };
 }
 
 interface ConsoleProps {
@@ -36,7 +40,7 @@ export function Console({ parts: { root, glass, plan, room }, env, look, left, r
   const measures = { '--u': px(plan.unit), '--f': px(plan.frame) } as CSSProperties;
   return (
     // A machine is not mirrored. Only its words follow the language.
-    <div ref={root} className="pi-stage" dir="ltr" data-look={look} data-side={plan.side} data-upright={room.height > room.width || undefined} data-tall={plan.isTall || undefined} data-roomy={plan.isRoomy || undefined} data-calm={env.reducedMotion || undefined} style={measures} onContextMenu={(event) => event.preventDefault()}>
+    <div ref={root} className="pi-stage" dir="ltr" data-look={look} data-side={plan.side} data-upright={room.height > room.width || undefined} data-tall={plan.isTall || undefined} data-roomy={plan.isRoomy || undefined} data-calm={env.reducedMotion || undefined} data-still={env.held || undefined} style={measures} onContextMenu={(event) => event.preventDefault()}>
       <div className="pi-window">
         <div ref={glass} className="pi-glass" role="img" aria-label={t(scene)}>
           {room.width > 0 && children}

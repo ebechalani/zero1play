@@ -2,12 +2,12 @@ import { createRng, EMPTY_CATALOG, LANGS, zResource, type Difficulty, type Lang,
 import { ACCENTS, ALPHABET } from '@zero1/engine-sdk/pads/layouts.ts';
 import { plainSign } from '@zero1/engine-sdk/pads/match.ts';
 import { describe, expect, it } from 'vitest';
-import { arrive, current, lowest, newWorld, readNumber, step, takeAway, type Sky } from './fall.ts';
-import { typing, type DiceRound, type LettersRound, type TypingRound, type WordRound } from './logic.ts';
+import { arrive, current, lowest, newWorld, readNumber, resettle, step, takeAway, type Sky } from './fall.ts';
+import { typing, type DiceRound, type FreeRound, type LettersRound, type TypingRound, type WordRound } from './logic.ts';
 import { nameOfSign } from './names.ts';
 import { meadowPlan, wordPlan } from './room.ts';
-import { formsOf, isWritten, startOf, type } from './spell.ts';
-import { alphabetOf, isGiven, wordOf } from './words.ts';
+import { formsOf, isWritten, placeAfter, startOf, type } from './spell.ts';
+import { alphabetOf, fewKeys, isGiven, wordOf } from './words.ts';
 
 const time = '2026-01-01T00:00:00.000Z';
 /** A name is not always an id. */
@@ -22,13 +22,14 @@ const byId = new Map(THINGS.map((resource) => [resource.id, resource]));
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1);
 const LEVELS: Difficulty[] = [1, 2, 3];
 
+const contextFor = (difficulty: Difficulty, seed: number, lang: Lang = 'en', shuffle = true): PlanContext => ({
+  lang, numerals: 'western', difficulty, rng: createRng(seed), catalog: EMPTY_CATALOG, resource: (id) => byId.get(id),
+  rules: { rounds: null, timeLimitSec: null, attemptsPerRound: null, hints: true, shuffle, scoring: 'stars', passAccuracy: 0.6 },
+});
+
 function rounds<R extends TypingRound>(preset: object, difficulty: Difficulty, seed: number, lang: Lang = 'en', shuffle = true): R[] {
   const config = typing.createConfig({ resources: THINGS, catalog: EMPTY_CATALOG, preset: preset as Record<string, unknown> });
-  const ctx: PlanContext = {
-    lang, numerals: 'western', difficulty, rng: createRng(seed), catalog: EMPTY_CATALOG, resource: (id) => byId.get(id),
-    rules: { rounds: null, timeLimitSec: null, attemptsPerRound: null, hints: true, shuffle, scoring: 'stars', passAccuracy: 0.6 },
-  };
-  return typing.plan(config, ctx) as R[];
+  return typing.plan(config, contextFor(difficulty, seed, lang, shuffle)) as R[];
 }
 
 it('knows the same alphabets as the keyboard', () => {
@@ -91,6 +92,12 @@ describe('dice', () => {
   });
 });
 
+it('free play has other keys at every level, so a child can choose the level and go back to the large keys', () => {
+  expect(LEVELS.map((level) => rounds<FreeRound>({ mode: 'free' }, level, 1)[0].keys)).toEqual(['few', 'letters', 'all']);
+  expect(typing.levelled?.(typing.createConfig({ resources: THINGS, catalog: EMPTY_CATALOG, preset: { mode: 'free' } }))).toBe(true);
+  expect(typing.levelled?.(typing.createConfig({ resources: THINGS, catalog: EMPTY_CATALOG, preset: { mode: 'write' } }))).toBe(false);
+});
+
 describe('words', () => {
   it('can be typed with the keys of their language, and get longer', () => {
     for (const lang of LANGS) for (const level of LEVELS) for (const seed of SEEDS) {
@@ -134,6 +141,31 @@ describe('words', () => {
     expect(write('ليمون', ['لا'])).toBe('stopped at لا');
     expect(write('cat', ['c', 'o'])).toBe('stopped at o');
   });
+  it('are shown letter by letter in the solution, from where the child has stopped', () => {
+    expect([0, 1, 3, 4, 8, 20].map((letters) => placeAfter([...'ice cream'], 0, letters))).toEqual([0, 1, 4, 5, 9, 9]);
+    expect(placeAfter([...'ice cream'], 4, 1)).toBe(5);
+  });
+  it('need only a few keys on a phone, and every letter is there in each of its forms', () => {
+    expect(fewKeys([...'cat'], 'en')).toHaveLength(10);
+    for (const lang of LANGS) for (const level of LEVELS) for (const seed of SEEDS) {
+      const signs = [...rounds<LettersRound>({ mode: 'letters' }, level, seed, lang).map((round) => round.signs), ...rounds<WordRound>({ mode: 'words' }, level, seed, lang).map(({ word }) => [...word])];
+      for (const some of signs) {
+        const keys = fewKeys(some, lang);
+        expect(new Set(keys).size).toBe(keys.length);
+        for (const key of keys) expect([...ALPHABET[lang], ...ACCENTS[lang]]).toContain(key);
+        for (const sign of some) expect(isGiven(sign) || keys.includes(plainSign(sign)), sign).toBe(true);
+      }
+    }
+  });
+  it('tell the teacher when no name is as short as wished', () => {
+    const issues = (longest: number) => {
+      const config = typing.createConfig({ resources: THINGS.filter(({ id }) => id !== 'no-5' && id !== 'refrigerator'), catalog: EMPTY_CATALOG, preset: { mode: 'words' } });
+      config.levels[2].longest = longest;
+      return typing.validate(config, contextFor(2, 1)).map(({ level, message }) => `${level}: ${message.en}`);
+    };
+    expect(issues(3)).toEqual([]);
+    expect(issues(2)).toEqual(['warning: Level 2: every name has more than 2 letters. The shortest ones appear instead.']);
+  });
   it('show Arabic letters in the form they have in their word', () => {
     const Z = '\u200D';
     expect(formsOf([...'بقرة'])).toEqual([`ب${Z}`, `${Z}ق${Z}`, `${Z}ر`, 'ة']);
@@ -145,8 +177,7 @@ describe('words', () => {
 describe('what comes down', () => {
   const sky = (more: Partial<Sky> = {}): Sky => ({ lanes: 5, together: 3, seconds: 10, calm: false, spots: SEEDS.slice(0, 20).map((seed) => createRng(seed).next()), ...more });
   /** Plays a round: every `patience` seconds the lowest thing is taken away. */
-  function play(rules: Sky, patience: number) {
-    const world = newWorld();
+  function play(rules: Sky, patience: number, world = newWorld()) {
     arrive(world, rules);
     const taken: number[] = [];
     let [most, time] = [0, 0];
@@ -171,6 +202,20 @@ describe('what comes down', () => {
       const { taken, most } = play(sky({ lanes, together, calm }), patience);
       expect([...taken].sort((a, b) => a - b)).toEqual(SEEDS.slice(0, 20).map((seed) => seed - 1));
       expect(most).toBeLessThanOrEqual(lanes);
+    }
+  });
+  it('never covers somebody else when the sky gets narrower, and comes again', () => {
+    for (const calm of [true, false]) {
+      const world = newWorld();
+      arrive(world, sky({ lanes: 5, together: 4, calm }));
+      for (let i = 0; i < 200; i++) step(world, sky({ lanes: 5, together: 4, calm }), 0.1);
+      const before = world.fallers.length;
+      expect(before).toBeGreaterThan(2);
+      resettle(world, sky({ lanes: 2, together: 4, calm }));
+      expect(new Set(world.fallers.map(({ lane }) => lane)).size).toBe(2);
+      expect(world.fallers.map(({ index }) => index).sort()).toEqual([0, 1]);
+      const { taken } = play(sky({ lanes: 2, together: 4, calm }), 1, world);
+      expect([...taken].sort((a, b) => a - b)).toEqual(SEEDS.slice(0, 20).map((seed) => seed - 1));
     }
   });
   it('waits on the grass and is never lost', () => {

@@ -26,7 +26,7 @@ export function PlacePanel({ activity, change }: PlacePanelProps) {
   const { worlds } = useLibrary().catalog;
   const items = useItems('activity');
   const { run } = useChanges();
-  const { id, worldId, mastery } = activity;
+  const { id, worldId, mastery, isNew } = activity;
   const others = useMemo(() => items.filter((item) => item.id !== id).map(({ data, status }) => ({ ...data, status })), [items, id]);
   const pathOf = (world: string) => others.filter((other) => other.worldId === world).sort(alongPath);
   const world = worlds.find((one) => one.id === worldId);
@@ -57,6 +57,7 @@ export function PlacePanel({ activity, change }: PlacePanelProps) {
   return (
     <div className="place">
       <WorldField value={worldId} onChange={goTo} />
+      <Toggle label={t(S.newSign)} help={t(S.newSignText)} checked={isNew} onChange={(on) => change((now) => ({ ...now, isNew: on }))} />
       {!world ? (
         <p className="quiet">{t(S.noWorldText)}</p>
       ) : (

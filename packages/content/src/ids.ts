@@ -20,7 +20,7 @@ export const CORE_IDS = {
   nature: ['sun', 'moon', 'star', 'cloud', 'rain', 'snowflake', 'rainbow', 'tree', 'flower', 'mushroom', 'leaf', 'mountain', 'volcano', 'seed', 'sprout'],
   science: ['microscope', 'flask', 'magnifier', 'telescope', 'thermometer', 'earth', 'planet', 'fossil'],
   body: ['eye', 'ear', 'nose', 'mouth', 'hand', 'foot'],
-  vehicles: ['car', 'bus', 'bicycle', 'train', 'airplane', 'boat', 'rocket', 'helicopter', 'truck', 'ambulance', 'fire-truck', 'tractor'],
+  vehicles: ['car', 'bus', 'bicycle', 'train', 'airplane', 'boat', 'submarine', 'rocket', 'helicopter', 'truck', 'ambulance', 'fire-truck', 'tractor'],
   school: ['book', 'pencil', 'backpack', 'scissors', 'ruler', 'crayons', 'globe', 'desk-bell'],
   'toys-music': ['ball', 'teddy-bear', 'kite', 'balloon', 'drum', 'guitar', 'trumpet', 'piano'],
   home: ['house', 'bed', 'chair', 'lamp', 'clock', 'cup', 'key', 'umbrella', 'spoon'],

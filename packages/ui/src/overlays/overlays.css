@@ -263,8 +263,8 @@
   overflow: auto;
   overscroll-behavior: contain;
   background:
-    linear-gradient(var(--color-white), var(--color-white)) top / 100% 2px no-repeat local,
-    linear-gradient(var(--color-white), var(--color-white)) bottom / 100% 2px no-repeat local,
+    linear-gradient(var(--color-white), var(--color-white)) top / 100% 3px no-repeat local,
+    linear-gradient(var(--color-white), var(--color-white)) bottom / 100% 3px no-repeat local,
     linear-gradient(var(--color-line), var(--color-line)) top / 100% 1.5px no-repeat scroll,
     linear-gradient(var(--color-line), var(--color-line)) bottom / 100% 1.5px no-repeat scroll;
 }
@@ -298,6 +298,39 @@
   }
   .z1-dialog-foot > .z1-btn {
     flex: 1;
+  }
+}
+/* The largest letters on a phone: the words need the room of the picture and of the wide edges. */
+@container page (width < 19rem) {
+  .z1-dialog-icon {
+    display: none;
+  }
+  .z1-dialog-head {
+    padding-block: 1rem 0;
+    padding-inline: 1.25rem 3.75rem;
+  }
+  .z1-dialog-head[data-plain] {
+    padding-inline-end: 1.25rem;
+  }
+  .z1-dialog-body {
+    margin-top: 0.5rem;
+    padding-inline: 1.25rem;
+  }
+  .z1-dialog-foot,
+  .z1-dialog-body + .z1-dialog-foot {
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem 1rem;
+  }
+  /* Without the sign, two buttons have room beside each other. */
+  .z1-dialog-foot > .z1-btn {
+    padding-inline: 0.625rem;
+  }
+  .z1-dialog-foot > .z1-btn .z1-btn-content > svg {
+    display: none;
+  }
+  .z1-dialog-close {
+    top: 0.5rem;
+    inset-inline-end: 0.5rem;
   }
 }
 /* A phone on its side: more room for the content. */

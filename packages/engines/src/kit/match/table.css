@@ -160,8 +160,11 @@
     width: 1.35em;
     height: 1.35em;
   }
+  /* The marks above and below a name need a little room, or they are cut with it. */
   .mt-name {
     overflow: hidden;
+    margin-block: -0.15em;
+    padding-block: 0.15em;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

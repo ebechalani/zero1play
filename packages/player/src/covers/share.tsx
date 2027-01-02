@@ -1,13 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
-import { useLocale } from '@zero1/i18n';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
-
-/** Something in the drawing of 120 x 80, around a middle. It keeps its place when the edges are cut off. */
-const At = ({ x, y, size, children }: { x: number; y: number; size: number; children: ReactNode }) => {
-  const units = (value: number) => `${(value / 1.2).toFixed(2)}cqw`;
-  const style: CSSProperties = { position: 'absolute', left: `calc(50% + ${units(x - 60 - size / 2)})`, top: `calc(50% + ${units(y - 40 - size / 2)})`, width: units(size), height: units(size) };
-  return <span style={style}>{children}</span>;
-};
+import { At, Look, Scene, useQuestionMark, type CoverProps, type EngineCover } from './parts.tsx';
 
 /** Light, colour and shade. */
 const PAINTS = {
@@ -105,7 +96,7 @@ function DealScene({ config, pictures: [thing], show }: CoverProps) {
 
 /** How many for each? */
 function AskScene({ pictures: [thing], show }: CoverProps) {
-  const { lang } = useLocale();
+  const question = useQuestionMark();
   const things = [0, 1, 2, 3, 4, 5].map((i): [number, number] => [40 + (i % 3) * 20 + (i > 2 ? 7 : -1), i > 2 ? 71 : 62.5]);
   return (
     <>
@@ -118,7 +109,7 @@ function AskScene({ pictures: [thing], show }: CoverProps) {
             <g key={x} transform="translate(0 -4)">
               <Plate x={x} paint={paint} />
               <circle cx={x} cy="54" r="6" fill="#E08A17" /><circle cx={x} cy="53" r="6" fill="#FFD04F" />
-              <text x={x} y="56.300" textAnchor="middle" fontFamily="var(--font-display)" fontWeight="700" fontSize="9.500" fill={INK}>{lang === 'ar' ? '؟' : '?'}</text>
+              <text x={x} y="56.300" textAnchor="middle" fontFamily="var(--font-display)" fontWeight="700" fontSize="9.500" fill={INK}>{question}</text>
             </g>
           ))}
         </g>
@@ -130,6 +121,7 @@ function AskScene({ pictures: [thing], show }: CoverProps) {
   );
 }
 
-const Cover = (props: CoverProps) => (props.config.mode === 'how-many' ? <AskScene {...props} /> : <DealScene {...props} />);
+/** A round window looks at two of the friends, with their plates. */
+const Cover = (props: CoverProps) => <Look x={47} y={44} width={78}>{props.config.mode === 'how-many' ? <AskScene {...props} /> : <DealScene {...props} />}</Look>;
 
 export const cover: EngineCover = { icon: 'share', Cover };

@@ -35,7 +35,7 @@ const jump = (share: number) => Math.abs(Math.sin(Math.PI * 2 * share)) * (share
 
 export function Stage({ config, round, roundIndex, env, api }: StageProps<BalanceConfig, BalanceRound>) {
   const t = useT();
-  const { dir } = useLocale();
+  const { dir, spoken } = useLocale();
   const stage = useRef<HTMLDivElement>(null);
   const { width, height } = useStageSize(stage);
   const board = useMemo(() => readBoard((round.row.length > 0 ? NUMBER_BOARDS : ROLL_BOARDS)[round.board]!), [round]);
@@ -87,6 +87,7 @@ export function Stage({ config, round, roundIndex, env, api }: StageProps<Balanc
     const want = steering.read(world.current!);
     world.current = advance(world.current!, play, want && wayOnBoard(view, want));
     for (const news of world.current.news) tell(news, world.current);
+    if (isOwed.current && world.current.phase === 'roll') showWay();
   };
 
   const draw = () => {
@@ -132,17 +133,24 @@ export function Stage({ config, round, roundIndex, env, api }: StageProps<Balanc
     if (cell > 0) redraw();
   }, [cell, view]);
 
-  const showWay = useEffectEvent(() => {
+  /** A hint that was asked for while the ball lay in a hole. It comes as soon as the ball is back. */
+  const isOwed = useRef(false);
+  const showWay = () => {
+    isOwed.current = world.current!.phase !== 'roll';
+    if (isOwed.current) return;
     const next = wayOn(world.current!, play);
     // It never ends on the water: that would send the ball for a bath.
     const isWet = (place: Point | undefined) => place !== undefined && board.waters.some((water) => placesOf(water).some((wet) => distance(wet, place) < 0.1));
     setWay(next.slice(0, AHEAD + (isWet(next[AHEAD]) ? 2 : 1)));
     if (next.length < 2) return;
     const { x, y } = seenWay(view, { x: next[1]!.x - next[0]!.x, y: next[1]!.y - next[0]!.y });
-    api.announce(t(Math.abs(x) > Math.abs(y) ? (x > 0 ? S.goRight : S.goLeft) : y > 0 ? S.goDown : S.goUp));
-  });
+    const words = Math.abs(x) > Math.abs(y) ? (x > 0 ? S.goRight : S.goLeft) : y > 0 ? S.goDown : S.goUp;
+    void api.say(spoken(words));
+    api.announce(t(words));
+  };
+  const help = useEffectEvent(showWay);
   useEffect(() => {
-    if (env.hint > 0) showWay();
+    if (env.hint > 0) help();
   }, [env.hint]);
 
   const invite = useMemo(() => {

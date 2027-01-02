@@ -1,6 +1,7 @@
 // The page where people download the installers. The names on the left are those of a real build.
 import { readFile } from 'node:fs/promises';
 import { expect, it } from 'vitest';
+import { NEWEST } from '../packages/content/src/activities/newest.ts';
 import { downloadName, newsOf, releaseNotes } from './release.ts';
 
 const BUILT = {
@@ -35,6 +36,15 @@ it('says what is new in this version, and nothing about others', async () => {
   expect(releaseNotes(Object.values(BUILT), '', news)).toContain(`## What is new\n\n${news}`);
   expect(newsOf('9.9.9', await read('docs/NEWS.md'))).toBe('');
   expect(releaseNotes(Object.values(BUILT), '')).not.toContain('What is new');
+});
+
+it('calls games new in the version that brought them and in the one after it, and not for ever', async () => {
+  const { version } = JSON.parse(await readFile(new URL('../apps/play/package.json', import.meta.url), 'utf8')) as { version: string };
+  // 0.8.0 is step 8. 0.8.1 brings corrections and is the same step.
+  const step = (of: string) => Number(of.split('.')[0]) * 1000 + Number(of.split('.')[1]);
+  const tooOld = Object.keys(NEWEST).filter((of) => step(version) - step(of) > 1);
+  expect(tooOld, 'These games are not new any more. Take them out of packages/content/src/activities/newest.ts').toEqual([]);
+  expect(Object.keys(NEWEST).filter((of) => step(of) > step(version))).toEqual([]);
 });
 
 it('uses the names that the guide links to', async () => {

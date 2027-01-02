@@ -18,6 +18,41 @@ async function heard(table, turn, from = 0) {
   await says(table.page, 'announce "Now you"', turn);
   return (await notes(table)).slice(from);
 }
+const press = (page, name) => page.locator('.z1-harness-bar').getByRole('button', { name }).click();
+/** Opens the page again with a voice that needs its time, and that writes down whom it was not allowed to finish. */
+async function withVoice(page) {
+  await page.addInitScript(() => {
+    window.cut = [];
+    window.said = [];
+    let now = null;
+    const voice = { lang: 'en-GB', name: 'en', voiceURI: 'en', localService: true, default: true };
+    window.SpeechSynthesisUtterance = class {
+      constructor(text) {
+        this.text = text;
+      }
+    };
+    const speak = (words) => {
+      now = words;
+      words.onstart?.(new Event('start'));
+      words.timer = setTimeout(() => {
+        now = null;
+        window.said.push(words.text);
+        words.onend?.(new Event('end'));
+      }, 1500);
+    };
+    const cancel = () => {
+      if (!now) return;
+      clearTimeout(now.timer);
+      window.cut.push(now.text);
+      now.onerror?.(new Event('error'));
+      now = null;
+    };
+    Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [voice], speak, cancel, resume() {}, pause() {}, addEventListener() {}, removeEventListener() {}, speaking: false } });
+  });
+  await page.reload();
+  // Voices are allowed after the first touch.
+  await page.mouse.click(5, 5);
+}
 const waits = (page) => page.waitForSelector('.mu-instrument[data-waits]');
 
 /* ---------- Play it back ---------- */
@@ -70,15 +105,47 @@ check('fingers on a narrow screen, and touching too early does not count', demo(
   await says(page, 'attempt notes-3: correct');
 }, FINGERS);
 
-check('digits play the bars, and the second hint shows the next one', demo('Echo', '&hint=2'), async (table) => {
+check('digits play the bars, and the second hint shows the next one, and only this one', demo('Echo', '&speed=0.5'), async (table) => {
   const { page } = table;
   await waits(page);
   const bars = await page.evaluate(() => [...document.querySelectorAll('.mk-bar')].map((bar) => Number(bar.dataset.pitch)));
-  for (const note of (await notes(table)).slice(-2)) {
-    equal('the bar that calls', await page.locator('[data-state="hint"]').getAttribute('data-pitch'), `${note}`);
-    await page.keyboard.press(`Digit${bars.indexOf(note) + 1}`);
-  }
+  await press(page, /hint/i);
+  const [first, second] = await heard(table, 2, 2);
+  const calling = page.locator('[data-state="hint"]');
+  equal('bars that call after the first hint', await calling.count(), 0);
+  await page.keyboard.press(`Digit${bars.indexOf(first) + 1}`);
+  await press(page, /hint/i);
+  await calling.waitFor();
+  equal('the bar that calls', await calling.getAttribute('data-pitch'), `${second}`);
+  equal('it can be heard', (await notes(table)).at(-1), second);
+  await page.keyboard.press(`Digit${bars.indexOf(second) + 1}`);
   await says(page, 'attempt notes-2: correct');
+  await heard(table, 3);
+  equal('bars that call in the longer tune', await calling.count(), 0);
+});
+
+check('a menu silences the answer too', demo('Echo', '&speed=0.3&level=3&round=3'), async (table) => {
+  const { page } = table;
+  await waits(page);
+  // The page itself opens the menu with the first note. On a busy computer this script would come too late.
+  await page.evaluate(() => new Promise((done, fail) => {
+    setTimeout(() => fail(new Error('the answer was not shown')), 30000);
+    const button = (name) => document.querySelector(`.z1-harness-bar [aria-label="${name}"]`);
+    button('Show answer').click();
+    const look = () => {
+      if (document.querySelectorAll('.mu-bead').length < 7 || !document.querySelector('.mu-bead[data-now]')) return setTimeout(look, 20);
+      button('Pause').click();
+      done();
+    };
+    look();
+  }));
+  await page.waitForSelector('.mu-room[data-held]');
+  const before = (await notes(table)).length;
+  await page.waitForTimeout(2500);
+  equal('notes behind the menu', (await notes(table)).length, before);
+  await press(page, 'Pause');
+  // At this speed seven notes would take twelve seconds, and the player waits for seven.
+  await page.waitForFunction(() => document.querySelectorAll('.mu-bead[data-done]').length === 7, null, { timeout: 7000 });
 });
 
 check('a hint right after a mistake leaves no sign of it', demo('Echo', '&speed=0.4'), async (table) => {
@@ -96,8 +163,12 @@ check('a pause stops the friend, who begins again afterwards', demo('Echo', '&le
   const { page } = table;
   const pause = page.getByRole('button', { name: 'Pause' });
   await waits(page);
-  await page.getByRole('button', { name: 'Hear it again' }).click();
-  await pause.click();
+  // Both in the page itself: on a busy computer the tune would be over before the second click.
+  await page.evaluate(() => {
+    document.querySelector('[aria-label="Hear it again"]').click();
+    setTimeout(() => document.querySelector('.z1-harness-bar [aria-label="Pause"]').click(), 200);
+  });
+  await page.waitForSelector('.mu-room[data-held]');
   const before = (await notes(table)).length;
   await page.waitForTimeout(1500);
   equal('notes during the pause', (await notes(table)).length, before);
@@ -113,6 +184,30 @@ check('the answer is played and shown', demo('Echo', '&reveal=1'), async ({ page
 });
 
 /* ---------- Free ---------- */
+
+check('nothing is finished before something was played', demo('Free'), async ({ page }) => {
+  const done = page.getByRole('button', { name: 'Done' });
+  truthy('an empty piano can be finished', await done.isDisabled());
+  await page.keyboard.press('KeyA');
+  truthy('the button stays closed', await done.isEnabled());
+});
+
+check('what was recorded goes on after a menu, and nothing comes twice', demo('Free', '&level=3&speed=0.3'), async (table) => {
+  const { page } = table;
+  await page.getByRole('button', { name: 'Record' }).click();
+  for (const key of ['KeyA', 'KeyS', 'KeyD', 'KeyF']) {
+    await page.keyboard.press(key);
+    await page.waitForTimeout(350);
+  }
+  await page.getByRole('button', { name: 'Stop' }).click({ force: true });
+  const before = (await notes(table)).length;
+  await page.getByRole('button', { name: 'Play my music' }).click();
+  await page.waitForFunction((count) => [...document.querySelectorAll('.z1-harness-log li')].filter((line) => line.textContent.startsWith('note')).length >= count, before + 2);
+  await press(page, 'Pause');
+  await press(page, 'Pause');
+  await page.waitForFunction(() => !document.querySelector('[aria-label="Stop"]'));
+  equal('what was played', (await notes(table)).slice(before), [60, 62, 64, 65]);
+});
 
 check('several fingers at once, gliding, singers, and the end', demo('Free'), async (table) => {
   const { page } = table;
@@ -186,6 +281,101 @@ check('names with keys only: a wrong one shows its place', demo('Names'), async 
     await says(page, `attempt note-${round}: correct`);
   }
   await says(page, 'complete');
+});
+
+check('a second tap of a quick finger is no mistake', demo('Names'), async (table) => {
+  const { page } = table;
+  await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent.startsWith('note')));
+  const right = ['C', null, 'D', null, 'E', 'F', null, 'G'][(await notes(table))[0] % 12];
+  await page.locator('.mu-names-tray').getByRole('button', { name: right, exact: true }).evaluate((tile) => (tile.click(), setTimeout(() => tile.click(), 120)));
+  await page.waitForTimeout(600);
+  equal('answers', await linesOf(table, 'attempt'), ['attempt note-0: correct']);
+});
+
+check('hints for a name are spoken, and are for one note only', demo('Names'), async (table) => {
+  const { page } = table;
+  const calling = page.locator('.mu-names-tray [data-state="hint"]');
+  await press(page, /hint/i);
+  await calling.nth(1).waitFor();
+  equal('two are left', await calling.count(), 2);
+  truthy('nobody says them', (await linesOf(table, 'say')).some((line) => /^say "[A-G] or [A-G]\?"$/.test(line)));
+  await press(page, /hint/i);
+  await page.waitForFunction(() => document.querySelectorAll('.mu-names-tray [data-state="hint"]').length === 1);
+  const name = (await calling.first().innerText()).split('\n')[0];
+  truthy('nobody says it', (await linesOf(table, 'say')).includes(`say "${name}"`));
+  // The tile breathes, so it is never still enough for an ordinary click.
+  await calling.first().click({ force: true });
+  await says(page, 'attempt note-0: correct');
+  equal('help for the next note', await calling.count(), 0);
+});
+
+check('a hint that is asked for while the last name is still spoken is heard to its end', demo('Names'), async (table) => {
+  const { page } = table;
+  await withVoice(page);
+  await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => line.textContent.startsWith('note')));
+  const right = ['C', null, 'D', null, 'E', 'F', null, 'G'][(await notes(table))[0] % 12];
+  // The name takes 1500 milliseconds, and after 650 the next note begins to wait for it.
+  await page.evaluate(async (right) => {
+    [...document.querySelectorAll('.mu-names-tray button')].find((tile) => (tile.ariaLabel ?? tile.textContent).trim() === right).click();
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    document.querySelector('.z1-harness-top button').click();
+  }, right);
+  await page.waitForTimeout(2600);
+  const { cut, said } = await page.evaluate(() => ({ cut: window.cut, said: window.said }));
+  truthy(`cut off: ${JSON.stringify(cut)}, heard: ${JSON.stringify(said)}`, said.some((words) => / or /.test(words)));
+  equal('the note that comes after it', (await notes(table)).length > 2, true);
+});
+check('the answer tells the names', demo('Names', '&reveal=1'), async ({ page }) => {
+  await page.waitForFunction(() => [...document.querySelectorAll('.z1-harness-log li')].some((line) => /^say "[A-G], [A-G]"$/.test(line.textContent)));
+});
+
+check('the second hint calls one key and says its name', demo('Read', '&level=3'), async (table) => {
+  const { page } = table;
+  const calling = page.locator('.mk-key[data-state="hint"]');
+  await press(page, /hint/i);
+  await press(page, /hint/i);
+  const value = Number(await calling.getAttribute('data-pitch'));
+  const name = await page.locator('.mk-note[data-state="now"] .mk-label').textContent();
+  truthy('nobody says it', (await linesOf(table, 'say')).includes(`say "${name}"`));
+  await page.keyboard.press(KEYS[value]);
+  await page.waitForSelector('.mk-note[data-state="right"]');
+  equal('keys that call afterwards', await calling.count(), 0);
+});
+
+check('a menu does not send the song back to its beginning', demo('Read', '&round=3'), async (table) => {
+  const { page } = table;
+  const keys = { C: 60, D: 62, E: 64, F: 65, G: 67, A: 69 };
+  for (const name of await page.locator('.mk-label').allTextContents()) await page.keyboard.press(KEYS[keys[name]]);
+  await page.waitForSelector('.mu-title');
+  const before = (await notes(table)).length;
+  await page.waitForFunction((count) => [...document.querySelectorAll('.z1-harness-log li')].filter((line) => line.textContent.startsWith('note')).length >= count, before + 9);
+  await press(page, 'Pause');
+  await press(page, 'Pause');
+  await says(page, 'complete');
+  // At most the line in which the menu opened comes again.
+  truthy('the whole song came again', (await notes(table)).length - before <= 16 + 5);
+});
+
+check('the names below the staff do not run into each other, and the answer has room for them', demo('Read', '&level=3&lang=fr&reveal=1'), async ({ page }) => {
+  await page.waitForSelector('.mk-label');
+  const boxes = await page.evaluate(() => [...document.querySelectorAll('.mk-staff')].map((staff) => ({ end: staff.getBoundingClientRect().bottom, names: [...staff.querySelectorAll('.mk-label')].map((name) => name.getBoundingClientRect()).map(({ left, right, bottom }) => ({ left, right, bottom })) })));
+  for (const { end, names } of boxes) {
+    truthy('a name is cut off', names.every(({ bottom }) => bottom <= end + 2));
+    truthy('two names touch', names.every(({ right }, i) => i + 1 === names.length || right < names[i + 1].left));
+  }
+}, { viewport: { width: 360, height: 640 } });
+
+check('the title of the song is heard to its end before the song begins', demo('Read', '&round=3'), async (table) => {
+  const { page } = table;
+  await withVoice(page);
+  await page.waitForSelector('.mk-label');
+  const keys = { C: 60, D: 62, E: 64, F: 65, G: 67, A: 69 };
+  for (const name of await page.locator('.mk-label').allTextContents()) await page.keyboard.press(KEYS[keys[name]]);
+  const before = (await notes(table)).length;
+  await page.waitForFunction((count) => [...document.querySelectorAll('.z1-harness-log li')].filter((line) => line.textContent.startsWith('note')).length > count, before);
+  const title = await page.locator('.mu-title').textContent();
+  equal('what was cut off', await page.evaluate(() => window.cut), []);
+  truthy('the title was not said', (await page.evaluate(() => window.said)).includes(title));
 });
 
 check('a tune is read with the keys of the computer, and played at the end', demo('Read'), async (table) => {
@@ -280,11 +470,30 @@ check('an uneven rhythm is shown, and then played again', demo('Rhythm', '&level
   await says(page, 'attempt rhythm: correct');
 });
 
-check('whoever stops too early sees what is missing', demo('Rhythm'), async (table) => {
+check('the drum listens before the last beat is over, and two hands are one beat', demo('Rhythm', '&level=2&speed=0.5'), async (table) => {
+  const { page } = table;
+  await heard(table, 1);
+  // The page itself asks for the rhythm again, and waits until the last dot has stopped to shine. A child who keeps the time begins here.
+  await page.evaluate(() => new Promise((done, fail) => {
+    const last = [...document.querySelectorAll('.mu-dot')].at(-1);
+    let isLit = false;
+    new MutationObserver(() => {
+      if (isLit && last.dataset.now === undefined) setTimeout(done, 260);
+      isLit = last.dataset.now !== undefined;
+    }).observe(last, { attributes: true });
+    setTimeout(() => fail(new Error('the last dot did not shine')), 30000);
+    document.querySelector('[aria-label="Hear it again"]').click();
+  }));
+  const beats = await beatsOf(page, 420);
+  await drum(page, beats.flatMap((time) => [time, time + 30]));
+  await says(page, 'attempt rhythm: correct');
+});
+
+check('whoever stops too early sees and hears what is missing', demo('Rhythm'), async (table) => {
   const { page } = table;
   await heard(table, 1);
   await table.tap(page.locator('.mk-drum button'));
-  await says(page, 'announce "There are more beats"');
+  await says(page, 'say "There are more beats"');
   await heard(table, 2);
 }, FINGERS);
 

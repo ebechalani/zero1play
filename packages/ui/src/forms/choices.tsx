@@ -1,5 +1,6 @@
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import { Icon, type IconName } from '@zero1/art';
+import { langOf } from '@zero1/i18n';
 import { Field, type FieldTexts } from './Field.tsx';
 
 export interface Choice<Value extends string = string> {
@@ -91,7 +92,7 @@ export function Segmented<Value extends string>({ value, onChange, options, disa
               onChange={() => onChange(option.value)}
             />
             {option.icon && <Icon name={option.icon} />}
-            <span dir="auto" className={option.hideLabel ? 'sr-only' : undefined}>
+            <span dir="auto" lang={langOf(option.label)} className={option.hideLabel ? 'sr-only' : undefined}>
               {option.label}
             </span>
           </label>

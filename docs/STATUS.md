@@ -1,6 +1,6 @@
 # Status
 
-As of 31 December 2026.
+As of 1 January 2027.
 
 **Everything that was planned for the first release is built, and the complete way works:** an
 administrator uploads pictures and publishes them, a teacher makes a game with them, takes it to
@@ -21,8 +21,8 @@ a phone, in English, French and Arabic.
 
 | Part | How it was checked |
 | --- | --- |
-| 198 kinds of games on three levels, made by 62 engines ([GAMES.md](GAMES.md)): 296 games on 12 islands, 5 in a story, and 74 more in 13 packs | Tests. A program plays the games of every engine with mouse, finger and keys. Seen, on every kind of screen and also with large letters. Nearly every new kind was played once more by a helper that had not built it, and repaired |
-| Home, map, worlds, "All the games" with islands and packs, choosing the level | Tests, seen |
+| 198 kinds of games on three levels, made by 62 engines ([GAMES.md](GAMES.md)): 296 games on 12 islands, 5 in a story, and 74 more in 13 packs | Tests. A program plays the games of every engine with mouse, finger and keys. Seen, on every kind of screen and also with large letters. Every engine was played once more by a helper that had not built it, and repaired: about 500 repairs in all |
+| Home, map, worlds, "All the games" in rows by kind, with islands and packs, the games of the class on the first screen and on the map, the sign "New", the search, choosing the level | Tests, seen |
 | What the friend says in a game, the end with its presents, and the windows for children: words in the bubble and every button in sight on 16 screens, also with large letters. Fingers that swipe lead nowhere by accident | Test in a browser |
 | My World: room, own look, trophies, passport, album of paintings, progress report, certificates | Tests, seen, also as printed pages |
 | Create, Zero1 Magic, the editors for games, lessons and stories | Tests, seen |
@@ -34,7 +34,7 @@ a phone, in English, French and Arabic.
 | The app for Mac (one `.dmg` for both kinds) | Installed and started by a program on macOS 15 (Intel) and on the newest macOS (Apple chip). It stores its first child and keeps running. Nobody has played in it yet, because no program can look into a Mac's window |
 | The app for Linux, as `.deb` and `.AppImage` | Built and used by a program, on a computer without a graphics card: playing, sound, recording a voice, saving, opening files, full screen, printing |
 | Publishing: signed releases, trying the next one, going back | Tests, also against a real Postgres database |
-| Every screen on three devices: nothing sticks out, nothing is cut off, everything is large enough to touch and has a name for screen readers | Test in a browser |
+| Every screen on three devices, and on two with the letters for dyslexia: nothing sticks out, nothing is cut off, everything is large enough to touch and has a name for screen readers | Test in a browser |
 | French and Arabic texts | Read through completely, by Claude and not by a native speaker |
 | Security and privacy | Reviewed. Names of children stay on the device, also when a voice from the internet reads aloud |
 
@@ -43,8 +43,13 @@ a phone, in English, French and Arabic.
 - With the browser slowed down five times, the list of all games needs about five seconds until
   every picture is there.
 - On a phone, some games have small things to touch: pictures with many dots, the two octaves of the
-  piano, the columns of Four in a row, the board of nine men's morris, large families in the family tree. They
-  are better on a tablet.
+  piano, the columns of Four in a row, the board of nine men's morris, the keys of an Arabic keyboard, large
+  families in the family tree. They are better on a tablet.
+- The search finds the other names of a game, but forgives no typing mistakes.
+- Somebody who goes back from version 0.7 to an older version can lose the pictures in the albums of the
+  children: the older app does not know them and clears them away.
+- When somebody opens the menu while a solution is shown, about thirty kinds of games go on showing it behind
+  the menu, without a sound. The other half stands still.
 - Moving pictures by dragging works everywhere in the games. The small pictures in the editor can
   be dragged with a mouse only; with a finger, tap them instead.
 - In the portal, the library forgets the chosen order when the page is loaded again, and undoing in
@@ -66,7 +71,9 @@ a phone, in English, French and Arabic.
 - **A real Supabase project and web host.** Rules and publishing are tested with stand-ins.
   [DEPLOYMENT.md](DEPLOYMENT.md) describes the way.
 - **A real tablet, a real printer, the real Safari, a person with a screen reader.** The complete way
-  runs on GitHub in the browser engine of Safari and in Firefox.
+  runs on GitHub in the browser engine of Safari and in Firefox. A program compared every game, every screen of
+  the app and every page of the portal in the engine of Safari with Chrome, picture by picture and box by box,
+  and played every kind of game there with a mouse, with taps and with keys.
 - **Listening to the new games.** A program compared the notes of the music games. No person has heard them, nor
   the sounds of the others.
 - **The installers on the devices of real people, and on macOS 14.** So far only the computers of GitHub

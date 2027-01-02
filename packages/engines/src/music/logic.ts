@@ -53,10 +53,13 @@ export const zMusicConfig: z.ZodType<MusicConfig> = z.unknown().transform((value
   return z.NEVER;
 });
 
+/** What there is to play on, when nothing is asked. */
+const PIANOS = { 1: 'small', 2: 'named', 3: 'studio' } as const satisfies Record<Difficulty, string>;
+
 /** Plain data only. Pitches count semitones: 60 is middle C. */
 export type MusicRound =
   | { mode: 'echo'; bars: number[]; tune: number[]; /** How long it is at first. It grows while all goes well. */ start: number; /** So many notes light up. */ lights: number }
-  | { mode: 'free' }
+  | { mode: 'free'; /** Eight keys, eight keys with names and black ones, or two octaves with six instruments and a recorder. */ piano: (typeof PIANOS)[Difficulty] }
   | { mode: 'names'; clef: 'treble' | 'bass'; pitches: number[]; choices: number[]; help: boolean }
   | { mode: 'read'; tuneId: string; help: boolean; /** With the last line of a song: all lines that were played, to hear them together. */ song?: string[] }
   | { mode: 'rhythm'; pattern: string };
@@ -127,8 +130,10 @@ function planRead(config: MusicConfig, { rng, rules, difficulty }: PlanContext, 
 }
 
 function planRhythm({ rng, rules, difficulty }: PlanContext, count: number, { notes }: LevelConfig): RoundOf<'rhythm'>[] {
-  const short = RHYTHMS[difficulty].filter((pattern) => countBeats(pattern) <= notes);
-  const chosen = targetsFor(rng, short.length > 0 ? short : ['LL'], count, rules.shuffle);
+  // When a teacher allows only a few beats, the rhythms of an easier level are short enough.
+  const levels = ([3, 2, 1] as const).filter((level) => level <= difficulty);
+  const short = levels.map((level) => RHYTHMS[level].filter((pattern) => countBeats(pattern) <= notes)).find(({ length }) => length > 0);
+  const chosen = targetsFor(rng, short ?? ['LL'], count, rules.shuffle);
   if (rules.shuffle) chosen.sort((a, b) => countBeats(a) - countBeats(b) || a.length - b.length);
   return chosen.map((pattern) => ({ mode: 'rhythm', pattern }));
 }
@@ -226,7 +231,7 @@ export const music: EngineLogic<MusicConfig, MusicRound> = {
     const { rng, rules, difficulty } = ctx;
     const level = forLevel(config.levels, difficulty);
     const count = rules.rounds ?? level.rounds;
-    if (config.mode === 'free') return Array.from({ length: count }, () => ({ mode: 'free' as const }));
+    if (config.mode === 'free') return Array.from({ length: count }, () => ({ mode: 'free' as const, piano: PIANOS[difficulty] }));
     if (config.mode === 'names') return planNames(rng, count, difficulty, level);
     if (config.mode === 'read') return planRead(config, ctx, count, level);
     if (config.mode === 'rhythm') return planRhythm(ctx, count, level);

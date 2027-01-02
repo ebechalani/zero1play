@@ -9,7 +9,6 @@ export const S = defineStrings('studio.editor', {
   redo: { en: 'Redo', fr: 'Rétablir', ar: 'إعادة' },
   saved: { en: 'Saved', fr: 'Enregistré', ar: 'محفوظ' },
   saving: { en: 'Saving…', fr: 'Enregistrement…', ar: 'جارٍ الحفظ…' },
-  notSaved: { en: 'Not saved', fr: 'Non enregistré', ar: 'لم يُحفظ' },
   saveAgain: { en: 'Try to save again', fr: 'Réessayer d’enregistrer', ar: 'إعادة محاولة الحفظ' },
   tryIt: { en: 'Try it', fr: 'Essayer', ar: 'تجربة' },
   almostReady: { en: 'Almost ready', fr: 'Presque prêt', ar: 'تكاد تكون جاهزة' },
@@ -47,7 +46,6 @@ export const S = defineStrings('studio.editor', {
   // The pictures of the game
   tray: { en: 'Pictures of the game', fr: 'Images du jeu', ar: 'صور اللعبة' },
   touchToAdd: { en: 'Touch pictures in the library, or drag them here', fr: 'Touchez des images dans la bibliothèque ou glissez-les ici', ar: 'المس صورًا في المكتبة أو اسحبها إلى هنا' },
-  empty: { en: 'Nothing chosen', fr: 'Rien de choisi', ar: 'لم يُختر شيء' },
   tileHelp: { en: '{name}, picture {n} of {count}. Arrow keys move it, Delete removes it.', fr: '{name}, image {n} sur {count}. Les flèches la déplacent, Suppr la retire.', ar: '{name}، الصورة {n} من {count}. تحرّكها مفاتيح الأسهم، ويزيلها مفتاح Delete.' },
   tileMoved: { en: '{name} is now number {n}', fr: '{name} est maintenant numéro {n}', ar: '{name} الآن رقم {n}' },
   tileRemoved: { en: '{name} removed', fr: '{name} : image retirée', ar: 'أُزيلت: {name}' },
@@ -78,7 +76,11 @@ export const S = defineStrings('studio.editor', {
 
   // Words
   instruction: { en: 'What the child is asked to do', fr: 'Ce que l’on demande à l’enfant', ar: 'ما يُطلب من الطفل' },
-  instructionHelp: { en: 'Leave it empty to use the words of the game.', fr: 'Laissez vide pour garder la consigne du jeu.', ar: 'اترك الحقل فارغًا لاستخدام تعليمات اللعبة نفسها.' },
+  instructionHelp: {
+    en: 'Leave it empty to use the words of the game. What changes in every round, such as how many eggs, the companion adds to your words.',
+    fr: 'Laissez vide pour garder la consigne du jeu. Ce qui change à chaque manche, comme le nombre d’œufs, le compagnon l’ajoute à vos mots.',
+    ar: 'اترك الحقل فارغًا لاستخدام تعليمات اللعبة نفسها. أما ما يتغيّر في كل جولة، مثل عدد البيض، فيضيفه الرفيق إلى كلماتك.',
+  },
   voice: { en: 'Your voice', fr: 'Votre voix', ar: 'صوتك' },
   voiceText: { en: 'Children hear it in your voice.', fr: 'Les enfants entendront votre voix.', ar: 'يسمع الأطفال النص بصوتك.' },
   record: { en: 'Record', fr: 'Enregistrer la voix', ar: 'تسجيل' },
@@ -127,6 +129,7 @@ export const S = defineStrings('studio.editor', {
   attempts: { en: 'Tries in each round', fr: 'Essais par manche', ar: 'المحاولات في كل جولة' },
   asManyAsNeeded: { en: 'As many as needed', fr: 'Autant qu’il en faut', ar: 'بقدر الحاجة' },
   attemptsHelp: { en: 'After the last try the answer is shown kindly.', fr: 'Après le dernier essai, le jeu montre gentiment la réponse.', ar: 'بعد آخر محاولة تظهر الإجابة بلطف.' },
+  attemptsHelpPlay: { en: 'After the last try the next round begins.', fr: 'Après le dernier essai, la manche suivante commence.', ar: 'بعد آخر محاولة تبدأ الجولة التالية.' },
   hintsOn: { en: 'Hints', fr: 'Indices', ar: 'التلميحات' },
   hintsHelp: { en: 'Children can ask for help.', fr: 'Les enfants peuvent demander de l’aide.', ar: 'يستطيع الأطفال طلب المساعدة.' },
   shuffle: { en: 'Mix the order', fr: 'Mélanger l’ordre', ar: 'خلط الترتيب' },

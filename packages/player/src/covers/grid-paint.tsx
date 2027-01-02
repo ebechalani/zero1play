@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 /** Light, base and deep. */
 const COLOURS: Record<string, [string, string, string]> = {
@@ -130,14 +130,19 @@ const Mosaic = () => (
 
 const DRAWINGS: Record<string, () => ReactNode> = { free: Free, copy: Copy, pictures: Pictures, mirror: Mirror, mosaic: Mosaic };
 
+/** What the round window of an island shows of each. */
+const LOOKS = new Map<() => ReactNode, { x: number; width: number }>([[Free, { x: 64, width: 84 }], [Copy, { x: 62, width: 104 }], [Pictures, { x: 62, width: 106 }], [Mirror, { x: 60, width: 84 }], [Mosaic, { x: 60, width: 80 }]]);
+
 function Cover({ config }: CoverProps) {
   const { mode, motifs } = config as { mode?: string; motifs?: string };
   const Drawing = DRAWINGS[mode === 'copy' && motifs === 'pictures' ? motifs : (mode ?? 'copy')] ?? Copy;
   return (
-    <Scene>
-      <Colours />
-      <Drawing />
-    </Scene>
+    <Look {...LOOKS.get(Drawing)}>
+      <Scene>
+        <Colours />
+        <Drawing />
+      </Scene>
+    </Look>
   );
 }
 

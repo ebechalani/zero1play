@@ -1,6 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { useEnding, useStageSize, type StageProps } from '@zero1/engine-sdk';
-import { useLocale } from '@zero1/i18n';
+import { heard, useEnding, useLater, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import './crane.css';
 import type { CraneConfig, CraneRound } from './logic.ts';
 import { Pad } from './Pad.tsx';
@@ -14,28 +13,22 @@ import { Yard } from './Yard.tsx';
 const ARROWS: Record<string, Direction> = { ArrowUp: 'up', ArrowRight: 'right', ArrowDown: 'down', ArrowLeft: 'left' };
 /** Somebody types there, or chooses in a menu. The crane does not listen then. */
 const BUSY = 'input, select, textarea, [contenteditable], [role="slider"], [role="dialog"], [role="menu"], [role="radiogroup"], dialog';
-/** Milliseconds to look at a yard that is like the plan. */
-const LOOK = 1000;
+/** Milliseconds from the sound of the last thing to the last word. */
+const LOOK = 450;
 
 /** A yard with a crane, the plan beside it, and a joystick. Left is left in every language. */
 export function Stage({ round, env, api }: StageProps<CraneConfig, CraneRound>) {
-  const { t } = useLocale();
   const stage = useRef<HTMLDivElement>(null);
   const { width, height } = useStageSize(stage);
   const crane = useCrane({ round, env, api });
   const { isDone, held, motion, advice } = crane;
 
   const [isSeen, setSeen] = useState(false);
-  useEffect(() => {
-    if (!isDone) return;
-    const timer = setTimeout(() => setSeen(true), LOOK / env.speed);
-    return () => clearTimeout(timer);
-  }, [isDone, env.speed]);
+  const { later } = useLater(env.held);
   useEnding(isDone, isSeen, env, api);
-  const tellEnd = useEffectEvent(() => api.announce(t(S.done)));
-  useEffect(() => {
-    if (isDone) tellEnd();
-  }, [isDone]);
+  // After a shown solution it is said as well: whoever cannot read has to hear what there was to see.
+  const tellEnd = useEffectEvent(() => later(() => void heard(api.say(S.done), env.speed).then(() => later(() => setSeen(true), 0)), LOOK / env.speed));
+  useEffect(() => (isDone ? tellEnd() : undefined), [isDone]);
 
   /** After a thing has arrived, a key that is still held down must not move the next one. */
   const mustLetGo = useRef(false);
@@ -68,7 +61,7 @@ export function Stage({ round, env, api }: StageProps<CraneConfig, CraneRound>) 
     crane.send(thing);
   };
   return (
-    <div ref={stage} className="cr-stage" dir="ltr" data-calm={env.reducedMotion || undefined} data-done={isDone || undefined} style={{ '--z1-speed': env.speed } as CSSProperties}>
+    <div ref={stage} className="cr-stage" dir="ltr" data-calm={env.reducedMotion || undefined} data-still={env.held || undefined} data-done={isDone || undefined} style={{ '--z1-speed': env.speed } as CSSProperties}>
       {room && (
         <>
           <Yard round={round} env={env} api={api} crane={crane} box={room.yard} cell={room.cell} />

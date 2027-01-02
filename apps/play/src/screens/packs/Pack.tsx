@@ -9,8 +9,8 @@ import { explainFileError } from '../../app/importing.ts';
 import { useGo } from '../../app/navigation.ts';
 import { paths } from '../../app/paths.ts';
 import { useMusic } from '../../app/sound.ts';
-import { ActivityCards, LessonCard, StoryCard } from '../../parts/ActivityCards.tsx';
-import { packActivities, pathOf, useLibraryContent, useReadyLessons } from '../../parts/activities.ts';
+import { ActivityCards } from '../../parts/ActivityCards.tsx';
+import { asGame, asLesson, asStory, packActivities, pathOf, useLibraryContent, useReadyLessons } from '../../parts/activities.ts';
 import { usePlayer } from '../../parts/players.ts';
 import { ScreenHead } from '../../parts/ScreenHead.tsx';
 import { shareOf } from './DownloadBar.tsx';
@@ -158,16 +158,13 @@ function Content({ pack: { id: packId, manifest } }: { pack: InstalledPack }) {
   const lang = usePlayLang();
   const attempts = useProgress((state) => state.attempts);
   const stops = pathOf(packActivities(library, packId, lang), attempts);
-  const from = paths.pack(packId);
   const lessons = useReadyLessons().filter(({ lesson }) => manifest.sequences.some(({ id }) => id === lesson.id));
   const stories = library.missions().filter((story) => story.status === 'published' && manifest.missions.some(({ id }) => id === story.id));
-  return (
-    <ActivityCards className="pack-games" items={stops} from={from}>
-      {stories.map((story) => (
-        <StoryCard key={story.id} story={story} from={from} />
-      ))}
-      {/* The big button above plays the only lesson already. */}
-      {lessons.length > 1 && lessons.map(({ lesson, activities }) => <LessonCard key={lesson.id} lesson={lesson} activities={activities} from={from} />)}
-    </ActivityCards>
-  );
+  const all = [
+    ...stories.map(asStory),
+    // The big button above plays the only lesson already.
+    ...(lessons.length > 1 ? lessons.map(({ lesson, activities }) => asLesson(lesson, activities)) : []),
+  ];
+  const items = [...all.map((one) => ({ ...one, isNew: false })), ...stops.map(({ activity, isNew }) => ({ ...asGame(activity), isNew }))];
+  return <ActivityCards className="pack-games" items={items} from={paths.pack(packId)} />;
 }

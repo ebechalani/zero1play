@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { canChangeLevel, chooseLevel, scoreSession, starsByLevel, stepLevel, type Activity, type Difficulty, type KeptPicture, type PlayResult, type Profile, type Reward } from '@zero1/core';
+import { canChangeLevel, chooseLevel, hasLevels, isFree, scoreSession, starsByLevel, stepLevel, type Activity, type Difficulty, type KeptPicture, type PlayResult, type Profile, type Reward } from '@zero1/core';
 import { useLocale } from '@zero1/i18n';
 import { Completion, Player } from '@zero1/player';
 import { useApp, usePlayLang } from '@zero1/runtime';
@@ -60,12 +60,14 @@ function Run({ activity, back, onBack, next, onDone, player, level, onAgain }: R
   const lang = usePlayLang();
   const settings = usePlayerSettings();
   const [muted, setMuted] = useMuted();
-  const mayChoose = canChangeLevel(activity, player);
-  const [difficulty] = useState(() => level ?? chooseLevel({ activity, attempts: app.progress.getState().attempts, profile: player }).difficulty);
+  const isFreePlay = isFree(activity, app.engines);
+  const mayChange = canChangeLevel(activity, player, isFreePlay);
+  const mayChoose = mayChange && hasLevels(activity, app.engines);
+  const [difficulty] = useState(() => level ?? chooseLevel({ activity, attempts: app.progress.getState().attempts, profile: player, isFree: isFreePlay }).difficulty);
   const [resume] = useState(() => {
     const begun = level === null ? app.progress.session(activity.id) : null;
     // A grown-up may have chosen another level since then, and that always wins.
-    return begun && (mayChoose || begun.difficulty === difficulty) ? begun : null;
+    return begun && (mayChange || begun.difficulty === difficulty) ? begun : null;
   });
   const [stars] = useState(() => starsByLevel(app.progress.getState().attempts, activity.id));
   const [prize, setPrize] = useState<Prize | null>(null);
@@ -90,6 +92,12 @@ function Run({ activity, back, onBack, next, onDone, player, level, onAgain }: R
     );
     pictures.current.push(saved);
     return saved;
+  };
+
+  /** Once more at another level. Free play has no end that would be kept, so its level is kept at once. */
+  const playAt = (wanted: Difficulty) => {
+    if (isFreePlay) app.profiles.update(player.id, ({ freeLevels }) => ({ freeLevels: { ...freeLevels, [activity.id]: wanted } })).catch((error: unknown) => console.error('The level could not be kept.', error));
+    onAgain(wanted);
   };
 
   const finish = async (result: PlayResult) => {
@@ -137,7 +145,7 @@ function Run({ activity, back, onBack, next, onDone, player, level, onAgain }: R
               onChoose: (wanted) => {
                 // The game that was begun is not continued at another level.
                 app.progress.dropSession(activity.id).catch((error: unknown) => console.error('An old game could not be forgotten.', error));
-                onAgain(wanted);
+                playAt(wanted);
               },
             }
           : null
@@ -155,7 +163,7 @@ function Run({ activity, back, onBack, next, onDone, player, level, onAgain }: R
             next={next && { title: next.activity.title, onPlay: next.onPlay }}
             onCertificate={prize.certificate ? () => void go(paths.certificate(prize.certificate!, paths.world(prize.certificate!)), { replace: true }) : undefined}
             onAgain={() => onAgain()}
-            higher={mayChoose && prize.level < 3 && (prize.stars ?? 3) >= 2 ? { level: stepLevel(prize.level, 1), onPlay: () => onAgain(stepLevel(prize.level, 1)) } : null}
+            higher={mayChoose && prize.level < 3 && (prize.stars ?? 3) >= 2 ? { level: stepLevel(prize.level, 1), onPlay: () => playAt(stepLevel(prize.level, 1)) } : null}
             onBack={onBack}
             back={back}
           />

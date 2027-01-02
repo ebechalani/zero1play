@@ -55,6 +55,18 @@
   .certificate-waiting { grid-row: 1 / -1; }
   .certificate-waiting > .z1-bubble { font-size: 1.375rem; }
 }
+/* The largest letters on a phone: the words are more important than the one who says them. */
+@container me (width < 19rem) and (orientation: portrait) {
+  .certificate-waiting { align-items: safe center; align-self: stretch; min-height: 0; margin-inline: -0.75rem; padding: 2.5rem 0.75rem 0.75rem; overflow-y: auto; }
+  .certificate-waiting > .certificate-friend, .certificate-waiting > .z1-bubble::before, .certificate-waiting > .z1-bubble::after { display: none; }
+  .certificate-waiting > .z1-bubble { margin-inline-start: 0; font-size: 1.25rem; }
+}
+/* On a phone, the button for listening sits on the corner of the bubble, so that no word stands alone beside it. */
+@container me (width < 27rem) and (orientation: portrait) {
+  .certificate-waiting .z1-bubble-flow { padding-top: 0.5rem; overflow: visible; }
+  .certificate-waiting .z1-bubble-listen { position: absolute; top: -2.25rem; inset-inline-end: -0.25rem; }
+  .certificate-waiting > .certificate-friend { flex: none; width: 5rem; }
+}
 /* A phone on its side. */
 @container me (height < 480px) and (orientation: landscape) {
   .dressing-page.certificate-room { grid-template: minmax(0, 1fr) / auto minmax(0, 1fr); gap: 1rem; padding: 0.75rem; padding-inline-start: 5rem; }

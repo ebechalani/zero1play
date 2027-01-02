@@ -408,6 +408,10 @@
   }
 
   /* Nothing moves by itself: the hand holds the pulled ball, and the arrow is there. */
+  /* Behind an open menu. */
+  .fb-stage[data-still] :is(.fb-side, .fb-tip circle) {
+    animation-play-state: paused !important;
+  }
   .fb-invite[data-calm] :is(svg, .fb-invite-pull, .fb-invite-ring),
   .fb-board[data-calm] :is(.fb-side, .fb-fan, .fb-tip circle, .fb-plate b) {
     animation: none;

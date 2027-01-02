@@ -1,6 +1,10 @@
 import { defineStrings } from '@zero1/i18n';
 
 export const S = defineStrings('drag-drop', {
+  /** Said with a hint. The places glow or turn pale at the same moment. */
+  either: { en: '{thing}. Here or there?', fr: '{thing}. Ici ou là ?', ar: '{thing}. هُنَا أَمْ هُنَاكَ؟' },
+  here: { en: '{thing}. Here!', fr: '{thing}. Ici !', ar: '{thing}. هُنَا!' },
+
   aside: { en: 'This picture has no place here. Let it rest.', fr: 'Cette image n’a pas de place ici. Laisse-la se reposer.', ar: 'لَيْسَ لِهٰذِهِ الصُّورَةِ مَكَانٌ هُنَا. لِنَتْرُكْهَا تَسْتَرِيح.' },
   /* Only heard, by children who use a screen reader. */
   shadow: { en: '{name}, shadow', fr: '{name}, ombre', ar: '{name}، ظِلّ' },

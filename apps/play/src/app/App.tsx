@@ -2,7 +2,8 @@ import { useState, type ReactNode } from 'react';
 import { RouterProvider } from 'react-router/dom';
 import { AudioProvider } from '@zero1/audio';
 import { LibraryProvider } from '@zero1/engine-sdk';
-import { AppProvider, useActiveProfile, type Zero1App } from '@zero1/runtime';
+import { PlayLanguage } from '@zero1/player/play-language.ts';
+import { AppProvider, useActiveProfile, usePlayLang, type Zero1App } from '@zero1/runtime';
 import { StudioProvider } from '@zero1/studio';
 import { SoundFeedbackProvider, UiProvider } from '@zero1/ui';
 import { usePlayerSettings } from '../parts/players.ts';
@@ -41,7 +42,7 @@ function Studio({ app, children }: { app: Zero1App; children: ReactNode }) {
   const companion = useActiveProfile()?.companion;
   return (
     <StudioProvider engines={app.engines} notes={app.notes} storeFile={app.workshop.storeFile} playerSettings={playerSettings} companion={companion}>
-      {children}
+      <PlayLanguage value={usePlayLang()}>{children}</PlayLanguage>
     </StudioProvider>
   );
 }

@@ -1,0 +1,138 @@
+// What a teacher can choose.
+import type { SettingSpec } from '@zero1/core';
+import { setLevel } from '../kit/config.ts';
+import { text } from '../kit/pictures.ts';
+import type { TraceConfig } from './logic.ts';
+import { ARABIC, ARABIC_SIGNS, DIGITS, LETTERS, type ArabicLetter } from './signs.ts';
+
+const options = <T extends string>(signs: readonly T[], label: (sign: T) => string) => signs.map((value) => ({ value, label: text(label(value), label(value), label(value)) }));
+const ALL = text('None chosen means all of them.', 'Sans choix de votre part, tout est utilisé.', 'إن لم تختر شيئًا استعملت كلها.');
+
+export const SETTINGS: SettingSpec<TraceConfig>[] = [
+  {
+    id: 'mode',
+    type: 'choice',
+    label: text('What children trace', 'Ce que les enfants tracent', 'ما يتتبعه الأطفال'),
+    options: [
+      { value: 'lines', label: text('Paths', 'Des chemins', 'طرق') },
+      { value: 'shapes', label: text('Shapes', 'Des formes', 'أشكال') },
+      { value: 'letters', label: text('Letters', 'Des lettres', 'حروف') },
+      { value: 'digits', label: text('Numbers', 'Des chiffres', 'أرقام') },
+    ],
+    get: (config) => config.mode,
+    set: (config, mode) => ({ ...config, mode: mode as TraceConfig['mode'] }),
+  },
+  {
+    id: 'letterCase',
+    type: 'choice',
+    label: text('English and French letters', 'Lettres françaises et anglaises', 'الحروف الإنكليزية والفرنسية'),
+    visible: ({ mode }) => mode === 'letters',
+    options: [
+      { value: 'small', label: text('Small letters', 'Minuscules', 'حروف صغيرة') },
+      { value: 'capitals', label: text('Capital letters', 'Majuscules', 'حروف كبيرة') },
+      { value: 'both', label: text('Both', 'Les deux', 'كلتاهما') },
+    ],
+    get: (config) => config.letterCase,
+    set: (config, letterCase) => ({ ...config, letterCase: letterCase as TraceConfig['letterCase'] }),
+  },
+  {
+    id: 'latin',
+    type: 'multi',
+    label: text('Which letters in English and French', 'Quelles lettres en français et en anglais', 'الحروف في الإنكليزية والفرنسية'),
+    help: ALL,
+    visible: ({ mode }) => mode === 'letters',
+    options: options([...LETTERS].sort(), (letter) => letter),
+    get: (config) => config.latin,
+    set: (config, latin) => ({ ...config, latin }),
+  },
+  {
+    id: 'accents',
+    type: 'toggle',
+    label: text('Also é, è, à and ç in French', 'Aussi é, è, à et ç', 'أيضًا é وè وà وç في الفرنسية'),
+    visible: ({ mode, letterCase }) => mode === 'letters' && letterCase !== 'capitals',
+    get: (config) => config.accents,
+    set: (config, accents) => ({ ...config, accents }),
+  },
+  {
+    id: 'arabic',
+    type: 'multi',
+    label: text('Which letters in Arabic', 'Quelles lettres en arabe', 'الحروف في العربية'),
+    help: ALL,
+    visible: ({ mode }) => mode === 'letters',
+    options: options(ARABIC, (letter) => ARABIC_SIGNS[letter]),
+    get: (config) => config.arabic,
+    set: (config, arabic) => ({ ...config, arabic: arabic as ArabicLetter[] }),
+  },
+  {
+    id: 'forms',
+    type: 'toggle',
+    level: true,
+    label: text('Arabic letters also as inside a word', 'Lettres arabes aussi comme dans un mot', 'الحروف العربية أيضًا كما في الكلمة'),
+    help: text('At the beginning, in the middle and at the end.', 'Au début, au milieu et à la fin.', 'في أول الكلمة ووسطها وآخرها.'),
+    visible: ({ mode }) => mode === 'letters',
+    get: (config, level) => config.levels[level].forms,
+    set: (config, forms, level) => setLevel(config, level, { forms }),
+  },
+  {
+    id: 'digits',
+    type: 'multi',
+    label: text('Which numbers', 'Quels chiffres', 'الأرقام'),
+    help: ALL,
+    visible: ({ mode }) => mode === 'digits',
+    options: options(DIGITS, (digit) => digit),
+    get: (config) => config.digits,
+    set: (config, digits) => ({ ...config, digits }),
+  },
+  {
+    id: 'shapes',
+    type: 'multi',
+    label: text('Which shapes', 'Quelles formes', 'الأشكال'),
+    help: text('None chosen means that they fit the level.', 'Sans choix de votre part, elles suivent le niveau.', 'إن لم تختر شيئًا ناسبت المستوى.'),
+    visible: ({ mode }) => mode === 'shapes',
+    options: [
+      { value: 'circle', label: text('Circle', 'Cercle', 'دائرة') },
+      { value: 'square', label: text('Square', 'Carré', 'مربع') },
+      { value: 'triangle', label: text('Triangle', 'Triangle', 'مثلث') },
+      { value: 'rectangle', label: text('Rectangle', 'Rectangle', 'مستطيل') },
+      { value: 'heart', label: text('Heart', 'Cœur', 'قلب') },
+      { value: 'star', label: text('Star', 'Étoile', 'نجمة') },
+      { value: 'house', label: text('House', 'Maison', 'بيت') },
+      { value: 'spiral', label: text('Spiral', 'Spirale', 'شكل حلزوني') },
+    ],
+    get: (config) => config.shapes,
+    set: (config, shapes) => ({ ...config, shapes: shapes as TraceConfig['shapes'] }),
+  },
+  {
+    id: 'lines',
+    type: 'multi',
+    label: text('Which paths', 'Quels chemins', 'الطرق'),
+    help: text('None chosen means that they fit the level.', 'Sans choix de votre part, ils suivent le niveau.', 'إن لم تختر شيئًا ناسبت المستوى.'),
+    visible: ({ mode }) => mode === 'lines',
+    options: [
+      { value: 'straight', label: text('Straight', 'Tout droit', 'مستقيم') },
+      { value: 'slope', label: text('Uphill', 'En montée', 'صاعد') },
+      { value: 'hill', label: text('Hill', 'Colline', 'تلة') },
+      { value: 'wave', label: text('Wave', 'Vague', 'موجة') },
+      { value: 'waves', label: text('Waves', 'Vagues', 'أمواج') },
+      { value: 'zigzag', label: text('Zigzag', 'Zigzag', 'متعرج') },
+      { value: 'stairs', label: text('Stairs', 'Escalier', 'درج') },
+      { value: 'loop', label: text('Loop', 'Boucle', 'حلقة') },
+      { value: 'bounce', label: text('Bouncing ball', 'Balle qui rebondit', 'كرة قافزة') },
+      { value: 'loops', label: text('Loops', 'Boucles', 'حلقات') },
+      { value: 'castle', label: text('Castle wall', 'Muraille', 'سور القلعة') },
+      { value: 'spiral', label: text('Spiral', 'Spirale', 'حلزون') },
+    ],
+    get: (config) => config.lines,
+    set: (config, lines) => ({ ...config, lines: lines as TraceConfig['lines'] }),
+  },
+  {
+    id: 'rounds',
+    type: 'number',
+    level: true,
+    label: text('Rounds', 'Manches', 'الجولات'),
+    min: 1,
+    max: 20,
+    get: (config, level) => config.levels[level].rounds,
+    set: (config, rounds, level) => setLevel(config, level, { rounds }),
+  },
+];

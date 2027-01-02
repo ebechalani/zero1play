@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useEnding, type KeptPicture, type StageProps } from '@zero1/engine-sdk';
+import { useEnding, useLater, type KeptPicture, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { S } from './strings.ts';
 
@@ -25,13 +25,14 @@ export function useFinish({ env, api }: Pick<StageProps, 'env' | 'api'>, isMade:
   const framed = useRef<Element>(null);
   const [tooEarly, setTooEarly] = useState(0);
   const hasEnded = useRef(false);
+  const { later } = useLater(env.held);
 
   const finish = (sheet: Element | null) => {
     if (!sheet || env.paused || hasEnded.current) return;
     if (!isMade) {
       setTooEarly(tooEarly + 1);
       api.sfx('bump');
-      api.announce(t(S.empty));
+      void api.say(S.empty);
       return;
     }
     hasEnded.current = true;
@@ -43,12 +44,12 @@ export function useFinish({ env, api }: Pick<StageProps, 'env' | 'api'>, isMade:
   };
   useEffect(() => {
     if (!isFramed) return;
-    const timer = setTimeout(() => setSeen(true), LOOK / env.speed);
-    return () => clearTimeout(timer);
-  }, [isFramed, env.speed]);
+    return later(() => setSeen(true), LOOK / env.speed);
+  }, [isFramed, later, env.speed]);
   useEffect(() => {
     if (!isFramed) return;
-    const made = pictureOf(framed.current!);
+    // A moment later: what another finger still held has to be on the paper as well.
+    const made = Promise.resolve(framed.current!).then(pictureOf);
     // Whoever leaves in this moment has painted the picture all the same.
     api.keep(made);
     const goOn = () => setKept(true);

@@ -14,7 +14,7 @@ const SILENT_MS = 2500;
 
 /** The faces of a character, tried out in a scene. */
 export function Faces({ data, onChange }: { data: Resource; onChange: Change }) {
-  const { t, lang } = useLocale();
+  const { t, spoken, lang } = useLocale();
   const audio = useAudio();
   const isSpeaking = useSpeaking();
   const library = useLibrary();
@@ -34,7 +34,7 @@ export function Faces({ data, onChange }: { data: Resource; onChange: Change }) 
     setShown(face);
   };
   const talk = async () => {
-    if ((await audio.say(t(data.name) || t(FACES[shown]), lang)) !== 'none') return;
+    if ((await audio.say(spoken(data.name) || spoken(FACES[shown]), lang)) !== 'none') return;
     setIsMiming(true);
     setTimeout(() => setIsMiming(false), SILENT_MS);
   };

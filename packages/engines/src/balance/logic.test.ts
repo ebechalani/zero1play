@@ -1,10 +1,11 @@
 import { createRng, EMPTY_CATALOG, type Difficulty, type PlanContext } from '@zero1/core';
 import { phraseProblems } from '@zero1/i18n';
+import games from '@zero1/content/activities/games/balance.ts';
 import { describe, expect, it } from 'vitest';
 import { distance, HOLE, nearest, placeOf, placesOf, readBoard, WALL, BALL, wayTo, type Board, type Point } from './board.ts';
 import { NUMBER_BOARDS, ROLL_BOARDS } from './boards.ts';
 import { planBoard, seen, seenWay, wayOnBoard, type View } from './layout.ts';
-import { balance, BOARDS_OF_A_KIND, COUNTINGS, ROOM, rowOf } from './logic.ts';
+import { balance, BOARDS_OF_A_KIND, COUNTINGS, ROOM, rowOf, WITH_BRIDGE, WITH_GATE } from './logic.ts';
 import { fly } from './pilot.ts';
 import { S } from './strings.ts';
 import { downIn, leanOf } from './tilt.ts';
@@ -329,6 +330,24 @@ describe('the rounds', () => {
   it('level 1 goes on counting from round to round, up to ten', () => {
     const rounds = balance.plan(config({ mode: 'numbers' }), context(1, 4));
     expect(rounds.flatMap(({ row }) => row)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  });
+  it('are another game in every activity and on every level, and keep the promise of the title', () => {
+    const levelsOf = (id: string) => {
+      const { levels } = config({ ...games.find((game) => game.id === id)!.preset });
+      return LEVELS.map((level) => `${levels[level].boards} ${levels[level].pace}`);
+    };
+    const [garden, holes] = [levelsOf('the-tilting-garden'), levelsOf('mind-the-holes')];
+    expect(new Set([...garden, ...holes]).size).toBe(6);
+    for (const kind of holes) expect(kind).not.toMatch(/^wide/);
+    for (const { board, index } of rolls.slice(BOARDS_OF_A_KIND)) expect(board.holes.length, `board ${index}`).toBeGreaterThan(1);
+  });
+  it('say what has to be done on this board', () => {
+    expect(rolls.filter(({ board }) => board.gate).map(({ index }) => index)).toEqual(WITH_GATE);
+    expect(rolls.filter(({ board }) => board.waters.length > 0 && !board.gate).map(({ index }) => index)).toEqual(WITH_BRIDGE);
+    const said = (board: number) => balance.instructions(config(), 3, { board, mirrored: false, row: [], spots: [] }).en;
+    expect(said(16)).toContain('open the gate');
+    expect(said(18)).toContain('bridge');
+    expect(said(17)).toContain('holes');
   });
   it('speak to every child', () => {
     for (const phrase of Object.values(S)) expect(phraseProblems(phrase), phrase.en).toEqual([]);

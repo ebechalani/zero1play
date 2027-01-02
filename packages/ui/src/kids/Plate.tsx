@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cx } from '../lib/cx.ts';
+import { Words } from '../lib/Words.tsx';
 import type { ToyColor } from './ToyButton.tsx';
 
 export interface PlateProps {
@@ -17,7 +18,9 @@ export function Plate({ children, color = 'wood', size = 'lg', level, id, classN
   const Tag = level ? (`h${level}` as const) : 'div';
   return (
     <Tag id={id} className={cx('z1-paint z1-plate', className)} data-paint={color} data-size={size}>
-      <span>{children}</span>
+      <span>
+        <Words>{children}</Words>
+      </span>
     </Tag>
   );
 }

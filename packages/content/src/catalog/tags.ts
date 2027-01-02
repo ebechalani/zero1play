@@ -61,7 +61,7 @@ const WORDS: Record<string, readonly [fr: string, ar: string]> = {
   vehicle: ['véhicule', 'مركبة'], transport: ['transport', 'مواصلات'], travel: ['voyage', 'سفر'], road: ['route', 'طريق'], drive: ['conduire', 'قيادة'], automobile: ['automobile', 'سيارة'], 'school bus': ['bus scolaire', 'باص المدرسة'],
   passengers: ['passagers', 'ركاب'], bike: ['vélo', 'دراجة'], cycling: ['cyclisme', 'ركوب الدراجة'], railway: ['chemin de fer', 'سكة حديد'], rails: ['rails', 'سكة'], station: ['gare', 'محطة'],
   plane: ['avion', 'طائرة'], aeroplane: ['aéroplane', 'طائرة'], airport: ['aéroport', 'مطار'], flying: ['voler', 'طيران'], ship: ['navire', 'سفينة'], sailing: ['navigation', 'إبحار'],
-  rotor: ['rotor', 'مروحة'], rescue: ['sauvetage', 'إنقاذ'], lorry: ['poids lourd', 'شاحنة'], 'dump truck': ['camion-benne', 'شاحنة قلابة'], load: ['chargement', 'حمولة'], emergency: ['urgence', 'طوارئ'],
+  diving: ['plongée', 'غوص'], rotor: ['rotor', 'مروحة'], rescue: ['sauvetage', 'إنقاذ'], lorry: ['poids lourd', 'شاحنة'], 'dump truck': ['camion-benne', 'شاحنة قلابة'], load: ['chargement', 'حمولة'], emergency: ['urgence', 'طوارئ'],
   hospital: ['hôpital', 'مستشفى'], doctor: ['médecin', 'طبيب'], siren: ['sirène', 'صفارة إنذار'], 'fire engine': ['camion de pompiers', 'سيارة إطفاء'], firefighter: ['pompier', 'إطفائي'],
   ladder: ['échelle', 'سلم'], farmer: ['fermier', 'مزارع'], 'road safety': ['sécurité routière', 'السلامة المرورية'], crossing: ['traverser', 'عبور'], 'traffic sign': ['panneau routier', 'إشارة مرور'],
   directions: ['directions', 'اتجاهات'], north: ['nord', 'شمال'], needle: ['aiguille', 'إبرة'], treasure: ['trésor', 'كنز'], camping: ['camping', 'تخييم'], adventure: ['aventure', 'مغامرة'],

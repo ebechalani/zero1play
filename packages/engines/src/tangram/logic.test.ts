@@ -11,7 +11,7 @@ import { PICTURE } from './pictures.ts';
 import { covers, matches, placed, puzzleOf, type Puzzle } from './puzzle.ts';
 import { linesIn, solve } from './solve.ts';
 import { NAMES } from './strings.ts';
-import { advise, deal, flipped, isFull, isPossible, layDown, meantPlace, openPlaces, put, snap, turned, type Table } from './table.ts';
+import { advise, deal, flipped, isFull, isPossible, layDown, meantPlace, openPlaces, put, snap, turned, type Table, wayToEnd } from './table.ts';
 
 const figures = Object.keys(FIGURES) as FigureId[];
 const pictures = Object.keys(PICTURES) as PictureId[];
@@ -271,6 +271,23 @@ it('says what is asked for on each level', () => {
   const said = (preset: object) => ([1, 2, 3] as const).map((level) => tangram.instructions(tangram.schema.parse(preset), level).en ?? '');
   expect(new Set(said({})).size).toBe(2);
   expect(said({ mode: 'first' }).map((sentence) => sentence.includes('left over'))).toEqual([false, false, true]);
+});
+
+it('warns a teacher whose choice brings other pictures than it says', () => {
+  const warnings = (preset: object) => tangram.validate!(tangram.schema.parse(preset), { resource: () => undefined, catalog: EMPTY_CATALOG } as never).length;
+  expect(warnings({})).toBe(0);
+  expect(warnings({ themes: [] })).toBe(1);
+  // No animal has only two pieces.
+  expect(warnings({ mode: 'first', themes: ['animals'], levels: { 1: { pieces: 2 } } })).toBe(1);
+  expect(warnings({ mode: 'first', levels: { 1: { pieces: 2 } } })).toBe(0);
+});
+
+it('shows the solution piece by piece, from what lies there already', () => {
+  const puzzle = free('cat');
+  const start = lay(puzzle, deal(puzzle), own(puzzle).slice(0, 3));
+  const way = wayToEnd(puzzle, start);
+  expect(way.map((table) => Object.values(table).filter(({ on }) => on === 'figure').length)).toEqual([4, 5, 6, 7]);
+  expect(isFull(puzzle, way.at(-1)!)).toBe(true);
 });
 
 it('gives as many hints as somebody wants, except for the simple pictures', () => {

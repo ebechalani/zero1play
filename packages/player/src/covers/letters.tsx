@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Scene, type EngineCover } from './parts.tsx';
+import { useLocale } from '@zero1/i18n';
+import { ArabicLetter, Asking, Look, Scene, type EngineCover } from './parts.tsx';
 
 /** Light, middle, dark side. */
 type Paint = readonly [light: string, base: string, deep: string];
@@ -19,9 +20,12 @@ const SIGNS = {
   c: 'M4-3.6a5 5.5 0 1 0 0 7.2',
   m: 'M-5 5.5v-11L0 1.5 5-5.5v11',
 };
-const Sign = ({ of, size = 1, color = INK, width = 3 }: { of: keyof typeof SIGNS; size?: number; color?: string; width?: number }) => (
-  <path d={SIGNS[of]} transform={`scale(${size})`} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
-);
+/** In their places, so the first of them stands on the right. The fish and the sun have the last one in their Arabic names, too. */
+const ARABIC = { a: 'ت', b: 'ب', c: 'ا', m: 'م' };
+function Sign({ of, size = 1, color = INK, width = 3 }: { of: keyof typeof SIGNS; size?: number; color?: string; width?: number }) {
+  if (useLocale().lang === 'ar') return <g transform={`scale(${size})`}><ArabicLetter color={color}>{ARABIC[of]}</ArabicLetter></g>;
+  return <path d={SIGNS[of]} transform={`scale(${size})`} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />;
+}
 
 const Cube = ({ x, y, size = 20, turn = 0, paint, children }: { x: number; y: number; size?: number; turn?: number; paint: Paint; children: ReactNode }) => (
   <g transform={`translate(${x} ${y}) rotate(${turn})`}>
@@ -99,7 +103,7 @@ const Guess = () => (
     {[31, 50.3, 69.7, 89].map((x, i) => <rect key={x} x={x - 8.6} y="51" width="17.2" height="18" rx="4.5" fill={i === 2 ? '#F1DFBA' : '#FFFCF3'} />)}
     <g transform="translate(31 60)"><Sign of="b" /></g>
     <g transform="translate(50.3 60)"><Sign of="a" /></g>
-    <g transform="translate(69.7 60) scale(.9)"><path d="M-2.8-2.6c.2-4 6-4 5.7 0-.2 2.6-2.9 2.3-2.9 4.8M0 5.8v.1" fill="none" stroke="#8B5CF6" strokeWidth="2.8" strokeLinecap="round" /></g>
+    <g transform="translate(69.7 60) scale(.9)"><Asking><path d="M-2.8-2.6c.2-4 6-4 5.7 0-.2 2.6-2.9 2.3-2.9 4.8M0 5.8v.1" fill="none" stroke="#8B5CF6" strokeWidth="2.8" strokeLinecap="round" /></Asking></g>
     <g transform="translate(89 60)"><Sign of="c" /></g>
   </>
 );
@@ -137,15 +141,19 @@ const Build = () => (
 );
 
 const DRAWINGS: Record<string, () => ReactNode> = { missing: Missing, guess: Guess, 'in-word': InWord, build: Build };
+/** How much of them a round window shows. */
+const WIDTHS: Record<string, number> = { missing: 76, guess: 82, 'in-word': 76, build: 80 };
 
 export const cover: EngineCover = {
   icon: 'letters',
   Cover: ({ config }) => {
     const Drawing = DRAWINGS[config.mode] ?? Missing;
     return (
-      <Scene>
-        <Drawing />
-      </Scene>
+      <Look width={WIDTHS[config.mode]}>
+        <Scene>
+          <Drawing />
+        </Scene>
+      </Look>
     );
   },
 };

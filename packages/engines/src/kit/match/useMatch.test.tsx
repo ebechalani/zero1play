@@ -39,7 +39,10 @@ function table(options: Partial<MatchOptions<ReturnType<typeof startOf>, number>
     match: () => result.current,
     now: (change: Partial<StageEnv>) => act(() => rerender(change)),
     play: (move: number) => act(() => result.current.play(move)),
-    wait: (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms)),
+    /** In small steps, because React draws nothing new before an `act` is over. */
+    async wait(ms: number) {
+      for (let rest = ms; rest > 0; rest -= 250) await act(() => vi.advanceTimersByTimeAsync(Math.min(rest, 250)));
+    },
     do: (what: () => void) => act(what),
   };
 }
@@ -156,11 +159,54 @@ it('offers the same match again when the friend has won, and only the last one c
   expect(answers(hall)).toEqual([]);
   hall.do(() => hall.match().again());
   expect(hall.match()).toMatchObject({ count: 0, outcome: null, ending: null });
+  // The next match does not begin with the rest of the question.
+  expect(hall.api.say.mock.calls.at(-1)).toEqual(['']);
   await lose();
+  // There is no tip any more. Whoever asks for help hears the question once more.
+  const said = hall.api.say.mock.calls.length;
+  hall.now({ hint: 1 });
+  expect(hall.api.say.mock.calls.slice(said)).toEqual([hall.api.say.mock.calls[0]]);
   hall.do(() => hall.match().goOn());
   hall.do(() => hall.match().goOn());
   expect(answers(hall)).toEqual(['played true', 'not-lost false', 'won false']);
+  // With a single try the answer would be shown after "won false", if the round was not solved already.
+  expect(hall.api.markSolved.mock.invocationCallOrder[0]).toBeLessThan(hall.api.attempt.mock.invocationCallOrder[0]!);
   await hall.wait(10);
+  expect(hall.api.complete).toHaveBeenCalledTimes(1);
+});
+
+it('says again what a menu has cut off, and asks its question again in any case', async () => {
+  const hall = table(simple);
+  // Without the silence at the beginning of a match.
+  const said = () => (hall.api.say.mock.calls as unknown as string[][]).filter(([words]) => words !== '').length;
+  const menu = async () => {
+    hall.now({ paused: true, held: true });
+    await hall.wait(20_000);
+    hall.now({});
+  };
+  for (const move of [3, 4, 8]) {
+    hall.play(move);
+    await hall.wait(1000);
+  }
+  await hall.wait(8000);
+  expect(said()).toBe(1);
+  await menu();
+  expect(said()).toBe(2);
+  hall.do(() => hall.match().again());
+  for (const move of [6, 7]) {
+    hall.play(move);
+    await hall.wait(1000);
+  }
+  hall.play(8);
+  await hall.wait(1000);
+  expect(said()).toBe(3);
+  await menu();
+  expect(said()).toBe(4);
+  // The word of before the menu does not end the match in the middle of the new one.
+  await hall.wait(1000);
+  expect(hall.api.complete).not.toHaveBeenCalled();
+  await hall.wait(5000);
+  expect(said()).toBe(4);
   expect(hall.api.complete).toHaveBeenCalledTimes(1);
 });
 

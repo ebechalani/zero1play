@@ -1,7 +1,7 @@
 // The table with everything on it. Both games use it: things are dealt out by hand, or as a check.
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Resource } from '@zero1/core';
-import { DragPiece, DropTarget, Picture, usePress, type StageEnv } from '@zero1/engine-sdk';
+import { DragPiece, DropTarget, Picture, UNKNOWN, usePress, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { Friend, FriendPaints, LOOKS, Paws, type Mood } from './Friend.tsx';
 import { fitThings, heap, inGroups, insideOf, inRows, type Box, type Spot, type TablePlan } from './layout.ts';
@@ -253,7 +253,7 @@ function Hopping({ count, hellos, speed, isCalm, blinks, children, ...rest }: { 
 
 const Question = ({ at }: { at: Box }) => {
   const { t } = useLocale();
-  return <b className="share-question" style={{ ...placeAt(at), fontSize: at.height * 0.78 }} aria-hidden>{t(S.unknown)}</b>;
+  return <b className="share-question" style={{ ...placeAt(at), fontSize: at.height * 0.78 }} aria-hidden>{t(UNKNOWN)}</b>;
 };
 
 /** A number on a plate, on the platter or on the jar. */

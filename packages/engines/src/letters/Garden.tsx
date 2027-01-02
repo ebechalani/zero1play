@@ -24,7 +24,7 @@ const TUNE = [60, 64, 67, 72, 76, 79, 84, 88, 91, 96, 96, 96];
 /** A hidden word in a long trough. Every letter that is found lets its flower grow, every other one brings a small cloud. */
 export function Garden({ round, env, api }: StageProps<LettersConfig, GuessRound>) {
   const { t, n, lang, dir } = useLocale();
-  const letters = useMemo(() => lettersOf(round.word), [round.word]);
+  const letters = useMemo(() => lettersOf(t(round.word)), [round.word, t]);
   const resource = env.resource(round.resourceId);
   const [guesses, setGuesses] = useState<Guesses>(NOTHING);
   // Fast typing comes before the next picture on the screen.
@@ -47,6 +47,8 @@ export function Garden({ round, env, api }: StageProps<LettersConfig, GuessRound
 
   const finish = (after: Guesses) => {
     const isLucky = !isRaining(after);
+    // The word is found, whatever a teacher allows: with how many clouds is another question.
+    if (isLucky) api.markSolved();
     // Both are told at once: the word was found, and with how many clouds. The rain itself is no reproach, so nothing sounds.
     api.attempt({ question: 'word', correct: isLucky, resourceId: round.resourceId, quiet: !isLucky });
     api.attempt({ question: 'clouds', correct: isLucky && after.misses < FEW, resourceId: round.resourceId, quiet: true });

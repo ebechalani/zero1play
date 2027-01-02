@@ -6,7 +6,8 @@ interface Course {
   mode?: string;
   robotId?: string | null;
   goalId?: string | null;
-  levels?: Record<string, { repeat?: boolean }>;
+  itemId?: string | null;
+  levels?: Record<string, { repeat?: boolean; items?: number }>;
 }
 
 /** Orders that lead from the robot to the goal, on the tiles between them. */
@@ -35,7 +36,7 @@ const Wheel = () => (
 
 function Cover({ config, show }: CoverProps) {
   const library = useLibrary();
-  const { mode, robotId, goalId, levels = {} } = config as Course;
+  const { mode, robotId, goalId, itemId, levels = {} } = config as Course;
   const robot = library.resource(robotId ?? CORE_CHARACTER);
   const goal = library.resource(goalId ?? '');
   const hero = robot ? show(robot) : <Icon name="robot" />;
@@ -65,10 +66,12 @@ function Cover({ config, show }: CoverProps) {
     );
   }
   const command: IconName = mode === 'debug' ? 'bug' : Object.values(levels).some(({ repeat }) => repeat) ? 'repeat' : 'forward';
+  // What the robot picks up lies on its way.
+  const item = mode === 'program' && levels[2]?.items ? library.resource(itemId ?? '') : undefined;
   return (
     <span className="z1-cover-grid" dir="ltr">
       <i />
-      <i />
+      <i>{show(item)}</i>
       <i>{target}</i>
       <i>{hero}</i>
       <i>

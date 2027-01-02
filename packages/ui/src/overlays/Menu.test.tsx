@@ -54,6 +54,15 @@ describe('Menu', () => {
     expect(focused()).toBe('Edit');
   });
 
+  it('keeps its place while it is scrolled itself, and follows its button when the page is', () => {
+    const { trigger } = openMenu();
+    const look = vi.spyOn(trigger, 'getBoundingClientRect');
+    fireEvent.scroll(screen.getByRole('menu'));
+    expect(look).not.toHaveBeenCalled();
+    fireEvent.scroll(document);
+    expect(look).toHaveBeenCalled();
+  });
+
   it('jumps to an item by typing, without minding accents', () => {
     openMenu([{ label: 'Étoiles', onSelect() {} }]);
     press('e');

@@ -1,4 +1,4 @@
-import { forLevel, type EngineLogic, type Rng, type SettingSpec } from '@zero1/core';
+import { forLevel, type ConfigIssue, type EngineLogic, type Rng, type SettingSpec } from '@zero1/core';
 import { z } from 'zod';
 import { setLevel, startingConfig, zLevels } from '../kit/config.ts';
 import { text } from '../kit/pictures.ts';
@@ -95,8 +95,8 @@ export const tangram: EngineLogic<TangramConfig, TangramRound> = {
         ? text('Fill the picture. Some pieces are left over.', 'Remplis l’image. Des pièces sont en trop.', 'نُكْمِلُ الصُّورَةَ. هُنَاكَ قِطَعٌ زَائِدَة.')
         : text('Put every piece in its place.', 'Mets chaque pièce à sa place.', 'نَضَعُ كُلَّ قِطْعَةٍ فِي مَكَانِهَا.');
     return turned
-      ? text('Turn the pieces and fill the figure.', 'Tourne les pièces et remplis la figure.', 'نُدِيرُ الْقِطَعَ وَنَمْلَأُ بِهَا الشَّكْل.')
-      : text('Fill the figure with all seven pieces.', 'Remplis la figure avec les sept pièces.', 'نَمْلَأُ الشَّكْلَ بِالْقِطَعِ السَّبْع.');
+      ? text('Turn the pieces and fill the big shape.', 'Tourne les pièces et remplis la grande forme.', 'نُدِيرُ الْقِطَعَ وَنَمْلَأُ بِهَا الشَّكْلَ الْكَبِير.')
+      : text('Fill the big shape with all seven pieces.', 'Remplis la grande forme avec les sept pièces.', 'نَمْلَأُ الشَّكْلَ الْكَبِيرَ بِالْقِطَعِ السَّبْع.');
   },
   resourceIds: () => [],
   slots: [],
@@ -161,7 +161,15 @@ export const tangram: EngineLogic<TangramConfig, TangramRound> = {
       set: (config, rounds, level) => setLevel(config, level, { rounds }),
     },
   ],
-  validate: () => [],
+  validate: (config) => {
+    const issues: ConfigIssue[] = [];
+    const warn = (en: string, fr: string, ar: string) => issues.push({ level: 'warning', message: text(en, fr, ar) });
+    if (config.themes.length === 0) warn('No kind of picture is chosen, so all of them appear.', 'Aucun type d’image n’est choisi : ils apparaissent donc tous.', 'لم تُختر أي مجموعة صور، لذلك تظهر كلها.');
+    const fewest = Math.min(...Object.values(PICTURES).filter(({ theme }) => config.themes.length === 0 || config.themes.includes(theme)).map(({ ease }) => ease));
+    if (isFirst(config) && ([1, 2, 3] as const).some((level) => config.levels[level].pieces < fewest))
+      warn(`The chosen pictures have at least ${fewest} pieces.`, `Les images choisies ont au moins ${fewest} pièces.`, `لا يقل عدد قطع الصور المختارة عن ${fewest}.`);
+    return issues;
+  },
 
   plan: (config, { difficulty, rules, rng }) => {
     const level = forLevel(config.levels, difficulty);

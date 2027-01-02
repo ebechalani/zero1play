@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Icon } from '@zero1/art';
-import { FitText, usePress } from '@zero1/engine-sdk';
+import { FitText, UNKNOWN, usePress } from '@zero1/engine-sdk';
 import { S } from './strings.ts';
 import type { CalendarWords } from './useWords.ts';
 
@@ -35,4 +35,4 @@ export function Leaf({ top, children, season, rank, isDone, words: { t }, label,
   );
 }
 
-export const Unknown = ({ words: { t } }: { words: CalendarWords }) => <b className="cal-unknown">{t(S.unknown)}</b>;
+export const Unknown = ({ words: { t } }: { words: CalendarWords }) => <b className="cal-unknown">{t(UNKNOWN)}</b>;

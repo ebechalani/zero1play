@@ -41,15 +41,15 @@ export function Worksheet(props: Props) {
 }
 
 function Question({ round, env, hasAnswers }: { round: OwnRound | WorldRound; env: Props['env']; hasAnswers: boolean }) {
-  const { n, lang } = useLocale();
+  const { t, n, lang } = useLocale();
   const { question, answers, rightId, picture, fact, lang: written } = askOf(round, lang);
   const isShort = (letters: number) => answers.every(({ text }) => stripTashkeel(text).length < letters);
-  const digits = (text: string) => text.replace(/\d/g, (digit) => n(Number(digit)));
+  const shown = (text: string) => t(text).replace(/\d/g, (digit) => n(Number(digit)));
   const drawing = picture ? env.resource(picture) : undefined;
   return (
     <div className="quiz-paper" lang={written} dir={written === 'ar' ? 'rtl' : 'ltr'}>
       <div className="quiz-paper-ask">
-        <p>{digits(question)}</p>
+        <p>{shown(question)}</p>
         {drawing && <Picture resource={drawing} still alt="" />}
       </div>
       <ul data-cols={answers.length === 3 && isShort(20) ? 3 : isShort(36) ? 2 : undefined}>
@@ -57,11 +57,11 @@ function Question({ round, env, hasAnswers }: { round: OwnRound | WorldRound; en
           <li key={id}>
             <TickCircle right={id === rightId} />
             {picture && <Picture resource={env.resource(picture)} still alt="" />}
-            <span>{digits(text)}</span>
+            <span>{shown(text)}</span>
           </li>
         ))}
       </ul>
-      {hasAnswers && fact && <small>{digits(fact)}</small>}
+      {hasAnswers && fact && <small>{shown(fact)}</small>}
     </div>
   );
 }
@@ -78,7 +78,7 @@ function Sentence({ round, hasAnswers }: { round: GrammarRound; hasAnswers: bool
       <p className="quiz-paper-sentence">
         {words.map(({ text, after, kind }, i) => (
           <span key={i} data-right={(hasAnswers && kind === round.ask) || undefined}>
-            <span>{text}</span>
+            <span>{t(text)}</span>
             {after}
           </span>
         ))}

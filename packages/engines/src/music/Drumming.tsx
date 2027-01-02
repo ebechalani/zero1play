@@ -8,12 +8,16 @@ import type { MusicConfig, RoundOf } from './logic.ts';
 import { judge, readRhythm, type Beat, type Judgement } from './rhythm.ts';
 import { hop, RhythmLine, stand } from './RhythmLine.tsx';
 import { BEATS, S } from './strings.ts';
-import { useLater, useShow } from './useShow.ts';
+import { SOLUTION, useLater, useShow, useWords } from './useShow.ts';
 
 /** Milliseconds of a short beat. */
 const PACE = { 1: 340, 2: 300, 3: 260 };
 /** So long everybody can compare the two rows of dots. */
 const LOOK = { right: 1300, wrong: 2600 };
+/** The last beat has sounded before anything else is heard. */
+const CHIME = 320;
+/** Milliseconds. Two hands that fall on the drum together are one beat. */
+const TOGETHER = 80;
 const SOUND = { instrument: 'handdrum', seconds: 0.5 } as const;
 const DEEP = 48;
 const LIGHT = 55;
@@ -27,7 +31,8 @@ function patienceFor(beats: readonly Beat[], taps: readonly number[], pace: numb
 }
 
 export function Drumming({ round: { pattern }, env, api }: StageProps<MusicConfig, RoundOf<'rhythm'>>) {
-  const { t, tn, listOf } = useLocale();
+  const { t, tn, listOf, spoken } = useLocale();
+  const { say, silence } = useWords(api);
   const rhythm = useMemo(() => readRhythm(pattern), [pattern]);
   const { beats, units } = rhythm;
   const stage = useRef<HTMLDivElement>(null);
@@ -42,11 +47,13 @@ export function Drumming({ round: { pattern }, env, api }: StageProps<MusicConfi
   const [taps, setTaps] = useState<readonly number[]>([]);
   const [judgement, setJudgement] = useState<Judgement | null>(null);
   const [isEnjoyed, setEnjoyed] = useState(false);
-  /** A hint makes the friend slower. */
-  const pace = (PACE[env.difficulty] * (env.hint > 0 ? 1.3 : 1)) / env.speed;
+  /** Every hint makes the friend slower. A shown solution has to be over in time. */
+  const wished = (PACE[env.difficulty] * (env.reveal ? 1 : 1 + 0.3 * Math.min(2, env.hint))) / env.speed;
+  const pace = env.reveal ? Math.min(wished, SOLUTION / units) : wished;
 
   /** The ball shows where the music is. In calm mode only the dots light up. */
   const run = () => {
+    stop();
     if (runner.current && !env.reducedMotion) hop(runner.current, pattern, units, pace);
   };
   const stop = () => runner.current && stand(runner.current);
@@ -58,11 +65,12 @@ export function Drumming({ round: { pattern }, env, api }: StageProps<MusicConfi
   };
 
   useShow({
-    isOn: phase === 'listen' && (env.reveal || !env.paused),
+    isOn: phase === 'listen' && !env.held && (env.reveal || !env.paused),
     turn,
     // The pace knows already how fast the game is.
     speed: 1,
-    api,
+    most: env.reveal ? SOLUTION : undefined,
+    silence,
     perform() {
       run();
       return {
@@ -70,7 +78,8 @@ export function Drumming({ round: { pattern }, env, api }: StageProps<MusicConfi
           { at: at * pace, run: () => (api.note(isLong ? DEEP : LIGHT, SOUND), setNow(index), setHits((before) => before + 1)) },
           { at: (at + 0.75) * pace, run: () => setNow(null) },
         ]),
-        end: units * pace,
+        // The drum listens as soon as the last beat has sounded: whoever keeps the time begins a hair early.
+        end: (beats.at(-1)!.at + 1) * pace,
         onEnd() {
           setPhase(env.reveal ? 'done' : 'play');
           if (!env.reveal) api.announce(t(S.yourTurn));
@@ -91,13 +100,18 @@ export function Drumming({ round: { pattern }, env, api }: StageProps<MusicConfi
     stop();
     setJudgement(result);
     setPhase(result.isRight ? 'done' : 'look');
-    api.attempt({ question: 'rhythm', correct: result.isRight });
-    if (result.isRight) api.sparkle(drum.current);
-    else api.announce(t(played.length < beats.length ? S.tooFew : S.almost));
+    api.attempt({ question: 'rhythm', correct: result.isRight, quiet: true });
+    api.mascot(result.isRight ? 'happy' : 'encouraging', 1300);
+    if (result.isRight) return api.sparkle(drum.current);
+    const words = played.length < beats.length ? S.tooFew : S.almost;
+    api.announce(t(words));
+    say(spoken(words));
   };
+  useLater((phase === 'look' || phase === 'done') && !env.paused, CHIME / env.speed, () => api.sfx(phase === 'done' ? 'correct' : 'retry'));
   const beat = (time: number) => {
     api.note(DEEP, SOUND);
     if (phase !== 'play' || env.paused) return;
+    if (time - (taps.at(-1) ?? -Infinity) < TOGETHER) return;
     const played = [...taps, time];
     setTaps(played);
     // The ball runs along with the youngest, and with everybody who asked for help twice.

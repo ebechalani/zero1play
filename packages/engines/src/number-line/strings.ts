@@ -1,7 +1,6 @@
 import { definePlural, defineStrings } from '@zero1/i18n';
 
 export const S = defineStrings('number-line', {
-  unknown: { en: '?', fr: '?', ar: '؟' },
   numbers: { en: 'Numbers', fr: 'Nombres', ar: 'الْأَعْدَاد' },
   /* The street */
   street: { en: 'A street with houses', fr: 'Une rue avec des maisons', ar: 'شَارِعٌ فِيهِ بُيُوت' },
@@ -23,7 +22,6 @@ export const S = defineStrings('number-line', {
   on: { en: 'See the numbers after', fr: 'Voir les nombres d’après', ar: 'نَرَى الْأَعْدَادَ التَّالِيَة' },
   /* The stones */
   stones: { en: 'Stones from {from} to {to}. Your friend stands on {n} and wants to get to {goal}.', fr: 'Des pierres de {from} à {to}. Ton ami est sur {n} et veut aller à {goal}.', ar: 'حِجَارَةٌ مِنْ {from} إِلَى {to}. الصَّدِيقُ عَلَى {n} وَيُرِيدُ أَنْ يَصِلَ إِلَى {goal}.' },
-  stone: { en: 'Stone {n}', fr: 'Pierre {n}', ar: 'الْحَجَرُ {n}' },
   short: { en: 'Not there yet. The friend jumps back.', fr: 'Pas encore arrivé. Ton ami revient.', ar: 'لَمْ نَصِلْ بَعْد. يَعُودُ الصَّدِيقُ إِلَى مَكَانِهِ.' },
   far: { en: 'Too far! The friend jumps back.', fr: 'Trop loin ! Ton ami revient.', ar: 'ابْتَعَدْنَا كَثِيرًا! يَعُودُ الصَّدِيقُ إِلَى مَكَانِهِ.' },
   ten: { en: 'We are at the ten: {n}. And now to the end!', fr: 'Voilà la dizaine : {n}. Et maintenant, jusqu’au bout !', ar: 'وَصَلْنَا إِلَى الْعَشَرَة: {n}. وَالْآنَ إِلَى النِّهَايَة!' },

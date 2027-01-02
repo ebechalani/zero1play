@@ -98,7 +98,7 @@ export function Board({ box, dealt, pairing, peek, play, marks, words: { nameOf,
     // In a match the card shows who has found it.
     if (isFound(card)) return mark === 'correct' ? mark : card.resourceId in owners ? 'idle' : 'matched';
     if (open.includes(card)) return mark;
-    // "Look for the glow", says the friend, so whatever still matters glows.
+    // "Look!", says the friend, so whatever still matters glows.
     return advice?.lively.includes(card) ? 'hint' : 'idle';
   };
   const isOpen = (card: MemoryCard) => env.reveal || looking !== null || isFound(card) || open.includes(card) || (isShowing && isWanted(card));

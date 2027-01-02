@@ -137,6 +137,11 @@ function GroundLine({ value, onChange }: { value: number; onChange(ground: numbe
         follow(event);
       }}
       onPointerMove={(event) => event.currentTarget.hasPointerCapture(event.pointerId) && follow(event)}
+      onMouseDown={(event) => {
+        // Otherwise, Safari marks the texts around the line while it is pulled.
+        event.preventDefault();
+        event.currentTarget.focus({ preventScroll: true });
+      }}
     >
       <span>
         <Icon name="drag" />

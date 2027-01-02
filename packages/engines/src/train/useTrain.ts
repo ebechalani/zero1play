@@ -111,9 +111,9 @@ export function useTrain({ round, hasPictures, table, nameOf, sayName, env, api 
 
   const step = steps[filled.length];
   const ask = () => {
-    if (task === 'backwards') void api.say(t(S.backwards));
+    if (task === 'backwards') void api.say(S.backwards);
     if (task !== 'neighbours' || !step) return;
-    void api.say(t(step.place > step.clue ? S.behind : S.before));
+    void api.say(step.place > step.clue ? S.behind : S.before);
     hop(wagonAt('ours', step.clue), env);
   };
   const begin = useEffectEvent(() => {

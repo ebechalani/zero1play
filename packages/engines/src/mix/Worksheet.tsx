@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ExercisePages, WritingLine, type WorksheetProps } from '@zero1/engine-sdk';
+import { ExercisePages, UNKNOWN, WritingLine, type WorksheetProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { toCss } from './color.ts';
 import type { MixConfig, MixRound, PaintRound } from './logic.ts';
@@ -47,7 +47,7 @@ function Circles({ round, answers }: { round: PaintRound; answers: boolean }) {
         {answers && <circle cx="78" cy="37" r="34" fill={colorOf(other)} />}
         <path d="M60 8.200A34 34 0 0 1 60 65.800A34 34 0 0 1 60 8.200Z" fill={answers ? toCss(made) : 'none'} />
         <g fill="none" stroke="#1E2A5A" strokeWidth="1.200"><circle cx="42" cy="37" r="34" /><circle cx="78" cy="37" r="34" /></g>
-        {!answers && <text x="60" y="44" textAnchor="middle" fontSize="20" fontWeight="700" fill="#8593C4">?</text>}
+        {!answers && <text x="60" y="44" textAnchor="middle" fontSize="20" fontWeight="700" fill="#8593C4">{t(UNKNOWN)}</text>}
       </svg>
       <Named paint={other} />
       <span className="mix-paper-line" dir="auto"><WritingLine>{t(COLORS[nameOf(made)])}</WritingLine></span>

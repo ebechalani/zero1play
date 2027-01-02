@@ -1,7 +1,7 @@
 import { defineStrings, type Phrase } from '@zero1/i18n';
 import type { Direction } from './world.ts';
 
-/** What children hear. Most of it is for those who cannot see the screen. */
+/** What children hear: help and the last word of a round. The rest is for those who cannot see the screen. */
 export const S = defineStrings('crane', {
   up: { en: 'Up', fr: 'En haut', ar: 'إِلَى الْأَعْلَى' },
   down: { en: 'Down', fr: 'En bas', ar: 'إِلَى الْأَسْفَل' },
@@ -23,9 +23,9 @@ export const S = defineStrings('crane', {
   carries: { en: 'The crane carries: {name}', fr: 'La grue porte : {name}', ar: 'تَحْمِلُ الرَّافِعَة: {name}' },
   blocked: { en: 'In the way: {name}', fr: 'Sur le chemin : {name}', ar: 'فِي الطَّرِيق: {name}' },
   edge: { en: 'The crane cannot go further.', fr: 'La grue ne va pas plus loin.', ar: 'لَا تَصِلُ الرَّافِعَةُ إِلَى أَبْعَدَ مِنْ هُنَا.' },
-  home: { en: 'In its place: {name}', fr: 'À sa place : {name}', ar: 'فِي مَكَانِه: {name}' },
-  notHome: { en: 'Not in its place yet: {name}', fr: 'Pas encore à sa place : {name}', ar: 'لَيْسَ فِي مَكَانِهِ بَعْد: {name}' },
-  belongs: { en: '{name} goes here: column {x}, row {y}', fr: '{name} va ici : colonne {x}, rangée {y}', ar: '{name}، مَكَانُهُ هُنَا: الْعَمُودُ {x}، الصَّفُّ {y}' },
+  home: { en: 'In its place: {name}', fr: 'À sa place : {name}', ar: 'فِي الْمَكَانِ الصَّحِيح: {name}' },
+  notHome: { en: 'Not in its place yet: {name}', fr: 'Pas encore à sa place : {name}', ar: 'بَقِيَ أَنْ نَنْقُل: {name}' },
+  here: { en: 'Here is the right place: {name}!', fr: 'Voici la bonne place : {name} !', ar: 'هُنَا الْمَكَانُ الصَّحِيح: {name}!' },
   done: { en: 'Everything looks like the plan.', fr: 'Tout est comme sur le plan.', ar: 'كُلُّ شَيْءٍ كَمَا فِي الْمُخَطَّط.' },
 });
 

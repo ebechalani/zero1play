@@ -1,12 +1,13 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { DIGITS, heard, NumberPad, PadStage, useEnding, useKeys, type StageProps } from '@zero1/engine-sdk';
+import { DIGITS, heard, NumberPad, PadStage, useEnding, useKeys, useLater, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { readNumber } from './fall.ts';
 import type { DiceRound, TypingConfig } from './logic.ts';
 import { Meadow, type MeadowHandle } from './Meadow.tsx';
 import { S } from './strings.ts';
-import { DiceToy } from './toys.tsx';
+import { DiceToy, LANDING } from './toys.tsx';
 import { useHints } from './useHints.ts';
+import { useTwice } from './useTwice.ts';
 
 /** After so many wrong numbers the dots are counted together. */
 const PATIENCE = 2;
@@ -31,9 +32,15 @@ export function DiceGame({ round, env, api }: StageProps<TypingConfig, DiceRound
   const isDone = found >= dice.length;
   const isPaused = env.paused || env.reveal || isDone;
   useEnding(isDone, isHeard, env, api);
+  const { wait } = useLater(env.held);
+  const { remember, isTwice } = useTwice(shown[0]);
 
   const first = shown[0];
-  const count = (index: number, glows: boolean) => setCounting({ index, dots: env.reducedMotion ? totals[index] : 0, glows });
+  const sayTotal = (index: number) => api.say(String(totals[index]));
+  const count = (index: number, glows: boolean) => {
+    setCounting({ index, dots: env.reducedMotion ? totals[index] : 0, glows });
+    if (env.reducedMotion) void sayTotal(index);
+  };
   useHints(env.hint, first, (index) => count(index, true));
 
   const isCounting = counting !== null && shown.includes(counting.index) && counting.dots < totals[counting.index];
@@ -41,6 +48,8 @@ export function DiceGame({ round, env, api }: StageProps<TypingConfig, DiceRound
     if (!counting) return;
     api.sfx('count');
     setCounting({ ...counting, dots: counting.dots + 1 });
+    // Whoever cannot read the number yet hears how many they are.
+    if (counting.dots + 1 === totals[counting.index]) void sayTotal(counting.index);
   });
   useEffect(() => {
     if (!isCounting || env.paused) return;
@@ -55,6 +64,7 @@ export function DiceGame({ round, env, api }: StageProps<TypingConfig, DiceRound
     const number = [typed + digit, digit].find((text) => readNumber(text, visible) !== 'wrong');
     setTyped('');
     if (number === undefined) {
+      if (isTwice(digit)) return;
       const slips = (misses.current.get(first) ?? 0) + 1;
       misses.current.set(first, slips);
       if (slips === 1) api.attempt({ question: `dice-${first}`, correct: false });
@@ -63,11 +73,13 @@ export function DiceGame({ round, env, api }: StageProps<TypingConfig, DiceRound
     }
     if (readNumber(number, visible) === 'more') return setTyped(number);
     const hit = meadow.current!.find((index) => totals[index] === Number(number))!;
+    remember(digit);
     api.attempt({ question: `dice-${hit}`, correct: true });
     api.announce(n(totals[hit]));
     meadow.current!.take(hit);
     setFound(found + 1);
-    const saying = api.say(String(totals[hit]));
+    // First the sound, then the voice.
+    const saying = wait(LANDING / env.speed).then(() => sayTotal(hit));
     if (found + 1 === dice.length) void heard(saying, env.speed).then(() => setHeard(true));
   };
   useKeys({ lang, paused: isPaused, signs: 'digits', onSign: press, onDelete: () => setTyped('') });

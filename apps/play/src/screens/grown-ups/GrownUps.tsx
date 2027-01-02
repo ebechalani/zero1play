@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import { useEffect, useRef, type ComponentType } from 'react';
 import { useSearchParams } from 'react-router';
 import { Icon, type IconName } from '@zero1/art';
 import { useLocale, type Phrase } from '@zero1/i18n';
@@ -30,6 +30,11 @@ export function Screen() {
   const wanted = params.get('part') ?? '';
   const part: Part = wanted in PARTS ? (wanted as Part) : 'children';
   const { Content } = PARTS[part];
+  const parts = useRef<HTMLElement>(null);
+  // On a phone the parts are a line to push along, and the open one has to be seen.
+  useEffect(() => {
+    parts.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [part]);
   const open = (id: Part) =>
     setParams(
       (before) => {
@@ -42,7 +47,7 @@ export function Screen() {
   return (
     <ToolPage title={t(S.title)} home onBack={(origin) => void goBack(origin)}>
       <div className="settings">
-        <nav className="settings-nav" aria-label={t(S.parts)}>
+        <nav ref={parts} className="settings-nav" aria-label={t(S.parts)}>
           {(Object.keys(PARTS) as Part[]).map((id) => (
             <button key={id} type="button" aria-current={id === part ? 'page' : undefined} onClick={() => open(id)}>
               <span>

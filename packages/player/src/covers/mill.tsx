@@ -2,7 +2,7 @@ import { Art } from '@zero1/art';
 import { PIECES } from '@zero1/engines/kit/match/drawings.ts';
 import { BOARDS, boardFor, type BoardName } from '@zero1/engines/mill/board.ts';
 import { FINE, inlay, SAILS, WOOD } from '@zero1/engines/mill/drawings.ts';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 interface View {
   /** How far apart the places are, and where the first of them lies. */
@@ -57,9 +57,11 @@ function coverOf(name: BoardName): string {
 function Cover({ config }: CoverProps) {
   const name = BOARDS.find((board) => board === config.levels?.[1]?.board) ?? 'three';
   return (
-    <Scene>
-      <g dangerouslySetInnerHTML={{ __html: coverOf(name) }} />
-    </Scene>
+    <Look width={82}>
+      <Scene>
+        <g dangerouslySetInnerHTML={{ __html: coverOf(name) }} />
+      </Scene>
+    </Look>
   );
 }
 

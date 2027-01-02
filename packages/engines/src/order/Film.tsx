@@ -1,7 +1,7 @@
 // A story that is in the right order is shown as a little film, with one sentence for every picture.
-import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { Drawing, Icon } from '@zero1/art';
-import { FitText, usePress, useStageSize, type StageApi, type StageEnv } from '@zero1/engine-sdk';
+import { FitText, useLater, usePress, useStageSize, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { Card } from './deal.ts';
 import type { PictureRound } from './Pictures.tsx';
@@ -11,6 +11,8 @@ import { lineOf, useYears } from './tell.ts';
 
 /** Milliseconds. The last card lands and everybody sees the whole row before the curtain opens. */
 const BEFORE = 900;
+/** So long the last sentence of the child may still be heard before it. */
+const LAST_WORDS = 5000;
 /** So long a picture stays at least, and so long a voice may take. */
 const SHORTEST = 1500;
 const LONGEST = 14_000;
@@ -22,16 +24,22 @@ interface FilmProps {
   cards: readonly Card[];
   env: StageEnv;
   api: StageApi;
+  /** What a voice is still saying when the last card lies. */
+  saying: RefObject<Promise<unknown> | null>;
   onEnd(): void;
 }
 
 export function Film(props: FilmProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const { speed } = props.env;
-  useEffect(() => {
-    const timer = setTimeout(() => setIsOpen(true), BEFORE / speed);
-    return () => clearTimeout(timer);
-  }, [speed]);
+  const { speed, held } = props.env;
+  const { wait } = useLater(held);
+  const open = useEffectEvent(async () => {
+    await Promise.race([Promise.all([props.saying.current, wait(BEFORE / speed)]), wait(LAST_WORDS)]);
+    // The voice may end behind a menu. The curtain waits for the child.
+    await wait(0);
+    setIsOpen(true);
+  });
+  useEffect(() => void open(), []);
   return isOpen && <Cinema {...props} />;
 }
 

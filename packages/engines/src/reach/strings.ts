@@ -45,7 +45,6 @@ export const S = defineStrings('reach', {
   another: { en: 'Right! And now another way.', fr: 'Bravo ! Et maintenant, une autre façon.', ar: 'صَحِيح! وَالْآنَ طَرِيقَةٌ أُخْرَى.' },
   throwAll: { en: 'Throw all your arrows. They hit where you tap!', fr: 'Lance toutes tes flèches. Elles arrivent là où tu touches !', ar: 'نَرْمِي كُلَّ السِّهَام. إِنَّهَا تُصِيبُ الْمَكَانَ الَّذِي نَلْمِسُهُ!' },
   missing: { en: 'Still missing: {n}', fr: 'Il manque encore : {n}', ar: 'مَا زَالَ يَنْقُصُ: {n}' },
-  unknown: { en: '?', fr: '?', ar: '؟' },
 });
 
 /** What to do with a pencil. */

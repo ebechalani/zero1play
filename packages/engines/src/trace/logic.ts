@@ -1,7 +1,8 @@
-import { firstLetter, forLevel, pickText, searchKey, type Difficulty, type EngineLogic, type Lang, type PlanContext, type Resource } from '@zero1/core';
+import { firstLetter, forLevel, pickText, searchKey, type ConfigIssue, type Difficulty, type EngineLogic, type Lang, type LocalizedText, type PlanContext, type Resource } from '@zero1/core';
 import { z } from 'zod';
-import { setLevel, startingConfig, zIds, zLevels } from '../kit/config.ts';
+import { startingConfig, zIds, zLevels } from '../kit/config.ts';
 import { allNamed, available, isPicture, targetsFor, text } from '../kit/pictures.ts';
+import { SETTINGS } from './settings.ts';
 import { ACCENTS, ARABIC, ARABIC_EASE, ARABIC_SIGNS, DIGITS, DIGITS_EASE, formsOf, LETTERS, LINES, SHAPES, type Alphabet, type ArabicLetter, type Form, type Line } from './signs.ts';
 
 /** Some signs of an alphabet. An empty list means all of them. */
@@ -86,8 +87,19 @@ const letterOf = (resource: Resource, lang: Lang) => {
 /** Who goes, and where to. A picture that is missing takes its partner with it, and nobody else changes the partner. */
 const pairsOf = (items: readonly string[]) => Array.from({ length: Math.floor(items.length / 2) }, (_, i) => items.slice(2 * i, 2 * i + 2));
 
-const options = <T extends string>(signs: readonly T[], label: (sign: T) => string) => signs.map((value) => ({ value, label: text(label(value), label(value), label(value)) }));
-const ALL = text('None chosen means all of them.', 'Sans choix de votre part, tous sont utilisés.', 'إن لم تختر شيئًا استعملت كلها.');
+const GUIDED: Record<TraceConfig['mode'], LocalizedText> = {
+  lines: text('Follow the path with your finger!', 'Suis le chemin avec ton doigt !', 'لِنَتْبَعِ الطَّرِيقَ بِالْإِصْبَع!'),
+  shapes: text('Draw the shape with your finger.', 'Trace la forme avec ton doigt.', 'نَرْسُمُ الشَّكْلَ بِالْإِصْبَع.'),
+  digits: text('Write the number with your finger.', 'Écris le chiffre avec ton doigt.', 'نَكْتُبُ الرَّقْمَ بِالْإِصْبَع.'),
+  letters: text('Write the letter with your finger.', 'Écris la lettre avec ton doigt.', 'نَكْتُبُ الْحَرْفَ بِالْإِصْبَع.'),
+};
+/** At the third level there is no groove, only a small model beside an empty sheet. */
+const ALONE: typeof GUIDED = {
+  ...GUIDED,
+  shapes: text('Look at the shape and draw it yourself.', 'Dessine la forme comme sur le modèle.', 'نَنْظُرُ إِلَى الشَّكْلِ ثُمَّ نَرْسُمُهُ وَحْدَنَا.'),
+  digits: text('Look at the number and write it yourself.', 'Écris le chiffre comme sur le modèle.', 'نَنْظُرُ إِلَى الرَّقْمِ ثُمَّ نَكْتُبُهُ وَحْدَنَا.'),
+  letters: text('Look at the letter and write it yourself.', 'Écris la lettre comme sur le modèle.', 'نَنْظُرُ إِلَى الْحَرْفِ ثُمَّ نَكْتُبُهُ وَحْدَنَا.'),
+};
 
 export const trace: EngineLogic<TraceConfig, TraceRound> = {
   id: 'trace',
@@ -105,11 +117,7 @@ export const trace: EngineLogic<TraceConfig, TraceRound> = {
     const config = startingConfig('trace', catalog, preset);
     return zTraceConfig.parse(chosen.length > 0 ? { ...config, items: chosen } : config);
   },
-  instructions: ({ mode }) =>
-    mode === 'lines' ? text('Follow the path all the way home!', 'Suis le chemin jusqu’à la maison !', 'لِنَتْبَعِ الطَّرِيقَ إِلَى الْبَيْت!')
-    : mode === 'shapes' ? text('Draw the shape with your finger.', 'Trace la forme avec ton doigt.', 'نَرْسُمُ الشَّكْلَ بِالْإِصْبَع.')
-    : mode === 'digits' ? text('Write the number with your finger.', 'Écris le chiffre avec ton doigt.', 'نَكْتُبُ الرَّقْمَ بِالْإِصْبَع.')
-    : text('Write the letter with your finger.', 'Écris la lettre avec ton doigt.', 'نَكْتُبُ الْحَرْفَ بِالْإِصْبَع.'),
+  instructions: ({ mode }, difficulty) => (mode !== 'lines' && difficulty === 3 ? ALONE : GUIDED)[mode],
   resourceIds: ({ items }) => items,
 
   slots: [
@@ -129,146 +137,27 @@ export const trace: EngineLogic<TraceConfig, TraceRound> = {
       set: (config, items) => ({ ...config, items }),
     },
   ],
-  settings: [
-    {
-      id: 'mode',
-      type: 'choice',
-      label: text('What children trace', 'Ce que les enfants tracent', 'ما يتتبعه الأطفال'),
-      options: [
-        { value: 'lines', label: text('Paths', 'Des chemins', 'طرق') },
-        { value: 'shapes', label: text('Shapes', 'Des formes', 'أشكال') },
-        { value: 'letters', label: text('Letters', 'Des lettres', 'حروف') },
-        { value: 'digits', label: text('Numbers', 'Des chiffres', 'أرقام') },
-      ],
-      get: (config) => config.mode,
-      set: (config, mode) => ({ ...config, mode: mode as TraceConfig['mode'] }),
-    },
-    {
-      id: 'letterCase',
-      type: 'choice',
-      label: text('English and French letters', 'Lettres françaises et anglaises', 'الحروف الإنكليزية والفرنسية'),
-      visible: ({ mode }) => mode === 'letters',
-      options: [
-        { value: 'small', label: text('Small letters', 'Minuscules', 'حروف صغيرة') },
-        { value: 'capitals', label: text('Capital letters', 'Majuscules', 'حروف كبيرة') },
-        { value: 'both', label: text('Both', 'Les deux', 'كلتاهما') },
-      ],
-      get: (config) => config.letterCase,
-      set: (config, letterCase) => ({ ...config, letterCase: letterCase as TraceConfig['letterCase'] }),
-    },
-    {
-      id: 'latin',
-      type: 'multi',
-      label: text('Which letters in English and French', 'Quelles lettres en français et en anglais', 'الحروف في الإنكليزية والفرنسية'),
-      help: ALL,
-      visible: ({ mode }) => mode === 'letters',
-      options: options([...LETTERS].sort(), (letter) => letter),
-      get: (config) => config.latin,
-      set: (config, latin) => ({ ...config, latin }),
-    },
-    {
-      id: 'accents',
-      type: 'toggle',
-      label: text('Also é, è, à and ç in French', 'Aussi é, è, à et ç', 'أيضًا é وè وà وç في الفرنسية'),
-      visible: ({ mode, letterCase }) => mode === 'letters' && letterCase !== 'capitals',
-      get: (config) => config.accents,
-      set: (config, accents) => ({ ...config, accents }),
-    },
-    {
-      id: 'arabic',
-      type: 'multi',
-      label: text('Which letters in Arabic', 'Quelles lettres en arabe', 'الحروف في العربية'),
-      help: ALL,
-      visible: ({ mode }) => mode === 'letters',
-      options: options(ARABIC, (letter) => ARABIC_SIGNS[letter]),
-      get: (config) => config.arabic,
-      set: (config, arabic) => ({ ...config, arabic: arabic as ArabicLetter[] }),
-    },
-    {
-      id: 'forms',
-      type: 'toggle',
-      level: true,
-      label: text('Arabic letters also as inside a word', 'Lettres arabes aussi comme dans un mot', 'الحروف العربية أيضًا كما في الكلمة'),
-      help: text('At the beginning, in the middle and at the end.', 'Au début, au milieu et à la fin.', 'في أول الكلمة ووسطها وآخرها.'),
-      visible: ({ mode }) => mode === 'letters',
-      get: (config, level) => config.levels[level].forms,
-      set: (config, forms, level) => setLevel(config, level, { forms }),
-    },
-    {
-      id: 'digits',
-      type: 'multi',
-      label: text('Which numbers', 'Quels chiffres', 'الأرقام'),
-      help: ALL,
-      visible: ({ mode }) => mode === 'digits',
-      options: options(DIGITS, (digit) => digit),
-      get: (config) => config.digits,
-      set: (config, digits) => ({ ...config, digits }),
-    },
-    {
-      id: 'shapes',
-      type: 'multi',
-      label: text('Which shapes', 'Quelles formes', 'الأشكال'),
-      help: text('None chosen means that they fit the level.', 'Sans choix de votre part, elles suivent le niveau.', 'إن لم تختر شيئًا ناسبت المستوى.'),
-      visible: ({ mode }) => mode === 'shapes',
-      options: [
-        { value: 'circle', label: text('Circle', 'Cercle', 'دائرة') },
-        { value: 'square', label: text('Square', 'Carré', 'مربع') },
-        { value: 'triangle', label: text('Triangle', 'Triangle', 'مثلث') },
-        { value: 'rectangle', label: text('Rectangle', 'Rectangle', 'مستطيل') },
-        { value: 'heart', label: text('Heart', 'Cœur', 'قلب') },
-        { value: 'star', label: text('Star', 'Étoile', 'نجمة') },
-        { value: 'house', label: text('House', 'Maison', 'بيت') },
-        { value: 'spiral', label: text('Spiral', 'Spirale', 'شكل حلزوني') },
-      ],
-      get: (config) => config.shapes,
-      set: (config, shapes) => ({ ...config, shapes: shapes as TraceConfig['shapes'] }),
-    },
-    {
-      id: 'lines',
-      type: 'multi',
-      label: text('Which paths', 'Quels chemins', 'الطرق'),
-      help: text('None chosen means that they fit the level.', 'Sans choix de votre part, ils suivent le niveau.', 'إن لم تختر شيئًا ناسبت المستوى.'),
-      visible: ({ mode }) => mode === 'lines',
-      options: [
-        { value: 'straight', label: text('Straight', 'Tout droit', 'مستقيم') },
-        { value: 'slope', label: text('Uphill', 'En montée', 'صاعد') },
-        { value: 'hill', label: text('Hill', 'Colline', 'تلة') },
-        { value: 'wave', label: text('Wave', 'Vague', 'موجة') },
-        { value: 'waves', label: text('Waves', 'Vagues', 'أمواج') },
-        { value: 'zigzag', label: text('Zigzag', 'Zigzag', 'متعرج') },
-        { value: 'stairs', label: text('Stairs', 'Escalier', 'درج') },
-        { value: 'loop', label: text('Loop', 'Boucle', 'حلقة') },
-        { value: 'bounce', label: text('Bouncing ball', 'Balle qui rebondit', 'كرة قافزة') },
-        { value: 'loops', label: text('Loops', 'Boucles', 'حلقات') },
-        { value: 'castle', label: text('Castle wall', 'Muraille', 'سور القلعة') },
-        { value: 'spiral', label: text('Spiral', 'Spirale', 'حلزون') },
-      ],
-      get: (config) => config.lines,
-      set: (config, lines) => ({ ...config, lines: lines as TraceConfig['lines'] }),
-    },
-    {
-      id: 'rounds',
-      type: 'number',
-      level: true,
-      label: text('Rounds', 'Manches', 'الجولات'),
-      min: 1,
-      max: 20,
-      get: (config, level) => config.levels[level].rounds,
-      set: (config, rounds, level) => setLevel(config, level, { rounds }),
-    },
-  ],
+  settings: SETTINGS,
 
-  validate: (config) =>
-    config.mode === 'lines' && config.items.length % 2 === 1
-      ? [{
-          level: 'warning', slotId: 'items',
-          message: text(
-            'The last picture has no partner. Each path needs somebody who goes and a place to go to.',
-            'La dernière image est seule. Chaque chemin demande un voyageur et un but.',
-            'الصورة الأخيرة بلا رفيق. يحتاج كل طريق إلى من يسير فيه وإلى مكان يصل إليه.',
-          ),
-        }]
-      : [],
+  validate: (config, ctx) => {
+    const warn = (...message: Parameters<typeof text>): ConfigIssue => ({ level: 'warning', slotId: 'items', message: text(...message) });
+    if (config.mode === 'lines' && config.items.length % 2 === 1) {
+      return [warn(
+        'The last picture has no partner. Each path needs somebody who goes and a place to go to.',
+        'La dernière image est seule. Chaque chemin demande un voyageur et un but.',
+        'الصورة الأخيرة بلا رفيق. يحتاج كل طريق إلى من يسير فيه وإلى مكان يصل إليه.',
+      )];
+    }
+    const named = config.mode === 'letters' ? allNamed(available(config.items, ctx), ctx.lang) : [];
+    if (named.length > 0 && !signsOf(config, ctx).some((sign) => named.some((picture) => beginsWith(picture, sign, ctx.lang)))) {
+      return [warn(
+        'No name of these pictures begins with a chosen letter, so none of them will appear.',
+        'Aucun nom de ces images ne commence par une lettre choisie : elles n’apparaîtront pas.',
+        'لا يبدأ اسم أي من هذه الصور بحرف مختار، فلن تظهر أي منها.',
+      )];
+    }
+    return [];
+  },
 
   plan: (config, ctx) => {
     const { rng, rules, difficulty, lang } = ctx;

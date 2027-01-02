@@ -345,6 +345,13 @@ button.z1-chip-main::after,
   line-height: 1.25;
   white-space: nowrap;
 }
+/* The smallest phones with the largest letters. */
+@container page (width < 14rem) {
+  .z1-badge {
+    padding-block: 0.125rem;
+    white-space: normal;
+  }
+}
 html[data-contrast='more'] .z1-badge {
   box-shadow: inset 0 0 0 1px currentColor;
   color: var(--color-ink);
@@ -369,7 +376,7 @@ html[data-contrast='more'] .z1-badge {
     inset 0 -2px 0 var(--color-snow-shade);
   color: var(--color-ink-2);
   font-family: var(--font-body);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: var(--font-weight-bold);
   line-height: 1.375rem;
   text-align: center;

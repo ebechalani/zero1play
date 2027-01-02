@@ -337,6 +337,12 @@ export function draw(name: string, content: (art: Art) => void, width = 512, hei
   return art.toSvg();
 }
 
+/**
+ * The same drawing for a place of another shape: it is stretched until it fills it. Without this,
+ * only Chrome stretches it. Safari and Firefox keep its shape and leave gaps at two sides.
+ */
+export const stretched = (svg: string): string => svg.replace('<svg ', '<svg preserveAspectRatio="none" ');
+
 /* ---------- path helpers ---------- */
 
 export function ellipse(cx: number, cy: number, rx: number, ry: number): string {

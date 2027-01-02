@@ -123,6 +123,9 @@ export const S = defineStrings('where', {
   right: { en: 'right', fr: 'droite', ar: 'يَمِين' },
   leftHand: { en: 'the left hand', fr: 'la main gauche', ar: 'الْيَدُ الْيُسْرَى' },
   rightHand: { en: 'the right hand', fr: 'la main droite', ar: 'الْيَدُ الْيُمْنَى' },
+  /** The first hint: the hand has turned upright, or we look at somebody from behind. */
+  tipHand: { en: 'Hold up your own hand like this one. Where is your thumb?', fr: 'Mets ta main comme celle-ci. Où est ton pouce ?', ar: 'لِنَرْفَعْ يَدَنَا مِثْلَ هٰذِهِ الْيَد. أَيْنَ الْإِبْهَام؟' },
+  tipPerson: { en: 'We are standing behind. Let’s hold up the same hand!', fr: 'On est juste derrière. Lève la même main !', ar: 'نَحْنُ نَقِفُ فِي الْخَلْف. لِنَرْفَعِ الْيَدَ نَفْسَهَا!' },
   /** For screen readers, who cannot see the picture. */
   handBack: { en: 'The back of a hand', fr: 'Le dos d’une main', ar: 'ظَهْرُ يَد' },
   handPalm: { en: 'The palm of a hand', fr: 'La paume d’une main', ar: 'بَاطِنُ يَد' },

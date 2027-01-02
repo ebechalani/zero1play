@@ -24,6 +24,8 @@ interface Hand {
   since: number;
   /** A tap that is over: the time of the world at which it ends. */
   until?: number;
+  /** It came while the ball was still laughing. It counts as soon as the ball rolls again. */
+  isEarly?: boolean;
 }
 
 export interface Steering {
@@ -57,7 +59,8 @@ interface SteeringOptions {
 }
 
 export function useSteering({ view, isActive, world, placeAt, readTilt, tapLasts, onTouchBall }: SteeringOptions): Steering {
-  const hand = useRef<Hand | null>(null);
+  /** Every finger that is down. The newest one steers, and when it leaves, the one before it goes on. */
+  const hands = useRef<Hand[]>([]);
   const keys = useRef(new Set<string>());
   const [isUsed, setUsed] = useState(false);
 
@@ -65,7 +68,7 @@ export function useSteering({ view, isActive, world, placeAt, readTilt, tapLasts
     const held = keys.current;
     const letGo = () => {
       held.clear();
-      hand.current = null;
+      hands.current = [];
     };
     if (!isActive) return letGo();
     const press = (event: KeyboardEvent) => {
@@ -87,33 +90,41 @@ export function useSteering({ view, isActive, world, placeAt, readTilt, tapLasts
     };
   }, [isActive]);
 
+  const holding = (id: number) => hands.current.find(({ pointer, until }) => pointer === id && until === undefined);
   const handle = (on: Hand['on'], where: (event: PointerEvent<HTMLElement>) => Point) =>
     handlersOf(
       (event, isDown) => {
-        if (!isActive || (isDown ? event.button !== 0 : hand.current?.pointer !== event.pointerId || hand.current.until !== undefined)) return;
-        if (isDown) {
-          event.currentTarget.setPointerCapture(event.pointerId);
-          setUsed(true);
+        if (!isActive || (isDown && event.button !== 0)) return;
+        if (!isDown) {
+          const held = holding(event.pointerId);
+          if (held) held.at = where(event);
+          return;
         }
+        event.currentTarget.setPointerCapture(event.pointerId);
+        setUsed(true);
         const at = where(event);
-        hand.current = { pointer: event.pointerId, on, at, since: isDown ? event.timeStamp : hand.current!.since };
-        if (isDown && on === 'board' && world().phase === 'roll' && distance(at, seen(view, world().ball)) < ON_BALL) onTouchBall();
+        hands.current = [...hands.current.filter(({ until, pointer }) => until === undefined && pointer !== event.pointerId), { pointer: event.pointerId, on, at, since: event.timeStamp }];
+        if (on === 'board' && world().phase === 'roll' && distance(at, seen(view, world().ball)) < ON_BALL) onTouchBall();
       },
       ({ pointerId, timeStamp }) => {
-        const held = hand.current;
-        if (held?.pointer !== pointerId || held.until !== undefined) return;
-        if (on === 'board' && timeStamp - held.since < TAP) held.until = world().time + tapLasts;
-        else hand.current = null;
+        const held = holding(pointerId);
+        if (!held) return;
+        if (on === 'board' && timeStamp - held.since < TAP && hands.current.length === 1) Object.assign(held, { until: world().time + tapLasts, isEarly: world().phase !== 'roll' });
+        else hands.current = hands.current.filter((other) => other !== held);
       },
     );
 
   return {
     isUsed,
     read({ ball, speed, time, phase }) {
-      const { until, at: tapped } = hand.current ?? {};
+      const tap = hands.current.find(({ until }) => until !== undefined);
+      if (tap?.isEarly) {
+        if (phase !== 'roll') return null;
+        Object.assign(tap, { until: time + tapLasts, isEarly: false });
+      }
       // What a tap began ends at its place, after a while, in a hole, or when somebody uses the keys.
-      if (until !== undefined && (time > until || phase !== 'roll' || keys.current.size > 0 || distance(tapped!, seen(view, ball)) < BALL)) hand.current = null;
-      const held = hand.current;
+      if (tap && (time > tap.until! || phase !== 'roll' || keys.current.size > 0 || distance(tap.at, seen(view, ball)) < BALL)) hands.current = [];
+      const held = hands.current.at(-1);
       if (held?.on === 'stick') return held.at;
       if (held) {
         const at = seen(view, ball);

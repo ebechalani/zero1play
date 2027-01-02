@@ -40,7 +40,7 @@
 .library-words > p { color: var(--color-ink-2); font-size: 0.9375rem; font-weight: 700; }
 .library-words > div > strong { align-content: center; min-height: var(--control); }
 .library-voice { display: grid; grid-template-columns: repeat(3, var(--control)); justify-content: start; align-items: center; gap: 0.125rem 0.25rem; border-radius: 1rem; }
-.library-voice > small, .library-voice > .library-recording-meter { grid-column: 1 / -1; color: var(--color-ink-3); font-size: 0.8125rem; font-weight: 600; }
+.library-voice > small, .library-voice > .library-recording-meter { grid-column: 1 / -1; color: var(--color-ink-3); font-size: 0.875rem; font-weight: 600; }
 .library-recording-meter { position: relative; flex: 1 1 4rem; max-width: 16rem; height: 0.625rem; margin-block: 0.25rem; border-radius: 0.3125rem; background: var(--color-coral-soft); overflow: hidden; }
 .library-recording-meter > [aria-hidden] { display: block; height: 100%; border-radius: inherit; background: var(--color-coral); transform: scaleX(0.04); transform-origin: calc(50% - 50% * var(--dir)) 50%; }
 .library-recording-time { min-width: 2.5rem; font-variant-numeric: tabular-nums; font-weight: 700; text-align: center; }

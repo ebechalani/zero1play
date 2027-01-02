@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Activity, InstalledPack, Lang, Mission, OfferedPack, PackSummary, Sequence } from '@zero1/core';
 import { useApp, useContent, usePlayLang, useSettings } from '@zero1/runtime';
+import { placeOf } from '../screens/worlds/place.ts';
 import { paths } from './paths.ts';
 
 const KEY = 'news-known';
@@ -43,12 +44,13 @@ export function brings({ summary }: OfferedPack, installed: readonly InstalledPa
   return !own || (Object.keys(own) as (keyof PackSummary['counts'])[]).some((what) => summary.counts[what] > own[what]);
 }
 
-/** One thing is opened. Several are shown in their world, or in the list of everything. */
+/** One thing is opened. Several are shown in their world, among the newest games, or in the list of everything. */
 export function wayTo(things: readonly Thing[], isOpen: (worldId: string) => boolean): string {
   const [first] = things;
   if (things.length === 1) return { game: paths.play, lesson: paths.lesson, story: paths.story }[first.kind](first.item.id);
   const [worldId, another] = new Set(things.map((thing) => (thing.kind === 'game' ? thing.item.worldId : null)));
-  return worldId && another === undefined && isOpen(worldId) ? paths.world(worldId) : `${paths.browse}?at=${encodeURIComponent(first.item.id)}`;
+  if (worldId && another === undefined && isOpen(worldId)) return paths.world(worldId);
+  return placeOf({ isNew: things.every((thing) => thing.kind === 'game' && thing.item.isNew) }, first.item.id);
 }
 
 /** New things and packs, until somebody has been told. The first look at the library is not news. */

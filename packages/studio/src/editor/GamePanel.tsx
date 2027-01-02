@@ -13,20 +13,29 @@ export function GamePanel() {
   const [shared, perLevel] = [shown.filter((spec) => !spec.level && !spec.advanced), shown.filter((spec) => spec.level)];
   const advanced = shown.filter((spec) => !spec.level && spec.advanced);
   const levels = LEVELS.map((one) => ({ value: String(one), label: t(LEVEL_NAMES[one]) }));
+  const hasLevels = engine.levelled?.(config) ?? true;
   return (
     <>
       <Settings specs={shared} />
-      <div className="ed-box">
-        <Segmented label={t(S.perLevel)} help={t(S.perLevelText)} value={String(level)} onChange={(value) => setLevel(Number(value) as typeof level)} options={levels} />
-        <Settings specs={perLevel.filter((spec) => !spec.advanced)} />
-        {perLevel.some((spec) => spec.advanced) && (
-          <Fold label={t(S.moreOptions)}>
-            <Settings specs={perLevel.filter((spec) => spec.advanced)} />
-          </Fold>
-        )}
-      </div>
-      <SelectField label={t(S.startLevel)} value={String(activity.difficulty)} onChange={(value) => change((now) => ({ ...now, difficulty: Number(value) as typeof level }))} options={levels} />
-      <Toggle row label={t(S.adaptive)} help={t(S.adaptiveText)} checked={activity.adaptive} onChange={(adaptive) => change((now) => ({ ...now, adaptive }))} />
+      {hasLevels && (
+        <>
+          {/* The levels of a few games are fixed. Then there is nothing to set. */}
+          {perLevel.length > 0 && (
+            <div className="ed-box">
+              <Segmented label={t(S.perLevel)} help={t(S.perLevelText)} value={String(level)} onChange={(value) => setLevel(Number(value) as typeof level)} options={levels} />
+              <Settings specs={perLevel.filter((spec) => !spec.advanced)} />
+              {perLevel.some((spec) => spec.advanced) && (
+                <Fold label={t(S.moreOptions)}>
+                  <Settings specs={perLevel.filter((spec) => spec.advanced)} />
+                </Fold>
+              )}
+            </div>
+          )}
+          <SelectField label={t(S.startLevel)} value={String(activity.difficulty)} onChange={(value) => change((now) => ({ ...now, difficulty: Number(value) as typeof level }))} options={levels} />
+          {/* Where nothing can be wrong, every child keeps the level it has chosen. */}
+          {engine.help?.(config) !== 'none' && <Toggle row label={t(S.adaptive)} help={t(S.adaptiveText)} checked={activity.adaptive} onChange={(adaptive) => change((now) => ({ ...now, adaptive }))} />}
+        </>
+      )}
       {advanced.length > 0 && (
         <Fold label={t(S.moreOptions)}>
           <Settings specs={advanced} />

@@ -14,6 +14,8 @@ export interface Aiming {
 
 interface Finger {
   role: 'shoot' | 'keep';
+  /** The ball was ready for it. Whoever takes hold while it still rolls gets it as soon as it has come to rest. */
+  hasBall: boolean;
   start: Spot;
   way: Way | null;
 }
@@ -113,15 +115,17 @@ export function useAiming(board: RefObject<HTMLElement | null>, options: AimingO
       options.onTouch(pixels);
       const role = isKeepers(spot) ? 'keep' : 'shoot';
       if (role === 'keep') options.onKeeper({ x: spot.x });
-      else if ([...fingers.current.values()].some((finger) => finger.role === 'shoot') || !options.onBegin()) return;
+      else if ([...fingers.current.values()].some((finger) => finger.role === 'shoot')) return;
       event.currentTarget.setPointerCapture(event.pointerId);
-      fingers.current.set(event.pointerId, { role, start: spot, way: null });
+      fingers.current.set(event.pointerId, { role, hasBall: role === 'shoot' && options.onBegin(), start: spot, way: null });
     },
     onPointerMove(event: PointerEvent<HTMLElement>) {
       const finger = fingers.current.get(event.pointerId);
       if (!finger) return;
       const { spot } = spotOf(event);
       if (finger.role === 'keep') return options.onKeeper({ x: spot.x });
+      finger.hasBall ||= options.onBegin();
+      if (!finger.hasBall) return;
       const drag = { x: spot.x - finger.start.x, y: spot.y - finger.start.y };
       const length = distance(ORIGIN, drag);
       if (length < PULL.least) {
@@ -135,7 +139,7 @@ export function useAiming(board: RefObject<HTMLElement | null>, options: AimingO
       const finger = fingers.current.get(event.pointerId);
       if (!finger) return;
       fingers.current.delete(event.pointerId);
-      if (finger.role === 'keep') return;
+      if (finger.role === 'keep' || !finger.hasBall) return;
       if (aiming.current?.by === 'finger') shoot(aiming.current.aim);
       // A finger that came back to where it began has changed its mind. One that never left has tapped.
       else if (!finger.way && distance(finger.start, pitch.ball) > 0.8) shoot(options.improve(aimOfTap(pitch, finger.start), 'finger'));

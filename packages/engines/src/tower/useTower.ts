@@ -1,6 +1,6 @@
 // The game itself: which ring is where, what is in hand, and what follows from it.
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useState } from 'react';
-import type { StageApi, StageEnv } from '@zero1/engine-sdk';
+import { useLater, type StageApi, type StageEnv } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { createFlights } from './flights.ts';
 import type { Plan, RingShape } from './layout.ts';
@@ -9,7 +9,6 @@ import { down, over, restAt, slip, up } from './routes.ts';
 import { allows, finishedOn, flagOn, move, rightOn, solve, type Move, type Sticks } from './rules.ts';
 import { shownIn } from './showing.ts';
 import { RING_NAMES, S } from './strings.ts';
-import { useLater } from './useLater.ts';
 
 /** A scale: low for the biggest ring, or for the lowest place. */
 const SCALE = [60, 62, 64, 65, 67, 69, 71, 72];
@@ -45,7 +44,7 @@ export function useTower({ round, plan, shapes, env, api, onSolved, onCheered }:
   /** Rings that are glad: the one that has just come to its place, or all of them at the end. */
   const [glad, setGlad] = useState<{ rings: readonly number[]; count: number }>({ rings: [], count: 0 });
   const [flights] = useState(createFlights);
-  const isFrozen = env.paused && !env.reveal;
+  const isFrozen = env.held || (env.paused && !env.reveal);
   const { later } = useLater(isFrozen);
   /** A solution keeps to its own time. */
   const pace = env.reveal ? 1 : 1 / env.speed;
@@ -253,16 +252,16 @@ export function useTower({ round, plan, shapes, env, api, onSolved, onCheered }:
       states.at(-1)!.forEach((rings, pole) => rings.forEach((ring, place) => flights.put(ring, restAt(plan, pole, place), place)));
       return;
     }
-    const begin = performance.now();
-    const show = (i: number) => {
-      if (i === states.length) return void later(() => cheer(states[i - 1][finishedOn(puzzle, states[i - 1])], () => {}), 150);
-      const time = times[i + 1] - times[i];
-      // The next ring may already start while this one lands.
-      flights.set(false, Math.min(1 / env.speed, (time * 1.4) / 900));
-      step(i === 0 ? sticks : states[i - 1], states[i]);
-      later(() => show(i + 1), begin + times[i + 1] - performance.now());
-    };
-    later(() => show(0), times[0]);
+    // Every move has its time from the beginning on, so a slow computer is not late in the end.
+    states.forEach((state, i) =>
+      later(() => {
+        // The next ring may already start while this one lands.
+        flights.set(false, Math.min(1 / env.speed, ((times[i + 1] - times[i]) * 1.4) / 900));
+        step(i === 0 ? sticks : states[i - 1], state);
+      }, times[i]),
+    );
+    const last = states.at(-1)!;
+    later(() => cheer(last[finishedOn(puzzle, last)], () => {}), times[states.length] + 150);
   });
   const step = useEffectEvent((before: Sticks, now: Sticks) => {
     setHistory((all) => [...all, now]);

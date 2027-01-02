@@ -1,5 +1,5 @@
 import { Icon } from '@zero1/art';
-import { FitText, usePress } from '@zero1/engine-sdk';
+import { FitText, UNKNOWN, usePress } from '@zero1/engine-sdk';
 import { monthOf } from './dates.ts';
 import { EventPicture } from './EventPicture.tsx';
 import type { CountRound } from './rounds.ts';
@@ -30,7 +30,7 @@ export function Card({ round, words, direction, isDone, label, onListen }: CardP
       <b>{n(today.day)}</b>
     </span>
   );
-  const goalDay = isDone || ask === 'until' ? n(goal.day) : t(S.unknown);
+  const goalDay = isDone || ask === 'until' ? n(goal.day) : t(UNKNOWN);
   const later = (
     <span className="cal-goal" key="later">
       <span className="cal-goal-sky"><EventPicture event={round.event} /></span>
@@ -39,7 +39,7 @@ export function Card({ round, words, direction, isDone, label, onListen }: CardP
   );
   const way = (
     <span className="cal-way" key="way" data-asked={isAsked || undefined} data-ago={isAgo || undefined}>
-      <FitText>{isAsked ? <b className="cal-unknown">{t(S.unknown)}</b> : words.writeLength(days, isAgo)}</FitText>
+      <FitText>{isAsked ? <b className="cal-unknown">{t(UNKNOWN)}</b> : words.writeLength(days, isAgo)}</FitText>
       <Icon name={isAgo ? 'back' : 'forward'} />
     </span>
   );

@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Drawing } from '@zero1/art';
-import { useStageSize, type StageProps } from '@zero1/engine-sdk';
+import type { Resource } from '@zero1/core';
+import { useLater, useShownSteps, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { clamp } from '../kit/pictures.ts';
 import { changeAt, pictureOf, placesOf, type Change } from './changes.ts';
 import { PEARL, RING } from './drawings.ts';
 import { Glass, type GlassHandle } from './Glass.tsx';
-import { hop, hopAll } from './hop.ts';
+import { hop } from './hop.ts';
 import { goToNeighbour } from './keys.ts';
 import { circleOf, FINGER, Landscape, Quarter, squareOf } from './Landscape.tsx';
 import { planAlbum } from './layout.ts';
@@ -14,12 +15,17 @@ import type { DifferencesConfig, TwoRound } from './logic.ts';
 import { settle, useAllThere, useLooks } from './looks.ts';
 import { unitOf } from './scene.ts';
 import { S } from './strings.ts';
+import { useJoy, useStill } from './useRound.ts';
 
 const SIDES = [0, 1] as const;
 /** So many blind taps within this time make the glass dizzy, for a moment. */
 const BLIND = { taps: 4, within: 2400, pause: 1100 };
 /** A finger has gone. For so long the glasses stay to shake their heads, then the pictures are free again. */
 const LINGER = 1300;
+/** Pixels. Further than this, a finger looks around with the glass and no longer taps. */
+const SLIP = 24;
+/** Milliseconds from one ring of the solution to the next. */
+const STEP = 700;
 /** After so many misses in a row, one difference counts as found with some trouble. */
 const TROUBLE = 5;
 
@@ -39,9 +45,13 @@ export function Compare({ round, env, api }: StageProps<DifferencesConfig, TwoRo
   const pictures = SIDES.map((side) => (changes ? pictureOf(things, changes, side) : []));
   const isThere = useAllThere(stage, changes !== null && width > 1);
   /** Numbers of the changes, in the order in which they were found. */
-  const [found, setFound] = useState<readonly number[]>([]);
+  const [mine, setMine] = useState<readonly number[]>([]);
   const count = round.changes.length;
-  const isOver = found.length === count;
+  const isOver = mine.length === count;
+  const missing = round.changes.flatMap((_, index) => (mine.includes(index) ? [] : index));
+  const steps = useShownSteps(missing.length, STEP, { ...env, held: env.held || !isThere });
+  /** With what the solution has shown by now. */
+  const found = [...mine, ...missing.slice(0, steps)];
   const isActive = !env.paused && !env.reveal && !isOver && isThere;
 
   /* ---------- Hints ---------- */
@@ -50,11 +60,11 @@ export function Compare({ round, env, api }: StageProps<DifferencesConfig, TwoRo
   const [help, setHelp] = useState<{ asked: number; at: number; level: 1 | 2 } | null>(null);
   if (env.hint > (help?.asked ?? 0)) {
     const isOpen = help !== null && !found.includes(help.at);
-    const at = isOpen ? help.at : round.changes.findIndex((_, index) => !found.includes(index));
+    const at = isOpen ? help.at : (missing[0] ?? -1);
     // The address of a demo can begin with the second hint.
     if (at >= 0) setHelp({ asked: env.hint, at, level: isOpen || env.hint > (help?.asked ?? 0) + 1 ? 2 : 1 });
   }
-  const helped = help && !found.includes(help.at) && changes && !isOver ? { places: placesOf(things, changes[help.at]), level: help.level } : null;
+  const helped = help && !found.includes(help.at) && changes && !isOver && !env.reveal ? { places: placesOf(things, changes[help.at]), level: help.level } : null;
 
   /* ---------- The glass ---------- */
 
@@ -62,20 +72,16 @@ export function Compare({ round, env, api }: StageProps<DifferencesConfig, TwoRo
   const glasses = useRef<(GlassHandle | null)[]>([]);
   const [isTouched, setTouched] = useState(false);
   const [isDizzy, setDizzy] = useState(false);
+  const isTold = useRef(false);
   const misses = useRef<{ times: number[]; row: number }>({ times: [], row: 0 });
-  const wake = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const leave = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(
-    () => () => {
-      clearTimeout(wake.current);
-      clearTimeout(leave.current);
-    },
-    [],
-  );
+  const { later } = useLater(env.held);
+  const stay = useRef(() => {});
+  /** Where a finger or a mouse came down, and on which picture. */
+  const downs = useRef(new Map<number, { x: number; y: number; side: number }>());
 
   /** Both glasses look at the same place, so that the eye can compare. */
   const aim = useCallback((x: number, y: number) => {
-    clearTimeout(leave.current);
+    stay.current();
     glasses.current.forEach((glass) => (glass?.moveTo(x, y), glass?.show(true)));
   }, []);
   const putAway = () => glasses.current.forEach((glass) => glass?.show(false));
@@ -94,11 +100,21 @@ export function Compare({ round, env, api }: StageProps<DifferencesConfig, TwoRo
     api.announce(`${t(edit.kind === 'gone' ? S.gone : S.found, { name: t(resource?.name) })} ${t(S.progress, { n: n(found.length + 1), count: n(count) })}`);
     api.sparkle(windows.current[side]!.querySelector(`[data-spot="${index}"]`));
     hop(stage.current, at, env);
-    setFound([...found, index]);
-    if (found.length + 1 < count) return;
-    hopAll(stage.current, things, env);
-    api.complete();
+    setMine([...mine, index]);
+    last.current = resource;
+    // The last name belongs to the end of the round.
+    if (mine.length + 1 < count && resource) void api.sayResource(resource);
   };
+  const last = useRef<Resource>(undefined);
+  useJoy(isOver, async () => last.current && (await api.sayResource(last.current)), stage, things, env, api);
+  useStill(stage, env.held);
+  const showOne = useEffectEvent(() => {
+    api.note(67 + 2 * steps, { instrument: 'marimba' });
+    hop(stage.current, round.changes[missing[steps - 1]].at, env);
+  });
+  useEffect(() => {
+    if (steps > 0) showOne();
+  }, [steps]);
 
   /** Nothing is different here. That is no mistake, but tapping everywhere does not help either. */
   const miss = (time: number) => {
@@ -108,21 +124,23 @@ export function Compare({ round, env, api }: StageProps<DifferencesConfig, TwoRo
     api.sfx('bump');
     if (!env.reducedMotion) glasses.current.forEach((glass) => glass?.shake(env.speed));
     api.announce(t(S.same));
-    if (row + 1 === TROUBLE) {
-      const open = round.changes.findIndex((_, index) => !found.includes(index));
-      api.attempt({ question: `${open}`, correct: false });
-    }
+    // Said once. After that the bump is enough.
+    if (!isTold.current) void api.say(S.same);
+    isTold.current = true;
+    if (row + 1 === TROUBLE) api.attempt({ question: `${missing[0]}`, correct: false });
     if (recent.length < BLIND.taps) return;
     misses.current.times = [];
     setDizzy(true);
-    wake.current = setTimeout(() => setDizzy(false), BLIND.pause / env.speed);
+    later(() => setDizzy(false), BLIND.pause / env.speed);
   };
 
-  const look = (point: { x: number; y: number }, side: 0 | 1, time: number) => {
+  const look = (point: { x: number; y: number }, side: 0 | 1, time: number, isTap = true) => {
     if (!isActive || isDizzy || !changes) return;
     const scale = { x: width, y: height, unit };
     const open = changeAt(things, changes, point, scale, FINGER / 2);
     if (open >= 0) return find(open, side);
+    // Whoever only looked around with the glass and lifts the finger has not claimed anything.
+    if (!isTap) return;
     // The same thing hops in both pictures: look, no difference.
     const front = pictures[side].findLast((thing) => {
       const { left, top, side: edge } = squareOf(thing, width, height);
@@ -169,6 +187,7 @@ export function Compare({ round, env, api }: StageProps<DifferencesConfig, TwoRo
               onPointerDown={(event) => {
                 if (event.button !== 0 || !isActive) return;
                 const point = pointOf(event);
+                downs.current.set(event.pointerId, { ...point, side });
                 setTouched(true);
                 aim(point.x, point.y);
               }}
@@ -180,12 +199,15 @@ export function Compare({ round, env, api }: StageProps<DifferencesConfig, TwoRo
               }}
               onPointerUp={(event) => {
                 const point = pointOf(event);
-                if (event.button === 0 && isInside(point)) look(point, side, event.timeStamp);
+                const down = downs.current.get(event.pointerId);
+                downs.current.delete(event.pointerId);
+                const isTap = down?.side === side && Math.hypot(point.x - down.x, point.y - down.y) < SLIP;
+                if (event.button === 0 && isInside(point)) look(point, side, event.timeStamp, isTap);
               }}
               onPointerLeave={(event) => {
                 if (event.pointerType === 'mouse') return putAway();
-                clearTimeout(leave.current);
-                leave.current = setTimeout(putAway, LINGER / env.speed);
+                stay.current();
+                stay.current = later(putAway, LINGER / env.speed);
               }}
             >
               <Landscape place={env.resource(placeId ?? '')} things={pictures[side]} resource={env.resource} width={width} height={height}>
@@ -222,7 +244,7 @@ export function Compare({ round, env, api }: StageProps<DifferencesConfig, TwoRo
                       />
                     );
                   })}
-                <Glass ref={(handle) => void (glasses.current[side] = handle)} lens={lens} isInviting={!isTouched && !helped && !env.reducedMotion && isThere} isDizzy={isDizzy} />
+                <Glass ref={(handle) => void (glasses.current[side] = handle)} lens={lens} isInviting={!isTouched && !helped && !env.reveal && !env.reducedMotion && isThere} isDizzy={isDizzy} />
               </Landscape>
             </div>
           ))}

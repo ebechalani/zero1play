@@ -5,11 +5,14 @@ import { createRoot } from 'react-dom/client';
 import type { TrustedKeys } from '@zero1/core';
 import { ENGINES } from '@zero1/engines/logic.ts';
 import { createApp, detectPlatform } from '@zero1/runtime';
+import { setUpKeyboard } from '@zero1/ui';
 import { App } from './app/App.tsx';
 import { BootFailed } from './app/failures.tsx';
-import { findPace } from './app/pace.ts';
+import { findPace, watchCircle } from './app/pace.ts';
 import { createRouter } from './app/routes.tsx';
 
+setUpKeyboard();
+watchCircle();
 const root = createRoot(document.getElementById('root')!);
 // The first screen is on its way while the app gets ready.
 const router = createRouter();

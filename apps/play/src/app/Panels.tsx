@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { LANG_INFO, LANGS, type Lang, type Numerals } from '@zero1/core';
 import { useCanSpeak } from '@zero1/audio';
-import { canDrawVowelMarks, defineStrings, useT, type Translatable } from '@zero1/i18n';
+import { canDrawVowelMarks, defineStrings, useLocale, useT, type Translatable } from '@zero1/i18n';
 import { TEXT_SIZES, useApp, useSettings, type Settings } from '@zero1/runtime';
 import { KidDialog, Segmented, Slider, Toggle, ToyButton } from '@zero1/ui';
 import { usePanel, type PanelId } from './navigation.ts';
@@ -116,7 +116,8 @@ function Language() {
             onChange={(value) => update({ numerals: value })}
             options={[
               { value: 'western', label: '1 2 3' },
-              { value: 'arabic', label: '١ ٢ ٣' },
+              // The sign in front says that it is read from the right. Browsers do not agree on that for digits alone.
+              { value: 'arabic', label: '\u200F١ ٢ ٣' },
             ]}
           />
           {canDrawVowelMarks() && <Toggle row label={t(P.vowels)} checked={tashkeel} onChange={(value) => update({ tashkeel: value })} />}
@@ -130,12 +131,12 @@ const percent = (value: number) => `${Math.round(value * 100)} %`;
 const VOLUME = { min: 0, max: 1, step: 0.05, format: percent };
 
 function Sound() {
-  const t = useT();
+  const { t, spoken } = useLocale();
   const { audio } = useApp();
   const update = useUpdate();
   const { muted, effects, music, voice, voiceRate, lang } = useSettings(all);
   const canSpeak = useCanSpeak(lang);
-  const listen = () => void audio.say(t(P.hello), lang);
+  const listen = () => void audio.say(spoken(P.hello), lang);
   // What the new volume sounds like says more than a number.
   const timer = useRef(0);
   const soon = (play: () => void) => {

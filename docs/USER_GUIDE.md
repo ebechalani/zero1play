@@ -4,6 +4,8 @@ Zero1 Play is a collection of small learning games for children aged 3 to 12, in
 and Arabic. It has no advertisements and asks for no account. Once it is installed, it works
 without the internet, and everything a child does stays on the device.
 
+Created by Eddy Bachaalany for Zero1 Education.
+
 | I want to… | Go to |
 | --- | --- |
 | get the app onto a computer or a tablet | [1. Choose your file](#1-choose-your-file), then the chapter for your device: [Windows](#2-windows), [Mac](#3-mac), [Android](#4-android-tablet), [Linux](#5-linux), [iPad or browser](#6-ipad-chromebook-or-nothing-to-install) |
@@ -194,11 +196,13 @@ What the children find:
 | | |
 | --- | --- |
 | **Light bulb** | Gives a hint, then a second one, and then shows the answer. |
-| **Level** | Easy, medium or hard: the button with three bars at the top of the game. The app chooses, and the child may choose too, unless you have chosen a level for this child. |
+| **Level** | Easy, medium or hard: the button with three bars at the top of the game. The app chooses, and the child may choose too, unless you have chosen a level for this child. Only the empty page for writing has no levels. |
 | **Stars** | One to three at the end of each game. They open presents: badges, and things for the child's own room in **My world**. |
 | **Album** | A finished painting is kept. It hangs in the album in **My world**, where the child can look at it, save it as a picture, print it, hang it up in the room, or throw it away. The newest 60 pictures of each child stay. |
 | **Going on later** | A game that was left waits where it was. |
-| **All the games** | The button with four small squares: on the map it shows every game, on an island all the games of this island. |
+| **All the games** | The button with four small squares, on the start page and on the map (on a phone only on the map). The games stand in rows: first those of your class, then the new ones, then one row for each kind, such as numbers, words or board games. Tap the name of a row to see all of it. On an island the same button shows the games of this island. The magnifier finds games by title, by kind (chess, puzzle, memory) and by picture. |
+| **The games of your class** | What a teacher or a parent has made is easy to see. The newest game waits on the start page, beside One. Three of them float on the map around the island **My Classroom**, and one tap starts them. They wear the sign **New** for four weeks, or until the child has played them. |
+| **New games** | They wear a pink sign, **New**, until the child has played them to the end. A pink number on the map says how many wait on an island. In **All the games**, the pink button shows them all at once. |
 | **Playing against somebody** | On the island **Game Garden**, children play board games against Zero or One, or against a friend who sits beside them. The small switch beside the board, with the two pictures, changes between the two. |
 | **Zero1 Packs** | More games in sets, such as kindergarten, the Arabic alphabet, French words and Lebanon. The button is on the start page. |
 
@@ -255,8 +259,9 @@ game:
 - **Begin with a kind of game:** under **Choose a game to begin** you find every kind of game that Zero1
   Play knows, in groups such as **Numbers** or **Words and sounds**. Choose one, then its pictures, words or
   numbers.
-- **Use your own voice:** in the editor, open **Words** and press **Record** to speak the instruction. In a
-  story you can speak for Zero and One. All pictures come from the app: photos of your own cannot be added.
+- **Use your own voice:** in the editor, open **Words** and press **Record** to speak the instruction. What
+  changes in every round, such as how many eggs to collect, the friend adds. In a story you can speak for Zero
+  and One. All pictures come from the app: photos of your own cannot be added.
 - **Put a lesson together:** several games in a row, with notes for yourself. On the board nobody sees
   them until you open the list of the games and press **Show my notes**.
 - **Tell a story:** Zero and One lead the children from game to game.
@@ -267,7 +272,7 @@ board and the worksheet are in this menu too, and also:
 | | |
 | --- | --- |
 | **Save as a file** | A `.zero1` file for a colleague or another computer. There, **Open a file** in My activities brings it in. |
-| **Hide from children** | A finished game stands on the island **My Classroom** at once. This takes it away from there, and **Show to children** brings it back. |
+| **Hide from children** | A finished game is there for the children at once: on the start page, on the map, on the island **My Classroom** and in the first row of **All the games**. This takes it away, and **Show to children** brings it back. |
 | **Earlier versions** | The last twenty versions of the game, if a change was a mistake. |
 
 ## 10. New versions
@@ -304,7 +309,7 @@ have painted are not in the copy either: save those that matter one by one, in t
 
 | What happens | What helps |
 | --- | --- |
-| **No sound** | If the loudspeaker at the top of the start page has a small cross, press it. Then look at the volume of the device. |
+| **No sound** | If the loudspeaker at the top of the start page has a small cross, press it. Then look at the volume of the device. On an iPad or iPhone, also switch the silent mode off in the Control Center: it silences the games. |
 | **No voice, or the wrong one** | The app speaks with the voices of the device. See below. |
 | **"This browser is too old for Zero1 Play"** | On Android, update **Chrome** and **Android System WebView** in the Play Store. On a Mac, the installed app needs macOS 14 or newer: on an older one use Chrome ([chapter 6](#6-ipad-chromebook-or-nothing-to-install)). On an iPad you need iPadOS 17 or newer. |
 | **"Zero1 Play" is damaged** (Mac) | Do not open it. Delete the file and download it again. If the message comes back, tell the person who gave you this guide. |

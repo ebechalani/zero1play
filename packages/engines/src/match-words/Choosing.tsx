@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { PictureTile, StageLayout, useChoices, useEnding, type StageProps } from '@zero1/engine-sdk';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { PictureTile, StageLayout, useChoices, useEnding, useLater, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import type { WordsConfig, WordsRound } from './logic.ts';
 import { planChoosing, useRoom } from './room.ts';
@@ -8,6 +8,9 @@ import { Listen, Word, Zero } from './things.tsx';
 import { Together } from './Together.tsx';
 
 type ChoosingProps = Pick<StageProps<WordsConfig, WordsRound>, 'env' | 'api'> & { round: Exclude<WordsRound, { mode: 'connect' }> };
+
+/** Milliseconds: the friend speaks first when somebody asks for help. */
+const AFTER_FRIEND = 800;
 
 /** One picture and words to choose from, or one word and pictures to choose from. */
 export function Choosing({ round: { mode, targetId, choiceIds }, env, api }: ChoosingProps) {
@@ -20,10 +23,21 @@ export function Choosing({ round: { mode, targetId, choiceIds }, env, api }: Cho
   const target = env.resource(targetId);
   const nameOf = (id: string) => t(env.resource(id)?.name);
   const name = nameOf(targetId);
-  const choices = useChoices({ env, api, ids: choiceIds, answerId: targetId, resourceId: targetId, onRight: () => api.announce(t(S.together, { name })) });
+  /** With two to choose from a glow would be the answer, so the first hint is to listen. */
+  const isToHear = choiceIds.length === 2 && env.hint === 1 && !env.reveal;
+  const choices = useChoices({ env: isToHear ? { ...env, hint: 0 } : env, api, ids: choiceIds, answerId: targetId, resourceId: targetId, onRight: () => api.announce(t(S.together, { name })) });
   const { isSolved } = choices;
 
   useEnding(isSolved, isHeard, env, api);
+
+  // Help can be heard, too.
+  const { later } = useLater(env.held);
+  const sayTarget = useEffectEvent(() => {
+    if (target && !isSolved && !env.reveal) void api.sayResource(target);
+  });
+  useEffect(() => {
+    if (env.hint > 0) return later(sayTarget, AFTER_FRIEND);
+  }, [env.hint, later]);
 
   const choose = (id: string, tile: HTMLElement) => {
     if (isSolved || env.paused || env.reveal) return;
@@ -47,7 +61,7 @@ export function Choosing({ round: { mode, targetId, choiceIds }, env, api }: Cho
   const asked = (
     <div ref={question}>
       {/* Hearing a word that should be read would give the answer away, so that is a hint. */}
-      <Listen resource={target} env={env} api={api} on={asksForWord || env.hint > 0}>
+      <Listen resource={target} env={env} api={api} on={asksForWord || env.hint > 0} isLit={isToHear && !isSolved}>
         {asksForWord ? <Zero resource={target} /> : <Word text={name} />}
       </Listen>
     </div>

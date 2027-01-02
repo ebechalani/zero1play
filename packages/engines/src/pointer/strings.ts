@@ -12,6 +12,9 @@ export const S = defineStrings('pointer', {
   leftBasket: { en: 'Left basket: {names}', fr: 'Panier de gauche : {names}', ar: 'اَلسَّلَّةُ الْيُسْرَى: {names}' },
   rightBasket: { en: 'Right basket: {names}', fr: 'Panier de droite : {names}', ar: 'اَلسَّلَّةُ الْيُمْنَى: {names}' },
 
+  /** Said with a hint. */
+  goesLeft: { en: '{name}: to the left!', fr: '{name} : à gauche !', ar: '{name}: إِلَى الْيَسَار!' },
+  goesRight: { en: '{name}: to the right!', fr: '{name} : à droite !', ar: '{name}: إِلَى الْيَمِين!' },
   /** Said when the signs of the two baskets have changed places. */
   swapped: { en: 'Oh! The baskets have changed places.', fr: 'Oh ! Les paniers ont changé de place.', ar: 'أُوه! تَبَادَلَتِ السَّلَّتَانِ مَكَانَيْهِمَا.' },
 

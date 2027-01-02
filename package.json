@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Zero1 Play: a standalone, offline-first educational universe for children aged 3 to 12.",
+  "author": "Eddy Bachaalany for Zero1 Education",
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -35,6 +36,7 @@
     "lint": "oxlint packages apps services tools supabase tests playwright.config.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:games": "node tools/drives.mjs",
     "check": "npm run typecheck && npm run lint && npm test"
   },
   "dependencies": {

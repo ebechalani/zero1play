@@ -3,7 +3,8 @@
 /* Comparing on paper, in millimetres. */
 @layer components {
   .cmp-paper { --z1-detail: 3; display: flex; flex: 1; gap: 4mm; align-items: center; justify-content: center; min-width: 0; min-height: 0; font-family: var(--font-display); font-weight: var(--font-weight-semibold); }
-  .cmp-paper b { font-weight: inherit; }
+  /* Written from the left, also a sum with Arabic digits. */
+  .cmp-paper b { direction: ltr; font-weight: inherit; unicode-bidi: isolate-override; }
   .cmp-paper > em { flex: none; width: 19mm; font-size: 5mm; font-style: normal; text-align: center; }
   .cmp-paper-group { display: grid; gap: 1.5mm; justify-items: center; }
   .cmp-paper-group > b { font-size: 11mm; line-height: 1; }

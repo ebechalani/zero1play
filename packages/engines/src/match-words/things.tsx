@@ -1,7 +1,7 @@
 // The two things of this game: a picture lives in a Zero, and a word is a One.
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Resource } from '@zero1/core';
-import { FitText, Picture, Tile, type StageApi, type StageEnv, type TileProps } from '@zero1/engine-sdk';
+import { FitText, Picture, Tile, useLetters, type StageApi, type StageEnv, type TileProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { RoundButton } from '@zero1/ui';
 import { S } from './strings.ts';
@@ -40,12 +40,14 @@ interface ListenProps {
   api: Pick<StageApi, 'sayResource'>;
   /** The loudspeaker is there. Without it only the thing is. */
   on: boolean;
+  /** A hint: listening helps. */
+  isLit?: boolean;
   /** The thing itself. Whoever taps it means the loudspeaker as well. */
   children: ReactNode;
 }
 
 /** A thing with a loudspeaker at its corner that says its name. */
-export function Listen({ resource, env, api, on, children }: ListenProps) {
+export function Listen({ resource, env, api, on, isLit = false, children }: ListenProps) {
   const { t } = useLocale();
   const [speaking, setSpeaking] = useState(false);
   const newest = useRef(0);
@@ -61,7 +63,7 @@ export function Listen({ resource, env, api, on, children }: ListenProps) {
     <div className="mw-listen" data-on={on || undefined} onClick={speak}>
       {children}
       {on && (
-        <span className="mw-speaker" data-speaking={speaking || undefined}>
+        <span className="mw-speaker" data-speaking={speaking || undefined} data-lit={isLit || undefined}>
           <RoundButton icon="sound" label={t(S.listen, { name: t(resource?.name) })} color="turquoise" sound={null} />
         </span>
       )}
@@ -84,6 +86,7 @@ interface Line {
 export function ReadingLine({ speed }: { speed: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [lines, setLines] = useState<Line[]>([]);
+  const fonts = useLetters();
   useLayoutEffect(() => {
     const layer = ref.current!;
     const measure = () => setLines(linesOf(layer));
@@ -91,7 +94,7 @@ export function ReadingLine({ speed }: { speed: number }) {
     const observer = new ResizeObserver(measure);
     observer.observe(layer);
     return () => observer.disconnect();
-  }, []);
+  }, [fonts]);
   const total = lines.reduce((sum, { width }) => sum + width, 0);
   let before = 0;
   return (

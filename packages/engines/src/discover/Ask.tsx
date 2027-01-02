@@ -2,7 +2,7 @@
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useAudio } from '@zero1/audio';
 import { Icon } from '@zero1/art';
-import { FitPieces, FitText, heard, Picture, Tile, useChoices, useEnding, WordTile, type StageProps } from '@zero1/engine-sdk';
+import { FitPieces, FitText, heard, Picture, Tile, UNKNOWN, useChoices, useEnding, WordTile, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { RoundButton } from '@zero1/ui';
 import { nameIn } from './asks.ts';
@@ -123,7 +123,7 @@ function clueOf({ type, topic, answer, about }: AskRound, { env, isHelped, text 
         <span className="di-after" dir="ltr">
           <Thing topic={topic} id={about!} resource={env.resource} />
           <Icon name="arrow-right" />
-          <b>?</b>
+          <b>{text(UNKNOWN)}</b>
         </span>
       );
     case 'place':

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { chooseLevel } from './adapt.ts';
+import type { Profile } from '../schema/index.ts';
+import { canChangeLevel, chooseLevel } from './adapt.ts';
 import { activity, play, profile, type Told } from './fixtures.ts';
 
 const game = activity('game', { skills: ['pairs'], difficulty: 2 });
@@ -32,6 +33,21 @@ describe('chooseLevel', () => {
   it('goes up after two easy plays in a row', () => {
     expect(choose(after(great, great))).toEqual({ difficulty: 3, reason: 'too-easy' });
     expect(choose(after(great, okay))).toEqual({ difficulty: 2, reason: 'steady' });
+  });
+  it('leaves the level alone where nothing can be right or wrong', () => {
+    const free = (...plays: Told[]) => chooseLevel({ activity: game, attempts: after(...plays), profile: profile(), isFree: true });
+    expect(free()).toEqual({ difficulty: 2, reason: 'start' });
+    expect(free(great, great, great)).toEqual({ difficulty: 2, reason: 'steady' });
+    // The child has chosen the large keys again.
+    expect(free(great, great, { level: 1 }, { level: 1 }, { level: 1 })).toEqual({ difficulty: 1, reason: 'steady' });
+  });
+  it('remembers the level chosen in free play, whatever the switch for adapting says', () => {
+    const level = (given: Partial<Profile>) => chooseLevel({ activity: { ...game, adaptive: false }, attempts: after(great), profile: { ...profile(), ...given }, isFree: true });
+    expect(level({ freeLevels: { [game.id]: 3, other: 1 } })).toEqual({ difficulty: 3, reason: 'steady' });
+    expect(level({ freeLevels: { other: 1 } })).toEqual({ difficulty: 2, reason: 'steady' });
+    // What a grown-up has chosen for this child counts for every game.
+    expect(level({ freeLevels: { [game.id]: 3 }, level: 1 })).toEqual({ difficulty: 1, reason: 'grown-up' });
+    expect([canChangeLevel({ adaptive: false }, { level: 'auto' }), canChangeLevel({ adaptive: false }, { level: 'auto' }, true), canChangeLevel({ adaptive: true }, { level: 2 }, true)]).toEqual([false, true, false]);
   });
   it('goes down when the struggle repeats, also with a better play in between', () => {
     expect(choose(after(poor, poor))).toEqual({ difficulty: 1, reason: 'too-hard' });

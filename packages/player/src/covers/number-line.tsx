@@ -1,14 +1,6 @@
-import type { CSSProperties, ReactNode } from 'react';
 import { CharacterView } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
-import { CORE_CHARACTER, Scene, type CoverProps, type EngineCover } from './parts.tsx';
-
-/** Something on the drawing of 120 x 80 that is no part of it. Its feet stand at a point, also when the edges are cut off. */
-const At = ({ x, y, width, height, children }: { x: number; y: number; width: number; height: number; children: ReactNode }) => {
-  const units = (value: number) => `${(value / 1.2).toFixed(2)}cqw`;
-  const style: CSSProperties = { position: 'absolute', left: `calc(50% + ${units(x - 60 - width / 2)})`, top: `calc(50% + ${units(y - 40 - height)})`, width: units(width), height: units(height) };
-  return <span style={style}>{children}</span>;
-};
+import { At, CORE_CHARACTER, Look, Scene, useQuestionMark, type CoverProps, type EngineCover } from './parts.tsx';
 
 const Paints = () => (
   <defs>
@@ -37,29 +29,30 @@ const Text = ({ x, y, size, fill = '#1E2A5A', children }: { x: number; y: number
 );
 
 /** Its number is on a large sign. The house in the middle has lost it. */
-const House = ({ x, paint, deep, wall, number }: { x: number; paint: string; deep: string; wall: string; number: string | null }) => (
+const House = ({ x, paint, deep, wall, number, isLost = false }: { x: number; paint: string; deep: string; wall: string; number: string; isLost?: boolean }) => (
   <g transform={`translate(${x} 0)`}>
     <rect x="-13" y="36" width="26" height="33" rx="5" fill={wall} />
     <path d="M6 36h7v28a5 5 0 0 1-5 5H4C8 60 8 48 6 36Z" fill={deep} opacity=".18" />
     <path d="M0 18 14 34H-14Z" fill={deep} stroke={deep} strokeWidth="6" strokeLinejoin="round" transform="translate(0 1.6)" />
     <path d="M0 18 14 34H-14Z" fill={`url(#nlc-${paint})`} stroke={`url(#nlc-${paint})`} strokeWidth="6" strokeLinejoin="round" />
     <circle cy="28.5" r="5" fill="#FFF" />
-    <circle cy="28.5" r="3.6" fill={number ? '#FFE27A' : '#27327C'} />
+    <circle cy="28.5" r="3.6" fill={isLost ? '#27327C' : '#FFE27A'} />
     <path d="M-4 69v-6a4 4 0 0 1 8 0v6Z" fill={deep} />
     <rect x="-14.5" y="42" width="29" height="15.5" rx="5.5" fill={deep} opacity=".45" />
-    <rect x="-14.5" y="40.5" width="29" height="15.5" rx="5.5" fill={number ? '#FFF' : '#FFE37A'} />
-    <Text x={0} y={53} size={13.5}>{number ?? '?'}</Text>
+    <rect x="-14.5" y="40.5" width="29" height="15.5" rx="5.5" fill={isLost ? '#FFE37A' : '#FFF'} />
+    <Text x={0} y={53} size={13.5}>{number}</Text>
   </g>
 );
 
 function StreetScene() {
   const { n } = useLocale();
+  const question = useQuestionMark();
   return (
     <>
       <rect x="6" y="66" width="108" height="9" rx="4.5" fill="#8F7BD0" />
       <rect x="6" y="65" width="108" height="8" rx="4" fill="#EAE2FF" />
       <House x={27} paint="coral" deep="#B52A55" wall="#FFE4BD" number={n(4)} />
-      <House x={60} paint="leaf" deep="#0B6470" wall="#D4F5EE" number={null} />
+      <House x={60} paint="leaf" deep="#0B6470" wall="#D4F5EE" number={question} isLost />
       <House x={93} paint="purple" deep="#5224B4" wall="#FFDCEA" number={n(6)} />
     </>
   );
@@ -89,7 +82,7 @@ function RulerScene() {
         <path key={x} d={`M${x} 46.500v${i % 2 === 0 ? 8 : 4.5}`} stroke={i === 5 ? '#D6304F' : '#8A4712'} strokeWidth={i === 5 ? 2.6 : 1.7} strokeLinecap="round" />
       ))}
       {[[18, 5], [39, 6], [60, 7], [81, 8], [102, 9]].map(([x, value]) => <Text key={x} x={x} y={66} size={10} fill="#4A2306">{n(value)}</Text>)}
-      <Flag x={49.5} y={46} size={0.92} text="?" />
+      <Flag x={49.5} y={46} size={0.92} text={useQuestionMark()} />
     </g>
   );
 }
@@ -126,7 +119,7 @@ const Shell = () => (
 /** Stones in the water, three jumps, and something nice at the end. */
 function PondScene({ pictures, show }: CoverProps) {
   const { n } = useLocale();
-  const stones = [[24, 57], [48, 61], [72, 57], [96, 61]];
+  const stones = [[29, 57], [50, 61], [71, 57], [92, 61]];
   return (
     <>
       <Scene>
@@ -134,36 +127,38 @@ function PondScene({ pictures, show }: CoverProps) {
         <path d="M4 53q4-3 8 0t8 0M98 52q4-3 8 0t8 0M36 74q4-3 8 0t8 0M78 75q4-3 8 0t8 0" fill="none" stroke="#FFF" strokeWidth="1.7" strokeLinecap="round" opacity=".7" />
         {stones.map(([x, y], i) => (
           <g key={x} transform={`translate(${x} ${y})`}>
-            <ellipse cy="4" rx="12.5" ry="7.6" fill="#FFF" opacity=".35" />
-            <ellipse cy="2.4" rx="11" ry="7" fill={i === 3 ? '#A92B55' : '#8E86C9'} />
-            <ellipse rx="11" ry="7" fill={`url(#nlc-${i === 3 ? 'coral' : 'stone'})`} />
+            <ellipse cy="4" rx="11.5" ry="7.6" fill="#FFF" opacity=".35" />
+            <ellipse cy="2.4" rx="10" ry="7" fill={i === 3 ? '#A92B55' : '#8E86C9'} />
+            <ellipse rx="10" ry="7" fill={`url(#nlc-${i === 3 ? 'coral' : 'stone'})`} />
             <Text x={0} y={4} size={9.5} fill={i === 3 ? '#FFF' : undefined}>{n(i + 2)}</Text>
           </g>
         ))}
-        {[24, 48, 72].map((x) => <path key={x} d={`M${x + 2} 46Q${x + 12} 24 ${x + 22} 46`} fill="none" stroke="#FFF" strokeWidth="3" strokeLinecap="round" />)}
-        {[24, 48].map((x, i) => (
-          <g key={x} transform={`translate(${x + 12} 27)`}>
+        {(['#5224B4', '#FFF'] as const).flatMap((color, i) => [29, 50, 71].map((x) => <path key={color + x} d={`M${x + 2} 46Q${x + 10.5} 24 ${x + 19} 46`} fill="none" stroke={color} strokeWidth={5 - i * 2.2} strokeLinecap="round" />))}
+        {[29, 50].map((x, i) => (
+          <g key={x} transform={`translate(${x + 10.5} 27)`}>
             <circle cy="1" r="6" fill="#5224B4" />
             <circle r="6" fill="url(#nlc-purple)" />
             <Text x={0} y={3.2} size={9} fill="#FFF">{n(i + 1)}</Text>
           </g>
         ))}
-        {!pictures[0] && <g transform="translate(96 47)"><Shell /></g>}
+        {!pictures[0] && <g transform="translate(92 47)"><Shell /></g>}
       </Scene>
-      {pictures[0] && <At x={96} y={59} width={23} height={23}>{show(pictures[0])}</At>}
-      <At x={24} y={59} width={25} height={31}><CharacterView id={CORE_CHARACTER} expression="happy" still /></At>
+      {pictures[0] && <At x={92} y={47.5} size={23}>{show(pictures[0])}</At>}
+      <At x={29} y={43.5} width={25} height={31}><CharacterView id={CORE_CHARACTER} expression="happy" still /></At>
     </>
   );
 }
 
 function Cover(props: CoverProps) {
   const { mode } = props.config;
-  if (mode === 'jump') return <><Scene><Paints /></Scene><PondScene {...props} /></>;
+  if (mode === 'jump') return <Look y={42} width={90}><Scene><Paints /></Scene><PondScene {...props} /></Look>;
   return (
-    <Scene>
-      <Paints />
-      {mode === 'read' ? <RulerScene /> : mode === 'place' ? <PlaceScene /> : <StreetScene />}
-    </Scene>
+    <Look {...(mode === 'read' ? { x: 64, width: 72 } : mode === 'place' ? { x: 58, y: 45, width: 96 } : { x: 45, y: 43, width: 70 })}>
+      <Scene>
+        <Paints />
+        {mode === 'read' ? <RulerScene /> : mode === 'place' ? <PlaceScene /> : <StreetScene />}
+      </Scene>
+    </Look>
   );
 }
 

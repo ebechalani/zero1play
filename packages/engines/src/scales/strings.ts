@@ -14,7 +14,6 @@ export const S = defineStrings('scales', {
   rightPan: { en: 'The right pan', fr: 'Le plateau de droite', ar: 'اَلْكِفَّةُ الْيُمْنَى' },
   box: { en: 'The box', fr: 'La boîte', ar: 'اَلصُّنْدُوق' },
   weight: { en: 'Weight: {weight}', fr: 'Poids : {weight}', ar: 'وَزْن: {weight}' },
-  parcel: { en: 'The parcel', fr: 'Le colis', ar: 'اَلطَّرْد' },
   thing: { en: 'Thing', fr: 'Objet', ar: 'شَيْء' },
   scales: { en: 'Push the scales', fr: 'Faire bouger la balance', ar: 'نُحَرِّكُ الْمِيزَان' },
   labels: { en: 'Which label is right for the parcel?', fr: 'Quelle étiquette va sur le colis ?', ar: 'أَيُّ مُلْصَقٍ يُنَاسِبُ الطَّرْد؟' },

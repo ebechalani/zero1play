@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Avatar, Mascot } from '@zero1/art';
 import { LANG_INFO, type Profile } from '@zero1/core';
-import { LEVEL_NAMES, useLocale, YEARS } from '@zero1/i18n';
+import { langOf, LEVEL_NAMES, useLocale, YEARS } from '@zero1/i18n';
 import { MAX_PROFILES, useApp, useProfiles } from '@zero1/runtime';
 import { Button, EmptyState, IconButton, Menu, Panel, useConfirm, useToast } from '@zero1/ui';
 import { useGo, usePanel } from '../../app/navigation.ts';
@@ -120,7 +120,7 @@ function Child({ child, onEdit }: { child: Profile; onEdit(): void }) {
     <li className="child-row">
       <Avatar {...child.avatar} className="child-face" />
       <div className="child-facts">
-        <strong>{name}</strong>
+        <strong lang={langOf(name)}>{name}</strong>
         <span>{facts.join(' · ')}</span>
       </div>
       <Button icon="chart" onClick={(event) => void go(`${paths.progress}?child=${encodeURIComponent(child.id)}&from=${encodeURIComponent(paths.grownUps)}`, { origin: event })}>

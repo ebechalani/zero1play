@@ -1,10 +1,10 @@
 /* A morning on a hill: everybody who plays here has a balloon-round portrait. */
-.players { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; isolation: isolate; background: linear-gradient(to bottom, #8fd3fb, #d6f0fe 45%, #fff3d6 82%); overflow: hidden; }
+.players { container: players / size; position: relative; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); height: 100%; isolation: isolate; background: linear-gradient(to bottom, #8fd3fb, #d6f0fe 45%, #fff3d6 82%); overflow: hidden; }
 .players::before, .players::after { content: ''; position: absolute; z-index: -1; border-radius: 50%; }
 .players::before { left: -20%; bottom: -62vmin; width: 100%; height: 92vmin; background: radial-gradient(circle at 55% 0%, #b5e58b, #6cc963 45%, #4bb35c 70%); }
 .players::after { right: -30%; bottom: -74vmin; width: 110%; height: 98vmin; background: radial-gradient(circle at 35% 0%, #c8ee9b, #83d36d 45%, #5cbf60 70%); }
 
-.players-hill { display: grid; align-content: safe center; justify-items: center; gap: 1rem; padding: 0.5rem clamp(1rem, 4vw, 4rem) 3rem; overflow: auto; }
+.players-hill { display: grid; align-content: safe center; justify-items: center; gap: 1rem; padding: 1rem clamp(1rem, 4vw, 4rem) 3rem; overflow: auto; }
 .players-list { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(1rem, 3.5vh, 2rem) clamp(1rem, 3vw, 2.5rem); max-width: 72rem; margin: 0; padding: 0; list-style: none; --face: clamp(8rem, 24vh, 12.5rem); }
 .players-list[data-many] { --face: clamp(7rem, 17vh, 9rem); }
 .player { display: grid; justify-items: center; gap: 0.75rem; width: calc(var(--face) + 1.5rem); padding: 0; border: 0; background: none; font-family: var(--font-display); touch-action: manipulation; }
@@ -20,17 +20,31 @@
 .player:disabled { opacity: 0.55; }
 @media (hover: hover) { .player:enabled:hover .player-face { transform: translateY(-0.5rem) scale(1.03); } }
 .players-note { max-width: 34rem; padding: 0.75rem 1.25rem; border-radius: 1.5rem; background: rgb(255 255 255 / 0.85); text-align: center; }
+/* A phone: two faces beside each other, and two rows when it lies on its side, so that a family is seen at once. */
+@container players (orientation: portrait) and (width < 44rem) { .players .players-list { --face: clamp(7rem, 18cqh, 12.5rem); } }
+@container players (orientation: portrait) and (width < 30rem) {
+  .players .players-list { --face: min(10.5rem, (100cqw - 6rem) / 2); gap: 1rem 0.5rem; }
+  .player { gap: 0.5rem; width: calc((100cqw - 3rem) / 2); }
+  .player-name { padding-inline: min(0.875rem, 3cqw); font-size: min(1.375rem, 6cqw); }
+}
+@container players (orientation: landscape) and (height < 30rem) {
+  .players-hill { padding-block: 0.875rem 0.5rem; }
+  .players .players-list { --face: max(4.5rem, 24cqh); gap: 0.625rem 0.25rem; }
+  .player { gap: 0.375rem; width: calc(var(--face) + 3.5rem); }
+  .player-name { padding-inline: 0.75rem; font-size: 1.125rem; }
+}
 
-.new-player-form { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+.new-player-form { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); min-height: 0; }
 .new-player-scroll { display: grid; grid-template-columns: minmax(0, 1fr); align-content: safe center; justify-items: center; gap: clamp(0.75rem, 3vh, 1.75rem); padding: 0.5rem clamp(1rem, 4vw, 3rem) 1rem; overflow: auto; animation: new-player-in 420ms var(--ease-glide) both; }
 @keyframes new-player-in { from { opacity: 0; transform: translateX(calc(2.5rem * var(--dir))); } }
+@keyframes new-player-fade { from { opacity: 0; } }
 .new-player-ask { display: flex; align-items: end; justify-content: center; gap: 0.25rem; }
 .new-player-friend { flex: none; width: auto; height: clamp(5.5rem, 17vh, 9rem); }
 .new-player-face { display: grid; grid-template-columns: auto minmax(0, 34rem); align-items: center; gap: clamp(1rem, 4vw, 3rem); }
 .new-player-look { display: grid; justify-items: center; gap: 1rem; }
 .new-player-portrait { width: clamp(9rem, 30vh, 14rem); height: auto; border-radius: 50%; box-shadow: 0 0 0 0.5rem #fff, 0 1rem 1.75rem rgb(30 42 90 / 0.2); animation: z1-pop 380ms var(--ease-toy) both; }
-.new-player-name { display: grid; justify-items: center; gap: 0.875rem; width: min(42rem, 100%); }
-.new-player-field { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.625rem 0.875rem 0.625rem 0.625rem; border-radius: 3rem; background: var(--color-white); box-shadow: 0 0.375rem 0 rgb(30 42 90 / 0.12), var(--shadow-soft); }
+.new-player-name { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0.875rem; width: min(42rem, 100%); }
+.new-player-field { position: relative; display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.625rem 0.875rem 0.625rem 0.625rem; border-radius: 3rem; background: var(--color-white); box-shadow: 0 0.375rem 0 rgb(30 42 90 / 0.12), var(--shadow-soft); }
 .new-player-field:focus-within { outline: 4px solid var(--color-ink); outline-offset: 3px; }
 .new-player-stamp { flex: none; width: 4rem; height: 4rem; }
 .new-player-field input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: inherit; font-family: var(--font-display); font-size: clamp(1.5rem, 5vw, 2.25rem); font-weight: var(--font-weight-semibold); box-shadow: none; }
@@ -44,8 +58,114 @@
 .new-player-ages label:has(:focus-visible) { outline: 4px solid var(--color-ink); outline-offset: 0.5rem; }
 .new-player-actions { display: flex; justify-content: center; padding: 0.5rem 1rem max(1.25rem, env(safe-area-inset-bottom)); }
 
-@container page (width < 44rem) {
+@container players (orientation: portrait) and (width < 44rem) {
   .new-player-face { grid-template-columns: minmax(0, 1fr); }
   .new-player-look { grid-template-columns: auto auto; align-items: center; justify-content: center; }
   .new-player-portrait { width: 7.5rem; }
+}
+/* A small tablet held upright: two rows of faces, with the colours below them. */
+@container players (orientation: portrait) and (30rem <= width < 44rem) { .new-player .avatar-faces { grid-template-columns: repeat(6, minmax(0, 6.5rem)); } }
+/* A phone: the question is title enough, and both friends stand beside each other, so that nobody overlooks the second one. */
+@container players (orientation: portrait) and (width < 30rem) {
+  .new-player .screen-head > .z1-plate { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .new-player .companion-picker { gap: 1rem 0.75rem; }
+  .new-player .companion { padding-inline: 0.25rem; font-size: min(1.375rem, 7cqw); }
+  .new-player .companion > span:last-child { padding-inline: min(1.25rem, 5cqw); }
+  .new-player .companion-figure { height: min(30cqh, (100cqw - 5rem) / 1.7); }
+}
+/* Most phones are not high enough for all faces, unless everything around them is smaller. */
+@container players (orientation: portrait) and (width < 30rem) and (height < 48rem) {
+  .new-player .screen-head { padding-block: max(0.5rem, env(safe-area-inset-top)) 0.25rem; }
+  .new-player-scroll { gap: 0.75rem; padding: 0.375rem 1rem 0.5rem; }
+  .new-player-ask .z1-bubble[data-size='lg'] { padding-block: 0.375rem 0.5rem; font-size: 1.375rem; }
+  .new-player-ask .z1-bubble-listen .z1-toy { --cap: 3rem; }
+  .new-player-friend { height: 4.5rem; }
+  .new-player-face { gap: 0.75rem; }
+  .new-player-portrait { width: min(5.5rem, 15cqh); box-shadow: 0 0 0 0.25rem #fff, 0 0.5rem 1rem rgb(30 42 90 / 0.2); }
+  .new-player-look .z1-toy { --cap: 3.5rem; font-size: 1.25rem; }
+  .new-player .avatar-picker { gap: 0.75rem; }
+  .new-player .avatar-faces { gap: 0.5rem; }
+  .new-player-actions { padding-block: 0.25rem max(0.75rem, env(safe-area-inset-bottom)); }
+  .new-player-actions .z1-toy { --cap: 4.5rem; font-size: 1.75rem; }
+}
+/* A low window: the question stands between the buttons at the top, so that the answers are seen at once. */
+@container players (orientation: landscape) and (height < 42rem) {
+  .new-player .screen-head > .z1-plate { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .new-player .screen-head-end { grid-column: 3; }
+  .new-player-ask { position: absolute; z-index: 1; top: max(0.5rem, env(safe-area-inset-top)); inset-inline: 13.5rem; align-items: center; pointer-events: none; }
+  .new-player-ask .z1-bubble[data-size='lg'] { padding-block: 0.375rem 0.5rem; padding-inline: 1.5rem 0.5rem; font-size: 1.5rem; pointer-events: auto; }
+  .new-player-ask [data-tail='bottom']::before, .new-player-ask [data-tail='bottom']::after { display: none; }
+  .new-player-ask [data-tail='bottom'] { margin-bottom: 0; }
+  .new-player-ask .z1-bubble-listen .z1-toy { --cap: 3rem; }
+  .new-player-friend { height: 4.75rem; }
+  .new-player-ages { gap: 0.375rem; }
+  /* With a movement, the question would be tied to the part that moves. */
+  .new-player-scroll { animation-name: new-player-fade; }
+}
+@container players (orientation: landscape) and (height < 42rem) and (width < 56rem) {
+  .new-player-ask { inset-inline: 5.75rem 13.5rem; }
+  .new-player-ask .z1-bubble[data-size='lg'] { font-size: min(1.5rem, 3.3cqw); }
+}
+/* A phone on its side. */
+@container players (orientation: landscape) and (height < 30rem) {
+  .new-player .screen-head { padding-block: max(0.5rem, env(safe-area-inset-top)) 0.25rem; }
+  .new-player .screen-head .z1-toy-round { --cap: 3rem; }
+  .new-player .z1-pager button { width: 3rem; height: 3rem; }
+  .new-player-ask { inset-inline: 5rem 10.5rem; }
+  .new-player-ask .z1-bubble[data-size='lg'] { margin-inline-start: 0; padding-block: 0.1875rem 0.25rem; font-size: min(1.375rem, 3.3cqw); }
+  .new-player-ask .z1-bubble-listen .z1-toy { --cap: 2.75rem; }
+  .new-player-ask .z1-bubble::before, .new-player-ask .z1-bubble::after, .new-player-friend { display: none; }
+  .new-player-scroll { gap: 0.5rem; padding: 0.5rem 1rem; }
+  .new-player-face { grid-template-columns: auto minmax(0, 28rem); gap: 1.25rem; }
+  .new-player-look { gap: 0.5rem; }
+  .new-player-look .z1-toy { --cap: 3rem; font-size: 1.125rem; }
+  .new-player-portrait { width: clamp(5rem, 100cqh - 15rem, 8rem); box-shadow: 0 0 0 0.25rem #fff, 0 0.5rem 1rem rgb(30 42 90 / 0.2); }
+  .new-player .avatar-picker { gap: 0.75rem; }
+  .new-player .avatar-faces { grid-template-columns: repeat(6, minmax(0, 4.25rem)); gap: 0.5rem; }
+  .new-player .avatar-color { width: 3rem; height: 3rem; }
+  .new-player .avatar-colors { gap: 0.375rem; }
+  .new-player .companion { gap: 0.5rem; }
+  .new-player .companion-figure { height: clamp(6rem, 100cqh - 14.5rem, 9rem); }
+  .new-player .companion::before { bottom: 2.875rem; }
+  .new-player-name { gap: 0.5rem; }
+  .new-player-field { padding-block: 0.375rem; }
+  .new-player-stamp { width: 3rem; height: 3rem; }
+  .new-player-field input { font-size: 1.5rem; }
+  .new-player-ages legend { margin-bottom: 0.375rem; font-size: 1.25rem; }
+  .new-player-ages label { width: 3rem; height: 3rem; }
+  .new-player-actions { padding-block: 0.25rem max(0.5rem, env(safe-area-inset-bottom)); }
+  .new-player-actions .z1-toy { --cap: 3.25rem; font-size: 1.375rem; }
+}
+/* The smallest phones on their side. */
+@container players (orientation: landscape) and (height < 23rem) {
+  .new-player-scroll { padding: 0.375rem 0.5rem; }
+  .new-player-look .z1-toy { font-size: 1rem; }
+  .new-player .avatar-picker { gap: 0.5rem; }
+  .new-player .avatar-faces { grid-template-columns: repeat(6, minmax(0, min(3.5rem, 16cqh))); }
+  .new-player .avatar-colors { display: grid; grid-template-columns: repeat(8, minmax(0, 3rem)); gap: 0.25rem; }
+  .new-player .avatar-color { width: auto; height: auto; aspect-ratio: 1; }
+  .new-player-name { gap: 0.375rem; }
+  .new-player-field { padding-block: 0.25rem; }
+  .new-player-stamp { width: 2.5rem; height: 2.5rem; }
+  .new-player-field input { font-size: 1.375rem; }
+  .new-player-privacy { padding-block: 0; }
+  .new-player-ages legend { margin-bottom: 0.25rem; font-size: 1.125rem; }
+}
+/* The smallest phones: the bubble needs all the width. */
+@container players (width < 21rem) {
+  .new-player-friend, .new-player-ask [data-tail='start']::before, .new-player-ask [data-tail='start']::after { display: none; }
+  .new-player-ask .z1-bubble[data-size='lg'] { margin-inline-start: 0; }
+}
+/* The largest letters on a phone: the button for listening hangs on the corner of the bubble. */
+@container page (width < 19rem) {
+  html[data-font='dyslexic']:not(:lang(ar)) .player-name { font-size: max(18px, 5.4cqw); }
+  .new-player-ask { padding: 0 0.5rem 0.75rem; }
+  .new-player-ask .z1-bubble[data-size='lg'] { padding: 0.5rem 1.25rem 1.25rem; font-size: 1.25rem; }
+  .new-player-ask [data-tail='bottom'] { margin-bottom: 0; }
+  .new-player-ask .z1-bubble-listen { position: absolute; bottom: -1.75rem; inset-inline-end: -0.5rem; }
+  .new-player-ask .z1-bubble-listen .z1-toy { --cap: 3rem; }
+  /* The arrows that turn say "Surprise me" as well, and the faces need the room. */
+  .new-player-look .z1-toy .z1-toy-content > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .new-player-field input { font-size: min(1.5rem, 9cqw); }
+  .new-player-actions .z1-toy { font-size: min(1.625rem, 9.5vw); }
 }

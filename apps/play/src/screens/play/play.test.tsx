@@ -83,6 +83,35 @@ it('opens any game of a world, at the level that a child wants, and offers one l
   expect(within(await screen.findByRole('dialog', { name: 'Which level?' }, PATIENT)).getAllByRole('img').map((stars) => stars.getAttribute('aria-label'))).toEqual(['0 stars out of 3', '3 stars out of 3', '0 stars out of 3']);
 }, 60_000);
 
+it('keeps the level of a game in which nothing can be wrong, also when the child leaves in the middle', async () => {
+  const template = CATALOG.templates.find(({ id }) => id === 'press-any-key')!;
+  const made = createActivity({ engine: ENGINES.typing, template, catalog: CATALOG, resources: [], lang: 'en', now: '2026-01-01T00:00:00.000Z', id: 'keys' });
+  // A teacher wanted one level for everybody before this became a game without questions. The switch is not shown any more.
+  const { go } = await open('/play/keys', {}, { activities: [{ ...made, adaptive: false }] });
+  fireEvent.click(await button('Level: Easy'));
+  fireEvent.click(within(await screen.findByRole('dialog', { name: 'Which level?' }, PATIENT)).getByRole('button', { name: 'Hard' }));
+  await button('Level: Hard');
+  go('/');
+  await waitFor(() => expect(document.querySelector('.zp')).toBeNull(), PATIENT);
+  go('/play/keys');
+  await button('Level: Hard');
+}, 60_000);
+
+it('keeps the level of such a game also when it was chosen at the end', async () => {
+  const template = CATALOG.templates.find(({ id }) => id === 'press-any-key')!;
+  const made = createActivity({ engine: ENGINES.typing, template, catalog: CATALOG, resources: [], lang: 'en', now: '2026-01-01T00:00:00.000Z', id: 'keys' });
+  const { app } = await open('/play/keys', { freeLevels: { keys: 1 } }, { activities: [{ ...made, rules: { ...made.rules, rounds: 1 } }] });
+  await button('Level: Easy');
+  await waitFor(() => {
+    fireEvent.keyDown(window, { key: 'a', code: 'KeyA' });
+    fireEvent.click(screen.getByRole('button', { name: 'I’m done' }));
+  }, PATIENT);
+  await unwrap();
+  fireEvent.click(await button('One level higher: Medium'));
+  await button('Level: Medium');
+  await waitFor(() => expect(app.profiles.active()?.freeLevels).toEqual({ keys: 2 }), PATIENT);
+}, 60_000);
+
 it('keeps the level that a grown-up has chosen', async () => {
   const { app } = await open('/play/farm', { level: 2 });
   await findAllPairs();

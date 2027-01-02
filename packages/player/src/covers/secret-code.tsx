@@ -1,5 +1,5 @@
 import { Art, star, type Paint } from '@zero1/art';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Asking, Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 const GOLD: Paint = { light: '#FFF3B8', base: '#FFC93A', deep: '#E48E12', shade: '#A35A06' };
 const STEEL: Paint = { light: '#EEF3FF', base: '#B7C4E6', deep: '#8593C4', shade: '#56639A' };
@@ -15,7 +15,8 @@ const SIGNS: [Paint, string][] = [
 
 function peg(a: Art, x: number, y: number, r: number, sign: number | null) {
   a.dot(x, y, r * 1.16, r * 1.16, '#111E5C');
-  if (sign === null) return a.line(`M${x - r * 0.3} ${y - r * 0.3}q${r * 0.05} ${-r * 0.4} ${r * 0.35} ${-r * 0.36}q${r * 0.42} ${r * 0.08} ${r * 0.3} ${r * 0.46}q${-r * 0.32} ${r * 0.16} ${-r * 0.32} ${r * 0.46}`, '#FFD95A', r * 0.24).dot(x + r * 0.04, y + r * 0.58, r * 0.14, r * 0.14, '#FFD95A');
+  // What nobody knows yet is drawn below, because it looks another way in Arabic.
+  if (sign === null) return a;
   const [paint, path] = SIGNS[sign]!;
   a.ball(x, y, r, r, paint, { gloss: false, shade: 0.1 });
   a.raw(`<path d="${path}" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round" transform="translate(${x - r} ${y - r}) scale(${r / 50})"/>`);
@@ -60,14 +61,29 @@ balloon.ball(60, 69, 6.4, 6.4, 'coral', { gloss: false });
 const SILK = 'M60 2C77 2 87 13 87 27C87 40 75 47 67 54H53C45 47 33 40 33 27C33 13 43 2 60 2Z';
 balloon.solid(SILK, 'coral', { shade: 0.06, inside: (a) => void a.flat('M60 2C52 9 47 18 47 28C47 40 53 50 57 54H63C67 50 73 40 73 28C73 18 68 9 60 2Z', '#FFD36B') });
 balloon.dot(60, 27, 19, 14, '#FFFCF5').shine(43, 12.5, 5, 2.4, -45, 0.8);
-balloon.line('M54.500 23Q55 16.800 60.500 17Q66.500 17.600 65.200 23Q64 26.500 60.300 28.500V31', '#1E2A5A', 3.6).dot(60.3, 36.6, 2.1, 2.1, '#1E2A5A');
 balloon.pill(53.5, 55, 13, 8, 'wood', { r: 3, gloss: false });
 balloon.ball(96, 21, 10, 10, 'orange', { gloss: false }).line('M96 27V15.500M91 20L96 15L101 20', '#FFFFFF', 3);
 
-const Cover = ({ config: { mode, levels } }: CoverProps) => (
-  <Scene>
-    <g dangerouslySetInnerHTML={{ __html: (mode === 'number' ? balloon : levels?.[1]?.tells === 'count' ? clever : lock).inner() }} />
-  </Scene>
+const Question = ({ x, y, size, color }: { x: number; y: number; size: number; color: string }) => (
+  <Asking x={x}>
+    <g transform={`translate(${x} ${y}) scale(${size})`}>
+      <path d="M-.3-.3q.05-.4.35-.36q.42.08.3.46q-.32.16-.32.46" fill="none" stroke={color} strokeWidth=".24" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx=".04" cy=".58" r=".14" fill={color} />
+    </g>
+  </Asking>
 );
+
+const Cover = ({ config: { mode, levels } }: CoverProps) => {
+  const drawing = mode === 'number' ? balloon : levels?.[1]?.tells === 'count' ? clever : lock;
+  return (
+    <Look x={62} width={84}>
+      <Scene>
+        <g dangerouslySetInnerHTML={{ __html: drawing.inner() }} />
+        {drawing === balloon && <Question x={60} y={26.5} size={16.5} color="#1E2A5A" />}
+        {drawing === lock && <Question x={82} y={23} size={8.6} color="#FFD95A" />}
+      </Scene>
+    </Look>
+  );
+};
 
 export const cover: EngineCover = { icon: 'secret-code', Cover };

@@ -123,6 +123,8 @@ check('fingers collect stars on a detour, and may start again', demo('Meet'), as
   await go('e2 e1 e2 e4 c4 c3 b3 a3');
   await reported(table, 'complete');
   equal('the reports', await reports(table), ['attempt stars: correct', 'attempt short: retry', 'attempt shortest: retry', 'complete']);
+  // Otherwise a teacher's limit of tries takes the round away again.
+  equal('first of all it is solved', (await table.log()).find((line) => /^(solved|attempt)/.test(line)), 'solved');
 }, PHONE);
 
 check('a hint shows the next star, and then the way', demo('Meet'), async (table) => {

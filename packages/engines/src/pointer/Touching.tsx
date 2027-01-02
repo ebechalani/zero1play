@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { createRng } from '@zero1/core';
-import { Caption, heard, Picture, STEP, useEnding, useGameLoop, usePress, useStageSize, type StageProps } from '@zero1/engine-sdk';
+import { Caption, heard, Picture, STEP, useEnding, useGameLoop, useLater, usePress, useStageSize, type StageProps } from '@zero1/engine-sdk';
 import { useLocale } from '@zero1/i18n';
 import { Invite, useInvite } from './Invite.tsx';
 import { focusNear, noRepeat, useArrows } from './keys.ts';
@@ -11,6 +11,8 @@ import { call, enter, meant, poseOf, walk, type Room, type Walker } from './wand
 
 /** What makes the levels: the share of the stage for each friend, its speed, and how near a touch has to be. */
 const LEVELS = { 1: { share: 0.3, pace: 0.32, reach: 1.15 }, 2: { share: 0.2, pace: 0.62, reach: 0.8 }, 3: { share: 0.14, pace: 1.05, reach: 0.62 } };
+/** Milliseconds between the landing of a friend and whatever comes next. */
+const LANDED = 350;
 /** Whoever comes home adds a note to the tune. */
 const TUNE = [60, 64, 67, 72, 76, 79, 84, 79, 76, 79, 84, 88];
 
@@ -30,6 +32,10 @@ export function Touching({ round, roundIndex, env, api }: FromStage) {
   /** Friends are known by their place in the round. */
   const [caught, setCaught] = useState<number[]>([]);
   const [home, setHome] = useState<number[]>([]);
+  /** Their places on the shelf, as soon as they sit there. */
+  const [landed, setLanded] = useState<number[]>([]);
+  const { later } = useLater(env.held);
+  const newest = useRef(-1);
   const present = round.friends.map((_, key) => key).slice(0, home.length + round.atOnce).filter((key) => !home.includes(key));
   const [deeds, setDeeds] = useState(0);
   const isInviting = useInvite(env, roundIndex === 0, deeds) && caught.length < round.friends.length;
@@ -87,20 +93,30 @@ export function Touching({ round, roundIndex, env, api }: FromStage) {
     if (env.paused || caught.includes(key) || !body) return;
     setDeeds(deeds + 1);
     setCaught([...caught, key]);
-    api.attempt({ question: `friend-${key}`, correct: true, resourceId: id });
+    // The tune climbs with every friend. Another sound on top of it, and nobody would hear the animal.
+    api.attempt({ question: `friend-${key}`, correct: true, resourceId: id, quiet: true });
+    api.mascot('happy', 1300);
     api.sparkle(body);
     api.note(TUNE[caught.length % TUNE.length], { instrument: 'marimba', volume: 0.7 });
+    newest.current = key;
     const speak = async () => {
       if (!resource) return;
       await api.playSound(resource);
+      // Somebody else is greeted by now, and this name would cut off the voice of that one.
+      if (newest.current !== key) return;
       await api.sayResource(resource);
     };
-    void heard(speak(), env.speed).then(() => {
+    const goHome = () => {
       const { current } = bodies;
       if (current.has(key)) leftFrom.current.set(key, current.get(key)!.getBoundingClientRect());
-      api.sfx('collect');
       setHome((before) => [...before, key]);
-    });
+    };
+    void heard(speak(), env.speed).then(() => later(goHome, 0));
+  };
+
+  const land = (place: number) => {
+    api.sfx('collect');
+    later(() => setLanded((before) => (before.includes(place) ? before : [...before, place])), LANDED / env.speed);
   };
 
   const touch = (event: PointerEvent<HTMLElement>) => {
@@ -122,7 +138,7 @@ export function Touching({ round, roundIndex, env, api }: FromStage) {
     if (env.reducedMotion) [nearest.x, nearest.y] = [nearest.toX, nearest.toY];
   };
 
-  useEnding(caught.length === round.friends.length, home.length === round.friends.length, env, api);
+  useEnding(caught.length === round.friends.length, landed.length === round.friends.length, env, api);
   const invited = isInviting ? present.find((key) => !caught.includes(key)) : undefined;
   return (
     <div className="ptr-touch" ref={root} style={{ '--speed': env.speed, '--friend': `${size}px` } as CSSProperties} {...noRepeat}>
@@ -168,7 +184,7 @@ export function Touching({ round, roundIndex, env, api }: FromStage) {
       </div>
       <ol className="ptr-shelf" style={{ '--places': round.friends.length } as CSSProperties} aria-label={t(S.shelf)}>
         {round.friends.map((_, place) => (
-          <li key={place}>{place < home.length && <Guest key={home[place]} id={round.friends[home[place]].id} from={leftFrom.current.get(home[place])} env={env} api={api} />}</li>
+          <li key={place}>{place < home.length && <Guest key={home[place]} id={round.friends[home[place]].id} from={leftFrom.current.get(home[place])} env={env} api={api} onThere={() => land(place)} />}</li>
         ))}
       </ol>
     </div>
@@ -176,16 +192,16 @@ export function Touching({ round, roundIndex, env, api }: FromStage) {
 }
 
 /** Who is home still hops for everybody who says hello. */
-function Guest({ id, from, env, api }: { id: string; from: DOMRect | undefined } & Pick<FromStage, 'env' | 'api'>) {
+function Guest({ id, from, env, api, onThere }: { id: string; from: DOMRect | undefined; onThere(): void } & Pick<FromStage, 'env' | 'api'>) {
   const { t } = useLocale();
   const ref = useRef<HTMLButtonElement>(null);
   const resource = env.resource(id);
   useLayoutEffect(() => {
     const box = ref.current!.getBoundingClientRect();
-    if (!from || env.reducedMotion) return;
+    if (!from || env.reducedMotion) return onThere();
     const [dx, dy] = [from.x + from.width / 2 - box.x - box.width / 2, from.y + from.height / 2 - box.y - box.height / 2];
     const grown = from.width / box.width;
-    ref.current!.animate(
+    const flight = ref.current!.animate(
       [
         { transform: `translate(${dx}px, ${dy}px) scale(${grown})` },
         { transform: `translate(${dx * 0.45}px, ${Math.min(dy * 0.6, dy) - from.height * 0.35}px) scale(${1 + (grown - 1) * 0.6}) rotate(-10deg)`, offset: 0.5 },
@@ -194,6 +210,8 @@ function Guest({ id, from, env, api }: { id: string; from: DOMRect | undefined }
       ],
       { duration: 750 / env.speed, easing: 'ease-in-out' },
     );
+    flight.finished.then(onThere, () => {});
+    return () => flight.cancel();
     // It flies in once. Nothing of this changes later.
   }, []);
   const press = usePress((button) => {

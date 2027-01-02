@@ -1,6 +1,6 @@
 // The whole starter collection, played through the engines the way children will meet it.
 import { describe, expect, it } from 'vitest';
-import { checkActivity, composePacks, createActivity, LANGS, planActivity, slotToFill, type Activity, type AdminItem, type Difficulty, type EngineRegistry, type FileRef, type Resource } from '@zero1/core';
+import { checkActivity, composePacks, createActivity, hasLevels, LANGS, planActivity, slotToFill, type Activity, type AdminItem, type Difficulty, type EngineRegistry, type FileRef, type Resource } from '@zero1/core';
 import { unvowelledWords } from '@zero1/i18n/vowels.ts';
 import { CATALOG, starterItems } from '@zero1/content';
 import { CORE_RESOURCES, PACK_RESOURCES } from '@zero1/content/resources/index.ts';
@@ -32,6 +32,16 @@ describe('every game of the starter collection', () => {
         for (const seed of [1, 2, 3]) expect(planActivity(activity, ENGINES, library, { ...options, seed }).rounds.length, `${lang}, level ${difficulty}`).toBeGreaterThan(0);
       }
     }
+  });
+
+  it('is another one at every level, and only free play has no levels', () => {
+    const odd = activities.filter((activity) => {
+      const [easy, medium, hard] = ([1, 2, 3] as const).map((difficulty) =>
+        JSON.stringify([1, 2, 3].map((seed) => planActivity(activity, ENGINES, library, { lang: activity.languages[0], numerals: 'western', difficulty, seed }).rounds)),
+      );
+      return hasLevels(activity, ENGINES) ? easy === medium || medium === hard : easy !== medium || medium !== hard;
+    });
+    expect(odd.map(({ id }) => id)).toEqual([]);
   });
 
   it('belongs to a template, and every template that teachers can choose is used at least once', () => {

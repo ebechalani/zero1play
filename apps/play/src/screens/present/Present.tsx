@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useParams } from 'react-router';
 import { Icon, type IconName } from '@zero1/art';
-import type { Difficulty, PlayResult } from '@zero1/core';
+import { hasLevels, type Difficulty, type PlayResult } from '@zero1/core';
 import { CharacterView, LibraryProvider } from '@zero1/engine-sdk';
-import { LEVEL_NAMES, LEVELS, useLocale } from '@zero1/i18n';
+import { langOf, LEVEL_NAMES, LEVELS, useLocale } from '@zero1/i18n';
 import { ActivityCover, LEVEL_LOOK, Player, type Game } from '@zero1/player';
 import { useApp, usePlayLang, useSettings, useSignal } from '@zero1/runtime';
 import { Button, EmptyState, Plate, Popover, Segmented, ToyButton } from '@zero1/ui';
@@ -124,6 +124,7 @@ function Presentation({ steps, onLeave }: { steps: LessonStep[]; onLeave(): void
               onLeave={onLeave}
               onGroup={() => setChoosesGroup(true)}
               onRestart={resetPoints}
+              levelled={hasLevels(activity, app.engines)}
               onLevel={again}
               onRound={(solved) => setGroup((current) => afterRound(current, solved))}
               scale={scale}
@@ -172,6 +173,8 @@ interface ControlsProps {
   onLeave(): void;
   onGroup(): void;
   onRestart(): void;
+  /** Another level changes something. */
+  levelled: boolean;
   onLevel(level: Difficulty): void;
   /** A round is over. */
   onRound(solved: boolean): void;
@@ -182,7 +185,7 @@ interface ControlsProps {
 }
 
 /** Everything a teacher needs, along the lower edge where everybody can reach it. */
-function Controls({ game, steps, index, onActivity, onLeave, onGroup, onRestart, onLevel, onRound, scale, onScale, hidden, onHidden }: ControlsProps) {
+function Controls({ game, steps, index, onActivity, onLeave, onGroup, onRestart, levelled, onLevel, onRound, scale, onScale, hidden, onHidden }: ControlsProps) {
   const { t, n } = useLocale();
   const { platform } = useApp();
   const fullscreen = useSignal(platform.fullscreen);
@@ -276,9 +279,11 @@ function Controls({ game, steps, index, onActivity, onLeave, onGroup, onRestart,
       </div>
       <div>
         <Control icon="restart" label={t(S.restart)} onClick={actions.restart} />
-        <Popover label={t(S.level)} side="top" align="end" trigger={<Control icon={LEVEL_LOOK[game.difficulty].icon} label={t(S.level)} />}>
-          <Segmented label={t(S.level)} value={String(game.difficulty)} onChange={(value) => onLevel(Number(value) as Difficulty)} options={LEVELS.map((each) => ({ value: String(each), label: t(LEVEL_NAMES[each]) }))} />
-        </Popover>
+        {levelled && (
+          <Popover label={t(S.level)} side="top" align="end" trigger={<Control icon={LEVEL_LOOK[game.difficulty].icon} label={t(S.level)} />}>
+            <Segmented label={t(S.level)} value={String(game.difficulty)} onChange={(value) => onLevel(Number(value) as Difficulty)} options={LEVELS.map((each) => ({ value: String(each), label: t(LEVEL_NAMES[each]) }))} />
+          </Popover>
+        )}
         <Control icon="teams" label={t(S.group)} onClick={onGroup} />
         {(steps.length > 1 || hasNote) && (
           <Popover label={t(S.lesson)} side="top" align="end" trigger={<Control icon="lesson" label={t(hasNote ? S.lessonNote : S.lesson)} data-note={hasNote || undefined} />}>
@@ -359,7 +364,7 @@ function GroupBar({ group, onChange }: { group: Group; onChange(group: Group): v
       <ul ref={list}>
         {group.members.map((member, at) => (
           <li key={member.id} style={memberStyle(member)} data-active={at === group.turn || undefined}>
-            <button type="button" className="present-name" aria-pressed={at === group.turn} onClick={() => onChange({ ...group, turn: at })}>
+            <button type="button" className="present-name" lang={langOf(member.name)} aria-pressed={at === group.turn} onClick={() => onChange({ ...group, turn: at })}>
               {member.name}
             </button>
             {group.scoring && (
@@ -415,7 +420,7 @@ function Finale({ group, children }: { group: Group; children: ReactNode }) {
         <ul className="present-result">
           {group.members.map((member) => (
             <li key={member.id} style={memberStyle(member)}>
-              <span>{member.name}</span>
+              <span lang={langOf(member.name)}>{member.name}</span>
               <b>{tn(POINTS, member.points)}</b>
             </li>
           ))}

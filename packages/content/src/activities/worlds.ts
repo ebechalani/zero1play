@@ -2,6 +2,7 @@
 import { WORLD_IDS, type WorldId } from '@zero1/core';
 import templates from '../catalog/templates.ts';
 import { GAMES } from './games/index.ts';
+import { isNewest } from './newest.ts';
 import { ARABIC_ALPHABET, LATIN_ALPHABET, range, text, type ActivitySeed } from './seed.ts';
 
 const PAINTS = ['red', 'blue', 'yellow', 'green', 'orange', 'purple'].map((color) => `paint-${color}`);
@@ -157,6 +158,8 @@ const WORLDS: WorldSeeds = {
     },
     {
       id: 'pattern-master', template: 'continue-pattern', ages: [6, 10], level: 3, mastery: true, skills: ['patterns-complex'],
+      // For those who know the easy rows by heart. The other games with rows begin with two pictures in turn.
+      preset: { levels: { 1: { types: ['AAB', 'ABB', 'ABC'], gaps: 2, choices: 3 }, 2: { types: ['ABC', 'AABB', 'ABBC'], gaps: 3, choices: 4 }, 3: { types: ['AABB', 'ABBC', 'ABCD'], gaps: 4, choices: 5 } } },
       title: text('Pattern master', "L'as des suites", 'أَسْرَارُ الْأَنْمَاط'), resources: ['flask', 'magnifier', 'microscope', 'light-bulb', 'magnet', 'telescope'],
     },
   ],
@@ -262,7 +265,7 @@ const WORLDS: WorldSeeds = {
     },
     {
       id: 'land-water-or-air', template: 'sort-baskets', ages: [4, 8], level: 2, skills: ['transport', 'sort-by-attribute'], preset: { attributeId: 'travels', levels: { 3: { count: 8 } } },
-      title: text('Land, water or air?', 'Terre, eau ou air ?', 'بَرٌّ أَمْ مَاءٌ أَمْ جَوّ؟'), resources: ['car', 'bus', 'train', 'bicycle', 'truck', 'boat', 'airplane', 'helicopter', 'drone'],
+      title: text('Land, water or air?', 'Terre, eau ou air ?', 'بَرٌّ أَمْ مَاءٌ أَمْ جَوّ؟'), resources: ['car', 'bus', 'train', 'bicycle', 'truck', 'boat', 'submarine', 'airplane', 'helicopter', 'drone'],
     },
     {
       id: 'travel-words', template: 'word-to-picture', ages: [6, 10], level: 2, skills: ['reading-words', 'famous-places'],
@@ -384,6 +387,7 @@ const WORLDS: WorldSeeds = {
     },
     {
       id: 'the-secret-code', template: 'missing-in-pattern', ages: [6, 12], level: 3, mastery: true, skills: ['patterns-complex', 'online-safety'],
+      preset: { levels: { 1: { types: ['AAB', 'ABB', 'ABC'], gaps: 2, choices: 3 }, 2: { types: ['ABC', 'AABB', 'ABBC'], gaps: 3, choices: 4 }, 3: { types: ['ABBC', 'ABCD'], gaps: 4, choices: 5 } } },
       title: text('The secret code', 'Le code secret', 'الرَّمْزُ السِّرِّيّ'), resources: ['key', 'padlock', 'shield', 'password', 'wifi', 'envelope'],
     },
   ],
@@ -421,4 +425,4 @@ const wellMixed = (seeds: ActivitySeed[]) => {
 
 export const WORLD_ACTIVITIES: ActivitySeed[] = WORLD_IDS.flatMap((world) =>
   wellMixed(easiestFirst([...(WORLDS[world] ?? []).map((seed) => ({ ...seed, world })), ...GAMES.filter((game) => game.world === world)])),
-);
+).map((seed) => ({ ...seed, isNew: isNewest(seed.id) }));

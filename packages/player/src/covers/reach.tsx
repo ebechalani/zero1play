@@ -1,5 +1,5 @@
 import { useLocale } from '@zero1/i18n';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 const PAINTS = [
   ['teal', '#A6F0E5', '#2CC7B6', '#0B7F84'],
@@ -132,10 +132,12 @@ const TargetScene = () => (
 );
 
 const Cover = ({ config }: CoverProps) => (
-  <Scene>
-    <Paints />
-    {config.mode === 'target' ? <TargetScene /> : config.mode === 'twenty-four' ? <KingScene /> : <GoalScene />}
-  </Scene>
+  <Look width={config.mode === 'target' ? 72 : 94}>
+    <Scene>
+      <Paints />
+      {config.mode === 'target' ? <TargetScene /> : config.mode === 'twenty-four' ? <KingScene /> : <GoalScene />}
+    </Scene>
+  </Look>
 );
 
 export const cover: EngineCover = { icon: 'reach', Cover };

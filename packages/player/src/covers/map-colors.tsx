@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Scene, type CoverProps, type EngineCover } from './parts.tsx';
+import { Look, Scene, type CoverProps, type EngineCover } from './parts.tsx';
 
 const COLOURS = {
   coral: ['#ffb3a9', '#ff6b6b', '#e0455a'], yellow: ['#ffe694', '#fcc42e', '#f08c1a'], leaf: ['#bdea82', '#62c95c', '#2e9e5b'], blue: ['#a5cbff', '#4a8df8', '#1f5bd6'],
@@ -120,10 +120,12 @@ const Lamps = () => (
 );
 
 const Cover = ({ config }: CoverProps) => (
-  <Scene>
-    <Paints />
-    {config.form === 'net' ? <Lamps /> : <Island isTraded={config.levels?.[1]?.colours !== 'spare'} />}
-  </Scene>
+  <Look width={80}>
+    <Scene>
+      <Paints />
+      {config.form === 'net' ? <Lamps /> : <Island isTraded={config.levels?.[1]?.colours !== 'spare'} />}
+    </Scene>
+  </Look>
 );
 
 export const cover: EngineCover = { icon: 'map-colors', Cover };

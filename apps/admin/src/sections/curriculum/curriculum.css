@@ -84,8 +84,10 @@ span.entry-games { color: var(--color-ink-3); }
 
 .paste { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 1.5rem; }
 .paste-source { display: grid; gap: 1.25rem; }
-.paste-source textarea { min-height: 12rem; max-height: 18rem; white-space: pre; tab-size: 4; }
-.paste-columns { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.75rem; }
+.paste-source textarea { min-height: 12rem; }
+/* The invisible copy that makes it grow breaks no line either, and stops at the same height. */
+.paste-source textarea, .paste-source .z1-growing::after { max-height: 18rem; white-space: pre; tab-size: 4; }
+.paste-columns > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.75rem; }
 .paste-result ul { margin: 0; padding: 0; list-style: none; }
 .paste-result li { display: flex; align-items: center; gap: 0.625rem; min-height: 2.5rem; padding: 0.25rem 0.75rem; }
 .paste-result li > span:first-child { display: flex; flex: 1; flex-wrap: wrap; column-gap: 0.75rem; min-width: 0; }

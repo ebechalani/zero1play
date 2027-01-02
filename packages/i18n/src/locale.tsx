@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import { formatNumber, LANG_INFO, type Lang, type LocalizedText, type Numerals } from '@zero1/core';
-import { useCanDrawVowelMarks } from './marks.ts';
+import { formatNumber, LANG_INFO, withoutMarks, type Lang, type LocalizedText, type Numerals } from '@zero1/core';
+import { canDrawVowelMarks, useCanDrawVowelMarks } from './marks.ts';
 import { pluralForm, translate, type PluralPhrase, type Translatable } from './strings.ts';
 
 export interface Locale {
@@ -14,15 +14,26 @@ export interface Locale {
   spoken(text: Translatable, values?: Record<string, string | number>): string;
   /** Text that depends on a number: `tn(P.stars, 3)`. */
   tn(phrase: PluralPhrase, count: number, values?: Record<string, string | number>): string;
+  /** The same for reading aloud. */
+  spokenCount(phrase: PluralPhrase, count: number, values?: Record<string, string | number>): string;
   /** A whole number in the chosen digits. */
   n(value: number): string;
   /** Several things one after the other, with the comma of the language. */
   listOf(things: readonly string[]): string;
 }
 
+/** An Arabic word on a page in another language. Whether this browser can place its marks is only asked when there is one. */
+function legible(text: string): string {
+  const bare = withoutMarks(text);
+  return bare === text || canDrawVowelMarks() ? text : bare;
+}
+
 function createLocale(lang: Lang, numerals: Numerals, tashkeel: boolean, overrides?: ReadonlyMap<string, LocalizedText>): Locale {
   const options = { lang, tashkeel, overrides };
+  const aloud = { ...options, tashkeel: true };
   const n = (value: number) => formatNumber(value, lang, numerals);
+  const counted = (phrase: PluralPhrase, count: number, how: typeof options, values?: Record<string, string | number>) =>
+    translate(pluralForm(phrase, count, lang, overrides), how, { count: n(count), ...values });
   return {
     lang,
     dir: LANG_INFO[lang].dir,
@@ -30,9 +41,10 @@ function createLocale(lang: Lang, numerals: Numerals, tashkeel: boolean, overrid
     tashkeel,
     n,
     listOf: (things) => things.join(lang === 'ar' ? '، ' : ', '),
-    t: (text, values) => translate(text, options, values),
-    spoken: (text, values) => translate(text, { ...options, tashkeel: true }, values),
-    tn: (phrase, count, values) => translate(pluralForm(phrase, count, lang, options.overrides), options, { count: n(count), ...values }),
+    t: (text, values) => (lang === 'ar' ? translate(text, options, values) : legible(translate(text, options, values))),
+    spoken: (text, values) => translate(text, aloud, values),
+    tn: (phrase, count, values) => counted(phrase, count, options, values),
+    spokenCount: (phrase, count, values) => counted(phrase, count, aloud, values),
   };
 }
 

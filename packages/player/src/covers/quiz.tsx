@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useLocale } from '@zero1/i18n';
-import { Scene, type EngineCover } from './parts.tsx';
+import { Look, Scene, type EngineCover } from './parts.tsx';
 
 const INK = '#1E2A5A';
 const Shadow = ({ cx, cy, rx }: { cx: number; cy: number; rx: number }) => <ellipse cx={cx} cy={cy} rx={rx} ry={rx * 0.08} fill={INK} opacity="0.2" />;
@@ -168,15 +168,19 @@ const Spot = () => (
 );
 
 const DRAWINGS: Record<string, () => ReactNode> = { world: World, own: Own, grammar: Grammar, spot: Spot };
+/** How much of them a round window shows. */
+const WIDTHS: Record<string, number> = { world: 78, own: 78, grammar: 66, spot: 72 };
 
 export const cover: EngineCover = {
   icon: 'quiz',
   Cover: ({ config: { mode } }) => {
     const Drawing = DRAWINGS[mode] ?? World;
     return (
-      <Scene>
-        <Drawing />
-      </Scene>
+      <Look width={WIDTHS[mode]}>
+        <Scene>
+          <Drawing />
+        </Scene>
+      </Look>
     );
   },
 };
