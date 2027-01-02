@@ -1,4 +1,5 @@
-# Tries the website in the engines of Safari and of Firefox, by hand: Actions > Browsers > Run workflow.
+# Tries the website in the engines of Safari and of Firefox, and plays every kind of game.
+# By hand, before a release: Actions > Browsers > Run workflow.
 # The Mac app and every browser on an iPad use the engine of Safari too.
 name: Browsers
 on:
@@ -36,3 +37,26 @@ jobs:
             test-results
             .artifacts/e2e/*.png
           if-no-files-found: ignore
+
+  # As children do: with a mouse, with fingers, with two taps and with keys. In Chrome, and with Safari's engine on a Mac.
+  games:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, webkit]
+        part: [1, 2, 3, 4, 5, 6]
+    runs-on: ${{ matrix.browser == 'webkit' && 'macos-latest' || 'ubuntu-latest' }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run setup
+      - run: npx playwright install --with-deps webkit
+        if: matrix.browser == 'webkit'
+      - run: npm run test:games -- ${{ matrix.part }}/6
+        env:
+          E2E_BROWSER: ${{ matrix.browser }}

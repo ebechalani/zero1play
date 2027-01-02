@@ -38,14 +38,27 @@ export function watchCircle(root: HTMLElement = document.documentElement): void 
   let pictures = 0;
   let jumps = 0;
   const count = () => void (++pictures < CIRCLE_PICTURES && requestAnimationFrame(count));
+  const judge = (isGood: boolean) => {
+    jumps = isGood ? 0 : jumps + 1;
+    if (jumps === 2) root.dataset.circle = 'none';
+  };
   const listen = (type: 'animationstart' | 'animationend', then: () => void) =>
     root.addEventListener(type, ({ pseudoElement }) => void (pseudoElement.startsWith('::view-transition') && then()));
   listen('animationstart', () => {
     pictures = 0;
     requestAnimationFrame(count);
   });
-  listen('animationend', () => {
-    jumps = pictures < CIRCLE_PICTURES ? jumps + 1 : 0;
-    if (jumps === 2) root.dataset.circle = 'none';
-  });
+  listen('animationend', () => judge(pictures >= CIRCLE_PICTURES));
+
+  // Nothing moves until the next screen is ready. After four seconds, the browser stops waiting and gives up the circle.
+  const { startViewTransition } = document;
+  if (!startViewTransition) return;
+  document.startViewTransition = (change) => {
+    const circle = startViewTransition.call(document, change);
+    const ready = circle.ready.catch((reason: DOMException) => {
+      if (reason.name !== 'TimeoutError') throw reason;
+      judge(false);
+    });
+    return Object.defineProperty(circle, 'ready', { value: ready });
+  };
 }

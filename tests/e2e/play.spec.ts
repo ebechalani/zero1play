@@ -248,6 +248,31 @@ test('a long list of choices lies beside its field, so that a second press close
   }
 });
 
+test('the last entry of a menu can be reached on a phone that is held sideways', async () => {
+  const internet = await openInternet();
+  // What the bars of a browser leave of a small phone. Nowhere is there room for the whole menu.
+  const computer = await newComputer('menu', { lang: 'en', size: { width: 568, height: 240 }, calm: true });
+  try {
+    const { page } = computer;
+    await begin(page, 'en');
+    await goTo(page, '/browse');
+    // Those who search are grown-ups, and every game gets a menu.
+    await button(page, 'Search for a game or a picture').click();
+    await page.getByRole('button', { name: 'More for' }).first().click();
+    const menu = page.getByRole('menu');
+    expect(await menu.evaluate((box) => box.scrollHeight - box.clientHeight), 'the menu is higher than its room').toBeGreaterThan(20);
+    await menu.hover();
+    await page.mouse.wheel(0, 400);
+    await expect(page.getByRole('menuitem').last()).toBeInViewport({ ratio: 1 });
+    await page.getByRole('menuitem').last().click();
+    await expect(menu).toBeHidden();
+    expect(computer.errors).toEqual([]);
+  } finally {
+    await computer.close();
+    await internet.close();
+  }
+});
+
 test('a phone that is turned on its side keeps the game', async () => {
   const internet = await openInternet();
   const computer = await newComputer('turned', { lang: 'en', size: { width: 360, height: 640 }, calm: true, touch: true });

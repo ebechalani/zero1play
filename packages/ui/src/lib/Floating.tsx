@@ -85,6 +85,7 @@ export function Floating({ anchor, side, align, gap, onOutside, takeFocus, class
   const place = useEffectEvent(() => {
     const box = ref.current;
     if (!box) return;
+    const { scrollTop } = box;
     // Measure without the limits of the previous position.
     Object.assign(box.style, { left: '0', top: '0', maxHeight: '' });
     const screen = { width: document.documentElement.clientWidth, height: window.innerHeight };
@@ -92,6 +93,8 @@ export function Floating({ anchor, side, align, gap, onOutside, takeFocus, class
     const spot = placeNear(anchor.getBoundingClientRect(), size, screen, { side, align, gap }, isRtl(anchor));
     Object.assign(box.style, { left: `${spot.x}px`, top: `${spot.y}px`, maxHeight: `${spot.maxHeight}px` });
     box.dataset.edge = spot.edge;
+    // Without its limits for a moment, it has forgotten how far it was scrolled.
+    box.scrollTop = scrollTop;
   });
   const press = useEffectEvent((event: PointerEvent) => {
     const target = event.target as Node;
@@ -107,7 +110,9 @@ export function Floating({ anchor, side, align, gap, onOutside, takeFocus, class
     const events = new AbortController();
     const { signal } = events;
     window.addEventListener('resize', () => place(), { signal });
-    window.addEventListener('scroll', () => place(), { signal, capture: true, passive: true });
+    // What is scrolled inside the box does not move its anchor.
+    const follow = ({ target }: Event) => void (box.contains(target as Node) || place());
+    window.addEventListener('scroll', follow, { signal, capture: true, passive: true });
     document.addEventListener('pointerdown', (event) => press(event), { signal, capture: true });
     return () => {
       events.abort();

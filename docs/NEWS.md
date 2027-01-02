@@ -23,8 +23,9 @@ parents: what is possible now, and not how it was built. The newest version stan
   a chess game. In Arabic, games with letters show Arabic letters.
 - **A new picture, the submarine.** It dives in **Land, water or air?** and can be used in your own games.
 - **The start page says who made the app:** Eddy Bachaalany, for Zero1 Education.
-- **Better on phones:** **A soft landing** goes on when the phone is turned on its side. The name of a new child
-  fits on a small screen, and every word about the packs can be read.
+- **Better on phones:** **A soft landing** goes on when the phone is turned on its side, and a long menu can be
+  pulled to its last button. The name of a new child fits on a small screen, and every word about the packs can
+  be read.
 - **Sums with Arabic digits** are read from the left everywhere, also on small cards, on covers and on paper.
 - **Repaired in the apps for Mac and Linux:** in **Knock, knock!**, the friends stay hidden until their doors
   open. In **Rare colours**, the signs on the fence are round, and the frames of the paintings fit their pictures.

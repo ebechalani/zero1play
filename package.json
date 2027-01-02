@@ -36,6 +36,7 @@
     "lint": "oxlint packages apps services tools supabase tests playwright.config.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:games": "node tools/drives.mjs",
     "check": "npm run typecheck && npm run lint && npm test"
   },
   "dependencies": {

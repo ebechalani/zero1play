@@ -7,6 +7,7 @@
 | `npx tsc -p tsconfig.json` | Type-checks everything (about five seconds) |
 | `npx vitest run packages/core` | Runs the tests below one folder |
 | `npm run test:e2e` | Builds the app and the portal, and tries them in a real browser. With `E2E_LANE=1` in front, a second run has folders and addresses of its own |
+| `npm run test:games` | Plays every kind of game in a real browser, which takes about an hour. `npm run test:games -- chess` plays one. On GitHub, **Actions > Browsers** does it on several computers |
 | `node tools/shot.mjs engines/memory/memory --name Easy --lang ar --size 1366x768 --out .artifacts/x.png` | Picture of one demo from the workbench |
 | `node tools/screens.mjs .artifacts/x.png "engines/memory/memory&name=Game&lang=ar&level=3@390x844" …` | Many screens on one picture: every level, language and size at a glance |
 | `npm run games` | Writes the list of all kinds of games, [GAMES.md](GAMES.md). Needed after every change of a template or of the settings of an engine, a test compares |

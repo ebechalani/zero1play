@@ -607,13 +607,14 @@ check('hints lead to the answer, with keys only', `${GAME}&hint=2`, async ({ pag
 await runChecks();
 ```
 
-`node packages/engines/src/odd-one-out/odd-one-out.drive.mjs` plays it. For games with
-pieces, the table that every check receives also has `piece(id)`, `target(id)`,
-`mouse(from, to)`, `swipe(from, to)`, `tap(locator)`, `whereIs(id)` and `settled()`; see
-`packages/engine-sdk/src/demo/drive.mjs`. `sorting.drive.mjs` is a good example of a whole
-game: a mouse, a finger, taps, keys, a miss, hints, the answer, a pause in the middle of the
-ending, a window that turns, and the teacher's editor. With `E2E_BROWSER=webkit` in front, the
-checks play in the engine of Safari. Those that move single fingers are left out there.
+`node packages/engines/src/odd-one-out/odd-one-out.drive.mjs` plays it, and
+`npm run test:games` plays those of all games. For games with pieces, the table that every
+check receives also has `piece(id)`, `target(id)`, `mouse(from, to)`, `swipe(from, to)`,
+`tap(locator)`, `whereIs(id)` and `settled()`; see `packages/engine-sdk/src/demo/drive.mjs`.
+`sorting.drive.mjs` is a good example of a whole game: a mouse, a finger, taps, keys, a
+miss, hints, the answer, a pause in the middle of the ending, a window that turns, and the
+teacher's editor. With `E2E_BROWSER=webkit` in front, the checks play in the engine of
+Safari. Those that move single fingers are left out there.
 
 **On paper.** Print the worksheet once, with and without answers.
 

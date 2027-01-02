@@ -59,4 +59,26 @@ describe('the circle that opens the next screen', () => {
     for (let i = 0; i < 3; i++) draw(1, '');
     expect(root.dataset.circle).toBeUndefined();
   });
+
+  describe('that the browser gives up', () => {
+    afterEach(() => void Reflect.deleteProperty(document, 'startViewTransition'));
+    const giveUp = (name: string) => {
+      document.startViewTransition = () => ({ ready: Promise.reject(new DOMException('given up', name)) }) as never;
+      watchCircle(root);
+      return () => document.startViewTransition(() => {}).ready;
+    };
+
+    it('because the next screen took too long is left out after the second time, and nobody hears of it', async () => {
+      const change = giveUp('TimeoutError');
+      await change();
+      expect(root.dataset.circle).toBeUndefined();
+      await change();
+      expect(root.dataset.circle).toBe('none');
+    });
+    it('for another reason is told to whoever asked for it', async () => {
+      const change = giveUp('AbortError');
+      for (let i = 0; i < 3; i++) await expect(change()).rejects.toThrow('given up');
+      expect(root.dataset.circle).toBeUndefined();
+    });
+  });
 });
